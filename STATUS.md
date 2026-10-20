@@ -1645,6 +1645,17 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The [per-command PBS placement reconstruction](docs/reports/shared-pbs-placement-refactor-2026-10-20.txt)
+implements fresh compute-node observations and selection through the common
+owner for direct and hosted calls. Original-job re-entry precedes observation;
+input locality and the pre-payload occupancy check remain mandatory. All 164
+Python controls, 34 DSH controls and the TypeScript build are covered by passing
+runs at the report's stated scopes. Two new native controls are accepted and
+their original identities survive re-entry, but payload execution and release
+remain pending while they queue on native resource contention. This delivery
+depends on draft #387; independent review, final-controller native receiving
+and actual three-side rollout remain open under #346/#246.
+
 The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
 qualifies separate theory and numerical environments through ordinary remote
 commands on the current scientific source. Seven complete-category controls,

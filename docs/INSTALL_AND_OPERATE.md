@@ -141,8 +141,9 @@ Only complete-input fixed-work exact verification qualifies for shared-host
 admission. Symbolic completion, elimination, open search and root encoding
 retain one-task-per-physical-host admission; fixed input alone is not an exemption.
 That is not one task across the whole theory pool: configure multiple qualified
-theory destinations, separate from numerical and login hosts, and let callers
-select using native queue/resource observations without per-job owner approval.
+theory destinations, separate from numerical and login hosts. The common
+executor selects each new command using current compute-local observations and
+native allocation facts, without per-job owner approval.
 Qualify the required isolation outcome rather than one PBS placement flag.
 An ordinary reservation
 of the host's complete schedulable resources, including a shared consumable

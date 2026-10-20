@@ -1,0 +1,132 @@
+Shared PBS per-command placement reconstruction
+20 October 2026 UTC; full-chain owner
+
+Issues: https://github.com/TanTsiChen/autoTQFT/issues/346
+        https://github.com/TanTsiChen/autoTQFT/issues/246
+Dependency: PR387, input-locality head f33fc6da39926be85d4a129ca7b28529766e65f0
+Implementation through: 104ee8a73
+
+Problem and provenance
+
+Independent new commands inherited a profile's fixed physical host even when
+other authorized, input-ready nodes were idle. Compute-local occupancy checks
+were optional diagnostics, so a PBS-free node with outside-PBS work could be
+selected without observing that work. On the preceding head, two controlled
+new commands made zero physical probes, zero native site queries and two qsub
+calls to the same default. Original-job re-entry correctly made no new submit.
+
+The 10 October contract at 8d881a6f required actual-node checks before each new
+submission, then caller-owned. The 16 October host at 78ada5a1 introduced the
+default destination and optional diagnostics. The 17 October shared-reservation
+change at 03b1d9a7 removed the mandatory clause while receiving a narrower
+native concurrency responsibility. That review did not qualify the complete
+new-task placement path. Avoiding a second scheduler was incorrectly treated
+as requiring administrator-created selectors. The correction uses existing
+permitted observation routes and ordinary host-constrained PBS submissions;
+no new cluster labels, queues or administrator service are required.
+
+Responsibility and implemented behavior
+
+execution.pbs owns original lookup, common site/node observations, per-command
+selection, one native submission, original inspection and explicit queued-job
+adjustment. execution.placement collects compute-origin facts and evaluates
+the physical/native conditions. It also performs the pre-payload check on the
+actual execution host. research_files translates file grants and presents
+these results; it no longer owns a separate placement/observation path.
+
+Each new command restricts the operator's destinations by exact input/runtime
+availability and any explicit destination, then obtains current native facts
+and bounded parallel actual-node observations. CPU activity, resident processes,
+available memory, memory pressure, identity, time and coverage are checked.
+PBS-free status alone cannot qualify availability. Failed, stale, wrong-host,
+malformed or incomplete observations exclude that destination. Equal eligible
+destinations have no persistent preference. Slow failed peers permit one bounded
+refresh of responders; expiry never permits a default fallback or endless retry.
+
+Service UID/exact-cgroup exceptions need site qualification. They affect the
+resident-process count; aggregate CPU and memory use remain visible. Concurrent
+standard observation processes are recognized by same UID, interpreter, exact
+control arguments and short lifetime, without a scientific workload-name list.
+This operational distinction is not adversarial process attestation.
+
+Scientific callers supply ordinary exclusive/shared requirements, predicted
+demand, thread settings and input eligibility. The common layer does not infer
+a scientific role or decide whether research should continue. Native reservation
+is recorded separately from demand and actual use. Qualified whole-host memory
+reservation must cover all native CPU pools on that physical host. Simultaneous
+observers can choose the same available node; PBS owns that allocation race.
+
+The launch script rechecks physical occupancy after queueing and before starting
+the payload. Refusal retains startup evidence, exits 125 and leaves started_at
+null. It neither kills an already-running computation nor creates a replacement.
+Original lookup precedes probing, including with unavailable observation policy.
+Changed intent, resources or eligibility cannot reuse the original name. Input
+locality bounds initial selection and explicit later adjustments. PR377's
+per-original record framing and PR387's locality protections remain intact.
+
+Portable validation
+
+All 77 common PBS/placement controls pass on the final implementation. They cover
+fresh choices across successive commands, outside-PBS load, unavailable/invalid
+observations, locality, one-submission concurrency, delayed startup refusal,
+bounded refresh, shared consumables and original re-entry without probing.
+All 87 hosted/ordinary-file controls are covered by the final run's 86 passes
+and the corrected original-stop fixture's targeted pass. The fixture had
+changed legacy compute_host while retaining a contradictory explicit default;
+the corrected profile preserves the original cancellation/read proposition.
+
+All 34 DSH controls are covered by 33 passes and the corrected remote-PBS smoke
+control's targeted pass. Its stalled original-job query now preserves the new
+initial native site queries. TypeScript compilation passes. The CI PBS job now
+includes placement controls within its existing portable, credential-free scope.
+No scientific release or independent-review claim follows from these tests.
+
+Native receiving and limits
+
+Read-only receiving used the two existing PBS sites and actual compute-origin
+observations over the authorized numerical pool. Existing service processes,
+process visibility, memory pressure and observation routes were examined;
+the shared production profile and active scientific controllers were unchanged.
+
+Two new independent direct/hosted controls use frozen producer
+456d40b4ce51824008513aee236f97899058cca5, separate workspaces and the existing
+qualified numerical runtime. Both eligible destinations expose the exact staged
+source and input bytes and executable runtime. Both submissions were accepted
+with original identities and qualified whole-host reservations. At the latest
+read they remain queued because another native allocation acquired memory after
+the fresh observations. Queueing is not scientific failure or execution success.
+Cold direct/hosted re-entry preserves both original requests and job IDs; direct
+re-entry also succeeds with observation disabled. No duplicate was submitted.
+
+Payload startup, completion, nonoverlapping execution and subsequent release
+remain pending for these originals. Their frozen producer also precedes the
+final malformed-peer/refresh fixes, which have portable qualification only.
+Do not count the queued five-test command as a scientific gate pass. Previously
+passed remote common mathematical controls at 2a6527b96 may be reused only after
+checking unchanged scientific sources/inputs and recording the controller-only
+delta separately. Final publication records the actual common gate outcome.
+
+Remaining handoffs, in order
+
+1. Independently receive PR387 and this implementation. Finish observation of
+   the two accepted originals; retain any startup refusal as an operational
+   nonresult. Qualify native multi-destination distribution and shared-policy
+   operation on the final controller where existing evidence does not cover it.
+2. Receive the single operator configuration and actual new/idle callers on
+   each side, with matching controller source, compute routes, visibility,
+   service exceptions, reservations and exact input/runtime locality. Do not
+   widen case-local profiles or rewrite a running controller's frozen grants.
+3. Theory retains its qualified complete-verifier sharing exception and
+   whole-host open research policy. Numerical qualifies its own requirements
+   and testset-1/2 identification work. Full-chain/lattice receives actual
+   proposal -> numerical task -> retained evidence -> useful feedback calls.
+4. #246 retains whole-payload CPU/RSS completeness and remaining site receiving.
+   #236 retains dynamic scientific checkpoint decisions; useful continuation,
+   alternatives and stopping must be evidenced rather than reducing budgets.
+   #333 retains defensible conclusions for every historical lattice proposal.
+   #136 retains first-release identification requirements. None is closed by
+   this infrastructure implementation.
+
+The integration checkpoint inspected concurrent theory through a3b82e9e0.
+Its intervening central-square scientific diagnostics/reports do not modify
+this common execution boundary; no unrelated theory work is merged here.

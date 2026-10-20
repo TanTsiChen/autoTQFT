@@ -303,15 +303,14 @@ def _reservation(cluster, node, memory_bytes, sharing):
                node.get('whole_host_memory_bytes', 0) if sharing == 'exclusive' else 0)
 
 
-def _new_allocation(intent):
-    """Do not let a copied isolation minimum inflate new shared commands.
+def _new_allocation(intent, host):
+    """Check the allocation of one candidate, not every authorized host.
 
     Retained requests are matched before this check: their original allocation
     is still authoritative for inspection, reconnection and host-only recovery.
     """
-    if intent['sharing'] == 'shared' and any(
-            _memory_kib(value) > _memory_kib(intent['memory_bytes'])
-            for value in intent['reservations'].values()):
+    if (intent['sharing'] == 'shared' and
+            _memory_kib(intent['reservations'][host]) > _memory_kib(intent['memory_bytes'])):
         raise ValueError('Shared commands reserve their declared memory demand, rounded to KiB. '
                          'Remove the larger memory_reservation_bytes from the operator profile '
                          'or destination before new submission; keep the scientific estimate '
@@ -322,6 +321,19 @@ def _select(cluster, intent, *, native_constraints=None, queue=None):
     names = [key for key, node in cluster.destinations.items()
              if _host(node['compute_host']) in intent['compute_hosts']
              and (intent['destination'] is None or key == intent['destination'])]
+    rows, qualified = {}, []
+    for key in names:
+        try:
+            if native_constraints is None:  # Accepted originals keep their native allocation.
+                _new_allocation(intent, _host(cluster.destinations[key]['compute_host']))
+        except ValueError as error:
+            rows[key] = {'configuration': {'status': 'unavailable', 'reason': str(error)}}
+        else:
+            qualified.append(key)
+    if not qualified:
+        now = time.time()
+        raise PlacementUnavailable(dict(started_at=now, observed_at=now, destinations=rows))
+    names = qualified
     observed = observe(cluster, destinations=names, native_constraints=native_constraints, queue=queue)
     if cluster.observation is not None:
         now, lifetime = time.time(), cluster.observation['max_age_seconds']
@@ -339,7 +351,7 @@ def _select(cluster, intent, *, native_constraints=None, queue=None):
                 time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
             observed.pop('native')
             observed['native_error'] = {'message': 'Native capacity observation expired during node collection.'}
-    candidates, rows = [], {}
+    candidates = []
     for key in names:
         node, row = cluster.destinations[key], observed['destinations'][key]
         reserved_memory = intent['reservations'][_host(node['compute_host'])]
@@ -539,7 +551,6 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             raise ValueError('Use a new name for a changed PBS command or requirement.')
         return directory
     try:
-        _new_allocation(intent)
         node, observation = _select(cluster, intent)
     except (PlacementUnavailable, ValueError):
         # A concurrent same-name caller may have claimed the original while

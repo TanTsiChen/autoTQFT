@@ -163,9 +163,13 @@ its headroom. Ordinary shared commands request that demand rounded up to KiB.
 This is enforced by the common submission owner for direct and hosted callers,
 not only by recommended local profiles. A copied profile or destination
 `memory_reservation_bytes` that would increase this native allocation causes an
-actionable configuration error before creating a new original or calling
-`qsub`. Correct the operator minimum; do not lower the scientific estimate or
-change sharing mode just to evade the error. Native queue constraints still
+actionable configuration diagnostic for that candidate before calling `qsub`.
+Other qualified authorized destinations remain selectable. An explicitly
+selected invalid destination, or a pool with no qualified destination, returns
+`PlacementUnavailable`; hosted callers receive `not_submitted` with the same
+per-destination facts. No original is created. Correct the operator minimum;
+do not lower the scientific estimate or change sharing mode just to evade the
+error. Native queue constraints still
 qualify the actual allocation and are not silently converted into larger
 scientific demands.
 

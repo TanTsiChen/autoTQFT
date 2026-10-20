@@ -37,6 +37,63 @@ class PlacementTest(unittest.TestCase):
     def observations(self, rows, *, startup=False):
         (self.root/('startup-observations.json' if startup else 'observations.json')).write_text(json.dumps(rows))
 
+    def test_shared_minimum_only_disqualifies_its_own_destination(self):
+        self.two_nodes()
+        self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3
+        for index, options in enumerate(({'destination': 'default'}, {},
+                                        {'compute_hosts': [self.hostname]})):
+            with self.subTest(options=options):
+                name = 'healthy'+str(index)
+                directory = self.submit(name=name, **options)
+                request = json.loads(Path(directory, 'request.json').read_bytes())
+                self.assertEqual(request['compute_host'], self.hostname)
+                self.assertEqual(request['memory_reservation_bytes'], 1025)
+                placement = json.loads(Path(directory, 'placement.json').read_bytes())
+                if not options:
+                    self.assertIn('Shared commands reserve',
+                                  placement['destinations']['second']['configuration']['reason'])
+                    # Initial selection must not silently narrow later host authorization.
+                    self.assertEqual(request['compute_hosts'], sorted([self.hostname, 'compute-b']))
+                before = {p.name: p.read_bytes() for p in Path(directory).iterdir() if p.is_file()}
+                self.assertEqual(self.submit(name=name, **options), directory)
+                self.assertEqual({p.name: p.read_bytes() for p in Path(directory).iterdir() if p.is_file()}, before)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 3)
+        probes = [json.loads(line) for line in (self.root/'probes.jsonl').read_text().splitlines()]
+        self.assertTrue(all(row['host'] == self.hostname for row in probes), probes)
+
+    def test_shared_minimum_and_native_contention_remain_distinct(self):
+        self.two_nodes()
+        self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3
+        nodes = json.loads((self.root/'vnodes.json').read_bytes())
+        nodes[self.hostname]['resources_assigned'] = {'ncpus': 64}
+        (self.root/'vnodes.json').write_text(json.dumps(nodes))
+        with self.assertRaises(pbs.PlacementUnavailable) as raised:
+            self.submit()
+        rows = raised.exception.facts['destinations']
+        self.assertEqual(rows['default']['physical']['status'], 'available')
+        self.assertNotEqual(rows['default']['native']['status'], 'available')
+        self.assertIn('Shared commands reserve', rows['second']['configuration']['reason'])
+        self.assertFalse(any(row[0] == 'qsub' for row in self.calls()))
+        self.assertFalse((self.root/'jobs/probe').exists())
+        # Once capacity returns, the unchanged scientific request is usable.
+        del nodes[self.hostname]['resources_assigned']
+        (self.root/'vnodes.json').write_text(json.dumps(nodes))
+        self.submit()
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+
+    def test_selected_invalid_shared_minimum_never_falls_back_to_another_host(self):
+        self.two_nodes()
+        self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3
+        for options in ({'destination': 'second'}, {'compute_hosts': ['compute-b.example.invalid']}):
+            with self.subTest(options=options), self.assertRaises(pbs.PlacementUnavailable) as raised:
+                self.submit(**options)
+            self.assertEqual(set(raised.exception.facts['destinations']), {'second'})
+            self.assertIn('Shared commands reserve',
+                          raised.exception.facts['destinations']['second']['configuration']['reason'])
+        self.assertFalse((self.root/'calls.jsonl').exists())
+        self.assertFalse((self.root/'probes.jsonl').exists())
+        self.assertFalse((self.root/'jobs/probe').exists())
+
     def test_native_fqdn_selector_survives_submit_retarget_and_profile_round_trip(self):
         self.two_nodes()
         selector = 'compute-b.example.invalid'

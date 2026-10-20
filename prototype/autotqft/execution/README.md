@@ -14,13 +14,14 @@ This separation does not apply to the local development machine: local tasks
 may coexist within its shared authorized resource allocation. The two uses
 share this implementation.
 
-The caller selects the executor explicitly. Project numerical computation,
-including approximate numerical tests, uses an authorized remote PBS allocation
-under the [execution policy](../../../AGENTS.md#validation); pure local controls
-and other authorized local commands can use `local`. Loading a cluster profile
-does not route work, and a failed or waiting command does not trigger fallback
-to another executor. PBS owns scheduling at the remote destination; the local
-occupancy pool is not layered over it.
+The caller selects the executor explicitly using the
+[test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution)
+and the command's authorized resources. Known-light numerical regression tests
+may run locally; a numerical module label does not require PBS. Loading a cluster
+profile does not route work, and a failed or waiting command does not trigger
+fallback to another executor. PBS owns scheduling at the remote destination;
+the local occupancy pool is not layered over it. Ordinary local tests need no
+new submission wrapper.
 An idle-host probe informs the caller but acquires no resource. Qualified native
 admission must protect concurrent submissions. Initial submission currently
 selects one authorized host; native pool selection remains under #346.

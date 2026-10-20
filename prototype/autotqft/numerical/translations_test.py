@@ -107,6 +107,87 @@ class ScalarBlockComposition(unittest.TestCase):
 
 
 class TranslationBlocks(unittest.TestCase):
+    def test_numpy_integer_selections_preserve_physical_spectra_and_measurements(self):
+        h = Hamiltonian(interpret(periodic(length=4)))
+        charges = np.tile(np.array([0, 1], dtype=np.int64), (4, 1))
+        physical_full = reference(h.model)
+        for integer in (np.int8, np.int16, np.int32, np.int64,
+                        np.uint8, np.uint16, np.uint32, np.uint64):
+            with self.subTest(integer=integer):
+                target = np.array([2], dtype=integer)
+                action, rows = h.sector(charges, target, moduli=np.array([1], dtype=integer))
+                physical = physical_full[np.ix_(rows, rows)]
+                np.testing.assert_allclose(action @ np.eye(len(rows)), physical, atol=1e-12, rtol=0)
+                family = h.translations(np.array([0], dtype=integer), charges=charges,
+                    target=target, moduli=np.array([1], dtype=integer))
+                translation = physical_translation(h.basis, [4], 0)[np.ix_(rows, rows)]
+                energies = []
+                for k in range(4):
+                    # The arithmetic caller produces array scalars, as in a
+                    # symmetry-related momentum obtained by a matrix product.
+                    momentum = np.eye(1, dtype=integer) @ np.array([k], dtype=integer)
+                    block, coordinates = family.sector(momentum)
+                    self.assertTrue(all(type(value) is int for value in coordinates.momenta))
+                    q = coordinates.expand(np.eye(block.shape[0], dtype=block.dtype))
+                    projector = sum(np.exp(-2j*np.pi*k*r/4)*np.linalg.matrix_power(translation, r)
+                                    for r in range(4))/4
+                    np.testing.assert_allclose(q @ q.conj().T, projector, atol=1e-12, rtol=0)
+                    matrix = block @ np.eye(block.shape[0], dtype=block.dtype)
+                    e, v = linalg.eigh(matrix)
+                    np.testing.assert_allclose(physical @ q, q @ matrix, atol=1e-12, rtol=0)
+                    energies.extend(e)
+                    if not len(e):
+                        continue
+                    columns = coordinates.expand(v)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'states.npz'
+                        vectors.save(path, columns, h.basis, indices=rows)
+                        loaded, basis, retained_rows = vectors.load(path)
+                        np.testing.assert_array_equal(loaded, columns)
+                        measured = vectors.entropy(loaded, basis, indices=retained_rows, region=[0])
+                    p = np.sum(abs(loaded[((rows//8) % 2) == 1])**2, axis=0)
+                    expected = -sum(np.where(x > 0, x*np.log(np.maximum(x, 1e-300)), 0.)
+                                    for x in (p, 1-p))
+                    np.testing.assert_allclose([s['entropy_nats'] for s in measured['states']],
+                                               expected, atol=1e-12, rtol=0)
+                np.testing.assert_allclose(sorted(energies), linalg.eigvalsh(physical), atol=1e-12, rtol=0)
+
+    def test_integer_normalization_preserves_signed_and_large_modular_charges(self):
+        h = Hamiltonian(interpret(periodic(length=4)))
+        _, signed = h.sector([[-1, 1]]*4, np.array([-2], dtype=np.int64))
+        _, ordinary = h.sector([[0, 1]]*4, [1])
+        np.testing.assert_array_equal(signed, ordinary)
+        action, modular = h.sector([[0, 1]]*4, np.array([1], dtype=np.uint64),
+                                  moduli=np.array([2**63], dtype=np.uint64))
+        np.testing.assert_array_equal(modular, ordinary)
+        np.testing.assert_allclose(action @ np.eye(4), reference(h.model)[np.ix_(ordinary, ordinary)],
+                                   atol=1e-12, rtol=0)
+
+    def test_symmetry_integer_inputs_reject_nonintegers_and_invalid_ranges(self):
+        h = Hamiltonian(interpret(periodic(length=4)))
+        charges = [[0, 1]]*4
+        family = h.translations([0], charges=charges, target=[2])
+        for value in (True, False, np.bool_(True), 1., np.float64(1.), '1',
+                      np.nan, np.array([1])):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    family.sector([value])
+                with self.assertRaises(ValueError):
+                    h.translations([value], charges=charges, target=[2])
+                with self.assertRaises(ValueError):
+                    h.sector(charges, [value])
+                with self.assertRaises(ValueError):
+                    h.sector(charges, [2], moduli=[value])
+        for value in (np.int64(-1), np.int64(4), np.uint64(2**63)):
+            with self.assertRaises(ValueError):
+                family.sector([value])
+        for value in (np.int64(0), np.int64(-2)):
+            with self.assertRaises(ValueError):
+                h.sector(charges, [2], moduli=[value])
+        for axes in (np.array([0, 0]), np.array([1]), np.array([-1])):
+            with self.assertRaises(ValueError):
+                h.translations(axes, charges=charges, target=[2])
+
     def compare(self, document, axes, **selection):
         model = interpret(document); h = Hamiltonian(model)
         full = reference(model)

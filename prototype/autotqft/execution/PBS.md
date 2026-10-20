@@ -46,9 +46,9 @@ PBS owns waiting and release; access recovery inspects the original accepted
 job rather than submitting a replacement after a lost reply.
 
 Theory's [execution policy](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
-permits shared-host complete verification under characterized requirements.
-Other theory research keeps whole-host admission. This scientific policy does
-not apply automatically to numerical or full-chain commands; no role or
+permits remote shared-host complete verification under characterized requirements.
+Other remote theory research keeps whole-host admission. This scientific policy
+does not apply automatically to numerical or full-chain commands; no role or
 algorithm classifier belongs in the common executor.
 
 The shared command owner is implemented. Uniform concurrent-admission receiving
@@ -86,10 +86,12 @@ availability there. The executor neither inspects scientific arrays nor copies
 them; identical path strings do not establish availability. This restriction
 does not implement scheduler-selected initial pool placement.
 
-The caller explicitly selects the executor. Project numerical computation uses
-authorized remote allocations under the [execution policy](../../../AGENTS.md#validation).
-Loading a private profile alone does not route work; no local resource shortage,
-failure or resource estimate triggers automatic fallback between executors.
+The caller explicitly selects the executor under the
+[test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution).
+Known-light local checks do not require PBS merely because they contain numerical
+operations. Loading a private profile alone does not route work; no local
+resource shortage, failure or resource estimate triggers automatic fallback
+between executors.
 
 ## Private site configuration
 
@@ -168,9 +170,10 @@ the same authority can stage the cutover without cloning the authority.
 
 ## Physical host separation
 
-Login/submission nodes only submit and inspect jobs or stage files. Scientific
-programs run in PBS allocations. The operator configures authorized destinations
-in the common private file and may require disjoint hosts for different callers.
+For this remote backend, login/submission nodes only submit and inspect jobs or
+stage files; scientific programs run in PBS allocations. The operator configures
+authorized destinations in the common private file and may require disjoint
+hosts for different callers.
 Where that policy applies, different queues or directories do not establish
 physical separation. The common adapter does not require theory/numerical host
 partitioning at every site. Existing private assignments remain in force until

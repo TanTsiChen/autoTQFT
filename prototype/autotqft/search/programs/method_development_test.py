@@ -1832,6 +1832,91 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             ("field-coordinates", BRAIDED, spec, "PROVED", {}),
         ], reuse=True)
 
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
+    def test_common_field_method_calculation_revision_and_reuse(self):
+        """A computed basis change, not copied output or a registered constructor.
+
+        Omitting the induced R change preserves pentagons but breaks hexagons.
+        Corrected source and later reuse must pass the ordinary full verifier.
+        This known Rep(A4) control establishes no novelty or live-agent behavior.
+        """
+        from autotqft.backends import category_execution
+        from autotqft.verification.category_test import field_a4
+        _, spec = field_a4()
+        source = '''import json
+from fractions import Fraction
+def construct(p):
+    with open('parent.json', encoding='utf-8') as handle: s = json.load(handle)['spec']
+    def u(a,b,c,i):
+        return 2 if (a,b,c,i) == ('3','3','3','1') else 1
+    def scale(value, factor):
+        if 'rat' in value:
+            q = Fraction(*value['rat']) * factor
+            return {'rat': [q.numerator,q.denominator]}
+        assert set(value) == {'coordinates'}
+        return {'coordinates': [[q.numerator,q.denominator]
+            for pair in value['coordinates'] for q in [Fraction(*pair)*factor]]}
+    for key,value in s['F'].items():
+        a,b,c,d,e,f,alpha,beta,gamma,delta = key.split('|')
+        s['F'][key] = scale(value,Fraction(u(a,b,e,alpha)*u(e,c,d,beta),
+                                         u(b,c,f,gamma)*u(a,f,d,delta)))
+    # transform R
+    return s
+'''
+        corrected = source.replace('# transform R', '''for key,value in s['R'].items():
+        a,b,c,alpha,beta = key.split('|')
+        s['R'][key] = scale(value,Fraction(u(a,b,c,alpha),u(b,a,c,beta)))''')
+        namespace = {}
+        exec(corrected, namespace)
+        with patch('builtins.open', return_value=io.StringIO(json.dumps({'spec': spec}))):
+            expected = namespace['construct']({})
+        self.assertNotEqual(expected['F'], spec['F'])
+        self.assertNotEqual(expected['R'], spec['R'])
+        statement = dict(STATEMENT, subject='Exact fusion-basis change of known Rep(A4)',
+            assumptions=['Complete source-row N/F/R and diagonal invertible fusion-basis maps.'],
+            theorem_dependencies=[], intended_benefit='Qualify calculation, corrective feedback and reuse.',
+            input_domain={'description':'Selected known control',
+                          'parameter_schema':{'type':'object','additionalProperties':False}})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            parent_root = root/'parents'/'a4'
+            parent_root.mkdir(parents=True)
+            parent = category_execution.verify_record(CI.source_bytes(spec), braided=True)
+            self.assertEqual(parent.outcome, 'PROVED')
+            RECORD.retain(parent, parent_root/RECORD.FILE)
+            producer = WORKER.Worker(root/'producer', PROGRAM)
+            receiver = WORKER.Worker(root/'receiver', PROGRAM)
+            self.addCleanup(producer.close)
+            self.addCleanup(receiver.close)
+            inputs = {'parent.json': RECORD.reference(parent)['artifact_id']}
+            with patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS': str(root/'parents'),
+                                        'AUTOTQFT_METHOD_ROOTS': str(producer.run_root)}), \
+                    patch.object(EXECUTION, 'resolve_parameter', side_effect=AssertionError('complete output invoked completion')):
+                _propose(producer, source, name='basis-research', statement=statement)
+                attempt = _call(producer, 'run_method', dict(name='basis-research', slots=1,
+                    parameters=[{}], input_files=inputs))
+                rejected = _call(producer, 'validate', {'candidate_record_id': attempt['candidates'][0]['candidate_record_id']})
+                self.assertEqual(rejected['verification_outcome'], 'DISPROVED')
+                feedback = _call(producer, 'feedback', {'name':'basis-research'})['experiments'][0]
+                self.assertEqual(feedback['outcome_class'], 'mathematical_counterexample')
+                checks = {row['stage']: row['outcome'] for row in feedback['diagnosis']['checks']}
+                self.assertEqual(checks, {'intake':'PROVED','fusion':'PROVED','braiding':'DISPROVED'})
+                _call(producer, 'revise_method', dict(name='basis-research', python_source=corrected,
+                    rationale='Transform R in the same fusion bases as F.',
+                    addresses=[attempt['experiments'][0]['reference']]))
+                for worker, verb, selection in ((producer, 'run_method', {}),
+                                                (receiver, 'apply_method', {'method_root':'producer'})):
+                    attempt = _call(worker, verb, dict(selection, name='basis-research', version=2,
+                        slots=1, parameters=[{}], input_files=inputs))
+                    result = _call(worker, 'validate', {'candidate_record_id': attempt['candidates'][0]['candidate_record_id']})
+                    self.assertEqual(result['verification_outcome'], 'PROVED')
+                    self.assertEqual(result['identity']['status'], 'not_computed')
+                    with patch.object(subprocess, 'Popen', side_effect=AssertionError('cold read ran algebra')):
+                        exported = category_input.export_category_input(worker.run_root/result['complete_verification_root'])
+                    self.assertEqual(exported['complete_presentation'], expected)
+            self.assertEqual((parent_root/RECORD.FILE).read_bytes(), parent.raw)
+
     def test_method_listing_isolates_unreadable_indexes(self):
         with tempfile.TemporaryDirectory() as temporary:
             producer = WORKER.Worker(Path(temporary) / "prior", PROGRAM)

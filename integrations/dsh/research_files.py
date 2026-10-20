@@ -37,22 +37,35 @@ class Files:
         # This local canonical path checks grant separation. PBS job identities
         # use the configured owner-side root, including its unresolved aliases.
         # All destinations share this file owner, runtime and PBS control site.
-        # Host selection is an explicit research action within operator grants.
+        # C owns observation and placement for direct and hosted callers alike.
         destinations = config.get('pbs_destinations', {})
-        self.pbs_observer = config.get('pbs_observer')
-        if self.pbs is None and (destinations or self.pbs_observer):
+        if self.pbs is None and (destinations or config.get('pbs_observer')):
             raise ValueError('PBS destinations require a selected PBS profile.')
         if self.pbs is not None:
             if (not isinstance(destinations, dict) or 'default' in destinations or
                     any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', k)
-                        or not isinstance(v, dict) or set(v) != {'compute_host'}
+                        or not isinstance(v, dict)
                         for k, v in destinations.items())):
                 raise ValueError('Use named authorized PBS hosts; default is the selected profile.')
-            self.pbs_hosts = {'default': self.pbs['compute_host'],
-                              **{k: v['compute_host'] for k, v in destinations.items()}}
-            if self.pbs_observer is not None:
-                if not isinstance(self.pbs_observer, str) or not Path(self.pbs_observer).is_absolute():
-                    raise ValueError('Select an absolute operator-owned host observation executable.')
+            # Read legacy host grants for original-job access. A legacy text
+            # probe cannot qualify a fresh submission; the common profile now
+            # owns structured, compute-origin observations.
+            if destinations:
+                if set(destinations) & set(self.pbs.get('destinations', {})):
+                    raise ValueError('Declare each destination once in the common PBS profile.')
+                self.pbs = dict(self.pbs, destinations={**self.pbs.get('destinations', {}), **destinations})
+            cluster = self.pbs_cluster()
+            self.pbs_hosts = {key: node['compute_host'].lower().split('.')[0]
+                              for key, node in cluster.destinations.items()}
+            for node in cluster.destinations.values():
+                if node.get('observer'):
+                    # C accepts one observer program with no configured operands.
+                    # Check every alias/ancestor and pin the canonical program
+                    # into both observation and retained startup. Missing retired
+                    # observers must not prevent reading or reusing originals.
+                    path = operator_path(node['observer'][0], self.workspace, strict=False)
+                    node['observer'] = [str(path)]
+            self.pbs = dict(self.pbs, destinations=cluster.destinations)
         # Bind the operator's launcher before C or DSH changes cwd. A missing
         # selection stays absent; execution may not discover a workspace copy.
         launcher = config.get('bubblewrap', 'bwrap')
@@ -171,7 +184,7 @@ class Files:
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)]
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
-    def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None):
+    def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None, sharing=None):
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -182,7 +195,7 @@ class Files:
         command = self.command(source, env)
         if self.pbs is not None:
             from autotqft.execution import pbs
-            cluster = self.pbs_cluster(destination)
+            cluster = self.pbs_cluster()
             eligible = self.pbs_hosts if eligible_destinations is None else eligible_destinations
             if eligible_destinations is not None and (
                     not isinstance(eligible, (list, tuple)) or not eligible or
@@ -194,11 +207,15 @@ class Files:
             try:
                 pbs.submit(cluster, name, command, cwd=str(self.workspace),
                            memory_bytes=memory_bytes, threads=threads, env=env,
-                           compute_hosts=[self.pbs_hosts[key] for key in eligible])
+                           compute_hosts=[self.pbs_hosts[key] for key in eligible],
+                           destination=destination, sharing=sharing)
+            except pbs.PlacementUnavailable as error:
+                return dict(name=name, status='not_submitted', placement=error.facts,
+                            message='No destination currently qualifies; a new attempt will observe again.')
             except (OSError, subprocess.SubprocessError) as error:
                 return control_unavailable(name, 'submit', error)
             return self.pbs_job(name)
-        if destination is not None or eligible_destinations is not None:
+        if destination is not None or eligible_destinations is not None or sharing is not None:
             raise ValueError('Destination selection applies to PBS commands.')
         from autotqft.execution import local
         self.pool.resolve(strict=True)
@@ -257,40 +274,26 @@ class Files:
             return {'backend': 'local', 'destinations': [],
                     'message': 'This research uses the local execution pool.'}
         if destination is None:
-            return {'backend': 'pbs', 'destinations': list(self.pbs_hosts), 'default': 'default'}
+            return {'backend': 'pbs', 'destinations': list(self.pbs_hosts)}
         from autotqft.execution import pbs
-        cluster = self.pbs_cluster(destination)
-        try:
-            facts = pbs.observe(cluster)
-        except (OSError, subprocess.SubprocessError) as error:
-            facts = {'status': 'observation_unavailable', 'control_operation': 'site',
-                     'control_error': pbs.control_error(error)}
-        result = {'destination': destination, **facts,
-                  'physical_occupancy': {'status': 'unknown',
-                     'message': 'PBS observations alone do not show non-PBS computations.'}}
-        if cluster.memory_reservation_bytes is not None:
-            result['memory_reservation_bytes'] = cluster.memory_reservation_bytes
-        if self.pbs_observer is not None:
-            # The operator owns this short read-only probe, including any site
-            # access restrictions. The agent cannot supply a control command.
-            try:
-                probe = operator_path(self.pbs_observer, self.workspace)
-                observed = subprocess.run([str(probe), cluster.compute_host],
-                                          capture_output=True, text=True, timeout=30)
-                result['physical_occupancy'] = {
-                    'observed_at': time.time(), 'exit_code': observed.returncode,
-                    'stdout': observed.stdout[-16000:], 'stderr': observed.stderr[-4000:]}
-            except (OSError, subprocess.SubprocessError) as error:
-                result['physical_occupancy'] = {'status': 'observation_unavailable',
-                                              'control_error': pbs.control_error(error)}
+        if not isinstance(destination, str) or destination not in self.pbs_hosts:
+            raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
+        observed = pbs.observe(self.pbs_cluster(), destinations=[destination])
+        result = {'destination': destination,
+                  'physical_occupancy': observed['destinations'][destination]}
+        if 'native' in observed:
+            result.update(observed['native'])
+            physical_host = self.pbs_hosts[destination]
+            result['vnodes'] = {key: row for key, row in result['vnodes'].items()
+                if row.get('resources_available', {}).get('host', '').lower().split('.')[0] == physical_host}
+        else:
+            result.update(status='observation_unavailable', control_operation='site',
+                          control_error=observed['native_error'])
         return result
 
-    def pbs_cluster(self, destination=None):
+    def pbs_cluster(self):
         from autotqft.execution import pbs
-        key = 'default' if destination is None else destination
-        if not isinstance(key, str) or key not in self.pbs_hosts:
-            raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
-        return pbs.Cluster(**dict(self.pbs, compute_host=self.pbs_hosts[key]))
+        return pbs.Cluster(**self.pbs)
 
     def pbs_job(self, name, *, stop=False, destination=None):
         """Use C's original job directory, not a second host job registry.
@@ -300,7 +303,9 @@ class Files:
         local mount cannot establish absence or authorize a replacement.
         """
         from autotqft.execution import pbs
-        cluster = self.pbs_cluster(destination)
+        cluster = self.pbs_cluster()
+        if destination is not None and (not isinstance(destination, str) or destination not in self.pbs_hosts):
+            raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
@@ -343,7 +348,7 @@ class Files:
                 pbs.stop(cluster, str(job))
             if destination is not None:
                 operation = 'adjust'
-                facts = pbs.retarget(cluster, str(job))
+                facts = pbs.retarget(cluster, str(job), destination=destination)
             else:
                 operation = 'inspect'
                 facts = pbs.inspect(cluster, str(job))
@@ -380,7 +385,7 @@ class Files:
         for key in ('comment', 'queued_at', 'hold_types', 'queue', 'execution_host',
                     'execution_vnode', 'started_at', 'adjustment_error',
                     'control_operation', 'control_error', 'submission_diagnostic', 'message',
-                    'output_tail', 'output_error'):
+                    'output_tail', 'output_error', 'startup'):
             if facts.get(key) is not None:
                 result[key] = facts[key]
         for key in ('resources', 'usage'):
@@ -582,10 +587,10 @@ def remote_call(config, operation, arguments):
             'files': records, 'remote_originals': result}
 
 
-def operator_path(path, workspace):
+def operator_path(path, workspace, *, strict=True):
     """Resolve operator authority outside mutable research paths and aliases."""
     path = Path(path).absolute()
-    resolved = path.resolve(strict=True)
+    resolved = path.resolve(strict=strict)
     # Check both the target and the entries used to find it. A symlink inside
     # research can redirect a later call even if its current target is outside.
     pending, checked = [path, resolved], set()
@@ -595,9 +600,10 @@ def operator_path(path, workspace):
         checked.add(entry)
         # Resolve its directory without following the entry itself: both a
         # replaceable link and its target matter, including paths using '..'.
-        located = entry.parent.resolve(strict=True) / entry.name
+        located = entry.parent.resolve(strict=strict) / entry.name
         if located.is_relative_to(workspace):
-            raise ValueError('Operator configuration must be separate from the writable research workspace.')
+            raise ValueError('Operator configuration must be separate from the writable research workspace, '
+                             'outside every mutable alias.')
         pending.extend(entry.parents)
         if entry.is_symlink():
             pending.append(entry.parent / entry.readlink())

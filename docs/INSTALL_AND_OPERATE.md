@@ -134,16 +134,26 @@ parallel-child replication and comparable complete-path measurements. Allow
 several such jobs on one theory host when aggregate requests fit with headroom.
 Finite work is not constant-cost arithmetic or a universally tight peak estimate.
 Exact input encoding/root isolation needs its own measured requirement, not an
-assumption that it costs the same as verification. A materially uncertain job
-can still need conservative isolation; this is not a blanket verifier policy.
+assumption that it costs the same as verification. Imperfect estimates require
+reasonable headroom and observation, not blanket whole-host reservations.
 
-For remote theory research, only complete-input fixed-work exact verification
-qualifies for shared-host admission. Symbolic completion, elimination, open
-search and root encoding retain one-task-per-physical-host admission; fixed
-input alone is not an exemption.
-That is not one task across the whole theory pool: configure multiple qualified
-theory destinations, separate from numerical and login hosts, and let callers
-select using native queue/resource observations without per-job owner approval.
+Use command-specific CPU and memory requirements for ordinary shared-host
+admission, including numerical and full-chain work. An uncertain theory memory
+estimate does not justify reserving the entire host. Estimate the actual next
+operation with reasonable headroom, observe its growth and reconsider work at
+meaningful checkpoints. A concrete need for isolation must be explicit; a
+theory/module label does not establish it. Configure the available destinations
+and their existing queue/server routes, separately from login hosts. The common
+executor selects each new command using current compute-local observations and
+native allocation facts, without per-job owner approval.
+The common submission owner excludes a destination from new shared placement
+when a copied profile or destination minimum would inflate its KiB-rounded memory
+allocation. Other qualified authorized destinations remain usable; the refused
+candidate has a configuration diagnostic, separate from capacity contention.
+Remove that arbitrary minimum from the operator configuration; do not lower the
+scientific estimate. Earlier accepted originals keep their requests and IDs and
+remain readable/reusable. This rule applies to direct, hosted and all three
+scientific callers; local configuration describes the available site and grants.
 Qualify the required isolation outcome rather than one PBS placement flag.
 An ordinary reservation
 of the host's complete schedulable resources, including a shared consumable
@@ -172,6 +182,12 @@ command still needs its own workload/occupancy assessment; a small successful
 proof is not a general memory estimate or a requirement to rerun a pilot for
 every larger input. Runtime thread capacity is not phase concurrency: the
 qualified arithmetic may require a serial phase, as its progress records show.
+
+Qualify the common profile's compute observation routes and service exclusions
+before new submissions; see the [placement configuration](../prototype/autotqft/execution/PBS.md#private-site-configuration).
+Each new task scans its eligible nodes. A missing observer refuses new placement
+while original-job reads remain available. Roll out the repaired short-lived
+controller to each actual caller without rewriting its frozen science or jobs.
 
 When handing an existing theory campaign a remote execution option, provide the
 private profile/environment locator, the received command adapter, and the
@@ -3182,9 +3198,10 @@ qualifies actual capacity, occupancy, placement and confinement; subsequent
 research reviews the relevant current observations without repeating setup.
 Scheduler requests and recorded usage are not proof of physical capacity or
 enforcement. Inspect the original job after a control interruption; do not
-rename and resubmit an uncertain calculation. Native remote agent receiving
-and site isolation remain open under #247 and #246. Optional whole-host
-exclusivity in #251 is qualified separately; do not make that mechanism a
+rename and resubmit an uncertain calculation. Bounded native remote agent
+receiving closed #247; per-command placement and site-capacity/accounting
+receiving remain under #346/#246. Optional whole-host exclusivity in #251
+is deferred; do not make that mechanism a
 universal prerequisite for an otherwise qualified numerical allocation.
 
 For local inference with a remote scientific workspace, select an optional
@@ -3596,10 +3613,10 @@ command, observed cost and available authorized resources. Follow PBS's
 [physical-host and occupancy rules](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access)
 and coordinate aggregate capacity across concurrent researchers. Name the
 authorized alternative destinations, not only the first qualified host.
-For remote theory research, only complete-input fixed-work exact verification
-may share a host under command-specific resource estimates;
-completion/search/root encoding retains whole-host isolation. Keep that
-operational choice out of mathematical input and acceptance predicates. Distinguish
+Use command-specific resource estimates for shared-host work; completion,
+search, root encoding and uncertain memory do not by themselves require an
+entire host. Any concrete isolation requirement is explicit and stays outside
+mathematical input and acceptance predicates. Distinguish
 the predicted job footprint from any larger scheduler reservation used for
 site-specific admission isolation. Within a granted allocation, routine status
 reads and result retrieval need no repeated approval unless the grant says

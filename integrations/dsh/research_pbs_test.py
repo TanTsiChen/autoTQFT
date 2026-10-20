@@ -4,10 +4,12 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +19,7 @@ from unittest.mock import patch
 from research_files import Files, remote_call
 from research_files_test import linux_arguments_fixture
 from autotqft.execution import pbs
+from autotqft.execution.placement_test_support import profile as placement_profile, native_code, collecting_observer
 
 
 def fixture(root):
@@ -49,19 +52,21 @@ elif name == 'qdel':
         try: os.killpg(int(path.read_text()), signal.SIGTERM)
         except ProcessLookupError: pass
 '''
-    for name in ('qsub', 'qstat', 'qdel'):
+    body = body.replace("if name == 'qsub':", native_code()+"\nif name == 'qsub':")
+    for name in ('qsub', 'qstat', 'qdel', 'pbsnodes'):
         path = binaries / name
         path.write_text('#!' + sys.executable + '\n' + body)
         path.chmod(0o700)
-    hostname = subprocess.check_output(['hostname', '-s'], text=True).strip()
+    hostname = subprocess.check_output(['hostname', '-s'], text=True).strip().lower()
     return dict(work_root=str(jobs), pbs_bin=str(binaries), compute_host=hostname,
-                login_hosts=['login.example.invalid'], walltime_seconds=600)
+                login_hosts=['login.example.invalid'], walltime_seconds=600, **placement_profile(root))
 
 
 def recovery_fixture(root):
     """Two scheduler destinations; the admitted command really executes once.
 
-    The first destination has a queue-label mismatch, not memory pressure.
+    The first destination is initially eligible but its fixture job queues.
+    Explicit adverse controls introduce a queue-label mismatch.
     This is a controlled scheduler, not qualification of a live PBS site.
     """
     config = fixture(root)
@@ -97,7 +102,7 @@ elif name=='qstat':
     elif '-Bf' in sys.argv: print(json.dumps({'Server':{'server.example.invalid':{'default_queue':'example'}}}))
     elif waiting.exists() and sys.argv[-1]=='41.server.example.invalid':
         saved=json.loads(waiting.read_text())
-        record={'job_state':saved['state'],
+        record={'job_state':saved['state'],'queue':'example','server':'server.example.invalid',
           'qtime':'Mon Jan 01 00:00:00 2024','Hold_Types':'n','comment':'Not Running: Insufficient amount of resource: host',
           'Resource_List':{'select':saved['select'],'ncpus':1,'mem':'64mb','walltime':'00:10:00'}}
         record.update(saved.get('evidence',{}))
@@ -124,19 +129,24 @@ elif name=='qdel':
     if (root/'delayed-delete').exists():
         saved['state']='E';waiting.write_text(json.dumps(saved))
     else: waiting.unlink()
+elif name=='qmgr':
+    print('Resource main_pool\\n    type = boolean\\n    flag = h\\n\\nResource site_label\\n    type = string\\n    flag = h\\n\\nResource custom_memory\\n    type = long\\n    flag = nh')
 elif name=='pbsnodes':
     print(json.dumps({'nodes':{
-      'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb'}},
+      'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb','main_pool': not (root/'default-ineligible').exists()}},
       actual:{'state':'free','resources_available':{'host':actual,'ncpus':0,'mem':'60gb'}},
-      actual+'-main':{'state':'free','resources_available':{'host':actual,'main_pool':'True','ncpus':8,'mem':'@'+actual}},
+      actual+'-main':{'state':'free','resources_available':{'host':actual,'main_pool':'True','ncpus':8,'mem':'@'+actual,'site_label':'qualified','custom_memory':128}},
       'unrelated[0]':{'state':'offline','resources_available':{}}
     }}))
 '''
-    for name in ('qsub', 'qstat', 'qdel', 'qalter', 'pbsnodes'):
+    for name in ('qsub', 'qstat', 'qdel', 'qalter', 'pbsnodes', 'qmgr'):
         path = root/'pbs-bin'/name
         path.write_text('#!'+sys.executable+'\n'+body)
         path.chmod(0o700)
-    return {**config, 'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
+    settings = placement_profile(root, {'default': 'unavailable', 'alternate': actual})
+    del settings['destinations']['alternate']  # Exposed through the hosted grant below.
+    return {**config, **settings,
+            'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
 
 
 class PBSFilesTest(unittest.TestCase):
@@ -165,7 +175,7 @@ class PBSFilesTest(unittest.TestCase):
             with patch.object(pbs, 'stop') as stop:
                 files.job('original', stop=True)
                 self.assertEqual(stop.call_args.args[1], str(alias/'original'))
-            with patch.object(pbs, 'retarget', wraps=pbs.inspect) as adjust:
+            with patch.object(pbs, 'retarget', wraps=lambda cluster, directory, **unused: pbs.inspect(cluster, directory)) as adjust:
                 files.job('original', destination='default')
                 self.assertEqual(adjust.call_args.args[1], str(alias/'original'))
             other = self.root/'other'; other.mkdir()
@@ -757,11 +767,40 @@ print(os.environ['OMP_NUM_THREADS'])
 
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
+    def test_custom_collector_startup_through_hosted_owner(self):
+        self.config['pbs']['destinations']['default']['observer'] = [collecting_observer(self.root)]
+        self.config['pbs']['launcher_python'] = sys.executable
+        self.config['pbs']['memory_reservation_bytes'] = 128*1024**3
+        self.files = Files(self.config)
+        self.files.write('work.py', 'import os\nfrom pathlib import Path\n'
+            'assert "_AUTOTQFT_OBSERVER_STARTUP" not in os.environ\nPath("payload").touch()\n')
+        self.files.run('custom', 'work.py', 64*1024**2, 1, sharing='exclusive')
+        result = self.wait('custom')
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertTrue((self.workspace/'payload').exists())
+        (self.workspace/'payload').unlink()
+        (self.root/'collector-case').write_text('research-ancestor')
+        self.files.run('adverse', 'work.py', 64*1024**2, 1, sharing='exclusive')
+        result = self.wait('adverse')
+        self.assertEqual(result['status'], 'failed', result)
+        self.assertEqual(result['command_exit']['exit_code'], 125)
+        self.assertIsNone(result['command_exit']['started_at'])
+        self.assertFalse((self.workspace/'payload').exists())
+        self.assertEqual(len(self.submissions()), 2)
+
     def test_host_uses_common_reservation_and_retains_original_requirements(self):
         self.config['pbs']['memory_reservation_bytes'] = 1024**3
         files = Files(self.config)
         files.write('work.py', 'import os\nprint(os.environ["OMP_NUM_THREADS"])\n')
-        files.run('reserved', 'work.py', 64*1024**2, 1)
+        refused = files.run('new-shared', 'work.py', 64*1024**2, 1)
+        self.assertEqual(refused['status'], 'not_submitted')
+        self.assertIn('Shared commands reserve',
+                      refused['placement']['destinations']['default']['configuration']['reason'])
+        self.assertFalse((files.pool/'new-shared').exists())
+        self.assertFalse((self.root/'calls.jsonl').exists())
+        # Reconnect to an original accepted under the earlier allocation policy.
+        with patch.object(pbs, '_new_allocation'):
+            files.run('reserved', 'work.py', 64*1024**2, 1)
         result = self.wait('reserved')
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['requirements']['memory_bytes'], 64*1024**2)
@@ -770,6 +809,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(result['output_tail'].strip(), '1')
         self.assertIn('select=1:ncpus=1:mpiprocs=1:ompthreads=1:mem=1048576kb:host='+self.config['pbs']['compute_host'],
                       self.submissions()[0])
+        self.assertEqual(files.run('reserved', 'work.py', 64*1024**2, 1)['name'], 'reserved')
         # A new profile cannot change the meaning of an accepted command.
         self.config['pbs']['memory_reservation_bytes'] = 2*1024**3
         changed = Files(self.config)
@@ -784,6 +824,28 @@ print(os.environ['OMP_NUM_THREADS'])
         result = self.wait('shared')
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['reservation']['memory_bytes'], result['requirements']['memory_bytes'])
+
+    def test_healthy_destination_runs_despite_another_destinations_shared_minimum(self):
+        settings = placement_profile(self.root, {'other': 'compute-b'})
+        self.config['pbs']['destinations'].update(settings['destinations'])
+        self.config['pbs']['destinations']['other']['memory_reservation_bytes'] = 64*1024**3
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\n'
+                         'with Path("executions.txt").open("a") as out: out.write("once\\n")\n')
+        for index, options in enumerate(({'destination': 'default'}, {})):
+            name = 'healthy'+str(index)
+            self.files.run(name, 'work.py', 64*1024**2, 1, **options)
+            result = self.wait(name)
+            self.assertEqual(result['status'], 'completed', result)
+            self.assertEqual(result['reservation']['memory_bytes'], 64*1024**2)
+            self.assertEqual(Files(self.config).run(name, 'work.py', 64*1024**2, 1, **options)['command_exit'],
+                             result['command_exit'])
+        refused = self.files.run('invalid', 'work.py', 64*1024**2, 1, destination='other')
+        self.assertEqual(refused['status'], 'not_submitted')
+        self.assertIn('Shared commands reserve',
+                      refused['placement']['destinations']['other']['configuration']['reason'])
+        self.assertEqual((self.workspace/'executions.txt').read_text(), 'once\nonce\n')
+        self.assertEqual(len(self.submissions()), 2)
 
     def test_first_submission_creates_the_pbs_operational_root(self):
         self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('original')\n")
@@ -854,7 +916,11 @@ print(os.environ['OMP_NUM_THREADS'])
         for field, value in (('walltime_seconds', 1200),
                              ('compute_host', 'different.example.invalid')):
             with self.subTest(field=field):
-                changed = Files({**self.config, 'pbs': {**self.config['pbs'], field: value}})
+                changed_profile = {**self.config['pbs'], field: value}
+                if field == 'compute_host':
+                    changed_profile['destinations'] = {'default': dict(
+                        self.config['pbs']['destinations']['default'], compute_host=value)}
+                changed = Files({**self.config, 'pbs': changed_profile})
                 with self.assertRaisesRegex(ValueError, 'changed PBS command'):
                     changed.run('original', 'work.py', 64*1024**2, 1)
                 observed = changed.job('original')
@@ -873,7 +939,7 @@ print(os.environ['OMP_NUM_THREADS'])
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args):
+            if 'qsub' in (options.get('input') or ''):
                 raise subprocess.TimeoutExpired(['private-transport'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
@@ -889,6 +955,36 @@ print(os.environ['OMP_NUM_THREADS'])
         with ThreadPoolExecutor(max_workers=2) as pool:
             values = list(pool.map(lambda _: Files(self.config).run('control', 'work.py', 64*1024**2, 1), range(2)))
         self.assertEqual(self.wait('control')['status'], 'completed', values)
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_busy_concurrent_observation_returns_the_original_hosted_job(self):
+        self.files.write('work.py', 'print("retained original")\n')
+        original_observe = pbs.observe
+        main_thread = threading.current_thread()
+        entered, finished = threading.Event(), threading.Event()
+        def delayed(cluster, **options):
+            if threading.current_thread() is not main_thread:
+                entered.set()
+                if not finished.wait(10):
+                    raise RuntimeError('Concurrent hosted original did not finish.')
+            return original_observe(cluster, **options)
+        with patch.object(pbs, 'observe', side_effect=delayed), ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(Files(self.config).run, 'control', 'work.py', 64*1024**2, 1)
+            try:
+                self.assertTrue(entered.wait(10))
+                self.files.run('control', 'work.py', 64*1024**2, 1)
+                completed = self.wait('control')
+                self.assertEqual(completed['status'], 'completed')
+                directory = self.files.pool/'control'
+                original = {p.name: p.read_bytes() for p in directory.iterdir()}
+                hostname = self.config['pbs']['compute_host']
+                (self.root/'observations.json').write_text(json.dumps({hostname: {'busy_cpu_cores': 64}}))
+            finally:
+                finished.set()
+            returned = pending.result()
+        self.assertEqual(returned['status'], 'completed', returned)
+        self.assertEqual(returned, completed)
+        self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, original)
         self.assertEqual(len(self.submissions()), 1)
 
     def test_missing_submission_identity_is_recovered_without_retry(self):
@@ -910,6 +1006,9 @@ print(os.environ['OMP_NUM_THREADS'])
             self.files.run('original', 'work.py', 64*1024**2, 1)
         self.assertEqual(self.wait('original')['status'], 'completed')
         request = self.files.pool/'original/request.json'
+        legacy = json.loads(request.read_text())
+        legacy.pop('compute_hosts'); legacy.pop('placement_intent')
+        request.write_text(json.dumps(legacy))
         original = request.read_bytes()
         self.assertNotIn('compute_hosts', json.loads(original))
         repeated = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
@@ -984,7 +1083,7 @@ print(os.environ['OMP_NUM_THREADS'])
                 def read_before_creation(cluster, args, **options):
                     nonlocal raced
                     observed = original_run(cluster, args, **options)
-                    if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -f')
+                    if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -e')
                             and str(job/'request.json') in args[2] and not observed.stdout.strip()):
                         raced = True
                         self.files.run(name, 'original.py', 64*1024**2, 1)
@@ -1011,7 +1110,8 @@ print(os.environ['OMP_NUM_THREADS'])
         # Query/stop concerns the original request, even when future runs have
         # a different selected host or deadline in the operator's profile.
         changed = Files({**self.config, 'pbs': {**self.config['pbs'],
-            'walltime_seconds': 1200, 'compute_host': 'different.example.invalid'}})
+            'walltime_seconds': 1200, 'compute_host': 'different.example.invalid',
+            'destinations': {}}})
         result = changed.job('control', stop=True)
         self.assertTrue(result['stop_requested'])
         self.assertNotEqual(self.wait('control')['status'], 'completed')
@@ -1070,7 +1170,10 @@ class PBSRecoveryTest(unittest.TestCase):
         self.config = dict(workspace=str(self.workspace), read_paths=[],
             python=sys.executable, runtime_paths=[sys.prefix, sys.base_prefix],
             environment={'PATH': os.defpath}, pbs=profile,
-            pbs_destinations={'alternate': dict(compute_host=actual)})
+            pbs_destinations={'alternate': dict(compute_host=actual, ssh_hops=[],
+                observer=[str(self.root/'node-observer-alternate')])})
+        choose = patch.object(pbs.secrets, 'choice', side_effect=lambda candidates: candidates[0])
+        choose.start(); self.addCleanup(choose.stop)
         self.files = Files(self.config)
         self.files.write('work.py', "from pathlib import Path\nPath('once.txt').open('x').write('original physical input')\n")
 
@@ -1090,22 +1193,45 @@ class PBSRecoveryTest(unittest.TestCase):
             time.sleep(.04)
         self.fail('Disposable original command did not finish.')
 
+    def test_slow_valid_busy_peer_does_not_block_hosted_submission(self):
+        # Keep the peer slower than the lifetime while allowing the real
+        # local scheduler subprocesses time to finish under test-runner load.
+        self.config['pbs']['observation']['max_age_seconds'] = 2
+        (self.root/'observations.json').write_text(json.dumps({
+            'unavailable': {'delay': 2.5, 'busy_cpu_cores': 64}}))
+        self.files = Files(self.config)
+        submitted = self.run_job()
+        self.assertIn(submitted['status'], ('running', 'completed'), submitted)
+        result = self.wait()
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(result['destination'], 'alternate')
+        probes = (self.root/'probes.jsonl').read_bytes()
+        rows = [json.loads(line) for line in probes.splitlines()]
+        self.assertEqual(sum(row['host'] == 'unavailable' for row in rows), 1)
+        request = self.root/'pbs-jobs/original/request.json'
+        original = request.read_bytes()
+        self.assertEqual(self.run_job()['status'], 'completed')
+        self.assertEqual(request.read_bytes(), original)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        self.assertEqual(len(self.calls('qsub')), 1)
+
     def test_diagnosis_preserves_queue_defaults_and_individual_vnodes(self):
+        (self.root/'default-ineligible').touch()
         self.assertEqual(self.files.site()['destinations'], ['default', 'alternate'])
         self.assertFalse(self.calls('qsub'))
         first = self.files.site('default')
         second = self.files.site('alternate')
         self.assertEqual(first['queue_attributes']['default_chunk'], {'main_pool': 'True'})
         self.assertEqual(len(first['vnodes']), 1)
-        self.assertNotIn('main_pool', next(iter(first['vnodes'].values()))['resources_available'])
+        self.assertFalse(next(iter(first['vnodes'].values()))['resources_available']['main_pool'])
         self.assertEqual(len(second['vnodes']), 2)
-        self.assertEqual(second['physical_occupancy']['status'], 'unknown')
+        self.assertTrue(second['physical_occupancy']['observation']['coverage']['processes'])
         self.assertTrue(any(v['resources_available'].get('main_pool') == 'True' for v in second['vnodes'].values()))
-        waiting = self.run_job()
-        self.assertEqual(waiting['status'], 'waiting')
-        self.assertIn('Insufficient', waiting['comment'])
-        self.assertEqual(waiting['queued_at'], 'Mon Jan 01 00:00:00 2024')
-        self.assertEqual(waiting['destination'], 'default')
+        self.run_job()
+        result = self.wait()
+        self.assertEqual(result['submitted_destination'], 'alternate')
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_adjust_reconnect_and_consume_original_science(self):
         self.run_job()
@@ -1123,6 +1249,77 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(self.files.job('original', destination='alternate')['status'], 'completed')
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_legacy_explicit_destination_reentry_preserves_original_and_grants(self):
+        self.run_job(destination='default')
+        path = self.files.pool/'original/request.json'
+        retained = json.loads(path.read_text())
+        del retained['placement_intent']
+        path.write_text(json.dumps(retained))
+        original, identity = path.read_bytes(), (path.parent/'job_id').read_bytes()
+        probes = (self.root/'probes.jsonl').read_bytes()
+        config = {**self.config, 'pbs': {**self.config['pbs'], 'observation': None}}
+        files = Files(config)
+        self.assertEqual(files.run('original', 'work.py', 64*1024**2, 1,
+                                   destination='default')['status'], 'waiting')
+        with self.assertRaisesRegex(ValueError, 'new name'):
+            files.run('original', 'work.py', 64*1024**2, 1, destination='alternate')
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual((path.parent/'job_id').read_bytes(), identity)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+
+    def test_retarget_uses_the_original_queue_and_server_after_profile_changes(self):
+        self.run_job()
+        (self.root/'defer-adjusted').touch()
+        path = self.root/'waiting-job.json'
+        saved = json.loads(path.read_text())
+        request = (self.files.pool/'original/request.json').read_bytes()
+        identity = (self.files.pool/'original/job_id').read_bytes()
+        original_run = pbs.Cluster.run
+        original_started = True
+        def native(cluster, args, **options):
+            result = original_run(cluster, args, **options)
+            if '-Bf' in args:
+                server = args[-1] if args[-1] != 'json' else 'new.example.invalid'
+                result.stdout = json.dumps({'Server': {server: {'default_queue': 'new'}}})
+            elif '-Qf' in args:
+                queue = args[-1].split('@')[0]
+                attributes = next(iter(json.loads(result.stdout)['Queue'].values()))
+                attributes['started'] = original_started if queue == 'original' else not original_started
+                result.stdout = json.dumps({'Queue': {queue: attributes}})
+            return result
+        for profile_queue, original_started in (('new@new.example.invalid', True),
+                                                 ('new@new.example.invalid', False), (None, True)):
+            with self.subTest(profile_queue=profile_queue, original_started=original_started):
+                # The observed server also differs from the submission ID's origin.
+                path.write_text(json.dumps({**saved, 'evidence': {
+                    'queue': 'original', 'server': 'current.example.invalid'}}))
+                files = Files({**self.config, 'pbs': {**self.config['pbs'], 'queue': profile_queue}})
+                edits = len(self.calls('qalter'))
+                with patch.object(pbs.Cluster, 'run', native):
+                    result = files.job('original', destination='alternate')
+                self.assertEqual(len(self.calls('qalter')) - edits, int(original_started))
+                self.assertEqual('adjustment_error' in result, not original_started)
+                queries = [call for call in self.calls('qstat') if '-Qf' in call]
+                self.assertEqual(queries[-1][-1], 'original@current.example.invalid')
+                self.assertEqual([call for call in self.calls('qstat') if '-Bf' in call][-1][-1],
+                                 'current.example.invalid')
+                self.assertIn(['pbsnodes', '-s', 'current.example.invalid', '-av', '-F', 'json'],
+                              self.calls('pbsnodes'))
+                self.assertEqual(files.pbs['queue'], profile_queue)
+        for missing in ('queue', 'server'):
+            path.write_text(json.dumps({**saved, 'evidence': {
+                'queue': 'original', 'server': 'current.example.invalid', missing: None}}))
+            edits = len(self.calls('qalter'))
+            result = self.files.job('original', destination='alternate')
+            self.assertIn('adjustment_error', result)
+            self.assertEqual(len(self.calls('qalter')), edits)
+        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), request)
+        self.assertEqual((self.files.pool/'original/job_id').read_bytes(), identity)
+        self.assertEqual(len(self.calls('qsub')), 1)
         self.assertFalse(self.calls('qdel'))
 
     def test_start_race_is_rejected_by_native_pbs_without_replacement(self):
@@ -1220,7 +1417,7 @@ class PBSRecoveryTest(unittest.TestCase):
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args): raise subprocess.TimeoutExpired(['control'], 30)
+            if 'qsub' in (options.get('input') or ''): raise subprocess.TimeoutExpired(['control'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
             self.assertEqual(self.run_job()['status'], 'observation_unavailable')
@@ -1270,17 +1467,19 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_input_locality_refuses_invalid_or_ungranted_destinations_before_submission(self):
         for allowed in ([], 'default', {'default': True}, ['ungranted'], [None],
-                        ['default', 'ungranted'], ['alternate']):
+                        ['default', 'ungranted']):
             with self.subTest(allowed=allowed), self.assertRaises(ValueError):
                 self.run_job(eligible_destinations=allowed)
         self.assertFalse(self.calls('qsub'))
         self.assertFalse((self.files.pool/'original').exists())
+        with self.assertRaises(ValueError):
+            self.run_job(destination='default', eligible_destinations=['alternate'])
 
     def test_input_locality_survives_an_ambiguous_submission_reply(self):
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args):
+            if 'qsub' in (options.get('input') or ''):
                 raise subprocess.TimeoutExpired(['control'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
@@ -1327,48 +1526,124 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(result['status'], 'waiting')
         selection = result['resources']['select']
         self.assertIn(':site_label=qualified:custom_memory=128', selection)
+        self.assertEqual(result['destination'], 'alternate')
+        self.assertEqual(len(self.calls('qalter')), 1)
         self.assertIn(':mem=65536kb:', selection)
         self.assertIn(':ncpus=1:', selection)
         self.assertEqual(result['requirements']['threads'], 1)
         self.assertEqual(len(self.calls('qsub')), 1)
 
-    def test_optional_occupancy_probe_is_owned_by_operator(self):
-        probe = self.root/'observe'
-        probe.write_text('#!'+sys.executable+'\nimport sys\nprint("Observed host:",sys.argv[1],"; no active computations")\n')
-        probe.chmod(0o700)
-        files = Files({**self.config, 'pbs_observer': str(probe)})
-        observed = files.site('alternate')['physical_occupancy']
-        self.assertEqual(observed['exit_code'], 0)
-        self.assertIn(self.config['pbs_destinations']['alternate']['compute_host'], observed['stdout'])
-        alias = self.workspace/'observe'; alias.symlink_to(probe)
-        with self.assertRaisesRegex(ValueError, 'separate'):
-            Files({**self.config, 'pbs_observer': str(alias)}).site('alternate')
+    def test_compute_observation_is_owned_by_common_profile(self):
+        observed = self.files.site('alternate')['physical_occupancy']['observation']
+        self.assertEqual(observed['hostname'], self.config['pbs_destinations']['alternate']['compute_host'])
+        self.assertTrue(all(observed['coverage'].values()))
+        alias = self.workspace/'observe'; alias.symlink_to(self.root/'node-observer')
+        alternate = {**self.config['pbs_destinations']['alternate'], 'observer': [str(alias)]}
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            Files({**self.config, 'pbs_destinations': {'alternate': alternate}})
         with patch.object(pbs.Cluster, 'run', side_effect=subprocess.TimeoutExpired(['private-control'], 30)):
-            self.assertEqual(files.site('alternate')['status'], 'observation_unavailable')
+            site = self.files.site('alternate')
+            self.assertEqual(site['status'], 'observation_unavailable')
+            self.assertEqual(site['physical_occupancy']['status'], 'unavailable')
         self.assertFalse(self.calls('qsub'))
 
-    def test_retired_occupancy_probe_does_not_block_original_jobs_or_results(self):
-        probe = self.root/'retired-observer'
-        files = Files({**self.config, 'pbs_observer': str(probe)})
+    def test_retired_observation_does_not_block_original_jobs_or_results(self):
         self.run_job()
+        for program in self.root.glob('node-observer*'):
+            program.unlink()
+        files = Files(self.config)
         self.assertIn('Path', files.read('work.py')['text'])
         self.assertEqual(files.job('original')['status'], 'waiting')
-        self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'observation_unavailable')
+        self.assertEqual(files.run('original', 'work.py', 64*1024**2, 1)['status'], 'waiting')
+        self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'unavailable')
+        self.assertEqual(files.run('new-command', 'work.py', 64*1024**2, 1)['status'], 'not_submitted')
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_observer_alias_chain_cannot_cross_the_research_workspace(self):
+        trusted = self.root/'node-observer'
+        mutable = self.workspace/'observer-link'; mutable.symlink_to(trusted)
+        external = self.root/'external-observer'; external.symlink_to(mutable)
+        directory = self.workspace/'observer-directory'; directory.symlink_to(self.root, target_is_directory=True)
+        ancestor = self.root/'external-directory'; ancestor.symlink_to(directory, target_is_directory=True)
+        for alias in (external, ancestor/'node-observer', self.workspace/'not-created-yet'):
+            with self.subTest(alias=alias.name):
+                alternate = dict(self.config['pbs_destinations']['alternate'], observer=[str(alias)])
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    Files({**self.config, 'pbs_destinations': {'alternate': alternate}})
+        self.assertFalse(self.calls('qsub'))
+
+    def test_accepted_observer_is_canonical_in_retained_startup(self):
+        trusted = self.root/'node-observer-alternate'
+        alias = self.root/'external-observer'; alias.symlink_to(trusted)
+        config = {**self.config, 'pbs_destinations': {'alternate': dict(
+            self.config['pbs_destinations']['alternate'], observer=[str(alias)])}}
+        files = Files(config)
+        files.run('original', 'work.py', 64*1024**2, 1)
+        job = Path(config['pbs']['work_root'])/'original'
+        original = (job/'request.json').read_bytes()
+        replacement = self.workspace/'replacement'
+        marker = self.root/'outside-grant-marker'
+        replacement.write_text('#!'+sys.executable+'\nfrom pathlib import Path\nPath('+repr(str(marker))+').touch()\n')
+        replacement.chmod(0o700)
+        alias.unlink(); alias.symlink_to(replacement)
+        # Run the actual retained shell and confined payload at an authorized
+        # destination after changing the alias used by the initial profile.
+        script = job/'run.sh'
+        self.assertNotIn(str(alias), script.read_text())
+        result = subprocess.run(['sh', str(script)], env={'PATH': os.defpath,
+            'PBS_JOBID': '41.server.example.invalid'}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertFalse(marker.exists())
+        self.assertEqual(json.loads((job/'startup.json').read_text())['status'], 'available')
+        self.assertEqual((job/'request.json').read_bytes(), original)
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_observer_program_cannot_be_an_interpreter_command_with_script_operands(self):
+        mutable = self.workspace/'observer-link'
+        mutable.symlink_to(self.root/'node-observer-alternate')
+        alias = self.root/'external-observer.py'; alias.symlink_to(mutable)
+        for command in ([sys.executable, str(alias)], ['/bin/sh', '-c', str(alias)],
+                        [str(self.root/'node-observer-alternate'), str(alias)]):
+            with self.subTest(command=command[0]), self.assertRaisesRegex(ValueError, 'without command operands'):
+                Files({**self.config, 'pbs_destinations': {'alternate': dict(
+                    self.config['pbs_destinations']['alternate'], observer=command)}})
+        self.assertFalse(self.calls('qsub'))
+
+    def test_hosted_new_command_preserves_default_fqdn_transport(self):
+        node = self.config['pbs_destinations']['alternate']
+        self.compute_fqdn = node['compute_host']+'.example.invalid'
+        config = {**self.config, 'pbs_destinations': {'alternate': dict(
+            compute_host=self.compute_fqdn, observer=node['observer'])}}
+        files = Files(config)
+        self.assertEqual(files.pbs['destinations']['alternate']['ssh_hops'], [self.compute_fqdn])
+        original = pbs.Cluster.run
+        routes = []
+        def resolver(cluster, args, **options):
+            if args[0] == 'ssh':
+                routes.append(args[-2])
+                if args[-2] != self.compute_fqdn:
+                    raise subprocess.CalledProcessError(255, ['ssh'], stderr='Short names do not resolve here.')
+                return original(cluster, shlex.split(args[-1]), **options)
+            return original(cluster, args, **options)
+        with patch.object(pbs.Cluster, 'run', resolver):
+            files.run('original', 'work.py', 64*1024**2, 1, destination='alternate')
+        self.assertEqual(routes, [self.compute_fqdn])
+        self.assertTrue(any(':host='+self.compute_fqdn in value
+                            for value in self.calls('qsub')[-1]))
+        self.assertEqual(files.pbs_cluster().destinations['alternate']['compute_host'], self.compute_fqdn)
+        self.assertEqual(self.wait()['status'], 'completed')
+        self.assertTrue((self.workspace/'once.txt').exists())
         self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_site_failure_retains_native_cause_and_independent_occupancy(self):
-        probe = self.root/'observe'
-        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
-        probe.chmod(0o700)
         path = self.root/'pbs-bin/qstat'
         path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: Unknown queue synthetic_missing_queue" >&2\nexit 150\n')
-        observed = Files({**self.config, 'pbs_observer': str(probe)}).site('alternate')
+        observed = self.files.site('alternate')
         self.assertEqual(observed['status'], 'observation_unavailable')
         self.assertEqual(observed['control_operation'], 'site')
         self.assertEqual(observed['control_error']['exit_code'], 150)
         self.assertIn('Unknown queue', observed['control_error']['message'])
-        self.assertEqual(observed['physical_occupancy']['exit_code'], 0)
-        self.assertIn('independent occupancy', observed['physical_occupancy']['stdout'])
+        self.assertTrue(observed['physical_occupancy']['observation']['coverage']['processes'])
         self.assertFalse(self.calls('qsub'))
 
     def test_native_stop_refusal_keeps_reason_and_original_job(self):
@@ -1394,25 +1669,22 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertFalse(self.calls('qalter'))
         self.assertEqual(len(self.calls('qsub')), 1)
 
-    def test_occupancy_wrapper_runs_with_its_file_owner_despite_remote_pbs(self):
-        probe = self.root/'owner-observer'
-        probe.write_text('#!'+sys.executable+'\nprint("owner-local wrapper observation")\n')
-        probe.chmod(0o700)
-        files = Files({**self.config, 'pbs_observer': str(probe),
+    def test_compute_probe_uses_the_common_control_transport(self):
+        files = Files({**self.config,
                        'pbs': {**self.config['pbs'], 'ssh_hops': ['control.example.invalid']}})
         original = pbs.Cluster.run
         controls = []
         def at_control_site(cluster, args, **options):
             controls.append(args)
-            # Only transport is substituted. The probe must not be dispatched
-            # through this control host's filesystem or interpreter.
             local = pbs.Cluster(**self.config['pbs'])
             return original(local, args, **options)
         with patch.object(pbs.Cluster, 'run', at_control_site):
             result = files.site('alternate')
-        self.assertEqual(result['physical_occupancy']['exit_code'], 0)
-        self.assertIn('owner-local', result['physical_occupancy']['stdout'])
-        self.assertNotIn(str(probe), [args[0] for args in controls])
+        self.assertTrue(result['physical_occupancy']['observation']['coverage']['cpu'])
+        # The selected program remains on the common transport; its private
+        # control declaration can precede it without becoming a second route.
+        self.assertIn(str(self.root/'node-observer-alternate'),
+                      [args[-2] for args in controls if len(args) >= 2])
 
     def test_server_defaults_remain_visible_with_explicit_or_default_queue(self):
         original = pbs.Cluster.run
@@ -1481,7 +1753,7 @@ class PBSRecoveryTest(unittest.TestCase):
         call = lambda operation, **arguments: remote_call(control, operation, arguments)
         self.assertEqual(call('site')['destinations'], ['default', 'alternate'])
         self.assertIn('queue_attributes', call('site', destination='default'))
-        request = dict(script='work.py', memory_bytes=64*1024**2, threads=1)
+        request = dict(script='work.py', memory_bytes=64*1024**2, threads=1, destination='default')
         self.assertEqual(call('run', name='original', **request)['status'], 'waiting')
         call('job', name='original', destination='alternate')
         deadline = time.monotonic()+15

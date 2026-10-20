@@ -215,3 +215,96 @@ need the named original archive members to repeat the original-data audit;
 the small arithmetic and contraction controls run from repository source.
 No complete category, later table, ring exclusion, novelty or independent
 mathematical approval is claimed.
+
+## Actual partial-data method consumer — 20 October
+
+After receiving #405, a finite consumer qualification uses this original
+rank-11/max-multiplicity-four problem instead of another known complete-category
+control. The question is whether a reusable experimental method can derive and
+return the obstruction from necessary mathematical input alone.
+
+The [method](evidence/umtc-campaign-2026-10-18/obstruction_method.py) receives
+34 original fixed F values, 12 needed positive radicands, N and the five chosen
+pentagon coordinates: **24,636 compact JSON bytes**. It receives no stored
+equation coefficients, row scales, elimination weights, ranks or conclusion.
+Selection of this historical problem is informed, not a blind discovery
+experiment. The driver checks the selected normalized values against the
+original data and its verified radical relations.
+
+The method regenerates all 27 contraction terms using the public pentagon
+tool, derives row scales from coefficients and computes a left-nullspace
+witness over `Q(zeta_35)` using SymPy. It finds ranks **4/5** and the same
+certified nonzero squared norm. A separate contraction implementation replays
+the returned weights against the original F values; the method and checker
+share the already-audited radical arithmetic. This is independent equation
+and certificate checking, not two independent arithmetic backends or reviewer
+approval. Multi-monomial unresolved remainders are not assumed nonzero.
+
+### Real intake gap and bounded repair
+
+The first actual method invocation failed before computation: small parameters
+are limited to 4 KiB, while `input_files` accepted only a completed category or
+an existing framework finding. Ordinary external partial mathematical data
+was neither. This reproduced adapter gap is tracked in
+[#406](https://github.com/TanTsiChen/autoTQFT/issues/406).
+
+The repair extends the existing file selector with `input_path` relative to
+the current run or an explicitly authorized research root. It reuses existing
+relative-path, regular-file, finite-JSON and confinement owners. Raw bytes
+are frozen once per call and shared by its slots; parsed payloads are released.
+Small parameters remain bounded. No data is embedded in source, no finding is
+fabricated, and no new configuration, registry, source lock or mathematical
+authority is added. Required originals stay under the creator's existing
+scientific-input lifecycle, not an automatic per-attempt copy archive.
+
+### Results and stopping boundary
+
+The [actual consumer driver](evidence/umtc-campaign-2026-10-18/obstruction_method_consumer.py)
+exercises confined execution, selected feedback, reading the method's original
+report and unchanged source reuse from an authorized second run. Both executions
+return the same untrusted certificate. No candidate, category verdict or
+validation entry is created.
+
+All five single-equation deletions return consistent selected systems.
+Releasing the tested fixed coordinate produces a nonlinear, undecided system.
+The independent checker rejects a changed weight, changed norm and the
+original certificate after that fixed value is released. Actual confined
+controls preserve consistent/undecided reports and classify an inexact F
+coefficient as an implementation failure, not a mathematical refutation.
+
+The retained [compact result](evidence/umtc-campaign-2026-10-18/obstruction-method-consumer.json)
+records **0.218 s** for the original method invocation including input
+preparation, **11.794 s** for the complete qualification including original
+archive reads, and **130,269,184 B** parent peak RSS. This closes an intake
+blocker; it is not a measured algebra speedup or general completion algorithm.
+Twenty-six Python checks and 34 DSH policy/schema controls pass, including
+the independent 1,846-entry tree comparison, raw-byte/Unicode/large-integer
+preservation, authorized reuse, frozen multi-slot input, malformed UTF-8/JSON,
+traversal/symlink refusal and confinement. The common development gate passes.
+
+```sh
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
+  docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method_consumer.py \
+  "$ORIGINAL_ARCHIVES" "$FRESH_RESULT"
+```
+
+Only the small result and recoverable study source are retained. All generated
+worker roots, staged inputs, method copies and temporary reports are disposed;
+the three original archives are read-only and unchanged. This unit ends here:
+no full-table/center solve, stopped-pool restart, model experiment, new theorem
+or category, trusted-verifier adoption, #344 P&D or joint release is claimed.
+The isolated publication source is based on the received #405 merge
+`59b40a39c`. It extracts only the existing original-data reader from `audit()`;
+the arithmetic, contractions and checks are unchanged. An original-file replay
+before and after this extraction gives identical scientific fields, excluding
+timing and RSS. No later local coordinate/phase research is included.
+
+On this publication source, all 26 Python and 34 DSH checks pass again.
+The actual consumer replay takes 12.061 s (0.244 s for the original confined
+invocation), with 129,515,520 B parent peak RSS. Every scientific result matches
+the retained compact result, excluding timing and RSS; the latter is preserved
+unchanged. The existing original-file audit also passes in 10.503 s.
+Publication and independent review do not claim a live-model experiment, full
+release qualification or downstream research adoption. The reused publication
+checkout is needed only through review/merge; its environment is reused, not
+copied. Disposable repeat outputs are removed after result comparison.

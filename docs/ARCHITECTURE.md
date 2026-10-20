@@ -286,6 +286,12 @@ that happened to produce it:
 | Maintained mathematical tool | Git holds the qualified implementation at its scientific owner, affected tests and instructions. A new useful function need not become a constructor family or host program. Adopt a replacement through the existing scientific qualification boundary, not a new registry. |
 | Explanatory report | A concise repository report identifies the question, attribution, applicability, evidence location and recoverable source/environment. It does not replace original data, program bytes or mathematical proof. |
 
+Ordinary mathematical input need not be a completed category or a finding.
+The method adapter accepts explicitly selected JSON files within the current
+run or an authorized research root, using its existing `input_files` and
+relative-file boundary. This is data access, not a new product protocol or
+scientific authority; needed original inputs remain creator-owned.
+
 The [method-research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 owns experimental authority and trusted adoption. A study can yield a category,
 a partial result or reusable source without any change to the maintained core.

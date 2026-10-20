@@ -217,6 +217,16 @@ Use existing code and records when useful; no dedicated
 memory service, prescribed method lifecycle or cross-session learning
 demonstration is required before other research.
 
+Partial F/R research may reuse the optional coefficient-independent
+`completion.pentagon` and `completion.hexagon` tools, also available in the
+confined Python kit. They enumerate selected full contractions, not a solver
+or proof. Methods choose their unknowns, exact arithmetic and solving strategy;
+missing coefficients are never zero. Inverse hexagons require inverse **matrix**
+entries with reversed braiding arguments, not scalar reciprocals. A selected
+solution still crosses ordinary complete verification before a category claim.
+The [bounded hexagon qualification](../reports/theory-selected-hexagon-2026-10-20.md)
+does not make this route mandatory or promote its experimental linear method.
+
 Within that authorization the category research agent may read allowed theory
 source and literature, write or patch experimental construction/completion code,
 propose exact coordinate changes and proof reductions, run selected existing

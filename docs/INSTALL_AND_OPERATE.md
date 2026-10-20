@@ -137,9 +137,10 @@ Exact input encoding/root isolation needs its own measured requirement, not an
 assumption that it costs the same as verification. A materially uncertain job
 can still need conservative isolation; this is not a blanket verifier policy.
 
-Only complete-input fixed-work exact verification qualifies for shared-host
-admission. Symbolic completion, elimination, open search and root encoding
-retain one-task-per-physical-host admission; fixed input alone is not an exemption.
+For remote theory research, only complete-input fixed-work exact verification
+qualifies for shared-host admission. Symbolic completion, elimination, open
+search and root encoding retain one-task-per-physical-host admission; fixed
+input alone is not an exemption.
 That is not one task across the whole theory pool: configure multiple qualified
 theory destinations, separate from numerical and login hosts. The common
 executor selects each new command using current compute-local observations and
@@ -453,6 +454,38 @@ explicit associator; its graded splitting basis is not ordinary group
 representation metadata. Its qualified public path took about 616 seconds,
 including exact proof and final retained-result checks. A complete result may
 remain identity-uncomputed.
+
+## Choosing test execution
+
+These rules apply to theory, numerical and full-chain development, including
+the common gate. Choose from the actual complete workload, prior measurements,
+available authorized resources and the property being checked, not a module
+name, a fixed time cutoff or the mere availability of a cluster.
+
+- Run known-light, bounded unit/regression tests locally in an appropriate
+  environment, including small numerical calculations and finite exact checks.
+  Numerical imports alone do not require a remote allocation.
+- Use authorized remote compute resources for known-heavy, growing or materially
+  uncertain computation. A small input or a "focused" label does not make an
+  opaque algebra stage cheap. Reuse the existing workload history instead of
+  adding a mandatory pilot before every test.
+- Checks of a remote runtime, scheduler, hardware or original remote data run
+  where that property can actually be tested, even when small. A local pass does
+  not qualify the remote environment; mock controls do not qualify native PBS.
+
+Reuse a suitable environment and preserve exact arithmetic, double precision
+and applicable native-runtime qualification. If local dependencies are missing,
+report that setup gap and select an appropriate existing environment; do not
+silently mutate another session's setup. Keep inference credentials local and
+original remote scientific arrays at their scientific workspace.
+
+Execution location and allocation size are separate decisions. Do not inherit a
+whole-host reservation merely because a test belongs to theory or numerical
+code. Remote research retains its owner's isolation policy, site grants and
+shared submission boundary; this local-test rule grants no login-node compute
+access. Do not silently reroute an accepted or explicitly remote-qualified job
+after a wait or failure. No additional scheduler, classifier, approval queue or
+per-test qualification framework is needed.
 
 ## Ordinary development
 
@@ -3547,10 +3580,10 @@ command, observed cost and available authorized resources. Follow PBS's
 [physical-host and occupancy rules](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access)
 and coordinate aggregate capacity across concurrent researchers. Name the
 authorized alternative destinations, not only the first qualified host.
-Only complete-input fixed-work exact verification may share a host under
-command-specific resource estimates; completion/search/root encoding retains
-whole-host isolation. Keep that operational choice out of mathematical input and
-acceptance predicates. Distinguish
+For remote theory research, only complete-input fixed-work exact verification
+may share a host under command-specific resource estimates;
+completion/search/root encoding retains whole-host isolation. Keep that
+operational choice out of mathematical input and acceptance predicates. Distinguish
 the predicted job footprint from any larger scheduler reservation used for
 site-specific admission isolation. Within a granted allocation, routine status
 reads and result retrieval need no repeated approval unless the grant says

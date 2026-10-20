@@ -10,6 +10,7 @@ translation or an inference of a physical ground-state sector.
 
 from itertools import product
 import math
+from numbers import Integral
 
 import numpy as np
 from scipy.sparse.linalg import LinearOperator
@@ -65,15 +66,18 @@ class TranslationSpace:
     def sector(self, momenta):
         """Return (matrix-free Hermitian action, MomentumBasis) for explicit k.
 
-        k is ordered like the selected axes, modulo each period. Characters
+        k contains Python or NumPy integers in [0, period), ordered like the
+        selected axes. Boolean and floating-point entries are rejected. Characters
         include exact fermionic stabilizer signs. Real characters use float64
         when H is real; a nonreal character is an explicit complex basis change.
         No physical-space expansion or global H occurs inside its matvec.
         """
         momenta = tuple(momenta)
         if (len(momenta) != len(self.periods) or
-                any(type(k) is not int or not 0 <= k < p for k, p in zip(momenta, self.periods))):
+                any(not isinstance(k, Integral) or isinstance(k, bool) or not 0 <= k < p
+                    for k, p in zip(momenta, self.periods))):
             raise ValueError('Supply one integer momentum modulo each selected period.')
+        momenta = tuple(int(k) for k in momenta)
         modulus = math.lcm(2, *self.periods)
         codes = np.full(len(self.indices), -1, np.int64)
         valid = np.ones(len(self._reps), np.bool_)

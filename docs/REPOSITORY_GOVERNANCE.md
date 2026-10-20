@@ -208,6 +208,11 @@ not qualify every scientific owner. Native matrix verification, construction
 families, equivalence and complete finite corpora retain their affected-domain
 qualification and are no longer prerequisites for an unrelated push.
 
+Choose the execution location under the
+[test execution boundary](INSTALL_AND_OPERATE.md#choosing-test-execution).
+The tiny common numerical checks can run locally; they do not make cluster
+access or whole-host allocation a prerequisite for an ordinary development push.
+
 Selections are proposition-deduplicated, not merely filename-deduplicated.
 When a broader class/module is selected, it replaces a common subset of those
 same tests instead of executing them twice. Consumers may use fixed original

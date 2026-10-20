@@ -1078,6 +1078,18 @@ own process group survives the parent's terminal. Give exact backends their
 own descriptors, reassert the parent's mode before reads, and stop process
 groups, not sessions.
 
+### Keep physical-node observation and native allocation distinct
+
+Per-command selection belongs in the common executor. Every new task needs
+current observations from its eligible actual compute nodes, including work
+outside PBS; a profile default or PBS-free listing cannot replace that check.
+The native scheduler reserves resources after selection, so concurrent idle
+observations can still queue on the same host. Recheck before payload startup,
+preserve original jobs on re-entry, and keep scientific continuation decisions
+with the scientific caller. Avoiding a second scheduler does not require new
+administrator-managed node labels. Review the full new-task and original-read
+paths when changing a narrower reservation or host integration boundary.
+
 ### Keep attempt denominators separate from successful outputs
 
 Distinguish a call refused before scientific admission from an admitted

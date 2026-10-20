@@ -1,14 +1,38 @@
 {
   "clusters": {
     "example": {
-      "ssh_hops": ["user@gateway.example.invalid", "user@login.example.invalid"],
+      "ssh_hops": [
+        "user@gateway.example.invalid",
+        "user@login.example.invalid"
+      ],
       "pbs_bin": "/opt/pbs/bin",
       "queue": "example",
-      "login_hosts": ["login.example.invalid"],
-      "compute_host": "compute-a.example.invalid",
+      "login_hosts": [
+        "login.example.invalid"
+      ],
       "memory_reservation_bytes": null,
       "work_root": "/shared/example/pbs-commands",
-      "walltime_seconds": null
+      "walltime_seconds": null,
+      "destinations": {
+        "first": {
+          "compute_host": "compute-a.example.invalid",
+          "ssh_hops": [
+            "compute-a.example.invalid"
+          ],
+          "whole_host_memory_bytes": 68719476736
+        },
+        "second": {
+          "compute_host": "compute-b.example.invalid",
+          "ssh_hops": [
+            "compute-b.example.invalid"
+          ],
+          "whole_host_memory_bytes": 68719476736
+        }
+      },
+      "observation": {},
+      "sharing_modes": [
+        "exclusive"
+      ]
     }
   }
 }

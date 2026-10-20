@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from research_files import RemoteControlUnavailable, remote_call
+from autotqft.execution.placement_test_support import profile as placement_profile
 
 
 class RemoteFileControlTest(unittest.TestCase):
@@ -440,9 +441,7 @@ class RemoteFileControlTest(unittest.TestCase):
         }
         for name, text in originals.items():
             (job/name).write_text(text)
-        probe = self.root/'occupancy'
-        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
-        probe.chmod(0o700)
+        observation = placement_profile(self.root, {'default': 'compute.example.invalid'})
         configurations = {}
         for mode in ('stalled', 'slow-success'):
             binaries = self.root/mode
@@ -460,9 +459,10 @@ class RemoteFileControlTest(unittest.TestCase):
                 executable.chmod(0o700)
             grants = self.root/(mode+'.json')
             grants.write_text(json.dumps({'workspace': str(self.remote), 'read_paths': [],
-                'runtime_paths': [], 'python': sys.executable, 'pbs_observer': str(probe),
+                'runtime_paths': [], 'python': sys.executable,
                 'pbs': {'work_root': str(jobs), 'compute_host': 'compute.example.invalid',
-                    'login_hosts': ['login.example.invalid'], 'pbs_bin': str(binaries)}}))
+                    'login_hosts': ['login.example.invalid'], 'pbs_bin': str(binaries),
+                    **observation}}))
             configurations[mode] = {**self.config, 'remote': {**self.config['remote'],
                 'command': [*self.config['remote']['command'][:-1], str(grants)]}}
         with ThreadPoolExecutor(max_workers=3) as pool:
@@ -475,10 +475,12 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertEqual(result['output_tail'], originals['output.log'])
         result = failed_site.result()
         self.assertEqual(result['status'], 'observation_unavailable')
-        self.assertIn('independent occupancy', result['physical_occupancy']['stdout'])
+        self.assertEqual(result['physical_occupancy']['observation']['hostname'], 'compute.example.invalid')
+        self.assertTrue(all(result['physical_occupancy']['observation']['coverage'].values()))
         result = slow_site.result()
         self.assertEqual(result['queue'], 'example')
-        self.assertIn('independent occupancy', result['physical_occupancy']['stdout'])
+        self.assertEqual(result['physical_occupancy']['observation']['hostname'], 'compute.example.invalid')
+        self.assertTrue(all(result['physical_occupancy']['observation']['coverage'].values()))
         for name, text in originals.items():
             self.assertEqual((job/name).read_text(), text)
         self.assertFalse(any(self.receive.iterdir()))

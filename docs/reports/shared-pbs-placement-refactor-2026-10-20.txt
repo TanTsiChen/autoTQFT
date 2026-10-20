@@ -1,0 +1,481 @@
+Shared PBS per-command placement reconstruction
+20 October 2026 UTC; full-chain owner
+
+Issues: https://github.com/TanTsiChen/autoTQFT/issues/346
+        https://github.com/TanTsiChen/autoTQFT/issues/246
+Dependency: PR387, independently received input-locality head f33fc6da3;
+merged into main at 95f61f6c90866cd66ee8c352f3498037e0f701aa.
+Initial implementation through: 104ee8a73; reviewed PR391 head: ba6ec5b03
+
+Problem and provenance
+
+Independent new commands inherited a profile's fixed physical host even when
+other authorized, input-ready nodes were idle. Compute-local occupancy checks
+were optional diagnostics, so a PBS-free node with outside-PBS work could be
+selected without observing that work. On the preceding head, two controlled
+new commands made zero physical probes, zero native site queries and two qsub
+calls to the same default. Original-job re-entry correctly made no new submit.
+
+The 10 October contract at 8d881a6f required actual-node checks before each new
+submission, then caller-owned. The 16 October host at 78ada5a1 introduced the
+default destination and optional diagnostics. The 17 October shared-reservation
+change at 03b1d9a7 removed the mandatory clause while receiving a narrower
+native concurrency responsibility. That review did not qualify the complete
+new-task placement path. Avoiding a second scheduler was incorrectly treated
+as requiring administrator-created selectors. The correction uses existing
+permitted observation routes and ordinary host-constrained PBS submissions;
+no new cluster labels, queues or administrator service are required.
+
+Responsibility and implemented behavior
+
+execution.pbs owns original lookup, common site/node observations, per-command
+selection, one native submission, original inspection and explicit queued-job
+adjustment. execution.placement collects compute-origin facts and evaluates
+the physical/native conditions. It also performs the pre-payload check on the
+actual execution host. research_files translates file grants and presents
+these results; it no longer owns a separate placement/observation path.
+
+Each new command restricts the operator's destinations by exact input/runtime
+availability and any explicit destination, then obtains current native facts
+and bounded parallel actual-node observations. CPU activity, resident processes,
+available memory, memory pressure, identity, time and coverage are checked.
+PBS-free status alone cannot qualify availability. Failed, stale, wrong-host,
+malformed or incomplete observations exclude that destination. Equal eligible
+destinations have no persistent preference. Slow failed peers permit one bounded
+refresh of responders; expiry never permits a default fallback or endless retry.
+
+Service UID/exact-cgroup exceptions need site qualification. They affect the
+resident-process count; aggregate CPU and memory use remain visible. Concurrent
+standard observation processes are recognized by same UID, interpreter, exact
+control arguments and short lifetime, without a scientific workload-name list.
+This operational distinction is not adversarial process attestation.
+
+Scientific callers supply ordinary exclusive/shared requirements, predicted
+demand, thread settings and input eligibility. The common layer does not infer
+a scientific role or decide whether research should continue. Native reservation
+is recorded separately from demand and actual use. Qualified whole-host memory
+reservation must cover all native CPU pools on that physical host. Simultaneous
+observers can choose the same available node; PBS owns that allocation race.
+
+The launch script rechecks physical occupancy after queueing and before starting
+the payload. Refusal retains startup evidence, exits 125 and leaves started_at
+null. It neither kills an already-running computation nor creates a replacement.
+Original lookup precedes probing, including with unavailable observation policy.
+Changed intent, resources or eligibility cannot reuse the original name. Input
+locality bounds initial selection and explicit later adjustments. PR377's
+per-original record framing and PR387's locality protections remain intact.
+
+Portable validation
+
+All 77 common PBS/placement controls pass on the initial reviewed implementation. They cover
+fresh choices across successive commands, outside-PBS load, unavailable/invalid
+observations, locality, one-submission concurrency, delayed startup refusal,
+bounded refresh, shared consumables and original re-entry without probing.
+All 87 hosted/ordinary-file controls are covered by the final run's 86 passes
+and the corrected original-stop fixture's targeted pass. The fixture had
+changed legacy compute_host while retaining a contradictory explicit default;
+the corrected profile preserves the original cancellation/read proposition.
+
+All 34 DSH controls are covered by 33 passes and the corrected remote-PBS smoke
+control's targeted pass. Its stalled original-job query now preserves the new
+initial native site queries. TypeScript compilation passes. The CI PBS job now
+includes placement controls within its existing portable, credential-free scope.
+No scientific release or independent-review claim follows from these tests.
+
+Native receiving and limits
+
+Read-only receiving used the two existing PBS sites and actual compute-origin
+observations over the authorized numerical pool. Existing service processes,
+process visibility, memory pressure and observation routes were examined;
+the shared production profile and active scientific controllers were unchanged.
+
+Two new independent direct/hosted controls use frozen producer
+456d40b4ce51824008513aee236f97899058cca5, separate workspaces and the existing
+qualified numerical runtime. Both eligible destinations expose the exact staged
+source and input bytes and executable runtime. Both submissions were accepted
+with original identities and qualified whole-host reservations. At the latest
+read they remain queued because another native allocation acquired memory after
+the fresh observations. Queueing is not scientific failure or execution success.
+Cold direct/hosted re-entry preserves both original requests and job IDs; direct
+re-entry also succeeds with observation disabled. No duplicate was submitted.
+
+Payload startup, completion, nonoverlapping execution and subsequent release
+remain pending for these originals. Their frozen producer also precedes the
+final malformed-peer/refresh fixes, which have portable qualification only.
+Do not count the queued five-test command as a scientific gate pass. Previously
+passed remote common mathematical controls at 2a6527b96 may be reused only after
+checking unchanged scientific sources/inputs and recording the controller-only
+delta separately. Final publication records the actual common gate outcome.
+
+Remaining handoffs, in order
+
+1. Independently receive the corrected PR391 implementation. Finish observation of
+   the two accepted originals; retain any startup refusal as an operational
+   nonresult. Qualify native multi-destination distribution and shared-policy
+   operation on the final controller where existing evidence does not cover it.
+2. Receive the single operator configuration and actual new/idle callers on
+   each side, with matching controller source, compute routes, visibility,
+   service exceptions, reservations and exact input/runtime locality. Do not
+   widen case-local profiles or rewrite a running controller's frozen grants.
+3. Theory retains its qualified complete-verifier sharing exception and
+   whole-host open research policy. Numerical qualifies its own requirements
+   and testset-1/2 identification work. Full-chain/lattice receives actual
+   proposal -> numerical task -> retained evidence -> useful feedback calls.
+4. #246 retains whole-payload CPU/RSS completeness and remaining site receiving.
+   #236 retains dynamic scientific checkpoint decisions; useful continuation,
+   alternatives and stopping must be evidenced rather than reducing budgets.
+   #333 retains defensible conclusions for every historical lattice proposal.
+   #136 retains first-release identification requirements. None is closed by
+   this infrastructure implementation.
+
+The integration checkpoint inspected concurrent theory through a3b82e9e0.
+Its intervening central-square scientific diagnostics/reports do not modify
+this common execution boundary; no unrelated theory work is merged here.
+
+Independent-review corrections at 5e5962080
+
+Both independent reports on ba6ec5b03 identified actionable defects:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580261843
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580271861
+All six findings were reproduced. Earlier passing selections omitted the
+remote_file_control_test module and did not establish these adverse boundaries.
+
+The correction stays with the existing owners:
+
+- Hosted observer authorization reuses operator_path to inspect every symlink
+  hop and ancestor. The canonical executable is retained for initial observation
+  and startup; an external alias through the workspace is refused. A changed
+  external alias cannot redirect an already retained startup. Missing retired
+  observers still permit reading/reusing originals.
+- Queued retargeting compares the unchanged native allocation with the original
+  target reservation, including shared mode. A later profile reduction cannot
+  erase the accepted minimum. Insufficient allocation refuses qalter; neither
+  request nor native resources are rewritten to make the move fit.
+- Native extra chunk resources use existing resource definitions from a
+  read-only qmgr status request. Long, float and size resources use free capacity;
+  Boolean/string constraints retain their own semantics. Assignment follows an
+  indirect resource's owner. Unsupported or ambiguous observations are explicit
+  nonqualifications. The native capacity snapshot follows the metadata query.
+- Compute responses are validated individually when received. The single refresh
+  can retry a healthy response aged by another peer, but cannot include a slow
+  response with invalid coverage, identity or timestamps.
+- Concurrent standard observer transports must match the current collector's
+  ancestry, UID, complete invocation and readable executable identity. Matching
+  short branches with only observation children are excluded; sibling/descendant
+  work, old transports, different commands and Python research parents remain
+  visible. Privilege-separated SSH executable reads may be denied; matching
+  the full invocation and ancestry handles that case without a name exemption.
+- The remote timeout fixture now supplies structured compute observations.
+  It retains real 30-second control timeouts, three successful 11-second native
+  queries, independent compute facts after native failure and unchanged original
+  request/identity/receipt/output bytes. This exact-duration case is now also
+  selected by the portable CI job.
+
+The native resource rules were checked against OpenPBS's type conversion and
+resource comparison implementations, not inferred from numeric-looking labels:
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/resource.cpp
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/check.cpp
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/resource_resv.cpp
+The qmgr status privilege is documented at:
+https://github.com/openpbs/openpbs/blob/master/doc/man8/qmgr.8B
+
+The corrected combined selection passes all 196 Python tests without skips in
+233.805 seconds: 82 common PBS/placement controls and 114 ordinary-file, hosted
+PBS and remote-file controls. All 34 DSH tests pass, TypeScript compilation and
+the source lifecycle/diff checks pass. The actual-duration remote case is part
+of this combined selection. These are implementation controls, not a new
+independent review or a scientific release qualification.
+
+Read-only native checks used the existing route without changing site settings.
+Two simultaneous two-second standard collectors on one compute host counted
+one extra resident process each on reviewed source, and zero each on corrected
+source, with complete process coverage in all four observations. Ordinary-account
+access confirmed the denied SSH executable reads. Existing native resource-type
+and vnode queries also succeeded. These checks qualify that observation path,
+not final-controller scheduling, startup or scientific execution.
+
+The two earlier accepted controls retain their frozen producer and original
+identities; their last read still reports queueing. Corrected-source native
+submission/startup/release and actual three-side caller receiving remain pending.
+At this checkpoint PR391 remained draft and issues #346/#246 remained open for
+those deliveries and current-head independent review. PR390 had not yet merged.
+The concurrent theory checkpoint through 0c2a307d27 adds scientific replay/report
+and scoped delivery records, without changing this execution boundary.
+
+Follow-up boundary correction after current-head review
+
+Two reports on 5e5962080 contain four inline comments and three unique findings:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580537711
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580576099
+All three were independently reproduced. The original argv[0] and same-SSH
+controls passed but did not qualify interpreter script operands or mixed
+PBS-startup/SSH ancestry. The additional FQDN defect confused physical identity
+normalization with a connection address.
+
+The shared observer interface now accepts one absolute executable and appends
+one JSON settings argument. Generic interpreter/script commands, shell command
+operands and extra configured arguments are refused, including at startup.
+An operator-owned executable script remains usable; its site parameters and
+dependencies belong to that trusted program. The hosted adapter authorizes and
+pins its path, checking every alias and ancestor. It does not try to recognize
+code operands in arbitrary language grammars. The scientific payload retains
+its ordinary literal command argv and separate confinement.
+
+Peer control recognition checks the peer's actual transport, independently of
+the current collector's SSH or PBS ancestry. A retained login shell must have
+the configured account shell or /bin/sh executable identity and invoke precisely
+the child's full argv. A non-PTY OpenSSH session requires the exact account
+title, kernel UID/comm and root-owned privilege-separation parent. Every excluded
+transport is short, belongs to the observing account and has only the qualified
+control child. Sibling/descendant computation, arbitrary wrappers, research
+Python parents, changed commands and old transports remain visible. Aggregate
+CPU and memory are always retained. This is operational control recognition,
+not adversarial process attestation or a general SSH/user/cgroup exemption.
+
+Default observation routes now retain the original configured hostname and
+domain. Only physical identity comparisons use the normalized short name.
+The effective route survives common-profile reconstruction and hosted grant
+translation. No DNS alias, new queue, site label or administrator change is
+required. The ownership table in execution/PBS.md separates scientific policy,
+operator/file authority, common submission, fact collection, SSH transport and
+native allocation; no second scheduler or observer service is introduced.
+
+All 200 affected Python tests pass without skips in 239.349 seconds. They cover
+the actual retained shell and confined payload, rejected script operands before
+execution, mixed startup/control ancestry with unrelated-work negatives,
+FQDN-only resolver submission in direct and hosted callers, retired-observer
+original re-entry, and the real-duration remote timeout regression. The expanded
+transport control also checks exec-prefixed login shells and both OpenSSH
+session-title forms. All 34 affected DSH controls pass in 115.85 seconds with
+the qualified Python and pinned DSH runtime. TypeScript compilation and source
+lifecycle/diff checks pass. These tests do not establish
+native allocation, native payload startup or scientific correctness.
+
+Read-only existing-node receiving uses the exact corrected collector source.
+Baseline startup, two simultaneous standard collectors and startup overlapping
+a standard SSH collector all retain the same three other resident processes,
+complete visibility and about eight busy CPU cores. Startup correctly refuses
+the busy node with exit125 both alone and during overlap. This qualifies the
+observed transport shape and absence of extra control-process counts; it does
+not establish an idle-site startup or PBS scheduling/release result. No native
+job was submitted and no production profile or running controller was changed.
+
+PR390 is separately merged at 826f831d91996c811ea009ee7fafc160d1178faf.
+Concurrent theory method-delivery source 5399a300ad adds scoped capability and
+receiving reports without modifying this execution boundary; it is not merged
+into this correction. PR391 remains draft for independent review of the final
+correction, PR387 receiving, original native lifecycle evidence and actual
+three-side caller rollout. Issues #346/#246 remain open.
+
+Original-job and own-ancestor corrections after review of 3cb9e117d
+
+The subsequent independent reviews reproduced three remaining regressions:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580884225
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580892884
+
+Legacy original requests now compare an explicitly selected destination's
+physical host with the retained host. Unchanged direct and hosted calls reuse
+the original even without observations; aliases may be renamed without changing
+the physical subject. Changed hosts, commands, grants and new explicit sharing
+requirements still refuse reuse. Original requests, IDs and receipts stay intact.
+
+Queued retargeting carries the inspected job's queue and current server into
+all native observations, including the bounded refresh. It does not use changed
+profile/default queues or infer the current server from the submission ID.
+Missing native queue/server evidence refuses adjustment. The original select
+operands, request and ID are unchanged except for the explicit host adjustment.
+OpenPBS defines the job's server attribute as its current managing server:
+https://github.com/openpbs/openpbs/blob/master/doc/man1/pbs_job_attributes.7B
+
+The observer now qualifies its own transport branch by the same rules as peers,
+stopping at an unqualified ancestor. An idle resident research parent or
+ancestor remains visible. At startup the generated shell passes its actual
+script operand, including a PBS spool path. Only that immediate short dedicated
+shell with matching executable identity gains the startup exception; an
+ordinary collector cannot exempt a script parent. Wrong scripts/executables,
+unrelated siblings/descendants and scientific ancestors still prevent exclusive
+admission. Host-wide CPU/memory observations remain unfiltered.
+
+Four focused controls reproduced the pre-fix failures and pass after correction.
+The combined 203-test Python selection passes without skips in 246.732 seconds;
+all 34 DSH tests pass in 116.78 seconds. These include the real-duration remote
+control-timeout tests, direct/hosted reuse and actual public retarget composition.
+The queue controls cover both false refusal and false admission after a profile
+change, changed server defaults, a current server different from the original
+ID, and unavailable native attributes. Process controls include 100 MiB idle
+research ancestors, mixed SSH/startup probes and the generated-shell boundary.
+These are repair-author controls; independent final-head receiving remains open.
+
+PR387 was merged after its independent no-finding review, unchanged implementation
+comparison, focused composition checks and the normal publication gate. Its
+only merge conflict reconciled input-locality guidance with merged PR394's
+test-execution policy. This does not qualify PR391's broader behavior.
+
+The latest read-only inspection still finds both original native controls
+waiting, with no startup or exit evidence. No duplicate command, live profile
+migration or scientific restart was made. Final-controller native startup,
+completion/release, distribution/sharing and actual three-side caller receiving
+remain open alongside whole-payload accounting and scientific checkpoint work.
+
+Slow valid peers and custom startup collection
+----------------------------------------------
+
+Independent reviews of f38fb92ec found two further P2 cases, both reproduced
+before repair with executable command fixtures:
+https://github.com/TanTsiChen/autoTQFT/pull/391#discussion_r4322098890
+https://github.com/TanTsiChen/autoTQFT/pull/391#discussion_r4322300818
+
+A slow valid node was included in both collection rounds, expiring the common
+native snapshot each time. Selection now obtains native capacity after physical
+collection and refreshes only expired, previously valid physical observations
+once. A still-fresh slow peer is not repeated, including when it reports busy;
+failed or malformed peers remain excluded. An expired native snapshot alone
+needs no additional physical probes. The whole selection retains its original
+start time, so a still-fresh observation from the first collection remains
+usable. Every candidate still needs current native and physical eligibility.
+This finite refresh is shared by direct/hosted submission and explicit original
+retargeting; it adds no scheduler, placement lease or automatic resubmission.
+
+An operator executable calling the supplied collector previously counted its
+parent startup Python controller and generated shell as competing research.
+The common startup owner now passes private invocation context only to that
+observer subprocess. The collector checks the immediate parent's PID, complete
+invocation, executable identity, account and age, then qualifies the generated
+shell's actual script operand, including a native spool path. Both parents
+must have only the qualified control child. Scientific parents, further
+ancestors, siblings, descendants, changed scripts/executables and missing or
+mismatched context remain occupied. Physical CPU and memory totals remain
+unfiltered. The context does not enter the scientific payload, alter the
+observer's one-argument interface or become an operator configuration setting.
+Older Linux bootstrap interpreters can obtain their exact invocation from
+procfs without requiring a new interpreter attribute.
+
+New controls exercise both fixes through direct and hosted entry points.
+The startup control executes the retained shell and an operator executable
+using the real collector over synthetic procfs, including a spooled shell,
+successful payload, thirteen adverse ancestry/context cases, and absence of
+the private context from the payload environment. Slow-peer controls cover
+valid idle and busy observations, bounded refresh, fresh native-only refresh
+and unchanged original re-entry. These are portable/control-layer checks,
+not new live PBS allocation or scientific qualification.
+
+All 208 affected Python tests pass without skips in 254.858 seconds; all 34 DSH
+tests pass in 115.72 seconds, and TypeScript compilation passes. This selection
+includes the earlier original-reuse, queue/server, resident-ancestor and remote
+timeout controls. The final diff and shared-owner/caller review found no further
+actionable defect. These are repair-author checks; independent review of the
+published correction and the remaining native lifecycle/caller receiving are
+still required. No production profile or accepted live job was changed.
+
+Native selectors, reservation rounding and concurrent original recovery
+-----------------------------------------------------------------------
+
+Independent review of 50109270d reproduced three P2 defects:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5586083086
+Passing the earlier 208 controls did not cover these cases.
+
+The common profile now retains the configured native host selector, including
+its domain and spelling. Physical identity, authorization and retained request
+matching continue to use normalized physical names; the default SSH route
+retains its configured address. Submission and host-only adjustment send the
+original native selector. Round-tripping the hosted profile preserves it.
+Explicit queued adjustment can correct an earlier shortened selector on the
+same physical host; only an exact current selector match is a no-op. Original
+requests and accepted launch scripts are not rewritten.
+
+New-command native eligibility uses the same KiB-rounded allocation that qsub
+requests. This repairs both the reported queue-minimum refusal and the opposite
+queue-maximum/available-capacity false admission. The command's physical demand
+and profile minimum remain distinct retained values. A host-only adjustment
+checks the original native memory allocation without changing its amount or
+units. An executable queued control preserves a 1536-byte allocation while
+correcting only its host selector.
+
+If placement fails after the initial original-request lookup, submission reads
+that original again before reporting absence. A concurrent matching original
+is returned unchanged. A changed request is refused; incomplete or unreadable
+records remain control uncertainty. Both direct and hosted concurrent controls
+show one qsub and unchanged original records when the later caller observes
+busy capacity. Confirmed absence still returns PlacementUnavailable or hosted
+not_submitted. This adds no capacity lock, scheduler, retry or automatic move.
+The final adverse checks also reproduced a whitespace-only request being
+stripped into apparent absence. Request reads now retain those bytes for JSON
+validation; absent, missing, empty, malformed and whitespace-only originals
+are checked separately, at concurrent recovery and at the next initial lookup.
+
+Five new test methods cover these defects and adverse cases; two existing FQDN
+controls now check the native selector and profile round trip as well as SSH.
+Their pre-fix failures and post-fix results are retained locally. The whole-suite
+run also exposed a timing assumption in the existing slow-peer fixture: its
+half-second observation lifetime could expire during real scheduler subprocess
+startup. The test now allows two seconds while its slow peer takes 2.5 seconds,
+preserving the expiry/refresh case, and checks submission before awaiting the
+original. Production freshness limits and bounded-refresh behavior are unchanged.
+
+After composing the correction with main 73476fae5, all 213 affected Python tests
+pass without skips in 266.524 seconds, and all 34 DSH tests pass in 115.45 seconds.
+The unchanged TypeScript sources retain their passing compilation. The final
+shared-owner/caller diff review found no further actionable defect.
+
+Read-only observation at 2026-10-20 14:25 UTC recovered both original native
+controls: both are Q with native memory-capacity waiting, without startup or
+exit receipts. Their frozen producer is 456d40b4c; they were not replaced,
+retargeted or modified. This does not qualify the new controller's native
+lifecycle. Keep PR391 draft for independent final-head review and actual
+three-side receiving. PR387 locality and PR401 numerical objective support
+are now merged. The fresh-directory startup defect in #400 and whole-payload
+accounting #246 remain separate. No production profile was changed.
+
+The first publication attempt found a privacy-lint false positive in a Python
+local-variable keyword argument; #402 records this distinct publication defect.
+The existing scanner now recognizes an unquoted scalar source assignment
+followed by another keyword argument. Standalone settings, quoted values,
+exports, YAML/JSON and host lists keep their literal checks. Seven new positive
+and adverse examples bring the passing self-test to 80 cluster cases and 21
+email cases, with its delta/history controls intact. The actual main-delta
+history scan passes. No history was rewritten or scan scope bypassed.
+
+
+Configured observer peer receiving — 2026-10-20
+
+The independent review on a8aa7ab73 supplied another executable counterexample:
+exclusive startup counted a concurrent invocation of the same configured
+observer as resident scientific work. The earlier startup-controller ancestry
+repair did not recognize that peer. A new retained-shell control reproduces
+exit125 and an unstarted payload for the custom peer, while a standard collector
+peer succeeds. A second valid observation policy on that same program also
+reproduces the refusal. This finding is tracked under issue346; passing earlier
+suites did not cover it.
+
+The existing shared collector now receives the selected custom program and its
+one settings operand privately through the observer invocation. It checks its
+own procfs command against that declaration before recognizing peers with the
+same actual program/interpreter prefix, executable identity, account and a
+valid policy operand. The ordinary thirty-second process lifetime remains.
+The same declared launch qualifies its dedicated shell even when procfs shows
+the shebang interpreter. This applies to preflight and startup, uses the same
+transport owner and adds no observer registry or scientific classification.
+
+The maintained composed control has three positive cases (standard collector,
+same custom program, different valid policy) and nine adverse cases (research
+program, extra operand, malformed policy, wrong executable, age, account, child
+work, missing declaration and changed declared program). It executes actual
+submission/startup fixtures with synthetic idle procfs and reopens each
+successful original without another qsub. Existing parent/ancestor/spooled
+shell controls also pass; both private contexts are absent from the payload.
+Physical CPU and memory totals remain unfiltered.
+
+The broad run exercised179 Python cases:178 passed and one transport assertion
+still expected the observer to be argv[0]. That assertion now checks the actual
+selected program operand on the common transport, accommodating its private
+environment declaration. All four final direct/hosted/peer controls pass in
+12.073s, including that corrected assertion. The selected full-chain gate
+passes. The initial fixture also canonicalized an alias differently from its
+real invocation; this fixture-only mismatch was corrected before these final
+runs. No production assertion or failed scientific result was suppressed.
+
+These are portable controls, not live custom-observer site qualification or
+proof against deliberate process impersonation. Standard observation remains
+unchanged, old accepted scripts keep their producing bytes, and active science
+and deployed controllers are not modified. Independent confirmation of the new
+published heads and the remaining346/400/246 receiving retain separate scopes.

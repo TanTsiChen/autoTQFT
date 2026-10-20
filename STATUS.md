@@ -307,7 +307,9 @@ site rejected that placement flag; its evidence and branch remain. The later ope
 [ordinary whole-resource control](docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
 qualifies one task at a time across the theory host's two CPU pools without
 `exclhost`; this is not a silent shared-placement fallback.
-Hosted remote access #247 is still separate from the available PBS library.
+Hosted remote access #247 is closed at its
+[received capability scope](https://github.com/TanTsiChen/autoTQFT/issues/247#issuecomment-6204546026);
+per-command placement and physical-capacity receiving remain with #346/#246.
 The final theory block-parallel handoff in #255 is independently received and merged at
 the scope above. Its earlier pending-owner hold is superseded. New research
 may select the qualified source at an idle boundary; receiving does not
@@ -1664,6 +1666,24 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The [per-command PBS placement reconstruction](docs/reports/shared-pbs-placement-refactor-2026-10-20.txt)
+implements fresh compute-node observations and selection through the common
+owner for direct and hosted calls. Original-job re-entry precedes observation;
+input locality and the pre-payload occupancy check remain mandatory. Current
+review corrections preserve configured native host selectors separately from
+normalized physical identities, check the actual rounded PBS memory allocation,
+and recover a concurrent matching original before reporting placement refusal.
+Malformed original requests remain control uncertainty. Earlier observer and
+ancestry corrections remain in the same common owner; the linked report records
+their affected tests and validation limits.
+The two early native controls remain unchanged: read-only observation at
+2026-10-20 14:25 UTC finds both queued for native memory capacity, without startup
+or exit receipts. Their older producing source does not qualify the final
+controller. Input-locality PR #387 is merged; PR #391 remains draft pending
+independent review, final-controller native receiving and actual three-side
+rollout under #346. The fresh operational-directory startup failure in #400
+and whole-payload accounting in #246 remain separate open obligations.
+
 The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
 qualifies separate theory and numerical environments through ordinary remote
 commands on the current scientific source. Seven complete-category controls,
@@ -1674,8 +1694,10 @@ command-boundary corrections are merged. Authorized sessions can use that
 command interface. The [explicit shared-file PBS research-host increment](docs/reports/research-files-pbs-receiving-2026-10-12.md)
 is received at the bounded shared-path scope of PR #259. Matching-host MKL
 solve, original-state measurement and controller reconnection evidence is
-retained. General heterogeneous-controller remote-agent deployment remains
-under #247, separately from these developer-driven scientific controls.
+retained. The later remote-file, cause-preservation and configuration-boundary
+deliveries #314/#315/#316 close the bounded hosted capability #247 after actual
+role and reconnection receiving. This does not close #346/#246 placement and
+physical-capacity qualification.
 The earlier evidence does not establish site exclusivity or unrestricted host access.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),

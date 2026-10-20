@@ -199,7 +199,7 @@ sub safe_ssh_destination {
 }
 
 sub safe_cluster_setting {
-  my ($raw) = @_;
+  my ($raw, $source_assignment) = @_;
   $raw = without_inline_comment($raw);
   return 1 if safe_ssh_destination($raw);
   # Runtime expressions are permitted only as unquoted scalar source values.
@@ -212,6 +212,10 @@ sub safe_cluster_setting {
   return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_.]*\.get\(['"][A-Za-z_][A-Za-z0-9_]*['"]\)[)]*\s*(?:[,}]|$)/;
   return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*(?:\)+\s*(?:[,}]|$)|,\s*[A-Za-z_][A-Za-z0-9_]*\s*=)/;
   return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*,\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*:.*[}\]]\)+\s*$/;
+  # A local scalar name followed by another keyword argument is source syntax.
+  # Standalone settings, exports, YAML/JSON and quoted values remain literals.
+  return 1 if $source_assignment &&
+    $raw =~ /^[A-Za-z_][A-Za-z0-9_]*\s*,\s*[A-Za-z_][A-Za-z0-9_]*\s*=/;
   # Read one scalar, preserving quotes and leaving later fields to the caller.
   if ($raw =~ /^((['"])(?:\\.|(?!\2).)*?\2)\s*(?:[,}\])]|$)/) { $raw = $1; }
   elsif ($raw =~ /^([^,}\r\n]+)/) { $raw = $1; }
@@ -272,9 +276,10 @@ sub scan_handle {
       $finding->($line_number, 'private_network_address')
         if @octets == 4 && !grep { $_ > 255 } @octets;
     }
-    while ($line =~ /(?:^\s*(?:export\s+)?|[{,]\s*(?=["']))(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*[:=]\s*/ig) {
+    while ($line =~ /(?:^\s*(?:export\s+)?|[{,]\s*(?=["']))(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*([:=])\s*/ig) {
       my $setting = substr($line, pos($line));
-      $finding->($line_number, 'private_cluster_setting') unless safe_cluster_setting($setting);
+      my $source_assignment = $1 eq '' && $3 eq '=' && $line !~ /^\s*export\s+/i;
+      $finding->($line_number, 'private_cluster_setting') unless safe_cluster_setting($setting, $source_assignment);
     }
     my $hop_text = $line;
     while (1) {

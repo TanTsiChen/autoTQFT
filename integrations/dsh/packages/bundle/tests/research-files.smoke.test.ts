@@ -57,11 +57,16 @@ it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['re
     // The original confined command completes normally before the scripted
     // caller arms one stalled query. Test already retained evidence, not a
     // command that might finish after the observation has read its receipts.
+    const siteQueries = execFileSync(python, ['-B', '-c',
+      'from autotqft.execution.placement_test_support import native_code; print(native_code())'],
+    { env, encoding: 'utf8' })
     writeFileSync(join(root, 'pbs-bin/qstat'), `#!${python}
 import json, sys, time
 from pathlib import Path
 root = Path(__file__).parent.parent
+name = 'qstat'
 with (root/'calls.jsonl').open('a') as out: out.write(json.dumps(['qstat', *sys.argv[1:]])+'\\n')
+${siteQueries}
 marker = root/'stalled-once'
 if (root/'science/request-scheduler-timeout').exists() and not marker.exists():
     marker.touch()

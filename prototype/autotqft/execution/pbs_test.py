@@ -170,8 +170,10 @@ elif name=='qdel': (root/'cancelled').touch()
                 self.cluster.memory_reservation_bytes = 1024**3 + 1 if owner == 'profile' else None
                 self.cluster.destinations['default']['memory_reservation_bytes'] = (
                     1024**3 + 1 if owner == 'destination' else 1)
-                with self.assertRaisesRegex(ValueError, 'Shared commands reserve their declared memory'):
+                with self.assertRaises(pbs.PlacementUnavailable) as raised:
                     self.submit()
+                self.assertIn('Shared commands reserve their declared memory',
+                              raised.exception.facts['destinations']['default']['configuration']['reason'])
                 self.assertFalse((self.root/'jobs'/'probe').exists())
                 self.assertFalse((self.root/'calls.jsonl').exists())
                 self.assertFalse((self.root/'probes.jsonl').exists())
@@ -187,7 +189,7 @@ elif name=='qdel': (root/'cancelled').touch()
             job = self.submit()
         original = Path(job, 'request.json').read_bytes()
         self.assertEqual(self.submit(), job)
-        with self.assertRaisesRegex(ValueError, 'Shared commands reserve'):
+        with self.assertRaises(pbs.PlacementUnavailable):
             self.submit(name='new-command')
         self.cluster.memory_reservation_bytes = 2*1024**3
         with self.assertRaisesRegex(ValueError, 'new name'):

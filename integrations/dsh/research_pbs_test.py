@@ -759,8 +759,10 @@ print(os.environ['OMP_NUM_THREADS'])
         self.config['pbs']['memory_reservation_bytes'] = 1024**3
         files = Files(self.config)
         files.write('work.py', 'import os\nprint(os.environ["OMP_NUM_THREADS"])\n')
-        with self.assertRaisesRegex(ValueError, 'Shared commands reserve'):
-            files.run('new-shared', 'work.py', 64*1024**2, 1)
+        refused = files.run('new-shared', 'work.py', 64*1024**2, 1)
+        self.assertEqual(refused['status'], 'not_submitted')
+        self.assertIn('Shared commands reserve',
+                      refused['placement']['destinations']['default']['configuration']['reason'])
         self.assertFalse((files.pool/'new-shared').exists())
         self.assertFalse((self.root/'calls.jsonl').exists())
         # Reconnect to an original accepted under the earlier allocation policy.
@@ -789,6 +791,28 @@ print(os.environ['OMP_NUM_THREADS'])
         result = self.wait('shared')
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['reservation']['memory_bytes'], result['requirements']['memory_bytes'])
+
+    def test_healthy_destination_runs_despite_another_destinations_shared_minimum(self):
+        settings = placement_profile(self.root, {'other': 'compute-b'})
+        self.config['pbs']['destinations'].update(settings['destinations'])
+        self.config['pbs']['destinations']['other']['memory_reservation_bytes'] = 64*1024**3
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\n'
+                         'with Path("executions.txt").open("a") as out: out.write("once\\n")\n')
+        for index, options in enumerate(({'destination': 'default'}, {})):
+            name = 'healthy'+str(index)
+            self.files.run(name, 'work.py', 64*1024**2, 1, **options)
+            result = self.wait(name)
+            self.assertEqual(result['status'], 'completed', result)
+            self.assertEqual(result['reservation']['memory_bytes'], 64*1024**2)
+            self.assertEqual(Files(self.config).run(name, 'work.py', 64*1024**2, 1, **options)['command_exit'],
+                             result['command_exit'])
+        refused = self.files.run('invalid', 'work.py', 64*1024**2, 1, destination='other')
+        self.assertEqual(refused['status'], 'not_submitted')
+        self.assertIn('Shared commands reserve',
+                      refused['placement']['destinations']['other']['configuration']['reason'])
+        self.assertEqual((self.workspace/'executions.txt').read_text(), 'once\nonce\n')
+        self.assertEqual(len(self.submissions()), 2)
 
     def test_first_submission_creates_the_pbs_operational_root(self):
         self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('original')\n")

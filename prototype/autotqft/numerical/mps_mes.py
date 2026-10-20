@@ -223,6 +223,12 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     combine(frame, coordinates[:, column]) and measured with mps.entropy on the
     returned prefix/basis. Search does not reconstruct a whole MPS per return.
 
+    Iteration observations include native iteration/evaluation counts, gradient
+    norm, SciPy's constrained ``optimizer_optimality`` (maximum Lagrangian-gradient
+    component) and ``normalization_constraint_violation``. They use already
+    computed optimizer values without another native contraction. These are
+    progress diagnostics, not physical accuracy or a stopping policy.
+
     Native success, small gradients and agreement of two contractions do not
     establish isolated minima, a complete MES basis, ground-space coverage or
     topological order. Flat, maximum and incomplete returns stay inspectable.
@@ -333,6 +339,11 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
 
         def callback(intermediate_result):
             observe(phase='iteration', attempt=number,
+                    iterations=int(intermediate_result.nit),
+                    evaluations=int(intermediate_result.nfev),
+                    gradient_norm=float(np.linalg.norm(intermediate_result.grad)),
+                    optimizer_optimality=float(intermediate_result.optimality),
+                    normalization_constraint_violation=float(intermediate_result.constr_violation),
                     **{entropy_key: float(intermediate_result.fun)})
 
         x0 = np.r_[c.real, c.imag]

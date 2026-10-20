@@ -456,6 +456,52 @@ class MESCandidates(unittest.TestCase):
         for column, attempt in zip((result['frame']@result['coordinates']).T, result['attempts']):
             self.assertAlmostEqual(density_entropy(column, basis_for([2]*4), [0, 1]), attempt['renyi2_nats'], places=12)
 
+    def test_iteration_accuracy_observations_do_not_add_objective_evaluations(self):
+        rng = np.random.default_rng(236)
+        columns = rng.normal(size=(16, 3))+1j*rng.normal(size=(16, 3))
+        for n in (1, 2):
+            factory_name = '_von_neumann_objective' if n == 1 else '_cached_objective'
+            factory = getattr(mes, factory_name)
+            counts, results = [], []
+            for observation in ('none', 'working', 'failed'):
+                calls, events = [], []
+                def counted_factory(*args, **kwargs):
+                    evaluate = factory(*args, **kwargs)
+                    def counted(x):
+                        calls.append(1)
+                        return evaluate(x)
+                    return counted
+                def observer(event):
+                    events.append(event)
+                    if observation == 'failed':
+                        raise OSError('Observation destination unavailable')
+                with self.subTest(n=n, observation=observation), \
+                        patch.object(mes, factory_name, counted_factory):
+                    result = mes.minimize_entropy(columns, basis_for([2]*4),
+                        region=[0, 2], n=n, contraction='cached' if n == 2 else 'auto',
+                        starts=2, max_iterations=6,
+                        observer=None if observation == 'none' else observer)
+                counts.append(len(calls)); results.append(result)
+                if observation == 'none':
+                    continue
+                for number, attempt in enumerate(result['attempts']):
+                    history = [e for e in events if e['event'] == 'iteration' and e['attempt'] == number]
+                    self.assertEqual([e['iterations'] for e in history], list(range(1, attempt['iterations']+1)))
+                    self.assertEqual([e['evaluations'] for e in history], sorted(e['evaluations'] for e in history))
+                    last = history[-1]
+                    self.assertEqual(last['evaluations'], attempt['evaluations'])
+                    self.assertEqual(last['gradient_norm'], attempt['gradient_norm'])
+                    self.assertAlmostEqual(last['normalization_constraint_violation'],
+                                           abs(attempt['normalization_constraint_error']), places=14)
+                    self.assertGreaterEqual(last['optimizer_optimality'], 0)
+                    self.assertLessEqual(last['optimizer_optimality'], last['gradient_norm']+1e-12)
+            self.assertEqual(counts, [counts[0]]*3)
+            self.assertEqual(counts[0], sum(a['evaluations'] for a in results[0]['attempts']))
+            for result in results[1:]:
+                self.assertEqual(result['attempts'], results[0]['attempts'])
+                np.testing.assert_array_equal(result['coordinates'], results[0]['coordinates'])
+            self.assertGreater(results[-1]['observation_failures'], 0)
+
     def test_failed_progress_does_not_change_or_discard_candidates(self):
         rng = np.random.default_rng(7)
         states, _ = linalg.qr(rng.normal(size=(16, 3)), mode='economic')

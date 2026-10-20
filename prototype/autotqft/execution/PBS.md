@@ -1,7 +1,8 @@
 # PBS command execution
 
 This optional backend submits ordinary single-node foreground commands through
-OpenPBS/PBS Professional. PBS owns queueing, placement and release. Research
+OpenPBS/PBS Professional. PBS owns queueing, resource reservations and release.
+The common adapter freshly observes and selects a permitted host for each new command. Research
 chooses computations, resource requirements and concurrency. The adapter does
 not import numerical methods, interpret scientific results, reserve future
 experiments, copy scientific data or implement a second scheduler. Its interface
@@ -71,7 +72,7 @@ Direct callers restrict each command's `compute_hosts` to destinations where
 its exact inputs, workspace and runtime are available. The hosted
 `research_run` operation exposes the same restriction as `eligible_destinations`,
 a nonempty subset of the names returned by `research_site`. Include the initially
-selected `destination` (or `default` when omitted). For example, a follow-up
+selected `destination`, when explicitly supplied. For example, a follow-up
 using a state retained only at `default` supplies
 `eligible_destinations=["default"]`. Omission preserves all of the invocation's
 granted destinations, so it is appropriate only when the command can use them.
@@ -84,7 +85,7 @@ repeating its name with different eligibility refuses reuse. A new command may
 use another destination after the caller establishes the exact input's
 availability there. The executor neither inspects scientific arrays nor copies
 them; identical path strings do not establish availability. This restriction
-does not implement scheduler-selected initial pool placement.
+also bounds the initial per-command selection; it never copies inputs.
 
 The caller explicitly selects the executor. Project numerical computation uses
 authorized remote allocations under the [execution policy](../../../AGENTS.md#validation).
@@ -116,7 +117,10 @@ the profile contains no password or private key material.
 | `launcher_python` | Compute-side Python 3 for the standard-library command launcher; defaults to `python3` in the original job PATH. An explicit path selects a site-installed interpreter. It is independent of the scientific runtime. |
 | `queue` | Optional native queue; omission uses the site's default. |
 | `login_hosts` | Required physical login/submission hostnames, which are excluded from computation. |
-| `compute_host` | Required physical hostname from PBS node resources. One destination per profile; never an SSH alias or login host. |
+| `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias or login host. |
+| `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use SSH to its physical hostname; an explicit empty list means this control endpoint is the actual compute host. |
+| `observation` | Required for new placement: qualified actual-node collection settings. Absence still permits original-job reads/reuse, but cannot qualify a new submission. |
+| `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `exclusive`. Scientific policy chooses these modes; C does not classify programs. |
 | `account`, `project` | Optional native accounting/project strings. |
 | `work_root` | Absolute shared directory for small operational job records and logs. This is not the numerical state workspace. |
 | `memory_reservation_bytes` | Optional positive minimum PBS memory reservation. Omission reserves only declared command demand. A site-qualified whole shared-memory allowance can serialize commands across CPU pools; this field is neither estimated consumption nor a runtime cap. |
@@ -185,31 +189,35 @@ cannot be one of its declared login hosts. Cross-session assignment is a
 deployment responsibility, not a profile-loader check or a role registry in C.
 Owners submit only to their assigned hosts.
 
-Current submission includes the native `select=...:host=...` constraint. The
-caller selects an authorized host under its resource and placement policy. The
-optional host list authorizes later queued-job retargeting; it does not yet let
-PBS choose the initial host from that list. The shared pool-placement gap is
-tracked in [#346](https://github.com/TanTsiChen/autoTQFT/issues/346); configuring
-more single-host profiles alone does not resolve concurrent host selection.
-An omitted hosted `destination` selects `default`; independent commands may
-already select different granted destinations explicitly. Improve shared
-placement using the existing cluster configuration, without requiring new site
-labels or queues. A caller-side availability check is a placement hint, not an
-allocation: PBS still owns resource admission and queueing when observations
-become stale or callers choose the same host. Receive actual concurrent
-distribution and input locality before claiming this gap resolved.
-PBS can still
-queue an accepted request if availability changes; it is never replaced with a
-login or other owner's host. Before the scientific command starts, the foreground script requires a
-PBS allocation and checks the actual hostname against the submission's authorized
-compute hosts. Without an explicit `compute_hosts` argument, only the selected
-profile host is authorized. It retains that observation for
-inspection even on sites without completed-job history. Site routing changes
-that violate the assignment therefore cannot silently start science elsewhere.
-Hostnames use the PBS physical host identity; short and qualified forms of the
-same hostname are treated alike. Keep assignments consistent across sessions;
-this file is configuration, not a second scheduler or a substitute for site
-access controls.
+For each new command, `submit` first checks for an unchanged original request.
+Only a genuinely new request proceeds to placement. It intersects the profile's
+authorized hosts with the command's input/runtime locality and any explicit
+`destination`, reads one native site snapshot, and obtains compute-origin
+observations through bounded parallel probes. Each candidate must satisfy both
+native and physical checks. Eligible ties are distributed without a persistent
+preferred node. Every later new command observes again.
+
+The adapter sends one ordinary `select=...:host=...` request for the chosen host.
+Two callers can still observe the same available node; PBS reservations own
+that race and may queue one original. No project capacity lock, placement daemon,
+automatic retargeting or duplicate submission is introduced. Existing queues
+and permitted SSH routes suffice; this path requires no new site labels.
+
+If no candidate qualifies, direct callers receive `PlacementUnavailable` with
+per-destination facts; hosted callers receive `not_submitted`. No job directory
+is created, so a later explicit attempt can observe again. This differs from an
+uncertain `qsub`: after preparation, preserve the original directory and inspect
+it rather than selecting another host or submitting again. Atomic directory
+creation prevents concurrent same-name submissions from creating two jobs.
+
+Before the payload starts, its retained launch script checks the PBS allocation,
+actual hostname and a fresh compute-local observation using the frozen original
+settings. A failed startup check writes `startup.json`, exits with code 125 and
+leaves `command_exit.started_at` null. The payload did not start; this is no
+scientific conclusion and does not authorize an automatic replacement. The
+check never terminates an already-running payload. Existing frozen scripts and
+receipts are not rewritten. Hostnames use PBS physical identities; short and
+qualified spellings of the same hostname are treated alike.
 
 ## Shared-host observations and access
 
@@ -248,12 +256,41 @@ cannot be confirmed; do not fall back to the default host or scheduler-only data
 Unconfirmed availability is not scientific failure or physical infeasibility.
 Observation and job control belong at the common execution boundary.
 
-The current hosted `pbs_observer` hook is optional in configuration and returns
-an explicit unknown when absent; `run` does not invoke it automatically. Those
-facts describe the remaining implementation gap under #346, not permission to
-omit physical observation. #246 qualifies actual-node observation coverage and
-resource limits; #346 must consume it on every new placement. Original-job
-reconnection/reuse must not cause a new placement or duplicate submission.
+`pbs.observe` and `pbs.submit` share the same observation implementation.
+The standard-library Linux collector reads per-CPU counters, visible process
+state, `MemAvailable` and PSI memory pressure on the actual compute host. It
+reports host identity, sampling times and coverage, including visible procfs
+restrictions. Site qualification must establish that the access route exposes
+the physical host rather than a restricted namespace. Missing PSI or incomplete
+process visibility remains unavailable, not idle.
+
+Observation settings control the short sample interval (default 0.2 seconds),
+maximum age (30 seconds), parallel probes (8), idle CPU allowance (0.25 cores),
+memory headroom (0 bytes beyond the caller's allowance), and maximum memory
+pressure (0.01 as a fraction). These are placement settings, not scientific
+budgets or process termination thresholds. A whole-host command must have no
+unqualified resident processes and remain within the idle CPU allowance; a
+shared command needs sufficient CPU and memory headroom. All modes check
+coverage, freshness, identity and pressure.
+
+Qualified `service_uids` and exact `service_cgroups` may exclude system services
+from the resident-process count. Their CPU and memory use still contributes to
+the physical totals. The research/observer UID cannot be excluded. Cgroup
+exceptions match exact kernel-reported membership, without descendant matching
+or process-name classification. Qualify only service units, such as a user
+manager's init scope, never the research user's slice or scientific job groups.
+This accommodates ordinary login services without hiding sibling computations.
+The collector itself and its control ancestors are excluded from the count.
+
+A destination may instead select an absolute operator-owned `observer` argv on
+the actual compute host. It receives the JSON observation settings and must
+produce the same structured facts; a text assertion of idleness is insufficient.
+This is a qualified site adapter, not an agent-supplied command. Standard
+collection needs no site-specific installed script: source travels through the
+existing control transport, and the startup script retains its own exact copy.
+Original-job reuse and reads do not depend on observer availability. Collection
+settings and routes can change without rewriting an accepted job; changed
+command, eligibility, reservation or sharing requirements need a new name.
 
 Other users may start processes outside PBS at any time, including after our
 allocation begins. Scheduler reservations and a `free` node status describe
@@ -581,41 +618,28 @@ the research tools. Native site observations are private operational context;
 do not copy their host identities or unrelated job records into scientific
 reports or public handoffs.
 
-The optional private `pbs_destinations` grants name additional authorized
-physical hosts at this same PBS site:
+Hosted destinations come from the same `pbs.destinations` profile used by
+direct callers. The legacy outer `pbs_destinations` spelling is translated once
+into that common profile; declaring the same name in both locations is refused.
+The legacy free-text `pbs_observer` does not qualify new submissions. Migrate
+active callers to the common structured observation settings before submitting
+new work; original queries remain available.
 
-```json
-{"pbs_destinations": {"secondary": {"compute_host": "compute.example.invalid"}}}
-```
+`research_site()` lists grants, with no preferred destination.
+`research_site(destination=...)` projects the common native and compute-origin
+observations. It retains queue/server defaults, individual vnodes, indirect
+resources and independent physical facts when native queries fail. A diagnostic
+is dated evidence; `run` always makes its own fresh placement observation.
+The host owns file grants and confinement, and supplies the command's eligible
+names. It has no separate availability decision, reservation cache or job registry.
 
-The selected profile remains `default`. These grants change only the physical
-host, not the queue, runtime, file permissions or paths. The operator qualifies
-the same shared paths and confinement on each destination and keeps theory and
-numerical host grants disjoint. A follow-up needing node-local states must stay
-with their owner unless their availability elsewhere has been established;
-selecting another destination does not copy or relocate data.
-
-`research_site()` lists granted destinations. `research_site(destination=...)`
-reads the selected server and queue attributes, including their default chunks,
-and every vnode for that physical host. Queue defaults take precedence over
-server defaults; the raw observations retain both, without reproducing PBS's
-scheduler. Server-qualified queue names direct all three queries to that server.
-Native resource assignments and indirect references remain intact. These
-observations do not decide admission. PBS `free` alone cannot
-establish physical idleness. The current interface accepts a `pbs_observer` absolute executable,
-owned by the operator outside the writable workspace, receives the physical
-host as its sole argument and returns a short observation of actual load and
-competing processes. Its path is resolved and executed on the file-owner host,
-where the grants and `Files` tools run, independently of `pbs.ssh_hops`. For a
-remote observation source, the operator supplies a local wrapper that uses the
-site-permitted transport. No local check is applied to a remote executable path.
-Without it, physical occupancy is explicitly unknown; the current configuration
-does not require the hook. This is not enough to qualify a placement under the
-required actual-node checks above. A failed or retired probe is unavailable
-evidence, not an idle host. Probe
-availability is checked only when requesting that observation; it cannot block
-reading existing scientific files or inspecting original jobs. No scientific code or
-agent-supplied control command runs on a login node through this interface.
+The operator qualifies shared paths, exact inputs, runtime and confinement on
+each destination. A follow-up needing node-local states must restrict eligibility
+to their owner unless availability elsewhere is established. Selection cannot
+copy or relocate scientific data. Qualified `whole_host_memory_bytes` on each
+destination reserves the site's shared consumable for `exclusive` commands;
+`memory_reservation_bytes` remains a minimum for all sharing modes. Demand and
+reservation remain separate in the original request and cost interpretation.
 
 Persistent queueing calls for diagnosis, not only longer review intervals.
 Research distinguishes temporary contention from incompatible queue/vnode
@@ -631,7 +655,10 @@ When native PBS refuses the adjustment, the result includes its bounded
 `adjustment_error` and the observed original job status. A transport failure is
 instead uncertain; it cannot establish whether the adjustment was applied.
 
-The direct API is `pbs.retarget(selected_cluster, job_directory)`. Submission
+The direct API is `pbs.retarget(cluster, job_directory, destination=name)`.
+The same fresh native/physical checks apply before an actual queued-host change;
+a refusal preserves the original and returns `adjustment_error`. An already
+applied change returns its original observation without probing again. Submission
 must already have authorized the destination through `compute_hosts`; the file
 host supplies its operator-granted destinations automatically. An older
 single-host command cannot silently acquire new launch permissions.

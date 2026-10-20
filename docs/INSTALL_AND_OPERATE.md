@@ -172,6 +172,12 @@ proof is not a general memory estimate or a requirement to rerun a pilot for
 every larger input. Runtime thread capacity is not phase concurrency: the
 qualified arithmetic may require a serial phase, as its progress records show.
 
+Qualify the common profile's compute observation routes and service exclusions
+before new submissions; see the [placement configuration](../prototype/autotqft/execution/PBS.md#private-site-configuration).
+Each new task scans its eligible nodes. A missing observer refuses new placement
+while original-job reads remain available. Roll out the repaired short-lived
+controller to each actual caller without rewriting its frozen science or jobs.
+
 When handing an existing theory campaign a remote execution option, provide the
 private profile/environment locator, the received command adapter, and the
 specific access and resource authority to that caller. Documentation elsewhere

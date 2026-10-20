@@ -1251,6 +1251,12 @@ maintains this shared implementation and the single operator-owned local
 cluster configuration authority used by all callers. Private site
 settings are not another lane implementation, and host adapters must not add
 their own scheduling or task-state authority.
+For a genuinely new command, C obtains fresh compute-origin CPU/process/memory/pressure
+facts and native PBS constraints, then selects within the command's authorized
+input/runtime locations. Accepted originals are compared and reopened before
+that path. A startup recheck precedes the payload; it never supervises or
+terminates running science. Hosted adapters project these same operations.
+
 `numerical_execution` owns the local tmux driver, shared CPU/memory admission,
 one job's fixed stages, observations, controls and complete output collection.
 It has no cross-job queue or inference service. A deferred request stays

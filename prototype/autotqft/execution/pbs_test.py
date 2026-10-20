@@ -16,13 +16,14 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.execution import pbs, usage
+from autotqft.execution.placement_test_support import profile as placement_profile, native_code
 
 
 class PBSCommandTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='autotqft-pbs-')
         self.root = Path(self.temporary.name)
-        self.hostname = subprocess.check_output(['hostname', '-s'], text=True).strip()
+        self.hostname = subprocess.check_output(['hostname', '-s'], text=True).strip().lower()
         self.bin = self.root/'bin'; self.bin.mkdir()
         # These executable command fixtures run the actual generated shell
         # script. They do not purport to emulate PBS scheduling or enforcement.
@@ -42,12 +43,13 @@ elif name=='qstat':
         print('qstat: Unknown Job Id',file=sys.stderr); sys.exit(153)
 elif name=='qdel': (root/'cancelled').touch()
 '''
-        for name in ('qsub','qstat','qdel','qalter'):
+        body = body.replace("if name=='qsub':", native_code()+"\nif name=='qsub':")
+        for name in ('qsub','qstat','qdel','qalter','pbsnodes'):
             path=self.bin/name
             path.write_text('#!'+sys.executable+'\n'+body); path.chmod(0o700)
         self.cluster=pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
                                  compute_host=self.hostname, login_hosts=['login.example.invalid'],
-                                 queue='example', walltime_seconds=7*86400)
+                                 queue='example', walltime_seconds=7*86400, **placement_profile(self.root))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -95,7 +97,7 @@ elif name=='qdel': (root/'cancelled').touch()
     def test_explicit_resources_thread_environment_and_no_ambient_export(self):
         job=self.submit(code='import os,json; print(json.dumps(dict(os.environ)))',
                         env={'OMP_NUM_THREADS':'99','NUMBA_NUM_THREADS':'99','LABEL':'a b'})
-        args=self.calls()[0]
+        args=next(call for call in self.calls() if call[0] == 'qsub')
         self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host='+self.hostname,args)
         self.assertIn('walltime=168:00:00',args)
         self.assertNotIn('-V',args)
@@ -140,7 +142,7 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(request['memory_reservation_bytes'], 1024**3 + 1)
         self.assertEqual(Path(job, 'output.log').read_text().strip(), '3')
         self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=1048577kb:host='+self.hostname,
-                      self.calls()[0])
+                      next(call for call in self.calls() if call[0] == 'qsub'))
         # Allocation policy is not a scientific demand cap.
         larger = pbs.submit(self.cluster, 'larger', [sys.executable, '-c', 'print("done")'],
                             cwd=str(self.root), memory_bytes=2*1024**3, threads=1)
@@ -189,7 +191,7 @@ elif name=='qdel': (root/'cancelled').touch()
         cfg=self.root/'profiles.json'
         selected=dict(work_root=str(self.root/'jobs'),pbs_bin=str(self.bin),
                       compute_host=self.hostname,login_hosts=['login.example.invalid'],
-                      queue='example',walltime_seconds=60)
+                      queue='example',walltime_seconds=60, **placement_profile(self.root))
         for name, other in (
                 ('alone', {}),
                 ('alternate_queue', {'other':dict(selected,queue='example-alternate')}),
@@ -220,7 +222,10 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertFalse((self.root/'calls.jsonl').exists())
 
     def test_misplaced_job_does_not_start_science(self):
-        self.cluster.compute_host='different-compute.example.invalid'
+        destination = 'different-compute'
+        self.cluster.destinations = placement_profile(self.root, {'default': destination})['destinations']
+        (self.root/'vnodes.json').write_text(json.dumps({destination: dict(state='free',
+            resources_available=dict(host=destination, ncpus=64, mem='128gb'))}))
         job=self.submit(code='from pathlib import Path; Path("science-started").touch()')
         state=pbs.inspect(self.cluster,job)
         self.assertEqual(state['exit_code'],125)
@@ -229,7 +234,7 @@ elif name=='qdel': (root/'cancelled').touch()
 
     def test_actual_compute_host_survives_missing_pbs_history(self):
         job=self.submit()
-        self.assertEqual(pbs.inspect(self.cluster,job)['execution'],{'hostname':self.hostname})
+        self.assertEqual(pbs.inspect(self.cluster,job)['execution']['hostname'].lower(), self.hostname)
 
     def test_foreground_script_cannot_be_run_without_pbs_allocation(self):
         job=self.submit()
@@ -243,7 +248,7 @@ elif name=='qdel': (root/'cancelled').touch()
             self.submit()
         self.assertFalse((self.root/'jobs').exists())
         self.submit(walltime_seconds=100*3600+61)
-        self.assertIn('walltime=100:01:01',self.calls()[0])
+        self.assertIn('walltime=100:01:01',next(call for call in self.calls() if call[0] == 'qsub'))
 
     def test_completed_command_survives_missing_scheduler_history(self):
         job=self.submit()
@@ -580,7 +585,7 @@ elif name=='qdel': (root/'cancelled').touch()
                 opposite = {} if explicit else {'compute_hosts': [equivalent]}
                 self.assertEqual(self.submit(name=Path(job).name, **opposite), job)
                 self.assertEqual(Path(job, 'request.json').read_bytes(), original)
-                with self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                with self.assertRaisesRegex(ValueError, 'authorized compute hosts'):
                     self.submit(name=Path(job).name, compute_hosts=[self.hostname, 'another.example.invalid'])
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()), 2)
 
@@ -593,6 +598,8 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()), 1)
 
     def test_changed_authorization_is_not_equivalent(self):
+        self.cluster.destinations = placement_profile(self.root, {'default': self.hostname,
+            'another': 'another', 'third': 'third'})['destinations']
         job = self.submit(compute_hosts=[self.hostname, 'another.example.invalid'])
         original = Path(job, 'request.json').read_bytes()
         self.assertEqual(self.submit(compute_hosts=[
@@ -607,7 +614,7 @@ elif name=='qdel': (root/'cancelled').touch()
         original=self.cluster.run
         def lost(args,**kwargs):
             value=original(args,**kwargs)
-            if args[:2]==['sh','-c'] and 'mkdir --' in args[2]:
+            if args[:2]==['sh','-c'] and 'mkdir --' in kwargs.get('input', ''):
                 raise subprocess.TimeoutExpired('control connection',30)
             return value
         with patch.object(self.cluster,'run',side_effect=lost):

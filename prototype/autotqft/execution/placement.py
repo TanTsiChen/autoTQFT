@@ -1,0 +1,359 @@
+"""Compute-origin observations and finite placement checks; no job scheduler.
+
+This standard-library module also runs unchanged on a compute host. The PBS
+owner invokes it through the operator's existing transport and at job startup.
+Scientific commands cannot supply their own observation or select a collector.
+"""
+
+import json
+import math
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+import sys
+import time
+
+
+def host(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', value):
+        raise ValueError('Expected a physical compute hostname.')
+    return value.lower().split('.')[0]
+
+
+def number(value, *, positive=False):
+    return (type(value) in (int, float) and math.isfinite(value)
+            and (value > 0 if positive else value >= 0))
+
+
+def policy(settings):
+    """Validate operational observation settings without any node I/O."""
+    if settings is None:
+        return None
+    if not isinstance(settings, dict):
+        raise ValueError('Observation settings must be an operator-owned mapping.')
+    result = dict(sample_seconds=.2, max_age_seconds=30, parallel_probes=8,
+                  idle_cpu_cores=.25, memory_headroom_bytes=0,
+                  max_memory_pressure=.01, service_uids=[], service_cgroups=[])
+    if set(settings) - set(result):
+        raise ValueError('Unknown compute observation setting.')
+    result.update(settings)
+    for key in ('sample_seconds', 'max_age_seconds'):
+        if not number(result[key], positive=True):
+            raise ValueError(f'{key} must be finite and positive.')
+    if result['sample_seconds'] >= 10 or result['max_age_seconds'] < result['sample_seconds']:
+        raise ValueError('Use a short sampling interval within the observation lifetime.')
+    for key in ('idle_cpu_cores', 'max_memory_pressure'):
+        if not number(result[key]):
+            raise ValueError(f'{key} must be finite and nonnegative.')
+    if result['max_memory_pressure'] > 1:
+        raise ValueError('Memory pressure is a fraction between zero and one.')
+    for key in ('parallel_probes', 'memory_headroom_bytes'):
+        if type(result[key]) is not int or result[key] < (1 if key == 'parallel_probes' else 0):
+            raise ValueError(f'{key} must be an appropriate integer.')
+    if (not isinstance(result['service_uids'], list) or
+            any(type(uid) is not int or uid < 0 for uid in result['service_uids'])):
+        raise ValueError('service_uids must name qualified system-service users.')
+    if (not isinstance(result['service_cgroups'], list) or any(
+            not isinstance(path, str) or not path.startswith('/') or path == '/' or '\0' in path
+            for path in result['service_cgroups'])):
+        raise ValueError('service_cgroups must name exact qualified service groups, not a whole host or user slice.')
+    return result
+
+
+def collector_command(node, settings, python):
+    command = node.get('observer')
+    if command is not None:
+        if (not isinstance(command, (list, tuple)) or not command or
+                any(not isinstance(part, str) or not part or '\0' in part for part in command)
+                or not command[0].startswith('/')):
+            raise ValueError('Select an absolute operator-owned node observer and literal arguments.')
+        return [*command, json.dumps(settings)]
+    return [python, '-I', '-S', '-', 'collect', json.dumps(settings)]
+
+
+def _cpu(proc):
+    rows = {}
+    for line in (proc/'stat').read_text().splitlines():
+        fields = line.split()
+        if not fields or not re.fullmatch(r'cpu[0-9]+', fields[0]):
+            continue
+        values = [int(value) for value in fields[1:9]]
+        if len(values) < 5 or any(value < 0 for value in values):
+            raise ValueError('Incomplete CPU counters.')
+        rows[int(fields[0][3:])] = (sum(values), values[3] + values[4])
+    if not rows:
+        raise ValueError('No per-CPU observations.')
+    return rows
+
+
+def _processes(proc):
+    rows, incomplete = {}, False
+    for entry in proc.iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            text = (entry/'stat').read_text()
+            fields = text[text.rindex(')')+2:].split()
+            status = dict(line.split(':', 1) for line in (entry/'status').read_text().splitlines()
+                          if ':' in line)
+            rows[int(entry.name)] = dict(parent=int(fields[1]), start=int(fields[19]),
+                ticks=int(fields[11])+int(fields[12]), rss=max(0, int(fields[21])) * os.sysconf('SC_PAGE_SIZE'),
+                uid=int(status['Uid'].split()[0]),
+                cgroups=[line.split(':', 2)[2] for line in (entry/'cgroup').read_text().splitlines()])
+        except (FileNotFoundError, ProcessLookupError):
+            # A process which exited during this observation does not leave a
+            # resident workspace. Aggregate CPU counters still include its work.
+            continue
+        except (OSError, ValueError, KeyError, IndexError):
+            incomplete = True
+    return rows, incomplete
+
+
+def collect(settings, *, proc=Path('/proc')):
+    """Read Linux host facts, including other users and work outside PBS.
+
+    The access route/namespace must be qualified at the site. Visible procfs
+    restrictions and failed process reads are reported, never silently ignored.
+    Service UID exclusions only affect the resident-process count; their CPU
+    and memory consumption remains in the host-wide observations.
+    """
+    settings = policy(settings)
+    if sys.platform != 'linux' or settings is None:
+        raise ValueError('This collector requires Linux and qualified observation settings.')
+    if os.getuid() in settings['service_uids']:
+        raise ValueError('Do not exclude the research/observer user as a system service.')
+    started = time.time()
+    cpu0 = _cpu(proc)
+    before, incomplete0 = _processes(proc)
+    time.sleep(settings['sample_seconds'])
+    cpu1 = _cpu(proc)
+    after, incomplete1 = _processes(proc)
+    ended = time.time()
+    if set(cpu0) != set(cpu1) or ended <= started:
+        raise ValueError('CPU topology or clock changed during observation.')
+    busy = {}
+    for cpu, (total, idle) in cpu1.items():
+        dt, di = total-cpu0[cpu][0], idle-cpu0[cpu][1]
+        if dt <= 0 or not 0 <= di <= dt:
+            raise ValueError('Invalid CPU sampling interval.')
+        busy[cpu] = (dt-di)/dt
+    allowed = set(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else set(busy)
+    if not allowed or not allowed <= set(busy):
+        raise ValueError('Unknown effective CPU affinity.')
+    memory = {}
+    for line in (proc/'meminfo').read_text().splitlines():
+        key, value = line.split(':', 1)
+        if key in ('MemTotal', 'MemAvailable'):
+            amount, unit = value.split()
+            if unit != 'kB':
+                raise ValueError('Unknown memory unit.')
+            memory[key] = int(amount)*1024
+    pressure = None
+    try:
+        for line in (proc/'pressure/memory').read_text().splitlines():
+            if line.startswith('some '):
+                pressure = float(dict(part.split('=') for part in line.split()[1:])['avg10'])/100
+    except (OSError, ValueError, KeyError):
+        pass
+    mounts = (proc/'mounts').read_text().splitlines()
+    restricted = any(fields[2] == 'proc' and any(
+        option.startswith('hidepid=') and option not in ('hidepid=0', 'hidepid=off')
+        or option == 'subset=pid' for option in fields[3].split(','))
+        for fields in (line.split() for line in mounts) if len(fields) >= 4)
+    # A nested PID view is insufficient. A site-qualified compute route remains
+    # necessary even when the visible namespace reports no nesting.
+    own_status = (proc/'self/status').read_text()
+    pid_lines = [line for line in own_status.splitlines() if line.startswith('NSpid:')]
+    restricted |= bool(pid_lines and len(pid_lines[0].split()[1:]) != 1)
+    ancestors, current = set(), os.getpid()
+    while current and current not in ancestors:
+        ancestors.add(current)
+        current = after.get(current, before.get(current, {})).get('parent', 0)
+    others = {pid: row for pid, row in after.items()
+              if pid not in ancestors and row['uid'] not in settings['service_uids']
+              and row['rss'] > 0 and not set(row['cgroups']) & set(settings['service_cgroups'])}
+    ticks = sum(max(0, row['ticks']-before[pid]['ticks']) for pid, row in others.items()
+                if pid in before and before[pid]['start'] == row['start'])
+    return dict(hostname=socket.gethostname(), started_at=started, observed_at=ended,
+        coverage=dict(cpu=True, memory=set(memory) == {'MemTotal', 'MemAvailable'},
+                      processes=not (restricted or incomplete0 or incomplete1), pressure=pressure is not None),
+        cpu_count=len(allowed), busy_cpu_cores=sum(busy[cpu] for cpu in allowed),
+        host_busy_cpu_cores=sum(busy.values()),
+        memory_total_bytes=memory.get('MemTotal'), memory_available_bytes=memory.get('MemAvailable'),
+        memory_pressure=pressure, other_process_count=len(others),
+        other_process_cpu_seconds=ticks/os.sysconf('SC_CLK_TCK'))
+
+
+def physical(observed, expected_host, settings, *, memory_bytes, threads, sharing,
+             now=None, acquired_after=None):
+    """Return one dated eligibility judgement; unavailable is never idle."""
+    now = time.time() if now is None else now
+    try:
+        if not isinstance(observed, dict) or host(observed['hostname']) != host(expected_host):
+            raise ValueError('Observation belongs to a different physical host.')
+        for key in ('started_at', 'observed_at', 'cpu_count', 'busy_cpu_cores',
+                    'host_busy_cpu_cores', 'memory_total_bytes', 'memory_available_bytes',
+                    'memory_pressure', 'other_process_count', 'other_process_cpu_seconds'):
+            if not number(observed[key]):
+                raise ValueError('Incomplete or invalid node observation: '+key)
+        start, end = observed['started_at'], observed['observed_at']
+        if (end-start < settings['sample_seconds']*.8 or end > now+2
+                or now-end > settings['max_age_seconds']
+                or acquired_after is not None and start < acquired_after-2):
+            raise ValueError('Stale observation or invalid collection clock.')
+        if any(observed.get('coverage', {}).get(key) is not True
+               for key in ('cpu', 'memory', 'processes', 'pressure')):
+            raise ValueError('Actual-node observation has incomplete coverage.')
+        if (type(observed['cpu_count']) is not int or observed['cpu_count'] < 1
+                or type(observed['other_process_count']) is not int
+                or type(observed['memory_total_bytes']) is not int
+                or type(observed['memory_available_bytes']) is not int
+                or observed['busy_cpu_cores'] > observed['cpu_count']
+                or observed['memory_available_bytes'] > observed['memory_total_bytes']
+                or observed['memory_pressure'] > 1):
+            raise ValueError('Inconsistent actual-node observations.')
+    except (KeyError, TypeError, ValueError) as error:
+        return dict(status='unavailable', reason=str(error))
+    reasons = []
+    if threads > observed['cpu_count']:
+        reasons.append('insufficient actual CPUs')
+    if observed['memory_available_bytes'] < memory_bytes + settings['memory_headroom_bytes']:
+        reasons.append('insufficient actual memory')
+    if observed['memory_pressure'] > settings['max_memory_pressure']:
+        reasons.append('actual memory pressure')
+    if sharing == 'exclusive':
+        if observed['other_process_count'] or observed['host_busy_cpu_cores'] > settings['idle_cpu_cores']:
+            reasons.append('other physical-node computation or unqualified resident processes')
+    elif observed['cpu_count'] - observed['busy_cpu_cores'] + settings['idle_cpu_cores'] < threads:
+        reasons.append('insufficient actual CPU headroom')
+    return dict(status='busy' if reasons else 'available', reason='; '.join(reasons),
+                observed_at=observed['observed_at'], observation=observed)
+
+
+def memory(value):
+    if type(value) is int and value >= 0:
+        return value
+    match = re.fullmatch(r'([0-9]+)([kmgt]?b)', str(value).lower())
+    if not match:
+        raise ValueError('Unknown native memory amount.')
+    return int(match[1])*1024**{'b': 0, 'kb': 1, 'mb': 2, 'gb': 3, 'tb': 4}[match[2]]
+
+
+def cpus(value):
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value)
+    raise ValueError('Invalid native CPU amount.')
+
+
+def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constraints=None):
+    """Check supported single-chunk PBS constraints, retaining shared owners.
+
+    This does not simulate queue ordering or scheduling. Unsupported/incomplete
+    site observations cannot qualify admission; ordinary PBS remains the owner.
+    """
+    try:
+        queue = snapshot['queue_attributes']
+        if str(queue.get('enabled', '')).lower() != 'true' or str(queue.get('started', '')).lower() != 'true':
+            return dict(status='busy', reason='PBS queue is not enabled and started')
+        if queue.get('queue_type', 'Execution') != 'Execution':
+            raise ValueError('Qualify an existing execution queue for this placement path.')
+        constraints = {**snapshot['server_attributes'].get('default_chunk', {}),
+                       **queue.get('default_chunk', {}), **(constraints or {})}
+        # Explicit resource operands override default chunks, as in qsub.
+        constraints = {key: value for key, value in constraints.items()
+                       if key not in ('host', 'ncpus', 'mpiprocs', 'ompthreads', 'mem')}
+        for key, requested, parse in (('ncpus', threads, cpus), ('mem', memory_bytes, memory)):
+            maximum = queue.get('resources_max', {}).get(key)
+            minimum = queue.get('resources_min', {}).get(key)
+            if maximum is not None and requested > parse(maximum) or minimum is not None and requested < parse(minimum):
+                return dict(status='ineligible', reason='Request is outside the native queue limits')
+        nodes = snapshot['vnodes']
+        def resource(name, group, key):
+            seen = set()
+            while name not in seen:
+                seen.add(name)
+                value = nodes[name].get(group, {}).get(key, 0 if group == 'resources_assigned' else None)
+                if not isinstance(value, str) or not value.startswith('@'):
+                    return name, value
+                name = value[1:]
+            raise ValueError('Cyclic native indirect resource.')
+        matching, reasons = [], []
+        for name, node in nodes.items():
+            available = node.get('resources_available', {})
+            if host(available.get('host', 'unknown')) != host(expected_host):
+                continue
+            if set(re.split(r'[,\s]+', node.get('state', 'unknown'))) - {'free', 'job-busy'}:
+                reasons.append('native vnode unavailable'); continue
+            if node.get('queue') and node['queue'] != snapshot['queue'].split('@')[0]:
+                reasons.append('native vnode belongs to a different queue'); continue
+            if any(str(resource(name, 'resources_available', key)[1]).lower() != str(value).lower()
+                   for key, value in constraints.items()):
+                reasons.append('native queue/chunk constraint mismatch'); continue
+            cpu_owner, capacity = resource(name, 'resources_available', 'ncpus')
+            _, assigned = resource(cpu_owner, 'resources_assigned', 'ncpus')
+            if cpus(capacity) - cpus(assigned) < threads:
+                reasons.append('native CPUs allocated'); continue
+            owner, capacity = resource(name, 'resources_available', 'mem')
+            if host(nodes[owner].get('resources_available', {}).get('host', 'unknown')) != host(expected_host):
+                raise ValueError('Native memory owner belongs to another physical host.')
+            _, assigned = resource(owner, 'resources_assigned', 'mem')
+            capacity, assigned = memory(capacity), memory(assigned)
+            if sharing == 'exclusive':
+                owners = {resource(other, 'resources_available', 'mem')[0]
+                          for other, row in nodes.items()
+                          if host(row.get('resources_available', {}).get('host', 'unknown')) == host(expected_host)}
+                if len(owners) != 1 or memory_bytes < capacity:
+                    reasons.append('whole-host native reservation is not qualified'); continue
+            if capacity-assigned < memory_bytes:
+                reasons.append('native memory allocated'); continue
+            matching.append(dict(vnode=name, memory_owner=owner, memory_available_bytes=capacity-assigned,
+                                 cpu_available=cpus(resource(cpu_owner, 'resources_available', 'ncpus')[1])-
+                                               cpus(resource(cpu_owner, 'resources_assigned', 'ncpus')[1])))
+        if matching:
+            return dict(status='available', candidates=matching)
+        return dict(status='busy', reason='; '.join(sorted(set(reasons))) or 'No eligible native vnode')
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        return dict(status='unavailable', reason=str(error))
+
+
+def startup(directory, specification):
+    """Recheck the actual host before any scientific child starts."""
+    actual = host(socket.gethostname())
+    try:
+        node = specification['nodes'][actual]
+        settings = specification['observation']
+        began = time.time()
+        if node.get('observer'):
+            response = subprocess.run([*node['observer'], json.dumps(settings)], capture_output=True,
+                                      text=True, timeout=30, check=True)
+            observed = json.loads(response.stdout)
+        else:
+            observed = collect(settings)
+        result = physical(observed, actual, settings, acquired_after=began,
+                          **specification['requirements'])
+    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError) as error:
+        # Control argv can contain private access configuration or embedded
+        # source. Never expose it through exception stringification.
+        result = dict(status='unavailable', reason=str(error)[-2000:] if isinstance(
+            error, (ValueError, KeyError, TypeError)) else type(error).__name__)
+        if isinstance(error, subprocess.CalledProcessError):
+            result.update(exit_code=error.returncode, stderr=(error.stderr or '')[-2000:])
+    result['job_id'] = os.environ.get('PBS_JOBID')
+    path = Path(directory)/'startup.json'
+    temporary = path.with_suffix('.json.tmp')
+    temporary.write_text(json.dumps(result, sort_keys=True))
+    temporary.replace(path)
+    return 0 if result['status'] == 'available' else 125
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'collect':
+        print(json.dumps(collect(json.loads(sys.argv[2]))))
+    elif sys.argv[1] == 'startup':
+        sys.exit(startup(sys.argv[2], json.loads(sys.argv[3])))
+    else:
+        raise ValueError('Unknown node observation operation.')

@@ -17,6 +17,7 @@ from unittest.mock import patch
 from research_files import Files, remote_call
 from research_files_test import linux_arguments_fixture
 from autotqft.execution import pbs
+from autotqft.execution.placement_test_support import profile as placement_profile, native_code
 
 
 def fixture(root):
@@ -49,19 +50,21 @@ elif name == 'qdel':
         try: os.killpg(int(path.read_text()), signal.SIGTERM)
         except ProcessLookupError: pass
 '''
-    for name in ('qsub', 'qstat', 'qdel'):
+    body = body.replace("if name == 'qsub':", native_code()+"\nif name == 'qsub':")
+    for name in ('qsub', 'qstat', 'qdel', 'pbsnodes'):
         path = binaries / name
         path.write_text('#!' + sys.executable + '\n' + body)
         path.chmod(0o700)
-    hostname = subprocess.check_output(['hostname', '-s'], text=True).strip()
+    hostname = subprocess.check_output(['hostname', '-s'], text=True).strip().lower()
     return dict(work_root=str(jobs), pbs_bin=str(binaries), compute_host=hostname,
-                login_hosts=['login.example.invalid'], walltime_seconds=600)
+                login_hosts=['login.example.invalid'], walltime_seconds=600, **placement_profile(root))
 
 
 def recovery_fixture(root):
     """Two scheduler destinations; the admitted command really executes once.
 
-    The first destination has a queue-label mismatch, not memory pressure.
+    The first destination is initially eligible but its fixture job queues.
+    Explicit adverse controls introduce a queue-label mismatch.
     This is a controlled scheduler, not qualification of a live PBS site.
     """
     config = fixture(root)
@@ -126,9 +129,9 @@ elif name=='qdel':
     else: waiting.unlink()
 elif name=='pbsnodes':
     print(json.dumps({'nodes':{
-      'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb'}},
+      'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb','main_pool': not (root/'default-ineligible').exists()}},
       actual:{'state':'free','resources_available':{'host':actual,'ncpus':0,'mem':'60gb'}},
-      actual+'-main':{'state':'free','resources_available':{'host':actual,'main_pool':'True','ncpus':8,'mem':'@'+actual}},
+      actual+'-main':{'state':'free','resources_available':{'host':actual,'main_pool':'True','ncpus':8,'mem':'@'+actual,'site_label':'qualified','custom_memory':128}},
       'unrelated[0]':{'state':'offline','resources_available':{}}
     }}))
 '''
@@ -136,7 +139,8 @@ elif name=='pbsnodes':
         path = root/'pbs-bin'/name
         path.write_text('#!'+sys.executable+'\n'+body)
         path.chmod(0o700)
-    return {**config, 'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
+    return {**config, **placement_profile(root, {'default': 'unavailable'}),
+            'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
 
 
 class PBSFilesTest(unittest.TestCase):
@@ -165,7 +169,7 @@ class PBSFilesTest(unittest.TestCase):
             with patch.object(pbs, 'stop') as stop:
                 files.job('original', stop=True)
                 self.assertEqual(stop.call_args.args[1], str(alias/'original'))
-            with patch.object(pbs, 'retarget', wraps=pbs.inspect) as adjust:
+            with patch.object(pbs, 'retarget', wraps=lambda cluster, directory, **unused: pbs.inspect(cluster, directory)) as adjust:
                 files.job('original', destination='default')
                 self.assertEqual(adjust.call_args.args[1], str(alias/'original'))
             other = self.root/'other'; other.mkdir()
@@ -821,7 +825,11 @@ print(os.environ['OMP_NUM_THREADS'])
         for field, value in (('walltime_seconds', 1200),
                              ('compute_host', 'different.example.invalid')):
             with self.subTest(field=field):
-                changed = Files({**self.config, 'pbs': {**self.config['pbs'], field: value}})
+                changed_profile = {**self.config['pbs'], field: value}
+                if field == 'compute_host':
+                    changed_profile['destinations'] = {'default': dict(
+                        self.config['pbs']['destinations']['default'], compute_host=value)}
+                changed = Files({**self.config, 'pbs': changed_profile})
                 with self.assertRaisesRegex(ValueError, 'changed PBS command'):
                     changed.run('original', 'work.py', 64*1024**2, 1)
                 observed = changed.job('original')
@@ -839,7 +847,7 @@ print(os.environ['OMP_NUM_THREADS'])
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args):
+            if 'qsub' in (options.get('input') or ''):
                 raise subprocess.TimeoutExpired(['private-transport'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
@@ -876,6 +884,9 @@ print(os.environ['OMP_NUM_THREADS'])
             self.files.run('original', 'work.py', 64*1024**2, 1)
         self.assertEqual(self.wait('original')['status'], 'completed')
         request = self.files.pool/'original/request.json'
+        legacy = json.loads(request.read_text())
+        legacy.pop('compute_hosts'); legacy.pop('placement_intent')
+        request.write_text(json.dumps(legacy))
         original = request.read_bytes()
         self.assertNotIn('compute_hosts', json.loads(original))
         repeated = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
@@ -949,7 +960,7 @@ print(os.environ['OMP_NUM_THREADS'])
                 def read_before_creation(cluster, args, **options):
                     nonlocal raced
                     observed = original_run(cluster, args, **options)
-                    if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -f')
+                    if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -e')
                             and str(job/'request.json') in args[2] and not observed.stdout.strip()):
                         raced = True
                         self.files.run(name, 'original.py', 64*1024**2, 1)
@@ -1035,7 +1046,10 @@ class PBSRecoveryTest(unittest.TestCase):
         self.config = dict(workspace=str(self.workspace), read_paths=[],
             python=sys.executable, runtime_paths=[sys.prefix, sys.base_prefix],
             environment={'PATH': os.defpath}, pbs=profile,
-            pbs_destinations={'alternate': dict(compute_host=actual)})
+            pbs_destinations={'alternate': dict(compute_host=actual, ssh_hops=[],
+                observer=[str(self.root/'node-observer'), actual])})
+        choose = patch.object(pbs.secrets, 'choice', side_effect=lambda candidates: candidates[0])
+        choose.start(); self.addCleanup(choose.stop)
         self.files = Files(self.config)
         self.files.write('work.py', "from pathlib import Path\nPath('once.txt').open('x').write('original physical input')\n")
 
@@ -1056,21 +1070,22 @@ class PBSRecoveryTest(unittest.TestCase):
         self.fail('Disposable original command did not finish.')
 
     def test_diagnosis_preserves_queue_defaults_and_individual_vnodes(self):
+        (self.root/'default-ineligible').touch()
         self.assertEqual(self.files.site()['destinations'], ['default', 'alternate'])
         self.assertFalse(self.calls('qsub'))
         first = self.files.site('default')
         second = self.files.site('alternate')
         self.assertEqual(first['queue_attributes']['default_chunk'], {'main_pool': 'True'})
         self.assertEqual(len(first['vnodes']), 1)
-        self.assertNotIn('main_pool', next(iter(first['vnodes'].values()))['resources_available'])
+        self.assertFalse(next(iter(first['vnodes'].values()))['resources_available']['main_pool'])
         self.assertEqual(len(second['vnodes']), 2)
-        self.assertEqual(second['physical_occupancy']['status'], 'unknown')
+        self.assertTrue(second['physical_occupancy']['observation']['coverage']['processes'])
         self.assertTrue(any(v['resources_available'].get('main_pool') == 'True' for v in second['vnodes'].values()))
-        waiting = self.run_job()
-        self.assertEqual(waiting['status'], 'waiting')
-        self.assertIn('Insufficient', waiting['comment'])
-        self.assertEqual(waiting['queued_at'], 'Mon Jan 01 00:00:00 2024')
-        self.assertEqual(waiting['destination'], 'default')
+        self.run_job()
+        result = self.wait()
+        self.assertEqual(result['submitted_destination'], 'alternate')
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_adjust_reconnect_and_consume_original_science(self):
         self.run_job()
@@ -1185,7 +1200,7 @@ class PBSRecoveryTest(unittest.TestCase):
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args): raise subprocess.TimeoutExpired(['control'], 30)
+            if 'qsub' in (options.get('input') or ''): raise subprocess.TimeoutExpired(['control'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
             self.assertEqual(self.run_job()['status'], 'observation_unavailable')
@@ -1235,17 +1250,19 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_input_locality_refuses_invalid_or_ungranted_destinations_before_submission(self):
         for allowed in ([], 'default', {'default': True}, ['ungranted'], [None],
-                        ['default', 'ungranted'], ['alternate']):
+                        ['default', 'ungranted']):
             with self.subTest(allowed=allowed), self.assertRaises(ValueError):
                 self.run_job(eligible_destinations=allowed)
         self.assertFalse(self.calls('qsub'))
         self.assertFalse((self.files.pool/'original').exists())
+        with self.assertRaises(ValueError):
+            self.run_job(destination='default', eligible_destinations=['alternate'])
 
     def test_input_locality_survives_an_ambiguous_submission_reply(self):
         original = pbs.Cluster.run
         def lose_reply(cluster, args, **options):
             result = original(cluster, args, **options)
-            if 'qsub' in str(args):
+            if 'qsub' in (options.get('input') or ''):
                 raise subprocess.TimeoutExpired(['control'], 30)
             return result
         with patch.object(pbs.Cluster, 'run', lose_reply):
@@ -1292,48 +1309,47 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(result['status'], 'waiting')
         selection = result['resources']['select']
         self.assertIn(':site_label=qualified:custom_memory=128', selection)
+        self.assertEqual(result['destination'], 'alternate')
+        self.assertEqual(len(self.calls('qalter')), 1)
         self.assertIn(':mem=65536kb:', selection)
         self.assertIn(':ncpus=1:', selection)
         self.assertEqual(result['requirements']['threads'], 1)
         self.assertEqual(len(self.calls('qsub')), 1)
 
-    def test_optional_occupancy_probe_is_owned_by_operator(self):
-        probe = self.root/'observe'
-        probe.write_text('#!'+sys.executable+'\nimport sys\nprint("Observed host:",sys.argv[1],"; no active computations")\n')
-        probe.chmod(0o700)
-        files = Files({**self.config, 'pbs_observer': str(probe)})
-        observed = files.site('alternate')['physical_occupancy']
-        self.assertEqual(observed['exit_code'], 0)
-        self.assertIn(self.config['pbs_destinations']['alternate']['compute_host'], observed['stdout'])
-        alias = self.workspace/'observe'; alias.symlink_to(probe)
-        with self.assertRaisesRegex(ValueError, 'separate'):
-            Files({**self.config, 'pbs_observer': str(alias)}).site('alternate')
+    def test_compute_observation_is_owned_by_common_profile(self):
+        observed = self.files.site('alternate')['physical_occupancy']['observation']
+        self.assertEqual(observed['hostname'], self.config['pbs_destinations']['alternate']['compute_host'])
+        self.assertTrue(all(observed['coverage'].values()))
+        alias = self.workspace/'observe'; alias.symlink_to(self.root/'node-observer')
+        alternate = {**self.config['pbs_destinations']['alternate'], 'observer': [str(alias)]}
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            Files({**self.config, 'pbs_destinations': {'alternate': alternate}})
         with patch.object(pbs.Cluster, 'run', side_effect=subprocess.TimeoutExpired(['private-control'], 30)):
-            self.assertEqual(files.site('alternate')['status'], 'observation_unavailable')
+            site = self.files.site('alternate')
+            self.assertEqual(site['status'], 'observation_unavailable')
+            self.assertEqual(site['physical_occupancy']['status'], 'unavailable')
         self.assertFalse(self.calls('qsub'))
 
-    def test_retired_occupancy_probe_does_not_block_original_jobs_or_results(self):
-        probe = self.root/'retired-observer'
-        files = Files({**self.config, 'pbs_observer': str(probe)})
+    def test_retired_observation_does_not_block_original_jobs_or_results(self):
         self.run_job()
+        (self.root/'node-observer').unlink()
+        files = Files(self.config)
         self.assertIn('Path', files.read('work.py')['text'])
         self.assertEqual(files.job('original')['status'], 'waiting')
-        self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'observation_unavailable')
+        self.assertEqual(files.run('original', 'work.py', 64*1024**2, 1)['status'], 'waiting')
+        self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'unavailable')
+        self.assertEqual(files.run('new-command', 'work.py', 64*1024**2, 1)['status'], 'not_submitted')
         self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_site_failure_retains_native_cause_and_independent_occupancy(self):
-        probe = self.root/'observe'
-        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
-        probe.chmod(0o700)
         path = self.root/'pbs-bin/qstat'
         path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: Unknown queue synthetic_missing_queue" >&2\nexit 150\n')
-        observed = Files({**self.config, 'pbs_observer': str(probe)}).site('alternate')
+        observed = self.files.site('alternate')
         self.assertEqual(observed['status'], 'observation_unavailable')
         self.assertEqual(observed['control_operation'], 'site')
         self.assertEqual(observed['control_error']['exit_code'], 150)
         self.assertIn('Unknown queue', observed['control_error']['message'])
-        self.assertEqual(observed['physical_occupancy']['exit_code'], 0)
-        self.assertIn('independent occupancy', observed['physical_occupancy']['stdout'])
+        self.assertTrue(observed['physical_occupancy']['observation']['coverage']['processes'])
         self.assertFalse(self.calls('qsub'))
 
     def test_native_stop_refusal_keeps_reason_and_original_job(self):
@@ -1359,25 +1375,19 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertFalse(self.calls('qalter'))
         self.assertEqual(len(self.calls('qsub')), 1)
 
-    def test_occupancy_wrapper_runs_with_its_file_owner_despite_remote_pbs(self):
-        probe = self.root/'owner-observer'
-        probe.write_text('#!'+sys.executable+'\nprint("owner-local wrapper observation")\n')
-        probe.chmod(0o700)
-        files = Files({**self.config, 'pbs_observer': str(probe),
+    def test_compute_probe_uses_the_common_control_transport(self):
+        files = Files({**self.config,
                        'pbs': {**self.config['pbs'], 'ssh_hops': ['control.example.invalid']}})
         original = pbs.Cluster.run
         controls = []
         def at_control_site(cluster, args, **options):
             controls.append(args)
-            # Only transport is substituted. The probe must not be dispatched
-            # through this control host's filesystem or interpreter.
             local = pbs.Cluster(**self.config['pbs'])
             return original(local, args, **options)
         with patch.object(pbs.Cluster, 'run', at_control_site):
             result = files.site('alternate')
-        self.assertEqual(result['physical_occupancy']['exit_code'], 0)
-        self.assertIn('owner-local', result['physical_occupancy']['stdout'])
-        self.assertNotIn(str(probe), [args[0] for args in controls])
+        self.assertTrue(result['physical_occupancy']['observation']['coverage']['cpu'])
+        self.assertIn(str(self.root/'node-observer'), [args[0] for args in controls])
 
     def test_server_defaults_remain_visible_with_explicit_or_default_queue(self):
         original = pbs.Cluster.run
@@ -1446,7 +1456,7 @@ class PBSRecoveryTest(unittest.TestCase):
         call = lambda operation, **arguments: remote_call(control, operation, arguments)
         self.assertEqual(call('site')['destinations'], ['default', 'alternate'])
         self.assertIn('queue_attributes', call('site', destination='default'))
-        request = dict(script='work.py', memory_bytes=64*1024**2, threads=1)
+        request = dict(script='work.py', memory_bytes=64*1024**2, threads=1, destination='default')
         self.assertEqual(call('run', name='original', **request)['status'], 'waiting')
         call('job', name='original', destination='alternate')
         deadline = time.monotonic()+15

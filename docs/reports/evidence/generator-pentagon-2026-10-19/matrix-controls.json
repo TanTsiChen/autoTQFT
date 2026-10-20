@@ -1,0 +1,3065 @@
+{
+  "scope": "bounded genuine-multiplicity research; no trusted adoption",
+  "field": "Q[z]/(z^4-z^2+1)",
+  "generator": "3",
+  "generation": [
+    "1",
+    "1p",
+    "1pp",
+    "3"
+  ],
+  "nongenerating": "1p",
+  "gauge_changed_exact_entries": 29,
+  "controls": [
+    {
+      "name": "known_A4",
+      "selected": {
+        "counts": {
+          "3": 1312
+        },
+        "failed_blocks": []
+      },
+      "complete": {
+        "counts": {
+          "1": 178,
+          "1p": 178,
+          "1pp": 178,
+          "3": 1312
+        },
+        "failed_blocks": []
+      },
+      "invertibility": {
+        "invertible": true,
+        "blocks": 94
+      },
+      "seconds": 0.04732479201629758
+    },
+    {
+      "name": "mixed_multiplicity_gauge",
+      "selected": {
+        "counts": {
+          "3": 1312
+        },
+        "failed_blocks": []
+      },
+      "complete": {
+        "counts": {
+          "1": 178,
+          "1p": 178,
+          "1pp": 178,
+          "3": 1312
+        },
+        "failed_blocks": []
+      },
+      "invertibility": {
+        "invertible": true,
+        "blocks": 94
+      },
+      "seconds": 0.06860362505540252,
+      "bridge": {
+        "five_object_labels": [
+          "3",
+          "3",
+          "1p",
+          "3",
+          "3"
+        ],
+        "output": "3",
+        "path_dimension": 20,
+        "naturality_squares": 3,
+        "summand_copy_edge_checks": 25
+      }
+    },
+    {
+      "name": "nongenerator_first_F_changed",
+      "selected": {
+        "counts": {
+          "3": 1312
+        },
+        "failed_blocks": [
+          [
+            "3",
+            "1p",
+            "1p",
+            "1p",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1p",
+            "1p",
+            "1"
+          ]
+        ]
+      },
+      "complete": {
+        "counts": {
+          "1": 178,
+          "1p": 178,
+          "1pp": 178,
+          "3": 1312
+        },
+        "failed_blocks": [
+          [
+            "1p",
+            "1p",
+            "1p",
+            "1pp",
+            "1pp"
+          ],
+          [
+            "1p",
+            "1p",
+            "1p",
+            "3",
+            "3"
+          ],
+          [
+            "1p",
+            "1p",
+            "1pp",
+            "1pp",
+            "1"
+          ],
+          [
+            "1p",
+            "1p",
+            "3",
+            "3",
+            "1"
+          ],
+          [
+            "1p",
+            "1pp",
+            "1pp",
+            "1p",
+            "1"
+          ],
+          [
+            "1p",
+            "3",
+            "3",
+            "1p",
+            "1"
+          ],
+          [
+            "1pp",
+            "1p",
+            "1p",
+            "1p",
+            "1pp"
+          ],
+          [
+            "1pp",
+            "1pp",
+            "1p",
+            "1p",
+            "1"
+          ],
+          [
+            "3",
+            "1p",
+            "1p",
+            "1p",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1p",
+            "1p",
+            "1"
+          ]
+        ]
+      },
+      "invertibility": {
+        "invertible": true,
+        "blocks": 94
+      },
+      "seconds": 0.04705866705626249
+    },
+    {
+      "name": "invertible_multiplicity_row_corruption",
+      "selected": {
+        "counts": {
+          "3": 1312
+        },
+        "failed_blocks": [
+          [
+            "3",
+            "1p",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "1pp",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1p",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1pp",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "1p",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "1pp",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1p"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1pp"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "3"
+          ]
+        ]
+      },
+      "complete": {
+        "counts": {
+          "1": 178,
+          "1p": 178,
+          "1pp": 178,
+          "3": 1312
+        },
+        "failed_blocks": [
+          [
+            "1p",
+            "3",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "1pp",
+            "3",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "1p",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "1pp",
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1p",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "1pp",
+            "3",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "1p",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "1pp",
+            "3"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1p"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "1pp"
+          ],
+          [
+            "3",
+            "3",
+            "3",
+            "3",
+            "3"
+          ]
+        ]
+      },
+      "invertibility": {
+        "invertible": true,
+        "blocks": 94
+      },
+      "seconds": 0.07272187527269125,
+      "bridge": {
+        "five_object_labels": [
+          "3",
+          "3",
+          "1p",
+          "3",
+          "3"
+        ],
+        "output": "3",
+        "path_dimension": 20,
+        "naturality_squares": 3,
+        "summand_copy_edge_checks": 25
+      }
+    }
+  ],
+  "perturbations": [
+    {
+      "F_key": "1pp|1pp|1pp|1|1p|1p|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 11,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|1pp|1p|1pp|1p|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|1pp|3|3|1p|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|1p|1pp|1pp|1|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|1p|1p|1p|1|1pp|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|1p|3|3|1|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 15,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|1pp|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 19,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|1p|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 19,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|1pp|3|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|1p|3|1pp|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|1|3|1p|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|3|3|3|1|1|2|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|3|3|3|1|2|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "1pp|3|3|3|3|3|1|2|2|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1pp|1pp|1pp|1|1p|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1pp|1p|1p|1|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1pp|3|3|1|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 15,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1p|1pp|1p|1pp|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1p|1p|1|1pp|1pp|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 11,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|1p|3|3|1pp|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|1pp|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 19,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|1p|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 19,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|1pp|3|1p|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|1p|3|1|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|1|3|1pp|1|1|1|1",
+      "selected_failing_blocks": 2,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|3|3|3|1|1|2|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|3|3|3|1|2|1|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "1p|3|3|3|3|3|1|2|2|1",
+      "selected_failing_blocks": 5,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|1pp|3|3|1p|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|1p|3|3|1|1|1|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 15,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|1pp|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|1p|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|1|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|3|3|3|1|1|1|2",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|3|3|3|1|2|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1pp|3|3|3|3|1|2|1|2",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|1pp|3|3|1|1|1|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 15,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|1p|3|3|1pp|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|1pp|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|1p|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|1|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|3|3|3|1|1|1|2",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|3|3|3|1|2|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|1p|3|3|3|3|1|2|1|2",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|1pp|1|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|1p|1pp|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|1|1p|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|3|3|3|1|1|1|2",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|3|3|3|2|1|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1pp|3|3|3|2|1|1|2",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|1pp|1p|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|1p|1|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|1|1pp|3|1|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|3|3|3|1|1|1|2",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|3|3|3|2|1|1|1",
+      "selected_failing_blocks": 15,
+      "full_failing_blocks": 17,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|1p|3|3|3|2|1|1|2",
+      "selected_failing_blocks": 13,
+      "full_failing_blocks": 13,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1pp|3|3|1|1|1|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1pp|3|3|1|1|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1pp|3|3|2|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1pp|3|3|2|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1p|3|3|1|1|1|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1p|3|3|1|1|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1p|3|3|2|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1p|3|3|2|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1|3|3|1|1|1|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1|3|3|1|1|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1|3|3|2|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 14,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|1|3|3|2|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|1pp|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|1p|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|1|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|3|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|3|1|1|1|2",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|3|1|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1pp|3|1|1|2|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|1pp|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|1p|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|1|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|3|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|3|1|1|1|2",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|3|1|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1p|3|1|1|2|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|1pp|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|1p|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|1|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|3|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|3|1|1|1|2",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|3|1|1|2|1",
+      "selected_failing_blocks": 6,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|1|3|1|1|2|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1pp|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1pp|1|2|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1pp|2|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1pp|2|2|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1p|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1p|1|2|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1p|2|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1p|2|2|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1|1|2|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1|2|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 8,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|1|2|2|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|1|1|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|1|1|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|1|2|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|1|2|2",
+      "selected_failing_blocks": 4,
+      "full_failing_blocks": 4,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|2|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|2|1|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|2|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|1|2|2|2",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|1|1|1",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|1|1|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|1|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|1|2|2",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|2|1|1",
+      "selected_failing_blocks": 4,
+      "full_failing_blocks": 4,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|2|1|2",
+      "selected_failing_blocks": 8,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|2|2|1",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 10,
+      "invertible": true
+    },
+    {
+      "F_key": "3|3|3|3|3|3|2|2|2|2",
+      "selected_failing_blocks": 10,
+      "full_failing_blocks": 12,
+      "invertible": true
+    }
+  ],
+  "public": [
+    {
+      "name": "known_A4",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "all pentagon equations hold (multiplicity lane)",
+          "outcome": "PROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "mixed_multiplicity_gauge",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "all pentagon equations hold (multiplicity lane)",
+          "outcome": "PROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "nongenerator_first_F_changed",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1pp,1pp,1pp | 1,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "invertible_multiplicity_row_corruption",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "missing_F",
+      "checks": [
+        {
+          "detail": "presentation does not materialize its complete N/F universe (F 122/123, R 0/0)",
+          "outcome": "INPUT_INCOMPLETE",
+          "stage": "intake"
+        }
+      ]
+    },
+    {
+      "name": "singular_F",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "associator not invertible: [F^{1p,1p,1p}_1] singular",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "contradictory_unit",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "redundant F-symbol 1|3|3|1|3|1|1|1|1|1 contradicts its canonical value",
+          "outcome": "INPUT_INVALID",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_0",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1pp,1pp,1,1pp | 1p,1pp,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_1",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1pp,1p,1pp,1pp | 1p,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_2",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1pp,3,3,1pp | 1p,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_3",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1pp,1pp,1pp | 1,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_4",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1p,1p,1pp | 1,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_5",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,3,3,1pp | 1,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_6",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,1pp,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_7",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,1p,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_8",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1pp,1pp | 3,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_9",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1p,1pp | 3,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_10",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1,1pp | 3,1pp,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_11",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_12",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_13",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_14",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,2;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_15",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1pp,1pp,1pp | 1,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_16",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1p,1p,1pp | 1,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_17",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,3,3,1pp | 1,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_18",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1p,1p,1pp | 1,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_19",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1p,1p,1p,1pp | 1,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_20",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,1pp,3,3,1pp | 1p,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_21",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,1pp,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_22",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,1p,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_23",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1,1pp | 3,1pp,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_24",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1p,1pp | 3,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_25",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,1,1pp | 3,1pp,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_26",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_27",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_28",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_29",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,1p,3,3,3,1pp | 3,3,3) idx (1,1,2;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_30",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,1pp,3,3 | 3,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_31",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,1p,3,3 | 3,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_32",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1pp,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_33",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1pp,3,1p,3 | 3,1,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_34",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1pp,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_35",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,3,3,3 | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_36",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1pp,3,3,3 | 3,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_37",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1pp,3,3,3 | 3,3,3) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_38",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,3,3,3 | 3,3,3) idx (1,1,2;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_39",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,1p,3,3 | 3,1,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_40",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,1pp,3,3 | 3,1p,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_41",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1p,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_42",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1p,3,1p,3 | 3,1,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_43",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1p,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_44",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,3,3,3 | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_45",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1p,3,3,3 | 3,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_46",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,1p,3,3,3 | 3,3,3) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_47",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,1p,3,3,3 | 3,3,3) idx (1,1,2;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_48",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1pp,1,3 | 1p,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_49",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1pp,1p,3 | 1pp,1,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_50",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1pp,1,3 | 1p,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_51",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,1pp,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_52",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1pp,3,3 | 3,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_53",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1pp,3,3 | 3,3,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_54",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,1pp,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_55",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1p,1,3 | 1pp,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_56",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1p,1p,3 | 1,1,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_57",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1p,1,3 | 1pp,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_58",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,1p,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_59",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1p,3,3 | 3,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_60",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,1p,3,3 | 3,3,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_61",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,1p,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_62",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_63",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_64",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_65",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,2,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_66",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1p,3 | 3,1,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_67",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1p,3 | 3,1,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_68",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1p,3 | 3,1,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_69",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1p,3 | 3,1,3) idx (1,2,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_70",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_71",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_72",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_73",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,1,3 | 3,1pp,3) idx (1,2,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_74",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_75",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_76",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_77",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_78",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_79",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_80",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_81",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_82",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_83",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_84",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_85",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_86",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_87",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1p,3,3) idx (1,1,1;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_88",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_89",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_90",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_91",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_92",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_93",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_94",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 1,3,3) idx (1,1,1;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_95",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1pp) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_96",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1,1pp) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_97",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1,1pp) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_98",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1pp) idx (1,2,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_99",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1p) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_100",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1p,1) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_101",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1p,1) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_102",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1p) idx (1,2,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_103",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_104",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1,1pp) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_105",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,1,1pp) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_106",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,1) idx (1,2,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_107",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_108",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_109",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_110",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,3,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_111",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,2;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_112",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,2;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_113",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,2;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_114",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,1,2;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_115",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,1;1,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_116",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,1;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_117",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,1;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_118",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,1;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_119",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,3,3,3,3,1 | 3,3,3) idx (1,1,1;1,1,2)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_120",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,2;1,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_121",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (3,1p,3,3,3,3 | 3,3,3) idx (1,2,2;2,1,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "coordinate_plus_one_122",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "pentagon (1p,3,3,3,3,3 | 3,3,3) idx (1,2,2;2,2,1)",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    }
+  ],
+  "public_batch_seconds": 15.7889345837757,
+  "public_complete_path_seconds": 16.226328374817967,
+  "production_changed": false
+}

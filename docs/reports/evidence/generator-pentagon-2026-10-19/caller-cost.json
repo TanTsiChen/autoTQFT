@@ -1,0 +1,70 @@
+{
+  "date": "2026-10-19",
+  "preparation": {
+    "subject": "known Rep(A4) x Vec(C3)",
+    "rank": 12,
+    "multiplicity": 2,
+    "F": 4247,
+    "generator": "p10",
+    "nongenerator": "p1",
+    "preparation_seconds": 5.059891792014241,
+    "changed_row_coordinates": 7,
+    "source_commit": "360ab888522c5f4c8195cbe21b4ad06a84882bc8",
+    "scope": "untrusted experiment; not a new category or adopted reduction"
+  },
+  "order": [
+    "full-a",
+    "reduced-a",
+    "reduced-b",
+    "full-b",
+    "tensor-control",
+    "full-adverse",
+    "reduced-adverse",
+    "reduced-nongenerator"
+  ],
+  "environment_inventory_after_trials": {
+    "julia": "1.12.6",
+    "Nemo": "0.56.1",
+    "Hecke": "0.39.21",
+    "JSON": "1.6.1",
+    "python": "3.12.13",
+    "sympy": "1.14.0",
+    "psutil": "7.2.2"
+  },
+  "design": {
+    "fresh_process_per_arm": true,
+    "declared_julia_threads": 1,
+    "declared_openblas_threads": 1,
+    "allowance_seconds": 180,
+    "allowance_scope": "bounded experiment observation, never a scientific rejection rule",
+    "measurement": "verify_record through retain, process-forbidden cold reopen, and unchanged complete-data export for positives; excludes preparation and final result serialization",
+    "memory": "own plus descendant RSS sampled every 0.2 s; shared pages may be counted more than once; not an enforced allocation or exact peak"
+  },
+  "qualification": {
+    "complete_input_preserved": true,
+    "cold_reader_subprocesses_forbidden": true,
+    "all_temporary_CATEGORY_records_disposed": true,
+    "experiment": "isolated source plus generator-first.patch; reduced PROVED is conditional experimental output, not ordinary trusted acceptance",
+    "source": "maintained source frozen from source_commit; driver and patch retained with this result",
+    "environment": "same private qualified environment throughout; package inventory taken afterward, not per-arm runtime attestation"
+  },
+  "decision": "No end-to-end benefit demonstrated on this control. Do not adopt or extend this small-control queue. Independent mathematical review and workload-specific evidence remain prerequisites to any future trusted adoption.",
+  "nonclaims": [
+    "new category",
+    "verified original rank-11 F/R",
+    "rank-11 performance",
+    "statistically conclusive general slowdown",
+    "independent categorical proof review",
+    "hosted or external agent effectiveness"
+  ],
+  "results": [
+    {"route":"full","label":"full-a","experimental":false,"seconds":14.36138829169795,"verification_seconds":14.350134124979377,"retain_seconds":0.0008501666598021984,"cold_seconds":0.01028904179111123,"input_bytes":227043,"record_bytes":1062574,"outcome":"PROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"all pentagon equations hold (multiplicity lane)","outcome":"PROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":177656000},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":865934375},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":71411958},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":71081833},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":96600875},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":149526,"completed":149526,"elapsed_nanoseconds":802700792,"strict_unit_identities":18083}],"thread_capacity":1,"peak_sampled_tree_rss":2028109824,"memory_samples":67,"rss_cadence_seconds":0.2},
+    {"route":"reduced","label":"reduced-a","experimental":true,"seconds":15.139483584091067,"verification_seconds":15.127129084430635,"retain_seconds":0.0008916249498724937,"cold_seconds":0.011353624984622002,"input_bytes":227043,"record_bytes":1064037,"outcome":"PROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"EXPERIMENT ONLY: generator pentagons hold; full coherence is conditional on the reviewed reduction","outcome":"PROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":195844625},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":909540542},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":80777958},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":239645125},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":109228167},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":35424,"completed":35424,"elapsed_nanoseconds":683265584,"strict_unit_identities":2935}],"thread_capacity":1,"peak_sampled_tree_rss":1953595392,"memory_samples":71,"rss_cadence_seconds":0.2},
+    {"route":"reduced","label":"reduced-b","experimental":true,"seconds":14.587727166712284,"verification_seconds":14.576015791855752,"retain_seconds":0.0009204172529280186,"cold_seconds":0.010674333199858665,"input_bytes":227043,"record_bytes":1064037,"outcome":"PROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"EXPERIMENT ONLY: generator pentagons hold; full coherence is conditional on the reviewed reduction","outcome":"PROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":176081584},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":817670167},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":72952375},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":216206792},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":97010500},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":35424,"completed":35424,"elapsed_nanoseconds":622551250,"strict_unit_identities":2935}],"thread_capacity":1,"peak_sampled_tree_rss":1975631872,"memory_samples":68,"rss_cadence_seconds":0.2},
+    {"route":"full","label":"full-b","experimental":false,"seconds":14.646090333350003,"verification_seconds":14.633546375203878,"retain_seconds":0.0009636250324547291,"cold_seconds":0.011453583370894194,"input_bytes":227043,"record_bytes":1062574,"outcome":"PROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"all pentagon equations hold (multiplicity lane)","outcome":"PROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":179005667},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":883214333},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":73995292},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":74491750},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":97743125},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":149526,"completed":149526,"elapsed_nanoseconds":807783459,"strict_unit_identities":18083}],"thread_capacity":1,"peak_sampled_tree_rss":2028650496,"memory_samples":68,"rss_cadence_seconds":0.2},
+    {"route":"tensor","label":"tensor-control","experimental":false,"seconds":14.48589799972251,"verification_seconds":14.474501749966294,"retain_seconds":0.0008148751221597195,"cold_seconds":0.010478833224624395,"input_bytes":251202,"record_bytes":1094882,"outcome":"PROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"complete tensor factorization: ranks 4 × 3, 171 fusion coefficients and 4247 supplied F coordinates; both complete fusion factors verified","outcome":"PROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":180490916},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":840524458},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":73759583},{"phase":"TENSOR_FUSION_COEFFICIENTS","state":"RETURNED","total":171,"completed":171,"elapsed_nanoseconds":333791},{"phase":"TENSOR_ASSOCIATOR_COORDINATES","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":79872292},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":27,"completed":27,"elapsed_nanoseconds":253917},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":49535250},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":94,"completed":94,"elapsed_nanoseconds":78800875},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":1846,"completed":1846,"elapsed_nanoseconds":430737375,"strict_unit_identities":595},{"phase":"TENSOR_FACTOR_1","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":1054882917},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":8,"completed":8,"elapsed_nanoseconds":238750},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":237542},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":27,"completed":27,"elapsed_nanoseconds":436875},{"phase":"MATRIX_PENTAGON","state":"RETURNED","total":81,"completed":81,"elapsed_nanoseconds":371375,"strict_unit_identities":65},{"phase":"TENSOR_FACTOR_2","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":2081459}],"thread_capacity":1,"peak_sampled_tree_rss":1880129536,"memory_samples":68,"rss_cadence_seconds":0.2},
+    {"route":"full-adverse","label":"full-adverse","experimental":false,"seconds":14.578357458114624,"verification_seconds":14.573664417024702,"retain_seconds":0.0008952920325100422,"cold_seconds":0.0036585419438779354,"input_bytes":227242,"record_bytes":1062858,"outcome":"DISPROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"pentagon (p1,p9,p9,p9,p10,p10 | p10,p9,p0) idx (1,1,1;1,1,1)","outcome":"DISPROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":181610750},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":907034833},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":74053250},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":75722250},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":99901917},{"phase":"MATRIX_PENTAGON","state":"FAILED","total":149526,"completed":6954,"elapsed_nanoseconds":348248500}],"thread_capacity":1,"peak_sampled_tree_rss":1984479232,"memory_samples":68,"rss_cadence_seconds":0.2},
+    {"route":"reduced-adverse","label":"reduced-adverse","experimental":true,"seconds":14.822052541654557,"verification_seconds":14.817433374933898,"retain_seconds":0.0009356248192489147,"cold_seconds":0.003566875122487545,"input_bytes":227242,"record_bytes":1064268,"outcome":"DISPROVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"pentagon (p10,p2,p9,p9,p9,p9 | p9,p2,p0) idx (1,1,1;1,1,1)","outcome":"DISPROVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":182599666},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":851782084},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":75545875},{"phase":"MATRIX_PENTAGON_COUNT","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":292913041},{"phase":"MATRIX_ASSOCIATOR_INVERTIBILITY","state":"RETURNED","total":2538,"completed":2538,"elapsed_nanoseconds":100313292},{"phase":"MATRIX_PENTAGON","state":"FAILED","total":35424,"completed":2382,"elapsed_nanoseconds":484255375}],"thread_capacity":1,"peak_sampled_tree_rss":1938587648,"memory_samples":69,"rss_cadence_seconds":0.2},
+    {"route":"reduced-nongenerator","label":"reduced-nongenerator","experimental":true,"seconds":13.52278866712004,"verification_seconds":13.518532500136644,"retain_seconds":0.0009247921407222748,"cold_seconds":0.003220832906663418,"input_bytes":227043,"record_bytes":1063996,"outcome":"UNRESOLVED","checks":[{"detail":"complete exact coordinates, bases and embeddings supplied","outcome":"PROVED","stage":"intake"},{"detail":"experimental selection does not generate every simple","outcome":"UNRESOLVED","stage":"fusion"}],"phases":[{"phase":"EXACT_INPUT_FIELD","state":"RETURNED","total":1,"completed":1,"elapsed_nanoseconds":184138708},{"phase":"EXACT_SPEC_VALUE_RECONSTRUCTION","state":"RETURNED","total":4247,"completed":4247,"elapsed_nanoseconds":859558125},{"phase":"MATRIX_F_COORDINATE_COUNT","state":"RETURNED","total":1331,"completed":1331,"elapsed_nanoseconds":75790709},{"phase":"MATRIX_PENTAGON_COUNT","state":"FAILED","total":1,"completed":0,"elapsed_nanoseconds":95190083}],"thread_capacity":1,"peak_sampled_tree_rss":1860665344,"memory_samples":63,"rss_cadence_seconds":0.2}
+  ]
+}

@@ -978,13 +978,47 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
         dtype=dtype.name)
 
 
-def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**20):
-    """Native cut preparation, triangular frame addition and purity search.
+def _sum_frame(rows):
+    """Shape/charge bound for a canonical native sum, with pre-SVD workspace."""
+    first = rows[0]
+    length = len(first['dimensions'])
+    blocks = [dict(first['blocks'][0])]
+    for i in range(1, length):
+        row = {}
+        for r in rows:
+            for charge, population in r['blocks'][i].items():
+                row[charge] = row.get(charge, 0)+population
+        blocks.append(row)
+    blocks.append(dict(first['blocks'][-1]))
+    bonds = [1]+[sum(r['bonds'][i] for r in rows) for i in range(1, length)]+[1]
+    frame = {**first, 'blocks': blocks, 'bonds': bonds,
+             'dtype': np.result_type(*(r['dtype'] for r in rows)).name}
+    raw_workspace = _canonical_workspace(frame)
+    raw_bytes = _tensor_bytes(frame)+8*sum(bonds)
+    physical_bound = _future_blocks(frame, bonds)
+    if physical_bound is not None:
+        frame['blocks'] = [{q:min(count,physical_bound[i].get(q,0))
+                            for q,count in row.items() if physical_bound[i].get(q,0)}
+                           for i,row in enumerate(blocks)]
+        frame['bonds'] = [min(count,sum(row.values()))
+                          for count,row in zip(bonds,frame['blocks'])]
+    frame['copy_bytes'] = _tensor_bytes(frame)+8*sum(frame['bonds'])
+    return frame, raw_bytes, raw_workspace
+
+
+def mes_requirements(states, *, region, trunc_params=None, n=2, runtime_bytes=320*2**20):
+    """One selected finite-MPS MES objective, including native preparation.
 
     Bound uncompressed native sums; addition cutoffs can reduce the actual
     result. Input and output working frames are distinct. Prepared source copies
     coexist during frame construction and are released before purity caching.
+    n=2 estimates the default quartic purity cache. n=1 instead estimates a
+    complex coherent sum and cross environments at each entropy/gradient
+    evaluation. Iterations reuse that workspace: do not sum their peaks or
+    reserve both alternative objectives. No solver or future search is included.
     """
+    if isinstance(n, bool) or n not in (1, 2):
+        raise ValueError('Select n=1 (von Neumann) or n=2 (Renyi-2) for MES search.')
     layouts = [_source(state) for state in states]
     if not layouts:
         raise ValueError('Supply native candidate states or native-MPS paths.')
@@ -1009,30 +1043,12 @@ def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**
     for j in range(q):
         # Inverse of upper Cholesky is upper triangular: column j uses 0..j.
         rows = prepared[:j+1]
-        blocks = [dict(first['blocks'][0])]
-        for i in range(1, length):
-            row = {}
-            for r in rows:
-                for charge, n in r['blocks'][i].items():
-                    row[charge] = row.get(charge, 0)+n
-            blocks.append(row)
-        blocks.append(dict(first['blocks'][-1]))
-        bonds = [1]+[sum(r['bonds'][i] for r in rows) for i in range(1, length)]+[1]
-        frame = {**prepared[0], 'blocks': blocks, 'bonds': bonds,
-                 'dtype': np.result_type(*(r['dtype'] for r in rows)).name}
         # The completed canonical sum obeys ordinary pure-state Schmidt
         # bounds. Raw add tensors keep duplicate charge slices: zero off-
         # diagonal blocks have no payload (npc.zeros/grid_concat), so their
         # pre-canonical storage is the sum of the two operands, not the dense
         # allowed storage of their combined leg dimensions.
-        raw_workspace = _canonical_workspace(frame)
-        raw_frame_bytes = _tensor_bytes(frame)+8*sum(bonds)
-        physical_bound = _future_blocks(frame, bonds)
-        if physical_bound is not None:
-            frame['blocks'] = [{q:min(n,physical_bound[i].get(q,0)) for q,n in row.items()
-                                if physical_bound[i].get(q,0)} for i,row in enumerate(blocks)]
-            frame['bonds'] = [min(n,sum(row.values())) for n,row in zip(bonds,frame['blocks'])]
-        frame['copy_bytes'] = _tensor_bytes(frame)+8*sum(frame['bonds'])
+        frame, raw_frame_bytes, raw_workspace = _sum_frame(rows)
         previous = frames[j-1]['copy_bytes'] if j > 1 else 0
         operand = frames[j-1]['copy_bytes'] if j > 1 else rows[0]['copy_bytes']
         assembled = operand+rows[-1]['copy_bytes']
@@ -1041,15 +1057,33 @@ def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**
         addition = max(addition, saved+frame_bytes+work)
         frames.append(frame)
         frame_bytes += frame['copy_bytes']
-    bond, mod, zero = len(region), first['mod'], (0,)*len(first['mod'])
-    matrices = [16*_outer(a['blocks'][bond], b['blocks'][bond], a['bonds'][bond], b['bonds'][bond],
-                          {zero: 1}, mod) for a in frames for b in frames]
-    cache = 2*sum(matrices)+2*q*max(matrices)+16*8*q**4
     pair_workspace = max(_overlap_workspace(a, b) for a in frames for b in frames)
-    purity = frame_bytes+cache+pair_workspace
+    stages = {'cut_preparation': preparation, 'frame_addition': addition}
+    if n == 2:
+        bond, mod, zero = len(region), first['mod'], (0,)*len(first['mod'])
+        matrices = [16*_outer(a['blocks'][bond], b['blocks'][bond], a['bonds'][bond], b['bonds'][bond],
+                              {zero: 1}, mod) for a in frames for b in frames]
+        cache = 2*sum(matrices)+2*q*max(matrices)+16*8*q**4
+        stages['purity_cache'] = frame_bytes+cache+pair_workspace
+    else:
+        # Complex search coefficients promote even a wholly real source frame.
+        # Native add retains its previous intermediate until the new sum returns.
+        complex_frames = [{**r, 'dtype': 'complex128'} for r in frames]
+        previous = None
+        addition_work = 0
+        for j in range(q):
+            combined, raw_bytes, raw_workspace = _sum_frame(complex_frames[:j+1])
+            operand = previous['copy_bytes'] if previous is not None else 0
+            assembled = operand+frames[j]['copy_bytes']
+            work = (combined['copy_bytes'] if j == 0 else
+                    (operand if j > 1 else 0)+assembled+raw_bytes+raw_workspace)
+            addition_work = max(addition_work, work)
+            previous = combined
+        gradient = combined['copy_bytes']+max(_overlap_workspace(r, combined) for r in frames)
+        stages['native_entropy_gradient'] = frame_bytes+max(pair_workspace, addition_work, gradient)
     return _finish(sum(r['payload_bytes'] for r in layouts),
-        {'cut_preparation': preparation, 'frame_addition': addition, 'purity_cache': purity},
+        stages,
         runtime_bytes=runtime_bytes,
         load_workspace_bytes=max(r['load_workspace_bytes'] for r in layouts),
-        frame_bytes_upper=frame_bytes,
+        frame_bytes_upper=frame_bytes, n=int(n),
         scope='One cut and native finite-MPS MES search; no ground-state solve or additional cut.')

@@ -109,6 +109,34 @@ remaining physical explanations. An unresolved entropy constant does not
 erase other positive evidence of intrinsic order, and agreement with an
 entropy constant does not establish order by itself.
 
+## Choosing the MES entropy objective
+
+`mes.minimize_entropy` and `mps_mes.minimize_entropy` default to Renyi-2 (`n=2`);
+explicit `n=1` minimizes von Neumann entropy. Fixed-state entropy measurements
+do not change the objective of a completed search. An entropy-order comparison
+can be useful when finite candidate rays remain consequentially ambiguous or
+when reproducing a stated method. It is not a mandatory second search or an
+automatic response to a nonzero S1 slope at an S2 minimum.
+
+Hold the physical span, cuts and state precision fixed to isolate entropy
+order; reuse selected starting rays through `initial` when useful. Compare
+actual independent rays, native numerical diagnostics and downstream raw
+overlaps. Lower entropy or a more unitary overlap alone does not establish
+better modular physics. Distinct starts can converge to one ray; that is not
+a complete MES basis or evidence that another minimum cannot exist.
+Search in an orthogonal complement is a separately chosen constraint, not a
+consequence of selecting S1 and not a post-processing repair of measured rays.
+
+Decide whether more starts, another cut, better states or a targeted S1
+comparison can resolve the remaining question. If current evidence already
+supports the scoped physical conclusion, or the uncertainty lies elsewhere,
+further entropy-order comparison may be uninformative. Greater physical value
+can justify greater computation. S1 MPS searches rebuild native sums at each
+evaluation, while S2 can reuse a purity cache: compare complete preparation
+and search cost, amortizing preparation only when actually reused. These
+observations supply research choices, not a time limit, physical threshold
+or automatic method selector.
+
 ## Physical coordinates in numerical calls
 
 Select a physical region using the contract's positions and boundaries; then

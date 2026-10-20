@@ -1023,5 +1023,45 @@ class Requirements(unittest.TestCase):
                 self.assertTrue(raw)
 
 
+class EntropyOrderRequirements(unittest.TestCase):
+    def test_native_s1_evaluations_fit_the_selected_shape_and_charge_plan(self):
+        rng = np.random.default_rng(396)
+        for conserve in (False, True):
+            for real in (False, True):
+                basis = basis_for([2]*6, [(1,-1)]*6 if conserve else None)
+                columns = rng.normal(size=(64, 2))
+                if not real:
+                    columns = columns+1j*rng.normal(size=columns.shape)
+                if conserve:
+                    columns[[i for i in range(64) if i.bit_count() != 3]] = 0
+                columns /= np.linalg.norm(columns, axis=0)
+                states = charged(columns, 6) if conserve else [native(v, basis) for v in columns.T]
+                with self.subTest(conserve=conserve, real=real):
+                    forecast = r.mes_requirements(states, region=[0, 2, 4],
+                        trunc_params=NO_DISCARD, n=1, runtime_bytes=0)
+                    self.assertNotIn('purity_cache', forecast['stage_workspace_bytes'])
+                    seen = []
+                    original = mps_mes.combine
+                    def observe(inputs, c, **kwargs):
+                        result = original(inputs, c, **kwargs)
+                        seen.append(r._state_layout(result)['copy_bytes']+
+                                    sum(r._state_layout(s)['copy_bytes'] for s in inputs))
+                        return result
+                    with patch.object(mps_mes, 'combine', observe):
+                        mps_mes.minimize_entropy(states, basis, region=[0, 2, 4],
+                            trunc_params=NO_DISCARD, n=1, starts=1, max_iterations=1)
+                    self.assertTrue(seen)
+                    self.assertLessEqual(max(seen), forecast['estimated_peak_bytes'])
+                    default = r.mes_requirements(states, region=[0, 2, 4],
+                        trunc_params=NO_DISCARD, runtime_bytes=0)
+                    explicit = r.mes_requirements(states, region=[0, 2, 4],
+                        trunc_params=NO_DISCARD, runtime_bytes=0, n=2)
+                    self.assertEqual(default, explicit)
+                    self.assertIn('purity_cache', default['stage_workspace_bytes'])
+                    self.assertNotIn('native_entropy_gradient', default['stage_workspace_bytes'])
+        with self.assertRaisesRegex(ValueError, 'Select n'):
+            r.mes_requirements(states, region=[0], n=3)
+
+
 if __name__=='__main__':
     unittest.main(verbosity=2)

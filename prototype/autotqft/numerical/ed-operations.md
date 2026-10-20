@@ -72,6 +72,13 @@ not another research setting.
 
 ## MES frames and cross-cut overlaps
 
+`mes.minimize_entropy(..., n=2)` is the default Renyi-2 search.
+Use `n=1` for an explicitly chosen von Neumann search. Both use SciPy
+optimization; S1 contracts a native SVD derivative on the actual physical
+Schmidt blocks and does not use the quartic purity cache. `contraction='cached'`
+therefore belongs only to S2. This is different from `vectors.entropy`, which
+measures both entropies of a fixed supplied ray.
+
 An ED MES result retains an ordinary orthonormal `frame` array on the supplied
 physical basis/support and complex candidate `coordinates`. Form selected rays
 as `result['frame'] @ result['coordinates'][:, selected]`. The frame changes

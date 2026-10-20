@@ -513,5 +513,100 @@ class MESCandidates(unittest.TestCase):
                 mes.minimize_entropy(states, basis, **({'region': [0]} | options))
 
 
+class VonNeumannMES(unittest.TestCase):
+    def test_value_and_gradient_against_independent_physical_states(self):
+        from autotqft.numerical.states_test import independent_schmidt
+        rng = np.random.default_rng(396)
+        for real in (False, True):
+            for fermion in (False, True):
+                basis = basis_for([2]*4, fermion=fermion)
+                indices = np.array([i for i in range(16) if not fermion or i.bit_count() == 2])
+                columns = rng.normal(size=(len(indices), 2))
+                if not real:
+                    columns = columns+1j*rng.normal(size=columns.shape)
+                columns[:, 1] += .7*columns[:, 0]
+                for region in ([0], [0, 2], [1, 2]):
+                    with self.subTest(real=real, fermion=fermion, region=region):
+                        blocks = vectors.schmidt_blocks(columns, basis, region=region, indices=indices)
+                        evaluate = mes._von_neumann_objective(blocks)
+                        x = rng.normal(size=4)
+                        value, gradient = evaluate(x)
+                        def reference(y):
+                            ray = np.zeros(16, np.complex128)
+                            ray[indices] = columns @ (y[:2]+1j*y[2:])
+                            return independent_schmidt(ray/np.linalg.norm(ray), basis, region)
+                        self.assertAlmostEqual(value, reference(x), places=12)
+                        step = 2e-6
+                        numerical = [(reference(x+step*e)-reference(x-step*e))/(2*step)
+                                     for e in np.eye(4)]
+                        np.testing.assert_allclose(gradient, numerical, atol=2e-8, rtol=2e-7)
+
+    def test_public_search_and_incomplete_continuation_use_the_selected_entropy(self):
+        from autotqft.numerical.states_test import independent_schmidt
+        rng = np.random.default_rng(397)
+        basis = basis_for([2]*4)
+        columns = rng.normal(size=(16, 2))+1j*rng.normal(size=(16, 2))
+        seeds = np.array([[1., 1.j], [.3j, .4]])
+        events = []
+        partial = mes.minimize_entropy(columns, basis, region=[0, 2], n=1,
+            initial=seeds, max_iterations=1, observer=events.append)
+        self.assertTrue(all(not a['optimizer_success'] for a in partial['attempts']))
+        # Ordinary returned arrays suffice for a later independent search.
+        result = mes.minimize_entropy(partial['frame'], basis, region=[0, 2], n=1,
+            initial=partial['coordinates'])
+        self.assertEqual(result['search_constraint'], 'full_span')
+        self.assertEqual(result['n'], 1)
+        for ray, attempt in zip((result['frame']@result['coordinates']).T, result['attempts']):
+            self.assertNotIn('renyi2_nats', attempt)
+            self.assertAlmostEqual(attempt['von_neumann_nats'],
+                                   independent_schmidt(ray, basis, [0, 2]), places=12)
+        self.assertTrue(any('von_neumann_nats' in e for e in events))
+        self.assertTrue(all('renyi2_nats' not in e for e in events))
+
+    def test_flat_and_cancellation_rays_do_not_become_isolated_minima(self):
+        columns = np.zeros((16, 2)); columns[0] = 1.; columns[8, 1] = 1e-4
+        basis = basis_for([2]*4)
+        result = mes.minimize_entropy(columns, basis, region=[0], n=1, initial=np.eye(2))
+        for a in result['attempts']:
+            self.assertAlmostEqual(a['von_neumann_nats'], 0., places=12)
+            self.assertNotIn('isolated_stationary_minimum', str(a))
+        evaluate = mes._von_neumann_objective(
+            vectors.schmidt_blocks(columns, basis, region=[0]))
+        value, gradient = evaluate(np.array([1., -1., 0., 0.]))
+        self.assertAlmostEqual(value, 0., places=12)
+        np.testing.assert_allclose(gradient, 0., atol=1e-12)
+
+    def test_native_svd_nonconvergence_retries_original_coefficients(self):
+        blocks = [np.arange(8, dtype=np.float64).reshape(2, 2, 2)]
+        evaluate = mes._von_neumann_objective(blocks)
+        x = np.array([1., .3, .2, .1])
+        reference = evaluate(x)
+        original = linalg.svd
+        drivers = []
+        def fallback(a, **kwargs):
+            drivers.append(kwargs['lapack_driver'])
+            if kwargs['lapack_driver'] == 'gesdd':
+                raise linalg.LinAlgError('Nonconvergence control')
+            return original(a, **kwargs)
+        with patch.object(linalg, 'svd', fallback):
+            value, gradient = evaluate(x)
+        self.assertEqual(drivers, ['gesdd', 'gesvd'])
+        self.assertAlmostEqual(value, reference[0], places=12)
+        np.testing.assert_allclose(gradient, reference[1], atol=1e-12)
+
+    def test_default_remains_renyi2_and_invalid_objectives_do_not_run(self):
+        columns = np.eye(4)[:, [0, 3]]
+        basis = basis_for([2]*2)
+        a = mes.minimize_entropy(columns, basis, region=[0], starts=2)
+        b = mes.minimize_entropy(columns, basis, region=[0], starts=2, n=2)
+        self.assertEqual(a['attempts'], b['attempts'])
+        np.testing.assert_array_equal(a['coordinates'], b['coordinates'])
+        for n in (0, 3, float('nan'), True):
+            with self.assertRaisesRegex(ValueError, 'Select n'):
+                mes.minimize_entropy(columns, basis, region=[0], n=n)
+        with self.assertRaisesRegex(ValueError, 'purity cache'):
+            mes.minimize_entropy(columns, basis, region=[0], n=1, contraction='cached')
+
+
 if __name__ == '__main__':
     unittest.main()

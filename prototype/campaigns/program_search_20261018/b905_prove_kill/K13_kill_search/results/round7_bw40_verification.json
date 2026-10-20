@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "OR_forms_checked": 856,
+  "subspaces_checked": 67,
+  "binomial_spin_zeros": 16512,
+  "high_compression_profiles": 8,
+  "D9_attained_rank": 25,
+  "BW40_branches_closed": 0,
+  "artifact_sha256": "1daac14dbbce432d756cc270a7df07c8af7b1539dc3da2a1bd43185c53dbeacb",
+  "scope": "Arithmetic and inherited theorem inputs; conditional bounds are not exact maxima"
+}

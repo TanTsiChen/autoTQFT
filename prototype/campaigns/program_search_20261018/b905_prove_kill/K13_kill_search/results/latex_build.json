@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/private/tmp/b905-tectonic-arm/tectonic",
+    "-X",
+    "compile",
+    "--bundle",
+    "<work>/b905-kill/K2/tools/tex-bundle",
+    "--outdir",
+    "<work>/b905-kill/K13/results",
+    "--keep-logs",
+    "--keep-intermediates",
+    "K13_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "pdf_exists": true,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "input_sha256": {
+    "K13_REPORT.tex": "233dcd09b4bcf27778ee66c1d237727c2b30da358b7a006704bb89c6ce315628",
+    "round6_compensation.tex": "bdfcd1e7bc49524224429b98af669359ccd65bb9c50ae1515a2363c9800fb179",
+    "round6_e8.tex": "fc323a9693d599a9a9ca13eb6c81a50d512c18d0d5fbaf56404bbb5908ca02a3",
+    "round6_e8_d4.tex": "620e3689bd7534bd7734d60e266567b33da3b1b77def12dcecaa748493e28a04",
+    "round6_e8_mixed_higha.tex": "793bf36b5097ba7ae9bb7c734b995b10a8b3c32e9bfc3f59e722ed00a1559626",
+    "round6_e8_purea.tex": "6eb8febdce6d9e1f6cd3874ba18cc9faf94de43703286197578ff8dafc48a66e",
+    "round6_e8_purea8.tex": "af3bf44eb267cd6681b1e87ef5f30eac453d9e1bc07e1511b7658b769166b37d",
+    "round6_e8_quantum.tex": "c7e1e281f266aeeedc05f305216399b29054d9a3a95e4a0beb77f933dfd2b373",
+    "round6_mixed_a2.tex": "02b2367587438b0ac194f891e505965f19000134af4bb2db4f17bbfd9f43bd64",
+    "round6_mixed_lowb.tex": "732c2442414f504e934aea1b18b07fced97b713c6220a30a6c21c84eb589f685",
+    "round6_pure_b.tex": "b962ac11f85144190db160508c4172a1ca9b1784dd3ba43d532c5f624ae9d995",
+    "round6_quarter.tex": "841418fa676cffa4784bdbce4e74d8a5eab266f8a418c3ac573f7b44832fbbf7",
+    "round6_semispin.tex": "8128d21f744b4c1ef14be70b9ca0e7bc2e7390f799b6074c061cd87f08458be9",
+    "round7_a2_odd.tex": "f2056e96d01b7822e58cd17415d933a8e1017b495d4169067eee792cd7f7b66a",
+    "round7_bw40.tex": "40308681aba4f30ceb4e41374c7709c1b5b752b788578b24221cebcb9486fbb8",
+    "round7_mixed_a2.tex": "3bca473571b62948d3f9258ff48cfb923a3c865089cf6ac6fac9af3425807d25",
+    "results/classes_round6_table.tex": "a45e4a77e911938130c19f7ccffd49c91f6507ae12d35a4f7d4e6bebcff83bd1",
+    "results/classes_round7_table.tex": "505d84bf264e9ca73f1a88f697b0fdef7ffd03a18507c7b64548d790947a3ba9",
+    "results/resolved_c32_table.tex": "0475464afb3206c9dda26c64a5f45269d76c8f1d2d6d2f024b32ac9dd20995a1",
+    "results/round7_closed_table.tex": "0b3c49c77e39e582507d9eaa2bb018df0101767f1b074f1c48b16885726b7db7",
+    "results/round6_bw40.tex": "9d24d0ed8f9f6605032b2678244c3c0b9c0873ab9c034e3b196f9fe1b39da965",
+    "results/round6_bw40_d9.tex": "8d7f05fcf64b6e06ceef953c53cc867eb7d5083617a005f2923f7fa66b907231",
+    "results/round6_bw_sylow.tex": "6c18bac9b68718c6c71b3124bd86d23278e37906a6682eca78393eb5dedf4cde"
+  },
+  "pdf_sha256": "89b08a987c61a477ab02e3203b61ad135fc70620f278672971dfdf8d8e933033"
+}

@@ -1,0 +1,151 @@
+\subsection{The odd-$B$ reduction}\label{roundsevenoddb}
+Let $b\geq3$ be odd and suppose the full bound for
+$M_{2,b-1}\perp E_8^{u+1}$ is proved.  Then
+\[
+ r_2^0(V_{M_{2,b}}\otimes V_{E_8}^{\otimes u})=5(2+b+u).
+\]
+The large-orbit, high-compression, and nonzero low-$B$ reductions
+are exactly those of the preceding subsection.  The numerical
+cover estimates also handle every residual profile with a $B$
+pair: $e=0$ because an odd number of $B$ factors leaves a fixed
+one, and $11+5b-k_B+5u\leq5(2+b+u)$.
+It remains to treat fixed $B$ components with $\mu_j=0$ on the
+whole elementary group, allowing an exchange of the two $A$ pairs.
+Spectator permutations are peeled by $9+s\leq5\cdot2^s$.
+Spectator function projections cost five by quadratic absorption;
+translation projections are retained as sixteen-coordinate spin
+blocks below.  Their covering and spin-kernel ranks cancel.
+
+\paragraph{The exchanged $A$ pair.}
+Pass to the kernel $E_0$ of the exchange.  Its two adjoint $E_7$
+projections are conjugate and determined by one elementary image
+of ordinary rank at most eight.  Let $K$ be their joint kernel.
+On $K$, $q'_1=q'_2=0$ and $q_1=q_2=\nu$.  The two rank-one
+factors combine into $\operatorname{Spin}(4)$, whose orthogonal
+image has square zero.  After absorbing the two exceptional
+centers the exact connected group on this kernel is
+\[
+ \bigl(\operatorname{Spin}(4)\times\operatorname{Spin}(16)^b\bigr)/C,
+ \quad C=\left\{\bigl((-1_0)^T,
+             (\omega_j^{X_j}(-1_j)^T)_j\bigr):\sum_jX_j=0\right\}.
+\]
+Indeed setting both exceptional exponents $v_i+T$ equal to zero
+in the original central kernel gives $v_1=v_2=T$ and $\sum X_j=0$.
+This also accounts for every residual exceptional center: the
+projection of the original kernel onto those two centers is onto.
+The kernel $C$ has rank $b$.
+
+The full inverse image of $K$ has commuting order-two orthogonal
+representatives on $4+16b$ coordinates.  Their sign code $D$ is
+triply even, since the affine anomaly is $\operatorname{wt}/4$.
+The sign map has at most $b+1$ kernel ranks, whereas the central
+cover adds $b$, so $\rk K\leq\dim D+1$.  With translation
+spectators the length is $16(b+u)+4$ and the same net one remains.
+The short-code bound \eqref{roundsixshortcode} gives
+$\dim D\leq5(b+u)$.  Thus
+\[
+ \rk E\leq1+8+\rk K\leq10+5(b+u).
+\]
+This proof retains central commutators of decorated exchanges.
+
+\paragraph{Fixed $A$ pairs: isolating the sole excessive case.}
+Now $q_1=q_2=q$ and $q'_1=q'_2=q'=q+\nu$ on the whole group.
+For $\nu\ne0$, the two functions $\nu$ and $1+q'$ are independent.
+If $h$ is the support dimension of $q$ and $k$ the codimension
+of $\nu=0$ on $\ker q$, then $h+k$ is the dimension of the sum
+of the supports of $q,q'$.  Both supports have dimension at most
+two.  The preceding cover bound is already sufficient unless
+$h+k=4$.  In that case $q,q'$ are anisotropic planes with disjoint
+linear supports, and the coarse bound is $11+5(b+u)$.
+
+On $J=\ker q\cap\ker q'$, the exceptional projections lift to
+elementary simply connected groups.  If either admits the $T_7$
+model, its capacity with its center removed is three.  The other
+factor has capacity at most $7/2$.  The master-code argument is
+joint with the $B$ and spectator factors, so the integral capacity
+is at most $6+4b+5u$.  Adding the four restriction ranks and the
+at most $b$ central ranks gives $10+5(b+u)$.
+
+\paragraph{The two nonlinear exceptional projections.}
+We record why the remaining local model covers the full group,
+not just $J$.  In Yu's notation let $F\leq E_{7,\mathrm{ad}}$ be
+the whole projection and $H_F$ its square-zero subgroup.
+Its square quotient has rank two here.  Propositions 7.5--7.6,
+7.10 and the constructions in Section 6 give this dichotomy:
+either $H_F$ has a toral simply connected lift (and its restrictions
+admit $T_7$), or $F$ is contained in the family $F_{r,s}$,
+$r\leq2,s\leq3$, obtained from $F_4\times\Gamma_6$.
+For the other families the subgroup $H_F$ is toral in $E_6$ by
+Proposition 6.4, or is the toral subgroup of Section 7.2.
+The odd central covering of $E_6$ does not change this assertion.
+Consequently a nonlinear restriction to $J$ forces the second
+alternative for the whole projection.
+
+The simply connected model is $F_4\times\mathrm{SU}(2)$ in $E_7$,
+with Dynkin indices one and three.  The adjoint branching
+$133=(52,1)+(1,3)+(26,3)$ verifies these indices.
+The inverse image of $\Gamma_6$ is quaternionic $Q_8$ in this
+$\mathrm{SU}(2)$; its center is the exceptional center.
+The $F_4$ elementary projection is contained in its rank-five
+model $N_5=\operatorname{OR}_3+0^2$.  As in the retained $N_6$
+calculation this is the Spin(8) model: an eight-coordinate
+$\mathrm{RM}(1,3)$ sign code, with one additional spin-kernel
+direction.  Thus both full exceptional projections, including
+all their $q'\ne0$ cosets, have this model.  Changing a quaternion
+section by a commuting $F_4$ element is allowed in it.
+
+The two ordinary $\mathrm{SU}(2)$ projections have the same
+square $q$.  After conjugating their quaternion bases, the
+fiber product of their quaternion lifts maps onto the even
+four-coordinate code $\mathrm{RM}(1,2)$.  The two exceptional
+quaternion projections do the same for $q'$, but with three
+copies of this four-coordinate code because their level is three.
+The diagonal quaternion centers form the kernel of each map.
+For a pair of lifts of index $k$, the cyclic weight is exactly
+$k\operatorname{wt}(w)/4$ modulo two: at square zero the
+relative center gives weights zero or four, and at nonzero
+square both lifts have weight $k/4$, giving total $k/2$ and
+code weight two.  This verifies the formula also on order-four
+representatives.
+
+Include the two eight-coordinate $F_4$ codes and the $b+u$
+sixteen-coordinate spin codes.  The full cover of an anomaly-free
+rank-$r$ group now maps to a triply-even code $D$ of length
+\[
+             4+12+8+8+16(b+u)=16(b+u)+32.
+\]
+The cover adds $b+2+u$ ranks.  The code map has at most
+$2+2+b+u$ kernel ranks: two diagonal quaternion centers, two
+$F_4$ spin kernels, and the $b+u$ orthogonal spin kernels.
+Hence $r\leq\dim D+2$.  No assumption that the cover is
+elementary is made; its maps to these binary codes are group
+homomorphisms and the displayed kernel count uses its order.
+
+Compress the three identical exceptional four-blocks to one.
+This is injective on $D$ and gives a code $D'$ of length
+$N=16(b+u)+24$.  If $w$ is its exceptional four-word, $w$ is even,
+and
+\[
+ \operatorname{wt}(D')\equiv0\pmod4,\qquad
+ \operatorname{wt}(D')/4=\operatorname{wt}(w)/2\pmod2.
+\]
+The latter function is quadratic with polar rank at most two:
+on the even four-space it has radical $\langle\mathbf1\rangle$
+and anisotropic two-dimensional quotient.  A polar-isotropic
+subspace of codimension at most one has linear weight-over-four
+anomaly.  The linear-anomaly master bound therefore gives
+\[
+ \dim D=\dim D'\leq
+       \left\lfloor\frac{5(16(b+u)+24)}{16}\right\rfloor+1
+       =5(b+u)+8.
+\]
+Together with the exact cover accounting, this yields
+$r\leq5(b+u)+10$.  This removes the last extra rank in the
+coarse estimate.  Adapted transport supplies equality.
+
+The individual certificates check the central kernels, every
+quaternion-pair weight, all OR-pair support profiles, the compressed
+four-code polar form, and both numerical capacity inequalities.
+The independent verifier uses multiplication of quaternion units
+and rational conformal weights.  Yu's classification and the
+master-code and regular-orbifold theorems remain explicit inputs.

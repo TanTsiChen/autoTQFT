@@ -1,14 +1,7 @@
-STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=0
+STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=3; classes_closed=175/175
 
-**All fifteen requested classes have exact anomaly-free rank 30.** All 23 mixed classes are now excluded. Their orbifolds, Lie algebras, levels, inner groups, and required outer structure are recorded in [K13_REPORT.tex](<work>/b905-kill/K13/K13_REPORT.tex).
+All 14 classes were closed **one at a time**, each with exact rank \(5c/8\), an individual certificate, and independent finite verification. See the [ledger](<work>/b905-kill/K13/results/classes_round7.json).
 
-The main new results are:
+**BW40 remains unfinished: none of its four branches is closed.** The new reverse bounds give 26 for the E7 branches and 32 for D8/D9, conditional on the unproved base maximum being 25. A D9 neighbour attains 25; its exact maximum remains unknown.
 
-- A complete Baby Monster rank-14 bound.
-- Reverse-Leech-orbifold absorption: \(r_2^0(W)\le15+r_2^0(S)\) under the proved preservation hypothesis.
-- Moonshine-2B/inner-lattice orbifolds cannot amplify the lattice neighbour’s rank gain.
-- Canonical transported rank is exactly \(1+r-s-\delta\), with gain at most one. Full-group gains have **no universal additive constant bound**: explicit neighbours give gain at least \(c/8-4\).
-
-No construction exceeds \(5c/8\). Arbitrary charge-40 BW32 neighbours and later enhanced orbifolds remain unclassified; `unresolved=0` counts the two named route families.
-
-Verification passed in `instrMCPdev`, including both complete Conway/Baby replays and final integrity checks. [final_message.md](<work>/b905-kill/K13/final_message.md), TODO, and reproduction documentation are updated.
+The [report](<work>/b905-kill/K13/K13_REPORT.tex), TODO, and reproduction instructions are updated. Checks pass in `instrMCPdev`; the report compiles. No KILL is claimed.

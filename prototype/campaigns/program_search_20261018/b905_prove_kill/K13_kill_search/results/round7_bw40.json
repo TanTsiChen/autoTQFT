@@ -1,0 +1,8757 @@
+{
+  "status": "PARTIAL; no BW40 branch closed",
+  "base_rank_lower": 25,
+  "base_rank_upper": 40,
+  "base_rank_exact": null,
+  "branches": [
+    {
+      "roots": "D9",
+      "quantum_orbit_log2_upper": 1,
+      "mixed_singular_codimension_upper": 7,
+      "reverse_additive_excess": 7,
+      "conditional_upper_if_base_rank_25": 32,
+      "unconditional_modular_upper": 40,
+      "full_rank_exact": null,
+      "closed": false,
+      "rank_lower_all_neighbours": 25
+    },
+    {
+      "roots": "E7_A2",
+      "quantum_orbit_log2_upper": 0,
+      "mixed_singular_codimension_upper": 2,
+      "reverse_additive_excess": 1,
+      "conditional_upper_if_base_rank_25": 26,
+      "unconditional_modular_upper": 40,
+      "full_rank_exact": null,
+      "closed": false,
+      "rank_lower_all_neighbours": 21
+    },
+    {
+      "roots": "D8",
+      "quantum_orbit_log2_upper": 1,
+      "mixed_singular_codimension_upper": 7,
+      "reverse_additive_excess": 7,
+      "conditional_upper_if_base_rank_25": 32,
+      "unconditional_modular_upper": 40,
+      "full_rank_exact": null,
+      "closed": false,
+      "rank_lower_all_neighbours": 21
+    },
+    {
+      "roots": "E7_A1",
+      "quantum_orbit_log2_upper": 0,
+      "mixed_singular_codimension_upper": 2,
+      "reverse_additive_excess": 1,
+      "conditional_upper_if_base_rank_25": 26,
+      "unconditional_modular_upper": 40,
+      "full_rank_exact": null,
+      "closed": false,
+      "rank_lower_all_neighbours": 21
+    }
+  ],
+  "OR_difference_forms": [
+    {
+      "truth_table": 0,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 4,
+      "singular_codimension": 0
+    },
+    {
+      "truth_table": 60,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 90,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 102,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 150,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 170,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 204,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 240,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 780,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 816,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 854,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 874,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 922,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 934,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 960,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1020,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1290,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1334,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1360,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1388,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1436,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1440,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1478,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1530,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1542,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1594,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1628,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1632,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1680,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 1708,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1738,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 1782,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2310,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2362,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2396,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2400,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2448,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2476,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2506,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2550,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2570,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2614,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2640,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2668,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2716,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2720,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 2758,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 2810,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3084,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 3120,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 3158,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3178,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3226,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3238,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3264,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 3324,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3840,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 3900,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3930,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3942,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 3990,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4010,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4044,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4080,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4382,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4386,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4420,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4472,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4488,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4532,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4562,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4590,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4626,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4654,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4680,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4724,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4740,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 4792,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4830,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 4834,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5140,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 5160,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 5198,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5234,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5250,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 5310,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5336,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5348,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5912,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5924,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 5954,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6030,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6066,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6100,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6120,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6168,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 6180,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 6210,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 6270,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6286,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6322,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6356,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6376,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6932,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6952,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 6990,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7026,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7042,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7128,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7140,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7442,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7470,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7496,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7540,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7556,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7608,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7650,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7710,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7714,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7748,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7800,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7816,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7860,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 7890,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8466,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8494,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8520,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8564,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8580,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8632,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8670,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8674,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8734,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8738,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8772,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8824,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8840,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 8884,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8914,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 8942,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 9240,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 9252,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 9282,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 9342,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 9358,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 9394,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 9428,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 9448,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10004,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10024,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10062,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10098,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10114,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10200,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10212,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10260,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 10280,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 10318,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10354,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10370,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 10430,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10456,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 10468,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11032,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11044,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11074,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11150,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11186,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11220,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11240,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11550,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11554,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11588,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11640,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11656,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11700,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11730,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11794,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11822,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11848,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11892,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11908,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 11960,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12002,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12300,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 12336,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 12374,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12394,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12442,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12454,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 12480,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 12540,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13056,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 13116,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13146,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13158,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13206,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13226,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13260,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 13296,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13574,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13626,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13660,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13664,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13712,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13740,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13770,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13834,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13878,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13904,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13932,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13980,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 13984,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14022,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14602,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14646,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14672,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14700,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14748,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14752,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14790,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14854,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14906,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14940,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14944,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 14992,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15020,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15050,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15360,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 15420,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 15450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15462,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15510,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15530,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15564,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 15600,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16140,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16176,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16320,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16380,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16660,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 16680,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 16718,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16754,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16770,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 16830,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16856,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16868,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 16920,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 16932,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 16962,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 17022,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17038,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17074,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17108,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17128,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17438,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17442,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 17476,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 17528,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17544,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 17588,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17618,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 17646,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18194,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18222,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18248,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18292,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18308,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18360,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18402,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 18478,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18504,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 18548,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18564,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 18616,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18654,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 18658,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19230,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19234,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19268,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19320,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19336,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19380,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19410,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19736,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19748,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19778,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19854,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19890,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19924,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19944,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 19988,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20008,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20046,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20082,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20098,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20184,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20196,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20490,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 20534,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20560,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 20588,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20636,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20640,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 20678,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 20730,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21254,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21306,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21340,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21344,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21392,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21420,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21760,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 21820,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21850,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21862,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21910,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 21930,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 21964,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22000,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22028,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22064,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22102,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22122,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22170,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22182,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22208,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22796,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22832,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22870,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22890,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22938,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22950,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 22976,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23040,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 23100,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23130,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 23142,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23190,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23210,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23244,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23280,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23558,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23610,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23644,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23648,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23696,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23724,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 23754,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24330,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24400,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24480,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24570,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24582,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 24634,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24668,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24672,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 24720,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 24748,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24778,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 24822,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25354,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25398,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25424,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25452,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25500,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25504,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25542,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25868,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25904,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25942,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 25962,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26010,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26022,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26048,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26112,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 26172,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26202,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26214,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 26262,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26282,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26316,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26352,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26880,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 26940,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26970,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 26982,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27030,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 27050,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27084,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27120,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27148,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27184,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27222,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27242,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27290,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27302,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27328,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27658,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27702,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27728,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27756,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27804,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27808,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 27846,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28422,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28512,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28560,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28662,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28952,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28964,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 28994,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29070,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29106,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29140,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29160,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29204,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29224,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29262,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29298,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29314,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29400,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29412,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29714,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29742,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29768,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29812,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29828,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29880,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 29922,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30498,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30532,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30600,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30702,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30750,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30754,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30788,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30840,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30856,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30900,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 30930,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 31506,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 31560,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 31620,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 31710,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32020,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32040,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32130,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32190,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32280,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32292,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32322,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 32382,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33048,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33060,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33090,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33150,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33166,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33202,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33236,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33256,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33300,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33320,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33358,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33394,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33410,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33470,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33496,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33508,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33810,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33838,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33864,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33908,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 33924,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 33976,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34014,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34018,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34590,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34594,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34628,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34680,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34696,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34740,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34770,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34846,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34850,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 34884,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 34936,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 34952,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 34996,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35026,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35054,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35602,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35630,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35656,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35700,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35716,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35768,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 35810,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36116,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36136,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36174,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36210,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36226,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36312,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36324,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36376,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36388,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36418,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36494,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36530,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36564,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36584,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36870,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 36922,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36956,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 36960,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 37008,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 37036,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37066,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37110,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37642,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37686,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37712,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37740,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37788,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37792,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 37830,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38156,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38192,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38230,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38250,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38298,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38310,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38336,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38400,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 38460,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38490,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38502,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38550,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 38570,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38604,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 38640,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39168,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 39228,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39258,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39270,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 39318,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39338,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39372,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39408,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39436,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39472,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39510,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39530,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39578,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39590,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39616,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39946,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 39990,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40016,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40044,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40092,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40096,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40134,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40710,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40800,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40848,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40950,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 40970,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 41014,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41040,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 41068,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41116,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41120,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 41158,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41210,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41734,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41786,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41820,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41824,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41872,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41900,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 41930,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42240,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 42300,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42330,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 42342,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42390,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42410,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42444,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42480,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42508,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42544,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42582,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42602,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42650,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42662,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 42688,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43276,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43312,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43350,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43370,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43418,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43430,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43456,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43520,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 43580,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43610,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43622,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43670,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43690,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 43724,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 43760,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44038,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44090,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44124,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44128,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44176,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44204,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44234,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44810,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44880,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 44960,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45050,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45332,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45352,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45390,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45426,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45442,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45528,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45540,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45592,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45604,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45634,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45710,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45746,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45780,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 45800,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46110,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46114,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46148,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46200,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46216,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46260,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46290,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46866,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46920,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 46980,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47070,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47122,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47150,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47176,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47220,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47236,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47288,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47330,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47906,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 47940,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48008,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48110,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48408,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48420,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48510,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48660,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48680,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48770,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 48830,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49164,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 49200,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 49238,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49258,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49306,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49318,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49344,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 49404,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 49920,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 49980,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 50010,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50022,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50070,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50090,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50124,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50160,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50438,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50490,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50524,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50528,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50576,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50604,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50634,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50698,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50742,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50768,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50796,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50844,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50848,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 50886,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51466,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51510,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51536,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51564,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51612,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51616,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51654,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51718,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51770,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51804,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51808,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51856,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51884,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 51914,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52224,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 52284,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52314,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52326,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52374,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52394,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 52428,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 52464,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53004,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53040,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53184,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53244,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53522,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53550,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53576,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53620,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53636,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53688,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53730,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53790,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53794,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53828,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53880,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53896,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53940,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 53970,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54296,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54308,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54338,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54414,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54484,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 54504,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55060,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55080,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55170,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55230,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55316,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55336,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55374,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55410,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55426,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55512,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 55524,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56088,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56100,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56130,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56190,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56610,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56644,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56712,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56814,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56850,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56904,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 56964,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57054,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57630,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57634,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57668,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57720,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57736,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57780,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57810,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57874,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57902,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57928,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57972,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 57988,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58040,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58082,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58388,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58408,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58446,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58482,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58498,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58584,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 58596,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59160,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59172,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59202,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59262,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59416,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59428,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59458,
+      "dimension": 4,
+      "polar_rank": 4,
+      "radical_dimension": 0,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59534,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59570,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59604,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 59624,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60180,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60200,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60290,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60350,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60690,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60744,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60804,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60894,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60962,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 60996,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61064,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61166,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61440,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 0,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 61500,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61530,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61542,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61590,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61610,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61644,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 61680,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 62220,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62256,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62400,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62460,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62730,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62800,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62880,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62970,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 62982,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63072,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63120,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63222,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63750,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63840,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63888,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 63990,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64010,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64080,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64160,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64250,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64524,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64560,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64704,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 64764,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65280,
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "radical_odd": true,
+      "arf": null,
+      "witt_index": 3,
+      "singular_codimension": 1
+    },
+    {
+      "truth_table": 65340,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65370,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65382,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65430,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65450,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65484,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    },
+    {
+      "truth_table": 65520,
+      "dimension": 4,
+      "polar_rank": 2,
+      "radical_dimension": 2,
+      "radical_odd": false,
+      "arf": 1,
+      "witt_index": 2,
+      "singular_codimension": 2
+    }
+  ],
+  "OR_singular_codimension_histogram": {
+    "0": 1,
+    "1": 120,
+    "2": 735
+  },
+  "spin_even16": {
+    "dimension": 15,
+    "polar_rank": 14,
+    "radical_dimension": 1,
+    "radical_odd": false,
+    "arf": 0,
+    "witt_index": 8
+  },
+  "high_compression_profiles": [
+    {
+      "type": "real_plus",
+      "half_polar_rank": 2,
+      "radical_defect": 0,
+      "real_irreducible_dimension": 4,
+      "compression": 4,
+      "square_singular_codimension": 2
+    },
+    {
+      "type": "real_plus",
+      "half_polar_rank": 3,
+      "radical_defect": 0,
+      "real_irreducible_dimension": 8,
+      "compression": 8,
+      "square_singular_codimension": 3
+    },
+    {
+      "type": "real_plus",
+      "half_polar_rank": 4,
+      "radical_defect": 0,
+      "real_irreducible_dimension": 16,
+      "compression": 16,
+      "square_singular_codimension": 4
+    },
+    {
+      "type": "quaternion_minus",
+      "half_polar_rank": 2,
+      "radical_defect": 0,
+      "real_irreducible_dimension": 8,
+      "compression": 4,
+      "square_singular_codimension": 3
+    },
+    {
+      "type": "quaternion_minus",
+      "half_polar_rank": 3,
+      "radical_defect": 0,
+      "real_irreducible_dimension": 16,
+      "compression": 8,
+      "square_singular_codimension": 4
+    },
+    {
+      "type": "complex_radical",
+      "half_polar_rank": 1,
+      "radical_defect": 1,
+      "real_irreducible_dimension": 4,
+      "compression": 4,
+      "square_singular_codimension": 2
+    },
+    {
+      "type": "complex_radical",
+      "half_polar_rank": 2,
+      "radical_defect": 1,
+      "real_irreducible_dimension": 8,
+      "compression": 8,
+      "square_singular_codimension": 3
+    },
+    {
+      "type": "complex_radical",
+      "half_polar_rank": 3,
+      "radical_defect": 1,
+      "real_irreducible_dimension": 16,
+      "compression": 16,
+      "square_singular_codimension": 4
+    }
+  ],
+  "D9_lower_witness": {
+    "BW_basis_row": 28,
+    "E8_basis_rows": [
+      0,
+      1
+    ],
+    "BW_vector": [
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    "E8_vector": [
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "BW_norm": 4,
+    "E8_norm": 4,
+    "transported_rank": 25,
+    "scope": "Rank lower bound by regular transport; not a full maximum"
+  },
+  "source_sha256": {
+    "round7_bw40.tex": "40308681aba4f30ceb4e41374c7709c1b5b752b788578b24221cebcb9486fbb8",
+    "scripts/round7_bw40.py": "39a0add9184b0820a20980ffa72ebf07fbbea4017dffc426b30f8558ee7a478b",
+    "scripts/verify_round7_bw40.py": "6e74a421e91b5fdbc663bd844709302de01717083a596209b2bf2bb25cd12f88",
+    "results/round6_bw40.json": "a463c6b41a52276e9de28ca8d0a822f7e2418fd6437f696c0001434567f55bb8",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/bw32_witness.json": "212c8a3e30d64a74fd4d5f8796206c0481ab302e5a1ac80500e807fbd68ad212",
+    "results/e8_witness.json": "f0026e50c04684d3b94d88267baeffbb4cb372959f2e20c534a3ed39429d1a3f"
+  }
+}

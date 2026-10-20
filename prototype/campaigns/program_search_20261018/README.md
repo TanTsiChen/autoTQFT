@@ -217,6 +217,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     5c/8. Round 4 excluded all 23 classes of V♮ ⊗ V_{E8^3} orbifold variants (each exact rank
     30), proved a Baby Monster rank-14 bound, and showed canonical transported rank 1 + r − s − δ
     (gain ≤ 1) while full-group gains are unbounded (≥ c/8 − 4); no construction exceeds 5c/8.
+    Rounds 5–7 close all 175 enumerated classes, each with exact rank 5c/8 and an individual
+    certificate. Open: the arbitrary c = 40 BW32-neighbour bound, whose four BW40 branches have only
+    conditional reverse bounds 26 (E7) and 32 (D8/D9); a D9 neighbour attains 25.
   - **Lean (Aristotle rounds 3–4, ported to v4.35).** New theorems: L under integral
     half-projectors with a toral defect; L when all bits vanish; the weighted sign-code branch;
     Chevalley–Warning anisotropy and type-zero extension at maximal rank; existence and structure

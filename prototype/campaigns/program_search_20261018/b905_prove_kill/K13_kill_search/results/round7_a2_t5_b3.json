@@ -1,0 +1,195 @@
+{
+  "class_id": "E8(t=5;p=0,a=2,b=3,i=0)",
+  "c": 40,
+  "b": 3,
+  "spectators": 0,
+  "full_rank_exact": 25,
+  "predecessor": "E8(t=5;p=0,a=2,b=2,i=1)",
+  "predecessor_certificate": "results/round7_a2_t5_b2.json; round7_mixed_a2.tex, even-B reduction",
+  "proof": "round7_a2_odd.tex, odd-B reduction",
+  "glue": {
+    "a": 2,
+    "b": 3,
+    "glue_words": [
+      0,
+      15,
+      115,
+      124,
+      133,
+      138,
+      246,
+      249,
+      261,
+      266,
+      374,
+      377,
+      384,
+      399,
+      499,
+      508,
+      517,
+      522,
+      630,
+      633,
+      640,
+      655,
+      755,
+      764,
+      768,
+      783,
+      883,
+      892,
+      901,
+      906,
+      1014,
+      1017
+    ],
+    "generators": [
+      768,
+      384,
+      133,
+      124,
+      15
+    ],
+    "encoding": "E7 x | A1 y << a | D8 vector v << 2a | D8 spin s << (2a+b)",
+    "central_kernel_words": [
+      0,
+      15,
+      115,
+      124,
+      133,
+      138,
+      246,
+      249,
+      261,
+      266,
+      374,
+      377,
+      384,
+      399,
+      499,
+      508,
+      517,
+      522,
+      630,
+      633,
+      640,
+      655,
+      755,
+      764,
+      768,
+      783,
+      883,
+      892,
+      901,
+      906,
+      1014,
+      1017
+    ],
+    "minimum_nonzero_coset_weight": 2,
+    "relative_permutation_and_flip_candidates": 16,
+    "relative_permutations_and_flips_allowed": [
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ]
+    ],
+    "residual_center_rank": 5,
+    "center_relation_quantum_exponent": 0
+  },
+  "component_profiles": [
+    {
+      "A_swap": false,
+      "B_pairs": 0,
+      "permutation_rank": 0,
+      "method": "odd_B_quaternion_code",
+      "core_upper_bound": 25,
+      "core_benchmark": 25
+    },
+    {
+      "A_swap": false,
+      "B_pairs": 1,
+      "permutation_rank": 1,
+      "method": "cover_capacity",
+      "core_upper_bound": 25,
+      "core_benchmark": 25
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 0,
+      "permutation_rank": 1,
+      "method": "odd_B_pointwise_E7_code",
+      "core_upper_bound": 25,
+      "core_benchmark": 25
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 1,
+      "permutation_rank": 1,
+      "method": "cover_capacity",
+      "core_upper_bound": 24,
+      "core_benchmark": 25
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 1,
+      "permutation_rank": 2,
+      "method": "cover_capacity",
+      "core_upper_bound": 25,
+      "core_benchmark": 25
+    }
+  ],
+  "lower_bound": "results/neighbours_round5.json, adapted E8 transport witness",
+  "source_sha256": {
+    "round7_mixed_a2.tex": "3bca473571b62948d3f9258ff48cfb923a3c865089cf6ac6fac9af3425807d25",
+    "round6_mixed_a2.tex": "02b2367587438b0ac194f891e505965f19000134af4bb2db4f17bbfd9f43bd64",
+    "round6_mixed_lowb.tex": "732c2442414f504e934aea1b18b07fced97b713c6220a30a6c21c84eb589f685",
+    "round6_e8_mixed_higha.tex": "793bf36b5097ba7ae9bb7c734b995b10a8b3c32e9bfc3f59e722ed00a1559626",
+    "round6_pure_b.tex": "b962ac11f85144190db160508c4172a1ca9b1784dd3ba43d532c5f624ae9d995",
+    "results/classes_round6.json": "779d703b88a9238a011b282b2306d411359e70066a583846a321bdf6d854a057",
+    "scripts/round7_a2.py": "9803afa7b0a689e78826ddc8d4446c5c325ea49001598ddbe461327d64067b58",
+    "scripts/verify_round7_a2.py": "91d7a848ada14d407bee1ff7f7a8d4e8bb9698160400ed6a0ee14aa8dbc64a15",
+    "round7_a2_odd.tex": "f2056e96d01b7822e58cd17415d933a8e1017b495d4169067eee792cd7f7b66a",
+    "../K1/results/sources/yu.txt": "4fcf43471310eaa921faacc6da77b4034339c6d3f2db1656a2b941c22df0e8b6"
+  },
+  "odd_B_checks": {
+    "OR_functions": 51,
+    "unequal_OR_pairs": 2550,
+    "support_rank_histogram": {
+      "1": 30,
+      "2": 490,
+      "3": 1470,
+      "4": 560
+    },
+    "even_four_words": [
+      0,
+      3,
+      5,
+      6,
+      9,
+      10,
+      12,
+      15
+    ],
+    "even_four_polar_rank": 2,
+    "even_four_quadratic_radical": [
+      0,
+      15
+    ],
+    "code_length_before": 80,
+    "code_length_after": 72,
+    "cover_rank": 5,
+    "maximum_code_map_kernel_rank": 7,
+    "compressed_code_upper": 23,
+    "group_upper": 25,
+    "pointwise_code_length": 52,
+    "pointwise_cover_rank": 3,
+    "pointwise_sign_kernel_rank": 4,
+    "pointwise_rank_upper": 16,
+    "classification_input": "../K1/results/sources/yu.txt; Propositions 6.4, 7.5, 7.6, 7.10",
+    "nonlinear_full_model": "F4 elementary model x Q8, indices 1 and 3"
+  }
+}

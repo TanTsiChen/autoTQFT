@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "classes_closed": 175,
+  "classes_exact": 175,
+  "new_classes": 14,
+  "new_by_charge": {
+    "64": 5,
+    "56": 4,
+    "48": 3,
+    "40": 2
+  },
+  "sequential_closures": [
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175
+  ],
+  "preserved_round6_ledger_sha256": "779d703b88a9238a011b282b2306d411359e70066a583846a321bdf6d854a057",
+  "current_ledger_sha256": "358a3d5875cccd174b7b401e9b36a716ef8e4681e8d9944019133f9483cc4227",
+  "current_csv_sha256": "42866dbdbf6614a8e6142af3de07c62583de90ddda74692a412d6313caac059c",
+  "certificate_sha256": {
+    "results/round7_a2_t8_b2.json": "8619eef4529f74215843c1a51cd3f8f97542bb6ab98cd472d08fa510cc4866aa",
+    "results/round7_a2_t8_b3.json": "56a7b28f13657c87eb1b6de790eee81b525fe25d20e3caba29979e3a01ce4558",
+    "results/round7_a2_t8_b4.json": "973ad1117deab54ab207d49102dda29fec6351474e2afa328abb803335dccbac",
+    "results/round7_a2_t8_b5.json": "4ef5bb225db6b81c737010d4a3ccda7846a14be62acf520cbda922e2d83eceee",
+    "results/round7_a2_t8_b6.json": "9b88b7b89784b2f36561789a87f1073b666d5cac16c168cf944d2e91c5df261c",
+    "results/round7_a2_t7_b2.json": "088172c362d87b00e4c7217ac2cae95ac997fb9cf9a620bf1e647f354972147d",
+    "results/round7_a2_t7_b3.json": "2bbe4bfdea06cffbfb1c2442ab1b6a9491b5806723c03f7e6ffec275ca58131d",
+    "results/round7_a2_t7_b4.json": "127bc8d9031fde35c5209fc7092be9e51cc1737abfbef80b88242a9e3516e8b5",
+    "results/round7_a2_t7_b5.json": "4b4337ec5fabec540db57cf54b2b6ec68fffb024a068dc88044cda1131eeeac7",
+    "results/round7_a2_t6_b2.json": "ff587dc517232ae3a72146084ca635faac7d02c9f4e84ebb7d3e393bd5cfef68",
+    "results/round7_a2_t6_b3.json": "4b86b50565a559d2503be689dcd802029be3e115f9c7698f6aa66a35bf60e3c1",
+    "results/round7_a2_t6_b4.json": "8d4057e253a8793f518c0da728e12cb399a831cfff409412fe22e7e638723f09",
+    "results/round7_a2_t5_b2.json": "1c738dc313de5a3956a731541de2c361abf798584841c621e6efa4cc66efa436",
+    "results/round7_a2_t5_b3.json": "295b11061ca56a2065b507eb9358f34e229290fdc5c6a776f3949cf84e381c78"
+  },
+  "scope": "All 175 specified classes excluded; arbitrary BW40 is a separate unresolved task"
+}

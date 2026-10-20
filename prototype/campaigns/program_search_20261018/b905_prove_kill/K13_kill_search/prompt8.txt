@@ -1,0 +1,10 @@
+CONTINUATION, round 8. Read K13_REPORT.tex, final_message.md, TODO.md and results/classes_round7.json.
+
+All 175 classes are closed. The open front is c = 40, where 5c/8 = 25: the four BW40 branches (two E7, D8, D9) of the arbitrary BW32-neighbour bound. Your reverse bounds give 26 (E7) and 32 (D8/D9), conditional on the base maximum 25; a D9 neighbour attains 25 exactly.
+
+This is the most promising KILL territory so far. Work ONE BRANCH AT A TIME, starting with D9, then D8, then the two E7 branches. For each branch either
+ (a) determine the exact maximal anomaly-free elementary-abelian 2-rank by an exact search over the relevant group (full outer group, intrinsic commutant, all subgroups up to conjugacy, full anomaly of every involution — not only generators), giving a certificate, or
+ (b) construct an anomaly-free elementary abelian 2-group of rank ≥ 26 at c = 40 — a KILL of B905. A KILL must be checked by two independent methods (e.g. exact lattice/orbifold weight-one computation and a separate anomaly/trace check of all 2^r − 1 involutions), with explicit generators saved.
+Also prove or refute the base maximum 25 that the reverse bounds depend on.
+
+Keep classes_closed and add "bw40_branches_closed=<k>/4" to the status line.

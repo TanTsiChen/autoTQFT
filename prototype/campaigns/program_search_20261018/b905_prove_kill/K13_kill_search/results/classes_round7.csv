@@ -1,0 +1,176 @@
+class,c,base rank,gain bound,verdict,certificate
+"E8(t=8;p=0,a=2,b=2,i=4)",64,40,<= 0,excluded; exact rank 40,"EA2.7: results/round7_a2_t8_b2.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=8;p=0,a=2,b=3,i=3)",64,40,<= 0,excluded; exact rank 40,"EA2.7: results/round7_a2_t8_b3.json; round7_a2_odd.tex, odd-B reduction"
+"E8(t=8;p=0,a=2,b=4,i=2)",64,40,<= 0,excluded; exact rank 40,"EA2.7: results/round7_a2_t8_b4.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=8;p=0,a=2,b=5,i=1)",64,40,<= 0,excluded; exact rank 40,"EA2.7: results/round7_a2_t8_b5.json; round7_a2_odd.tex, odd-B reduction"
+"E8(t=8;p=0,a=2,b=6,i=0)",64,40,<= 0,excluded; exact rank 40,"EA2.7: results/round7_a2_t8_b6.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=7;p=0,a=2,b=2,i=3)",56,35,<= 0,excluded; exact rank 35,"EA2.7: results/round7_a2_t7_b2.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=7;p=0,a=2,b=3,i=2)",56,35,<= 0,excluded; exact rank 35,"EA2.7: results/round7_a2_t7_b3.json; round7_a2_odd.tex, odd-B reduction"
+"E8(t=7;p=0,a=2,b=4,i=1)",56,35,<= 0,excluded; exact rank 35,"EA2.7: results/round7_a2_t7_b4.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=7;p=0,a=2,b=5,i=0)",56,35,<= 0,excluded; exact rank 35,"EA2.7: results/round7_a2_t7_b5.json; round7_a2_odd.tex, odd-B reduction"
+"E8(t=6;p=0,a=2,b=2,i=2)",48,30,<= 0,excluded; exact rank 30,"EA2.7: results/round7_a2_t6_b2.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=6;p=0,a=2,b=3,i=1)",48,30,<= 0,excluded; exact rank 30,"EA2.7: results/round7_a2_t6_b3.json; round7_a2_odd.tex, odd-B reduction"
+"E8(t=6;p=0,a=2,b=4,i=0)",48,30,<= 0,excluded; exact rank 30,"EA2.7: results/round7_a2_t6_b4.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=5;p=0,a=2,b=2,i=1)",40,25,<= 0,excluded; exact rank 25,"EA2.7: results/round7_a2_t5_b2.json; round7_mixed_a2.tex, even-B reduction"
+"E8(t=5;p=0,a=2,b=3,i=0)",40,25,<= 0,excluded; exact rank 25,"EA2.7: results/round7_a2_t5_b3.json; round7_a2_odd.tex, odd-B reduction"
+D64:center,64,40,<= 0,excluded; exact rank 40,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D64:k12,64,40,<= 0,excluded; exact rank 40,C6: round6_semispin.tex: roundsixcross
+D64:k16,64,40,<= 0,excluded; exact rank 40,S6: round6_semispin.tex: roundsixsplit
+D64:k20,64,40,<= 0,excluded; exact rank 40,C6: round6_semispin.tex: roundsixcross
+D64:k24,64,40,<= 0,excluded; exact rank 40,S6: round6_semispin.tex: roundsixsplit
+D64:k28,64,40,<= 0,excluded; exact rank 40,C6: round6_semispin.tex: roundsixcross
+D64:k32,64,40,<= 0,excluded; exact rank 40,S6: round6_semispin.tex: roundsixsplit
+D64:k4,64,40,<= 0,excluded; exact rank 40,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D64:k8,64,40,<= 0,excluded; exact rank 40,S6: round6_semispin.tex: roundsixsplit
+"E8(t=8;p=0,a=0,b=1,i=7)",64,40,<= 0,excluded; exact rank 40,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=8;p=0,a=0,b=2,i=6)",64,40,<= 0,excluded; exact rank 40,"E6: round6_e8.tex, D16 plus E8 spectators"
+"E8(t=8;p=0,a=0,b=3,i=5)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=0,b=4,i=4)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=0,b=5,i=3)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=0,b=6,i=2)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=0,b=7,i=1)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=0,b=8,i=0)",64,40,<= 0,excluded; exact rank 40,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=8;p=0,a=2,b=0,i=6)",64,40,<= 0,excluded; exact rank 40,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=8;p=0,a=2,b=1,i=5)",64,40,<= 0,excluded; exact rank 40,"E6: round6_e8.tex, D10 E7 squared plus E8 spectators"
+"E8(t=8;p=0,a=4,b=0,i=4)",64,40,<= 0,excluded; exact rank 40,"ED4: round6_e8_d4.tex: center-sensitive cover capacity, square-function bound, and coupled triality/permutations"
+"E8(t=8;p=0,a=4,b=1,i=3)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=4,b=2,i=2)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=4,b=3,i=1)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=4,b=4,i=0)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=6,b=0,i=2)",64,40,<= 0,excluded; exact rank 40,"EA6: round6_e8_purea.tex: invertible central quotient, OR-pair support lemma, and all simultaneous permutations"
+"E8(t=8;p=0,a=6,b=1,i=1)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=6,b=2,i=0)",64,40,<= 0,excluded; exact rank 40,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=8;p=0,a=8,b=0,i=0)",64,40,<= 0,excluded; exact rank 40,"EA8: round6_e8_purea8.tex: diagonal-center lift loss at most two, full-E derivatives, and all S8 orbit actions"
+"E8(t=8;p=1,a=0,b=0,i=6)",64,40,<= 0,excluded; exact rank 40,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=8;p=1,a=0,b=1,i=5)",64,40,<= 0,excluded; exact rank 40,"E5: E8_2 x Spin(17), Spin(17)/E8 joint anomaly bound"
+"E8(t=8;p=1,a=0,b=2,i=4)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=0,b=3,i=3)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=0,b=4,i=2)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=0,b=5,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=0,b=6,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=2,b=0,i=4)",64,40,<= 0,excluded; exact rank 40,"E6: round6_e8.tex, swap/two-A enhancement"
+"E8(t=8;p=1,a=2,b=1,i=3)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=2,b=2,i=2)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=2,b=3,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=2,b=4,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=4,b=0,i=2)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=4,b=1,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=4,b=2,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=1,a=6,b=0,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=0,b=0,i=4)",64,40,<= 0,excluded; exact rank 40,E5: double-swap ordinary rank 20 plus E8 spectators
+"E8(t=8;p=2,a=0,b=1,i=3)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=0,b=2,i=2)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=0,b=3,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=0,b=4,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=2,b=0,i=2)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=2,b=1,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=2,b=2,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=2,a=4,b=0,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=3,a=0,b=0,i=2)",64,40,<= 0,excluded; exact rank 40,"E6: round6_e8.tex, pure swaps"
+"E8(t=8;p=3,a=0,b=1,i=1)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=3,a=0,b=2,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=3,a=2,b=0,i=0)",64,40,<= 0,excluded; exact rank 40,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=8;p=4,a=0,b=0,i=0)",64,40,<= 0,excluded; exact rank 40,"E6: round6_e8.tex, pure swaps"
+D56:center,56,35,<= 0,excluded; exact rank 35,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D56:k12,56,35,<= 0,excluded; exact rank 35,C6: round6_semispin.tex: roundsixcross
+D56:k16,56,35,<= 0,excluded; exact rank 35,S6: round6_semispin.tex: roundsixsplit
+D56:k20,56,35,<= 0,excluded; exact rank 35,C6: round6_semispin.tex: roundsixcross
+D56:k24,56,35,<= 0,excluded; exact rank 35,S6: round6_semispin.tex: roundsixsplit
+D56:k28,56,35,<= 0,excluded; exact rank 35,C6: round6_semispin.tex: roundsixcross
+D56:k4,56,35,<= 0,excluded; exact rank 35,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D56:k8,56,35,<= 0,excluded; exact rank 35,S6: round6_semispin.tex: roundsixsplit
+"E8(t=7;p=0,a=0,b=1,i=6)",56,35,<= 0,excluded; exact rank 35,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=7;p=0,a=0,b=2,i=5)",56,35,<= 0,excluded; exact rank 35,"E6: round6_e8.tex, D16 plus E8 spectators"
+"E8(t=7;p=0,a=0,b=3,i=4)",56,35,<= 0,excluded; exact rank 35,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=7;p=0,a=0,b=4,i=3)",56,35,<= 0,excluded; exact rank 35,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=7;p=0,a=0,b=5,i=2)",56,35,<= 0,excluded; exact rank 35,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=7;p=0,a=0,b=6,i=1)",56,35,<= 0,excluded; exact rank 35,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=7;p=0,a=0,b=7,i=0)",56,35,<= 0,excluded; exact rank 35,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=7;p=0,a=2,b=0,i=5)",56,35,<= 0,excluded; exact rank 35,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=7;p=0,a=2,b=1,i=4)",56,35,<= 0,excluded; exact rank 35,"E6: round6_e8.tex, D10 E7 squared plus E8 spectators"
+"E8(t=7;p=0,a=4,b=0,i=3)",56,35,<= 0,excluded; exact rank 35,"ED4: round6_e8_d4.tex: center-sensitive cover capacity, square-function bound, and coupled triality/permutations"
+"E8(t=7;p=0,a=4,b=1,i=2)",56,35,<= 0,excluded; exact rank 35,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=7;p=0,a=4,b=2,i=1)",56,35,<= 0,excluded; exact rank 35,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=7;p=0,a=4,b=3,i=0)",56,35,<= 0,excluded; exact rank 35,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=7;p=0,a=6,b=0,i=1)",56,35,<= 0,excluded; exact rank 35,"EA6: round6_e8_purea.tex: invertible central quotient, OR-pair support lemma, and all simultaneous permutations"
+"E8(t=7;p=0,a=6,b=1,i=0)",56,35,<= 0,excluded; exact rank 35,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=7;p=1,a=0,b=0,i=5)",56,35,<= 0,excluded; exact rank 35,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=7;p=1,a=0,b=1,i=4)",56,35,<= 0,excluded; exact rank 35,"E5: E8_2 x Spin(17), Spin(17)/E8 joint anomaly bound"
+"E8(t=7;p=1,a=0,b=2,i=3)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=0,b=3,i=2)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=0,b=4,i=1)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=0,b=5,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=2,b=0,i=3)",56,35,<= 0,excluded; exact rank 35,"E6: round6_e8.tex, swap/two-A enhancement"
+"E8(t=7;p=1,a=2,b=1,i=2)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=2,b=2,i=1)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=2,b=3,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=4,b=0,i=1)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=1,a=4,b=1,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=2,a=0,b=0,i=3)",56,35,<= 0,excluded; exact rank 35,E5: double-swap ordinary rank 20 plus E8 spectators
+"E8(t=7;p=2,a=0,b=1,i=2)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=2,a=0,b=2,i=1)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=2,a=0,b=3,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=2,a=2,b=0,i=1)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=2,a=2,b=1,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=7;p=3,a=0,b=0,i=1)",56,35,<= 0,excluded; exact rank 35,"E6: round6_e8.tex, pure swaps"
+"E8(t=7;p=3,a=0,b=1,i=0)",56,35,<= 0,excluded; exact rank 35,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+D48:center,48,30,<= 0,excluded; exact rank 30,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D48:k12,48,30,<= 0,excluded; exact rank 30,C6: round6_semispin.tex: roundsixcross
+D48:k16,48,30,<= 0,excluded; exact rank 30,S6: round6_semispin.tex: roundsixsplit
+D48:k20,48,30,<= 0,excluded; exact rank 30,C6: round6_semispin.tex: roundsixcross
+D48:k24,48,30,<= 0,excluded; exact rank 30,S6: round6_semispin.tex: roundsixsplit
+D48:k4,48,30,<= 0,excluded; exact rank 30,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D48:k8,48,30,<= 0,excluded; exact rank 30,S6: round6_semispin.tex: roundsixsplit
+"E8(t=6;p=0,a=0,b=1,i=5)",48,30,<= 0,excluded; exact rank 30,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=6;p=0,a=0,b=2,i=4)",48,30,<= 0,excluded; exact rank 30,"E6: round6_e8.tex, D16 plus E8 spectators"
+"E8(t=6;p=0,a=0,b=3,i=3)",48,30,<= 0,excluded; exact rank 30,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=6;p=0,a=0,b=4,i=2)",48,30,<= 0,excluded; exact rank 30,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=6;p=0,a=0,b=5,i=1)",48,30,<= 0,excluded; exact rank 30,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=6;p=0,a=0,b=6,i=0)",48,30,<= 0,excluded; exact rank 30,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=6;p=0,a=2,b=0,i=4)",48,30,<= 0,excluded; exact rank 30,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=6;p=0,a=2,b=1,i=3)",48,30,<= 0,excluded; exact rank 30,"E6: round6_e8.tex, D10 E7 squared plus E8 spectators"
+"E8(t=6;p=0,a=4,b=0,i=2)",48,30,<= 0,excluded; exact rank 30,"ED4: round6_e8_d4.tex: center-sensitive cover capacity, square-function bound, and coupled triality/permutations"
+"E8(t=6;p=0,a=4,b=1,i=1)",48,30,<= 0,excluded; exact rank 30,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=6;p=0,a=4,b=2,i=0)",48,30,<= 0,excluded; exact rank 30,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=6;p=0,a=6,b=0,i=0)",48,30,<= 0,excluded; exact rank 30,"EA6: round6_e8_purea.tex: invertible central quotient, OR-pair support lemma, and all simultaneous permutations"
+"E8(t=6;p=1,a=0,b=0,i=4)",48,30,<= 0,excluded; exact rank 30,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=6;p=1,a=0,b=1,i=3)",48,30,<= 0,excluded; exact rank 30,"E5: E8_2 x Spin(17), Spin(17)/E8 joint anomaly bound"
+"E8(t=6;p=1,a=0,b=2,i=2)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=1,a=0,b=3,i=1)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=1,a=0,b=4,i=0)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=1,a=2,b=0,i=2)",48,30,<= 0,excluded; exact rank 30,"E6: round6_e8.tex, swap/two-A enhancement"
+"E8(t=6;p=1,a=2,b=1,i=1)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=1,a=2,b=2,i=0)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=1,a=4,b=0,i=0)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=2,a=0,b=0,i=2)",48,30,<= 0,excluded; exact rank 30,E5: double-swap ordinary rank 20 plus E8 spectators
+"E8(t=6;p=2,a=0,b=1,i=1)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=2,a=0,b=2,i=0)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=2,a=2,b=0,i=0)",48,30,<= 0,excluded; exact rank 30,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=6;p=3,a=0,b=0,i=0)",48,30,<= 0,excluded; exact rank 30,"E6: round6_e8.tex, pure swaps"
+D40:center,40,25,<= 0,excluded; exact rank 25,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D40:k12,40,25,<= 0,excluded; exact rank 25,C6: round6_semispin.tex: roundsixcross
+D40:k16,40,25,<= 0,excluded; exact rank 25,S6: round6_semispin.tex: roundsixsplit
+D40:k20,40,25,<= 0,excluded; exact rank 25,C6: round6_semispin.tex: roundsixcross
+D40:k4,40,25,<= 0,excluded; exact rank 25,D0: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D40:k8,40,25,<= 0,excluded; exact rank 25,S6: round6_semispin.tex: roundsixsplit
+"E8(t=5;p=0,a=0,b=1,i=4)",40,25,<= 0,excluded; exact rank 25,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=5;p=0,a=0,b=2,i=3)",40,25,<= 0,excluded; exact rank 25,"E6: round6_e8.tex, D16 plus E8 spectators"
+"E8(t=5;p=0,a=0,b=3,i=2)",40,25,<= 0,excluded; exact rank 25,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=5;p=0,a=0,b=4,i=1)",40,25,<= 0,excluded; exact rank 25,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=5;p=0,a=0,b=5,i=0)",40,25,<= 0,excluded; exact rank 25,"EB6: round6_pure_b.tex, full pure-B theorem"
+"E8(t=5;p=0,a=2,b=0,i=3)",40,25,<= 0,excluded; exact rank 25,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=5;p=0,a=2,b=1,i=2)",40,25,<= 0,excluded; exact rank 25,"E6: round6_e8.tex, D10 E7 squared plus E8 spectators"
+"E8(t=5;p=0,a=4,b=0,i=1)",40,25,<= 0,excluded; exact rank 25,"ED4: round6_e8_d4.tex: center-sensitive cover capacity, square-function bound, and coupled triality/permutations"
+"E8(t=5;p=0,a=4,b=1,i=0)",40,25,<= 0,excluded; exact rank 25,"EM6: round6_e8_mixed_higha.tex: mixed central quotient, strengthened OR support estimate and all component actions"
+"E8(t=5;p=1,a=0,b=0,i=3)",40,25,<= 0,excluded; exact rank 25,E5: E8 tensor-power self-neighbour/self-orbifold
+"E8(t=5;p=1,a=0,b=1,i=2)",40,25,<= 0,excluded; exact rank 25,"E5: E8_2 x Spin(17), Spin(17)/E8 joint anomaly bound"
+"E8(t=5;p=1,a=0,b=2,i=1)",40,25,<= 0,excluded; exact rank 25,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=5;p=1,a=0,b=3,i=0)",40,25,<= 0,excluded; exact rank 25,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=5;p=1,a=2,b=0,i=1)",40,25,<= 0,excluded; exact rank 25,E5: round-four E7^2 Spin(5) bound with E8_2 in place of Baby
+"E8(t=5;p=1,a=2,b=1,i=0)",40,25,<= 0,excluded; exact rank 25,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+"E8(t=5;p=2,a=0,b=0,i=1)",40,25,<= 0,excluded; exact rank 25,E5: double-swap ordinary rank 20 plus E8 spectators
+"E8(t=5;p=2,a=0,b=1,i=0)",40,25,<= 0,excluded; exact rank 25,"EQ6: round6_e8_quantum.tex, intrinsic quantum involution and pointwise affine kernel"
+D48:quarter,48,30,<= -4,excluded; exact rank 26,Q6: round6_quarter.tex: full projective-unitary bound and rank n/2+2 lattice witness
+D40:quarter,40,25,<= -4,excluded; exact rank 21,Q5: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes
+D64:quarter,64,40,<= -6,excluded; exact rank 34,Q6: round6_quarter.tex: full projective-unitary bound and rank n/2+2 lattice witness
+D56:quarter,56,35,<= -6,excluded; exact rank 29,Q5: results/neighbours_round5.json; K13_REPORT.tex round-five semispin classes

@@ -1,0 +1,7 @@
+CONTINUATION, round 7. Read K13_REPORT.tex, final_message.md, TODO.md, results/classes_round6.csv and .json.
+
+161 of 175 classes are closed. Close the last 14: two A factors and at least two B factors. Take them ONE AT A TIME. For each, prove its exact anomaly-free rank ≤ 5c/8 with a certificate, or realize a KILL verified by two independent methods.
+
+Then attack the arbitrary c = 40 BW32-neighbour rank bound using the four BW40 branches and your reverse-transport inequality q ≤ r0(base) + d + s + δ − 1. Close each branch, or exhibit the extremal neighbour with its exact rank.
+
+Same status-line convention, with "classes_closed=<k>/175".

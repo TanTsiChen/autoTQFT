@@ -1,0 +1,80 @@
+\section{Round 7: individual two-$A$ certificates}\label{roundseven}
+The round-6 ledger is retained as an immutable input.  The current
+ledger is \path{results/classes_round7.json} (and its CSV companion).
+An individual row is updated only after its certificate has passed
+the separate verifier.  The original priority order is retained in
+the sequential closure history.
+
+\subsection{The even-$B$ reduction}\label{roundsevenevenb}
+For even $b\geq2$, suppose the full bound for
+$M_{2,b-1}\perp E_8^{u+1}$ is available.  Then
+\[
+ r_2^0(V_{M_{2,b}}\otimes V_{E_8}^{\otimes u})=5(2+b+u).
+\]
+For $b=2$ the induction input is the already proved full
+$D_{10}E_7^2$ bound, including spectators.
+
+Use the actual central quotient and square relations of
+Section~\ref{roundsixmixeda2structure}.  The root system is
+$E_7^2A_1^2D_8^b$ and the full component group is $S_2\times S_b$,
+with simultaneous permutation of the exceptional and rank-one
+factors.  The quantum involution is central.  Large and
+high-compression $B$ orbits are removed by the pointwise-affine
+kernel estimate of Section~\ref{roundsixpureb}.  A high-compression
+fixed $B$ factor gives inverse transport either to the original
+product or to $E_8\perp M_{2,b-1}$; the hypothesis bounds the latter
+full group.  Nonzero low-compression $B$ squares are covered by
+Section~\ref{roundsixmixedlowb}, which explicitly retains the $A$
+permutation.  It remains to bound groups for which all $B$ squares
+vanish on the kernel of the $B$ permutations.
+
+Here the cover-capacity argument of
+Section~\ref{roundsixmixedhigha} applies also with $a=2$:
+its proof uses the center quotient, the $E_7$ models, and the
+master inequality, with no requirement that $a\geq4$.
+Let $f_A,q_A$ count fixed and nonfixed $A$ orbits, let $k_B$ be
+the number of $B$ pairs, let $p$ be the combined permutation rank,
+and let $E_0$ be the combined permutation kernel.  There are no
+extra invariant quotient-center directions: if $b$ is even then
+the center relation contains $z$; if $b$ is odd there is a fixed
+$B$ component.  Thus $e=0$ in the inherited notation.  Removing
+spectator orbits costs at most their allowance $5u$.
+
+If the full quantum derivative is zero, adjoin $z$ and transport.
+Otherwise the two inherited capacity estimates give
+\[
+ \rk E\leq 9f_A/2+7q_A+5(b-2k_B)+8k_B+p+5u+
+ \begin{cases}
+ 2+q_A,&\nu|_{E_0}\ne0,\\
+ 0,&\nu|_{E_0}=0, f_A=2,\\
+ 1,&\nu|_{E_0}=0, f_A=0.
+ \end{cases}
+\]
+The second line uses $q_1=q_2$ on $E_0$ and the two independent
+derivatives $\nu,1+q'_1$ on the whole group.  In the third line,
+$h\leq2$ and the nonzero quantum derivative removes a central
+rank.  In the first line the strengthened OR estimate gives two,
+and an exchanged $A$ orbit costs at most one missing derivative.
+All center ranks and the cost of imposing $\nu=0$ on the cover
+are therefore retained.
+
+If $k_B\geq1$, use $p\leq k_B+q_A$ and
+$(f_A,q_A)=(2,0)$ or $(0,1)$.  The largest of these bounds is
+$11+5b-k_B+5u\leq5(2+b+u)$.
+If $k_B=0$ and the $A$ pair is exchanged, the square relation on
+$E_0$ gives $0=(1+b)\nu=\nu$.  Only the third line applies, giving
+$9+5b+5u$, below the benchmark.
+Finally, if all components are fixed, the same square relation is
+$q_1+q_2=\nu$ on the whole group.  The central involution
+$za_1a_2$ therefore has zero mixed anomaly.  Its exact inverse
+neighbour is $E_8^2\perp N_b$, by
+\eqref{roundsixa2bneighbours}; the full pure-$B$ theorem bounds it
+by $5(2+b+u)$.  This exhausts every component action.
+The adapted-transport witness of round 5 attains this bound.
+
+The certificate producer is \path{scripts/round7_a2.py}; it accepts
+one class at a time.  The independent verifier
+\path{scripts/verify_round7_a2.py} reconstructs the rational glue
+annihilator and the permutation inequalities.  These finite checks
+use the explicitly cited compact-group, master-code, and regular
+orbifold theorems as mathematical inputs.

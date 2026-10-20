@@ -63,3 +63,85 @@ the fifteen requested classes has exact anomaly-free rank 30. Both named
 route families are now closed, so the status-line unresolved count is 0.
 B905 for unrestricted VOAs and unrestricted subsequent orbifolds remains
 open. Earlier counts above record historical handoffs.
+
+Round 5:
+
+- [x] Read the report, final handoff, TODO, and the rank-increasing neighbour construction.
+- [x] Extend the explicit rank-increasing family to charges 40, 48, 56, and 64 and determine its retained action.
+- [x] Classify type-zero inner-neighbour parameters for the semispin and E8-product equality seeds.
+- [x] Compute exact canonical transport losses for arbitrary inner neighbours of the BW32/E8 and Petersen/E8 equality actions.
+- [x] Investigate enhanced full groups separately from canonical transport and record the precise unresolved scope.
+- [x] Verify new certificates independently in instrMCPdev and update the report, reproduction instructions, and final status.
+
+Round-5 scope: exact transport accounting is complete for thirteen fixed
+equality actions and every inner-neighbour residue. All semispin inner
+and E8-product involution parameters at the four requested charges are
+recorded; 12 and 21 have full-group exclusions. Five new route families
+remain unresolved, as listed in neighbours_round5.json and the report.
+The universal full-group compensation theorem and a KILL remain open.
+This replaces the status count for the new task without reopening any
+of the 23 mixed classes excluded in round 4.
+
+Round 6:
+
+- [x] Read the round-5 report, status, TODO, class records, and transport certificates.
+- [x] Restore the required machine-readable status line and distinguish exclusions from exact rank determinations.
+- [x] Audit all 175 class records and produce the requested table in decreasing certified potential-gain order.
+- [x] Prove exact full-group ranks for the 142 previously unresolved semispin/E8 classes (completed in round 7).
+- [x] Prove exact ranks for all 22 previously unresolved semispin classes: 12 split targets and 10 crossed-glue targets.
+- [x] Verify every semispin compression profile and independently check quadratic indices by Witt reduction and binomial value counts.
+- [x] Prove the linear-anomaly code bound from the supplied master inequality and use it to resolve the exceptional D16 and D12 cases.
+- [x] Prove 15 additional exact E8 bounds using affine spectator capacities, central quotients and pure-swap bounds.
+- [x] Prove 52 further exact mixed-swap bounds using intrinsic quantum centrality and the pointwise affine kernel, and independently verify all 24 supports and 1,256 ambient residual actions.
+- [x] Integrate 89 new exact exclusions into the six-column ledger: 122/175 closed and 53 pure inner E8 classes unresolved.
+- [x] Refine the two inherited quarter-shift intervals to exact ranks 26 and 34, with independently verified full lift/type witnesses; all 122 closed rows now have exact maxima.
+- [x] Prove and independently verify 18 pure-B full-group bounds, including every component permutation and a realized large mixed quantum defect.
+- [x] Prove and independently verify three pure-six-A full-group bounds using the exact central kernel and OR-pair support lemma.
+- [x] Integrate 110 new exact exclusions: 143/175 closed, all exact, and 32 pure inner E8 records unresolved.
+- [x] Prove and independently verify the pure-eight-A diagonal-center bound and all four enhanced D4E7^4 bounds, including every coupled triality.
+- [x] Integrate 115 new exact exclusions: 148/175 closed, all exact, and 27 mixed inner A/B records unresolved.
+- [x] Prove and independently verify all 13 mixed four/six-A classes, retaining the actual central quotient and all correlated component permutations.
+- [x] Integrate 128 new exact exclusions: 161/175 closed, all exact, and 14 two-A mixed records unresolved.
+- [x] Identify intrinsic commutants and full outer groups in four BW40 branches and independently verify every residue count.
+- [x] Reduce arbitrary actions on the original BW32/E8 base to a full monomial Sylow and an invariant Ising frame; independently verify the pointwise-frame counterexample to a grading shortcut and one rank-nine image's lift contradiction.
+- [x] Prove the conditional reverse-transport diagnostic and certify same-base c=40 examples with equal canonical data and different full ranks.
+- [ ] Analyze arbitrary BW32/E8 neighbours at c=40 beyond canonical transport and root inventories.
+- [ ] Prove general full-group compensation, or identify the precise unresolved hypotheses without inferring it from the transport identity.
+- [ ] Independently verify new certificates in instrMCPdev and update the report, reproduction instructions, and final status.
+
+Round 7 (one class at a time, then the BW40 branches):
+
+- [x] Read the round-6 report, handoff, TODO, CSV and JSON; audit all 14 remaining records.
+- [x] Close each of the 14 two-A records with an exact full-group certificate; all attain 5c/8.
+- [ ] Resolve the arbitrary charge-40 BW32-neighbour bound, including the base bound and four BW40 branches.
+- [x] Verify the round-7 certificates in instrMCPdev and synchronize the report and reproduction instructions.
+- [x] Bound the reverse mixed singular codimension by two in both E7 branches and by seven in the spin branches; retain the unknown base rank explicitly.
+- [x] Specify a rank-25 transport witness on the D9 neighbour, without claiming it is the full maximum.
+
+- [x] Round 7: close `E8(t=8;p=0,a=2,b=2,i=4)` with exact rank 40; certificate `results/round7_a2_t8_b2.json` verified independently.
+
+- [x] Round 7: close `E8(t=8;p=0,a=2,b=3,i=3)` with exact rank 40; certificate `results/round7_a2_t8_b3.json` verified independently.
+
+- [x] Round 7: close `E8(t=8;p=0,a=2,b=4,i=2)` with exact rank 40; certificate `results/round7_a2_t8_b4.json` verified independently.
+
+- [x] Round 7: close `E8(t=8;p=0,a=2,b=5,i=1)` with exact rank 40; certificate `results/round7_a2_t8_b5.json` verified independently.
+
+- [x] Round 7: close `E8(t=8;p=0,a=2,b=6,i=0)` with exact rank 40; certificate `results/round7_a2_t8_b6.json` verified independently.
+
+- [x] Round 7: close `E8(t=7;p=0,a=2,b=2,i=3)` with exact rank 35; certificate `results/round7_a2_t7_b2.json` verified independently.
+
+- [x] Round 7: close `E8(t=7;p=0,a=2,b=3,i=2)` with exact rank 35; certificate `results/round7_a2_t7_b3.json` verified independently.
+
+- [x] Round 7: close `E8(t=7;p=0,a=2,b=4,i=1)` with exact rank 35; certificate `results/round7_a2_t7_b4.json` verified independently.
+
+- [x] Round 7: close `E8(t=7;p=0,a=2,b=5,i=0)` with exact rank 35; certificate `results/round7_a2_t7_b5.json` verified independently.
+
+- [x] Round 7: close `E8(t=6;p=0,a=2,b=2,i=2)` with exact rank 30; certificate `results/round7_a2_t6_b2.json` verified independently.
+
+- [x] Round 7: close `E8(t=6;p=0,a=2,b=3,i=1)` with exact rank 30; certificate `results/round7_a2_t6_b3.json` verified independently.
+
+- [x] Round 7: close `E8(t=6;p=0,a=2,b=4,i=0)` with exact rank 30; certificate `results/round7_a2_t6_b4.json` verified independently.
+
+- [x] Round 7: close `E8(t=5;p=0,a=2,b=2,i=1)` with exact rank 25; certificate `results/round7_a2_t5_b2.json` verified independently.
+
+- [x] Round 7: close `E8(t=5;p=0,a=2,b=3,i=0)` with exact rank 25; certificate `results/round7_a2_t5_b3.json` verified independently.

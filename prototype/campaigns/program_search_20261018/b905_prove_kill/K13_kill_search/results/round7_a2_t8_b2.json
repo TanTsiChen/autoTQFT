@@ -1,0 +1,123 @@
+{
+  "class_id": "E8(t=8;p=0,a=2,b=2,i=4)",
+  "c": 64,
+  "b": 2,
+  "spectators": 4,
+  "full_rank_exact": 40,
+  "predecessor": "E8(t=8;p=0,a=2,b=1,i=5)",
+  "predecessor_certificate": "round6_e8.tex, D10 E7 squared plus E8 spectators",
+  "proof": "round7_mixed_a2.tex, even-B reduction",
+  "glue": {
+    "a": 2,
+    "b": 2,
+    "glue_words": [
+      0,
+      15,
+      54,
+      57,
+      69,
+      74,
+      115,
+      124,
+      133,
+      138,
+      179,
+      188,
+      192,
+      207,
+      246,
+      249
+    ],
+    "generators": [
+      192,
+      69,
+      57,
+      15
+    ],
+    "encoding": "E7 x | A1 y << a | D8 vector v << 2a | D8 spin s << (2a+b)",
+    "central_kernel_words": [
+      0,
+      15,
+      54,
+      57,
+      69,
+      74,
+      115,
+      124,
+      133,
+      138,
+      179,
+      188,
+      192,
+      207,
+      246,
+      249
+    ],
+    "minimum_nonzero_coset_weight": 2,
+    "relative_permutation_and_flip_candidates": 8,
+    "relative_permutations_and_flips_allowed": [
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ]
+    ],
+    "residual_center_rank": 4,
+    "center_relation_quantum_exponent": 1
+  },
+  "component_profiles": [
+    {
+      "A_swap": false,
+      "B_pairs": 0,
+      "permutation_rank": 0,
+      "method": "inverse_za1a2",
+      "core_upper_bound": 20,
+      "core_benchmark": 20
+    },
+    {
+      "A_swap": false,
+      "B_pairs": 1,
+      "permutation_rank": 1,
+      "method": "cover_capacity",
+      "core_upper_bound": 20,
+      "core_benchmark": 20
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 0,
+      "permutation_rank": 1,
+      "method": "swapped_A_nu_zero_on_kernel",
+      "core_upper_bound": 19,
+      "core_benchmark": 20
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 1,
+      "permutation_rank": 1,
+      "method": "cover_capacity",
+      "core_upper_bound": 19,
+      "core_benchmark": 20
+    },
+    {
+      "A_swap": true,
+      "B_pairs": 1,
+      "permutation_rank": 2,
+      "method": "cover_capacity",
+      "core_upper_bound": 20,
+      "core_benchmark": 20
+    }
+  ],
+  "lower_bound": "results/neighbours_round5.json, adapted E8 transport witness",
+  "source_sha256": {
+    "round7_mixed_a2.tex": "3bca473571b62948d3f9258ff48cfb923a3c865089cf6ac6fac9af3425807d25",
+    "round6_mixed_a2.tex": "02b2367587438b0ac194f891e505965f19000134af4bb2db4f17bbfd9f43bd64",
+    "round6_mixed_lowb.tex": "732c2442414f504e934aea1b18b07fced97b713c6220a30a6c21c84eb589f685",
+    "round6_e8_mixed_higha.tex": "793bf36b5097ba7ae9bb7c734b995b10a8b3c32e9bfc3f59e722ed00a1559626",
+    "round6_pure_b.tex": "b962ac11f85144190db160508c4172a1ca9b1784dd3ba43d532c5f624ae9d995",
+    "results/classes_round6.json": "779d703b88a9238a011b282b2306d411359e70066a583846a321bdf6d854a057",
+    "scripts/round7_a2.py": "9803afa7b0a689e78826ddc8d4446c5c325ea49001598ddbe461327d64067b58",
+    "scripts/verify_round7_a2.py": "91d7a848ada14d407bee1ff7f7a8d4e8bb9698160400ed6a0ee14aa8dbc64a15"
+  }
+}

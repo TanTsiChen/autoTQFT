@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "class_id": "E8(t=7;p=0,a=2,b=4,i=1)",
+  "full_rank_exact": 35,
+  "rational_glue": [
+    {
+      "a": 2,
+      "b": 4,
+      "rational_annihilator_words": 64,
+      "minimum_nonzero_coset_weight": 2,
+      "outer_candidates": 32,
+      "outer_candidates_allowed": 1,
+      "residual_center_rank": 6
+    }
+  ],
+  "component_profiles": 10,
+  "certificate_sha256": "127bc8d9031fde35c5209fc7092be9e51cc1737abfbef80b88242a9e3516e8b5",
+  "scope": "Independent finite arithmetic; named group, code, transport inputs retained"
+}

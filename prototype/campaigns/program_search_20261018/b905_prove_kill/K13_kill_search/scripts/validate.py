@@ -156,8 +156,109 @@ def main():
     assert ternary['models']==66 and all(x['excluded'] for x in ternary['records'])
     tower=json.loads((ROOT/'results/bw_tower.json').read_text())
     assert [(x['c'],x['rank']) for x in tower]==[(32,20),(128,68),(512,260)]
+    round5_verification=json.loads((ROOT/'results/round5_verification.json').read_text())
+    assert round5_verification['status']=='PASS'
+    for name,digest in round5_verification['artifact_sha256'].items():
+        assert hashlib.sha256((ROOT/'results'/name).read_bytes()).hexdigest()==digest
+    transport5=json.loads((ROOT/'results/transport_round5.json').read_text())
+    neighbours5=json.loads((ROOT/'results/neighbours_round5.json').read_text())
+    assert transport5['base_quotients_checked_by_two_algorithms']==1114128
+    assert len(transport5['records'])==13
+    for row in transport5['records']:
+        c=row['c']
+        assert row['minimum_retained_rank']==c//2+1 and row['maximum_retained_rank']==5*c//8
+        assert row['all_nonzero_singular_residues']==2**(c-1)+2**(c//2-1)-1
+        assert row['full_enhanced_group_bound'] is None
+    for path,digest in transport5['source_sha256'].items():
+        assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest
+    for name,model in transport5['models'].items():
+        assert hashlib.sha256((ROOT/'results'/model['source']).read_bytes()).hexdigest()==model['source_sha256']
+        assert hashlib.sha256((ROOT/'results/round5_transport'/f'{name}.txt').read_bytes()).hexdigest()==model['census']['input_sha256']
+        assert hashlib.sha256((ROOT/'scripts/transport_round5.cpp').read_bytes()).hexdigest()==model['census']['program_sha256']
+    assert hashlib.sha256((ROOT/'scripts/neighbours_round5.py').read_bytes()).hexdigest()==neighbours5['producer_sha256']
+    assert len(neighbours5['D_inner_classes'])==34
+    assert sum(r['status']=='excluded' for r in neighbours5['D_inner_classes'])==12
+    assert len(neighbours5['E8_all_involution_classes'])==141
+    assert sum(r['status']=='excluded' for r in neighbours5['E8_all_involution_classes'])==21
+    assert neighbours5['unresolved_route_families']==len(neighbours5['remaining_route_families'])==5
+    assert [r['parent_rank_exact'] for r in neighbours5['quarter_families']]==[21,None,29,None]
+    assert all(r['inverse_from_semispin_equality']['round_trip_excess']==0 for r in neighbours5['quarter_families'])
+    classes6=json.loads((ROOT/'results/classes_round6.json').read_text())
+    verification6=json.loads((ROOT/'results/classes_round6_verification.json').read_text())
+    assert verification6['status']=='PASS'
+    for name,digest in verification6['artifact_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    for name,digest in classes6['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    assert classes6['classes_total']==175
+    assert classes6['classes_closed']==verification6['classes_closed']
+    assert classes6['classes_exact']==classes6['classes_closed']
+    assert classes6['classes_unresolved']==175-classes6['classes_closed']
+    assert classes6['unresolved_route_families']==len(classes6['remaining_route_families'])==4
+    semispin6=json.loads((ROOT/'results/semispin_round6.json').read_text())
+    semispin6v=json.loads((ROOT/'results/semispin_round6_verification.json').read_text())
+    assert semispin6v['status']=='PASS' and semispin6v['new_exact_classes']==22
+    for name,digest in semispin6['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    assert semispin6v['artifact_sha256']==hashlib.sha256((ROOT/'results/semispin_round6.json').read_bytes()).hexdigest()
+    e86=json.loads((ROOT/'results/round6_e8.json').read_text())
+    e86v=json.loads((ROOT/'results/round6_e8_verification.json').read_text())
+    assert e86v['status']=='PASS' and e86v['new_exact_classes']==len(e86['records'])
+    assert e86['producer_sha256']==hashlib.sha256((ROOT/'scripts/round6_e8.py').read_bytes()).hexdigest()
+    quantum6=json.loads((ROOT/'results/round6_e8_quantum.json').read_text())
+    quantum6v=json.loads((ROOT/'results/round6_e8_quantum_verification.json').read_text())
+    assert quantum6v['status']=='PASS' and quantum6v['new_exact_classes']==len(quantum6['records'])==52
+    assert quantum6v['artifact_sha256']==hashlib.sha256((ROOT/'results/round6_e8_quantum.json').read_bytes()).hexdigest()
+    for name,digest in quantum6v['dependency_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    inner6_count=0
+    for name,count in [('round6_pure_b',18),('round6_e8_purea',3),('round6_e8_purea8',1),('round6_e8_d4',4),('round6_e8_mixed_higha',13)]:
+        payload=json.loads((ROOT/f'results/{name}.json').read_text())
+        check=json.loads((ROOT/f'results/{name}_verification.json').read_text())
+        assert check['status']=='PASS' and check['new_exact_classes']==len(payload['records'])==count
+        assert check['artifact_sha256']==hashlib.sha256((ROOT/f'results/{name}.json').read_bytes()).hexdigest()
+        for source,digest in check.get('dependency_sha256',{}).items():
+            assert hashlib.sha256((ROOT/source).read_bytes()).hexdigest()==digest
+        inner6_count+=count
+    assert classes6['newly_closed']==22+len(e86['records'])+len(quantum6['records'])+inner6_count
+    assert all(r['parameters']['p']==0 for r in classes6['records'] if not r['closed'])
+    quarter6=json.loads((ROOT/'results/quarter_round6.json').read_text())
+    quarter6v=json.loads((ROOT/'results/quarter_round6_verification.json').read_text())
+    assert quarter6v['status']=='PASS' and quarter6v['refined_exact_classes']==2
+    assert [(r['c'],r['full_rank_exact']) for r in quarter6['records']]==[(48,26),(64,34)]
+    assert quarter6v['artifact_sha256']==hashlib.sha256((ROOT/'results/quarter_round6.json').read_bytes()).hexdigest()
+    for name,digest in quarter6v['dependency_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    bw6=json.loads((ROOT/'results/round6_bw40.json').read_text())
+    bw6v=json.loads((ROOT/'results/round6_bw40_verification.json').read_text())
+    assert bw6v['status']=='PASS'
+    assert bw6v['results_sha256']==hashlib.sha256((ROOT/'results/round6_bw40.json').read_bytes()).hexdigest()
+    assert bw6['all_nonzero_singular_residues']==549756338175
+    assert sum(r['residues'] for r in bw6['root_branches'])==549756338175
+    assert all(r['full_anomaly_free_rank'] is None for r in bw6['root_branches'])
+    sylow6=json.loads((ROOT/'results/round6_bw_sylow.json').read_text())
+    sylow6v=json.loads((ROOT/'results/round6_bw_sylow_verification.json').read_text())
+    assert sylow6v['status']=='PASS' and sylow6v['contradiction_XOR']==[0,1]
+    assert sylow6v['results_sha256']==hashlib.sha256((ROOT/'results/round6_bw_sylow.json').read_bytes()).hexdigest()
+    for name,digest in sylow6['sources_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    compensation6=json.loads((ROOT/'results/compensation_round6.json').read_text())
+    assert not compensation6['reverse_transport_diagnostic']['universal_full_compensation_proved']
+    classes7=json.loads((ROOT/'results/classes_round7.json').read_text())
+    check7=json.loads((ROOT/'results/classes_round7_verification.json').read_text())
+    assert classes7['classes_closed']==classes7['classes_exact']==check7['classes_closed']==175
+    assert check7['status']=='PASS' and check7['new_classes']==14
+    assert check7['current_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    assert check7['current_csv_sha256']==hashlib.sha256((ROOT/'results/classes_round7.csv').read_bytes()).hexdigest()
+    for name,digest in check7['certificate_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    bw7=json.loads((ROOT/'results/round7_bw40.json').read_text())
+    bw7check=json.loads((ROOT/'results/round7_bw40_verification.json').read_text())
+    assert bw7check['status']=='PASS' and bw7check['BW40_branches_closed']==0
+    assert bw7check['artifact_sha256']==hashlib.sha256((ROOT/'results/round7_bw40.json').read_bytes()).hexdigest()
+    assert all(not r['closed'] and r['full_rank_exact'] is None for r in bw7['branches'])
     status=(ROOT/'final_message.md').read_text()
-    assert status.splitlines()[0]=='STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=0'
+    assert status.splitlines()[0]==f'STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=3; classes_closed={classes7["classes_closed"]}/175'
     assert len(status)<2500 and status.count('STATUS:')==1
     report=(ROOT/'K13_REPORT.tex').read_text()
     assert report.count('\\begin{document}')==report.count('\\end{document}')==1
@@ -173,11 +274,15 @@ def main():
     artifact_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                      for p in sorted((ROOT/'results').glob('*.json')) if p.name!='final_validation.json'}
     delivery_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
-                    for p in scripts+[ROOT/'K13_REPORT.tex',ROOT/'USAGE.txt',ROOT/'TODO.md',ROOT/'final_message.md']}
+                    for p in scripts+[ROOT/'K13_REPORT.tex',ROOT/'USAGE.txt',ROOT/'TODO.md',ROOT/'final_message.md']
+                    +sorted(ROOT.glob('round6_*.tex'))+sorted(ROOT.glob('round7_*.tex'))
+                    +[ROOT/'results/round6_bw40.tex',ROOT/'results/round6_bw_sylow.tex',ROOT/'results/classes_round6_table.tex',ROOT/'results/classes_round6.csv',
+                      ROOT/'results/round7_closed_table.tex',ROOT/'results/classes_round7.csv']}
     out={'status':'PASS','environment':os.environ['CONDA_PREFIX'],'arithmetic_audit':arithmetic,
          'script_syntax_files':len(scripts),'source_files_verified':len(manifest)+len(extra_sources)+len(round4_sources)+sum('file' in r for r in orbifold_sources),
          'original_full_image_glue_cases':22,'code_images_excluded':2414,'code_images_unresolved':0,
-         'c48_code_images_excluded':40,'graph_models':31,'unresolved_orbifold_route_families':0,
+         'c48_code_images_excluded':40,'graph_models':31,'round4_unresolved_orbifold_route_families':0,
+         'unresolved_orbifold_route_families':3,
          'swap_maximal_anomaly_free_rank':16,'mixed_orbifold_classes':23,
          'mixed_orbifold_classes_excluded':23,'mixed_orbifold_classes_unresolved':0,
          'round4_new_exact_rank30_exclusions':15,'round4_all_class_rank30_lower_bounds':15,
@@ -185,6 +290,17 @@ def main():
          'conway_pure_octad_subspaces_replayed_twice':183679,
          'Baby_mixed_pairs_replayed_twice':2403912,'Baby_octad_pairs_replayed_twice':303080,
          'canonical_quadratic_forms_verified':33866,
+         'round5_base_quotients_checked_twice':1114128,
+         'round5_all_residue_transport_censuses':13,
+         'round5_semispin_classes':34,'round5_semispin_full_exclusions':12,
+         'round5_E8_involution_classes':141,'round5_E8_full_exclusions':21,
+         'round6_classes_closed':classes6['classes_closed'],'round6_classes_exact':classes6['classes_exact'],
+         'round6_classes_unresolved':classes6['classes_unresolved'],'round6_new_exact_exclusions':classes6['newly_closed'],
+         'round6_previously_closed_intervals_refined':classes6['previously_closed_intervals_refined'],
+         'round6_semispin_exclusions':34,'round6_E8_exclusions':classes6['classes_closed']-34,
+         'round6_BW40_residues_counted':549756338175,
+         'round7_classes_closed':175,'round7_new_exact_exclusions':14,
+         'round7_BW40_branches_closed':0,'round7_BW40_task_complete':False,
          'additional_neighbors_excluded':48,'final_message_characters':len(status),
          'input_sha256':input_hashes,'artifact_sha256':artifact_hashes,'delivery_sha256':delivery_hashes,
          'scope':'PASS validates the recorded constructions, checks and delivery; B905 remains unproved and unrefuted.'}

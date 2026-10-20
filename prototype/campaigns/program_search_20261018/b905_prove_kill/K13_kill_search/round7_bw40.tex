@@ -1,0 +1,130 @@
+\subsection{BW40 in round 7: bounded mixed defects, with the base retained}
+\label{roundsevenbw}
+Write $R=r_2^0(V_{BW_{32}}\otimes V_{E_8})$.  This symbol is not
+replaced by 25: the verified base action attains 25, whereas the
+supplied full-group upper bound is only the modular bound 40.
+In particular, the norm-four self-neighbours include this unresolved
+base.  The following strengthens the reverse diagnostic for the
+four crossed branches but does not close their full-group bounds.
+For an anomaly-free elementary group $E$ omitting the chosen
+quantum involution, write $m=s+\delta$.  We obtain
+\[
+\begin{array}{c|c|c|c|c}
+ \text{roots}&d\text{ upper}&m\text{ upper}&\rk E\text{ upper}
+      &\text{upper conditional on }R=25\\\hline
+ D_9&1&7&R+7&32\\
+ E_7A_2&0&2&R+1&26\\
+ D_8&1&7&R+7&32\\
+ E_7A_1&0&2&R+1&26
+\end{array}
+\]
+If $z\in E$, the ordinary reverse transport bound is $\rk E\leq R$.
+The displayed bounds for omitted $z$ are also intersected with
+the unconditional modular upper bound 40.  The conditional numbers
+are not asserted full-group maxima.
+
+\paragraph{The $D_9$ branch.}
+Choose the invariant two-plane and the conjugate quantum involution
+from Section~\ref{bw40intrinsic}.  Its root-group component is the
+volume element of the orthogonal sixteen-dimensional complement.
+On $H=C_E(z)$ that complement has orientation-preserving action:
+orientation reversal would change its spin volume to its negative.
+The projective image there is therefore elementary in
+$\operatorname{PSO}(16)$.  If its two spin-square functions are
+$\mu,\nu$, the mixed derivative of $z$ is $\nu$, by the same
+coweight computation as in Section~\ref{roundsixpureb}.
+The commutant has no contribution to this derivative because $z$
+is supported on the root space.
+
+For $\mu=0$, the orthogonal representatives are signs of even
+weight sixteen and
+$\nu=\operatorname{wt}/2$.  Quotient by the all-one word gives
+the hyperbolic fourteen-space.  Every restricted form has a zero
+subspace of codimension at most seven, by intersection with a
+maximal singular seven-space; thus $m\leq7$.
+For a nonzero low-compression $\mu$, restricting its polar-radical
+square kernel costs at most two ranks and leaves repeated signs.
+Then $\nu$ is linear, so $m\leq3$.
+For compression at least four, the spin-square lemma gives
+$\nu=0$ or $\mu$; the real irreducible dimension divides sixteen,
+so the singular codimension is at most four.  The quantum-orbit
+bound $d\leq1$ now proves the first row.
+
+There is an explicit rank-25 lower bound in this branch.  In the
+archived BW witness take $b$ equal to its basis row 28, and in the
+archived $E_8$ witness take $e$ equal to the sum of basis rows 0
+and 1.  Both have norm four and belong to the respective singular
+toral kernels.  Thus $t_{(b,e)}$ belongs to the rank-25 product
+action; regular transport gives rank 25 on its $D_9$ neighbour.
+The minimum-vector orbit calculation of round 6 identifies all
+$D_9$ parameters with this isometry class.  This is a lower bound,
+not an exact rank certificate.
+
+\paragraph{The $E_7A_2$ branch.}
+After the inner conjugation already proved, $z$ commutes with all
+of $E$.  Its components are the exceptional central involution
+and an $\mathrm{SU}(3)$ involution with eigenvalues $(1,-1,-1)$.
+The exceptional component is nontrivial: the $A_2$ involution has
+cyclic anomaly one, while $z$ has type zero.  The root group embeds
+faithfully because its primitive root lattice is glued across its
+entire discriminant group.
+
+The elementary projective $A_2$ action lifts across its odd center
+to an elementary subgroup of
+$\mathrm{SU}(3)\rtimes\langle\text{complex conjugation}\rangle$.
+Let $t$ be its outer character.  On its inner subgroup, the
+derivative of the distinguished involution is $1+l$ for a linear
+function $l$: the inner group is toral of rank at most two, and
+all three nonidentity diagonal involutions have anomaly one.
+On the outer coset the derivative is zero, since every outer
+involution, including its product with $z$, is conjugate to complex
+conjugation.  Extending $l$ linearly gives derivative
+$(1+t)(1+l)$.  The exceptional derivative is $1+q'$, where $q'$
+is an OR function of support dimension at most two.  Their sum is
+\[
+                 f=q'+t+l+tl=q'+\operatorname{OR}(t,l).
+\]
+Every sum of two OR functions of support dimension at most two has
+singular codimension at most two.  The five possibilities are a
+linear form, a hyperbolic four-space, a rank-two form with nonzero
+radical restriction, an anisotropic plane, and a hyperbolic plane.
+They give $m=1,2,2,2,1$, respectively (or zero for the zero form).
+This proves the second row using $d=0$.
+
+\paragraph{The $D_8$ branch.}
+The quantum involution is a spin-volume center.  A diagram flip
+exchanges the two spinor centers and does not centralize this
+involution.  Thus $C_E(z)$ has elementary projective root image
+in $\operatorname{PSO}(16)$.  The preceding spin-square argument
+gives exactly the same three bounds $7,3,4$, according to the
+orthogonal square profile.  Together with $d\leq1$ this proves
+the third row.  The index-at-most-two commutant extension alone
+does not force $\nu=0$.
+
+\paragraph{The $E_7A_1$ branch.}
+Both root types are fixed by every full automorphism.  The quantum
+involution is the product of their two central involutions: it is
+trivial on the original diagonal $E_7A_1$ glue and negative on the
+new sector.  Their separate anomalies are one, and their mixed
+derivatives are $1+q'$ and $1+q$, respectively.  The full quantum
+derivative is consequently $f=q'+q$, again the sum of two OR
+functions with support dimension at most two.  Hence $m\leq2$,
+and $d=0$ gives the last row.
+
+The producer \path{scripts/round7_bw40.py} and separate verifier
+\path{scripts/verify_round7_bw40.py} check the OR-difference forms
+by Witt reduction and zero-set subspace enumeration, the spin
+quadratic form by elimination and binomial value counts, all
+real-representation dimension profiles, and the explicit $D_9$
+transport parameter.  Their output is \path{results/round7_bw40.json}.
+
+\paragraph{Unclosed obligation.}
+No branch is declared closed by this table.  Even after supplying
+$R=25$, the E7 rows require elimination or realization of a rank-26
+action with $m=2$; the spin rows require the actual compatible
+root/commutant lifts and anomalies.  The abstract forms achieving
+the local maxima are not claimed to occur in a violating neighbour.
+The original base maximum, the two unenhanced commutant groups,
+and their compatible central extensions remain uncomputed.  Thus
+the arbitrary BW40 part of the requested task and an exact extremal
+neighbour rank remain unresolved; there is no KILL.

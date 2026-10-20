@@ -1,0 +1,7 @@
+CONTINUATION, round 6. Read K13_REPORT.tex, final_message.md and TODO.md.
+
+Work through the 142 unresolved semispin/E8 classes of the 175 listed, in order of decreasing plausibility of exceeding 5c/8, i.e. largest potential gain first. For each, prove its exact anomaly-free rank (≤ 5c/8, with certificate) or realize a KILL verified by two independent methods. Keep a table with these columns: class, c, base rank, gain bound, verdict, certificate.
+
+In parallel, try to PROVE the general compensation, using your exact round-trip result (loss c/8 − 1, then the same gain): for canonical transport, transported rank = 1 + r − s − δ. Show that the full-group enlargement after transport is bounded by the loss, i.e. full rank of the neighbour ≤ 5c/8 whenever the base satisfies B905. Arbitrary BW32 neighbour groups are the hardest instance; do those explicitly at c = 40.
+
+Same status-line convention in final_message.md, adding "classes_closed=<k>/175".

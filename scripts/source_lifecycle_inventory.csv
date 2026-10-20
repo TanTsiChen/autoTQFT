@@ -135,6 +135,8 @@ prototype/autotqft/evidence/reference.py,live-core
 prototype/autotqft/evidence/scalar_batch.py,claim-scoped
 prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
 prototype/autotqft/execution/__init__.py,live-core
+prototype/autotqft/execution/grants.py,live-core
+prototype/autotqft/execution/grants_test.py,claim-scoped
 prototype/autotqft/execution/local.py,live-core
 prototype/autotqft/execution/local_test.py,claim-scoped
 prototype/autotqft/execution/pbs.py,live-core

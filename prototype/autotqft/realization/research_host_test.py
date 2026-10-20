@@ -333,6 +333,80 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
+    def test_episode_transport_handoff_keeps_original_runtime_and_input_grants(self):
+        remote = dict(workspace='/shared/science', read_paths=['/shared/input'],
+                      command=['/usr/bin/ssh', 'old.example.invalid', 'file-owner'])
+        self.host = research_host.Host({**self.runtime, 'remote': remote}, launch=self.launch)
+        root = self.prepare('transport-handoff')
+        original = (root/'runtime.json').read_bytes()
+        moved = {**self.host.runtime, 'remote': {**remote,
+            'command': ['/usr/bin/ssh', 'new.example.invalid', 'file-owner'],
+            'previous_commands': [remote['command']]}}
+        for runtime in ({**moved, 'read_paths': [str(self.check)]},
+                        {**moved, 'remote': {k:v for k,v in moved['remote'].items()
+                                            if k != 'previous_commands'}}):
+            host = research_host.Host(runtime, launch=self.launch)
+            with self.assertRaisesRegex(ValueError, 'original runtime grants'):
+                host.episode(root, follow=False)
+        host = research_host.Host(moved, launch=self.launch)
+        with patch.object(host, '_files_role', return_value={'status': 'research_pending',
+                'review_at': time.time()+10, 'reason': 'Transport control; scientific work retained.'}) as role:
+            self.assertEqual(host.episode(root, follow=False)['status'], 'research_pending')
+            self.assertEqual(role.call_args.args[1], 'numerical')
+        self.assertEqual((root/'runtime.json').read_bytes(), original)
+        self.assertEqual(self.calls, [])
+
+    def test_transport_handoff_after_access_failure_preserves_preparation_and_context(self):
+        route = ['/operator/original-control']
+        for role in ('numerical', 'comparison'):
+            for started in (False, True):
+                with self.subTest(role=role, started=started):
+                    self.calls.clear()
+                    self.host = research_host.Host({**self.runtime, 'remote': {
+                        'workspace': '/shared/science', 'read_paths': ['/shared/input'],
+                        'command': route}}, launch=self.launch)
+                    root = self.prepare(f'preparation-handoff-{role}-{started}')
+                    context = root/'hosts'/(role+'-0001') if started else None
+                    if context is not None:
+                        research_host.store(context/'native-session.json', {'session_id': 'original'})
+                        research_host.store(context/'pending.json', {
+                            'reason': 'Inspect the original calculation.', 'review_at': 1})
+                    ordinal = 2 if started else 1
+                    preparation = root/(f'{role}-{ordinal:04d}-grants.json')
+                    def unavailable(grants):
+                        return 'Connection unavailable' if grants.name.startswith(role) else None
+                    with patch.object(self.host, 'remote_access', side_effect=unavailable):
+                        for _ in range(2):
+                            result = self.host.episode(root, follow=False)
+                            self.assertEqual(result['status'], 'research_pending')
+                            self.assertFalse(result['inference_attempted'])
+                    before = {p: p.read_bytes() for p in
+                              [root/'runtime.json', preparation, *(context.iterdir() if context else [])]}
+                    self.assertFalse((root/'hosts'/f'{role}-{ordinal:04d}').exists())
+                    self.assertEqual(len(list(root.glob(role+'-*-grants.json'))), 1)
+                    self.host.runtime['remote'] = {**self.host.runtime['remote'],
+                        'command': ['/operator/recovered-control'], 'previous_commands': [route]}
+                    # A failed access on the new route also consumes no model turn.
+                    with patch.object(self.host, 'remote_access', side_effect=unavailable):
+                        for _ in range(2):
+                            self.assertFalse(self.host.episode(root, follow=False)['inference_attempted'])
+                    self.assertEqual(len(list(root.glob(role+'-*-grants.json'))), 2)
+                    def launch(program, grants, run, **options):
+                        if run.name.startswith(role+'-'):
+                            self.assertEqual(run.name, f'{role}-{ordinal+1:04d}')
+                            self.assertEqual(options.get('resume'), context)
+                            self.assertEqual(json.loads(grants.read_bytes())['remote'], self.host.runtime['remote'])
+                        return self.launch(program, grants, run, **options)
+                    self.host.launch = launch
+                    with patch.object(self.host, 'remote_access', return_value=None):
+                        self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+                    self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+                    self.assertTrue(all(p.read_bytes() == raw for p, raw in before.items()))
+                    # Reentry receives the retained reports without another access or invocation.
+                    with patch.object(self.host, 'remote_access', side_effect=AssertionError('Already delivered')):
+                        self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+                    self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
     def test_confinement_path_search_is_frozen_with_the_runtime(self):
         runtime = self.root/'confinement'; runtime.mkdir()
         launcher = runtime/'bwrap'; launcher.write_text('#!/bin/sh\nexit 0\n'); launcher.chmod(0o700)

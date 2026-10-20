@@ -3,12 +3,21 @@ Shared PBS input locality and initial-placement receiving
 
 Issue: https://github.com/TanTsiChen/autoTQFT/issues/346
 
-The current task has two distinct requirements: native initial placement within
-an authorized pool, and per-command restrictions for retained inputs. This unit
-implements the missing hosted input restriction through the existing PBS owner.
+The current task has two distinct requirements: distributing independent jobs
+across authorized destinations, and per-command restrictions for retained
+inputs. This unit implements the missing hosted input restriction through the existing PBS owner.
 It does not complete #346 or add a project scheduler.
 
-Current native dependency
+Current placement behavior and operating constraint
+
+Each current submission specifies one physical host. A hosted call that omits
+destination selects default; independent calls can explicitly choose different
+granted destinations today. compute_hosts authorizes launch and later retargeting,
+but does not make the initial request a choice among those hosts. If all callers
+select the same default, whole-host reservations can serialize work there even
+when another authorized, input-ready destination has sufficient capacity.
+Pinning a particular job is not itself a defect: a follow-up reading node-local
+MPS or ED data may require exactly that host.
 
 Read-only observations of both configured PBS routes succeeded. The common
 operator authority is unchanged. On the first route, the available non-host
@@ -20,20 +29,22 @@ queue to the existing grant. A queue name alone therefore does not establish
 authorized placement on either route. These are dated native observations,
 not physical-occupancy or scheduling-throughput measurements.
 
-The site needs a native selector whose eligible physical hosts match the
-operator's existing grant. A scheduler-honored vnode resource or an equivalently
-restricted queue can supply it. A Boolean vnode resource is one possible site
-mechanism; its actual name, values and membership belong to private operator
-configuration. Altair documents the resource-matching responsibility at:
-https://2022.help.altair.com/2022.1.0/control/topics/wlm_scheduler/resource_schedule_on_specify_t.htm
+These observations rule out simply removing host= with the inspected existing
+selectors. They do not establish that project-side distribution is impossible.
+The operating constraint is to use existing cluster configuration without
+requiring new administrator-created PBS labels or queues. The earlier plan to
+wait for such a selector is withdrawn.
 
-Apply a selected label consistently to every relevant vnode/CPU pool of each
-authorized physical host, and exclude login and other owners' hosts. Receive
-the native resource definition, complete membership and queue/default-chunk
-interaction before removing a host constraint. Native resource reservation
-still owns incompatible-work exclusion; pool membership does not establish
-aggregate admission, actual occupancy or OS limits. No site setting, profile,
-accepted request or original scientific job was changed for this audit.
+The shared submission boundary can select among existing authorized destinations
+while PBS retains resource reservation, allocation and queueing. An availability
+observation is a placement hint, never a reservation: simultaneous callers can
+select the same host and their requests must still queue safely. A useful
+implementation must receive actual distribution and contention behavior; a
+check-then-pin heuristic alone does not prove that problem solved. Preserve each
+command's input/runtime eligibility, original job identity and existing resource
+policy. Do not add project-owned capacity locks, a second queue or per-lane
+schedulers. No site setting, profile, accepted request or original scientific
+job was changed for this audit.
 
 Implemented responsibility
 
@@ -95,18 +106,21 @@ native observations and input digest. Publication records the final tip and
 ordinary gate separately; later report-only changes do not alter these sources.
 
 Portable fixtures and this two-command native control do not qualify
-scheduler-selected concurrent pool placement, scientific input interpretation,
+automatic concurrent multi-host placement, scientific input interpretation,
 useful checkpoint decisions, all historical proposals or the all-17 release.
 
 Next handoff
 
-After the site supplies and qualifies the selector, add its thin native request
-at execution.pbs and receive direct/hosted simultaneous submissions: independent
-whole-host requests on distinct eligible hosts, permitted sharing within
-aggregate reservations, exclusion of unauthorized hosts, and owner-constrained
-follow-ups. Retain missing observations, outside-scheduler load, start races
-and ambiguous replies as explicit cases. Receive a new idle controller's fixed
-grants; do not alter running launches. Theory and numerical owners retain
-their resource policies and scientific caller qualification. #246 retains
+Use the current destination interfaces and native site capabilities to implement
+and qualify shared placement without a site change. First receive independent
+direct/hosted commands distributed across existing eligible hosts. Then check
+simultaneous selection collisions, permitted sharing within aggregate native
+reservations, exclusion of unauthorized hosts and owner-constrained follow-ups.
+Any later adjustment must use the original queued-job control, preserve command
+identity and input eligibility, and handle a concurrent start or lost reply;
+never duplicate a command to probe several hosts. Retain missing observations
+and outside-scheduler load as explicit limitations. Receive a new idle
+controller's fixed grants; do not alter running launches. Theory and numerical
+owners retain their resource policies and scientific caller qualification. #246 retains
 payload CPU/RSS and site isolation; #236 retains consequential checkpoint
 decisions; #333 and #136 retain historical coverage and release obligations.

@@ -191,6 +191,13 @@ optional host list authorizes later queued-job retargeting; it does not yet let
 PBS choose the initial host from that list. The shared pool-placement gap is
 tracked in [#346](https://github.com/TanTsiChen/autoTQFT/issues/346); configuring
 more single-host profiles alone does not resolve concurrent host selection.
+An omitted hosted `destination` selects `default`; independent commands may
+already select different granted destinations explicitly. Improve shared
+placement using the existing cluster configuration, without requiring new site
+labels or queues. A caller-side availability check is a placement hint, not an
+allocation: PBS still owns resource admission and queueing when observations
+become stale or callers choose the same host. Receive actual concurrent
+distribution and input locality before claiming this gap resolved.
 PBS can still
 queue an accepted request if availability changes; it is never replaced with a
 login or other owner's host. Before the scientific command starts, the foreground script requires a

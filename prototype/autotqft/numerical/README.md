@@ -102,8 +102,8 @@ just to complete an irrelevant requested window.
 | Requirements for the explicitly selected local-product variance route | `mps_memory.local_variance_requirements` |
 | Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
 | Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
-| ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |
-| Native finite-MPS Renyi-2 candidates in an explicit span/cut | `mps_mes.minimize_entropy` |
+| ED entropy minimization in an explicit span/cut: default `n=2`, optional von Neumann `n=1`, raw overlaps and convergence diagnostics | `mes.minimize_entropy` |
+| Native finite-MPS entropy candidates in an explicit span/cut: default `n=2`, optional `n=1` | `mps_mes.minimize_entropy` |
 | Native coherent MPS sum with coefficients and physical norm retained | `mps_mes.combine` |
 | Graded physical factor action, distinct from a passive chain reorder | `mps.permute` |
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |

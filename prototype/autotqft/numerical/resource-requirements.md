@@ -116,3 +116,12 @@ memory. Estimate from dimensions and representation, without running the solve
 or enumerating its support solely to obtain a cost forecast. Comparable measured
 costs help choose reasonable spare capacity; they do not replace accounting for
 a changed dimension, method, representation or requested count.
+
+`mps_memory.mes_requirements(..., n=2)` covers the default MES purity cache.
+Use matching `n=1` for von Neumann searches: the query instead counts a complex
+coherent native sum, its canonicalization and cross-environment derivatives,
+using the physical charge blocks. Input/frame preparation and subsequent
+evaluation are separate stage peaks. Optimizer iterations reuse the same
+workspace; their number does not multiply memory. Neither path includes the
+other entropy objective or a future solve. Planning reads shapes and charges,
+without constructing the candidate sums or computing entropy.

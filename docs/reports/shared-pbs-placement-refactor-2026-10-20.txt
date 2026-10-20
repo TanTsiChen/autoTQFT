@@ -411,3 +411,17 @@ half-second observation lifetime could expire during real scheduler subprocess
 startup. The test now allows two seconds while its slow peer takes 2.5 seconds,
 preserving the expiry/refresh case, and checks submission before awaiting the
 original. Production freshness limits and bounded-refresh behavior are unchanged.
+
+After composing the correction with main 73476fae5, all 213 affected Python tests
+pass without skips in 266.524 seconds, and all 34 DSH tests pass in 115.45 seconds.
+The unchanged TypeScript sources retain their passing compilation. The final
+shared-owner/caller diff review found no further actionable defect.
+
+Read-only observation at 2026-10-20 14:25 UTC recovered both original native
+controls: both are Q with native memory-capacity waiting, without startup or
+exit receipts. Their frozen producer is 456d40b4c; they were not replaced,
+retargeted or modified. This does not qualify the new controller's native
+lifecycle. Keep PR391 draft for independent final-head review and actual
+three-side receiving. PR387 locality and PR401 numerical objective support
+are now merged. The fresh-directory startup defect in #400 and whole-payload
+accounting #246 remain separate. No production profile was changed.

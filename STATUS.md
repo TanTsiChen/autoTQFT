@@ -1651,16 +1651,19 @@ The [per-command PBS placement reconstruction](docs/reports/shared-pbs-placement
 implements fresh compute-node observations and selection through the common
 owner for direct and hosted calls. Original-job re-entry precedes observation;
 input locality and the pre-payload occupancy check remain mandatory. Current
-review corrections restrict custom observers to one authorized executable,
-recognize dedicated SSH probes independently of PBS startup ancestry, and
-preserve configured FQDN transport addresses. All 200 affected Python controls,
-34 DSH controls and TypeScript compilation pass. Read-only native overlap
-checks preserve the three existing resident processes and refuse the busy node.
-Two native controls are accepted and
-their original identities survive re-entry, but payload execution and release
-remain pending while they queue on native resource contention. This delivery
-depends on draft #387; independent review, final-controller native receiving
-and actual three-side rollout remain open under #346/#246.
+review corrections preserve configured native host selectors separately from
+normalized physical identities, check the actual rounded PBS memory allocation,
+and recover a concurrent matching original before reporting placement refusal.
+Malformed original requests remain control uncertainty. Earlier observer and
+ancestry corrections remain in the same common owner; the linked report records
+their affected tests and validation limits.
+The two early native controls remain unchanged: read-only observation at
+2026-10-20 14:25 UTC finds both queued for native memory capacity, without startup
+or exit receipts. Their older producing source does not qualify the final
+controller. Input-locality PR #387 is merged; PR #391 remains draft pending
+independent review, final-controller native receiving and actual three-side
+rollout under #346. The fresh operational-directory startup failure in #400
+and whole-payload accounting in #246 remain separate open obligations.
 
 The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
 qualifies separate theory and numerical environments through ordinary remote

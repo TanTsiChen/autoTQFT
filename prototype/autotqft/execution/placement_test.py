@@ -180,6 +180,22 @@ class PlacementTest(unittest.TestCase):
         self.assertTrue(observed['coverage']['processes'])
         self.assertEqual(observed['memory_available_bytes'], 512*1024**2)
 
+    def test_concurrent_observer_identity_does_not_hide_ordinary_python_or_other_users(self):
+        proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'42').mkdir()
+        binary = self.root/'interpreter'; binary.touch()
+        (proc/'self/exe').symlink_to(binary); (proc/'42/exe').symlink_to(binary)
+        (proc/'uptime').write_text('10.0 0.0\n')
+        row = dict(uid=os.getuid(), start=0)
+        path = proc/'42/cmdline'
+        argv = ['python3', '-I', '-S', '-', 'collect', '{}', placement.OBSERVER_MARKER]
+        path.write_bytes(('\0'.join(argv)+'\0').encode())
+        self.assertTrue(placement._observer_process(proc, 42, row))
+        self.assertFalse(placement._observer_process(proc, 42, dict(row, uid=os.getuid()+1)))
+        path.write_bytes(('\0'.join([*argv[:4], 'science.py', *argv[5:]])+'\0').encode())
+        self.assertFalse(placement._observer_process(proc, 42, row))
+        path.write_bytes(('\0'.join(argv)+'\0').encode()); (proc/'uptime').write_text('31 0\n')
+        self.assertFalse(placement._observer_process(proc, 42, row))
+
 
 if __name__ == '__main__':
     unittest.main()

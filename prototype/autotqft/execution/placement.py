@@ -16,6 +16,10 @@ import sys
 import time
 
 
+# A private control invocation, not a workload-name or scientific classifier.
+OBSERVER_MARKER = '--autotqft-node-observation-v1'
+
+
 def host(value):
     if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', value):
         raise ValueError('Expected a physical compute hostname.')
@@ -70,7 +74,7 @@ def collector_command(node, settings, python):
                 or not command[0].startswith('/')):
             raise ValueError('Select an absolute operator-owned node observer and literal arguments.')
         return [*command, json.dumps(settings)]
-    return [python, '-I', '-S', '-', 'collect', json.dumps(settings)]
+    return [python, '-I', '-S', '-', 'collect', json.dumps(settings), OBSERVER_MARKER]
 
 
 def _cpu(proc):
@@ -109,6 +113,27 @@ def _processes(proc):
         except (OSError, ValueError, KeyError, IndexError):
             incomplete = True
     return rows, incomplete
+
+
+def _observer_process(proc, pid, row):
+    """Recognize concurrent short controls owned by this observing account.
+
+    Observation is not adversarial process attestation. Other users and ordinary
+    Python workloads stay visible; an identical control must use this interpreter,
+    exact control argv and the same UID, within the control-call lifetime.
+    """
+    if row['uid'] != os.getuid():
+        return False
+    try:
+        argv = (proc/str(pid)/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
+        if (len(argv) != 7 or argv[1:5] != [b'-I', b'-S', b'-', b'collect']
+                or argv[6] != OBSERVER_MARKER.encode()):
+            return False
+        current, other = (proc/'self/exe').stat(), (proc/str(pid)/'exe').stat()
+        age = float((proc/'uptime').read_text().split()[0]) - row['start']/os.sysconf('SC_CLK_TCK')
+        return (current.st_dev, current.st_ino) == (other.st_dev, other.st_ino) and 0 <= age <= 30
+    except (OSError, ValueError, IndexError):
+        return False
 
 
 def collect(settings, *, proc=Path('/proc')):
@@ -173,7 +198,8 @@ def collect(settings, *, proc=Path('/proc')):
         current = after.get(current, before.get(current, {})).get('parent', 0)
     others = {pid: row for pid, row in after.items()
               if pid not in ancestors and row['uid'] not in settings['service_uids']
-              and row['rss'] > 0 and not set(row['cgroups']) & set(settings['service_cgroups'])}
+              and row['rss'] > 0 and not set(row['cgroups']) & set(settings['service_cgroups'])
+              and not _observer_process(proc, pid, row)}
     ticks = sum(max(0, row['ticks']-before[pid]['ticks']) for pid, row in others.items()
                 if pid in before and before[pid]['start'] == row['start'])
     return dict(hostname=socket.gethostname(), started_at=started, observed_at=ended,

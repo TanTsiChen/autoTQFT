@@ -281,6 +281,11 @@ or process-name classification. Qualify only service units, such as a user
 manager's init scope, never the research user's slice or scientific job groups.
 This accommodates ordinary login services without hiding sibling computations.
 The collector itself and its control ancestors are excluded from the count.
+Concurrent standard collectors from the same account are recognized by their
+interpreter identity, exact control invocation and bounded process age. They
+do not count as competing research processes; their CPU use remains visible.
+This operational identification is not adversarial process attestation.
+
 
 A destination may instead select an absolute operator-owned `observer` argv on
 the actual compute host. It receives the JSON observation settings and must

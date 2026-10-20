@@ -146,6 +146,12 @@ theory/module label does not establish it. Configure the available destinations
 and their existing queue/server routes, separately from login hosts. The common
 executor selects each new command using current compute-local observations and
 native allocation facts, without per-job owner approval.
+The common submission owner refuses a new shared command when a copied profile
+or destination minimum would inflate its KiB-rounded memory allocation. Remove
+that arbitrary minimum from the operator configuration; do not lower the
+scientific estimate. Earlier accepted originals keep their requests and IDs and
+remain readable/reusable. This rule applies to direct, hosted and all three
+scientific callers; local configuration describes the available site and grants.
 Qualify the required isolation outcome rather than one PBS placement flag.
 An ordinary reservation
 of the host's complete schedulable resources, including a shared consumable

@@ -141,10 +141,10 @@ the profile contains no password or private key material.
 | `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias or login host. |
 | `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use the original configured hostname, including its domain; an explicit empty list means this control endpoint is the actual compute host. Normalized short identity does not replace the connection address. |
 | `observation` | Required for new placement: qualified actual-node collection settings. Absence still permits original-job reads/reuse, but cannot qualify a new submission. |
-| `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `shared`, using declared demand unless an explicit reservation is configured. Isolation requires an explicit policy; C does not classify programs. |
+| `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `shared`, using declared demand. Isolation requires an explicit policy; C does not classify programs. |
 | `account`, `project` | Optional native accounting/project strings. |
 | `work_root` | Absolute shared directory for small operational job records and logs. This is not the numerical state workspace. |
-| `memory_reservation_bytes` | Optional positive minimum PBS memory reservation. Omission reserves only declared command demand. A site-qualified whole shared-memory allowance can serialize commands across CPU pools; this field is neither estimated consumption nor a runtime cap. |
+| `memory_reservation_bytes` | Optional positive minimum for explicit isolation and retained originals. A new shared command refuses a minimum that increases its native allocation beyond KiB-rounded demand. This field is neither estimated consumption nor a runtime cap. |
 | `walltime_seconds` | Optional operator-selected PBS walltime request. If absent, supply it for the command. No repository-wide duration is assumed. |
 
 Site names, hops, queues, accounts, paths and actual resource allocations are
@@ -159,9 +159,19 @@ review outgoing content as required by the repository privacy policy.
 ## Admission reservation
 
 The caller's `memory_bytes` estimates the complete command's peak, including
-its headroom. A profile's optional `memory_reservation_bytes` is a minimum
-scheduler allocation. Submission requests the larger amount, rounded up to KiB,
-and retains both amounts separately. Native eligibility checks use that same
+its headroom. Ordinary shared commands request that demand rounded up to KiB.
+This is enforced by the common submission owner for direct and hosted callers,
+not only by recommended local profiles. A copied profile or destination
+`memory_reservation_bytes` that would increase this native allocation causes an
+actionable configuration error before creating a new original or calling
+`qsub`. Correct the operator minimum; do not lower the scientific estimate or
+change sharing mode just to evade the error. Native queue constraints still
+qualify the actual allocation and are not silently converted into larger
+scientific demands.
+
+An explicitly selected isolation policy may use the larger configured
+reservation. Submission retains demand and reservation separately.
+Native eligibility checks use that same
 rounded allocation for queue minima, maxima and available capacity. Advertised
 vnode memory is rounded down to whole MiB, as in the
 [OpenPBS scheduler](https://github.com/openpbs/openpbs/blob/v23.06.06/src/scheduler/node_info.cpp#L504-L506), before
@@ -181,8 +191,9 @@ schedulable allowance, including system headroom, rather than physical nameplate
 memory. Qualification must show a second positive-memory command waits and
 subsequently progresses after release. A smaller reservation merely reserves
 that amount; it cannot be called whole-host isolation. Outside-PBS processes and
-OS hard limits remain separate. Profiles selecting ordinary shared admission
-omit this minimum. The executor neither classifies a verifier nor chooses a
+OS hard limits remain separate. Uncertain memory by itself does not justify
+whole-host isolation. Profiles selecting ordinary shared admission omit this
+minimum. The executor neither classifies a verifier nor chooses a
 scientific sharing policy.
 
 Direct `submit` and hosted `research_run` use the same request construction.
@@ -191,7 +202,11 @@ and native `resources`/`usage`. Job inspection uses the original retained
 request even if a profile later changes. Repeating a name with different
 effective allocation refuses reuse; it never edits, resubmits or terminates the
 old calculation. A no-op minimum equal to or below the declared demand does
-not change effective allocation or rewrite original receipts.
+not change effective allocation or rewrite original receipts. Accepted originals
+are matched before the new-submission policy check: an earlier shared command
+with a larger retained reservation remains readable and reusable, without
+fresh placement or another submission. Host-only adjustment still preserves
+its original allocation and target requirements.
 
 Operator deployment resolves the common profile once into each launch's fixed
 grants; those grants and accepted requests are immutable runtime evidence.
@@ -773,8 +788,9 @@ each destination. A follow-up needing node-local states must restrict eligibilit
 to their owner unless availability elsewhere is established. Selection cannot
 copy or relocate scientific data. Qualified `whole_host_memory_bytes` on each
 destination reserves the site's shared consumable for `exclusive` commands;
-`memory_reservation_bytes` remains a minimum for all sharing modes. Demand and
-reservation remain separate in the original request and cost interpretation.
+`memory_reservation_bytes` cannot inflate a new shared command. Its retained
+meaning still applies to accepted originals. Demand and reservation remain
+separate in the original request and cost interpretation.
 
 Persistent queueing calls for diagnosis, not only longer review intervals.
 Research distinguishes temporary contention from incompatible queue/vnode

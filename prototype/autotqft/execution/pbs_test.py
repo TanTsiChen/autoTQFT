@@ -164,25 +164,31 @@ elif name=='qdel': (root/'cancelled').touch()
             env={'NUMBA_NUM_THREADS':'99'})
         self.assertEqual(json.loads(Path(job, 'output.log').read_text()), [3, 3])
 
-    def test_profile_reservation_preserves_command_demand_and_threads(self):
-        self.cluster.memory_reservation_bytes = 1024**3 + 1
-        job = self.submit(code='import os; print(os.environ["OMP_NUM_THREADS"])')
-        request = pbs.inspect(self.cluster, job)['request']
-        self.assertEqual(request['memory_bytes'], 1025)
-        self.assertEqual(request['memory_reservation_bytes'], 1024**3 + 1)
-        self.assertEqual(Path(job, 'output.log').read_text().strip(), '3')
-        self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=1048577kb:host='+self.hostname,
-                      next(call for call in self.calls() if call[0] == 'qsub'))
-        # Allocation policy is not a scientific demand cap.
+    def test_new_shared_command_refuses_inflating_profile_and_destination_minima(self):
+        for owner in ('profile', 'destination'):
+            with self.subTest(owner=owner):
+                self.cluster.memory_reservation_bytes = 1024**3 + 1 if owner == 'profile' else None
+                self.cluster.destinations['default']['memory_reservation_bytes'] = (
+                    1024**3 + 1 if owner == 'destination' else 1)
+                with self.assertRaisesRegex(ValueError, 'Shared commands reserve their declared memory'):
+                    self.submit()
+                self.assertFalse((self.root/'jobs'/'probe').exists())
+                self.assertFalse((self.root/'calls.jsonl').exists())
+                self.assertFalse((self.root/'probes.jsonl').exists())
+        # A minimum below the actual demand does not limit useful computation.
         larger = pbs.submit(self.cluster, 'larger', [sys.executable, '-c', 'print("done")'],
                             cwd=str(self.root), memory_bytes=2*1024**3, threads=1)
         self.assertEqual(pbs.inspect(self.cluster, larger)['request']['memory_reservation_bytes'], 2*1024**3)
 
     def test_original_reservation_survives_profile_changes_and_reconnection(self):
         self.cluster.memory_reservation_bytes = 1024**3
-        job = self.submit()
+        # Retain a command accepted by the earlier shared-minimum policy.
+        with patch.object(pbs, '_new_allocation'):
+            job = self.submit()
         original = Path(job, 'request.json').read_bytes()
         self.assertEqual(self.submit(), job)
+        with self.assertRaisesRegex(ValueError, 'Shared commands reserve'):
+            self.submit(name='new-command')
         self.cluster.memory_reservation_bytes = 2*1024**3
         with self.assertRaisesRegex(ValueError, 'new name'):
             self.submit()

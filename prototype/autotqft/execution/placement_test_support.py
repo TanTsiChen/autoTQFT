@@ -107,6 +107,7 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
         (entry/"cmdline").write_bytes(b"\0".join(arg.encode() for arg in argv)+b"\0")
         rows[pid]=dict(parent=ancestor,start=0,ticks=0,rss=1024,uid=os.getuid(),cgroups=["/control"])
     if mode=="old-controller": rows[parent]["start"]=-10000
+    if mode=="old-shell": rows[shell]["start"]=-10000
     if mode=="wrong-user": rows[parent]["uid"]+=1
     if mode=="missing-context": os.environ.pop(module.STARTUP_CONTEXT,None)
     if mode=="malformed-context": os.environ[module.STARTUP_CONTEXT]="[]"

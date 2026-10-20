@@ -143,7 +143,7 @@ def _observer_process(proc, pid, row):
 
 
 def _observer_transport(proc, pid, child, after, *, startup_script=None):
-    """Recognize the exact SSH invocation that carries a qualified collector.
+    """Recognize a qualified collector's dedicated transport or startup shell.
 
     A shell must execute that child's complete argv through the account's login
     shell or /bin/sh. An SSH session must have the exact non-PTY account title
@@ -156,8 +156,6 @@ def _observer_transport(proc, pid, child, after, *, startup_script=None):
         return False
     try:
         age = float((proc/'uptime').read_text().split()[0]) - row['start']/os.sysconf('SC_CLK_TCK')
-        if not 0 <= age <= 30:
-            return False
         def argv(process):
             return (proc/str(process)/'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
         command = argv(pid)
@@ -168,6 +166,12 @@ def _observer_transport(proc, pid, child, after, *, startup_script=None):
         # spool path is supplied by that shell's $0. Ordinary collection never
         # exempts an arbitrary script parent or further research ancestors.
         startup_command = startup_script is not None and command[1:] == [startup_script]
+        # The generated shell can have waited for its original request to
+        # become visible before this fresh startup observation. Its exact
+        # script, executable, UID and sole control child identify it; its age
+        # is not the collector's lifetime. Other transports stay short-lived.
+        if not (age >= 0 and (startup_command or age <= 30)):
+            return False
         if shell_command or startup_command:
             executable = (proc/str(pid)/'exe').stat()
             for shell in ('/bin/sh', account.pw_shell):

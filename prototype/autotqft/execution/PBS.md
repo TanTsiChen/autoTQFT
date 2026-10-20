@@ -385,8 +385,12 @@ need site qualification rather than a broad SSH, shell, name or user exception.
 The same checks apply to the current collector's ancestors, stopping at the
 first unqualified process. At PBS startup, the generated shell supplies its
 actual script operand (including a native spool path). Only that immediate,
-short, dedicated shell with the qualified executable identity gains the startup
-exception; ordinary compute-local observation never exempts a research caller.
+dedicated shell with the qualified executable identity gains the startup
+exception. Its age includes waiting for the original request's visibility,
+so it does not use the short-transport age cutoff. The fresh controller,
+exact script, account and sole control child remain required; other ancestors,
+older ordinary transports and competing children remain visible. Ordinary
+compute-local observation never exempts a research caller.
 This operational identification is not adversarial process attestation.
 
 

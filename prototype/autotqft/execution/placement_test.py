@@ -655,6 +655,43 @@ class PlacementTest(unittest.TestCase):
                 self.assertGreater(facts['startup']['observation']['other_process_count'], 0)
                 self.assertFalse((self.root/'payload').exists())
 
+    def test_delayed_start_keeps_the_exact_spooled_wrapper_qualified(self):
+        self.cluster.destinations['default']['observer'] = [collecting_observer(self.root)]
+        self.cluster.launcher_python = sys.executable
+        self.cluster.memory_reservation_bytes = 128*1024**3
+        (self.root/'collector-case').write_text('old-shell')
+        (self.root/'defer-command').touch()
+        code = 'from pathlib import Path; Path("payload").open("x").write("once")'
+        job = Path(self.submit(sharing='exclusive', code=code))
+        original = {name: (job/name).read_bytes() for name in ('request.json', 'job_id', 'run.sh')}
+        spool = self.root/'pbs-spool.SC'
+        spool.write_bytes(original['run.sh'])
+        hidden = self.root/'not-yet-visible'
+        job.rename(hidden)
+        process = subprocess.Popen(['sh', str(spool)],
+            env={'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'},
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            # Actual visibility waiting, with procfs recording an aged wrapper
+            # and a fresh startup controller. No long sleep is needed in CI.
+            time.sleep(1.1)
+            self.assertIsNone(process.poll())
+            self.assertFalse((self.root/'payload').exists())
+            hidden.rename(job)
+            _, stderr = process.communicate(timeout=8)
+            self.assertEqual(process.returncode, 0, stderr)
+            facts = pbs.inspect(self.cluster, str(job))
+            self.assertEqual(facts['status'], 'completed')
+            self.assertEqual(facts['startup']['observation']['other_process_count'], 0)
+            self.assertEqual((self.root/'payload').read_text(), 'once')
+            self.assertEqual(self.submit(sharing='exclusive', code=code), str(job))
+            self.assertEqual({name: (job/name).read_bytes() for name in original}, original)
+            self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
     def test_concurrent_observer_transports_do_not_hide_sibling_or_descendant_work(self):
         proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'pressure').mkdir()
         (proc/'self/status').write_text('NSpid:\t1\n')
@@ -736,6 +773,10 @@ class PlacementTest(unittest.TestCase):
         # of SSH. Exercise the actual startup result, including an exec-elided
         # login shell, rather than just the private process classifier.
         (proc/str(shell)/'cmdline').write_bytes(b'sh\0run.sh\0')
+        # Request visibility may age only the generated shell beyond the
+        # ordinary transport lifetime. All unrelated-process controls below
+        # must still reject work beside this aged, exactly identified wrapper.
+        rows[shell]['start'] = -10000
         (proc/str(ssh)/'cmdline').write_bytes(b'pbs_mom\0')
         rows[ssh]['uid'] = 0
         specification = dict(nodes={self.hostname: {}}, observation=settings,

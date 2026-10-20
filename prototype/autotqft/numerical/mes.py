@@ -146,7 +146,11 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
 
     Defaults control numerical optimization, not physical acceptance. Optional
     ``observer`` receives start, native-iteration and completion records without
-    extra observable evaluations. Its exceptions are counted separately in
+    extra observable evaluations. Iterations include native iteration/evaluation
+    counts, gradient norm, SciPy's constrained ``optimizer_optimality`` (maximum
+    Lagrangian-gradient component) and ``normalization_constraint_violation``.
+    These describe optimization progress, not physical accuracy.
+    Observer exceptions are counted separately in
     ``observation_failures`` and do not discard candidates; numerical errors
     still propagate. SciPy trust-constr enforces unit coefficient
     norm; an unconstrained scale direction must not hide a nonstationary ray
@@ -239,6 +243,11 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
 
         def callback(intermediate_result):
             observe(event='iteration', attempt=number,
+                    iterations=int(intermediate_result.nit),
+                    evaluations=int(intermediate_result.nfev),
+                    gradient_norm=float(np.linalg.norm(intermediate_result.grad)),
+                    optimizer_optimality=float(intermediate_result.optimality),
+                    normalization_constraint_violation=float(intermediate_result.constr_violation),
                     **{entropy_key: float(intermediate_result.fun)})
 
         x0 = np.r_[c.real, c.imag]

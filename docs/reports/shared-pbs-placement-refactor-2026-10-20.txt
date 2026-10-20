@@ -425,3 +425,12 @@ lifecycle. Keep PR391 draft for independent final-head review and actual
 three-side receiving. PR387 locality and PR401 numerical objective support
 are now merged. The fresh-directory startup defect in #400 and whole-payload
 accounting #246 remain separate. No production profile was changed.
+
+The first publication attempt found a privacy-lint false positive in a Python
+local-variable keyword argument; #402 records this distinct publication defect.
+The existing scanner now recognizes an unquoted scalar source assignment
+followed by another keyword argument. Standalone settings, quoted values,
+exports, YAML/JSON and host lists keep their literal checks. Seven new positive
+and adverse examples bring the passing self-test to 80 cluster cases and 21
+email cases, with its delta/history controls intact. The actual main-delta
+history scan passes. No history was rewritten or scan scope bypassed.

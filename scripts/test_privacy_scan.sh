@@ -206,8 +206,16 @@ expect_cluster_safe() {
   cluster_cases=$((cluster_cases + 1))
 }
 host_field=compute_'host'
+login_field=login_'hosts'
 server_field=PBS_'SERVER'
 probe_host=synthetic-private-node.lab.invalid
+expect_cluster_safe "$host_field=selected, $login_field=[\"login.example.invalid\"],"
+expect_cluster_safe "$host_field=selected, queue=\"example\","
+expect_cluster_finding private_cluster_setting "$host_field=selected"
+expect_cluster_finding private_cluster_setting "$host_field=\"selected\", queue=\"example\","
+expect_cluster_finding private_cluster_setting "$host_field: selected, queue=\"example\","
+expect_cluster_finding private_cluster_setting "export $host_field=selected, queue=\"example\","
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"selected\",\"queue\":\"example\"}"
 expect_cluster_finding private_cluster_setting "{\"$host_field\":\"$probe_host\"}"
 expect_cluster_finding private_cluster_setting "{\"label\":\"example\",\"$host_field\":\"$probe_host\"}"
 expect_cluster_finding private_cluster_setting "{\"$host_field\":\"compute.example.invalid\",\"$server_field\":\"$probe_host\"}"

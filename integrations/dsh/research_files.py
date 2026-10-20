@@ -208,13 +208,13 @@ class Files:
         return self.job(job.name)
 
     def job(self, name=None, stop=False, destination=None):
+        """Discover every authorized original; read output when a name is selected."""
         if destination is not None and (stop or name is None):
             raise ValueError('Select one original job to adjust, separately from stopping it.')
         if self.pbs is not None:
             return self.pbs_job(name, stop=stop, destination=destination)
         if destination is not None:
             raise ValueError('Destination adjustment applies to PBS commands.')
-        from autotqft.execution import local
         self.pool.resolve(strict=True)
         if name is None:
             if stop:
@@ -223,8 +223,12 @@ class Files:
             for request in sorted((self.pool / 'jobs').glob('*/request.json')):
                 value = json.loads(request.read_bytes())
                 if Path(value['cwd']).resolve() == self.workspace:
-                    jobs.append(self.job(request.parent.name))
+                    jobs.append(self._local_job(request.parent.name, include_output=False))
             return {'jobs': jobs}
+        return self._local_job(name, stop=stop)
+
+    def _local_job(self, name, *, stop=False, include_output=True):
+        from autotqft.execution import local
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
         job = self.pool / 'jobs' / name
@@ -237,10 +241,11 @@ class Files:
             local.stop(job)
         facts = local.inspect(job)
         request = facts.pop('request')
+        facts['name'] = name
         facts['requirements'] = {key: request[key] for key in ('memory_bytes', 'threads')}
         facts['script'] = request['command'][-1]
         output = job / 'output.log'
-        if output.exists():
+        if include_output and output.exists():
             with output.open('rb') as stream:
                 stream.seek(max(0, output.stat().st_size-16000))
                 facts['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
@@ -287,7 +292,7 @@ class Files:
             raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
         return pbs.Cluster(**dict(self.pbs, compute_host=self.pbs_hosts[key]))
 
-    def pbs_job(self, name, *, stop=False, destination=None, include_output=True):
+    def pbs_job(self, name, *, stop=False, destination=None):
         """Use C's original job directory, not a second host job registry.
 
         The execution owner reads inventory, original requests and observations.
@@ -312,7 +317,7 @@ class Files:
                             directories.append(original['directory'])
                     except (OSError, ValueError):
                         incomplete = True
-                facts = pbs.inspect_many(cluster, directories, include_output=include_output)
+                facts = pbs.inspect_many(cluster, directories, include_output=False)
             except (OSError, subprocess.SubprocessError, ValueError) as error:
                 return dict(control_unavailable(None, 'inventory', error), jobs=[])
             result = {'jobs': [self.pbs_job_view(fact) for fact in facts]}
@@ -341,7 +346,7 @@ class Files:
                 facts = pbs.retarget(cluster, str(job))
             else:
                 operation = 'inspect'
-                facts = pbs.inspect(cluster, str(job), include_output=include_output)
+                facts = pbs.inspect(cluster, str(job))
         except (OSError, subprocess.SubprocessError) as error:
             return control_unavailable(name, operation, error)
         return self.pbs_job_view(facts)
@@ -395,7 +400,7 @@ class Files:
         try:
             if self.pbs is None:
                 self.pool.resolve(strict=True)
-            inventory = self.job() if self.pbs is None else self.pbs_job(None, include_output=False)
+            inventory = self.job()
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             return {'status': 'unavailable', 'error_type': type(error).__name__,
                     'message': 'Computation use could not be observed; do not treat it as zero.'}

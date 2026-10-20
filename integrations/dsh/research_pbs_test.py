@@ -159,7 +159,7 @@ class PBSFilesTest(unittest.TestCase):
             files = Files(self.config)
             named = files.job('original')
             self.assertEqual(named['status'], 'completed')
-            self.assertEqual(files.job()['jobs'], [named])
+            self.assertEqual(files.job()['jobs'], [{k: v for k, v in named.items() if k != 'output_tail'}])
             self.assertEqual(files.usage()['known_cpu_slot_seconds'], 14)
             self.assertEqual(files.usage()['execution_root'], str(alias))
             with patch.object(pbs, 'stop') as stop:
@@ -213,7 +213,7 @@ class PBSFilesTest(unittest.TestCase):
                     listed = Files(self.config).job()['jobs']
                     costs = Files(self.config).usage()
                 self.assertEqual(named['native_state'], state)
-                self.assertEqual(listed, [named])
+                self.assertEqual(listed, [{k: v for k, v in named.items() if k != 'output_tail'}])
                 self.assertEqual(named['output_tail'], output[-16000:].decode('utf-8', errors='replace'))
                 self.assertEqual(costs['known_cpu_slot_seconds'], 14)
                 self.assertEqual(costs['status'], 'complete' if state == 'F' else 'partial')
@@ -361,7 +361,7 @@ class PBSFilesTest(unittest.TestCase):
             state = row.get('native_state', 'R' if row['status'] == 'running' else 'F')
             native[identifier] = dict(job_state=state, resources_used=row.get('usage', {}))
             if state in ('F', 'X'):
-                native[identifier]['Exit_status'] = 0
+                native[identifier]['Exit_status'] = row.get('exit_code', 0)
         document = json.dumps({'Jobs': native})
         (self.root/'pbs-bin/qstat').write_text('#!'+sys.executable+'\nprint('+repr(document)+')\n')
 
@@ -436,7 +436,7 @@ class PBSFilesTest(unittest.TestCase):
         self.assertEqual(result['known_cpu_slot_seconds'], 6)
         self.assertEqual(result['jobs'][1]['status'], 'submission_unknown')
 
-    def test_hosted_inventory_and_logs_batch_all_authorized_jobs(self):
+    def test_hosted_discovery_batches_all_originals_without_reading_output(self):
         alias = self.root / 'linked-pool'
         alias.symlink_to(self.files.pool, target_is_directory=True)
         self.config['pbs']['work_root'] = str(alias)
@@ -448,14 +448,47 @@ class PBSFilesTest(unittest.TestCase):
             (job/'output.log').write_text(job.name+'\n')
         calls, run = [], pbs.Cluster.run
         def observe(cluster, args, **kwargs):
+            self.assertNotIn('/output.log', kwargs.get('input', ''))
             calls.append(args)
             return run(cluster, args, **kwargs)
         with self.stale_local_pool(), patch.object(pbs.Cluster, 'run', observe):
             observed = self.files.job()['jobs']
         self.assertEqual(len(observed), 131)
-        self.assertTrue(all(row['output_tail'] == row['name']+'\n' for row in observed))
+        self.assertEqual([row['name'] for row in observed],
+                         [f'original-{index:03d}' for index in range(131)])
+        self.assertTrue(all('output_tail' not in row for row in observed))
         self.assertEqual(sum(row['cost']['cpu_slot_seconds'] for row in observed), 131*6)
         self.assertEqual(len(calls), 7)  # One inventory plus two groups of authorization/records/native.
+        self.assertEqual(self.files.job(observed[-1]['name'])['output_tail'], 'original-130\n')
+
+    def test_discovery_retains_failed_running_and_uncertain_originals(self):
+        self.retained_rows([
+            dict(name='failed', status='failed', exit_code=7, requirements={'threads': 2},
+                 command_exit={'exit_code': 7, 'started_at': 10, 'finished_at': 13}),
+            dict(name='running', status='running', requirements={'threads': 1},
+                 usage={'walltime': '00:00:02'}),
+            dict(name='uncertain', status='running', requirements={'threads': 3})])
+        (self.files.pool/'uncertain/job_id').unlink()
+        for job in self.files.pool.iterdir():
+            (job/'output.log').write_text(job.name+' diagnostic\n')
+        opened = {p: p.read_bytes() for p in self.files.pool.glob('*/*') if p.is_file()}
+        run = pbs.Cluster.run
+        def without_output(cluster, args, **kwargs):
+            self.assertNotIn('/output.log', kwargs.get('input', ''))
+            return run(cluster, args, **kwargs)
+        with patch.object(pbs.Cluster, 'run', without_output):
+            jobs = Files(self.config).job()['jobs']
+        self.assertEqual([row['name'] for row in jobs], ['failed', 'running', 'uncertain'])
+        self.assertEqual([row['status'] for row in jobs], ['failed', 'running', 'submission_unknown'])
+        self.assertTrue(all('output_tail' not in row for row in jobs))
+        self.assertEqual(jobs[0]['command_exit']['exit_code'], 7)
+        self.assertEqual(jobs[0]['cost']['cpu_slot_seconds'], 6)
+        self.assertIsNone(jobs[2]['cost']['cpu_slot_seconds'])
+        for row in jobs:
+            named = self.files.job(row['name'])
+            self.assertEqual(named.pop('output_tail'), row['name']+' diagnostic\n')
+            self.assertEqual(named, row)
+        self.assertEqual({p: p.read_bytes() for p in opened}, opened)
 
     def test_one_unreadable_receipt_keeps_healthy_hosted_cost(self):
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
@@ -803,7 +836,7 @@ print(os.environ['OMP_NUM_THREADS'])
             costs = self.files.usage()
         self.assertEqual(completed['status'], 'completed')
         self.assertEqual(reused, completed)
-        self.assertEqual(listed, [completed])
+        self.assertEqual(listed, [{k: v for k, v in completed.items() if k != 'output_tail'}])
         self.assertEqual(costs['status'], 'complete')
         self.assertEqual(costs['known_cpu_slot_seconds'], completed['cost']['cpu_slot_seconds'])
         self.assertGreaterEqual(costs['known_cpu_slot_seconds'], 1)
@@ -828,7 +861,8 @@ print(os.environ['OMP_NUM_THREADS'])
                 self.assertEqual(observed['status'], 'completed')
                 self.assertEqual(observed['command_exit'], original['command_exit'])
                 self.assertEqual(observed['requirements']['walltime_seconds'], 600)
-                self.assertEqual(changed.job()['jobs'], [observed])
+                self.assertEqual(changed.job()['jobs'], [
+                    {k: v for k, v in observed.items() if k != 'output_tail'}])
                 self.assertEqual(request.read_bytes(), original_bytes)
         self.assertEqual(Files(self.config).run('original', 'work.py', 64*1024**2, 1)['command_exit'],
                          original['command_exit'])
@@ -894,7 +928,8 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(observed['command_exit']['exit_code'], 0)
         self.assertIn('result ready', observed['output_tail'])
         self.assertIn('cannot connect', observed['control_error']['message'])
-        self.assertEqual(Files(self.config).job()['jobs'], [observed])
+        self.assertEqual(Files(self.config).job()['jobs'], [
+            {k: v for k, v in observed.items() if k != 'output_tail'}])
         self.assertEqual(Files(self.config).read('result.txt')['text'], 'original result')
         delivered = Files(self.config).finish('result.txt')
         self.assertEqual(Path(delivered['file']).read_text(), 'original result')

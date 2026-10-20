@@ -25,6 +25,13 @@ class FileMock extends LlmAdapter {
         && JSON.stringify(r.eligible_destinations) === JSON.stringify(eligible)))
       throw new Error('The original command lost its input-locality restriction')
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
+    const inventory = results.filter(r => Array.isArray(r.jobs)).at(-1)
+    if (inventory && (inventory.jobs.length !== 1 || inventory.jobs[0].name !== 'control'
+        || !inventory.jobs[0].status || !inventory.jobs[0].cost
+        || inventory.jobs.some(job => 'output_tail' in job)))
+      throw new Error('Discovery lost an original or included command output')
+    const inspected = priorCalls.some(call => call.name === 'research_job'
+      && JSON.parse(call.arguments).name === 'control')
     const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
     if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
     if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'failure') {
@@ -64,7 +71,7 @@ class FileMock extends LlmAdapter {
     } else if (resumed && this.step === 0) {
       if (!priorCalls.some(call => call.name === 'research_run') || !priorCalls.some(call => call.name === 'research_write'))
         throw new Error('The original command and file creation are missing from native context')
-      operation = 'job'; args = { name: 'control' }
+      operation = 'job'; args = {}
     } else if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'pause') {
       if (this.step !== 0) throw new Error('Inference resumed after an accepted pause')
       operation = 'pause'; args = { reason: 'Initialization reviewed; inspect original output at next review.', review_after_seconds: .08 }
@@ -73,12 +80,18 @@ class FileMock extends LlmAdapter {
     } else if (!resumed && this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
       if (eligible) args.eligible_destinations = eligible
+    } else if (!inventory) {
+      operation = 'job'; args = {}
+    } else if (!inspected) {
+      operation = 'job'; args = { name: inventory.jobs[0].name }
     } else if (!completed) {
       const failure = results.find(r => ['failed', 'stopped', 'interrupted'].includes(r.status))
       if (failure) throw new Error(JSON.stringify(failure))
       await new Promise(resolve => setTimeout(resolve, 100))
       operation = 'job'; args = { name: 'control' }
     } else if (!results.some(r => r.file?.endsWith('assessment.md'))) {
+      if (!results.some(r => r.output_tail?.includes('COMPLETED_CONTROL')))
+        throw new Error('Named inspection did not expose the original output')
       operation = 'write'; args = { path: 'assessment.md', text: 'Scripted integration control only. See observation.txt. No phase assessment.\n' }
     } else {
       if (results.some(r => r.sha256)) throw new Error('Inference resumed after durable report delivery')

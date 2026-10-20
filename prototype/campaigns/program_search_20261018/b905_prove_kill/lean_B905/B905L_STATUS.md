@@ -2217,3 +2217,10 @@ Open: `NoP53` when some type-zero element acts nontrivially (`S_u ≠ 1`).  Heur
 proof): in the Griess classification of elementary abelian 2-subgroups of `E8(ℂ)`, non-toral
 rank-5 subgroups are 2B-pure, and type zero matches the 2B class in the toral case, which would
 make every element type zero.  `NoP53` then gives `LHoldsOnBlocks8 2` through Round 20.
+
+K15 (codex, gpt-6-astra) supplied a paper proof of the remaining `NoP53` case
+(`../K15_nop53_proof/NoP53_proof.md`, exact checks in `scripts/`): the root Lie algebra of `E8`
+built from `E8Data.G`, a faithful representation of `A` with `tr ρ(a) = trc`, the averaging
+identity `dim g^A = dim g^U = 24`, conjugation of a type-zero involution to the standard `z`,
+`C(z) = Spin(16)/⟨c⟩`, and a pointwise stabilizer of order 16 for `g^U`, contradicting `|A| = 32`.
+It has been sent to Aristotle for formalization; it is not a Lean result yet.

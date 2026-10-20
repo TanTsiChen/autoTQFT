@@ -1,0 +1,207 @@
+{
+  "gram_determinant": 1,
+  "roots": 240,
+  "D8_roots": 112,
+  "half_spin_weights": 128,
+  "bracket_antisymmetry_ordered_pairs": 61504,
+  "jacobi_unordered_distinct_triples": 2511496,
+  "invariant_form_nonzero_pairing_checks": 16932,
+  "D8_matrix_bracket_pairs": 12544,
+  "D8_half_spin_action_pairs": 14336,
+  "directed_half_spin_weight_edges": 3584,
+  "toral_bit_vectors": 256,
+  "toral_trace_histogram": {
+    "-8": 135,
+    "24": 120,
+    "248": 1
+  },
+  "nonzero_singular_orbit_size": 135,
+  "singular_orbit_generator_checks": 1080,
+  "P53_character_multiplicity_histogram": {
+    "0": 3,
+    "8": 28,
+    "24": 1
+  },
+  "U_fixed_dimension": 24,
+  "orthogonal_joint_block_dimensions": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "pointwise_centralizer_order": 16,
+  "Clifford_block_preimages": 32,
+  "Clifford_block_multiplication_checks": 1024,
+  "block_centralizer_trace_histogram": {
+    "-8": 7,
+    "24": 8,
+    "248": 1
+  },
+  "orthogonal_root_frames_in_E8Data_basis": {
+    "C4a": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        2,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        4,
+        6,
+        5,
+        4,
+        3,
+        2
+      ],
+      [
+        1,
+        2,
+        2,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    ],
+    "C4b": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        -1,
+        -1,
+        -2,
+        -2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        3,
+        4,
+        6,
+        5,
+        4,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        2,
+        4,
+        3,
+        2,
+        2,
+        1
+      ]
+    ]
+  },
+  "peak_resident_bytes": 92717056
+}

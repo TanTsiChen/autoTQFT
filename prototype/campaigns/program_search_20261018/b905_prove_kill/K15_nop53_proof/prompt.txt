@@ -1,0 +1,33 @@
+You are a mathematician working on one finite lemma in the formal (Lean 4) proof programme for the
+"five-eighths law" B905 (holomorphic VOA anomaly-free elementary-abelian 2-rank r <= 5c/8).
+Working directory: this folder. Read-only reference Lean sources are in ./lean (B905L.lean holds the
+definitions GramData, LiftedAction, FixedData, TypeZero; B905L_R21_Reduce.lean states NoP53;
+B905L_R23_ToralRadical.lean proves the toral case; B905L_R20_Twisted / R16_TraceExact give the
+twisted-average positivity and exact trace identities on E8).
+
+TARGET (NoP53): there is no LiftedAction of rank 5 on the E8 lattice (E8Data.G) with FixedData F
+such that TypeZero F x <-> (x 3 = 0 and x 4 = 0).  R23 proves this when S_u = 1 for every u in
+U = {x | x3 = x4 = 0}.  Remaining case: some u in U has S_u != 1.
+
+Already available consequences (from R21/R23 positivity, equality case): for the three nonzero
+characters l trivial on U, the twisted average of the root trace equals its lower bound, so both its
+Cartan part sum_a chi_l(a) tr S_a and its root part vanish; hence P_l = sum_a chi_l(a) S_a = 0, and
+Fix(A) = Fix(U).
+
+Heuristic (NOT a proof; verify or refute): a lifted action is an elementary abelian 2-subgroup of
+Aut(V_E8) = E8(C); type zero = anomaly-free = the involution class with centraliser D8 (q(v)=0 in the
+toral case).  Griess: non-toral elementary abelian 2-subgroups of E8(C) of rank 5 are 2B-pure, so
+type zero would hold on all 31 elements, contradiction; toral case is R23.
+
+TASK: produce a complete, elementary, lattice-level proof of NoP53 in the remaining case (or a
+counterexample: explicit S_a in W(E8) as 8x8 integer matrices in the basis of E8Data.G and phases t_a,
+checked by computation), written so that it can be formalised in Lean with the existing API.
+Prefer arguments by finite trace/character identities on E8 (Cartan parts, root traces, the
+classification of involutions of W(E8) by fixed rank d in {0,2,4,6,8} and their traces), reduction
+to a smaller sub-configuration, or a finite exhaustive computation that is small enough to be
+certified (state the exact search space and its size).  You may run Python (numpy/sympy) for
+computations; keep each process under 4 GB.  Do not use the network except for literature lookup.
+
+Write the result to ./NoP53_proof.md: statement, case split, each lemma with full proof, the exact
+Lean-facing lemma statements you propose, and any computation scripts (saved under ./scripts) with
+outputs.  Final message: PROVED / KILLED / OPEN with a one-paragraph summary.

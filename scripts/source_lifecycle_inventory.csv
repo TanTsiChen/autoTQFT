@@ -482,6 +482,7 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K13_kill_search/scri
 prototype/campaigns/program_search_20261018/b905_prove_kill/K13_kill_search/scripts/verify_witnesses.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K13_kill_search/scripts/witnesses.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K13_kill_search/scripts/z4_frames.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K15_nop53_proof/scripts/check_nop53.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/a1_golay.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/archive_reused_sources.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/audit_anomaly.py,claim-scoped

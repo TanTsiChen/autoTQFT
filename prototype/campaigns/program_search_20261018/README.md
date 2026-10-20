@@ -260,7 +260,10 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     E8 ⊥ E8 to excluding one E8 configuration, (r, dim radical) = (8, 3)
     (`LHoldsOnBlocks8_two_of_no_exceptional`). Round 21 reduces that configuration to `NoP53` (no
     rank-5 action on E8 with type-zero set {x₃ = x₄ = 0}; `R21.h83_of_noP53`), and Round 23 proves
-    `NoP53` when the type-zero subgroup acts trivially (`R23.noP53_of_toralU`). `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    `NoP53` when the type-zero subgroup acts trivially (`R23.noP53_of_toralU`). K15 (gpt-6-astra) gives
+    a paper proof of the remaining case with exact finite checks (`b905_prove_kill/K15_nop53_proof`):
+    the explicit E8 root Lie algebra, dim g^A = dim g^U = 24, and a pointwise stabilizer of order 16
+    in Spin(16)/⟨c⟩ that cannot hold the faithful group of order 32; not yet formalized. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

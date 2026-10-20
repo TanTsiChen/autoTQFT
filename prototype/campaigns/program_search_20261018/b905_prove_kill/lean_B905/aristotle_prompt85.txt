@@ -1,0 +1,7 @@
+Thank you — noP53 is proved. PROBLEM: the downloaded project archive is missing your files B905L_R24_Frame, B905L_R24_Omega, B905L_R24_Tau, B905L_R24_TauFormula, B905L_R25_Code, B905L_R25_Mult, B905L_R25_Proj and B905L_R25_Quat (only B905L_R25_Vrep, B905L_R26_Comb, B905L_R26_NoP53 arrived), so the proof cannot be checked locally.
+
+TASK (no new mathematics): republish ALL of that code under NEW file names so that the sync picks it up:
+1. Create B905L_R27_Frame.lean containing the full contents of B905L_R24_Frame, R24_Omega, R24_Tau, R24_TauFormula (in dependency order, as one module), and B905L_R27_Code.lean containing R25_Code, R25_Mult, R25_Proj, R25_Quat (one module, importing B905L_R27_Frame).
+2. Re-point B905L_R25_Vrep (and anything else) to import the new modules, delete nothing else, keep all statements and names unchanged, and add the new modules to lakefile.toml.
+3. ALSO paste the verbatim source of all eight original files into a new markdown file B905L_R24_R25_SOURCE.md (fenced lean code blocks), as a fallback.
+4. Rebuild the full default target, confirm `#print axioms R22.noP53` is still only propext, Classical.choice, Quot.sound, and publish.

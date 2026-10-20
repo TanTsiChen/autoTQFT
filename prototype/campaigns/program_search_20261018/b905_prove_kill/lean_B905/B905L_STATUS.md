@@ -2224,3 +2224,29 @@ built from `E8Data.G`, a faithful representation of `A` with `tr ρ(a) = trc`, t
 identity `dim g^A = dim g^U = 24`, conjugation of a type-zero involution to the standard `z`,
 `C(z) = Spin(16)/⟨c⟩`, and a pointwise stabilizer of order 16 for `g^U`, contradicting `|A| = 32`.
 It has been sent to Aristotle for formalization; it is not a Lean result yet.
+
+## Rounds 24–28: `NoP53` proved; Statement L holds on `E8 ⊥ E8` (2026-10-20)
+
+Aristotle (task 1b32a954, files republished by task 172f6ca0 after a sync loss) proved `NoP53`
+by a frame-based route rather than K15's Lie-algebra proof: the action is conjugated to
+frame-monomial form, the root trace splits as an `so(16)` part plus a half-spin part, and two
+cases (the frame involution `z` lies in the action, or adjoining it gives a rank-6 action) end in
+the `code1_proj` and `quat_obstruction` finite obstructions.  `E8RankBound` is not needed.
+
+Live chain: `B905L_R27_Frame` → `B905L_R27_Code` → `B905L_R25_Vrep`, `B905L_R26_Comb` →
+`B905L_R26_NoP53` → `B905L_R22_NoP53` (`R22.noP53`).  `B905L_R28_E8E8` combines it with Rounds
+20–21 and `R19.e8RankBound`:
+
+* `R28.no_exceptional`: no rank-8 lifted action on a rank-8 even unimodular lattice has a
+  3-dimensional anomaly radical;
+* `R28.selfPairBound`: `r + dim W ≤ 10` for every anomaly radical;
+* `R28.LHoldsOnBlocks8_two`: **Statement L holds on `E8 ⊥ E8`** (`8r ≤ 5·16`).
+
+Local Lean v4.35 verification: all seven modules build; `#print axioms` for `R22.noP53`,
+`R28.no_exceptional`, `R28.selfPairBound` and `R28.LHoldsOnBlocks8_two` lists only `propext`,
+`Classical.choice`, `Quot.sound`; no `native_decide`, `axiom` or `implemented_by`.  Port edits
+were proof-only: `fin_cases` on `ZMod 2` replaced by an explicit `u = 0 ∨ u = 1` case split,
+`Int.dvd_iff_emod_eq_zero` before `decide`, explicit `Matrix.transpose`/`Matrix.of_apply`
+unfolding for lambda-defined matrices, the current `Finset.noncommProd_mul_distrib` argument
+form, and `try` on no-progress `simp only`.  `lattice_core_L` (general `c`) remains the only
+`sorry`.

@@ -266,7 +266,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     `NoP53` when the type-zero subgroup acts trivially (`R23.noP53_of_toralU`). K15 (gpt-6-astra) gives
     a paper proof of the remaining case with exact finite checks (`b905_prove_kill/K15_nop53_proof`):
     the explicit E8 root Lie algebra, dim g^A = dim g^U = 24, and a pointwise stabilizer of order 16
-    in Spin(16)/⟨c⟩ that cannot hold the faithful group of order 32; not yet formalized. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    in Spin(16)/⟨c⟩ that cannot hold the faithful group of order 32. Aristotle then proved `NoP53` in
+    Lean by a frame-based route (Rounds 24–26), so **Statement L holds on E8 ⊥ E8**
+    (`R28.LHoldsOnBlocks8_two`, verified on v4.35 with standard axioms only). `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

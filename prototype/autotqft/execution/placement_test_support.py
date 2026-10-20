@@ -131,6 +131,7 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
     if mode=="peer-changed-program":
         os.environ[module.OBSERVER_COMMAND]=json.dumps([str(root/"science.py"),sys.argv[1]])
     if mode=="old-controller": rows[parent]["start"]=-10000
+    if mode=="old-shell": rows[shell]["start"]=-10000
     if mode=="wrong-user": rows[parent]["uid"]+=1
     if mode=="missing-context": os.environ.pop(module.STARTUP_CONTEXT,None)
     if mode=="malformed-context": os.environ[module.STARTUP_CONTEXT]="[]"

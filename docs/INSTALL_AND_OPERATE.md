@@ -2299,8 +2299,9 @@ Select inputs without copying databases or opening the host filesystem:
   adds exact fusion and applicable braiding diagnostics; full data reach the
   method through `input_files`, not the catalogue response. Unreadable inputs
   remain explicit nonresults, not absent categories.
-- `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
-  for source/report inspection, selected report inputs, derivation or unchanged reuse. It is not a
+- `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects external research roots
+  for source/report inspection, selected report or ordinary JSON inputs,
+  derivation or unchanged reuse. It is not a
   required memory system or a qualification of the methods.
   Use the exact `method_root` selector returned by `list_methods`. Distinct
   run roots named `worker` are distinguished as, for example, `first/worker`
@@ -2326,6 +2327,18 @@ Select inputs without copying databases or opening the host filesystem:
   Read `value['spec']`; absent auxiliary inputs are not regenerated.
   Small per-slot parameters remain bounded at 4,096 bytes. Reports keep their
   own JSON shape and have no mathematical authority.
+- Ordinary mathematical input does not need to be a complete category or an
+  already-produced finding. Use
+  `input_files={"partial.json": {"input_path": "data/partial.json"}}`
+  for a regular JSON file inside the current run root; add `method_root` to
+  select an already-authorized research root. Paths are relative, with no
+  traversal or symlinks. UTF-8, unique keys and finite JSON are checked;
+  exact coefficient and coordinate checks still belong to the method/verifier.
+  Original bytes are frozen once for this call, shared by its slots and copied
+  read-only into confinement. No category/finding authority, arbitrary host
+  access, source lock or extra input registry is introduced. Preserve required
+  original input files under the creator's existing lifecycle responsibility;
+  do not overwrite a scientific input needed by a retained finding.
 - To pass recorded construction modules separately, use
   `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
   This reads the existing group/module/fusion-basis object unchanged; ordinary

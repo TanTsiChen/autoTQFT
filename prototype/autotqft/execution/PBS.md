@@ -262,6 +262,20 @@ Unconfirmed availability is not scientific failure or physical infeasibility.
 Observation and job control belong at the common execution boundary.
 
 `pbs.observe` and `pbs.submit` share the same observation implementation.
+Responses are validated on arrival, before waiting for other destinations.
+When a slow peer expires the native snapshot, the one bounded refresh includes
+only independently valid responders. Invalid identity, coverage or clocks do
+not qualify a peer for another probe in that selection attempt.
+
+Additional queue/default-chunk and retained native constraints use existing
+resource types read with `qmgr -c 'list resource ...'` on the selected server.
+Numeric consumables compare available minus assigned capacity, including an
+indirect resource's owner; Boolean and string labels retain native matching
+semantics. String matching is case-sensitive. Missing definitions, unsupported
+types or ambiguous JSON label encodings cannot qualify placement. This is a
+read-only status operation, requiring no new resource, queue or administrator
+setting; PBS continues to decide scheduling and concurrent reservations.
+
 The standard-library Linux collector reads per-CPU counters, visible process
 state, `MemAvailable` and PSI memory pressure on the actual compute host. It
 reports host identity, sampling times and coverage, including visible procfs
@@ -289,6 +303,12 @@ The collector itself and its control ancestors are excluded from the count.
 Concurrent standard collectors from the same account are recognized by their
 interpreter identity, exact control invocation and bounded process age. They
 do not count as competing research processes; their CPU use remains visible.
+Their short transport branches are excluded only when they join our own control
+ancestry with matching UIDs, complete invocations and executable identities
+where readable. Privilege-separated SSH may deny executable reads; the full
+invocation and ancestry still have to match. A branch with other children, an
+older process or a different command remains visible. This is not a general
+SSH, shell, process-name or user-session exception.
 This operational identification is not adversarial process attestation.
 
 
@@ -298,6 +318,12 @@ produce the same structured facts; a text assertion of idleness is insufficient.
 This is a qualified site adapter, not an agent-supplied command. Standard
 collection needs no site-specific installed script: source travels through the
 existing control transport, and the startup script retains its own exact copy.
+The hosted adapter checks every observer path alias and ancestor against the
+writable workspace and retains the canonical command in the startup script.
+The qualified shared runtime must give that canonical path the same meaning
+on the file owner and each compute destination. An operator-owned alias cannot
+pass through a workspace-controlled link, even when its present target is
+outside the workspace. Missing retired observers do not block original reads.
 Original-job reuse and reads do not depend on observer availability. Collection
 settings and routes can change without rewriting an accepted job; changed
 command, eligibility, reservation or sharing requirements need a new name.
@@ -663,6 +689,12 @@ host and preserving all other requested resources. Do not stop the job first
 or submit a replacement. The original request, command and host authorization
 stay intact; PBS owns the effective selection. A lost reply is resolved by
 inspecting that original job. An already-applied adjustment is an observation.
+Before any move, the unchanged native allocation must cover the target minimum
+retained in the original placement intent, including shared commands. Reducing
+the current profile minimum cannot erase that requirement; an insufficient
+allocation is refused without resizing or rewriting the original job. Legacy
+requests without that intent still have to cover the current qualified target
+reservation.
 When native PBS refuses the adjustment, the result includes its bounded
 `adjustment_error` and the observed original job status. A transport failure is
 instead uncertain; it cannot establish whether the adjustment was applied.

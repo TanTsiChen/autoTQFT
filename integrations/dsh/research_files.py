@@ -58,9 +58,12 @@ class Files:
             self.pbs_hosts = {key: node['compute_host'] for key, node in cluster.destinations.items()}
             for node in cluster.destinations.values():
                 if node.get('observer'):
-                    path = Path(node['observer'][0])
-                    if path.is_relative_to(self.workspace) or path.resolve().is_relative_to(self.workspace):
-                        raise ValueError('A compute observer must be outside the mutable research workspace.')
+                    # Check every alias/ancestor and pin the canonical command
+                    # into both observation and retained startup. Missing retired
+                    # observers must not prevent reading or reusing originals.
+                    path = operator_path(node['observer'][0], self.workspace, strict=False)
+                    node['observer'] = [str(path), *node['observer'][1:]]
+            self.pbs = dict(self.pbs, destinations=cluster.destinations)
         # Bind the operator's launcher before C or DSH changes cwd. A missing
         # selection stays absent; execution may not discover a workspace copy.
         launcher = config.get('bubblewrap', 'bwrap')
@@ -577,10 +580,10 @@ def remote_call(config, operation, arguments):
             'files': records, 'remote_originals': result}
 
 
-def operator_path(path, workspace):
+def operator_path(path, workspace, *, strict=True):
     """Resolve operator authority outside mutable research paths and aliases."""
     path = Path(path).absolute()
-    resolved = path.resolve(strict=True)
+    resolved = path.resolve(strict=strict)
     # Check both the target and the entries used to find it. A symlink inside
     # research can redirect a later call even if its current target is outside.
     pending, checked = [path, resolved], set()
@@ -590,9 +593,10 @@ def operator_path(path, workspace):
         checked.add(entry)
         # Resolve its directory without following the entry itself: both a
         # replaceable link and its target matter, including paths using '..'.
-        located = entry.parent.resolve(strict=True) / entry.name
+        located = entry.parent.resolve(strict=strict) / entry.name
         if located.is_relative_to(workspace):
-            raise ValueError('Operator configuration must be separate from the writable research workspace.')
+            raise ValueError('Operator configuration must be separate from the writable research workspace, '
+                             'outside every mutable alias.')
         pending.extend(entry.parents)
         if entry.is_symlink():
             pending.append(entry.parent / entry.readlink())

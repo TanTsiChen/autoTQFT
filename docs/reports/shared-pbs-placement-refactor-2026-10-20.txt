@@ -4,7 +4,7 @@ Shared PBS per-command placement reconstruction
 Issues: https://github.com/TanTsiChen/autoTQFT/issues/346
         https://github.com/TanTsiChen/autoTQFT/issues/246
 Dependency: PR387, input-locality head f33fc6da39926be85d4a129ca7b28529766e65f0
-Implementation through: 104ee8a73
+Initial implementation through: 104ee8a73; reviewed PR391 head: ba6ec5b03
 
 Problem and provenance
 
@@ -66,7 +66,7 @@ per-original record framing and PR387's locality protections remain intact.
 
 Portable validation
 
-All 77 common PBS/placement controls pass on the final implementation. They cover
+All 77 common PBS/placement controls pass on the initial reviewed implementation. They cover
 fresh choices across successive commands, outside-PBS load, unavailable/invalid
 observations, locality, one-submission concurrency, delayed startup refusal,
 bounded refresh, shared consumables and original re-entry without probing.
@@ -130,3 +130,73 @@ Remaining handoffs, in order
 The integration checkpoint inspected concurrent theory through a3b82e9e0.
 Its intervening central-square scientific diagnostics/reports do not modify
 this common execution boundary; no unrelated theory work is merged here.
+
+Independent-review corrections on PR391
+
+Both independent reports on ba6ec5b03 identified actionable defects:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580261843
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580271861
+All six findings were reproduced. Earlier passing selections omitted the
+remote_file_control_test module and did not establish these adverse boundaries.
+
+The correction stays with the existing owners:
+
+- Hosted observer authorization reuses operator_path to inspect every symlink
+  hop and ancestor. The canonical executable is retained for initial observation
+  and startup; an external alias through the workspace is refused. A changed
+  external alias cannot redirect an already retained startup. Missing retired
+  observers still permit reading/reusing originals.
+- Queued retargeting compares the unchanged native allocation with the original
+  target reservation, including shared mode. A later profile reduction cannot
+  erase the accepted minimum. Insufficient allocation refuses qalter; neither
+  request nor native resources are rewritten to make the move fit.
+- Native extra chunk resources use existing resource definitions from a
+  read-only qmgr status request. Long, float and size resources use free capacity;
+  Boolean/string constraints retain their own semantics. Assignment follows an
+  indirect resource's owner. Unsupported or ambiguous observations are explicit
+  nonqualifications. The native capacity snapshot follows the metadata query.
+- Compute responses are validated individually when received. The single refresh
+  can retry a healthy response aged by another peer, but cannot include a slow
+  response with invalid coverage, identity or timestamps.
+- Concurrent standard observer transports must match the current collector's
+  ancestry, UID, complete invocation and readable executable identity. Matching
+  short branches with only observation children are excluded; sibling/descendant
+  work, old transports, different commands and Python research parents remain
+  visible. Privilege-separated SSH executable reads may be denied; matching
+  the full invocation and ancestry handles that case without a name exemption.
+- The remote timeout fixture now supplies structured compute observations.
+  It retains real 30-second control timeouts, three successful 11-second native
+  queries, independent compute facts after native failure and unchanged original
+  request/identity/receipt/output bytes. This exact-duration case is now also
+  selected by the portable CI job.
+
+The native resource rules were checked against OpenPBS's type conversion and
+resource comparison implementations, not inferred from numeric-looking labels:
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/resource.cpp
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/check.cpp
+https://github.com/openpbs/openpbs/blob/master/src/scheduler/resource_resv.cpp
+The qmgr status privilege is documented at:
+https://github.com/openpbs/openpbs/blob/master/doc/man8/qmgr.8B
+
+The corrected combined selection passes all 196 Python tests without skips in
+233.805 seconds: 82 common PBS/placement controls and 114 ordinary-file, hosted
+PBS and remote-file controls. All 34 DSH tests pass, TypeScript compilation and
+the source lifecycle/diff checks pass. The actual-duration remote case is part
+of this combined selection. These are implementation controls, not a new
+independent review or a scientific release qualification.
+
+Read-only native checks used the existing route without changing site settings.
+Two simultaneous two-second standard collectors on one compute host counted
+one extra resident process each on reviewed source, and zero each on corrected
+source, with complete process coverage in all four observations. Ordinary-account
+access confirmed the denied SSH executable reads. Existing native resource-type
+and vnode queries also succeeded. These checks qualify that observation path,
+not final-controller scheduling, startup or scientific execution.
+
+The two earlier accepted controls retain their frozen producer and original
+identities; their last read still reports queueing. Corrected-source native
+submission/startup/release and actual three-side caller receiving remain pending.
+Keep PR391 draft and issues #346/#246 open for those deliveries and current-head
+independent review. PR390's separate formal approval requirement is unchanged.
+The concurrent theory checkpoint through 0c2a307d27 adds scientific replay/report
+and scoped delivery records, without changing this execution boundary.

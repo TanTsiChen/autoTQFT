@@ -186,7 +186,7 @@ def load(path, name):
     return Cluster(**document['clusters'][name])
 
 
-def _native_site(cluster):
+def _native_site(cluster, constraints=None):
     """Read native queue and all vnodes for the selected physical host.
 
     These are observations, not an admission decision or proof of physical
@@ -206,12 +206,37 @@ def _native_site(cluster):
     destination = queue + ('@'+server if server else '')
     queues = json.loads(cluster.run([
         cluster.pbs_command('qstat'), '-Qf', '-F', 'json', destination]).stdout)['Queue']
-    nodes = json.loads(cluster.run([
+    snapshot = {'queue': destination, 'queue_attributes': queues[queue],
+                'server': server_name, 'server_attributes': attributes}
+    extra = placement.chunk_constraints(snapshot, constraints)
+    if extra:
+        if any(not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', key) for key in extra):
+            raise ValueError('Unsupported native resource name.')
+        # Read existing type definitions; this is an ordinary status request,
+        # not a site configuration change. Do not infer types from string values.
+        response = cluster.run([cluster.pbs_command('qmgr'), '-c',
+                                'list resource '+','.join(sorted(extra)), server_name])
+        definitions, current = {}, None
+        for line in response.stdout.splitlines():
+            if not line.strip():
+                continue
+            match = re.fullmatch(r'Resource ([A-Za-z][A-Za-z0-9_]*)', line.strip())
+            if match:
+                current = match[1]
+            else:
+                field = re.fullmatch(r'\s+(type|flag)\s*=\s*(\S+)\s*', line)
+                if current is None or field is None:
+                    raise ValueError('Incomplete native resource definitions.')
+                if field[1] == 'type':
+                    definitions[current] = field[2]
+        if not extra.keys() <= definitions.keys():
+            raise ValueError('Missing native resource definitions.')
+        snapshot['resource_types'] = definitions
+    snapshot['vnodes'] = json.loads(cluster.run([
         cluster.pbs_command('pbsnodes'), *(['-s', server] if server else []),
         '-av', '-F', 'json']).stdout)['nodes']
-    return {'observed_at': time.time(), 'queue': destination, 'queue_attributes': queues[queue],
-            'server': server_name, 'server_attributes': attributes,
-            'vnodes': nodes}
+    snapshot['observed_at'] = time.time()
+    return snapshot
 
 
 def _probe(cluster, node):
@@ -220,13 +245,19 @@ def _probe(cluster, node):
         command = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
                    '-o', 'LogLevel=ERROR', '-o', 'ConnectTimeout=10', hop, shlex.join(command)]
     try:
-        return {'observation': json.loads(cluster.run(command,
-            input=None if node.get('observer') else Path(placement.__file__).read_text()).stdout)}
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        began = time.time()
+        observed = json.loads(cluster.run(command,
+            input=None if node.get('observer') else Path(placement.__file__).read_text()).stdout)
+        # Validate at receipt, before another peer can age this response. Only
+        # independently valid responders qualify for the one bounded refresh.
+        placement.validate_observation(observed, node['compute_host'], cluster.observation,
+                                       acquired_after=began)
+        return {'observation': observed}
+    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError) as error:
         return {'status': 'unavailable', 'control_error': control_error(error)}
 
 
-def observe(cluster, *, destinations=None):
+def observe(cluster, *, destinations=None, native_constraints=None):
     """One fresh native snapshot plus parallel compute-origin observations.
 
     Site diagnostics and new submissions use this same owner. No observations
@@ -236,7 +267,7 @@ def observe(cluster, *, destinations=None):
         key: cluster.destinations[key] for key in destinations}
     result = {'started_at': time.time(), 'destinations': {}}
     try:
-        result['native'] = _native_site(cluster)
+        result['native'] = _native_site(cluster, native_constraints)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError) as error:
         result['native_error'] = control_error(error)
     if cluster.observation is None:
@@ -268,7 +299,7 @@ def _select(cluster, intent, *, native_constraints=None):
     names = [key for key, node in cluster.destinations.items()
              if node['compute_host'] in intent['compute_hosts']
              and (intent['destination'] is None or key == intent['destination'])]
-    observed = observe(cluster, destinations=names)
+    observed = observe(cluster, destinations=names, native_constraints=native_constraints)
     if ('native' in observed and cluster.observation is not None
             and time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
         # A slow failed peer must not permanently starve responsive nodes by
@@ -276,7 +307,7 @@ def _select(cluster, intent, *, native_constraints=None):
         # keep retrying a failed node or accept an expired allocation snapshot.
         responsive = [key for key, row in observed['destinations'].items() if 'observation' in row]
         if responsive:
-            renewed = observe(cluster, destinations=responsive)
+            renewed = observe(cluster, destinations=responsive, native_constraints=native_constraints)
             observed = {**renewed, 'destinations': {**observed['destinations'], **renewed['destinations']}}
         if ('native' in observed and
                 time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
@@ -903,6 +934,13 @@ def retarget(cluster, directory, *, destination=None):
     if (placement.cpus(operands['ncpus']) < request['threads']
             or placement.memory(operands['mem']) < request['memory_bytes']):
         raise ValueError('Native resources no longer cover the original command requirements.')
+    retained = request.get('placement_intent')
+    minimum = (retained['reservations'][target] if retained is not None else
+               _reservation(cluster, cluster.destinations[key], request['memory_bytes'],
+                            cluster.sharing_modes[0]))
+    if placement.memory(operands['mem']) < minimum:
+        raise ValueError('Native reservation does not cover the original target requirement; '
+                         'queued placement preserves the allocation unchanged.')
     intent = dict(request.get('placement_intent', {'sharing': cluster.sharing_modes[0]}),
                   destination=key, compute_hosts=[target],
                   memory_bytes=request['memory_bytes'], threads=int(operands['ncpus']),

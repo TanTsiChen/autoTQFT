@@ -136,6 +136,63 @@ def _observer_process(proc, pid, row):
         return False
 
 
+def _observer_controls(proc, before, after):
+    """Exclude collectors and equivalent short transport branches only.
+
+    A peer's ancestors must join our own control ancestry with the same UID,
+    full argv and executable identity (when readable) at each step. Every child must be part
+    of that one observation. A sibling workload keeps its parent visible.
+    Unreadable, older or different transports remain ordinary resident work.
+    """
+    ancestors, current = [], os.getpid()
+    while current and current not in ancestors:
+        ancestors.append(current)
+        current = after.get(current, before.get(current, {})).get('parent', 0)
+    peers = {pid for pid, row in after.items() if _observer_process(proc, pid, row)}
+    controls = set(ancestors) | peers
+    children = {}
+    for pid, row in after.items():
+        children.setdefault(row['parent'], set()).add(pid)
+    def identity(pid):
+        entry = proc/str(pid)
+        argv = (entry/'cmdline').read_bytes().rstrip(b'\0')
+        if not argv:
+            raise ValueError('Unreadable control invocation.')
+        try:
+            file = (entry/'exe').stat()
+            executable = (file.st_dev, file.st_ino)
+        except PermissionError:
+            # Privilege-separated SSH processes normally deny this read even
+            # to their session's user. Match their complete invocation and
+            # ancestry against our own transport, never a process name alone.
+            executable = None
+        return after[pid]['uid'], argv, executable
+    for peer in peers - set(ancestors):
+        branch, current = [], after[peer]['parent']
+        while current and current not in ancestors and current not in branch and len(branch) < len(ancestors):
+            branch.append(current)
+            current = after.get(current, {}).get('parent', 0)
+        if current not in ancestors:
+            continue
+        reference = ancestors[1:ancestors.index(current)]
+        if len(branch) != len(reference):
+            continue
+        try:
+            uptime = float((proc/'uptime').read_text().split()[0])
+            ticks = os.sysconf('SC_CLK_TCK')
+            interpreter = (proc/'self/exe').stat()
+            if any(identity(pid) != identity(own)
+                   or identity(pid)[2] == (interpreter.st_dev, interpreter.st_ino)
+                   or not 0 <= uptime-after[pid]['start']/ticks <= 30
+                   or not children.get(pid, set()) <= set(branch) | {peer}
+                   for pid, own in zip(branch, reference)):
+                continue
+        except (OSError, ValueError, KeyError):
+            continue
+        controls.update(branch)
+    return controls
+
+
 def collect(settings, *, proc=Path('/proc')):
     """Read Linux host facts, including other users and work outside PBS.
 
@@ -192,14 +249,11 @@ def collect(settings, *, proc=Path('/proc')):
     own_status = (proc/'self/status').read_text()
     pid_lines = [line for line in own_status.splitlines() if line.startswith('NSpid:')]
     restricted |= bool(pid_lines and len(pid_lines[0].split()[1:]) != 1)
-    ancestors, current = set(), os.getpid()
-    while current and current not in ancestors:
-        ancestors.add(current)
-        current = after.get(current, before.get(current, {})).get('parent', 0)
+    controls = _observer_controls(proc, before, after)
     others = {pid: row for pid, row in after.items()
-              if pid not in ancestors and row['uid'] not in settings['service_uids']
+              if pid not in controls and row['uid'] not in settings['service_uids']
               and row['rss'] > 0 and not set(row['cgroups']) & set(settings['service_cgroups'])
-              and not _observer_process(proc, pid, row)}
+              }
     ticks = sum(max(0, row['ticks']-before[pid]['ticks']) for pid, row in others.items()
                 if pid in before and before[pid]['start'] == row['start'])
     return dict(hostname=socket.gethostname(), started_at=started, observed_at=ended,
@@ -212,34 +266,39 @@ def collect(settings, *, proc=Path('/proc')):
         other_process_cpu_seconds=ticks/os.sysconf('SC_CLK_TCK'))
 
 
+def validate_observation(observed, expected_host, settings, *, now=None, acquired_after=None):
+    """Check compute facts at receipt and again when their age matters."""
+    now = time.time() if now is None else now
+    if not isinstance(observed, dict) or host(observed['hostname']) != host(expected_host):
+        raise ValueError('Observation belongs to a different physical host.')
+    for key in ('started_at', 'observed_at', 'cpu_count', 'busy_cpu_cores',
+                'host_busy_cpu_cores', 'memory_total_bytes', 'memory_available_bytes',
+                'memory_pressure', 'other_process_count', 'other_process_cpu_seconds'):
+        if not number(observed[key]):
+            raise ValueError('Incomplete or invalid node observation: '+key)
+    start, end = observed['started_at'], observed['observed_at']
+    if (end-start < settings['sample_seconds']*.8 or end > now+2
+            or now-end > settings['max_age_seconds']
+            or acquired_after is not None and start < acquired_after-2):
+        raise ValueError('Stale observation or invalid collection clock.')
+    if any(observed.get('coverage', {}).get(key) is not True
+           for key in ('cpu', 'memory', 'processes', 'pressure')):
+        raise ValueError('Actual-node observation has incomplete coverage.')
+    if (type(observed['cpu_count']) is not int or observed['cpu_count'] < 1
+            or type(observed['other_process_count']) is not int
+            or type(observed['memory_total_bytes']) is not int
+            or type(observed['memory_available_bytes']) is not int
+            or observed['busy_cpu_cores'] > observed['cpu_count']
+            or observed['memory_available_bytes'] > observed['memory_total_bytes']
+            or observed['memory_pressure'] > 1):
+        raise ValueError('Inconsistent actual-node observations.')
+
+
 def physical(observed, expected_host, settings, *, memory_bytes, threads, sharing,
              now=None, acquired_after=None):
     """Return one dated eligibility judgement; unavailable is never idle."""
-    now = time.time() if now is None else now
     try:
-        if not isinstance(observed, dict) or host(observed['hostname']) != host(expected_host):
-            raise ValueError('Observation belongs to a different physical host.')
-        for key in ('started_at', 'observed_at', 'cpu_count', 'busy_cpu_cores',
-                    'host_busy_cpu_cores', 'memory_total_bytes', 'memory_available_bytes',
-                    'memory_pressure', 'other_process_count', 'other_process_cpu_seconds'):
-            if not number(observed[key]):
-                raise ValueError('Incomplete or invalid node observation: '+key)
-        start, end = observed['started_at'], observed['observed_at']
-        if (end-start < settings['sample_seconds']*.8 or end > now+2
-                or now-end > settings['max_age_seconds']
-                or acquired_after is not None and start < acquired_after-2):
-            raise ValueError('Stale observation or invalid collection clock.')
-        if any(observed.get('coverage', {}).get(key) is not True
-               for key in ('cpu', 'memory', 'processes', 'pressure')):
-            raise ValueError('Actual-node observation has incomplete coverage.')
-        if (type(observed['cpu_count']) is not int or observed['cpu_count'] < 1
-                or type(observed['other_process_count']) is not int
-                or type(observed['memory_total_bytes']) is not int
-                or type(observed['memory_available_bytes']) is not int
-                or observed['busy_cpu_cores'] > observed['cpu_count']
-                or observed['memory_available_bytes'] > observed['memory_total_bytes']
-                or observed['memory_pressure'] > 1):
-            raise ValueError('Inconsistent actual-node observations.')
+        validate_observation(observed, expected_host, settings, now=now, acquired_after=acquired_after)
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         return dict(status='unavailable', reason=str(error))
     reasons = []
@@ -275,6 +334,56 @@ def cpus(value):
     raise ValueError('Invalid native CPU amount.')
 
 
+def chunk_constraints(snapshot, overrides=None):
+    return {key: value for key, value in {
+        **snapshot['server_attributes'].get('default_chunk', {}),
+        **snapshot['queue_attributes'].get('default_chunk', {}), **(overrides or {})}.items()
+        if key not in ('host', 'ncpus', 'mpiprocs', 'ompthreads', 'mem')}
+
+
+def _resource_matches(kind, available, assigned, requested):
+    # PBS resource definitions distinguish numeric consumables from labels.
+    # Numeric-looking strings are still labels when the native type is string.
+    if kind in ('long', 'float', 'size'):
+        def amount(value):
+            if kind == 'long':
+                return cpus(value)
+            if kind == 'size':
+                return memory(value)
+            if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                raise ValueError('Invalid native floating resource.')
+            value = float(value)
+            if not number(value):
+                raise ValueError('Invalid native floating resource.')
+            return value
+        demand = amount(requested)
+        return amount(0 if available is None else available) - amount(assigned) >= demand
+    if kind == 'boolean':
+        def boolean(value):
+            if value is None:
+                return False  # PBS treats an unset Boolean resource as false.
+            if str(value).lower() not in ('true', 'false', '1', '0'):
+                raise ValueError('Invalid native Boolean resource.')
+            return str(value).lower() in ('true', '1')
+        return boolean(available) == boolean(requested)
+    if kind == 'string':
+        if available is None:
+            return False
+        if not isinstance(available, str) or not isinstance(requested, str):
+            raise ValueError('Ambiguous native string encoding.')
+        return available == requested
+    if kind == 'string_array':
+        # OpenPBS encodes the available array as comma-separated strings. A
+        # chunk asks for one exact, case-sensitive entry. JSON auto-conversion
+        # of a label into a number/array cannot establish its original bytes.
+        if available is None:
+            return False
+        if not isinstance(available, str) or not isinstance(requested, str):
+            raise ValueError('Unsupported native string-array observation.')
+        return requested in available.split(',')
+    raise ValueError('Unsupported or missing native resource type.')
+
+
 def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constraints=None):
     """Check supported single-chunk PBS constraints, retaining shared owners.
 
@@ -287,11 +396,8 @@ def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constrain
             return dict(status='busy', reason='PBS queue is not enabled and started')
         if queue.get('queue_type', 'Execution') != 'Execution':
             raise ValueError('Qualify an existing execution queue for this placement path.')
-        constraints = {**snapshot['server_attributes'].get('default_chunk', {}),
-                       **queue.get('default_chunk', {}), **(constraints or {})}
         # Explicit resource operands override default chunks, as in qsub.
-        constraints = {key: value for key, value in constraints.items()
-                       if key not in ('host', 'ncpus', 'mpiprocs', 'ompthreads', 'mem')}
+        constraints = chunk_constraints(snapshot, constraints)
         for key, requested, parse in (('ncpus', threads, cpus), ('mem', memory_bytes, memory)):
             maximum = queue.get('resources_max', {}).get(key)
             minimum = queue.get('resources_min', {}).get(key)
@@ -316,8 +422,11 @@ def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constrain
                 reasons.append('native vnode unavailable'); continue
             if node.get('queue') and node['queue'] != snapshot['queue'].split('@')[0]:
                 reasons.append('native vnode belongs to a different queue'); continue
-            if any(str(resource(name, 'resources_available', key)[1]).lower() != str(value).lower()
-                   for key, value in constraints.items()):
+            def matches(key, value):
+                owner, available = resource(name, 'resources_available', key)
+                _, assigned = resource(owner, 'resources_assigned', key)
+                return _resource_matches(snapshot.get('resource_types', {}).get(key), available, assigned, value)
+            if not all(matches(key, value) for key, value in constraints.items()):
                 reasons.append('native queue/chunk constraint mismatch'); continue
             cpu_owner, capacity = resource(name, 'resources_available', 'ncpus')
             _, assigned = resource(cpu_owner, 'resources_assigned', 'ncpus')

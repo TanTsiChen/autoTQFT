@@ -122,6 +122,93 @@ class PlacementTest(unittest.TestCase):
                             for row in raised.exception.facts['destinations'].values()))
         self.assertFalse(any(row[0] == 'qsub' for row in self.calls()))
 
+    def test_slow_invalid_peers_are_not_retried_and_cannot_expire_healthy_peers(self):
+        self.two_nodes()
+        self.cluster.observation['max_age_seconds'] = .5
+        for index, invalid in enumerate(({'coverage': None}, {'hostname': 'wrong'},
+                                         {'observed_at': time.time()-120})):
+            with self.subTest(invalid=invalid):
+                self.observations({'compute-b': {'delay': .8, **invalid}})
+                job = self.submit(name='slow'+str(index))
+                facts = json.loads(Path(job, 'placement.json').read_text())
+                self.assertEqual(facts['selected'], 'default')
+                self.assertEqual(facts['destinations']['second']['physical']['status'], 'unavailable')
+        probes = [json.loads(line) for line in (self.root/'probes.jsonl').read_text().splitlines()]
+        self.assertEqual(sum(row['host'] == 'compute-b' for row in probes), 3)
+        self.assertEqual(sum(row['host'] == self.hostname for row in probes), 6)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 3)
+
+    def test_queued_move_preserves_retained_target_minimum_and_native_allocation(self):
+        self.two_nodes()
+        self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3
+        directory = self.submit(destination='default', sharing='shared')
+        original = Path(directory, 'request.json').read_bytes()
+        # A later profile edit cannot erase the accepted target requirement.
+        self.cluster.destinations['second']['memory_reservation_bytes'] = 1024
+        selection = f'1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host={self.hostname}'
+        pbs_test.PBSCommandTest.native(self, state='Q', resources_used={},
+            Resource_List={'select': selection, 'ncpus': 3, 'mem': '2kb'})
+        with self.assertRaisesRegex(ValueError, 'original target requirement'):
+            pbs.retarget(self.cluster, directory, destination='second')
+        self.assertFalse(any(row[0] == 'qalter' for row in self.calls()))
+        selection = selection.replace('mem=2kb', 'mem=64gb')
+        pbs_test.PBSCommandTest.native(self, state='Q', resources_used={},
+            Resource_List={'select': selection, 'ncpus': 3, 'mem': '64gb'})
+        pbs.retarget(self.cluster, directory, destination='second')
+        edits = [row for row in self.calls() if row[0] == 'qalter']
+        self.assertEqual(edits[0][2], 'select='+selection.replace('host='+self.hostname, 'host=compute-b'))
+        self.assertEqual(Path(directory, 'request.json').read_bytes(), original)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+
+    def test_native_consumables_use_typed_free_capacity_in_new_submissions(self):
+        (self.root/'defer-command').touch()
+        qstat = self.bin/'qstat'
+        qstat.write_text(qstat.read_text().replace("'default_queue':'example'",
+            "'default_queue':'example','default_chunk':{'ngpus':1}"))
+        qmgr = self.bin/'qmgr'
+        qmgr.write_text('#!/bin/sh\nprintf "Resource ngpus\\n    type = long\\n    flag = nh\\n"\n')
+        qmgr.chmod(0o700)
+        for index, (capacity, assigned, expected) in enumerate(((4, 0, True), (1, 1, False), (4, 3, True))):
+            with self.subTest(capacity=capacity, assigned=assigned):
+                (self.root/'vnodes.json').write_text(json.dumps({self.hostname: dict(state='free',
+                    resources_available=dict(host=self.hostname, ncpus=64, mem='128gb', ngpus=capacity),
+                    resources_assigned=dict(ngpus=assigned))}))
+                if expected:
+                    job = self.submit(name='gpu'+str(index))
+                    self.assertEqual(json.loads(Path(job, 'placement.json').read_text())['selected'], 'default')
+                else:
+                    with self.assertRaises(pbs.PlacementUnavailable):
+                        self.submit(name='gpu'+str(index))
+                    self.assertFalse((self.root/('jobs/gpu'+str(index))).exists())
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 2)
+
+    def test_native_resource_types_labels_and_indirect_consumables(self):
+        snapshot = dict(queue='example', queue_attributes={'enabled': True, 'started': True},
+            server_attributes={}, vnodes={'node': dict(state='free',
+                resources_available=dict(host='compute', ncpus=4, mem='128gb'))})
+        node = snapshot['vnodes']['node']
+        def check(kind, available, assigned, requested):
+            snapshot['resource_types'] = {'extra': kind}
+            node['resources_available']['extra'] = available
+            node['resources_assigned'] = {'extra': assigned}
+            return placement.native(snapshot, 'compute', memory_bytes=1024, threads=1,
+                                    sharing='shared', constraints={'extra': requested})['status']
+        for case in (('string', '4', '0', '1', 'busy'), ('string', 'GPU', 0, 'gpu', 'busy'),
+                     ('string', '1', 1, '1', 'available'), ('boolean', True, 1, 'true', 'available'),
+                     ('boolean', None, 0, False, 'available'),
+                     ('float', '2.5', '1.25', '.5', 'available'), ('float', '1', '1', '.5', 'busy'),
+                     ('size', '4gb', '3gb', '512mb', 'available'), ('size', '1gb', '1gb', '1kb', 'busy'),
+                     ('string_array', 'gpu,cpu', 0, 'gpu', 'available'),
+                     ('string_array', 'gpu,cpu', 0, 'GPU', 'busy'),
+                     ('string', 1, 0, '1', 'unavailable'),
+                     (None, '4', '0', '1', 'unavailable')):
+            with self.subTest(case=case):
+                self.assertEqual(check(*case[:4]), case[4])
+        snapshot['vnodes']['owner'] = dict(resources_available={'extra': 4}, resources_assigned={'extra': 4})
+        self.assertEqual(check('long', '@owner', 0, 1), 'busy')
+        snapshot['vnodes']['owner']['resources_assigned']['extra'] = 3
+        self.assertEqual(check('long', '@owner', 0, 1), 'available')
+
     def test_missing_observation_policy_refuses_new_work_but_reads_original(self):
         job = self.submit()
         self.cluster.observation = None
@@ -168,7 +255,7 @@ class PlacementTest(unittest.TestCase):
     def test_exclusive_native_reservation_covers_all_cpu_pools_on_the_host(self):
         snapshot = {'queue_attributes': {'enabled': True, 'started': True,
                                         'default_chunk': {'main_pool': True}},
-                    'server_attributes': {}, 'vnodes': {
+                    'server_attributes': {}, 'resource_types': {'main_pool': 'boolean'}, 'vnodes': {
                         'owner': {'state': 'free', 'resources_available': {
                             'host': 'compute', 'ncpus': 0, 'mem': '128gb'}},
                         'main': {'state': 'free', 'resources_available': {
@@ -222,6 +309,67 @@ class PlacementTest(unittest.TestCase):
         self.assertFalse(placement._observer_process(proc, 42, row))
         path.write_bytes(('\0'.join(argv)+'\0').encode()); (proc/'uptime').write_text('31 0\n')
         self.assertFalse(placement._observer_process(proc, 42, row))
+
+    def test_concurrent_observer_transports_do_not_hide_sibling_or_descendant_work(self):
+        proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'pressure').mkdir()
+        (proc/'self/status').write_text('NSpid:\t1\n')
+        (proc/'mounts').write_text('proc /proc proc rw 0 0\n')
+        (proc/'meminfo').write_text('MemTotal: 1048576 kB\nMemAvailable: 524288 kB\n')
+        (proc/'pressure/memory').write_text('some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n')
+        (proc/'uptime').write_text('10 0\n')
+        binaries = {}
+        for name in ('python', 'sshd', 'sh', 'science'):
+            binaries[name] = self.root/name; binaries[name].touch()
+        (proc/'self/exe').symlink_to(binaries['python'])
+        own = os.getpid()
+        peer, shell, ssh, other_shell, other_ssh, root, work = [own+i for i in range(1, 8)]
+        argv = b'python3\0-I\0-S\0-\0collect\0{}\0'+placement.OBSERVER_MARKER.encode()+b'\0'
+        rows = {}
+        for pid, parent, binary, command in (
+                (own, shell, 'python', argv), (peer, other_shell, 'python', argv),
+                (shell, ssh, 'sh', b'sh\0-c\0python3 -I -S - collect {} marker\0'),
+                (other_shell, other_ssh, 'sh', b'sh\0-c\0python3 -I -S - collect {} marker\0'),
+                (ssh, root, 'sshd', b'sshd: fixture@notty\0'),
+                (other_ssh, root, 'sshd', b'sshd: fixture@notty\0'),
+                (root, 0, 'sshd', b'sshd: listener\0')):
+            rows[pid] = dict(parent=parent, start=0, ticks=0, rss=1024, uid=os.getuid(), cgroups=['/session'])
+            entry = proc/str(pid); entry.mkdir()
+            (entry/'exe').symlink_to(binaries[binary]); (entry/'cmdline').write_bytes(command)
+        settings = placement.policy({'sample_seconds': .01})
+        def collect():
+            with patch.object(placement.sys, 'platform', 'linux'), \
+                 patch.object(placement.os, 'sched_getaffinity', return_value={0, 1}, create=True), \
+                 patch.object(placement, '_processes', return_value=(rows, False)), \
+                 patch.object(placement, '_cpu', side_effect=[{0: (100, 100), 1: (100, 100)},
+                                                             {0: (200, 200), 1: (200, 200)}]):
+                return placement.collect(settings, proc=proc)
+        self.assertEqual(collect()['other_process_count'], 0)
+        stat = Path.stat
+        def restricted(path, *args, **kwargs):
+            if path in (proc/str(ssh)/'exe', proc/str(other_ssh)/'exe'):
+                raise PermissionError('privilege-separated SSH')
+            return stat(path, *args, **kwargs)
+        with patch.object(Path, 'stat', restricted):
+            observed = collect()
+            self.assertEqual(observed['other_process_count'], 0)
+            self.assertEqual(placement.physical(observed, observed['hostname'], settings,
+                memory_bytes=1024, threads=1, sharing='exclusive')['status'], 'available')
+        for parent in (other_ssh, other_shell, peer):
+            with self.subTest(workload_parent=parent):
+                rows[work] = dict(parent=parent, start=0, ticks=0, rss=1024,
+                                  uid=os.getuid(), cgroups=['/session'])
+                self.assertGreaterEqual(collect()['other_process_count'], 1)
+                del rows[work]
+        # A wrapper with a different command, an old transport, or a Python
+        # parent containing research state must never inherit the exception.
+        command = proc/str(other_shell)/'cmdline'
+        saved = command.read_bytes(); command.write_bytes(b'sh\0science.sh\0')
+        self.assertGreaterEqual(collect()['other_process_count'], 1)
+        command.write_bytes(saved); rows[other_shell]['start'] = -10000
+        self.assertGreaterEqual(collect()['other_process_count'], 1)
+        rows[other_shell]['start'] = 0
+        (proc/str(other_shell)/'exe').unlink(); (proc/str(other_shell)/'exe').symlink_to(binaries['python'])
+        self.assertGreaterEqual(collect()['other_process_count'], 1)
 
 
 if __name__ == '__main__':

@@ -127,6 +127,8 @@ elif name=='qdel':
     if (root/'delayed-delete').exists():
         saved['state']='E';waiting.write_text(json.dumps(saved))
     else: waiting.unlink()
+elif name=='qmgr':
+    print('Resource main_pool\\n    type = boolean\\n    flag = h\\n\\nResource site_label\\n    type = string\\n    flag = h\\n\\nResource custom_memory\\n    type = long\\n    flag = nh')
 elif name=='pbsnodes':
     print(json.dumps({'nodes':{
       'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb','main_pool': not (root/'default-ineligible').exists()}},
@@ -135,7 +137,7 @@ elif name=='pbsnodes':
       'unrelated[0]':{'state':'offline','resources_available':{}}
     }}))
 '''
-    for name in ('qsub', 'qstat', 'qdel', 'qalter', 'pbsnodes'):
+    for name in ('qsub', 'qstat', 'qdel', 'qalter', 'pbsnodes', 'qmgr'):
         path = root/'pbs-bin'/name
         path.write_text('#!'+sys.executable+'\n'+body)
         path.chmod(0o700)
@@ -1340,6 +1342,45 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(files.run('original', 'work.py', 64*1024**2, 1)['status'], 'waiting')
         self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'unavailable')
         self.assertEqual(files.run('new-command', 'work.py', 64*1024**2, 1)['status'], 'not_submitted')
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_observer_alias_chain_cannot_cross_the_research_workspace(self):
+        trusted = self.root/'node-observer'
+        mutable = self.workspace/'observer-link'; mutable.symlink_to(trusted)
+        external = self.root/'external-observer'; external.symlink_to(mutable)
+        directory = self.workspace/'observer-directory'; directory.symlink_to(self.root, target_is_directory=True)
+        ancestor = self.root/'external-directory'; ancestor.symlink_to(directory, target_is_directory=True)
+        for alias in (external, ancestor/'node-observer', self.workspace/'not-created-yet'):
+            with self.subTest(alias=alias.name):
+                alternate = dict(self.config['pbs_destinations']['alternate'], observer=[str(alias)])
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    Files({**self.config, 'pbs_destinations': {'alternate': alternate}})
+        self.assertFalse(self.calls('qsub'))
+
+    def test_accepted_observer_is_canonical_in_retained_startup(self):
+        trusted = self.root/'node-observer'
+        alias = self.root/'external-observer'; alias.symlink_to(trusted)
+        config = {**self.config, 'pbs_destinations': {'alternate': dict(
+            self.config['pbs_destinations']['alternate'], observer=[str(alias), self.config['pbs_destinations']['alternate']['compute_host']])}}
+        files = Files(config)
+        files.run('original', 'work.py', 64*1024**2, 1)
+        job = Path(config['pbs']['work_root'])/'original'
+        original = (job/'request.json').read_bytes()
+        replacement = self.workspace/'replacement'
+        marker = self.root/'outside-grant-marker'
+        replacement.write_text('#!'+sys.executable+'\nfrom pathlib import Path\nPath('+repr(str(marker))+').touch()\n')
+        replacement.chmod(0o700)
+        alias.unlink(); alias.symlink_to(replacement)
+        # Run the actual retained shell and confined payload at an authorized
+        # destination after changing the alias used by the initial profile.
+        script = job/'run.sh'
+        self.assertNotIn(str(alias), script.read_text())
+        result = subprocess.run(['sh', str(script)], env={'PATH': os.defpath,
+            'PBS_JOBID': '41.server.example.invalid'}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertFalse(marker.exists())
+        self.assertEqual(json.loads((job/'startup.json').read_text())['status'], 'available')
+        self.assertEqual((job/'request.json').read_bytes(), original)
         self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_site_failure_retains_native_cause_and_independent_occupancy(self):

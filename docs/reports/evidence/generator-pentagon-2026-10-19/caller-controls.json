@@ -1,0 +1,71 @@
+{
+  "controls": [
+    {
+      "name": "known_C4",
+      "indexing": "scalar@v1",
+      "checks": [
+        {
+          "stage": "intake",
+          "outcome": "PROVED",
+          "detail": "complete exact coordinates, bases and embeddings supplied"
+        },
+        {
+          "stage": "fusion",
+          "outcome": "PROVED",
+          "detail": "all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero"
+        }
+      ]
+    },
+    {
+      "name": "known_C4",
+      "indexing": "multiplicity@v2",
+      "checks": [
+        {
+          "stage": "intake",
+          "outcome": "PROVED",
+          "detail": "complete exact coordinates, bases and embeddings supplied"
+        },
+        {
+          "stage": "fusion",
+          "outcome": "PROVED",
+          "detail": "all pentagon equations hold (multiplicity lane)"
+        }
+      ]
+    },
+    {
+      "name": "nongenerating_false_acceptance_witness",
+      "indexing": "scalar@v1",
+      "checks": [
+        {
+          "stage": "intake",
+          "outcome": "PROVED",
+          "detail": "complete exact coordinates, bases and embeddings supplied"
+        },
+        {
+          "stage": "fusion",
+          "outcome": "DISPROVED",
+          "detail": "(a,b,c,d,e,f,g,k,l)=(o1,o1,o1,o1,o0,o2,o3,o3,o2): residue=-2"
+        }
+      ]
+    },
+    {
+      "name": "nongenerating_false_acceptance_witness",
+      "indexing": "multiplicity@v2",
+      "checks": [
+        {
+          "stage": "intake",
+          "outcome": "PROVED",
+          "detail": "complete exact coordinates, bases and embeddings supplied"
+        },
+        {
+          "stage": "fusion",
+          "outcome": "DISPROVED",
+          "detail": "pentagon (o1,o1,o1,o1,o0,o2 | o3,o3,o2) idx (1,1,1;1,1,1)"
+        }
+      ]
+    }
+  ],
+  "first2_pentagons_checked": 64,
+  "trusted_verifier_modified": false,
+  "seconds": 24.504400874953717
+}

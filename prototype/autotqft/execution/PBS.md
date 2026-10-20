@@ -67,6 +67,25 @@ qualifies the optional reservation through seven real native commands on two
 authorized destinations, including cross-pool contention and hosted re-entry.
 Automatic initial node-pool placement and wider deployment remain separate.
 
+Direct callers restrict each command's `compute_hosts` to destinations where
+its exact inputs, workspace and runtime are available. The hosted
+`research_run` operation exposes the same restriction as `eligible_destinations`,
+a nonempty subset of the names returned by `research_site`. Include the initially
+selected `destination` (or `default` when omitted). For example, a follow-up
+using a state retained only at `default` supplies
+`eligible_destinations=["default"]`. Omission preserves all of the invocation's
+granted destinations, so it is appropriate only when the command can use them.
+
+The common PBS owner retains the resulting host set in the original request;
+its existing startup and queued-job adjustment checks enforce that set.
+`research_job` reports the original `eligible_destinations` using the current
+grant names. Re-entry or a changed grant cannot widen the original job, and
+repeating its name with different eligibility refuses reuse. A new command may
+use another destination after the caller establishes the exact input's
+availability there. The executor neither inspects scientific arrays nor copies
+them; identical path strings do not establish availability. This restriction
+does not implement scheduler-selected initial pool placement.
+
 The caller explicitly selects the executor under the
 [test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution).
 Known-light local checks do not require PBS merely because they contain numerical
@@ -175,6 +194,13 @@ optional host list authorizes later queued-job retargeting; it does not yet let
 PBS choose the initial host from that list. The shared pool-placement gap is
 tracked in [#346](https://github.com/TanTsiChen/autoTQFT/issues/346); configuring
 more single-host profiles alone does not resolve concurrent host selection.
+An omitted hosted `destination` selects `default`; independent commands may
+already select different granted destinations explicitly. Improve shared
+placement using the existing cluster configuration, without requiring new site
+labels or queues. A caller-side availability check is a placement hint, not an
+allocation: PBS still owns resource admission and queueing when observations
+become stale or callers choose the same host. Receive actual concurrent
+distribution and input locality before claiming this gap resolved.
 PBS can still
 queue an accepted request if availability changes; it is never replaced with a
 login or other owner's host. Before the scientific command starts, the foreground script requires a
@@ -193,9 +219,12 @@ access controls.
 Deployment qualifies each owner's runtime, host assignment and site behavior;
 routine jobs reuse that setup. Requalify the relevant part after a setup change
 or contrary observations, rather than reinstalling or repeating full scientific
-environment controls for each submission. Routine reviews check the current
-allocation, occupancy and command progress as needed. Profile loading performs
-no host probing, package installation or scientific qualification.
+environment controls for each submission. Each new placement decision refreshes
+the selected candidates' actual compute-node occupancy as well as PBS allocation
+records. Observing a previous task, profile or controller is not that check.
+Routine progress reviews continue to inspect allocation, occupancy and command
+progress as needed. Profile loading performs no host probing, package installation
+or scientific qualification.
 
 Supply the command's resource request under the selected execution policy.
 Shared-host and whole-host requests use this same submission interface; C adds
@@ -203,19 +232,36 @@ no scientific estimator or role classifier. Account for all simultaneously
 resident processes and required headroom. A whole-host reservation may exceed
 predicted demand, and neither value proves runtime enforcement.
 
-Use the site's qualified accounting and permitted occupancy observations.
-Native `free` state reports schedulable resources, not absence of outside-PBS
-computation. Site-specific monitoring is optional: a scheduler-managed site
-does not need a bespoke node script merely to submit. On a mixed-use site,
-account for known untracked load and preserve uncertainty when observations
-are unavailable. Do not equate unknown occupancy with either idle capacity or
-physical infeasibility. An occupancy snapshot is not a reservation, and routine
-system services do not require exactly zero host load. Observation and job
-control belong at the shared execution boundary, not in separate lane helpers.
+For every new command, use current observations originating on each candidate
+physical compute node to decide whether it can accept that command. Check CPU
+activity and computational processes, usable/available memory and memory pressure,
+and the task's resource and isolation requirements. Include processes outside
+PBS. The observation must identify the actual compute host, its time and any
+coverage limitation; information from the login/controller host is insufficient.
+Routine system services do not require exactly zero load. PBS reservations and
+native state remain necessary allocation evidence but cannot replace this check:
+native `free` is not evidence of physical idleness.
+
+The access method is site-specific; obtaining the compute-local information is
+required. Reuse permitted read-only access or qualified existing telemetry, with
+no requirement for new PBS labels, queues or a privileged monitoring service.
+An absent, failed, stale or incomplete observation cannot qualify a node as
+available. Select another fully observed eligible node or report that availability
+cannot be confirmed; do not fall back to the default host or scheduler-only data.
+Unconfirmed availability is not scientific failure or physical infeasibility.
+Observation and job control belong at the common execution boundary.
+
+The current hosted `pbs_observer` hook is optional in configuration and returns
+an explicit unknown when absent; `run` does not invoke it automatically. Those
+facts describe the remaining implementation gap under #346, not permission to
+omit physical observation. #246 qualifies actual-node observation coverage and
+resource limits; #346 must consume it on every new placement. Original-job
+reconnection/reuse must not cause a new placement or duplicate submission.
 
 Other users may start processes outside PBS at any time, including after our
 allocation begins. Scheduler reservations and a `free` node status describe
-PBS accounting, not guaranteed physical isolation. A pre-start observation
+PBS accounting, not guaranteed physical isolation. Even a native PBS reservation
+cannot exclude processes that bypass its controls. A pre-start observation
 cannot establish availability for the rest of the calculation. During ordinary
 progress reviews, the research agent considers actual memory pressure, CPU/load
 observations and numerical output together, rather than interpreting contention
@@ -231,16 +277,21 @@ cluster's access controls and resource limits, not another scheduler, automatic
 yield policy or resource-management loop in C.
 
 Some sites permit SSH to a compute node only while the user has an active PBS
-allocation there. Direct compute-node SSH is neither a submission prerequisite
-nor a liveness test. Query the scheduler and available site-provided host
-observations through the submission host; use shared logs for running work.
-Obtain local mount, memory and process observations inside the assigned job,
-or through site-permitted access during that allocation. An access refusal
-alone does not establish that the node is down or the job failed. Do not bypass
-the access restriction. Stage small progress observations for later inspection
-and retain needed scientific outputs before the allocation ends.
+allocation there. Direct compute-node SSH is one possible observation transport,
+not a required implementation or a liveness test. Use existing permitted telemetry
+originating on the selected node when direct access is unavailable. If no permitted
+route can provide the required current information, report availability as
+unconfirmed instead of declaring the node idle from PBS records. Do not bypass
+access restrictions. Within an allocation, inspect the actual compute-side mount,
+memory and processes and retain small observations for later inspection. An access
+refusal alone does not establish that the node is down or the job failed. Retain
+needed scientific outputs before the allocation ends.
 
 ## Ordinary use
+
+This low-level call assumes that the caller has confirmed the selected node's
+current physical availability and input/runtime access. Automatic per-command
+observation and selection remain the implementation gap tracked in #346.
 
 ```python
 from autotqft.execution import pbs
@@ -554,15 +605,17 @@ server defaults; the raw observations retain both, without reproducing PBS's
 scheduler. Server-qualified queue names direct all three queries to that server.
 Native resource assignments and indirect references remain intact. These
 observations do not decide admission. PBS `free` alone cannot
-establish physical idleness. An optional `pbs_observer` absolute executable,
+establish physical idleness. The current interface accepts a `pbs_observer` absolute executable,
 owned by the operator outside the writable workspace, receives the physical
 host as its sole argument and returns a short observation of actual load and
 competing processes. Its path is resolved and executed on the file-owner host,
 where the grants and `Files` tools run, independently of `pbs.ssh_hops`. For a
 remote observation source, the operator supplies a local wrapper that uses the
 site-permitted transport. No local check is applied to a remote executable path.
-Without it, physical occupancy is explicitly unknown;
-a failed or retired probe is unavailable evidence, not an idle host. Probe
+Without it, physical occupancy is explicitly unknown; the current configuration
+does not require the hook. This is not enough to qualify a placement under the
+required actual-node checks above. A failed or retired probe is unavailable
+evidence, not an idle host. Probe
 availability is checked only when requesting that observation; it cannot block
 reading existing scientific files or inspecting original jobs. No scientific code or
 agent-supplied control command runs on a login node through this interface.
@@ -570,7 +623,7 @@ agent-supplied control command runs on a login node through this interface.
 Persistent queueing calls for diagnosis, not only longer review intervals.
 Research distinguishes temporary contention from incompatible queue/vnode
 configuration, then chooses an eligible, actually idle authorized destination
-or identifies the missing observation/operator action. Use
+or identifies the missing observation. Use
 `research_job(name=original, destination=selected)` to adjust an unstarted queued
 job. C calls native `qalter -l select=...` for the same PBS ID, changing only its
 host and preserving all other requested resources. Do not stop the job first

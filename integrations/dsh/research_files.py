@@ -171,7 +171,7 @@ class Files:
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)]
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
-    def run(self, name, script, memory_bytes, threads, destination=None):
+    def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None):
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -183,14 +183,22 @@ class Files:
         if self.pbs is not None:
             from autotqft.execution import pbs
             cluster = self.pbs_cluster(destination)
+            eligible = self.pbs_hosts if eligible_destinations is None else eligible_destinations
+            if eligible_destinations is not None and (
+                    not isinstance(eligible, (list, tuple)) or not eligible or
+                    any(not isinstance(key, str) or key not in self.pbs_hosts for key in eligible)):
+                raise ValueError('Use a nonempty list of authorized PBS destinations for this command.')
+            # The caller knows where its exact inputs and runtime are available.
+            # Narrow the existing original-job authorization, including later
+            # qalter and launch checks; do not introduce another placement owner.
             try:
                 pbs.submit(cluster, name, command, cwd=str(self.workspace),
                            memory_bytes=memory_bytes, threads=threads, env=env,
-                           compute_hosts=list(self.pbs_hosts.values()))
+                           compute_hosts=[self.pbs_hosts[key] for key in eligible])
             except (OSError, subprocess.SubprocessError) as error:
                 return control_unavailable(name, 'submit', error)
             return self.pbs_job(name)
-        if destination is not None:
+        if destination is not None or eligible_destinations is not None:
             raise ValueError('Destination selection applies to PBS commands.')
         from autotqft.execution import local
         self.pool.resolve(strict=True)
@@ -353,6 +361,10 @@ class Files:
         result.update(name=job.name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
         result['reservation'] = {'memory_bytes': request.get('memory_reservation_bytes', request['memory_bytes'])}
+        eligible = {host.lower().split('.')[0] for host in
+                    request.get('compute_hosts', [request['compute_host']])}
+        result['eligible_destinations'] = [key for key, host in self.pbs_hosts.items()
+                                           if host.lower().split('.')[0] in eligible]
         result['submitted_destination'] = next((key for key, host in self.pbs_hosts.items()
                                                 if host.lower().split('.')[0]
                                                 == request['compute_host'].lower().split('.')[0]), None)

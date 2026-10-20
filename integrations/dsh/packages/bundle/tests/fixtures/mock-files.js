@@ -19,6 +19,11 @@ class FileMock extends LlmAdapter {
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const completed = results.some(r => r.status === 'completed')
+    const eligible = process.env.AUTOTQFT_MOCK_FILES_ELIGIBLE
+      ? JSON.parse(process.env.AUTOTQFT_MOCK_FILES_ELIGIBLE) : undefined
+    if (eligible && completed && !results.some(r => r.status === 'completed'
+        && JSON.stringify(r.eligible_destinations) === JSON.stringify(eligible)))
+      throw new Error('The original command lost its input-locality restriction')
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
     const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
     if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
@@ -67,6 +72,7 @@ class FileMock extends LlmAdapter {
       operation = 'write'; args = { path: 'check.py', text: `import os\nfrom pathlib import Path\nassert not any(k in os.environ for k in ('CODEX_HOME','AUTOTQFT_CODEX_HOME','OPENAI_API_KEY','AUTOTQFT_COMPARISON_TASK'))\nassert Path(${JSON.stringify(process.env.AUTOTQFT_MOCK_FILES_INPUT)}).read_text() == 'selected original'\nPath('observation.txt').write_text('read selected original; authentication absent')\nprint('COMPLETED_CONTROL')\n` }
     } else if (!resumed && this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
+      if (eligible) args.eligible_destinations = eligible
     } else if (!completed) {
       const failure = results.find(r => ['failed', 'stopped', 'interrupted'].includes(r.status))
       if (failure) throw new Error(JSON.stringify(failure))

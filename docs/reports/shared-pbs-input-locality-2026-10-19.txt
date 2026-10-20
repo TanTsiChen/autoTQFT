@@ -1,0 +1,139 @@
+Shared PBS input locality and initial-placement receiving
+19 October 2026 UTC; full-chain owner; base main 1f0e90ae9
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/346
+
+The current task has two distinct requirements: distributing independent jobs
+across authorized destinations, and per-command restrictions for retained
+inputs. This unit implements the missing hosted input restriction through the existing PBS owner.
+It does not complete #346 or add a project scheduler.
+
+Current placement behavior and operating constraint
+
+Each current submission specifies one physical host. A hosted call that omits
+destination selects default; independent calls can explicitly choose different
+granted destinations today. compute_hosts authorizes launch and later retargeting,
+but does not make the initial request a choice among those hosts. If all callers
+select the same default, whole-host reservations can serialize work there even
+when another authorized, input-ready destination has sufficient capacity.
+Pinning a particular job is not itself a defect: a follow-up reading node-local
+MPS or ED data may require exactly that host.
+
+Read-only observations of both configured PBS routes succeeded. The common
+operator authority is unchanged. On the first route, the available non-host
+labels distinguish CPU pools. Matching resource signatures extend beyond each
+authorized physical-host set; the separate dedicated queue contains neither
+set. On the second route, the selected queue includes eight physical hosts
+outside its two-host grant. It supplies no custom resource that narrows that
+queue to the existing grant. A queue name alone therefore does not establish
+authorized placement on either route. These are dated native observations,
+not physical-occupancy or scheduling-throughput measurements.
+
+These observations rule out simply removing host= with the inspected existing
+selectors. They do not establish that project-side distribution is impossible.
+The operating constraint is to use existing cluster configuration without
+requiring new administrator-created PBS labels or queues. The earlier plan to
+wait for such a selector is withdrawn.
+
+The shared submission boundary must refresh candidate observations and choose
+a destination for each genuinely new command, instead of silently inheriting a
+session-wide default. It needs current compute-local CPU, memory and process
+observations, including work outside PBS, together with native allocation records.
+PBS free state, absent accounting or a login-host observation cannot establish
+that a compute node is available. Missing, failed, stale or incomplete physical
+observations must exclude that node from an availability claim. If no eligible
+node can be confirmed, report that condition rather than selecting the default.
+No new site labels, queues or privileged monitoring service are required.
+
+PBS retains resource reservation, allocation and queueing for the work it manages.
+An availability observation is a dated snapshot, never a reservation: simultaneous
+callers can select the same host and their requests must still queue safely.
+PBS reservations cannot prevent processes started outside its controls. A useful
+implementation must receive actual distribution and contention behavior; a
+check-then-pin heuristic alone does not prove that problem solved. Preserve each
+command's input/runtime eligibility, original job identity and existing resource
+policy. Do not add project-owned capacity locks, a second queue or per-lane
+schedulers. No site setting, profile, accepted request or original scientific
+job was changed for this audit.
+
+Implemented responsibility
+
+The direct PBS API already retains per-command compute_hosts and checks them
+before launch and queued-job retargeting. The file host previously passed every
+invocation destination on each submission, so a caller could not narrow one
+follow-up while retaining broader destinations for other work in that session.
+
+research_run now accepts eligible_destinations: a nonempty subset of the names
+from research_site. It maps those names through the existing grant and passes
+the selected physical hosts to the existing PBS request constructor. The
+initial destination must remain in that set. research_job presents the original
+restriction using current grant names. The existing immutable request,
+unchanged-name comparison, startup guard and retarget authorization enforce it;
+there is no new receipt, registry, placement controller or scientific parser.
+
+A follow-up using data retained only at default supplies
+eligible_destinations=["default"]. The caller must establish availability of
+the exact inputs, workspace and runtime before including another destination.
+Equal path strings do not establish equal data. Omission preserves all current
+invocation grants and the behavior of existing unrestricted requests. It is
+appropriate only for work whose inputs and runtime are available throughout
+those grants. Repeating a restricted original without its restriction refuses
+reuse; it cannot widen or replace that job.
+
+Validation
+
+Five new controls fail before the change because the host cannot express the
+restriction. All 152 focused PBS, hosted-PBS and ordinary-file controls pass
+afterward. They exercise a queued original, nondefault input ownership, invalid
+or ungranted subsets, cold re-entry, attempted widening, lost submission replies
+and a separate remote file owner. Restrictions survive while original bytes,
+job identity and once-only submission are preserved. Existing controls retain
+unrestricted portability, queued/start races, native control failures and
+unknown occupancy behavior. TypeScript compilation and 18 DSH checks pass,
+including actual direct/remote PBS-host composition with the new restriction,
+native context re-entry and the existing lost-observation control. The initial
+DSH attempt lacked the already installed package-manager launcher on PATH;
+restoring the existing private tool path resolved setup without a source change.
+
+Native receiving uses committed implementation 8d5168c5204d17c3b92d386bdceb5e5ef4c59d97
+in a small frozen source bundle and a fresh external root. A direct PBS command
+creates an input on the assigned node's ext4 temporary storage. A separate
+confined hosted command reads that exact input without transfer; its digest
+matches, the input is unchanged and both commands exit successfully. Each
+requests one CPU and 64 MiB for this standard-library-only control. The new
+validation commands explicitly select an already qualified native CPU-pool
+queue on their existing authorized physical host; this is not automatic pool
+placement or a change to live operator profiles.
+
+Cold direct and hosted reuse preserve both original jobs. Attempts to retarget
+either original to another invocation-granted host are refused by the common
+PBS owner. Omitting the restriction when repeating the hosted name also refuses
+reuse. Original operational records remain byte-identical, and this receiving
+phase makes no submission, qalter or qdel call. The two new commands and their
+small input/output evidence remain separate from existing scientific jobs.
+Private receiving retains the producing source hashes, requests, identities,
+native observations and input digest. Publication records the final tip and
+ordinary gate separately; later report-only changes do not alter these sources.
+
+Portable fixtures and this two-command native control do not qualify
+automatic concurrent multi-host placement, scientific input interpretation,
+useful checkpoint decisions, all historical proposals or the all-17 release.
+
+Next handoff
+
+Use the current destination interfaces and permitted compute-node observation
+access to implement and qualify shared placement without a site change. Verify
+fresh local observations for each new command, PBS-free but physically busy nodes,
+failed/stale/wrong-host probes and no default fallback. Then receive independent
+direct/hosted commands distributed across existing eligible hosts. Then check
+simultaneous selection collisions, permitted sharing within aggregate native
+reservations, exclusion of unauthorized hosts and owner-constrained follow-ups.
+Any later adjustment must use the original queued-job control, preserve command
+identity and input eligibility, and handle a concurrent start or lost reply;
+never duplicate a command to probe several hosts. Qualified local observations
+must include current outside-scheduler load without claiming to prevent later
+arrivals. Receive a new idle
+controller's fixed grants; do not alter running launches. Theory and numerical
+owners retain their resource policies and scientific caller qualification. #246 retains
+payload CPU/RSS and site isolation; #236 retains consequential checkpoint
+decisions; #333 and #136 retain historical coverage and release obligations.

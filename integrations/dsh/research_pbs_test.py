@@ -1204,6 +1204,78 @@ class PBSRecoveryTest(unittest.TestCase):
             Files({**self.config, 'pbs_destinations': {'alternate': {'compute_host': 'login.example.invalid'}}}).run(
                 'invalid', 'work.py', 64*1024**2, 1)
 
+    def test_input_locality_survives_reentry_and_refuses_queued_retargeting(self):
+        waiting = self.run_job(eligible_destinations=['default'])
+        self.assertEqual(waiting['status'], 'waiting')
+        self.assertEqual(waiting['eligible_destinations'], ['default'])
+        job = self.files.pool/'original'
+        originals = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
+        cold = Files(self.config)
+        self.assertEqual(cold.run('original', 'work.py', 64*1024**2, 1,
+                                 eligible_destinations=['default']), waiting)
+        with self.assertRaisesRegex(ValueError, 'did not authorize'):
+            cold.job('original', destination='alternate')
+        for allowed in (None, ['default', 'alternate']):
+            with self.subTest(allowed=allowed), self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                cold.run('original', 'work.py', 64*1024**2, 1, eligible_destinations=allowed)
+        self.assertEqual(originals, {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()})
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+        self.assertFalse((self.workspace/'once.txt').exists())
+
+    def test_input_locality_can_select_the_nondefault_owner(self):
+        result = self.run_job(destination='alternate', eligible_destinations=['alternate'])
+        self.assertEqual(result['eligible_destinations'], ['alternate'])
+        self.assertEqual(self.wait()['status'], 'completed')
+        self.assertEqual((self.workspace/'once.txt').read_text(), 'original physical input')
+        with self.assertRaisesRegex(ValueError, 'did not authorize'):
+            Files(self.config).job('original', destination='default')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+
+    def test_input_locality_refuses_invalid_or_ungranted_destinations_before_submission(self):
+        for allowed in ([], 'default', {'default': True}, ['ungranted'], [None],
+                        ['default', 'ungranted'], ['alternate']):
+            with self.subTest(allowed=allowed), self.assertRaises(ValueError):
+                self.run_job(eligible_destinations=allowed)
+        self.assertFalse(self.calls('qsub'))
+        self.assertFalse((self.files.pool/'original').exists())
+
+    def test_input_locality_survives_an_ambiguous_submission_reply(self):
+        original = pbs.Cluster.run
+        def lose_reply(cluster, args, **options):
+            result = original(cluster, args, **options)
+            if 'qsub' in str(args):
+                raise subprocess.TimeoutExpired(['control'], 30)
+            return result
+        with patch.object(pbs.Cluster, 'run', lose_reply):
+            self.assertEqual(self.run_job(eligible_destinations=['default'])['status'],
+                             'observation_unavailable')
+        self.assertEqual(Files(self.config).job('original')['eligible_destinations'], ['default'])
+        self.assertEqual(self.run_job(eligible_destinations=['default'])['status'], 'waiting')
+        with self.assertRaisesRegex(ValueError, 'did not authorize'):
+            self.files.job('original', destination='alternate')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+
+    def test_remote_owner_preserves_input_locality_without_copying_inputs(self):
+        grants = self.root/'owner.json'; grants.write_text(json.dumps(self.config))
+        receive = self.root/'received'; receive.mkdir()
+        control = {'workspace': str(receive), 'remote': {
+            'workspace': str(self.workspace), 'read_paths': [],
+            'command': [sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(grants)]}}
+        call = lambda operation, **arguments: remote_call(control, operation, arguments)
+        submitted = call('run', name='original', script='work.py', memory_bytes=64*1024**2,
+                         threads=1, eligible_destinations=['default'])
+        self.assertEqual(submitted['eligible_destinations'], ['default'])
+        self.assertEqual(call('job', name='original')['eligible_destinations'], ['default'])
+        with self.assertRaisesRegex(RuntimeError, 'did not authorize'):
+            call('job', name='original', destination='alternate')
+        self.assertEqual(list(receive.iterdir()), [])
+        self.assertFalse((self.workspace/'once.txt').exists())
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+
     def test_adjustment_cannot_expand_a_jobs_original_authorization(self):
         files = Files({**self.config, 'pbs_destinations': {}})
         files.run('original', 'work.py', 64*1024**2, 1)

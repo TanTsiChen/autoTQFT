@@ -66,6 +66,16 @@ N/F verification and cold downstream reading. Inconsistent, underdetermined
 and nonlinear controls remain distinct. This is local tool qualification, not
 a new category, general completion algorithm, remote receiving or release.
 
+The subsequent [actual partial-F consumer](docs/reports/theory-partial-f-obstruction-2026-10-19.md#actual-partial-data-method-consumer--20-october)
+qualifies a confined method deriving the known rank-11/max-4 local obstruction
+from 34 fixed values, with original-data certificate checking and source reuse.
+It exposed [#406](https://github.com/TanTsiChen/autoTQFT/issues/406): ordinary
+partial input was blocked by category/report-only file selection. The bounded
+repair accepts explicitly selected JSON within authorized research roots;
+26 Python checks, 34 DSH checks and the common gate pass. It is not a new
+category, ring exclusion or generic solver. Independent review and merge
+remain separate.
+
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
 [bounded scientific receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)

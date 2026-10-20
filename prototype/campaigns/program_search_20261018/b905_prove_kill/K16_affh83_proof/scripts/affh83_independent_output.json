@@ -1,0 +1,10 @@
+{
+  "rref_subspaces_covered": 200787,
+  "length8_codes": 30,
+  "direct_affine_derivative_pairs": 138752,
+  "roots": 240,
+  "toral_characters": 256,
+  "d8_bracket_pairs": 12544,
+  "half_spin_pairs": 14336,
+  "peak_rss_bytes": 16384000
+}

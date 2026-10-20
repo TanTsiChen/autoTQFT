@@ -1,0 +1,27 @@
+{
+  "clifford_square_masks": 65536,
+  "length8_extension_level_sizes": [
+    1,
+    35,
+    105,
+    30
+  ],
+  "length8_codes": 30,
+  "length8_affine_derivative_pairs": 7680,
+  "length16_example_pairs": 131072,
+  "roots": 240,
+  "bracket_antisymmetry_pairs": 61504,
+  "jacobi_distinct_triples": 2511496,
+  "invariant_form_support_triples": 16932,
+  "compact_conjugation_pairs": 61504,
+  "toral_trace_distribution": {
+    "-8": 135,
+    "24": 120,
+    "248": 1
+  },
+  "singular_orbit_edges_checked": 1080,
+  "d8_bracket_pairs": 12544,
+  "half_spin_pairs": 14336,
+  "half_spin_graph_edges": 3584,
+  "peak_rss_bytes": 89161728
+}

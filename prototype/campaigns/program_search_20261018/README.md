@@ -281,7 +281,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     Lean by a frame-based route (Rounds 24–26), so **Statement L holds on E8 ⊥ E8**
     (`R28.LHoldsOnBlocks8_two`, verified on v4.35 with standard axioms only). Round 29 reduces the
     block-preserving case on any number of E8 blocks to one E8 statement, `AffH83` (no 3-dimensional
-    affine radical of the anomaly bit at rank 8), verified on v4.35. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    affine radical of the anomaly bit at rank 8), and Round 30 proves `AffH83`: **Statement L holds on
+    E8^t for every t** (`R30.LHoldsOnBlocks8_all`, verified on v4.35 with standard axioms only).
+    `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

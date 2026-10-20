@@ -2274,3 +2274,29 @@ project's `selfPairBound_of_no_exceptional hE8 …`; the current Mathlib name
 `run_cmd`-guarded one that did not take effect.  Open: `AffH83` in the case where `τ` is a
 nonzero linear functional on `P`; if it failed, an abstract bit of this shape would allow rank
 21 on four `E8` blocks (`c = 32`).
+
+## Round 30: `AffH83` proved; Statement L holds on `E8^t` for every `t` (2026-10-20)
+
+Aristotle (task 6946b28b) proved `AffH83` (`B905L_R30_AffH83`, `R30.affH83_proof`) with the
+ingredients of `B905L_R30_Pure`: `aff83_struct` (positivity, `∑ ε̂ = 0` and Parseval force the
+anomaly bit off `P` to be a hyperplane indicator), `code16` (a doubly-even self-dual code of
+length 16 has no repeated coordinates, stated for the multiplicities of a faithful 16-dim
+representation with traces in `8ℤ`), `case2_contra` and `no_quad_off`.  After the frame
+reduction the three cases (frame involution `z` in the action but not in the kernel, `z` in the
+kernel, `z` not in the action) end in `no_quad_off`, `4096 ≠ 8704`, and
+`(8 − s)² + s₀(s₀ − 1) = 8` having no integer solution.  K16 (codex, gpt-6-astra) independently
+gave a paper proof via a type-zero period and a self-dual doubly-even code of length 16
+(`../K16_affh83_proof`).
+
+Combined with Rounds 19, 28 and 29 in the local module (`B905L_R30_AffH83`, appended theorems):
+
+* `R30.blockPresL_all : ∀ f, BlockPresL f`;
+* `R30.LHoldsOnBlocks8_all : ∀ t, LHoldsOnBlocks8 t` — **Statement L holds on every orthogonal sum
+  of `t` rank-8 even unimodular lattices** (`8r ≤ 5·8t`, any lifted action, anomaly-free).
+
+Local Lean v4.35 verification: both modules build; `#print axioms` for `affH83_proof`, `code16`,
+`blockPresL_all` and `LHoldsOnBlocks8_all` lists only `propext`, `Classical.choice`, `Quot.sound`.
+Port edits: `R28.no_exceptional` in place of the slim project's `h83_target hE8`, a plain
+`attribute [-instance]` line in place of the `run_cmd` guard, and `try` on one no-progress
+`simp only`.  `lattice_core_L` (general even unimodular lattices) remains the only `sorry`; the
+docstring of `LHoldsOnBlocks8` in `B905L_R9` predates this round.

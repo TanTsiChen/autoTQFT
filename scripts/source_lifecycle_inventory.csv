@@ -670,6 +670,8 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K14_nonlattice/scrip
 prototype/campaigns/program_search_20261018/b905_prove_kill/K14_nonlattice/scripts/ternary_orbifolds.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K14_nonlattice/scripts/verify_certificates.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K15_nop53_proof/scripts/check_nop53.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K16_affh83_proof/scripts/affh83_checks.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K16_affh83_proof/scripts/check_affh83_certificate.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/a1_golay.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/archive_reused_sources.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/audit_anomaly.py,claim-scoped
@@ -876,6 +878,8 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R28_
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R29_AffPair.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R29_Core.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R29_Induct.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R30_AffH83.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R30_Pure.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Assembly.lean,claim-scoped

@@ -188,6 +188,7 @@ prototype/autotqft/numerical/hamiltonian_test.py,claim-scoped
 prototype/autotqft/numerical/local_constraint_test.py,claim-scoped
 prototype/autotqft/numerical/local_products.py,live-core
 prototype/autotqft/numerical/low_energy_test.py,claim-scoped
+prototype/autotqft/numerical/lowspace_quality_test.py,claim-scoped
 prototype/autotqft/numerical/mes.py,live-core
 prototype/autotqft/numerical/mes_test.py,claim-scoped
 prototype/autotqft/numerical/modular.py,live-core

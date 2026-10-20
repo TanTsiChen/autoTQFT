@@ -197,6 +197,11 @@ observations through bounded parallel probes. Each candidate must satisfy both
 native and physical checks. Eligible ties are distributed without a persistent
 preferred node. Every later new command observes again.
 
+If a slow or failed peer outlasts the native snapshot's validity, selection
+refreshes the responsive destinations and native snapshot once. Failed peers
+are not retried in that attempt. An expired refresh still refuses placement;
+there is no unbounded polling loop or observation reuse across new commands.
+
 The adapter sends one ordinary `select=...:host=...` request for the chosen host.
 Two callers can still observe the same available node; PBS reservations own
 that race and may queue one original. No project capacity lock, placement daemon,
@@ -328,9 +333,11 @@ needed scientific outputs before the allocation ends.
 
 ## Ordinary use
 
-This low-level call assumes that the caller has confirmed the selected node's
-current physical availability and input/runtime access. Automatic per-command
-observation and selection remain the implementation gap tracked in #346.
+The caller establishes exact input/runtime access and declares the eligible
+hosts. The common owner checks current physical and native availability and
+selects anew for this command. Qualify the site's observation routes and
+reservation policy before enabling new submissions; actual caller deployment
+and receiving remain under #346 and #246.
 
 ```python
 from autotqft.execution import pbs

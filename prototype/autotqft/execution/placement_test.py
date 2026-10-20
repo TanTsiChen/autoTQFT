@@ -72,6 +72,7 @@ class PlacementTest(unittest.TestCase):
         for override in ({'fail': True}, {'hostname': 'wrong-host'},
                          {'observed_at': time.time()-120}, {'started_at': time.time()+60},
                          {'cpu_count': True}, {'memory_available_bytes': float('nan')},
+                         {'coverage': None}, {'coverage': []}, {'coverage': 'unavailable'},
                          {'coverage': {'cpu': True, 'memory': True, 'pressure': True}}):
             with self.subTest(override=override):
                 self.observations({self.hostname: override})
@@ -94,6 +95,32 @@ class PlacementTest(unittest.TestCase):
             self.submit(destination='second', compute_hosts=[self.hostname])
         job = self.submit(compute_hosts=['compute-b.example.invalid'])
         self.assertEqual(json.loads(Path(job, 'request.json').read_text())['compute_hosts'], ['compute-b'])
+
+    def test_slow_failed_peer_cannot_age_every_responsive_destination_out_of_use(self):
+        self.two_nodes()
+        observed = pbs.observe(self.cluster)
+        observed['destinations']['second'] = {'status': 'unavailable', 'reason': 'timed out'}
+        expired = json.loads(json.dumps(observed))
+        expired['native']['observed_at'] -= 60
+        refreshed = dict(observed, destinations={'default': observed['destinations']['default']})
+        with patch.object(pbs, 'observe', side_effect=[expired, refreshed]) as probe:
+            job = self.submit()
+        self.assertEqual(probe.call_count, 2)
+        self.assertEqual(probe.call_args.kwargs['destinations'], ['default'])
+        self.assertEqual(json.loads(Path(job, 'request.json').read_text())['compute_host'], self.hostname)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+
+    def test_observation_refresh_is_bounded_and_cannot_accept_expired_native_capacity(self):
+        self.two_nodes()
+        observed = pbs.observe(self.cluster)
+        observed['native']['observed_at'] -= 60
+        with patch.object(pbs, 'observe', return_value=observed) as probe:
+            with self.assertRaises(pbs.PlacementUnavailable) as raised:
+                self.submit()
+        self.assertEqual(probe.call_count, 2)
+        self.assertTrue(all(row['native']['status'] == 'unavailable'
+                            for row in raised.exception.facts['destinations'].values()))
+        self.assertFalse(any(row[0] == 'qsub' for row in self.calls()))
 
     def test_missing_observation_policy_refuses_new_work_but_reads_original(self):
         job = self.submit()

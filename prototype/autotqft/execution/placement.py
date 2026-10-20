@@ -240,7 +240,7 @@ def physical(observed, expected_host, settings, *, memory_bytes, threads, sharin
                 or observed['memory_available_bytes'] > observed['memory_total_bytes']
                 or observed['memory_pressure'] > 1):
             raise ValueError('Inconsistent actual-node observations.')
-    except (KeyError, TypeError, ValueError) as error:
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
         return dict(status='unavailable', reason=str(error))
     reasons = []
     if threads > observed['cpu_count']:

@@ -987,7 +987,8 @@ print(os.environ['OMP_NUM_THREADS'])
         # Query/stop concerns the original request, even when future runs have
         # a different selected host or deadline in the operator's profile.
         changed = Files({**self.config, 'pbs': {**self.config['pbs'],
-            'walltime_seconds': 1200, 'compute_host': 'different.example.invalid'}})
+            'walltime_seconds': 1200, 'compute_host': 'different.example.invalid',
+            'destinations': {}}})
         result = changed.job('control', stop=True)
         self.assertTrue(result['stop_requested'])
         self.assertNotEqual(self.wait('control')['status'], 'completed')

@@ -271,8 +271,17 @@ def _select(cluster, intent, *, native_constraints=None):
     observed = observe(cluster, destinations=names)
     if ('native' in observed and cluster.observation is not None
             and time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
-        observed.pop('native')
-        observed['native_error'] = {'message': 'Native capacity observation expired during node collection.'}
+        # A slow failed peer must not permanently starve responsive nodes by
+        # aging their common native snapshot. Refresh responders once; never
+        # keep retrying a failed node or accept an expired allocation snapshot.
+        responsive = [key for key, row in observed['destinations'].items() if 'observation' in row]
+        if responsive:
+            renewed = observe(cluster, destinations=responsive)
+            observed = {**renewed, 'destinations': {**observed['destinations'], **renewed['destinations']}}
+        if ('native' in observed and
+                time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
+            observed.pop('native')
+            observed['native_error'] = {'message': 'Native capacity observation expired during node collection.'}
     candidates, rows = [], {}
     for key in names:
         node, row = cluster.destinations[key], observed['destinations'][key]

@@ -3228,6 +3228,29 @@ command receives no model credentials. Reconnection uses the same remote grants,
 workspace and original jobs. A control failure does not authorize another solve.
 This optional transport adds no scheduling or scientific decision layer.
 
+An operator-qualified transport handoff may resume the same native context.
+In the new grants, set `remote.command` to the qualified new argument list and
+`remote.previous_commands` to the exact earlier argument lists being replaced.
+The common `execution.grants` check is used by the episode caller, invocation
+preparation and the native launcher. It permits only this explicit transport
+change; local and remote workspace, read paths, runtime, execution and every other grant must
+remain equal. An unrelated permission change still requires a separate context.
+Prior episode/runtime files and invocation grants are immutable; create the
+next invocation with the new operator configuration. If access failed before
+an invocation started, retain its prepared grants and use a fresh preparation
+record for the authorized new transport. Repeated access failures with unchanged
+grants reuse that preparation. Preparation alone creates neither a new native
+conversation nor a scientific job; any earlier native context is still resumed.
+
+Changing a route is not evidence that files or accepted jobs are present there.
+Qualify the same original file owner and execution backend first. A move to a
+different site additionally requires an idle original caller, an inventory with
+no unresolved or accepted jobs to lose, byte-checked scientific inputs/workspace
+and qualified runtime visibility on the new eligible nodes. Disable new
+submissions through the old owner before resuming. Preserve the original
+conversation, physical inputs and scope; path spelling alone proves no locality.
+The handoff neither copies data nor retries a scientific command automatically.
+
 Remote-access waiting does not require inference. Before starting or resuming
 an ordinary-file role, the persistent research caller reads one directory entry
 through the original file-owner interface. If no complete owner reply arrives,
@@ -3304,7 +3327,8 @@ adapter have no native receipt and continue using their saved handoff.
 
 For a direct continuation, select the unfinished file invocation with
 `--resume-run`, the same `--file-config` grants, a fresh `--run-root`, and the
-current review message. The launcher requires unchanged workspace and grants;
+current review message. The launcher requires unchanged workspace and grants,
+apart from the explicit operator transport handoff described above;
 another role or input exposure starts a separate context. Prior tool results
 are dated observations: inspect current jobs and changed files, and reread any
 original needed for a scientific decision. The caller's attention schedule,

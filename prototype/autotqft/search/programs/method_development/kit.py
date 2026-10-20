@@ -57,6 +57,16 @@ def pentagon():
     return _math_module("autotqft_pentagon", _PENTAGON_SOURCE)
 
 
+def hexagon():
+    """Load frozen selected matrix-hexagon coordinates and signed products.
+
+    Both orientations retain every multiplicity channel. R_inverse denotes
+    inverse matrix entries, not reciprocals. The method supplies arithmetic,
+    unknowns and inverse constraints; complete outputs still need verification.
+    """
+    return _math_module("autotqft_hexagon", _HEXAGON_SOURCE)
+
+
 def rational(numerator, denominator=1):
     """Canonical exact rational literal ``{"rat": [p, q]}`` with q > 0 and gcd 1."""
     if type(numerator) is not int or type(denominator) is not int or denominator == 0:

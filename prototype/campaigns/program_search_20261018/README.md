@@ -286,7 +286,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     Rounds 31–34 (Aristotle, ported and verified on v4.35 with standard axioms only) add split
     additivity, Statement L on D16⁺ (`R33.LOnD16_holds`) and a Blichfeldt root-frame classification at
     rank 16, so **Statement L holds at every c < 24** (`R34.LHoldsAt_lt_twentyfour`): a minimal lattice
-    counterexample needs c ≥ 24.
+    counterexample needs c ≥ 24. At c = 24, Rounds 35–36 prove L on D24⁺, E8³ and E8 ⊕ D16⁺ and reduce
+    `LHoldsAt 24` to the remaining Niemeier lattices with roots and Leech; Round 38 shows frame
+    representations alone cannot bound the sign kernel (verified on v4.35).
     `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at

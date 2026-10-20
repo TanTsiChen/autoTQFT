@@ -2322,6 +2322,30 @@ the plain `attribute [-instance]` line, `ZMod 2` case splits by `decide`, explic
 `noncommProd` distribution, typed `D16plus` phase lemmas, `try` on no-progress `simp only`, and
 the shim `B905L_R29_BlockPres` (`R29.blockPresL_all` from `R30.blockPresL_all`).
 `B905L_R31_Route_local` keeps the local three-block reduction.  **A minimal lattice counterexample
-to Statement L needs `c ≥ 24`.**  Round 35 (in progress) proves L on `D24⁺` and `E8³` and reduces
-`LHoldsAt 24` to the remaining Niemeier lattices and Leech; `lattice_core_L` remains the only
-`sorry`.
+to Statement L needs `c ≥ 24`.**  `lattice_core_L` remains the only `sorry`.
+
+## Rounds 35–38: charge 24 — `D24⁺`, `E8³`, `E8 ⊕ D16⁺`; frame-route limits (2026-10-21)
+
+* Round 35 (`B905L_R35_*`): `R35.LOnD24_holds` (every type-zero lifted action on `D24⁺` has
+  `r ≤ 15`, via the 48-dimensional frame representation and `code_boundN`); `R35.LOnE8cube_holds`
+  (`E8³`, all actions including summand permutations, from `E8^t`); and
+  `R35.LHoldsAt_twentyfour_iff`: given `E8RankBound`, `LHoldsAt 24 ↔ Remaining24`.
+* Round 36 (`B905L_R36_*`): every isometry of `E8 ⊕ D16⁺` is block diagonal
+  (`e8d16_isometry_blockDiag`), the split radical bound `2r ≤ c_U + c_R`, a radical bound with
+  constant 21 on `D16⁺`, hence `R36.LOnE8D16_holds`; `R36.LHoldsAt_twentyfour_iff'` reduces
+  `LHoldsAt 24` to `Remaining24'` (all rank-24 lattices other than `E8³`, `D24⁺`, `E8 ⊕ D16⁺`).
+* Round 37 (`B905L_R37_MultiScalar`): `R37.code_boundK`, the frame code bound with an arbitrary
+  sign kernel `K`: `r ≤ 5N/16 + dim K`.
+* Round 38 (`B905L_R38_*`): `R38.code_boundK_sharp` / `R38.not_uniform_code_bound` (Heisenberg
+  representations show the `+ dim K` loss is optimal for frame-representation arguments alone,
+  so `K` must be bounded from the lattice side); `R38.frame_fixed_of_odd_lifted` (an odd number
+  of frames of a given type forces a fixed frame).  Frame counts are not formalized.
+
+Local Lean v4.35 verification: all twelve modules build; `#print axioms` for the nine theorems
+named above lists only `propext`, `Classical.choice`, `Quot.sound`.  Port edits beyond the usual
+recipe: `R35.pre_u` (a single `decide +kernel` over 576 pairs, > 10 GB) split into 24 per-index
+lemmas; typed `D24plus` phase lemmas; `ZMod 2` case split by `decide`; one `simpa` replaced by
+`simp … at this; exact this`; a `heis_mul` proof reordered to avoid a stale `Decidable` instance.
+Open at charge 24: the other Niemeier lattices with roots and Leech (`Remaining24'`); no
+counterexample has been found.
+

@@ -35,10 +35,20 @@ The operating constraint is to use existing cluster configuration without
 requiring new administrator-created PBS labels or queues. The earlier plan to
 wait for such a selector is withdrawn.
 
-The shared submission boundary can select among existing authorized destinations
-while PBS retains resource reservation, allocation and queueing. An availability
-observation is a placement hint, never a reservation: simultaneous callers can
-select the same host and their requests must still queue safely. A useful
+The shared submission boundary must refresh candidate observations and choose
+a destination for each genuinely new command, instead of silently inheriting a
+session-wide default. It needs current compute-local CPU, memory and process
+observations, including work outside PBS, together with native allocation records.
+PBS free state, absent accounting or a login-host observation cannot establish
+that a compute node is available. Missing, failed, stale or incomplete physical
+observations must exclude that node from an availability claim. If no eligible
+node can be confirmed, report that condition rather than selecting the default.
+No new site labels, queues or privileged monitoring service are required.
+
+PBS retains resource reservation, allocation and queueing for the work it manages.
+An availability observation is a dated snapshot, never a reservation: simultaneous
+callers can select the same host and their requests must still queue safely.
+PBS reservations cannot prevent processes started outside its controls. A useful
 implementation must receive actual distribution and contention behavior; a
 check-then-pin heuristic alone does not prove that problem solved. Preserve each
 command's input/runtime eligibility, original job identity and existing resource
@@ -111,15 +121,18 @@ useful checkpoint decisions, all historical proposals or the all-17 release.
 
 Next handoff
 
-Use the current destination interfaces and native site capabilities to implement
-and qualify shared placement without a site change. First receive independent
+Use the current destination interfaces and permitted compute-node observation
+access to implement and qualify shared placement without a site change. Verify
+fresh local observations for each new command, PBS-free but physically busy nodes,
+failed/stale/wrong-host probes and no default fallback. Then receive independent
 direct/hosted commands distributed across existing eligible hosts. Then check
 simultaneous selection collisions, permitted sharing within aggregate native
 reservations, exclusion of unauthorized hosts and owner-constrained follow-ups.
 Any later adjustment must use the original queued-job control, preserve command
 identity and input eligibility, and handle a concurrent start or lost reply;
-never duplicate a command to probe several hosts. Retain missing observations
-and outside-scheduler load as explicit limitations. Receive a new idle
+never duplicate a command to probe several hosts. Qualified local observations
+must include current outside-scheduler load without claiming to prevent later
+arrivals. Receive a new idle
 controller's fixed grants; do not alter running launches. Theory and numerical
 owners retain their resource policies and scientific caller qualification. #246 retains
 payload CPU/RSS and site isolation; #236 retains consequential checkpoint

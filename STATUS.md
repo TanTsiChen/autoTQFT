@@ -288,7 +288,9 @@ site rejected that placement flag; its evidence and branch remain. The later ope
 [ordinary whole-resource control](docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
 qualifies one task at a time across the theory host's two CPU pools without
 `exclhost`; this is not a silent shared-placement fallback.
-Hosted remote access #247 is still separate from the available PBS library.
+Hosted remote access #247 is closed at its
+[received capability scope](https://github.com/TanTsiChen/autoTQFT/issues/247#issuecomment-6204546026);
+per-command placement and physical-capacity receiving remain with #346/#246.
 The final theory block-parallel handoff in #255 is independently received and merged at
 the scope above. Its earlier pending-owner hold is superseded. New research
 may select the qualified source at an idle boundary; receiving does not
@@ -1666,8 +1668,10 @@ command-boundary corrections are merged. Authorized sessions can use that
 command interface. The [explicit shared-file PBS research-host increment](docs/reports/research-files-pbs-receiving-2026-10-12.md)
 is received at the bounded shared-path scope of PR #259. Matching-host MKL
 solve, original-state measurement and controller reconnection evidence is
-retained. General heterogeneous-controller remote-agent deployment remains
-under #247, separately from these developer-driven scientific controls.
+retained. The later remote-file, cause-preservation and configuration-boundary
+deliveries #314/#315/#316 close the bounded hosted capability #247 after actual
+role and reconnection receiving. This does not close #346/#246 placement and
+physical-capacity qualification.
 The earlier evidence does not establish site exclusivity or unrestricted host access.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),

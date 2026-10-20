@@ -1,30 +1,31 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-PBS-STARTUP-VISIBILITY-400",
-  "base_commit": "0b8db514b0fd2898e5e3579103bd439a29a55c5f",
+  "base_commit": "89ce0a2599ade0165fe9b7a1dd3273abaa61b051",
   "done": [
     "Retained original numerical PBS stdout and records remain unchanged. Confirmed matching request/launcher bytes across local producer and NFS consumer.",
     "Added bounded original-directory startup waiting and native diagnostic fallback when a shared receipt cannot be written; payload descriptor and original identity boundaries remain intact.",
     "216 affected Python cases pass. The same delayed-directory control reproduces failure on the retained base shell; actual bounded-expiry control also passes.",
-    "Received the independent no-finding implementation review on unchanged PR391 head 0b8db514b. Its native rollout remains separate."
+    "Received the independent no-finding implementation review on unchanged PR391 head 0b8db514b. Its native rollout remains separate.",
+    "Reproduced the independently reported last-poll exclusive startup rejection; corrected exact generated-shell qualification without widening ordinary transport or research-ancestor exemptions. Actual short/29.8-second before-and-after controls preserve one original submission and unchanged re-entry."
   ],
   "latest_receiving": {
     "report": "docs/reports/pbs-startup-visibility-2026-10-20.md",
-    "native_observation": "2026-10-20T15:12:19Z: both qualified destinations physically busy despite native availability; existing two originals still Q, no new job submitted.",
+    "native_observation": "Earlier final-controller f120 receiving completed a shared 1CPU/1GiB original and unchanged re-entry. No new live-site late-visibility or native failure-output qualification is asserted by this correction.",
     "diagnostic_limit": "Metadata-only NFS control timed out without a usable comparison. No causal or elapsed-visibility conclusion follows.",
-    "concurrent_theory": "Theory research has ongoing uncommitted block-phase revision work; no new framework API or trusted-verifier capability is imported."
+    "concurrent_theory": "Main has merged the separately reviewed selected pentagon, ordinary mathematical input and selected hexagon deliveries (#405/#408/#412); their science and frozen consumers are outside this repair."
   },
   "remaining": [
-    "Independent review of this new startup correction.",
-    "Real fresh-root/visible-root PBS startup, native failure diagnostic, interruption/re-entry and subsequent independent command on the corrected source.",
-    "Issue346 final-controller native lifecycle and actual three-side receiving; issue246 whole-payload accounting remain open.",
-    "Numerical 005/014/016 scientific receiving, all17 identification gaps and complete historical proposer assessments remain the scientific priorities."
+    "Independent confirmation of the late-visibility correction on its published head and downstream PR413 composition.",
+    "Complete the still-unqualified native startup/failure-output cases without repeating previously qualified shared completion/re-entry.",
+    "Issue346 actual three-side receiving and issue246 whole-payload accounting remain separate.",
+    "Numerical all17 identification, completed scientific-delivery receiving, consequential six-line feedback and complete historical-proposal coverage continue independently."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Qualify and repair the first-command operational-directory visibility failure reported in issue 400.",
+    "selected_outcome": "Resolve the reproduced exclusive-start rejection after the allowed request-visibility wait.",
     "whole_path_value": "Make fresh shared PBS startup tolerate a brief filesystem visibility delay, retaining positive pre-command failure evidence and original request identity for all scientific callers.",
-    "alternative": "Independent receiving of numerical cases 005, 014 and 016 and the remaining 17-input identification gaps remain higher-level scientific deliverables. This finite unit addresses the demonstrated first-command execution loss, without widening into a scheduler or scientific policy.",
+    "alternative": "All17 numerical identification, newly delivered native-MPS evidence and actual lattice feedback remain scientific priorities. Earlier 005/014/016 bounded receiving is complete; this repair addresses one reproduced shared startup loss without widening into scheduling or scientific policy.",
     "ending_condition": "A minimal common-owner correction, focused failure/re-entry controls, real fresh-versus-visible directory PBS observations where an idle authorized host is available, and explicit remaining qualification limits. An unavailable original host cannot justify disrupting its new numerical work.",
-    "next_action": "Publish the bounded startup correction for independent review while retaining PR391 head unchanged. Native receiving waits for an actually idle authorized destination and usable control transport; do not relax occupation checks or retry an accepted original. Continue numerical scientific receiving independently."
+    "next_action": "Publish the scoped repair to PR403, compose it into PR413, and receive independent confirmation. Preserve live frozen scientific/controller sources and original jobs; continue scientific receiving and explicit operator handoffs independently."
   }
 }

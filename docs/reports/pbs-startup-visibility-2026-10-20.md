@@ -4,6 +4,43 @@ Issue: [#400](https://github.com/TanTsiChen/autoTQFT/issues/400).
 This is a shared execution correction, separate from the received MES objective
 implementation in #401 and the placement rollout in #391.
 
+## Late-visibility review correction
+
+Independent review of `89ce0a259` reproduced a remaining exclusive-start
+failure: the generated shell could outlive the collector's 30-second transport
+allowance while waiting for its original request. It then counted as competing
+work and stopped the payload with exit 125. A separate no-finding review did
+not cover this boundary and does not supersede the executable counterexample.
+See the [finding](https://github.com/TanTsiChen/autoTQFT/pull/403#discussion_r4329620087).
+
+Only the immediately identified generated startup shell is now independent of
+that transport-age cutoff. Its exact script operand, shell executable, account
+and sole control child remain checked. The fresh delegated controller and
+ordinary SSH/collector transports retain their existing age restrictions.
+Other children, research ancestors and unrelated scripts remain visible;
+aggregate CPU and memory observations are unchanged. No new observer context,
+resource policy, scheduler or retry is introduced.
+
+The unchanged generated shell was exercised with real 1.1-second and
+29.8-second visibility delays and synthetic idle procfs tied to elapsed wrapper
+age. Both implementations complete the shorter control. At the longer delay,
+the retained implementation reaches startup at age 30.44 seconds and exits 125
+with one competing process and no payload start; the repair reaches startup at
+30.40 seconds and executes once with zero competing processes. All four retain
+the original request, ID and script, and re-entry issues no second submission.
+
+The maintained regression uses actual short visibility waiting with a
+synthetically aged wrapper, avoiding a thirty-second CI sleep. Direct and
+custom-observer paths pass, including unchanged adverse process/permission
+controls around the aged shell. These are implementation qualifications, not
+live-site late-visibility or scientific acceptance. The native receiving and
+whole-payload accounting scopes below remain separate.
+
+Validation includes 101 PBS/placement cases and all 81 hosted PBS cases,
+with no test-case failures. The initial combined command also named a
+nonexistent hosted test module; that loader error was corrected by running
+the actual hosted module separately. It is not counted as a passing test.
+
 ## Observed failure and limits of the diagnosis
 
 The original numerical inquiry's native PBS output shows that opening the

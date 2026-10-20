@@ -67,4 +67,4 @@ jobs:
       - name: Test portable PBS command boundary without cluster credentials
         env:
           PYTHONPATH: prototype
-        run: python3 -m unittest autotqft.execution.pbs_test
+        run: python3 -m unittest autotqft.execution.pbs_test autotqft.execution.placement_test

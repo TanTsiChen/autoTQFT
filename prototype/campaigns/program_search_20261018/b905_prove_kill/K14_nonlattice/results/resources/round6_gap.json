@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 13.465243707993068,
+  "peak_rss_bytes": 21856256,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round6_gap.py"
+}

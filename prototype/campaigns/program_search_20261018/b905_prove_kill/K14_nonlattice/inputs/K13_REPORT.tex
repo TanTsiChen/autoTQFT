@@ -1,0 +1,3023 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{3em}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\title{K13 round 6: full-group neighbour bounds\\
+Semispin compensation, enhanced groups, and the remaining classes}
+\author{Lattice, code, and VOA construction investigation}
+\date{19 October 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textbf{STATUS: NOT-KILLED.} No faithful anomaly-free elementary group
+with $r>5c/8$ was constructed. Best constructed ranks are $32:20$,
+$40:25$, $48:30$, $56:35$, $64:40$, $88:55$, $128:80$, and $512:320$.
+Round 6 proves exact full anomaly-free rank $5c/8$ for all 22
+previously unresolved semispin split and crossed-glue classes.
+The stronger supplied master code inequality bounds codes with
+linear anomaly and removes the exceptional projective cases.
+One hundred and six further $E_8$ classes close, bringing the full-group exclusion
+count to $161/175$, all with exact maxima. The two inherited
+quarter-shift intervals sharpen to exact ranks 26 and 34.
+All classes with a swap factor are closed.
+The other 14 classes have two $A$ and at least two $B$ factors and remain unresolved.
+The complete priority table and the remaining limitations are recorded
+in Section~\ref{roundsix}. In particular the
+general compensation theorem and the arbitrary charge-40 BW neighbour
+full-rank bound are not inferred from the canonical transport identity.
+The following round-5 counts describe the preceding handoff.
+Round 5 checks all inner-neighbour residues for thirteen specified
+equality actions at $c=40,48,56,64$. Two different quadratic algorithms
+check all $1,114,128$ base quotient parameters. The transported ranks
+range from $c/2+1$ to $5c/8$; these are not full-group upper bounds.
+The rank-increasing quarter-shift family now exists at all four charges.
+Its parent ranks are $21$, $[25,28]$, $29$, $[33,36]$, respectively.
+Starting instead on its semispin endpoint at equality, the explicit
+inverse step loses exactly $c/8-1$ ranks, and the return restores them.
+We classify the parameters of all 34 semispin inner involutions and
+all 141 type-zero $E_8^t:S_t$ involutions at these charges. Twelve of the
+former and 21 of the latter have proved full-group exclusions; the
+other parameter records remain explicitly unresolved. New enhanced
+double-swap and swap/inner families are excluded with $E_8$ spectators.
+All type-zero $E_8^t$ involutions belong to suitably chosen equality
+actions, so their orbifolds all attain $5c/8$. No general compensation
+theorem for their full enhanced groups is proved. The status-line
+count is five newly specified round-5 route families.
+
+All 112 previously unresolved charge-32 images are now excluded,
+with complete normalized lift kernels and individual certificates.
+The round-4 status count was zero: both then-named enhanced orbifold route
+families are excluded. The moonshine-square swap orbifold
+is excluded by a complete 2-local argument, with exact anomaly-free
+rank 16. All 23 one-step type-zero mixed involution classes
+are now excluded. All fifteen classes from the preceding handoff
+have exact rank 30. A complete finite calculation
+proves $m_2(\mathbb B)=14$ and supplies the missing outer bound for
+the $2A$ cases. A reverse-orbifold kernel argument extends Leech
+absorption to the coupled $2B$ cases. In the last swap case a unique
+weight-$1/2$ module recovers an intrinsic Ising vector and hence
+the Leech fixed-point subVOA; this controls the full group.
+The canonical commuting extension has exact anomaly-free rank
+$1+r-s-\delta$, in the notation of Section~\ref{canonicalexact}.
+A family of inner lattice neighbours has full-rank increase at least
+$c/8-4$, so no universal additive constant bounds full-group increases.
+This is proved using an explicit target action, independently checked
+at charges 64 and 128. Its target saturates the supplied semispin bound.
+A separate explicit $A_{24}\to D_{24}^{+}$ inner orbifold increases
+rank from 13 to 15. Tensoring with moonshine gives a diagonal product
+example increasing 28 to 30, when one factor action may be the identity.
+This disproves that version of a general no-increase assertion, but is
+not a KILL and does not settle the version with both factor actions
+required to be nonidentity.
+We explicitly attain rank 25 on an indecomposable rank-40 lattice
+with root system $D_4^{10}$ and Petersen-graph glue. Exact lifts and
+independent coordinate enumeration verify all $33,554,431$ involutions.
+This is a new certificate in this workspace, not a claim of historical
+novelty of the underlying lattice.
+
+At each of $c=32,40$, for every elementary glue rank $d=6,\ldots,16$,
+we construct a specified full lattice image and solve its normalized
+phase system. All 22 have a unique maximal elementary completion after
+torus conjugation. Their complete anomalies give upper bounds 20 and 25.
+Fourteen higher-glue completions have explicit Hamming-code anomaly
+models, independently verified by polynomial substitution, rational
+types, and GAP phase ranks. These are finite full-image exclusions,
+not classifications of the glue ranks.
+
+A separate 2,414-image code-lattice/neighbor search, including the
+continuation below, now excludes all 2,414 specified images.
+Another 48 Kneser-neighbor images are excluded. We recover 102 Type II $\Z_4$ codes, including
+22 extremal lattice models, and test 66 ternary frame glues.
+The canonical outside-group commuting-orbifold extension has a mixed
+anomaly obstruction. Four-block Barnes--Wall actions attain ranks 68
+and 260 at charges 128 and 512, below the product benchmarks.
+Neither B905 nor Statement L is proved or refuted.
+At charge 48, the catalogue extremal lattices $P_{48p},P_{48q},P_{48n}$
+have all-phase bounds 26, 25, 27, conditional on their published full
+isometry groups. Forty new code/neighbor images are excluded. An
+icosahedral $D_4^{12}$ witness attains 30; two independent arithmetic
+implementations certify every one of its $2^{30}-1$ involutions.
+We search 31 graphs of orders 10, 12, 14, 16, and prove why the
+natural completion of every graph glue retaining root system $D_4^n$
+has sharp rank $5n/2$, with zero graph-dependent excess.
+\end{abstract}
+
+\section{Best constructions and mathematical dependencies}
+The supplied K9--K11, K2, and K7 reports are read-only inputs.
+We retain their lattice twisted-weight formula, cyclic detection of
+the elementary 2-group anomaly, the Liu code inequality, K11's
+root-reflection obstruction and quadratic absorption lemma, and K7's
+regular-orbifold transport theorem. The computations do not independently
+prove these VOA and code theorems.
+
+\begin{center}
+\begin{tabular}{rllrr}
+\toprule
+$c$&Construction&attained $r$&$5c/8$&gap\\\midrule
+32&$BW_{32}$; cube glue of $D_4^8$&20&20&0\\
+40&Petersen glue of $D_4^{10}$; $BW_{32}\perp E_8$&25&25&0\\
+48&Icosahedral glue of $D_4^{12}$; $BW_{32}\perp E_8^2$&30&30&0\\
+56&Heawood/prism graph glue of $D_4^{14}$&35&35&0\\
+64&Clebsch/prism graph glue of $D_4^{16}$&40&40&0\\
+88&$V_{D_{24}^+}\otimes V^\natural\otimes V_{E_8}\otimes V_{BW_{32}}$&55&55&0\\
+128&four copies of the rank-20 seed&80&80&0\\
+128&four-block signs on $BW_{128}$&68&80&12\\
+512&sixteen copies of the rank-20 seed&320&320&0\\
+512&four-block signs on $BW_{512}$&260&320&60\\\bottomrule
+\end{tabular}
+\end{center}
+These are constructed lower bounds, not asserted global maxima.
+The BW32 rank-20 witness is reconstructed from K9, and the rank-five
+E8 factor is reconstructed from the extended Hamming code. Product
+actions are faithful because their factors act separately; their
+twisted conformal weights add. This certifies all product elements.
+
+The ordinary elementary completions of dimension 32 or 40 below are
+\emph{not} anomaly-free. Count feasibility, elementary lift existence,
+and complete anomaly-freeness are distinguished throughout.
+
+\section{Exact lattice, phase, and type checks}
+Use row lattice coordinates, ambient basis $B$, and metric factor
+$s>0$, so $G=sBB^t$. The scripts verify integrality, evenness and
+determinant one. Positivity follows from the nonsingular ambient basis
+and positive metric, not a floating-point eigenvalue test. Put
+\[
+ C_{ij}=G_{ij}\ (i>j),\quad C_{ii}=G_{ii}/2,\quad C_{ij}=0\ (i<j),
+ \qquad F_S(x)=\sum_{i<j}(C-SCS^t)_{ij}x_ix_j\pmod2.
+\]
+A sign-phase lift acts by
+$g(e^x)=(-1)^{t\cdot x+F_S(x)}e^{xS}$.
+Generator squares and pairwise commutators give exact binary linear
+equations on the phase vectors. They are not replaced by unshifted
+oscillator divisibility.
+
+Every main image contains scalar negation. Conjugate its lift to
+canonical negation by a torus element. Commutation then forces all
+other phases to be signs. Thus the binary phase solve covers arbitrary
+initial phase denominators for these full images.
+
+Let the rows of $U$ be a basis of the full saturated fixed lattice,
+$H=UGU^t$, and $b$ its fixed-character bit vector. Statement L becomes
+\begin{equation}\label{type}
+                    c-\rk U+2b^tH^{-1}b\in8\Z.
+\end{equation}
+Integer Smith transformations produce saturated kernels. The independent
+witness verifier checks primitivity, kernel membership and full rational
+kernel dimension. Inverse-Gram calculations are exact rational arithmetic.
+
+For a standard order-two lift, a commuting toral character $t_v$, and
+$p=(v+vS)/2\in L$, the spectrum congruence is
+\begin{equation}\label{projection}
+ \rho(t_v\widehat S)\equiv d_-(S)/16+p^2/8\pmod{\tfrac12\Z}.
+\end{equation}
+For arbitrary lifts, polarization still forces
+\[
+ K\subset(L/2L)^B,\qquad q|_K=0,\qquad
+ (\pi_Sv,\pi_Sw)\equiv0\pmod2,
+ \quad q(v)=v^2/2\pmod2.
+\]
+These are phase-independent rejection conditions, not sufficient
+conditions for a complete action.
+
+\section{The indecomposable Petersen-glue rank-25 action}
+\subsection{A fully specified lattice}
+Let $J=D_4^{10}$, where
+\[
+ D_4=\{z\in\Z^4:\textstyle\sum z_i\equiv0\pmod2\},\qquad
+ s=(1,1,1,1)/2,\quad t=(-1,1,1,1)/2.
+\]
+The spinor classes $s,t$ identify each discriminant plane with
+$\F_2^2$, with twice the quadratic form $a+b+ab$.
+Use vertices $0,\ldots,9$ for the Petersen graph. For
+$i\in\Z/5\Z$, its edges are
+\[
+ (i,i+1),\qquad(i,i+5),\qquad(i+5,(i+2)+5),
+\]
+reducing inside each layer modulo five. Let $\Gamma$ be its adjacency
+matrix. Adjoin to $J$ the ten vectors whose block-$j$ component is
+$\Gamma_{ij}s+\delta_{ij}t$. Equivalently,
+\[
+                 H=\{(\Gamma x,x):x\in\F_2^{10}\},\qquad L=J_H.
+\]
+This specifies $L$ without a catalogue. A rational row Hermite basis
+and its integral Gram matrix are in \path{results/graph_glue.json}.
+
+Symmetry of $\Gamma$ gives bilinear isotropy. Its odd vertex degrees
+give $\Gamma\mathbf1=\mathbf1$, hence quadratic isotropy. Therefore
+$\det L=4^{10}/(2^{10})^2=1$.
+Enumeration of all 1,024 glue words gives minimum nonzero block support
+four. Each nonzero discriminant class has minimum norm one, so the
+full root system is $D_4^{10}$ with 240 roots. Each character lattice
+is primitive, and $L/J\cong2^{10}$ is the actual character glue.
+
+The lattice is indecomposable. An orthogonal decomposition would
+partition its full-rank irreducible root components. Splitting
+$H=\{(\Gamma x,x)\}$ across such a partition forces every adjacency
+entry across the partition to vanish. The Petersen graph is connected.
+
+\subsection{Explicit group generators and all involutions}
+The complete phase equations have commuting order-two standard lifts
+$g_i$ of the ten individual block negations. Their explicit phase
+vectors and saturated standard fixed lattices are saved. Existence of
+such a lift section is verified, not assumed from the isometry group.
+
+Let $R=2J^*/2L$, of dimension ten. Select a basis greedily from
+$2s_i,2t_i$ in block order. Pair blocks $(0,1),(2,3),\ldots,(8,9)$,
+and put $\alpha_i=e_{i,0}-e_{i,1}$,
+$\beta_i=e_{i,1}-e_{i,2}$. Take all ten radical toral characters,
+and for each pair $(i,j)$ take
+\[
+ t_{\alpha_i+\alpha_j},\qquad t_{\beta_i+\beta_j},\qquad g_i g_j.
+\]
+The twenty toral vectors are independent modulo $2L$. The five paired
+signs are independent on the Heisenberg space. Thus this is a faithful
+$2^{25}$ action.
+
+The paired root vectors have norm four and even mutual pairings;
+their pairings with $R$ are even. Every paired sign projection retains
+or removes both roots in a pair. Radical vectors also have projected
+norm divisible by four. Thus all projected Gram matrices have even
+entries and diagonal divisible by four, and every minus rank is
+divisible by eight. Equation~\eqref{projection} verifies every
+involution's half-integral spectrum.
+
+The analogous cube graph on eight vertices gives $D_4^8$ and rank 20.
+Its lattice and anomaly model occur in K11; the sharp subgroup is
+reconstructed here.
+
+Method 1 verifies exact lifts, fixed characters, faithfulness, and
+projected quadratic identities. Method 2 imports none of the producer's
+lattice or binary modules: it verifies group equations and primitive
+fixed bases again, then directly sums ambient coordinate squares for
+every toral word in every image coset. It checks $2^{20}$ elements of
+both BW32 and the cube witness, 32 E8 elements, and $2^{25}$ Petersen
+witness elements. These are independent arithmetic implementations of
+the established VOA formula, not independent proofs of that formula.
+See \path{results/witness_verification.json}.
+
+\section{Full phase completions at every elementary $d=6,\ldots,16$}
+\subsection{Eight graph glues}
+At charge 32 use $D_4^4D_8^2$, $D_4^6D_8$, and $D_4^8$, with
+glue ranks 6, 7, 8. At charge 40 use
+\[
+ D_4^2D_8^4,\quad D_4^4D_8^3,\quad D_4^6D_8^2,
+ \quad D_4^8D_8,\quad D_4^{10},
+\]
+with glue ranks 6 through 10. Actual adjacency matrices are archived.
+For $D_{4m}$ the spinor quadratic form is $m(a+b)+ab\pmod2$.
+Writing $w_i=m_i\pmod2$, graph isotropy is $\Gamma w=w$.
+No chosen glue has a one-block word. The first rank-40 model has
+additional roots (actual root count 560); its displayed character
+sublattice is not claimed to be its full root system.
+
+For the full independent block-sign image $B\cong2^d$, the fixed
+torus has dimension $c-d$. With canonical negation fixed, the phase
+system has $c(d-1)$ variables, coefficient rank $d(d-1)$ and affine
+solution dimension
+\begin{equation}\label{dimension}
+                           (c-d)(d-1).
+\end{equation}
+Independent translations of each section generator by the fixed torus
+already span the entire homogeneous solution space. Thus there is one
+maximal elementary completion after normalization, covering all phases
+for the specified full image.
+
+For the standard section its complete anomaly is
+\begin{equation}\label{local}
+ a=\sum_i\left[(n_i/4)\epsilon_i+(1+\epsilon_i)q_i(v_i)\right]\pmod2,
+\end{equation}
+where $v_i\in D_{n_i}/2D_{n_i}^*$ and $d$ radical coordinates are
+absent. For $D_4$, $q_i=x_i+y_i+x_iy_i$, giving the Boolean
+$\operatorname{OR}$ of $(\epsilon_i,x_i,y_i)$: it is one at every
+nonzero triple. With one free radical coordinate this identifies with
+the extended Hamming code $H_8$, with anomaly $\wt/4\pmod2$.
+
+For $D_8$ the quotient is a hyperbolic six-space. With $p$ $D_4$
+blocks and $a$ $D_8$ blocks, restrict the $D_8$ signs to zero at a
+cost of at most $a$ dimensions, remove their $a$ radical coordinates,
+and absorb their hyperbolic $6a$-space using K11's lemma, at cost
+$3a$. The remaining anomaly-zero code in $H_8^p$ is triply even.
+The supplied Liu theorem therefore gives
+\[
+                         r\le a+a+3a+5p/2=5c/8.
+\]
+This bounds all subgroups of the maximal completion and every action
+with the specified full image.
+
+\subsection{Fourteen higher-glue refinements}
+In each $D_4$ block use the root frame
+$(e_0+e_1,e_0-e_1,e_2+e_3,e_2-e_3)$. Adjoin the reflection in its
+first root in each of $t$ distinct blocks to the full block-sign image.
+A refined block has character ranks one and three, and introduces one
+more elementary glue generator. Smith forms verify
+\[
+                 c=4h,\qquad b=d=h+t,\qquad \dim F=c-d.
+\]
+The cube gives $d=9,\ldots,16$ at charge 32; the Petersen lattice gives
+$d=11,\ldots,16$ at charge 40. Every phase system again satisfies
+\eqref{dimension} and has zero section-quotient dimension.
+
+Calculate the anomaly from the original rational criterion
+\eqref{type}. Its square-free Boolean polynomial has degree at most
+three, by the cyclic-restriction description of
+$H^3((\Z/2)^r,U(1))$ used in K7. Singles, pairs and triples require
+5,488 exact evaluations per charge-32 case and 10,700 per charge-40
+case: totals 43,904 and 64,200. These are coefficient certificates,
+not loops over $2^{32}$ or $2^{40}$ elements.
+
+The radical and centroid of the third polarization supply an explicit
+invertible linear change of group coordinates to
+\begin{equation}\label{normal}
+             a=\sum_{i=1}^h\operatorname{OR}(x_i,y_i,z_i),
+             \qquad\text{$h$ coordinates absent.}
+\end{equation}
+Here $h=8$ or 10. The corresponding code model $H_8^h$ gives bounds
+20 and 25. Pairing equal triples and retaining all free radical
+coordinates attains equality inside each maximal completion.
+
+The independent verifier multiplies and substitutes polynomials in
+$\F_2[x]/(x_i^2-x_i)$ and compares every coefficient with
+\eqref{normal}. It also checks 32 high-weight group words per case
+directly by \eqref{type}, including equality-subspace words. GAP
+4.14.0 independently checks coefficient and augmented phase ranks
+for all fourteen cases, using the read-only installation in
+\path{../K1/gap}. All checks pass. The equality subgroups can have
+smaller image than the full tested image; their image ranks are in
+the GAP log. The ambient image's glue rank is not assigned to them.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$d$&$\dim F$ at 32&$\dim F$ at 40&phase rank&rank bounds\\\midrule
+6&26&34&30&20,25\\7&25&33&42&20,25\\8&24&32&56&20,25\\
+9&23&31&72&20,25\\10&22&30&90&20,25\\11&21&29&110&20,25\\
+12&20&28&132&20,25\\13&19&27&156&20,25\\14&18&26&182&20,25\\
+15&17&25&210&20,25\\16&16&24&240&20,25\\\bottomrule
+\end{tabular}
+\end{center}
+These are 22 concrete full-image exclusions. They do not classify all
+glues of these ranks, images omitting negation, or arbitrary phase
+sections on proper subimages which do not extend to the tested full
+image. The unrestricted non-elementary range remains open.
+
+\section{What the count optimization does and does not certify}
+For $c=32$, retain K11's assumptions $H_B=0$ and no unimodular
+character components, and its relaxation
+\[
+ b\le u+v,\ b\le v+2z,\ u+2v\le2d,\ k+z\le16,
+ \ u+4v\le32,\ k\le15.
+\]
+Include the later valid cuts
+\[
+ b\le2d-1,\quad b+k\le15+d,\quad u+b\le4d-2,
+ \quad34b-32(u+v)\le3d.
+\]
+The boundary point at $d=6$ is $(u,v,b,z,k)=(6,3,8,3,13)$.
+For $d\ge7$, $(2d,0,2d-2,d-1,17-d)$ attains $15+d$.
+The dual places weight one on the inherited rank cut. This verifies
+the strengthened relaxation; it does not derive that cut anew.
+
+At charge 40, use only the basic six inequalities with 16, 32, 15
+replaced by 20, 40, 19. Their optimum is $20+d$, with primal
+$(2d,0,2d,d,20-d)$ and dual $(1/2,1/2,1/2,1,0,0)$.
+The charge-32 strict cut is not transferred to charge 40.
+All 22 exact primal/dual pairs are in \path{results/routes.json}.
+They are count points, not claimed VOA actions. The complete graph
+anomalies explain why their apparent rank gains disappear.
+
+\section{Code lattices, extremal neighbors and finite coverage}
+\subsection{Binary Construction A and its even neighbor}
+The public data contain all 85 Type II binary codes of length 32 and
+16,470 extremal Type II codes of length 40. We search all 85 at length
+32, and seventeen evenly spaced indexed codes at length 40; the
+one-based indices are saved with each model. We do not claim to search
+all 16,470 for actions. All selected codes' complete weight enumerators
+are independently generated from their binary generator data.
+
+For each selected $C$, construct
+$A(C)=\{x/\sqrt2:x\in\Z^n,\ x\bmod2\in C\}$ and its even
+two-neighbor at the all-one residue. Ordinary Construction A has the
+norm-two roots $\sqrt2e_i$, even when the code distance is eight.
+The neighbor instead has a norm-four frame with numerator rows
+$2e_{2i}\pm2e_{2i+1}$. When the code distance is eight, its integer
+sector has no roots and its half-coordinate sector has norm at least
+$n/8$. Its minimum is therefore exactly four. This proves extremality
+for five selected charge-32 models and seventeen charge-40 models.
+
+Seed 905130018 chooses one image containing negation at each rank
+6 through 16 for charge 32 and 7 through 16 for charge 40, on both
+lattices, and also the full code image. There are
+\[
+                  85\cdot24+17\cdot22=2,414
+\]
+image trials on 204 labelled lattice models, not necessarily distinct
+isometry classes. Toral quadratic and mixed polar bounds exclude all
+1,207 neighbor trials. The 1,207 Construction A images pass the first
+screen and have consistent normalized lifts.
+
+K11's exact root-phase equations exclude another 1,095 images.
+In 934 systems the complete phase family is
+$a_i=\mu b_i+\lambda_i\mathbf1$; in 161 systems all 4,751,104 phase
+maps are enumerated. For the displayed family $\dim Z\ge b-1$:
+when $\mu=0$ restrict to $\ker\lambda$, and when $\mu=1$ use
+$\operatorname{im}a\subset Z$. The root-phase bound
+$r\le b+\dim F-\dim Z$ completes these exclusions.
+
+\textbf{The original run left 112 unresolved images, all at charge 32}, on
+code indices $2,4,5,6,7,8,10,13,18,24,25,26,27,28,32,44,45$.
+Their root-phase dimensions exceeded the old threshold of seventeen.
+That stopping rule is superseded by the complete resolution below.
+The historical files are retained unchanged; the new certificates
+identify every old record by its zero-based index.
+
+\subsection{Forty-eight additional Kneser neighbors}
+Seed 9051319 constructs sixteen further neighbors of $BW_{32}$,
+sixteen of $BW_{32}\perp E_8$, and eight each of $E_8^4$ and $E_8^5$.
+For a nonzero singular residue choose $v'\equiv v\pmod{2L}$ with
+$(v')^2\in8\Z$, and use
+\[
+ M=\{x\in L:(x,v)\in2\Z\},\qquad L_v=M+\Z(v'/2).
+\]
+Retained generators are checked individually; the full stabilizer is
+not claimed. Saturated character sums and Smith forms record the
+actual elementary or non-elementary glue, including its order.
+
+All 32 BW-based images fail necessary toral/polar bounds. The other
+sixteen retain negation and two individually flippable orthogonal
+roots. Restrict to the inverse image of the rank-three subgroup they
+generate. The toral kernel is unchanged; K11's root theorem gives
+$k\le c/2-2$, despite additional generators in the full image.
+Thus $r\le20$ or 25. All 48 selected images are excluded for every
+phase choice. This is not a classification of non-elementary glues.
+
+\subsection{Quaternary and ternary frames}
+For each even neighbor with lattice basis $B$ and norm-four frame $R$,
+the rows of $4BR^{-1}\pmod4$ give an explicit Type II self-dual
+$\Z_4$ code. We verify integrality, orthogonality modulo four,
+Euclidean weights divisible by eight, and code size $2^n$ from the
+frame index. All 102 codes and embeddings are saved. Their binary
+residues are doubly even; triply-evenness is not presumed. These
+remain framed \emph{lattice} VOAs, not new non-lattice examples.
+
+For ternary frames, start with the tetracode generated by
+$(1,1,1,0),(0,1,-1,1)$ and apply reproducible orthogonal reflections
+over $\F_3$ to its fourth and fifth powers. We construct 33 labelled
+self-dual codes at each length 16 and 20. Each glues $A_2^n$ to a
+positive even unimodular lattice; all 66 Gram matrices are verified.
+
+There is a uniform obstruction for coordinate negations of the
+$A_2$ blocks. In a systematic code matrix $[I\mid A]$, a diagonal
+sign preserves the code precisely when the signs agree across each
+nonzero entry of $A$. The support graph's components give the independent
+signs. Each component glues to an even unimodular lattice of twice its
+length, so that length is divisible by four. Hence $b\le n/4=c/8$
+and $r\le c/2+b\le5c/8$ for every lift. The product seeds have sign
+ranks 4 and 5; all other 32 samples at each charge have sign rank one.
+This does not cover frame permutations or every non-lattice
+$\Z_3$-frame VOA.
+
+Finally, a triply-even binary code alone does not make a holomorphic
+lattice VOA: Construction A has determinant $2^{n-2\dim C}$.
+A non-self-dual code must be completed or glued, with its symmetries
+and anomalies rechecked. No extra rank is inferred from that shortcut.
+
+\section{Continuation: all 112 charge-32 images resolved}
+Every record in \path{results/resolved_c32.json} contains its original
+image index, code index, exact sign masks, the full normalized lattice
+phase equations, a particular solution and a basis of the entire
+homogeneous kernel. There is no enumeration cap in this resolution.
+All full phase systems are consistent; exclusion comes from the
+additional anomaly requirements, not from falsely declaring the lift
+equations inconsistent. The 112 outcomes are all \emph{excluded},
+and none is a KILL.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Certificate method&images&largest certified $r$\\\midrule
+Componentwise universal root phases&63&20\\
+Complete $E_8$ phase models and absorption&34&20\\
+Exhaustive root-phase functional ranks&15&20\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{A compression certificate without exponential enumeration}
+The 63 first cases have code indices
+$2,5,10,25,26,27,28$, nine images per code. Their codes split into
+two orthogonal components, of lengths $24+8$ or $16+16$.
+The saved kernel containment proves that every normalized root-phase
+map has, on each component $j$, the form
+\[
+                 a(b)|_j=\mu_j b|_j+\lambda_j(b)\mathbf1_j.
+\]
+Here $\lambda_j$ is a linear functional on the \emph{whole} image,
+so phases coupling different components are allowed. Extending from
+the saved basis to global negation gives
+$\lambda_j(\mathbf1)=\mu_j$; no independence assumption is hidden.
+If there are $t$ components, put
+$H=\bigcap_j\ker\lambda_j$, so $\dim H\ge b-t$. For $x\in H$,
+the root functional is
+\[
+ z_x=(\mathbf1+x)(\mathbf1+a(x))=\mathbf1+x.
+\]
+Both $z_x$ and $z_0=\mathbf1$ belong to $Z$, hence $H\subset Z$.
+Consequently $\dim Z\ge b-t$. Here $t=2$ and $\dim F=18$, giving
+$r\le b+18-(b-2)=20$. Kernel containment and the code decomposition
+are finite binary-linear certificates, not samples of phase choices.
+
+\subsection{Complete small-factor phase systems, with cancellation allowed}
+The remaining decomposable cases have code indices $6,18,24$,
+with respectively 12, 10, 12 images. Their charge-32 lattices split
+as $D_{16}^+\perp E_8^2$, a charge-24 lattice times $E_8$, and
+$E_8^4$. Every relevant $E_8$ image has rank three or four inside
+the full extended-Hamming-code sign image. Explicit coordinate
+permutations identify them with the two saved standard models.
+
+At image rank three, the fixed torus has rank five and the complete
+normalized phase space has dimension 11. At image rank four these
+numbers are five and 16. Quotienting by independent fixed-torus
+translations leaves one binary parameter in either case: exactly
+two maximal completions, not an assumed unique section. All four
+complete anomaly functions are saved in \path{results/e8_absorption.json}.
+On a certified hyperplane they are respectively
+\[
+                         H_6\perp0_1\quad\hbox{or}\quad H_8,
+\]
+where $H_{2s}$ is nonsingular hyperbolic of dimension $2s$ and the
+radical $0_1$ has identically zero anomaly. Imposing the hyperplane
+costs at most one rank, quotienting a zero radical costs its dimension,
+and hyperbolic absorption costs three or four. The total is five
+per $E_8$ factor, including all cross-factor cancellations.
+
+For the twelve $E_8^4$ images, impose all four hyperplanes and apply
+the singular-space dimension bound, giving 20 directly. For the other
+22 images, absorb the specified $E_8$ factors and use the supplied
+rank bounds 10 and 15 at charges 16 and 24. These lower-charge
+theorems are explicit dependencies, not newly proved here.
+An independent implementation checks all 1,536 elements across the
+four local maximal groups by saturated fixed lattices and rational
+type numerators, and verifies every hyperplane polynomial identity.
+
+\subsection{Exhaustive certificates for the 15 indecomposable cases}
+The code indices are $4,7,8,13,32,44,45$. Their full root-phase
+kernels have dimensions 18, 19, 20, or 26. Gray-code enumeration in
+\path{scripts/root_rank_scan.cpp} evaluates every root-phase map,
+forming the entire functional span
+\[
+ Z=\langle \mathbf1,\ a_i,\ (\mathbf1+b_i)(\mathbf1+a_i),
+                      \ b_i a_j+b_j a_i\rangle.
+\]
+In total it checks $72,613,888$ maps. The former difficult record 144,
+code 7 with $b=6$ and $\dim F=19$, has $2^{26}$ maps and minimum
+$\dim Z=5$, so $r\le20$. The other fourteen records have minimum
+$\dim Z=b-1$ and $\dim F=17$, giving $r\le18$.
+Every rank histogram, a minimizing map and its complete kernel are
+saved. A separate dense-matrix verifier reconstructs all full lift
+equations and independently checks their ranks and kernel completeness;
+it also replays the exhaustive C++ scan. The replay is not advertised
+as a second independent implementation of that scan.
+
+The per-image index below reports every original survivor. Its
+certificate key is the original zero-based trial number in the new JSON.
+\input{results/resolved_c32_table.tex}
+
+\section{Why Petersen reaches exactly 25 in its natural completion}
+This is a statement about the specified maximal elementary completion
+and its subgroups. It is \emph{not} a computation of the full
+anomaly-free 2-rank of the Petersen lattice VOA.
+
+\begin{proposition}[Graph-independent equality mechanism]
+Let $\Gamma$ be a simple graph on even $n$ vertices, every degree odd,
+and suppose its self-dual $D_4$ glue has no nonzero word supported on
+one or two blocks. Then the full block-sign image has, after
+normalizing negation, a unique maximal elementary completion.
+The largest anomaly-free subgroup inside that completion has rank
+$5n/2$. In particular its graph-dependent excess is zero.
+\end{proposition}
+\begin{proof}
+Write $J=D_4^n$, $H=\{(\Gamma x,x)\}$, and $L=J_H$.
+The minimum block support is at least four: glue support is even by
+quadratic isotropy. Thus the roots are precisely $D_4^n$.
+The commuting order-two standard block lifts can be constructed
+uniformly in the local $\operatorname{Spin}(8)$ factors acting on
+$V_L$. In the Clifford model a representative of the longest Weyl
+element is a product of one unit vector from each of four orthogonal
+coordinate planes. Its square is $(-1)^6=1$, and it negates the
+Cartan space. Different factors commute. It acts trivially on a
+fixed lattice vector, whose coordinate in that factor is zero, so
+these are standard lifts. The saved computations also solve these
+standard-section equations directly for every tested graph.
+
+The common fixed torus is $F=J/2L$, of dimension $3n$.
+Its quadratic radical is $R=2J^*/2L$, of dimension $n$.
+Modulo $F$, identify $L/J$ with $H\cong\F_2^n$; identify $R$ with
+its dual by the lattice pairing. Put $N_i=1+S_i\pmod2$.
+The induced map $H\longrightarrow R$ has matrix
+\[
+                  N_i=e_i\Gamma_i^t+\Gamma_i e_i^t.
+\]
+No glue word has support at most two, so the four vectors
+$e_i,\Gamma_i,e_j,\Gamma_j$ are independent for $i\ne j$.
+Indeed failure of this independence is, by self-duality of $H$,
+equivalent to a nonzero glue word supported in those two positions.
+Thus the two-dimensional spaces $\operatorname{im}N_i$ and
+$\operatorname{im}N_j$ have zero intersection.
+
+Let $u_i$ be the character difference between any two normalized
+sections, and let $v_i$ be its class modulo $F$. Squares and
+commutators give
+\[
+                  N_i v_i=0,\qquad N_i v_j=N_j v_i.
+\]
+The zero intersections force $N_i v_j=0$ for all $i,j$. Since
+$\bigcap_i\ker N_i=0$, all $v_j$ vanish. All homogeneous differences
+are therefore independent translations by $F$ on the $n-1$
+non-negation generators. This proves completeness of the unique
+maximal group; its normalized solution dimension is $3n(n-1)$.
+
+The quotient $F/R$ is the orthogonal sum of $n$ anisotropic
+two-spaces $D_4/2D_4^*$. With coordinates $x_i,y_i$, the full anomaly is
+\[
+ a=\sum_{i=1}^{n}\left[\epsilon_i+
+          (1+\epsilon_i)(x_i+y_i+x_iy_i)\right]
+   =\sum_{i=1}^{n}\operatorname{OR}(\epsilon_i,x_i,y_i).
+\]
+All $n$ radical coordinates are absent. The graph changes how these
+coordinates sit in $L$, but not this anomaly function.
+Map each triple into the three nonconstant generators of $H_8$
+and each radical coordinate to its all-one word. This gives the
+injective code model $H_8^n$, with anomaly $\wt/4\pmod2$.
+The supplied Liu bound gives $r\le5n/2$. Pair the triples, make the
+two triples in each pair equal, and retain all radical coordinates.
+The resulting zero space has dimension $3n/2+n=5n/2$.
+\end{proof}
+
+For example, every prism graph on $2m$ vertices, $m\ge5$, has odd
+degree three and no pair of twin vertices. A one-bit glue word then
+has support four, and a two-bit word cannot have support two because
+the two outside neighborhoods differ. Larger $x$ already has support
+at least three, and support is even. This gives an infinite family
+with rank $5m$ at charge $8m$, with no excess.
+
+\subsection{The finite search on 10--16 vertices}
+We test 31 explicitly saved graphs: seven at order 10, eight at order
+12, seven at order 14, and nine at order 16. They include Petersen,
+icosahedral, Frucht, Heawood (the Fano-plane incidence graph), Clebsch,
+the complement of the $4\times4$ rook graph, M\"obius--Kantor,
+prisms, complete graphs, and sixteen deterministically generated
+odd-degree graphs. This is a reproducible finite search, not an
+enumeration of all graphs on those vertex sets.
+
+Twenty-seven retain root system $D_4^n$ and satisfy the proposition.
+The four complete graphs are a useful exception to its hypothesis.
+For even-weight $x$, their glue has $(\Gamma x,x)=(x,x)$, giving
+the even vector-class gluing that joins the blocks to $D_{4n}$.
+The odd-weight words give a spinor coset, so the lattice is
+$D_{4n}^+$ up to a coordinate reflection. Its full phase quotient
+dimensions are 36, 55, 78, 105. These large phase spaces are solved
+linearly, but not assigned the Petersen unique-completion argument;
+the supplied semispin theorem excludes every phase with bound $5n/2$.
+At odd orders 11, 13, 15, all degrees cannot be odd by handshaking;
+also $8\nmid4n$. There is no positive even unimodular lattice of
+the proposed rank in these cases.
+
+Ten additional saved trials use fixed-point-free graph involutions and
+all block signs constant on their two-element orbits. If there are
+$n/2$ orbits, their combined elementary image has rank $n/2+1$.
+The inherited toral-saturation bound forces $k\le2n-1$, hence
+$r\le5n/2$ for all phases. Complete phase equations are nevertheless
+solved and saved. These images include genuine block permutations;
+they do not exhaust graph automorphisms or arbitrary proper sign
+images whose phase sections need not extend to the full image.
+
+\section{Continuation at charge 48}
+\subsection{The three specified extremal lattices}
+Archive the catalogue Gram matrices and isometry generators, and
+verify exact positive LDL decompositions, even diagonal, determinant
+one and every isometry equation. The catalogue identifies the full
+groups as
+\[
+ (\operatorname{SL}_2(23)\times S_3):2,\qquad
+ \operatorname{SL}_2(47),\qquad
+ (\operatorname{SL}_2(13)\circ\operatorname{SL}_2(5)).2^2.
+\]
+Their completeness is a published input, not inferred merely from
+the orders of the supplied generators. Reduction modulo 3 is
+faithful on a finite integral matrix group, because the level-three
+principal congruence kernel is torsion-free. GAP computes the groups,
+their Sylow 2-subgroups and all elementary subgroup classes within
+those Sylow groups. An independent Python check verifies the saved
+Sylow multiplication tables and finds maximal cliques of commuting
+nonidentity involutions.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Lattice&group order&Sylow order&largest image rank&all-phase $r$ bound\\\midrule
+$P_{48p}$&145728&64&2&26\\
+$P_{48q}$&103776&32&1&25\\
+$P_{48n}$&524160&128&3&27\\\bottomrule
+\end{tabular}
+\end{center}
+The last column adds the phase-independent toral bound $k\le24$.
+It applies even when the image omits scalar negation and to arbitrary
+initial phase denominators. Thus no rank-31 system exists on any of
+these three lattice VOAs, subject to the stated group identifications.
+For a maximal elementary image in each, exact integral matrices are
+recovered from generator words and the complete normalized phase
+system is also solved. We do not enumerate phase systems for every
+image once the stronger full-group obstruction applies.
+
+\subsection{Codes, designs and the rank-30 witness}
+The four explicit Type II binary codes of length 48 are the extended
+quadratic-residue $[48,24,12]$ code, $H_8^6$, a deterministic Type II
+completion of the extended double of the Golay code, and the
+$A_1^{48}$ root-frame code of the icosahedral $D_4^{12}$ lattice.
+The code generators and complete weight enumerators are saved.
+Each gives Construction A and its all-one even neighbor. For each
+of these eight labelled lattice models we select image ranks
+8, 12, 16, 20, 24, giving 40 trials. All 40 have complete normalized
+phase kernels and all are excluded. The ordinary code lattices have
+roots; their norm-four-frame neighbors have minimum at most four.
+They are not misidentified as extremal rank-48 lattices of minimum six.
+
+We also construct the triply-even codes $\operatorname{RM}(1,4)^3$
+of dimension 15 and the extended double of the binary Golay code
+of dimension 13. Their uncompleted Construction A determinants are
+$2^{18}$ and $2^{22}$, respectively. Actual Type II completions,
+containing the input codes, are supplied and tested. A non-self-dual
+triply-even code by itself is not promoted to a holomorphic lattice VOA.
+
+For the icosahedral graph, the equality construction gives 24 independent
+toral characters and six paired block signs, of total rank 30.
+Method 1 checks all lift equations, saturated standard fixed bases,
+and every projected Gram coefficient in the 64 image cosets.
+Method 2 reconstructs the lattice and cocycle independently, checks
+faithfulness and all group equations, and evaluates ambient norms
+of each toral basis vector and each pair in every image coset:
+19,200 quadratic coefficient checks. Quadratic dependence proves
+the congruence for every toral word, certifying all $1,073,741,823$
+involutions without claiming a billion-element enumeration.
+
+\subsection{Non-lattice products and swap orbifolds}
+For $V^\natural\otimes V_{E_8^3}$, the weight-one generated algebra
+and its commutant give the product automorphism group of the Monster
+with $E_8^3:S_3$. The supplied facts that the Monster has elementary
+rank 15 and both involution classes are type zero imply $r\le15+15=30$.
+Anomaly cancellation against the Monster cannot change the $E_8^3$
+projection's type. The bound for the latter includes factor permutations.
+
+For $(V^\natural)^{\otimes2}$ the full group is the Monster wreath
+$S_2$. An elementary subgroup with trivial swap image has rank at
+most 30. With a swap image its kernel injects into a single Monster
+factor by commutation, so the rank is at most 16. The swap twisted
+weight is $24/16=3/2$, and every decorated diagonal swap is conjugate
+to it. The diagonal rank-15 Monster group together with the swap
+therefore gives an anomaly-free rank-16 group, transported to the
+swap orbifold by K7.
+
+For an outside commuting type-zero involution and an anomaly-free
+rank-30 group, the canonical extension has cross anomaly
+$a(x,t)=t f(x)$, with $f$ quadratic and $f(0)=0$. Its 465 coefficients
+are constrained by the 30 single and 435 pair square equations.
+The saved coefficient matrix has rank 465: its unique solution is
+$f=0$. A canonical rank-31 elementary anomaly-free dual extension
+would consequently already give a forbidden rank-31 action on the
+original product. This solves the canonical phase mechanism; it does
+not compute all new automorphisms of the orbifold.
+
+\textbf{Historical handoff: two new route families were unresolved.}
+They were enhanced automorphisms of orbifold variants of
+$V^\natural\otimes V_{E_8^3}$ and elementary groups on the
+moonshine-square swap orbifold omitting its quantum involution.
+The archived \path{results/nonlattice48.json} retains that historical
+status and its original hash. Section~\ref{swapfollowup} below excludes
+the entire swap family, including groups omitting the quantum
+involution. The current status is in \path{results/orbifold_round4.json}:
+all 23 one-step mixed classes are also excluded. Both route-family
+and recorded lattice-trial unresolved counts are zero.
+
+\section{Orbifold follow-up: a complete swap rank exclusion}\label{swapfollowup}
+Throughout this section ``orbifold'' means the holomorphic extension
+by the integral part of the twisted module, not just the fixed-point
+VOA. Put
+\[
+ V=V^\natural,\quad X=V\otimes V,\quad s=\mathrm{swap},\quad
+ U=X^s,\quad W=U\oplus T_{\rm int},\quad z=s^*\in\operatorname{Aut}(W).
+\]
+The regularity, positivity and simple-current extension hypotheses
+are the standard cyclic-orbifold ones used in the supplied K7 argument;
+see \cite{bdm,abe,vems}. They hold for this moonshine construction.
+
+\subsection{Low weights and the full automorphism group of the fixed point}
+Barron--Dong--Mason's construction gives, on the underlying vector
+space $V$ of the swap-twisted module,
+\begin{equation}\label{bdmweight}
+ L_0^{(s)}=\tfrac12 L_0+\tfrac{24}{16}=\tfrac12 L_0+\tfrac32.
+\end{equation}
+The seed dimensions in weights $0,1,2,3$ are
+$1,0,196884,21493760$. Consequently $T_{\rm int}$ starts in weight
+3, and the other twisted half starts in weight $3/2$. The four
+irreducible $U$-modules have distinct lowest weights
+\[
+ \begin{array}{c|rrrr}
+ \text{module}&U&X^-&T_{\rm int}&T_{\rm half}\\\hline
+ \text{lowest weight}&0&2&3&3/2.
+ \end{array}
+\]
+In particular every automorphism of $U$ fixes all four isomorphism
+classes. Simple-current lifting \cite[Proposition 1.4]{shbw}, applied
+to $X=U\oplus X^-$, yields
+\begin{equation}\label{autfixedswap}
+ \operatorname{Aut}(U)
+ =N_{\operatorname{Aut}(X)}(\langle s\rangle)/\langle s\rangle
+ \cong\mathbb M.
+\end{equation}
+Here $\operatorname{Aut}(X)=\mathbb M\wr S_2$: its weight-two algebra
+is the direct sum of two simple Griess algebras, and $X$ is generated
+by it. The normalizer in this wreath product is
+$\Delta\mathbb M\times\langle s\rangle$.
+These statements concern $U$; identifying $U$ with a characteristic
+subalgebra of $W$ is \emph{not} assumed.
+
+On $W$ the same lifting theorem gives
+\begin{equation}\label{swapcentralizer}
+ 1\longrightarrow\langle z\rangle\longrightarrow
+ C_{\operatorname{Aut}(W)}(z)\longrightarrow\mathbb M
+ \longrightarrow1.
+\end{equation}
+The kernel is precisely the grading characters of the two summands.
+This extension is $2\times\mathbb M$, using the trivial Schur
+multiplier of the Monster (also recorded by the ATLAS). Alternatively,
+the compatible diagonal action in the BDM construction supplies the
+splitting. The rank argument below only needs the exact sequence,
+not its splitting.
+
+There are no new weight-one or weight-two states:
+\begin{equation}\label{swapgriess}
+ W_1=0,\qquad W_2=\{a\otimes\mathbf1+\mathbf1\otimes a:a\in V_2\},
+ \qquad\dim W_2=196884.
+\end{equation}
+For $d(a)=a\otimes\mathbf1+\mathbf1\otimes a$,
+$d(a)_{(1)}d(b)=d(a_{(1)}b)$ and the invariant form is twice that
+of $V_2$. Thus its algebra automorphism group is $\mathbb M$
+\cite[Section 1]{hohn}. If $G=\operatorname{Aut}(W)$, restriction gives
+a surjection $G\to\mathbb M$. Write its kernel as $K$. The action of
+\eqref{swapcentralizer} on $W_2$ has kernel $\langle z\rangle$, so
+\begin{equation}\label{kernelcentralizer}
+                         C_K(z)=\langle z\rangle.
+\end{equation}
+In particular it would be incorrect to infer $K=1$ from the dimension
+of $W_2$: $z$ is already a nontrivial element of this kernel.
+It would also be incorrect to assume that $W_2$ generates $U$ without
+a proof. Neither shortcut is used here.
+
+\subsection{The kernel lemma, including the algebraic-group issue}
+Dong--Griess \cite[Theorem 2.4]{dg} gives that the automorphism group
+of a finitely generated VOA is a linear algebraic group over $\mathbb C$.
+The present $W$ is $C_2$-cofinite and hence finitely generated.
+We do not substitute the unjustified general assertion
+``$W_1=0$ implies that $\operatorname{Aut}(W)$ is finite'' for this theorem.
+
+\begin{lemma}\label{selfcentralizer}
+Let $K$ be a complex linear algebraic group containing an involution
+$z$ with $C_K(z)=\langle z\rangle$. Every elementary abelian
+2-subgroup of $K$ has rank at most one. More precisely, $K^0$ is a
+vector group, and a Sylow 2-subgroup of the finite group $K/K^0$
+has order two.
+\end{lemma}
+\begin{proof}
+The differential of conjugation by $z$ on $\mathfrak k=\operatorname{Lie}(K^0)$
+has no fixed vectors, because its fixed group is finite. Hence it is
+$-1$. Comparing its action on $[x,y]$ with $[-x,-y]$ gives
+$[\mathfrak k,\mathfrak k]=0$. Thus $K^0$ is a connected commutative
+linear algebraic group, a product of a torus and a vector group, and
+$z$ inverts it. If $K^0\ne1$, then $z\notin K^0$: otherwise
+$K^0\subseteq C_K(z)$ would be finite. Its torus therefore has no
+nontrivial 2-torsion by $C_K(z)=\langle z\rangle$, and is trivial.
+Write $K^0=A\cong(\mathbb C,+)^d$; the case $d=0$ is included.
+
+The centralizer of $\bar z$ in $K/A$ is the image of $C_K(z)$.
+Indeed, if a representative commutes with $z$ modulo $A$, multiplication
+by a suitable element of $A$ makes it commute with $z$ exactly:
+the required equation is solved by division by two, since $z$ acts
+on $A$ by $-1$. Thus $C_{K/A}(\bar z)=\langle\bar z\rangle$.
+In a finite 2-group a proper subgroup has a strictly larger normalizer.
+Since $\operatorname{Aut}(C_2)=1$, a Sylow 2-subgroup containing
+$\bar z$ must therefore be $\langle\bar z\rangle$ itself.
+Finally every finite 2-subgroup of $K$ injects into $K/A$, because
+a complex vector group has no nontrivial finite subgroup.
+\end{proof}
+
+\begin{proposition}\label{swapbound}
+Using the supplied certified Monster rank $m_2(\mathbb M)=15$,
+\[
+             m_2(\operatorname{Aut}(W))=r_2^0(W)=16.
+\]
+Every finite 2-subgroup of $\operatorname{Aut}(W)$ is conjugate into
+the quantum centralizer $2\times\mathbb M$.
+\end{proposition}
+\begin{proof}
+For an elementary subgroup $E\leq G$, its image in the Griess
+automorphism group has rank at most 15 and $E\cap K$ has rank at
+most one by Lemma~\ref{selfcentralizer}. Therefore $\rk E\leq16$,
+regardless of its anomaly or whether it contains $z$.
+
+For the conjugacy statement, $G^0=K^0=A$ and $\bar G=G/A$ is finite.
+The exact sequence with kernel $K/A$ gives
+$|\bar G|_2=2|\mathbb M|_2$. The finite centralizer in
+\eqref{swapcentralizer} embeds in $\bar G$ and has this same 2-part.
+After conjugating in $\bar G$ and lifting the conjugator, any finite
+2-subgroup of $G$ lies over a subgroup $P$ of that centralizer.
+The preimage is $A\rtimes P$. Averaging a 1-cocycle over the finite
+group $P$ shows $H^1(P,A)=0$ in characteristic zero. Its finite
+2-subgroups can consequently be conjugated into $P$ by an element
+of $A$.
+
+For attainment, take the supplied $F\cong2^{15}\leq\mathbb M$ and
+$\Delta F\times\langle s\rangle\leq\operatorname{Aut}(X)$.
+For a diagonal element twisted weights add; for a decorated swap
+$(g,g)s$, conjugation by $(g,1)$ identifies it with $s$, whose weight
+is $3/2$. All elements are type zero. Cyclic detection and K7's
+rank-preserving orbifold transport give a faithful anomaly-free
+$2^{16}$ on $W$.
+\end{proof}
+
+This settles the swap route for B905, including the formerly omitted
+quantum-involution case. Its weight-two symmetry image is exactly the
+known Monster, and it has no additional finite 2-subgroup types outside
+the transported centralizer up to conjugacy. We have \emph{not} proved
+$G=2\times\mathbb M$: possible automorphisms invisible on $W_2$ are
+not classified by this argument. They cannot yield a larger elementary
+2-rank. No general permutation-orbifold automorphism theorem with
+unchecked generation hypotheses is invoked.
+
+\section{Mixed moonshine/$E_8^3$ orbifolds: exact class and character audit}
+This section records the preceding character audit of all
+\emph{one-step type-zero involutions} of
+$V^\natural\otimes V_{E_8^3}$, not arbitrary iterated orbifolds.
+It does not give a complete exclusion of the mixed family.
+The weight-one generated subVOA and its commutant give the parent group
+$\mathbb M\times(E_8^3:S_3)$, as above.
+
+Write $I,A,B$ for the identity, the $E_7A_1$ involution, and the
+$D_8$ involution of $E_8$, respectively. Their lowest twisted weights
+are $0,1/4,1/2$. Write $S$ for a swap of two $E_8$ factors; its
+lowest twisted weight is $1/2$. A decorated transposition is conjugate
+to the plain swap because its two decorations have product one.
+The remaining singleton factor must be $I$ or $B$ for type zero.
+The inner case requires an even number of $A$ factors. Therefore the
+eight admissible $E_8^3:S_3$ classes are exactly
+\[
+                   III,\ IIB,\ IBB,\ BBB,\ AAI,\ AAB,\ SI,\ SB.
+\]
+Together with the three Monster classes $I,2A,2B$, excluding the total
+identity, this gives precisely 23 one-step classes.
+
+The required character inputs, with unshifted powers $q^{L_0}$, are
+\[
+ \begin{array}{c|l}
+ E_8&1+248q+4124q^2+34752q^3+\cdots\\
+ E_8(A)&2q^{1/4}+56q^{3/4}+268q^{5/4}+1136q^{7/4}+\cdots\\
+ E_8(B)&16q^{1/2}+128q+576q^{3/2}+2048q^2+\cdots\\
+ V^\natural(2A)&q^{1/2}+4372q^{3/2}+96256q^2+\cdots\\
+ V^\natural(2B)&24q+4096q^{3/2}+98304q^2+\cdots .
+ \end{array}
+\]
+The producer enumerates shifted $E_8$ momenta exactly and includes all
+eight bosonic oscillators. The verifier instead multiplies coordinate
+generating functions with residue constraints. It obtains the Monster
+twisted characters independently by the $S$-transforms of
+\[
+ T_{2B}=(\eta(\tau)/\eta(2\tau))^{24}+24,\qquad
+ T_{2A}=T_{2B}+2^{12}(\eta(2\tau)/\eta(\tau))^{24}.
+\]
+The swap values are independently checked from $J=E_4^3/\Delta-744$.
+This gives $\dim W_3=42987520$ for the moonshine swap as well.
+
+In the following table each entry is $(\dim\widetilde X_1,
+\dim\widetilde X_2)$ for the holomorphic orbifold, including its
+integral twisted part. The dash is the identity, which is not gauged.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+$E_8^3$ class&Monster $I$&Monster $2A$&Monster $2B$\\\midrule
+$III$&---&$(744,393768)$&$(768,411624)$\\
+$IIB$&$(744,393768)$&$(632,310440)$&$(616,298536)$\\
+$IBB$&$(744,393768)$&$(488,203304)$&$(488,203304)$\\
+$BBB$&$(360,393768)$&$(360,203304)$&$(360,197160)$\\
+$AAI$&$(744,393768)$&$(524,230088)$&$(520,227112)$\\
+$AAB$&$(456,393768)$&$(392,203304)$&$(392,198696)$\\
+$SI$&$(744,393768)$&$(497,210000)$&$(496,209256)$\\
+$SB$&$(384,393768)$&$(368,203304)$&$(368,197544)$\\\bottomrule
+\end{tabular}
+\end{center}
+The computation uses
+\[
+ \dim X_1=744,\quad \dim X_2=393768,\qquad
+ \dim\widetilde X_n=\frac{\dim X_n+\operatorname{tr}(h\otimes k\mid X_n)}2
+                          +\dim X(h\otimes k)_n.
+\]
+Only the integral weight $n$ part of the twisted character enters.
+The archived table also separates the two contributions.
+
+\subsection{Eight exclusions and real low-weight enhancements}
+For $h=I$, the result factors as $V^\natural\otimes (V_{E_8^3})^{\rm orb(k)}$.
+For inner $k$, the latter is a rank-24 even unimodular lattice VOA,
+since the full Cartan survives; the root types for the six displayed
+inner cases are respectively
+$E_8^3,E_8^3,D_{16}E_8,D_8^3,E_8^3,D_{10}E_7^2$.
+The $SI$ orbifold is $E_8^3$: on the exchanged charge-16 pair the
+weight-one dimension is 496 and the surviving $E_8$ at level two
+rules out $D_{16,1}$. The $SB$ case has weight-one algebra
+$B_{8,1}E_{8,2}$ and is the known charge-24 holomorphic VOA of that
+type. Its extra 16-dimensional current space extends $D_{8,1}$ to
+$B_{8,1}$. The supplied charge-24 bounds cover these cases, including
+$B_{8,1}E_{8,2}$ (the $\operatorname{Spin}(17)\times E_8$ calculation
+in the supplied validity report). Every Monster involution has type
+zero, so the other projection of an anomaly-free group must be
+anomaly-free. The full product group is intrinsic from the nonzero
+weight-one-generated algebra and its commutant. Hence all seven
+$h=I$, $k\ne I$ cases have $r\leq15+15=30$.
+For $h=2A,k=III$, Yamauchi's self-orbifold theorem \cite{yama} gives the original
+moonshine/$E_8^3$ product and the same bound. These are eight exclusions.
+
+Some of the remaining cases have \emph{actual new weight-one symmetry}.
+For example, at $(2A,IIB)$ the parent fixed Lie algebra is
+$D_{8,1}E_{8,1}^2$ of dimension 616. The twisted ground space contributes
+16 vector currents, giving $B_{8,1}E_{8,1}^2$ of dimension 632.
+The quantum involution acts as $-1$ on these currents. Their zero modes
+are nonzero derivations, so their exponentials do not all commute with
+the quantum involution. Thus the transported centralizer is strictly
+smaller than the full automorphism group in this example.
+This Lie algebra identification follows from the $D_8$ vector module
+bracket and the nondegenerate invariant form, not from dimension alone.
+Likewise $(2A,AAI)$ adds four currents to the two $A_1$ factors, and
+$(2A,SI)$ adds one abelian current. The latter current has positive
+norm; in a strongly regular VOA its zero-mode action cannot vanish
+identically. These examples rule out a blanket ``no enhancement'' claim.
+
+\subsection{The previous missing step}
+At the previous handoff the fifteen entries were the seven classes
+$(2A,k\ne III)$ and all eight $(2B,k)$ classes. The entry $(2B,III)$
+is the lattice product $V_\Lambda\otimes V_{E_8^3}$.
+Adding the individual rank bounds would not exclude it because the
+anomalies can cancel. Section~\ref{roundfourmixed} below now excludes
+it by quadratic absorption, and also excludes both $SB$ classes.
+
+When $\widetilde X_1\ne0$, the full weight-two product need not be a
+commutative Griess algebra. One must control the affine subVOA generated
+by $\widetilde X_1$, its commutant, their modules in the extension, and
+the action on the relevant commutant Griess algebra. A dimension table
+does not determine these structures or their extension kernels.
+Even a faithful degree-$d$ representation of an elementary 2-group
+gives only $r\leq d$, not $r\leq\log_2 d$; here faithfulness on
+weight two would also need proof.
+
+The Lam--Shimakura results consulted supply methods and precise
+theorems with different hypotheses: \cite{shbw} treats a particular
+Barnes--Wall orbifold at charge 32; \cite{shniemeier} treats charge-24
+Niemeier negation orbifolds; \cite{lsextra} treats rootless lattice
+fixed points for fixed-point-free isometries of odd prime order.
+None of these is an automorphism classification for the fifteen
+charge-48 extensions above. The missing all-subgroup anomaly bounds
+are supplied below by the Baby Monster calculation and the
+reverse-orbifold kernel argument.
+
+\section{Round 4: structures and all fifteen exclusions}\label{roundfourmixed}
+\subsection{An explicit presentation of every orbifold}
+For $h\in\{2A,2B\}$, write $C_h(i,j)$ for the four irreducible
+modules of $(V^\natural)^h$. Here $(0,0)$ is the fixed point,
+$(0,1)$ is the original odd part, $(1,0)$ is the integral twisted
+part and $(1,1)$ is the half-integral twisted part. For a nonidentity
+$k$ define $D_k(i,j)$ in the same way for $(V_{E_8^3})^k$.
+Both fusion quadratic forms are $ij/2\pmod1$. The actual holomorphic
+extension in question is
+\begin{equation}\label{matchingsectors}
+ W_{h,k}=\bigoplus_{i,j\in\F_2}C_h(i,j)\otimes D_k(i,j).
+\end{equation}
+This is a presentation by specified simple-current modules, not a
+claim that a character determines a VOA. For inner $k$, its fixed
+point is the lattice VOA for
+$M=\{x\in E_8^3:(v,x)\in2\Z\}$: use $v=\alpha$ in an $A$ factor,
+where $\alpha^2=2$, and $v=2e_1$ in a $B$ factor.
+The four $D_k$ modules are the four cosets of $M$ in $M^*$,
+labelled by the original extension and integral twisted extension.
+For $k=III$, cyclic duality gives moonshine again for $h=2A$ and
+$V_\Lambda\otimes V_{E_8^3}$ for $h=2B$.
+
+Use $E=E_8$, $D=\operatorname{Spin}(16)$, and
+$A=E_{7,\mathrm{sc}}\times\operatorname{SL}_2$ in the next table.
+The symbols $s$ and $a$ are the central weights of the chosen $D_8$
+spinor glue and the diagonal $E_7A_1$ glue, respectively. A quotient
+by two displayed triples means the subgroup they generate.
+All omitted affine levels are one; $\mathfrak u_d$ denotes $d$
+abelian currents. The two $E_8$ levels in an inner-group entry are
+still specified by its Lie-algebra column.
+\begin{center}\scriptsize
+\begin{tabular}{lllrl}
+\toprule
+$h,k$&$(W_{h,k})_1$&Inner group&$r_2^0$&status\\\midrule
+$2A,IIB$&$B_8E_8^2$&$\operatorname{Spin}(17)\times E^2$&$30$&excluded\\
+$2A,IBB$&$D_8^2E_8$&$(D^2/\langle(s,s)\rangle)\times E$&$30$&excluded\\
+$2A,BBB$&$D_8^3$&$D^3/\langle(s,s,0),(0,s,s)\rangle$&$30$&excluded\\
+$2A,AAI$&$E_7^2B_2E_8$&$((E_{7,\mathrm{sc}}^2\times\operatorname{Spin}(5))/\langle(a_1,a_2,c)\rangle)\times E$&$30$&excluded\\
+$2A,AAB$&$E_7^2A_1^2D_8$&$(A^2\times D)/\langle(a,a,0),(0,a,s)\rangle$&$30$&excluded\\
+$2A,SI$&$E_{8,2}E_8\mathfrak u_1$&$E^2\times\mathbb C^*$&$30$&excluded\\
+$2A,SB$&$E_{8,2}D_8$&$E\times D$&$30$&excluded\\
+$2B,III$&$\mathfrak u_{24}E_8^3$&$(\mathbb C^*)^{24}\times E^3$&$30$&excluded\\
+$2B,IIB$&$D_8E_8^2$&$D\times E^2$&$30$&excluded\\
+$2B,IBB$&$D_8^2E_8$&$(D^2/\langle(s,s)\rangle)\times E$&$30$&excluded\\
+$2B,BBB$&$D_8^3$&$D^3/\langle(s,s,0),(0,s,s)\rangle$&$30$&excluded\\
+$2B,AAI$&$E_7^2A_1^2E_8$&$(A^2/\langle(a,a)\rangle)\times E$&$30$&excluded\\
+$2B,AAB$&$E_7^2A_1^2D_8$&$(A^2\times D)/\langle(a,a,0),(0,a,s)\rangle$&$30$&excluded\\
+$2B,SI$&$E_{8,2}E_8$&$E^2$&$30$&excluded\\
+$2B,SB$&$E_{8,2}D_8$&$E\times D$&$30$&excluded\\\bottomrule
+\end{tabular}
+\end{center}
+
+The new current representations prove the three enhanced Lie entries.
+The sixteen vector currents extend $D_8$ to $B_8$, and the four
+$(\mathbf2,\mathbf2)$ currents extend $A_1^2=D_2$ to $B_2$.
+Their brackets are nonzero by the invariant form and the action of
+the old currents; the resulting inclusions have index one, fixing
+the displayed levels. The $SI$ current is abelian. In the $IIB$
+enhancement, the Baby module of lowest weight $31/16$ pairs with
+the level-one $B_8$ spin module of weight $17/16$, so the
+$\operatorname{Spin}(17)$ center acts faithfully. For $2A,AAI$,
+the center characters occurring on the $E_7^2\operatorname{Spin}(5)$
+modules are
+\[
+                  000,\quad110,\quad101,\quad011.
+\]
+Indeed the Baby modules of weights $0,3/2,31/16$ pair respectively
+with the vacuum/vector and spin modules in the conformal inclusion
+$\operatorname{Spin}(4)_1\times\mathrm{Ising}\subset
+\operatorname{Spin}(5)_1$. One $E_7$ fundamental representation
+occurs with a spin representation; two occur together with a
+vacuum or vector representation. The annihilator is exactly
+$\langle111\rangle$, proving the central kernel in the table.
+For the unenhanced inner cases, if $R$ is the root lattice, all
+cosets in $M^*/R$ occur in~\eqref{matchingsectors}. The annihilator
+of these characters is $M/R$, which is exactly the displayed glue
+kernel. This determines the group, not just its Lie algebra.
+
+Let $z$ be the quantum involution. Simple-current lifting gives
+\begin{equation}\label{mixedcentralizer}
+ 1\longrightarrow\langle z\rangle\longrightarrow
+ C_{\operatorname{Aut}(W)}(z)\longrightarrow
+ \frac{C_{\mathbb M}(h)\times C_{E_8^3:S_3}(k)}{\langle(h,k)\rangle}
+ \longrightarrow1.
+\end{equation}
+No splitting of this sequence is assumed. The Monster centralizers
+are $2.\mathbb B$ and $2_+^{1+24}.\mathrm{Co}_1$.
+For $k=IIB,IBB,BBB,AAI,AAB$, the second centralizers are,
+respectively,
+\[
+ \begin{gathered}
+ (E^2:S_2)\times\operatorname{HSpin}(16),\qquad
+ E\times(\operatorname{HSpin}(16)^2:S_2),\\
+ \operatorname{HSpin}(16)^3:S_3,\qquad
+ ((A/\langle a\rangle)^2:S_2)\times E,\\
+ ((A/\langle a\rangle)^2:S_2)\times\operatorname{HSpin}(16).
+ \end{gathered}
+\]
+For $SI,SB$ they are $E_{\rm diag}\times E\times\langle S\rangle$
+and $E_{\rm diag}\times\operatorname{HSpin}(16)\times\langle S\rangle$.
+
+In the five unenhanced inner $2B$ cases, the commutant of the
+weight-one generated algebra is $V_\Lambda^+$. Its other three
+modules have distinct lowest weights $2,1,3/2$, so every automorphism
+preserves their labels. Thus the whole group centralizes $z$, and
+its quotient by the inner group is
+$(2^{24}.\mathrm{Co}_1)\times P_k$, with $P_k=S_3$ for $BBB$
+and $S_2$ otherwise. For the unenhanced inner $2A$ cases
+$IBB,BBB,AAB$, the analogous weights $2,2,1/2$ initially give
+index at most two. The root-glue argument below sharpens this
+to equality with the full group; the component quotient is
+$\mathbb B\times P_k$. The enhanced $2A$ cases have the
+component quotients determined below. For the $2B$ cases the
+reverse-orbifold argument below controls the central gluing and
+projection-anomaly cancellation together.
+
+\subsection{Every one of the fifteen classes attains rank 30}
+The certified rank-15 Monster group has 1488 involutions of class
+$2A$ and 31279 of class $2B$. Therefore a conjugate of it contains
+any prescribed $h$ in either class. Each of the eight $k$ classes
+also lies in a rank-15 anomaly-free subgroup of $E_8^3:S_3$:
+\begin{itemize}
+\item Three pure-$2B$ rank-five groups handle $III,IIB,IBB,BBB$.
+\item For $AAI,AAB$, use Yu's actual $F_{2,3}\le E_8$, with
+anomaly $\operatorname{OR}_3(x)+\operatorname{OR}_3(y)$ and two
+free coordinates. In two factors identify their six non-free
+coordinates and leave the four free coordinates independent.
+This gives rank ten with cancelling anomalies and contains an
+$AA$ element. Add a pure-$2B$ rank-five third factor.
+\item For $SI,SB$, use a diagonal ordinary rank-nine elementary
+subgroup of $E_8$ on the exchanged pair, the swap, and a pure-$2B$
+rank-five group on the singleton. Diagonal anomalies add twice;
+every decorated swap $(a,a)S$ is conjugate to $S$, of weight $1/2$.
+\end{itemize}
+The product rank-30 group contains $(h,k)$ and has zero full anomaly.
+K7 transport therefore gives a faithful rank-30 group on each
+$W_{h,k}$. Thus all fifteen requested cases have lower bound 30.
+
+\subsection{The two $SB$ classes: exact full-group rank 30}\label{sbexact}
+The unitary diagonal inclusion $E_{8,2}\subset E_{8,1}^2$ has
+Ising commutant. The three level-two modules have lowest weights
+$0,15/16,3/2$ and top representations $1,248,3875$.
+Matching integral weights with Ising weights gives the branching
+\[
+ \begin{array}{c|l}
+ \text{swap sector}&E_{8,2}\times\mathrm{Ising}\\\hline
+ D_S(0,0)&(1,0)\oplus(3875,1/2)\\
+ D_S(0,1),\ D_S(1,0)&(248,1/16)\\
+ D_S(1,1)&(1,1/2)\oplus(3875,0).
+ \end{array}
+\]
+The parities also follow from the diagonal and antidiagonal
+weight-one currents. In the $B$ factor the original odd sector is
+the chosen $D_8$ spinor $s$, the twisted integral sector is the
+other spinor $c$, and the twisted half sector is the vector $v$.
+Consequently, over the affine $E_{8,2}$ vacuum and the $D_8$
+spinor modules, the two multiplicity spaces in $W_{h,SB}$ are
+\[
+                C_h(0,1)\otimes\mathrm{Ising}(0),\qquad
+                C_h(1,1)\otimes\mathrm{Ising}(1/2).
+\]
+Their lowest weights and dimensions are
+\[
+ \begin{array}{c|cc}
+ h&s\text{ multiplicity}&c\text{ multiplicity}\\\hline
+ 2A&(2,96256)&(1,1)\\
+ 2B&(2,98304)&(2,4096).
+ \end{array}
+\]
+They cannot be exchanged by a graded automorphism. The only outer
+automorphism of the $D_8$ Lie algebra exchanges precisely these
+spinors. The $E_8$ factor has none. The quantum involution is the
+spinor center $s$ in the faithful inner $\operatorname{Spin}(16)$,
+so every full VOA automorphism fixes it. This proves
+$\operatorname{Aut}(W)=C_{\operatorname{Aut}(W)}(z)$ without assuming
+that the affine subVOA generates $W$.
+
+Modulo the inner group $E_8\times\operatorname{Spin}(16)$,
+sequence~\eqref{mixedcentralizer} becomes
+\[
+ \operatorname{Aut}(W)/\operatorname{Inn}(W)
+  \cong (C_{\mathbb M}(h)\times\langle S\rangle)/\langle(h,S)\rangle
+  \cong C_{\mathbb M}(h).
+\]
+Here $z$ lies in the inner group, and the remaining $B$ involution
+lies in its connected parent image, so no additional factor of two
+is left in this quotient.
+
+Every involution of $E_8$ at level two has zero anomaly. An
+anomaly-free elementary subgroup of $\operatorname{Spin}(16)_1$
+projects to a triply-even sign code of length 16, of dimension at
+most five; the spin kernel adds at most one. Thus the inner kernel
+of any elementary anomaly-free $E$ has rank at most $9+6=15$.
+Its outer image has ordinary rank at most 15, because
+$C_{\mathbb M}(h)\le\mathbb M$. Therefore $\rk E\le30$.
+The preceding transport witnesses attain 30 in both classes.
+
+\subsection{A Leech absorption theorem and the $2B,III$ exclusion}
+For an automorphism group with a specified anomaly function, write
+$r_2^0$ for its largest singular elementary rank. In the following
+statement the group on a tensor product is the product group; a
+full VOA conclusion additionally requires that its factors be intrinsic.
+\begin{proposition}\label{leechabsorb}
+For any spectator VOA $S$ with $R=r_2^0(S)$, every anomaly-free
+elementary subgroup of
+$\operatorname{Aut}(V_\Lambda)\times\operatorname{Aut}(S)$ has
+rank at most $15+R$. Equality is attained by independent actions.
+\end{proposition}
+\begin{proof}
+Let $B$ be the Leech isometry image of $E$ in $\mathrm{Co}_0$,
+$A$ its image in $\mathrm{Co}_1$, and
+$F=(\Lambda/2\Lambda)^A$, with $q(x)=x^2/2\pmod2$.
+The kernel $K$ of $E\to B$ is contained in $F\oplus P$, where
+$P$ is its actual elementary spectator image. Choose a linear
+section $P\to K$. Since the anomaly on $K$ is $q+f_P=0$, this
+section expresses $f_P$ as a quadratic form. Its singular index
+$w(P,f_P)$ is at most $R$.
+
+K4's complete covering, replayed here, has the following stronger
+profile information. For every mixed image the restricted form on
+$F$ is either plus type with zero radical restriction, with
+$\rk A+w(F)\le14$, or defective, with $\rk A+w(F)\le12$.
+There are no nondefective minus profiles. All pure octad-only
+images have the plus property and the same bound 14.
+A dodecad line instead has $\rk A+\dim F=13$;
+for a higher-dimensional sign space containing a dodecad the
+sign-plane theorem gives $\rk A+\dim F=12$.
+
+In the plus case quadratic absorption gives
+$w(F\oplus P)=w(F)+w(P)$. In the defective case it gives
+$w(F\oplus P)\le w(F)+w(P)+1$.
+Also $\rk B\le\rk A+1$. These bounds give $15+R$ and
+$14+R$, respectively. For the remaining sign cases, projection
+to $F$ gives $\rk K\le\dim F+R$, yielding at most $14+R$.
+The known rank-15 Leech action supplies equality with any
+rank-$R$ spectator action.
+\end{proof}
+
+The replay checks all 2,040,404 mixed parameters and all 183,679
+octad-only sign spaces twice. One evaluator uses symplectic
+elimination; the second enumerates every value of each restricted
+quadratic form and extracts its index from its Gauss sum. Their
+full profile histograms agree. The completeness of the image
+covering and the dodecad-plane reduction are explicitly retained
+from the read-only K4 audit; source hashes are recorded in
+\path{results/round4_conway/verification.json}.
+
+For $S=V_{E_8^3}$, its full anomaly-free rank including permutations
+is 15 by the audited K1 theorem. The weight-one generated $E_8^3$
+subVOA and its commutant $V_\Lambda$ are intrinsic. Thus the full
+group is the product, and Proposition~\ref{leechabsorb} proves
+\[
+                    r_2^0(W_{2B,III})=30.
+\]
+This argument includes cancelling projection anomalies.
+
+\subsection{A complete Baby Monster rank bound}\label{babyrank}
+\begin{proposition}
+The complete image covering and arithmetic certificates described
+below prove $m_2(\mathbb B)=14$.
+\end{proposition}
+\begin{proof}
+Write $C_{\mathbb M}(z_B)=Q.\mathrm{Co}_1$ with
+$Q=2_+^{1+24}$, and identify $Q/\langle z_B\rangle$ with
+$V=\Lambda/2\Lambda$, with quadratic form $q$.
+Choose a norm-four class $v$ and an involutory lift $a\in Q$.
+It is a Monster $2A$: in the explicit coordinates below the trace
+on moonshine weight two is 4372, independently calculated from
+all 196560 Leech minimal vectors. The twisted summand has trace
+zero for this noncentral extraspecial element; the untwisted
+trace is $300+8144/2=4372$.
+
+The centralizer of $a$ in $Q$ has order $2^{24}$ and center
+$\langle a,z_B\rangle$. Modulo $a$ it is extraspecial of order
+$2^{23}$, with quadratic module $v^\perp/\langle v\rangle$.
+Every Conway element fixing $v$ has a lift centralizing $a$:
+if a chosen lift sends $a$ to $az_B$, correct it by an element
+of $Q$ pairing nontrivially with $v$.
+
+In the verified Conway Sylow of order $2^{21}$, take
+$\lambda=4e_5+4e_{13}$ in coordinates scaled by $1/\sqrt8$.
+Its class is 2335 in K4's binary basis and has orbit
+\[
+ \{1318,1319,1336,1337,2304,2305,2334,2335\}.
+\]
+Its stabilizer has order $2^{18}$. Its lifted centralizer, modulo
+$a$, has order $2^{23+18}=2^{41}$ inside
+$C_{\mathbb M}(a)/\langle a\rangle=\mathbb B$.
+The ATLAS order has exactly this 2-part \cite{atlasbaby}, so this is a full Baby
+Sylow. No splitting of either extension is required.
+
+For an elementary image $A$ in that stabilizer define
+\[
+ X(A,v)=\{x\in v^\perp:(g-1)x\in\langle v\rangle
+                         \text{ for every }g\in A\}.
+\]
+Its quotient by $v$ is the fixed space in the extraspecial
+22-dimensional module. The usual extraspecial kernel bound is
+therefore
+\begin{equation}\label{babyboundformula}
+ \rk E\le1+\rk A+w(X(A,v)/\langle v\rangle)
+          =\rk A+w(X(A,v)).
+\end{equation}
+Conjugating an image into K4's complete Conway covering moves
+$v$ within the eight-point Sylow orbit. Thus it suffices to test
+every covering image and every orbit point it fixes.
+All 2,403,912 compatible mixed pairs and all 303,080 compatible
+octad-only pairs have bound at most fourteen. Both quadratic
+algorithms compute the complete histograms and agree.
+
+For completeness, the remaining pure sign spaces have a uniform
+bound. K4's singular space $H$ has dimension twelve, with sign
+action $h\mapsto h+\ell_g(h)b$ and injective $g\mapsto\ell_g$.
+Every one of the eight $v$ lies in $H$ and differs from $b$.
+For a rank-$u$ sign space $U$ fixing $v$,
+$X(U,v)\cap H=H^U$ has dimension $12-u$.
+If $U$ contains a dodecad and $u\ge2$, take a plane $T\le U$
+containing it. K4's sign-plane theorem gives $V^T=H^T$ of
+dimension ten. The two equations $(g-1)x\in\langle v\rangle$
+enlarge that fixed space by at most two dimensions. Hence the
+image of $X(T,v)$ in $V/H$ has dimension at most two, and
+\[
+ \dim X(U,v)\le12-u+2,\qquad u+w(X(U,v))\le14.
+\]
+A dodecad line has bound at most $1+w(V)=13$; the trivial image
+has bound twelve. This covers all pure signs, including the
+billions of spaces handled by the flag argument rather than loops.
+Equation~\eqref{babyboundformula} proves the upper bound.
+
+The certified Monster rank-15 subgroup contains a $2A$ involution.
+It lies in that involution's $2.\mathbb B$ centralizer, and its
+quotient has elementary rank fourteen in $\mathbb B$. This proves
+attainment. This is a computer-assisted theorem in this workspace;
+no historical priority claim is made.
+\end{proof}
+The files are \path{scripts/replay_baby_round4.py},
+\path{scripts/probe_baby_bound.cpp}, and
+\path{results/baby_rank14.json}. The C++ filename retains its
+initial probe name; the replay now covers all mixed and octad
+parameters, and the proof above supplies the other sign spaces.
+
+\subsection{Two affine anomaly bounds used for the $2A$ cases}
+Retain K1's complete $E_8$ function audit and K7's two simply
+connected $E_7$ function embeddings
+\[
+ T_7:t+q_+(x),\ x\in\F_2^6;\qquad
+ N_6:t+\operatorname{OR}_3(y),\ y\in\F_2^3,
+ \quad\text{with two free coordinates}.
+\]
+Here a free coordinate has zero anomaly and all anomaly derivatives
+zero. Two consequences of the audited 66 $E_8$ families, checked
+again in this round, are: if an actual elementary $E_8$ projection
+has quadratic anomaly, then
+\[
+ u(P):=\dim P-\tfrac12\rk\operatorname{pol}(f_P)\le5;
+\]
+if its anomaly is linear, its dimension is at most five.
+These statements are about all classified actual projections,
+not arbitrary subspaces inferred from class counts.
+
+\begin{lemma}\label{affineboundsroundfour}
+At the indicated level-one normalizations,
+\[
+ r_2^0(\operatorname{Spin}(17)\times E_8^b)\le6+5b
+       \quad(0\le b\le2),\qquad
+ r_2^0(E_{7,\mathrm{sc}}^2\times E_8)\le13.
+\]
+\end{lemma}
+\begin{proof}
+For an $E_8$ projection in the function model $(1+t)q_+$ on nine
+coordinates, restricting $t=0$ costs at most one and quadratic
+absorption adds at most four to the actual remaining-factor
+singular index. Thus this alternative costs at most five.
+In the translation alternative, adjoin a single-factor $2B$
+translation. This preserves the entire anomaly and forces the
+orthogonal representatives in its $\operatorname{HSpin}(16)$
+centralizer to commute and square to $I$, as in K1.
+If all $b$ projections use this alternative, combining their sign
+codes with the $\operatorname{Spin}(17)$ sign code gives a
+triply-even code of length $17+16b$, with only the Spin(17)
+central kernel left unencoded. The supplied code bound is
+$\lfloor5(17+16b)/16\rfloor=5+5b$. Adding that one kernel
+proves $6+5b$. Induction handles any index-two function alternatives.
+
+For the second assertion, the $T_7+T_7$ part is a defective
+quadratic form of singular index seven. The $E_8$ projection must
+have quadratic anomaly, and adding it increases that index by
+at most $u(P)\le5$, giving twelve. In the $T_7+N_6$ case,
+restrict the OR block to a plane at cost at most one. The
+remaining defective form has singular index seven, giving thirteen.
+
+For $N_6+N_6$, an index-two $E_8$ model costs at most five,
+and the supplied $E_{7,\mathrm{sc}}^2$ bound is eight, giving thirteen.
+In the translation alternative, the full inverse image of the
+$E_8$ projection in $\operatorname{Spin}(16)$ is elementary and
+adds one rank: its orthogonal representatives commute and square
+to $I$, so spin squares/commutators lie both in $\{1,-1\}$ and
+in the chosen spinor kernel, whose intersection is trivial.
+The anomaly is preserved by this cover. Now use K7's sign-code
+argument for $\operatorname{Spin}(16)\times E_7^2$ in the
+$N_6+N_6$ case. Two rank-five Spin(8) models represent the two
+OR blocks and their free coordinates. Append four equal
+coordinates for $t_1+t_2$. This gives a triply-even code of length
+$16+8+8+4=36$, with kernel rank at most four.
+A length-36 triply-even code has dimension at most ten: padding
+to length 40, an eleven-space could be enlarged by the all-one
+word, contradicting the supplied length-40 maximum eleven.
+Thus the spin-cover rank is at most fourteen, and quotienting its
+one-dimensional kernel gives thirteen, as required.
+\end{proof}
+
+\subsection{The unenhanced $2A$ cases $IBB,BBB,AAB$}
+The intrinsic commutant is $C_{2A}(0,0)$. Its vacuum multiplicity
+over the affine root VOA has precisely glue support $H=M/R$.
+Any root diagram or component permutation induced by a full
+automorphism must preserve $H$. For $IBB$ its nonzero word is
+$(s,s)$; for $BBB$ it is the even-spinor glue; for $AAB$ it is
+generated by $(a,a,0),(0,a,s)$. No $D_8$ diagram exchange $s\leftrightarrow c$
+preserves these supports. In $AAB$ the $E_7$ and $A_1$ swaps
+must occur together. The permitted permutations are therefore
+exactly $P_k=S_2,S_3,S_2$, respectively, and they fix the quantum
+central element. Thus the full group equals the quantum centralizer,
+with component quotient $\mathbb B\times P_k$.
+
+The inner group has a central two-to-one map onto
+$C_{E_8^3}(k)^0$. For inner involutions this map preserves the
+cyclic anomaly $2(h,h)\pmod2$, since it preserves the level-one
+invariant form. Consequently every anomaly-free elementary
+inner subgroup has rank at most $1+15=16$, using the actual
+$E_8^3$ theorem, with its cancellation and permutation coverage.
+If an elementary group has trivial $P_k$ image, the Baby quotient
+adds at most fourteen and proves the full bound thirty.
+
+If its permutation image is nontrivial, it has rank one.
+In the inner kernel, commutation with a decorated transposition
+makes the two exchanged $E_8$ projections conjugate and determines
+both from one projection, of ordinary rank at most nine.
+Their anomalies cancel. The fixed third $E_8$ projection is
+anomaly-free, of rank at most five. The central covering kernel
+adds at most one, so this inner kernel has rank at most fifteen.
+The Baby and permutation images add at most $14+1$, again giving
+thirty. This argument allows a decorated transposition whose
+square is a central involution before passing to the VOA quotient;
+it uses only the conjugate-projection relation, not an unjustified
+order-two lift in the parent. The rank-30 witnesses prove equality.
+
+\subsection{The enhanced $2A,IIB$ and $2A,SI$ cases}
+Write $\mathcal B_0,\mathcal B_1,\mathcal B_T$ for the three Baby-even
+modules of weights $0,3/2,31/16$. For $IIB$ the nonspectator part is
+\[
+ (\mathcal B_0\otimes B_{8,1}(0))\oplus
+ (\mathcal B_1\otimes B_{8,1}(v))\oplus
+ (\mathcal B_T\otimes B_{8,1}(s)).
+\]
+The Baby-even commutant is intrinsic. An automorphism fixing it
+and the affine VOA acts by scalars on these three irreducible
+summands. The vector-times-spin product forces the vector scalar
+to be one, and the invariant form forces the spin scalar to be
+$\pm1$. These are exactly the Spin(17) center. Since
+$\operatorname{Aut}(\mathcal B_0)=\mathbb B$, the full component
+quotient is $\mathbb B\times S_2$, with $S_2$ exchanging the
+two $E_8$ spectators. Surjectivity follows from the original
+$2.\mathbb B$ centralizer and spectator permutations.
+
+With trivial spectator permutation the inner bound from
+Lemma~\ref{affineboundsroundfour} is sixteen, so the full rank is
+at most $16+14=30$. With nontrivial permutation the inner kernel
+has a diagonal $E_8$ ordinary projection of rank at most nine and
+an anomaly-free Spin(17) projection of rank at most six. Adding
+the Baby and permutation ranks gives $15+14+1=30$.
+
+For $SI$, combine the Moonshine Ising factor with the diagonal
+$E_8$ coset Ising factor. Two Majorana fermions give a unit-norm
+charge coordinate $p$; their even lattice has charge lattice $2\Z$.
+Over the Heisenberg, level-two $E_8$, and Baby-even VOAs, the
+branching is
+\[
+\begin{array}{c|l}
+p\in2\Z&(E_8(0),\mathcal B_0),\ (E_8(3875),\mathcal B_1)\\
+p\in2\Z+1&(E_8(0),\mathcal B_1),\ (E_8(3875),\mathcal B_0)\\
+p\in\Z+1/2&(E_8(248),\mathcal B_T).
+\end{array}
+\]
+The other $E_8$ is a level-one spectator. This proves that the
+Baby-even VOA is the commutant of the weight-one generated algebra.
+An automorphism of the Heisenberg line is $p\mapsto\pm p$.
+Fixing the affine algebra, the Heisenberg current and Baby-even
+commutant leaves precisely charge characters: the half-charge
+summands and their nonzero products generate the displayed
+integer-charge sectors. Their scalar freedom is exactly the
+inner $\mathbb C^*$. Hence the full component quotient is
+$\mathbb B\times C_2$; the quantum involution supplies charge
+reflection. The order-two inner circle character is
+$\exp(2\pi i f_0)$ with $f^2=1$, so its anomaly is
+$2f^2=0\pmod2$. The inner bound is therefore $9+5+1=15$.
+The outer bound is $14+1=15$, giving thirty. Both classes attain it.
+
+\subsection{The enhanced $2A,AAI$ case}
+The inner group is
+$G=((E_{7,\mathrm{sc}}^2\times\operatorname{Spin}(5))/\langle(a,a,c)\rangle)
+\times E_8$.
+Its Baby-even branching, in addition to the $E_8$ spectator, is
+\[
+\begin{array}{c|l}
+E_7\text{ weights }(0,0)&(\mathcal B_0,\mathrm{vac}),\ (\mathcal B_1,v)\\
+(1,1)&(\mathcal B_0,v),\ (\mathcal B_1,\mathrm{vac})\\
+(1,0),(0,1)&(\mathcal B_T,s).
+\end{array}
+\]
+The second column records the Spin(5) module. This branching both
+proves the center kernel and identifies the intrinsic Baby-even
+commutant. Automorphisms fixing the affine algebra and that
+commutant have two independent signs on the last two summands;
+their product is the sign on the $(1,1)$ summands. Fusion with
+the $(0,0)$ vector summand forces its scalar to be one. These
+four characters are exactly the inner center. The full component
+quotient is thus $\mathbb B\times S_2$, with the two $E_7$ factors
+exchanged; both factors lift from the known construction.
+
+For an elementary inner subgroup, project to $\operatorname{SO}(5)$.
+Its image has rank at most three. Indeed rank four would be the
+full even-weight sign space on five coordinates. Its spin-lift
+square form is $\wt/2\pmod2$, with six zeros, not a subspace.
+The diagonal central quotient forces this same square-zero set
+to be the pullback of the square-zero set of either adjoint $E_7$
+projection. Yu's Lemma 7.2 \cite{yu} says that the latter set is a subgroup
+(identity and class $\sigma_1$). This is a contradiction.
+The kernel of projection to SO(5) is $E_{7,\mathrm{sc}}^2\times E_8$,
+so Lemma~\ref{affineboundsroundfour} gives inner rank at most
+$3+13=16$. Adding the Baby image gives thirty when the $S_2$
+image is trivial.
+
+For nontrivial $S_2$ image, the inner kernel's two adjoint $E_7$
+projections are conjugate and determined by one, of ordinary rank
+at most eight. The kernel of those adjoint projections is
+\[
+ ((\mu_2^2\times\operatorname{Spin}(5))/\langle(a,a,c)\rangle)
+          \times E_8\cong\mu_2\times\operatorname{Spin}(5)\times E_8.
+\]
+Elementary Spin(5) subgroups are toral of rank at most two;
+their level-one anomaly is linear, with the spin center a zero
+direction. The additional $E_7$ center has anomaly one. Thus the
+first two factors have a three-dimensional linear anomaly model
+with a two-dimensional zero kernel. On an anomaly-free subgroup,
+the actual $E_8$ projection must have linear anomaly, hence rank
+at most five by the audited families. The kernel bound is seven,
+and the entire inner kernel has rank at most $8+7=15$.
+Adding $14+1$ for Baby and permutation proves thirty. This
+argument does not discard central commutators of decorated swaps.
+The transport witness again supplies equality.
+
+\subsection{Leech absorption through a reverse orbifold}\label{leechorbabsorb}
+The following argument supplies the joint bound that cannot be
+obtained by adding the ordinary ranks of the component and inner groups.
+Write $\theta$ for Leech negation and $C=V_\Lambda^+$.
+\begin{proposition}\label{reverseleechbound}
+Let $U=V_\Lambda\otimes S$, let
+$\tau=\theta\otimes t$ be a type-zero involution, and let
+$W=U^{\mathrm{orb}(\tau)}$, with quantum involution $r$.
+Assume the regular cyclic-orbifold hypotheses. Consider the subgroup
+of $\operatorname{Aut}(W)$ preserving the embedded $C$ and its four
+module labels. Every anomaly-free elementary subgroup of it has rank
+at most $15+r_2^0(S)$.
+\end{proposition}
+Since the parent already has an independent rank-$15+r_2^0(S)$
+product action, the stated preservation hypothesis rules out a full-rank
+increase in this direction of the Leech orbifold.
+\begin{proof}
+Preservation of the labels fixes $r$, so inverse simple-current
+lifting gives the exact sequence
+\[
+ 1\longrightarrow\langle\tau\rangle\longrightarrow
+ C_{\operatorname{Aut}(U)}(\tau)\longrightarrow
+ C_{\operatorname{Aut}(W)}(r)/\langle r\rangle
+ \longrightarrow1.
+\]
+Let $E$ be the specified anomaly-free group, $A$ its image under
+restriction to $\operatorname{Aut}(C)=2^{24}.\mathrm{Co}_1$ followed
+by projection to $\mathrm{Co}_1$, and $K$ the kernel of this map
+on $E$. Put $F=(\Lambda/2\Lambda)^A$ and
+$\widehat K=K\langle r\rangle$. Let $J$ be the full inverse image
+of $\widehat K/\langle r\rangle$ in the displayed sequence.
+The lifts preserve $C$ and its conformal vector. The commutant of
+that vector in $U$ is $S$, with double commutant $V_\Lambda$.
+Thus these lifts act through the product group even if the full
+automorphism group of $U$ permits permutations of isomorphic factors.
+
+The inverse image of the translation group $2^{24}\le
+\operatorname{Aut}(C)$ in $C_{\operatorname{Aut}(V_\Lambda)}(\theta)$
+is exactly $T[2]\times\langle\theta\rangle$, an elementary group.
+Indeed restriction has kernel $\langle\theta\rangle$, and a torus
+character centralizing negation has order at most two.
+Every square and commutator in $J$ belongs to
+$\langle\tau\rangle$, since its quotient is elementary. Its Leech
+projection is nevertheless the identity, whereas $\tau$ projects
+to $\theta\ne1$. Thus all squares and commutators are trivial:
+\emph{$J$ is elementary}. This step uses the actual Leech projection,
+not a splitting of the coupled inner/component extension.
+
+It also proves the necessary anomaly statement. If $r\in K$,
+ordinary anomaly-free transport applies directly. If $r\notin K$,
+the anomaly on $K\times\langle r\rangle$ is $u f(x)$, with $f$
+quadratic. In its inverse extension the square of a lift of $x$
+is $\tau^{f(x)}$; see Proposition~\ref{exactextension}.
+The elementary property just proved forces $f=0$. Consequently
+$\widehat K$ and $J$ are anomaly-free in either case, and
+$\rk K\le\rk J$. We did not assume at the outset that adjoining
+the quantum involution preserves anomaly-freeness.
+
+Let $J_0$ be the kernel of the Leech isometry projection of $J$.
+That projection has rank one, because $\tau\in J$ maps to $\theta$.
+Restriction of $J_0$ to $C$ is the same translation action as
+that of $K$. Since $K$ commutes with $E$, it lies in $F$.
+Thus $J_0\le F\oplus P$ for its actual elementary spectator
+image $P\le\operatorname{Aut}(S)$, with anomaly $q_F+f_P$.
+A linear section over $P$ shows that $f_P$ is quadratic, and
+$w(P,f_P)\le R:=r_2^0(S)$. Therefore
+\[
+ \rk E\le\rk A+1+
+ \begin{cases}
+ w(F)+R,&F\text{ is plus},\\
+ w(F)+R+1,&F\text{ is defective},\\
+ \dim F+R,&\text{otherwise}.
+ \end{cases}
+\]
+The complete Conway profiles used in Proposition~\ref{leechabsorb}
+give respectively $15+R$, $14+R$, and at most $14+R$ for the
+remaining dodecad sign cases. This proves the assertion, including
+spectator permutations and cancellation of projection anomalies.
+\end{proof}
+
+For the five inner classes $k=IIB,IBB,BBB,AAI,AAB$, set
+$S=(V_{E_8^3})^{\mathrm{orb}(k)}$ and let $k^*$ be its quantum
+involution. In the matching-sector notation,
+\[
+ V_\Lambda=C_{2B}(0,0)\oplus C_{2B}(1,0),\qquad
+ S=D_k(0,0)\oplus D_k(1,0).
+\]
+The fixed point of $\theta\otimes k^*$ is the sum of the
+$(0,0)$-matched and $(1,0)$-matched sectors. The other two matched
+sectors supply its integral twisted part. Hence
+\[
+ W_{2B,k}=(V_\Lambda\otimes S)^{\mathrm{orb}(\theta\otimes k^*)}.
+\]
+Its quantum involution $r$ acts as $(-1)^j$ on the $(i,j)$-matched
+sector, while the original quantum involution $z$ acts as $(-1)^i$.
+For these five cases $C$ is the intrinsic affine commutant.
+Its four irreducible modules have distinct lowest weights
+$0,2,1,3/2$, so all full automorphisms preserve their labels.
+The five spectator root systems are respectively
+$E_8^3,D_{16}E_8,D_8^3,E_8^3,D_{10}E_7^2$.
+Each has full anomaly-free rank at most fifteen by the supplied
+charge-24 results. Its weight-one-generated subVOA has central
+charge 24, making the Leech and spectator factors of $U$ intrinsic.
+Proposition~\ref{reverseleechbound} proves $r_2^0(W_{2B,k})\le30$.
+The transported lower bounds give equality in all five classes.
+
+\subsection{The last class: $2B,SI$}\label{twobsi}
+The two affine $E_8$ factors have different levels and are intrinsic.
+Use the swap branching from Section~\ref{sbexact}. The commutant
+$X$ of the level-two factor in the nonspectator charge-40 VOA is
+\[
+ X=(V_\Lambda^+\otimes I(0))
+       \oplus(V_\Lambda^{T,-}\otimes I(1/2)),\qquad c_X=49/2.
+\]
+The three multiplicity modules paired with the level-two
+$E_8$ modules $1,3875,248$ are respectively $X$, and
+\[
+ X_f=(V_\Lambda^+\otimes I(1/2))
+       \oplus(V_\Lambda^{T,-}\otimes I(0)),\qquad
+ X_\sigma=(V_\Lambda^{T,+}\oplus V_\Lambda^-)
+       \otimes I(1/16).
+\]
+Their lowest weights are $0,1/2,17/16$, with lowest dimensions
+$1,1,24$. These are all the irreducible $X$ modules: induction
+from the order-two simple-current extension of
+$V_\Lambda^+\otimes I(0)$ gives three local orbits, with fusion
+the Ising fusion rules. In particular $X_f$ is the unique
+nontrivial simple current and has order two.
+
+Every automorphism of $X$ therefore lifts to its super extension
+\[
+ X\oplus X_f\cong
+ (V_\Lambda^+\oplus V_\Lambda^{T,-})\otimes F_{1/2},
+\]
+where $F_{1/2}$ is the free real fermion super VOA.
+Its weight-$1/2$ space is one-dimensional. Its normalized fermion
+generates $F_{1/2}$, so its conformal vector $e$ is fixed by every
+lift and is independent of the lift's parity sign. Thus $e\in X$
+is intrinsic, and
+\[
+                    \operatorname{Com}_X(\operatorname{Vir}(e))
+                           =V_\Lambda^+
+\]
+is intrinsic as well. Every full automorphism of $W_{2B,SI}$
+preserves this subVOA and its four distinct module labels.
+It fixes both quantum involutions $r,z$.
+
+There are now two upper-bound arguments. First, the reverse
+presentation above applies with $S=(V_{E_8^3})^{\mathrm{orb}(SI)}
+\cong V_{E_8^3}$. Proposition~\ref{reverseleechbound} gives thirty.
+Second, the full group equals its original quantum centralizer,
+and its quotient $G_{\mathrm{out}}$ by the faithful inner
+$E_{8,2}\times E_{8,1}$ fits the exact sequence
+\[
+ 1\longrightarrow C_2\longrightarrow G_{\mathrm{out}}
+   \longrightarrow C_{\mathbb M}(2B)\longrightarrow1.
+\]
+This is obtained from~\eqref{mixedcentralizer} by identifying the
+parent swap with $2B$; the quantum kernel is outside the centerless
+inner group. Its ordinary elementary rank is at most $1+15=16$.
+The inner anomaly-free rank is at most $9+5=14$, because the
+level-two factor has identically zero involution anomaly.
+This again proves thirty without requiring a splitting of the
+outer extension. The transport witness attains it.
+
+All fifteen requested classes now have exact rank thirty; all 23
+one-step mixed involution classes are excluded. This settles this
+route family, not arbitrary subsequent orbifolds of its members.
+
+\section{A general diagonal-orbifold no-increase assertion is false}
+Here a diagonal action means $g_1\otimes g_2$; the counterexample
+allows $g_2=1$. If both factor actions are required to be nonidentity,
+the example does not answer that narrower question.
+
+\subsection{An exact $A_{24}$ to $D_{24}^{+}$ inner neighbour}
+In the sum-zero hyperplane of $\mathbb R^{25}$ let
+\[
+ Q=A_{24},\quad
+ v=(24/5,-1/5,\ldots,-1/5)=5\lambda_1,\quad L=Q+\mathbb Zv.
+\]
+The vector $v$ has norm 24 and discriminant order five, so $L$ is the
+$A_{24}$ Niemeier lattice. A basis is
+$\alpha_0,\ldots,\alpha_{22},v$, where $\alpha_i=e_i-e_{i+1}$.
+Its Gram determinant is one. Since
+$(v,\alpha_0)=5$, all other displayed root pairings are zero, and
+$(v,v)=24$, the involution $t_v$ is nontrivial and type zero.
+Its fixed lattice is
+\[
+ L_0=\{x\in L:(v,x)\in2\mathbb Z\}
+     =\langle2\alpha_0,\alpha_1,\ldots,\alpha_{22},v\rangle.
+\]
+The integral twisted momenta form $v/2+L_0$, because $v^2/8=3$.
+Thus its holomorphic orbifold is the lattice VOA for
+\[
+ L'=L_0+\mathbb Z(v/2),\qquad\det L_0=4,\quad\det L'=1.
+\]
+To identify it without a catalogue, set
+\[
+ f_i=\left(\frac15,\ e_i-\frac1{20}\mathbf1_{24}\right),\quad1\leq i\leq24.
+\]
+Then $(f_i,f_j)=\delta_{ij}$ and $\sum_i f_i=v$.
+The vectors $f_i-f_j$ are in $L_0$, while
+$f_i+f_j-v/2$ has coordinates $(-2,e_i+e_j)$ and is also in $L_0$.
+Consequently $L'$ contains every root $\pm f_i\pm f_j$ of $D_{24}$
+and its spinor $\frac12\sum_i f_i=v/2$. This gives an inclusion
+$D_{24}^+\subseteq L'$; both lattices have determinant one, proving
+\begin{equation}\label{rankincreasing}
+                        (V_L)^{\rm orb(t_v)}\cong V_{D_{24}^+}.
+\end{equation}
+The certificate checks both bases and all 1104 $D_{24}$ roots exactly.
+
+\subsection{Ranks, two arithmetic checks, and a product counterexample}
+For $V_L$ the connected group is $\operatorname{SU}(25)/\mu_5$,
+and the component group is $C_2$. Its elementary connected subgroups
+lift over the odd central kernel and are simultaneously diagonalizable,
+so the anomaly-free kernel is toral of rank at most 12. This gives
+$r_2^0(V_L)\leq13$. A maximal singular toral 12-space together with
+negation attains 13, by the already established lattice formula.
+
+On $V_{D_{24}^+}$ use
+$C=\operatorname{RM}(1,4)^{\oplus3}\subset\mathbb F_2^{48}$,
+of dimension 15. It is triply even and contains the all-one word.
+The Clifford group $\{\pm e_c:c\in C\}$ has rank 16;
+quotienting by the positive volume element gives a faithful rank-15
+group in $\operatorname{HSpin}(48)=\operatorname{Aut}(V_{D_{24}^+})$.
+The supplied semispin bound gives the matching upper bound 15.
+
+Method 1 checks every code word's weight and the generator intersection
+conditions; its fermionic weight is $\min(k,48-k)/16$ for
+$0<k<48$. The residual center has weight $1/2$.
+Method 2 independently minimizes the shifted lattice norms, in both
+integer and half-integer parity sectors, for
+\[
+ h=(\underbrace{1/2,\ldots,1/2}_{k/2},0,\ldots,0)+\epsilon e_1.
+\]
+It uses an exact two-state parity recurrence, with the nearest integer
+of each parity in each coordinate; hence it is not a truncated search.
+The full spectra are half-integral since $2h\in D_{24}^+$ and
+$h^2\in\mathbb Z$. The two methods agree on all 32768 group elements:
+\[
+ \begin{array}{c|rrrr}
+ \rho&0&1/2&1&3/2\\\hline
+ \text{number}&1&181&5406&27180.
+ \end{array}
+\]
+
+Take $W_1=V_L$ and $W_2=V^\natural$, with involution
+$t_v\otimes1$. Equation~\eqref{rankincreasing} gives
+\[
+ r_2^0(W_1)+r_2^0(W_2)=13+15=28,
+ \qquad r_2^0((W_1\otimes W_2)^{\rm orb(t_v\otimes1)})=15+15=30.
+\]
+The product equalities follow because the Monster involutions all
+have type zero, and the lattice factor is intrinsic from weight one
+and its commutant. This is a genuine increase of two. It saturates
+$5c/8=30$ and does not violate B905.
+
+\begin{proposition}\label{generaltransportlimit}
+Let $Y=X^{\rm orb(g)}$ satisfy regular cyclic-orbifold duality, with
+quantum involution $z$. If a faithful anomaly-free elementary group
+$E\leq\operatorname{Aut}(Y)$ contains $z$, then $\rk E\leq r_2^0(X)$.
+If $z\notin E$ but $\langle E,z\rangle$ is elementary and anomaly-free,
+then $\rk E+1\leq r_2^0(X)$.
+\end{proposition}
+\begin{proof}
+Apply inverse orbifold transport to $E$, or to $\langle E,z\rangle$,
+respectively. This preserves rank and recovers $X$.
+\end{proof}
+No bound by $r_2^0(W_1)+r_2^0(W_2)$ follows for a general product
+without separately proving additivity, since anomalies of projections
+can cancel. Nor does this proposition address elementary groups not
+admitting the required quantum enlargement. The explicit rank increase
+above demonstrates why that distinction is necessary.
+
+\section{Orbifolding outside the anomaly-free group}
+Let $E\cong2^r$ be anomaly-free, and let an outside type-zero
+involution $z$ commute with it. Assume the regular orbifold hypotheses
+of K7. The cyclic anomaly on $E\times\langle z\rangle$ has the form
+\[
+                       a(x,t)=t f(x),\qquad \deg f\le2,
+                       \quad f(0)=0.
+\]
+The other terms vanish by the hypotheses on $E$ and $z$.
+The cross anomaly is the extension class of the transported lifts by
+the dual involution $z^*$:
+\[
+ \widetilde x^{\,2}=(z^*)^{f(x)},\qquad
+ [\widetilde x,\widetilde y]=(z^*)^{f(x+y)+f(x)+f(y)}.
+\]
+For $f(x)=\sum l_ix_i+\sum_{i<j}q_{ij}x_ix_j$, an explicit extension
+cocycle is $\omega(x,y)=\sum l_ix_iy_i+\sum_{i<j}q_{ij}x_jy_i$.
+
+\begin{proposition}
+The canonical full dual extension can be elementary and anomaly-free
+of rank $r+1$ only when $f=0$. Then the original
+$E\times\langle z\rangle$ was already anomaly-free of rank $r+1$.
+\end{proposition}
+\begin{proof}
+Every lift square must vanish, forcing $f=0$. Cyclic detection then
+gives zero full original anomaly, and K7 transports that rank.
+Alternatively, gauging the dual involution in an anomaly-free canonical
+extension recovers the original group action by inverse transport.
+\end{proof}
+All 33,866 cross-anomaly polynomials for $r=1,\ldots,5$ are enumerated;
+their squares and commutators are checked, and only the zero form gives
+an elementary extension. This supports the uniform proof rather than
+replacing it.
+
+\subsection{The exact canonical rank formula}\label{canonicalexact}
+There is a stronger statement than the preceding no-free-generator
+obstruction. It concerns the canonical transported group, not the full
+automorphism group of the orbifold.
+\begin{proposition}\label{exactextension}
+Suppose $z\notin E$ is a commuting type-zero involution and the
+regular cyclic-orbifold hypotheses hold. Write $a(x,t)=t f(x)$ as
+above. Let the polar form of $f$ have rank $2s$, and put
+\[
+ \delta=\begin{cases}
+ 1,& f|_{\operatorname{rad}}\ne0,\\
+ \operatorname{Arf}(f_{\rm nd}),& f|_{\operatorname{rad}}=0.
+ \end{cases}
+\]
+Then the largest anomaly-free elementary subgroup in the canonical
+dual extension of this specified $E$ has rank
+\begin{equation}\label{canonicalrank}
+          r_{\rm can}=1+w(E,f)=1+r-s-\delta.
+\end{equation}
+Its gain over $E$ is exactly $1-s-\delta\le1$. It is positive
+if and only if $f=0$, in which case $E\times\langle z\rangle$
+was already an anomaly-free group of that larger rank on the parent.
+\end{proposition}
+\begin{proof}
+The square and commutator identities above show that an elementary
+subgroup of the extension has singular image $U\le(E,f)$ and
+kernel of rank at most one. Conversely, over any totally singular
+$U$, the full preimage is elementary. The original group
+$U\times\langle z\rangle$ has zero anomaly, so regular transport
+makes this entire preimage anomaly-free, of rank $\dim U+1$.
+This also covers subgroups omitting the dual center: adding that
+center inside this preimage remains anomaly-free.
+
+For a quadratic form of polar rank $2s$ on an $r$-space, a zero
+radical restriction gives index $r-s-\operatorname{Arf}$.
+A nonzero radical restriction gives index $r-s-1$; its nonzero
+linear direction absorbs the Arf obstruction on the nonsingular
+part. This proves~\eqref{canonicalrank}. Finally $s+\delta=0$
+forces the zero quadratic form, including the case $s=0$.
+\end{proof}
+The independent verifier enumerates \emph{all linear subspaces}
+for every one of the 33,866 forms, computes their largest singular
+dimension, and compares it with the formula. It also checks 33,296
+extension associativity triples. If $z\in E$ instead, the usual
+transport preserves its rank $r$; there is no outside generator
+to count. The formula makes no assertion about other automorphisms
+newly present in the orbifold.
+
+\section{Full-group rank increases are unbounded}\label{unboundedgain}
+\subsection{A uniform family of explicit inner neighbours}
+Let $n\ge64$ be divisible by 32, let $\mathbf1=(1,\ldots,1)$, and set
+\[
+ A=\{a\in\Z^n:\textstyle\sum_i a_i\equiv0\pmod4\},\qquad
+ L_n=A+\Z\frac{\mathbf1}{4},\qquad v=4e_n.
+\]
+The definition is independent of the representative of the quarter
+shift because $n$ is divisible by four. The index-four integral
+lattice $A$ has determinant 16. Its pairing with $\mathbf1/4$ is
+integral and $(\mathbf1/4)^2=n/16$ is even. The added coset has
+order four, so $L_n$ is even unimodular.
+
+The integer norm-two vectors of $L_n$ are exactly $e_i-e_j$.
+Every genuinely fractional vector has norm at least $n/16>2$.
+Thus the root system is $A_{n-1}$, with a one-dimensional orthogonal
+complement. The type-zero involution $t_v$ is nontrivial, since
+$(v,\mathbf1/4)=1$, and $v^2/8=2$. Its fixed lattice and integral
+twisted neighbour are
+\[
+ L_{n,0}=A+\Z\frac{\mathbf1}{2},\qquad
+ L'_n=L_{n,0}+\Z(2e_n)
+     =D_n+\Z\frac{\mathbf1}{2}=D_n^+.
+\]
+The equality uses $A+\Z(2e_n)=D_n$; it proves the target lattice
+without a catalogue. Hence
+\begin{equation}\label{uniformneighbor}
+                  (V_{L_n})^{\rm orb(t_v)}=V_{D_n^+}.
+\end{equation}
+
+\subsection{A full automorphism bound on the parent}
+The derived inner group of $V_{L_n}$ is $\operatorname{SU}(n)/\mu_4$.
+The center of the inner group is $\mathbb C^*\times\mu_4$:
+if $Q=A_{n-1}$, then $L_n/Q$ has generators
+$u=\mathbf1/4,w=4e_n$ and relation $4u=(n/4)w$.
+Its torsion order is $\gcd(4,n/4)=4$.
+The component group is precisely $C_2$, generated by negation.
+Indeed, after root Weyl permutations, the only other candidates
+reflect just the root hyperplane or just its orthogonal line.
+The latter sends $4e_n$ to
+$4e_n-(8/n)\mathbf1$, whose common fractional part is not a
+quarter for $n>32$, so neither extra reflection preserves $L_n$.
+The standard lattice-VOA automorphism theorem then supplies the
+full component group, not merely a lattice subgroup of it.
+
+Let $E_0$ be the intersection of an anomaly-free elementary group
+with the connected inner group. Project it to $\operatorname{PU}(n)$.
+If its unitary lift commutator is trivial, the lifts diagonalize
+simultaneously, so $E_0$ is toral and $\rk E_0\le n/2$.
+Otherwise let that commutator have rank $2s\ge2$. A projective
+irreducible block has dimension $2^s$, and there are at most
+$n/2^s$ such blocks. The ordinary rank of the projective image is
+at most $2s+n/2^s-1$. The connected center contributes at most
+two ranks and the component group at most one. Thus
+\[
+ \rk E\le 2s+n/2^s+2\le n/2+4\quad(s\ge1),
+\]
+where $2^s$ divides $n$. The last inequality follows because the
+convex function $2s+n2^{-s}$ on $1\le s\le\log_2n$ is bounded
+by its endpoint values, both at most $n/2+2$ for $n\ge64$.
+This ordinary-image estimate includes all projective phases.
+
+A maximal singular toral $n/2$-space together with lattice negation
+gives a faithful anomaly-free rank $n/2+1$. Negation and all its
+toral decorations have twisted weight $n/16\in\tfrac12\Z$.
+The singular toral space can contain $v\bmod2L_n$, so the
+orbifolding involution commutes with this displayed group and can
+even belong to it. Consequently
+\begin{equation}\label{parentinterval}
+           n/2+1\le r_2^0(V_{L_n})\le n/2+4.
+\end{equation}
+We do not claim an exact parent maximum.
+
+\subsection{Target witnesses and the resulting gain}
+Use the sign code $\operatorname{RM}(1,4)^{\oplus n/8}$ on $2n$
+Clifford coordinates. Its dimension is $5n/8$; it is triply even
+and contains the volume word. Its Clifford preimage has one extra
+central rank, and quotienting by the volume gives an elementary
+rank-$5n/8$ subgroup of $\operatorname{HSpin}(2n)$.
+The inner twisted weights are
+\[
+ \rho=\frac{\min(k,2n-k)}{16}\quad(0<k<2n),
+ \qquad \rho(\text{residual center})=\frac12,
+\]
+where $k$ is a codeword weight. They are all half-integral.
+This lower bound alone, combined with~\eqref{parentinterval}, proves
+\begin{equation}\label{nogainconstant}
+ r_2^0((V_{L_n})^{\rm orb(t_v)})-r_2^0(V_{L_n})\ \ge\ n/8-4.
+\end{equation}
+In particular there is \emph{no universal additive constant} bounding
+one involution orbifold's increase of the full anomaly-free rank.
+This conclusion does not require a target upper bound.
+Using the supplied all-length semispin theorem, with its stated
+triply-even-code dependency, the target maximum is exactly $5n/8$,
+and the gain lies in $[n/8-4,n/8-1]$.
+
+At $n=64,128$, exact lattice bases give determinants $1,4,1$ and
+the complete root counts $n(n-1)$ and $2n(n-1)$.
+The first witness method checks Clifford squares, pair/triple
+intersections and the weight enumerator
+$(1+30X^8+X^{16})^{n/8}$. The second independently minimizes shifted
+lattice norms in the integer and spinor sectors by an exact parity
+recurrence. Both certify all $2^{40}$ and $2^{80}$ elements through
+their weight classes; no exponential enumeration is claimed.
+
+There is also an already available fixed-charge increase of fourteen:
+inverse orbifolding the moonshine-square swap example by its quantum
+involution gives
+\[
+                      (c,r):\quad(48,16)\longrightarrow(48,30).
+\]
+Thus even a proposed full-group gain bound $c/8$ is false.
+The target is still at $5c/8$, not above it.
+
+\subsection{Spectators, iteration, and the benchmark}
+An analogous absorption argument proves that the $A_{24}$ Niemeier
+factor is additive for arbitrary spectator \emph{product actions}:
+\begin{equation}\label{a24spectator}
+          r_2^0(\operatorname{Aut}(V_{A_{24}})\times
+                       \operatorname{Aut}(S))=13+r_2^0(S).
+\end{equation}
+To see this, restrict to the identity component of the first factor,
+at cost at most one rank. Its elementary projection to
+$\operatorname{SU}(25)/\mu_5$ lifts over the odd kernel and is
+toral. The toral anomaly is a plus quadratic 24-space; absorption
+adds exactly twelve to the spectator singular index. The independent
+rank-13 action gives equality. This proof allows cancelling anomalies.
+Likewise Proposition~\ref{leechabsorb} is an exact product-action
+formula, not just a calculation for $E_8^3$.
+
+For the displayed $A_{24}\to D_{24}^+$ actions with a fixed spectator,
+the resulting constructions are
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+spectator&total $c$&before $r$&after $r$&$5c/8$\\\midrule
+$V^\natural$&48&28&30&30\\
+$V^\natural\otimes V_{D_{16}^+}$&64&38&40&40\\
+$V^\natural\otimes V_{E_8}\otimes V_{BW_{32}}$&88&53&55&55\\
+$s$ rank-15 Schellekens actions&$24(s+1)$&$15s+13$&$15s+15$&$15s+15$\\\bottomrule
+\end{tabular}
+\end{center}
+These are attained ranks. Except where an upper bound has been
+proved separately, the table does not assert full-product maxima.
+In particular the BW32 factor's general full-group bound remains
+outside the present certificates. Each displayed increase merely
+removes the original two-rank deficit of the $A_{24}$ factor.
+For a spectator action of rank $r_S$, the final excess over the
+benchmark is exactly $r_S-5c_S/8$.
+
+Iterating on $p$ independent $A_{24}$ factors raises these product
+actions by $2p$, ending at rank $15p+r_S$ on charge $24p+c_S$.
+Independent $L_n$ neighbours likewise end at their semispin
+benchmarks. Further inverse/forward repetitions on a single factor
+return its earlier VOA and cannot accumulate rank: differences of
+the full maxima telescope. Iteration through other enhanced VOAs
+has not been classified here.
+
+On the particular product $V^\natural\otimes V_{D_{16}^+}$, all
+inner involution orbifolds of the fixed charge-16 lattice factor
+remain lattice VOAs. The two even unimodular lattices in dimension
+16 are $E_8^2$ and $D_{16}^+$, both of exact rank ten. Thus every
+such sequence has full rank 25 after restoring the fixed moonshine
+factor. This addresses the inner-neighbour mechanism on that
+product, not all diagonal or non-inner involutions.
+
+There is now a stronger exclusion with both factor actions nontrivial.
+Let $N$ be a positive even unimodular lattice and $k$ a nonidentity
+type-zero inner involution of $V_N$. In
+$(V^\natural\otimes V_N)^{\mathrm{orb}(2B\otimes k)}$, the new
+sectors have no weight-one states: the relevant Leech sectors start
+at weights $1,3/2,2$, and the nontrivial lattice cosets have positive
+lowest weight. The old fixed lattice retains a full Cartan.
+Its weight-one-generated algebra therefore has commutant exactly
+$V_\Lambda^+$, making this subVOA intrinsic under the full group.
+Writing $V_{N'}=(V_N)^{\mathrm{orb}(k)}$, the reverse bound gives
+\begin{equation}\label{moonlatticebound}
+ r_2^0((V^\natural\otimes V_N)^{\mathrm{orb}(2B\otimes k)})
+                      \le15+r_2^0(V_{N'}).
+\end{equation}
+In particular its full gain over $V^\natural\otimes V_N$ is at
+most $r_2^0(V_{N'})-r_2^0(V_N)$, because the parent admits the
+independent product action of rank $15+r_2^0(V_N)$. The moonshine
+$2B$ factor cannot amplify the neighbour's gain.
+Moreover a B905 violation on this mixed orbifold would force
+$r_2^0(V_{N'})>5\operatorname{rank}(N')/8$: the lattice neighbour
+would itself already be a KILL.
+For $N=D_{16}^+$ this is at most 25, covering all such diagonal
+$2B$/inner actions, as well as the identity spectator actions above.
+For any Niemeier $N$, its inner neighbour $N'$ is again Niemeier,
+so the supplied complete charge-24 lattice bounds give at most 30.
+This covers all the lattice Schellekens factors, not merely $E_8^3$.
+For $N=E_8\perp BW_{32}$ it reduces every such candidate to the
+charge-40 neighbour bound. It does not assert that every one of those
+neighbours has already been excluded. The same reduction applies
+whenever a later step retains the intrinsic Leech fixed point.
+
+Formula~\eqref{canonicalrank} is an exact criterion for the subgroup
+transported from $(E,z)$. Equation~\eqref{nogainconstant} shows why
+it cannot be an exact criterion for the full automorphism group's
+rank. Even with zero mixed anomaly, fixed small $E$, and $z$
+commuting with it, unboundedly many new ranks can appear outside
+the transported group as charge grows. The full-group question
+requires the enhanced symmetry and its anomalies.
+In fact no criterion using only $c$, the specified elementary group,
+and its mixed anomaly can determine the full gain. For each allowed
+$n\ge64$, compare the neighbour $L_n\to D_n^+$ with
+\[
+ (V^\natural\otimes V_{D_{n-24}^+})^{\mathrm{orb}(2A\otimes1)}
+                  \cong V^\natural\otimes V_{D_{n-24}^+}.
+\]
+Choose in each parent a rank-one $E$ independent of $z$ in a larger
+anomaly-free group: a singular toral group for $L_n$, and the
+certified Monster group in the second example. Both have the same
+charge $n$, rank $r=1$, and mixed quadratic $f=0$. The first full
+gain is at least $n/8-4$, while the second is exactly zero by the
+moonshine $2A$ self-orbifold. Thus the local data are identical and
+the full gains differ. This is why the exact canonical criterion
+cannot be extended to a full-group criterion from those data alone.
+No configuration exceeding $5c/8$ has been obtained. General diagonal
+actions outside the stated reductions and arbitrary enhanced
+iterations remain unclassified.
+
+The obstruction applies to the proposed commuting-centralizer route
+on $V_L$ and $V_L\otimes V^\natural$. New orbifold automorphisms outside
+that transported centralizer remain a possible route. We have not
+classified these enhancements, general non-lattice $\Z_4$ code VOAs,
+or all $\Z_3$-frame VOAs. K2's bound 18 for the BW32 orbifold's normal
+$2^{27}$ is inherited; images meeting its $E_6(2)$ quotient remain open.
+
+\section{Round 5: the large gain, starting from equality}\label{roundfive}
+
+This section supersedes the round-4 unresolved-scope paragraph, not its
+23 mixed-class exclusions. No rank exceeding $5c/8$ was found. In
+particular, a complete calculation of the group transported from a
+specified action must not be described as a classification of the
+target's full automorphism group.
+
+\subsection{Quarter-shift neighbours at every requested charge}
+The divisibility by 32 in Section~\ref{unboundedgain} is unnecessary
+after changing the quarter-shift representative. Let $n\ge40$, $8\mid n$,
+put $d\equiv n/8\pmod4$, $0\le d<4$, and define
+\[
+ A=\{a\in\Z^n:\sum a_i\equiv0\pmod4\},\qquad
+ u=\tfrac14\mathbf1+e_1+\cdots+e_d,\qquad
+ L(n,d)=A+\Z u.
+\]
+Here
+\[
+ u^2=n/16+3d/2\in2\Z,\quad (u,A)\subset\Z,
+ \quad [L(n,d):A]=4.
+\]
+Thus $L(n,d)$ is even unimodular. With $v=4e_n$, its fixed lattice
+is $A+\Z(2u)$ and its inner neighbour is
+\[
+ (A+\Z(2u))+\Z(2e_n)=D_n+\Z\tfrac12\mathbf1=D_n^+.
+\]
+The equality uses $2(e_1+\cdots+e_d)\in D_n$.
+Every genuinely fractional vector has norm at least $n/16>2$.
+The roots are therefore precisely $e_i-e_j$, and the root system is
+$A_{n-1}$, with one orthogonal torus direction.
+
+The projected weights on $A_{n-1}$ are generated modulo its root
+lattice by $4\lambda_1$ and $d\lambda_1$. Consequently the derived
+inner group is
+\[
+ \operatorname{SU}(n)/\mu_g,\qquad g=\gcd(n,4,d)=\gcd(4,d).
+\]
+Also $L(n,d)/A_{n-1}$ has generators $u,w=4e_n$ with relation
+$4u=(n/4+d)w$, so its torsion order is
+$\gcd(4,n/4+d)=g$. The inner center is $\mathbb C^*\times\mu_g$.
+The component group is $C_2$: reflecting only the complementary line
+sends $4e_n$ to $4e_n-(8/n)\mathbf1$, which has an inadmissible
+fractional part for every $n>32$.
+
+If $g=1$, commuting elements of the connected group have commuting
+lifts in its embedded simply connected derived group. They therefore
+lie in a common torus. An anomaly-free connected elementary subgroup
+has rank at most $n/2$, and the component adds at most one. For $g=2,4$
+the projective-unitary calculation of Section~\ref{unboundedgain} gives
+the bound $n/2+4$. For all cases a maximal singular toral group
+containing $v$, together with negation, attains $n/2+1$ and is transported
+with that same rank. Thus:
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$&$d$&$g$&full parent rank&full target rank&full gain\\\midrule
+40&1&1&21&25&4\\
+48&2&2&$25\text{--}28$&30&$2\text{--}5$\\
+56&3&1&29&35&6\\
+64&0&4&$33\text{--}36$&40&$4\text{--}7$\\\bottomrule
+\end{tabular}
+\end{center}
+In particular gain at least $n/8-4$ holds throughout this explicit
+family for $8\mid n$, $n\ge40$. For $n/8$ odd the exact gain is
+$n/8-1$. For $n/8$ even, equality with the lower endpoint would require
+the parent maximum to be $n/2+4$; that maximum is not established here.
+This is a family-specific criterion, not a criterion for an arbitrary
+neighbour from its charge alone.
+The two interval entries at the requested charges are sharpened to
+exact ranks 26 and 34 in Section~\ref{roundsixquarterexact}; the
+displayed intervals above record the round-5 result.
+
+\subsection{Exact loss on the inverse step from the semispin equality action}
+Now start where the question requires: on $D_n^+$ with its rank-$5n/8$
+Clifford action from $C=\operatorname{RM}(1,4)^{n/8}$. The inverse
+quarter-shift involution has an orthogonal representative $J$ that is
+a quarter-turn on each of $n$ mutually orthogonal real two-planes.
+Choosing the central decoration gives its type-zero lift.
+
+Pair adjacent coordinates in each length-16 Reed--Muller block.
+For a word $w\in C$, the pair parity $w_{2j}+w_{2j+1}$ is constant
+within each block. Its sign matrix commutes with $J$ projectively if
+and only if these parities agree across all blocks. There are exactly
+$n/8-1$ independent equations. Their spin commutators are trivial in
+the semispin quotient: equal pair parity zero gives commutator one,
+and parity one gives the volume element. Hence the centralizer of the
+inverse involution in this specified equality group has rank
+\[
+ R=5n/8-(n/8-1)=n/2+1.
+\]
+This accounts for the central kernel and the volume quotient as in the
+original code witness; neither is counted twice.
+
+Let $t$ be the common pair parity. The mixed anomaly on this centralizer
+is $f=(1+t)l$, with $l$ nonzero on the residual semispin center.
+Indeed, the center changes the anomaly of a quarter-turn lift. On
+$t=0$ the relevant lifts lie in a torus, so the restriction of $f$ is
+linear. On $t=1$, the product with $J$ is an orthogonal involution with
+exactly $n$ negative eigenvalues, of type $n/4=0\pmod2$, independently
+of its central decoration. These facts determine the displayed form.
+It has polar rank two and Arf invariant zero. Formula~\eqref{canonicalrank}
+therefore gives canonical rank exactly $R$, with no further net loss.
+
+The resulting concrete round trip is
+\[
+ (D_n^+,5n/8)\longrightarrow(L(n,d),n/2+1)
+             \longrightarrow(D_n^+,5n/8).
+\]
+Its positive loss and subsequent gain are both $n/8-1$.
+The potentially larger full parent maximum at $n=48,64$ cannot make
+the endpoint exceed its proved semispin maximum.
+Moreover the center-omitting estimates in K10 are strictly below
+$5n/8$ for $n\ge40$. Every equality-rank semispin action must therefore
+contain the residual center, whereas the quarter-turn involution
+cannot belong to an anomaly-free group containing that center.
+Thus an inverse quarter-shift step cannot preserve an entire equality
+action by choosing a different equality subgroup containing it.
+
+\subsection{All inner residues of thirteen fixed equality actions}
+Here is a finite reduction covering arbitrary toral-neighbour vectors,
+rather than only vectors fixed by the whole starting image. Let
+\[
+ E=K\rtimes B,\quad \dim K=c/2=k,\quad \dim E=5c/8,
+\]
+be one of the supplied BW32, Petersen, or $E_8$ equality actions, or
+one of the products below. The action is elementary, so this notation
+records its toral kernel and image rather than a nontrivial conjugation
+action on $K$. The subspace $K\subset L/2L$ is maximal singular.
+For a nonzero singular $v\in L/2L$ put
+\[
+ B_v=\{S\in B:vS=v\pmod{2L}\},\quad h=\dim B_v.
+\]
+The starting group centralizing $t_v$ has rank exactly $k+h$.
+It is this centralizer that can be transported, not the entire
+starting equality group when $B_v\ne B$.
+
+Since $B$ fixes $K$ pointwise and preserves its nonsingular symplectic
+ambient space, $(S-I)(L/2L)\subset K$. Thus $B_v$ depends only on
+the class of $v$ in $(L/2L)/K$, and its defining equations are linear
+in the image word. For a standard lift of a sign $S\in B_v$, write
+$P_Sv=(v+vS)/2\in L$. The normalized mixed quadratic form on
+$K\times B_v$ has coefficients determined by
+\[
+ f(k,S)=q(P_Sv)+(P_Sv,k),\qquad q(x)=x^2/2\pmod2,
+\]
+when the total residue has $q(v)=0$. For intermediate nonsingular
+factor residues subtract the constant $q(v)$ before treating this as
+a quadratic form. The formula follows by expanding the projected norm;
+all image oscillator terms and the starting action's anomalies vanish.
+
+Replacing $v$ by $v+a$, $a\in K$, replaces the normalized form $f_0$
+by $f_0+\operatorname{pol}(f_0)(\cdot,a)$. Its polar rank and defective
+radical status do not change. If the radical is zero under the quadratic
+form, its Arf invariant changes by $f_0(a)=q(v+a)+q(v)$.
+Therefore $\operatorname{Arf}(f_0)+q(v)$ is invariant on a quotient
+class. This proves that one representative of each of the $2^k$
+quotient classes suffices, even though the original residue space has
+$2^c$ elements. The zero quotient consists of $K$; every other quotient
+has exactly $2^{k-1}$ singular representatives.
+
+The complete quotient histograms have no defective radicals, and always
+$\operatorname{Arf}(f_0)+q(v)=0$. Writing $2s$ for the polar rank, their
+nonzero-quotient canonical ranks are therefore
+\begin{equation}\label{roundfivecanonical}
+                    r_{\rm can}=1+k+h-s.
+\end{equation}
+For the zero quotient $t_v\in E$, and the rank stays $5c/8$.
+These statements include exact image-centralizer loss, mixed-anomaly
+loss and the quantum generator.
+
+The BW32 histogram on 65,536 quotients is
+\[
+\begin{array}{c|rrrrrr}
+(h,s)&(1,1)&(2,1)&(2,2)&(3,1)&(3,3)&(4,0)\\\hline
+\#&63960&840&630&90&15&1.
+\end{array}
+\]
+The Petersen computation covers all $1,048,576$ quotients; its sixteen
+profiles are in \path{results/round5_transport/Petersen40.json}.
+The $E_8$ profiles are one $(h,s)=(1,0)$ and fifteen $(1,1)$.
+For products, the forms are orthogonal sums. Their Arf invariants add
+to zero because the total residue is singular. Exact convolution of
+these finite histograms covers:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+seed and spectators&40&48&56&64\\\midrule
+$BW_{32}\perp E_8^{(c-32)/8}$&21--25&25--30&29--35&33--40\\
+Petersen $\perp E_8^{(c-40)/8}$&21--25&25--30&29--35&33--40\\
+$E_8^{c/8}$&21--25&25--30&29--35&33--40\\
+$BW_{32}^2$&--&--&--&33--40\\\bottomrule
+\end{tabular}
+\end{center}
+Each range is the exact range of canonical ranks of this fixed action
+over \emph{every} nonzero singular residue. The total count in each
+case is $2^{c-1}+2^{c/2-1}-1$. At charge 40, the BW32/$E_8$ counts
+at ranks $21,22,23,24,25$ are respectively
+\[
+ 508074393600,\quad40477655040,\quad1148190720,
+ \quad47185920,\quad8912895.
+\]
+They sum to $549756338175$. No sampling restriction remains in these
+counts. This is an exclusion of amplification by these canonical
+transported groups; it is not a full-group exclusion of that many
+different lattices, nor a count of isometry classes of neighbours.
+
+The first algorithm symplectically reduces every mixed quadratic form.
+The second computes its polar rank by ordinary binary elimination and
+evaluates its Gauss sum by first summing over $K$. Only $2^h\le32$
+image words remain. The two algorithms agree on all $1,114,128$ base
+quotients. A separate Python verifier reconstructs projected norms from
+the original lattice bases, checks every saved profile representative
+and additional deterministic samples, and independently recomputes
+all product distributions. It does not import either new producer.
+
+\subsection{What arbitrary charge-40 BW32 neighbours can enhance}
+There is also a complete root-system restriction for these neighbours.
+Write the residue as $(b,e)\in BW_{32}/2BW_{32}\oplus E_8/2E_8$.
+The three $E_8$ Weyl orbits are zero, nonzero singular, and nonsingular,
+with minimum representative norms $0,4,2$. Type zero requires
+$q(b)=q(e)$. Every new root is half a norm-eight representative of
+$(b,e)+2L$.
+
+In a lattice of minimum four, a norm-four or norm-six residue has only
+one pair of representatives of that norm: two different nonopposite
+representatives would have both their sum and difference in $2L$, of
+minimum norm sixteen, contradicting the parallelogram identity.
+Distinct nonopposite norm-eight representatives of one residue are
+orthogonal, by the same argument. Applying this to BW32 gives:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$e$&$b$&neighbour roots\\\midrule
+zero&nonzero singular&$E_8+A_1^j$, $0\le j\le32$\\
+nonzero singular&zero&$E_8$; original $BW_{32}\perp E_8$\\
+nonzero singular&norm-four class&$D_9$\\
+nonzero singular&other singular class&$D_8$\\
+nonsingular&norm-six class&$E_7+A_2$\\
+nonsingular&other nonsingular class&$E_7+A_1$\\\bottomrule
+\end{tabular}
+\end{center}
+For example the sixteen norm-four representatives of the $E_8$ residue
+and the unique BW norm-four pair add 32 roots to $D_8$, giving $D_9$.
+The two norm-two $E_8$ representatives and the BW norm-six pair add four
+roots to $E_7+A_1$, giving $E_7+A_2$. This is a complete list of
+possibilities, not an assertion that every integer $j$ occurs.
+The rootless commutants, their finite automorphisms, and the extension
+kernels are still needed for full rank bounds. Knowing these root
+systems does not close the arbitrary-neighbour problem.
+
+\subsection{All semispin inner classes at charges 40--64}
+The Weyl action and shifts by $2D_n^+$ give the following complete list
+of nonidentity type-zero inner involution classes for $n=40,48,56,64$:
+the residual center; integer support $k=4,8,\ldots,4\lfloor n/8\rfloor$,
+with $k\le n/2$; and one quarter-shift class. Integer support is taken
+up to complementation. Its two apparent central decorations are
+Weyl-conjugate when $0<k<n$. For a half-integral residue the two
+central decorations have opposite types, leaving one type-zero class.
+The class counts are $7,8,9,10$.
+
+The center and support $k=4$ are self-neighbours $D_n^+$; the latter
+uses the triality of its $D_4$ block. For $8\mid k$ the neighbour is
+$D_k^+\perp D_{n-k}^+$. For $k\equiv4\pmod8$, $k\ge12$, it has
+roots $D_kD_{n-k}$ and crossed glue generated, up to chirality, by
+$(s,v)$ and $(v,s)$. The quarter-shift neighbour is $L(n,d)$ above.
+Exact bases and inclusions independently check all 26 integer-support
+cases. Products of individually bounded factors are not automatically
+bounded when their anomalies may cancel, so the split targets and the
+crossed glues are retained as unresolved full-group cases.
+
+Every integer-support involution belongs to a semispin equality action:
+the direct Reed--Muller sum has a word of every required weight $2k$.
+Transport therefore attains $5n/8$ on all these targets. The twelve
+center, support-four and quarter-shift cases have full-group upper
+bounds; the other 22 records have a verified equality lower bound but
+no claimed full upper bound.
+
+\subsection{Adapt the equality action before orbifolding $E_8^t$}
+The full automorphism group is $E_8^t:S_t$. An involution is described
+by $p$ disjoint swaps, $a$ type-one $A$ factors, $b$ nonidentity type-zero
+$B$ factors, and $i=t-2p-a-b$ identity factors. Decorated swaps are
+conjugate to pure swaps. It has type zero exactly when $a$ is even.
+This gives $19,29,39,54$ nonidentity classes for $t=5,6,7,8$, respectively;
+the 69 classes with $p=0$ are precisely the inner-neighbour classes.
+All 141 records, including explicit unresolved statuses, are in
+\path{results/neighbours_round5.json}.
+
+\begin{proposition}\label{e8adapted}
+Every type-zero involution of $V_{E_8}^{\otimes t}$ belongs to a faithful
+anomaly-free elementary action of rank $5t$. Consequently every one-step
+type-zero involution orbifold of this VOA attains $5t$.
+\end{proposition}
+\begin{proof}
+An ordinary elementary group of rank nine exists in $E_8$: its toral
+two-torsion together with negation. On two factors take its diagonal
+copy and the swap, giving rank ten. Diagonal involutions have twice
+their original anomaly, hence zero. Every swap decorated by such a
+diagonal involution is conjugate to the pure swap, whose twisted
+weight is $8/16=1/2$. Cyclic detection proves the whole rank-ten action
+anomaly-free. It contains the swap and any prescribed pair of $A$
+involutions after conjugation. Pair the even number of $A$ factors,
+use this rank-ten action on each pair and on each swapped pair, and
+use a rank-five equality group on each remaining factor, containing
+its prescribed $B$ involution when needed. Their product has rank $5t$
+and contains the specified involution. Apply regular transport.
+\end{proof}
+Thus losses in the fixed-action census need not be losses after
+adapting the starting action. This proposition is a lower bound on
+each target, not an upper bound.
+
+For inner classes the only new-root possibilities are
+\[
+ (a,b)=(0,1),(2,0),(0,2),(2,1),(4,0).
+\]
+The first two are $E_8^t$ again; the next three give, with the identity
+spectators, $D_{16}$, $D_{10}E_7^2$, and $D_4E_7^4$. Other inner classes
+retain roots $E_8^iD_8^bE_7^aA_1^a$. For all classes the lowest twisted
+weight is $p/2+b/2+a/4$. The new weight-one multiplicity is $16^b2^a$
+when this is one; at weight one-half the three possibilities give
+248 (one swap), 128 (one $B$), or 224 (two $A$). Otherwise it is zero.
+The independent verifier obtains these numbers by multiplying the
+actual low character coefficients rather than reusing this case rule.
+
+\subsection{Two enhanced families with full compensation}
+The following full-group arguments use the same diagonal $E_8$ coset
+branching and simple-current scalar argument already used in round 4.
+Write $U=E_{8,2}$. Its three simple modules have weights
+\[
+ h(0)=0,\qquad h(\psi)=3/2,\qquad h(\sigma)=15/16;
+\]
+their fusion rules are the Ising rules. The diagonal coset of
+$E_{8,1}^{\otimes2}$ is the Ising VOA. These are representation-theoretic
+inputs, not conclusions inferred from weight-one dimensions.
+
+First take two disjoint swaps on four $E_8$ factors. The resulting
+charge-32 VOA $X$ has weight-one algebra $E_{8,2}^2+\mathbb C$.
+Combining the two coset Majorana fermions gives a unit-norm charge
+coordinate $p$. Its branching over the two affine algebras and the
+Heisenberg algebra is
+\[
+\begin{array}{c|l}
+p\in2\Z&(0,0),\ (\psi,\psi)\\
+p\in2\Z+1&(0,\psi),\ (\psi,0)\\
+p\in\Z+1/2&(\sigma,\sigma).
+\end{array}
+\]
+The last line has the two fixed-point resolutions, coupled to the two
+opposite half-charge cosets. An automorphism fixing the affine algebra
+and the Heisenberg current has only the charge-character freedom.
+In particular, changing the sign on the charge-zero $(\psi,\psi)$
+extension would exchange its two resolved $(\sigma,\sigma)$ modules;
+their opposite half-charge labels prevent that while the current is
+fixed. Nonzero products of half-charge sectors fix all remaining
+scalar choices. The kernel is therefore exactly the inner circle,
+with no independent extra central sign.
+
+The full group, modulo $E_8^2$ and this circle, embeds in charge
+reflection times exchange of the two affine factors. If an elementary
+group has no affine-factor exchange, its ordinary rank is at most
+$9+9+1+1=20$. If it has an exchange, its inner kernel projects to
+conjugate copies of one $E_8$ group, of ordinary rank at most nine;
+the circle adds one and the component quotient at most two, giving
+at most twelve. Consequently
+\[
+                 r_2(\operatorname{Aut}X)\le20.
+\]
+Proposition~\ref{e8adapted} supplies the matching anomaly-free rank 20.
+For $X\otimes V_{E_8}^u$, levels distinguish the affine factors from
+the spectators. Project an elementary group onto $\operatorname{Aut}X$;
+its kernel is an actual anomaly-free spectator action. The full bound
+is therefore $20+5u$, with all spectator permutations and possible
+projection-anomaly cancellation included.
+
+Second take a swap and a $B$ action on three $E_8$ factors. Its
+charge-24 orbifold $Y$ has affine algebra $E_{8,2}+B_{8,1}$ and branching
+\[
+ (U_0\otimes B_0)\oplus(U_\psi\otimes B_v)
+                      \oplus(U_\sigma\otimes B_s).
+\]
+The three top weights are $0,2,2$. This gives full inner group
+$E_8\times\operatorname{Spin}(17)$. Both affine diagrams are rigid,
+and the scalar kernel on the displayed extension is just the Spin
+center: fusion forces the vector scalar to one and the spin scalar
+to $\pm1$. Thus there is no further component group. The $E_8$ factor
+has ordinary rank at most nine and all its cyclic types at level two
+are zero.
+
+The round-4 proof of
+$r_2^0(\operatorname{Spin}(17)\times E_8^u)\le6+5u$ works for every
+$u\ge0$, not only the two spectators needed there. Its function-model
+case is induction with cost five; its translation case gives a
+triply-even code of length $17+16u$ plus one Spin central rank, hence
+$\lfloor5(17+16u)/16\rfloor+1=6+5u$. Nontrivial spectator orbits
+contribute at most $9+s\le5\cdot2^s$ for an orbit of size $2^s$.
+Projection onto the level-two $E_8$ therefore gives
+\[
+           r_2^0(Y\otimes V_{E_8}^u)\le9+(6+5u)=15+5u.
+\]
+Again the adapted transport action gives equality. These two new
+enhanced families are excluded at all four requested charges.
+
+At charge 40 the swap/two-$A$ class is also excluded. Replace the
+Baby-even factor in the already proved round-4 enhanced $AAI$ branching
+by $U$. Its inner group is
+\[
+ E_{8,2}\times
+ ((E_{7,\rm sc}^2\times\operatorname{Spin}(5))/\langle(a,a,c)\rangle)
+ \times E_{8,1}.
+\]
+The same scalar and center-kernel argument applies. With no $E_7$
+exchange the joint non-level-two bound is sixteen; with exchange its
+kernel bound is fifteen and its component adds one. Adding the
+ordinary level-two $E_8$ bound nine gives 25 in both cases. The
+analogous cases with more spectators are not marked excluded by this
+argument. Together with the three self-orbifold classes at each charge,
+there are 21 full exclusions among the 141 $E_8$ involution records.
+
+\subsection{The compensation statement and the remaining full groups}
+There is a necessary sign convention. Put
+\[
+ \ell=r_{\rm start}-r_{\rm retained}\ge0,\qquad
+ g=r_{\rm final}-r_{\rm retained}.
+\]
+Then the desired compensation assertion is
+\[
+ g-\ell\le5c/8-r_{\rm start}.
+\]
+If ``loss'' means the signed change $-\ell$, this is the question's
+$g+\mathrm{loss}$ inequality. With a positive loss, a plus sign would
+already be false for the explicit equality--quarter-shift--equality
+round trips above. The asserted full-group compensation is exactly
+the endpoint bound $r_{\rm final}\le5c/8$; the accounting identity
+alone does not prove that bound.
+
+We have proved full compensation for the extended quarter-shift family,
+the semispin self-neighbours, the $E_8$ self-orbifolds, and the enhanced
+families just established. The exhaustive transport theorem proves
+only canonical compensation for the thirteen fixed equality actions.
+It does not justify extending this to arbitrary enhanced groups.
+
+For the BW32 negation orbifold, the round-4 rank-20 equality action
+transports, whereas K2 bounds its normal $2^{27}$ anomaly-free subgroups
+by eighteen. Thus the full enhanced group certainly has relevant
+actions outside that normal subgroup. More precisely an elementary
+group whose $E_6(2)$ image has rank at most two has rank at most
+$18+2=20$. A violating group must have quotient rank at least three
+and a compatible anomalously constrained fixed kernel in the
+27-dimensional module. Neither the quotient's ordinary rank nor the
+normal-subgroup bound classifies those actions. Their lifts and mixed
+anomalies, and arbitrary later enhanced iterations, remain open here.
+
+The five round-5 route families counted by the status line are:
+full groups of arbitrary BW32/$E_8$ neighbours; full groups of
+Petersen/$E_8$ neighbours; the remaining $E_8^t$ orbifolds; split and
+crossed-glue semispin neighbours; and the remaining BW32-negation and
+later enhanced orbifolds. This count replaces the earlier two-route
+count for the new task. All 23 mixed classes from round 4 remain
+excluded. There is neither a KILL nor a general full-group
+compensation theorem in this round.
+
+\section{Round 6: full groups and the ordered class ledger}\label{roundsix}
+This section supersedes the round-5 class counts. A closed class means
+a full-group upper bound at most $5c/8$, not merely a canonical
+transport bound. The two previously excluded quarter-shift rows at
+$c=48,64$ now also have exact maxima, respectively 26 and 34.
+
+\input{round6_semispin.tex}
+\input{round6_e8.tex}
+\input{round6_e8_quantum.tex}
+\input{round6_pure_b.tex}
+\input{round6_e8_purea.tex}
+\input{round6_e8_purea8.tex}
+\input{round6_e8_d4.tex}
+\input{round6_mixed_a2.tex}
+\input{round6_mixed_lowb.tex}
+\input{round6_e8_mixed_higha.tex}
+\input{round6_quarter.tex}
+\input{round6_compensation.tex}
+\input{results/round6_bw40.tex}
+\input{results/round6_bw_sylow.tex}
+
+\subsection{Individual verdicts and the unclosed obligations}\label{roundsixledger}
+There are $161$ full-group exclusions: all $34$ semispin records and
+$127$ of the $141$ $E_8$ records. Of these, $128$ are new this round
+and have exact rank $5c/8$. The inherited quarter-shift exclusions
+at $c=48,64$ sharpen from $[25,28]$ and $[33,36]$ to exact
+ranks 26 and 34, so every closed row now has an exact maximum.
+All $14$ remaining records
+have $p=0$, $a=2$ and $b\geq2$, with verified equality lower bounds but no
+full-group $5c/8$ upper certificate. Thus the requested all-class
+resolution has not been achieved.
+
+The following table has one row for each of the $175$ specified
+classes. $E_8[p,a,b;i]$ records swaps, type-one factors, type-zero
+factors and identity spectators. ``Base rank'' is the exact rank
+$5c/8$ of the starting semispin or $E_8$ VOA; ``gain bound'' means
+an upper bound on the target full rank minus this base rank.
+The rows are sorted by decreasing current gain bound, with decreasing
+charge and class identifier breaking ties. The separate JSON ledger
+retains the original $142$-row review order using the bounds known
+at entry to this round. This is a conservative priority measure,
+not a probability of a counterexample.
+
+For an unresolved row, certificate M is only the inherited modular
+upper bound $r\le c$, under the positive orbifold-module hypotheses
+of K2. It is not an exclusion; if those positivity hypotheses are
+removed, replace that row's upper bound by ``unknown.'' The regular
+unitary lattice/orbifold setting here retains them. Every closed
+row instead uses the full group argument named by its certificate:
+D0 is the semispin self-neighbour theorem; Q5 is the round-5
+quarter-shift calculation; Q6 is the exact refinement in
+Section~\ref{roundsixquarterexact}; E5 is the round-5 enhanced-group argument;
+S6 and C6 are Sections~\ref{roundsixsplit} and~\ref{roundsixcross};
+E6 is the relevant round-6 $E_8$ theorem above; EQ6 denotes the
+intrinsic-quantum and pointwise-affine-kernel argument in
+Sections~\ref{roundsixmixedquantum}--\ref{roundsixpointwisekernel}.
+EB6 denotes the full pure-$B$ proof in Section~\ref{roundsixpureb};
+EA6 denotes the six-$A$ proof in Section~\ref{roundsixpurea6}.
+EA8 is the eight-$A$ diagonal-center proof in Section~\ref{roundsixpurea8};
+ED4 is the enhanced $D_4E_7^4$ proof in Section~\ref{roundsixd4e7}.
+EM6 is the mixed four/six-$A$ proof in Section~\ref{roundsixmixedhigha}.
+The CSV and JSON
+give the full reference for each individual row.
+
+The earlier $D_4E_7^4$ cover obstruction recorded above is now resolved
+by Section~\ref{roundsixd4e7}. The common-square restriction can cost
+four ranks, but the central intersection loses two of the three
+residual-center ranks in exactly that case. A capacity with centers
+removed proves the required bound and includes every coupled triality.
+The remaining mixed $A/B$ rows still require their actual central
+quotients, component actions and joint anomalies; their low-weight
+characters alone do not supply full-group bounds.
+
+The four remaining route families are arbitrary BW32/$E_8$
+neighbour full anomaly bounds, arbitrary Petersen/$E_8$ neighbour
+bounds, the remaining $E_8$ enhanced orbifolds, and BW32-negation
+quotient images together with subsequent enhanced iterations.
+The BW charge-40 analysis explicitly identifies commutants and full
+outer groups in four branches, but does not determine their maximal
+anomaly-free ranks. For the original BW32/$E_8$ base, a full Sylow
+and invariant-frame reduction now covers arbitrary elementary actions;
+the explicit pointwise-frame example explains why the grading-code
+bound alone does not complete the remaining anomaly analysis.
+The reverse-transport diagnostic is conditional;
+no unrestricted compensation theorem or KILL is established.
+
+\input{results/classes_round6_table.tex}
+
+\section{Barnes--Wall towers}
+For odd $m$ use
+\[
+ B_{ij}=2^{\lceil(m-\wt(i))/2\rceil}\ \ (j\subseteq i),
+ \quad B_{ij}=0\ \text{otherwise},\qquad G=2^{-\lceil m/2\rceil}BB^t.
+\]
+For $m=5,7,9$ take sign functions $1,x_0,x_1,x_0x_1$.
+Their common fixed space modulo two has dimension $2^{m-1}$, and
+every projected quadratic form vanishes on it. All sixteen lifts
+have trivial cocycle correction. The resulting ranks are
+\[
+                             20,\quad68,\quad260.
+\]
+One verification uses integral lattice-coordinate projectors; a second
+uses ambient coordinate sums. Both check every quadratic coefficient
+in every image coset, certifying all $2^r$ elements algebraically.
+No enumeration of $2^{68}$ or $2^{260}$ elements is claimed.
+
+K2's full isometry-group estimate gives
+\[
+ \frac12+2^{-m}\le\frac{r_2^0(V_{BW_{2^m}})}{2^m}
+ \le\frac12+\frac{m^2+m+1}{2^m}\longrightarrow\frac12.
+\]
+It excludes violations for odd $m\ge11$, using
+$2_+^{1+2m}.\Omega^+(2m,2)$ and the toral bound. It does not settle
+all images at $m=5,7,9$. Even-$m$ Barnes--Wall lattices are not
+unimodular; overlattices need new symmetry calculations. No family of
+slope greater than $5/8$ was found. General 2-adic towers remain open.
+
+\section{Structural lesson and unresolved scope}
+Large glue can improve the relaxed rank count without improving the
+complete anomaly. In all fourteen refined examples, increasing $d$
+leaves the anomaly linearly equivalent to a sum of identical
+three-variable $\operatorname{OR}$ blocks and free radical coordinates.
+The additional image generators consume toral freedom. The explicit
+Hamming-code interpretation returns slope $5/8$ exactly.
+
+This suggests controlling the full cubic anomaly of a maximal
+elementary lift completion, including its quadratic terms and radical
+cost, rather than bounding glue rank alone. A general weighted-code
+interpretation would address K10's missing bridge. Such a theorem is
+not proved here. The outside-group orbifold construction also cannot
+supply a free extra generator: its dual extension records the mixed
+anomaly obstruction.
+
+The 112 recorded images are now resolved. Other images outside the
+tested classes, the unrestricted elementary and non-elementary ranges,
+other extremal lattices, enhanced non-lattice orbifolds, and general
+towers are not globally classified. The round-4 status count tracked
+two then-named orbifold route families, both excluded. The current
+count tracks the four remaining round-6 families in
+Section~\ref{roundsixledger}. All fifteen previously requested mixed classes have
+exact anomaly-free rank thirty.
+No exhaustive global exclusion or KILL is claimed.
+
+\section{Reproduction and artifacts}
+All generated code and outputs are in this directory. Inputs and GAP
+are reused read-only. Run
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/run_all.py
+\end{verbatim}
+The detailed command order is in \path{USAGE.txt}. Public source URLs,
+byte counts and SHA-256 hashes are archived. Downloaded Magma text is
+parsed only as data, never executed.
+
+\begin{longtable}{p{.41\textwidth}p{.53\textwidth}}
+\toprule
+Artifact&Contents\\\midrule
+\path{results/bw32_witness.json}, \path{results/e8_witness.json}&
+Reconstructed sharp seeds.\\
+\path{results/D4D8_c40_d10_witness.json}&
+Rank-25 group, actual phase vectors and primitive fixed bases.\\
+\path{results/witness_verification.json}&Independent all-word checks.\\
+\path{results/graph_glue.json}&Eight glues and full phase solutions.\\
+\path{results/refined_glue_c32.json}, \path{results/refined_glue_c40.json}&
+Fourteen complete cubic anomalies and normal-form bases.\\
+\path{results/refined_verification.json}, \path{results/verify_phase_ranks.log}&
+Independent polynomial, rational type and GAP checks.\\
+\path{results/code_search.json}, \path{results/root_phase_search.json}&
+Historical 2,414 trials and the former 112 survivors.\\
+\path{results/resolved_c32.json}, \path{results/resolved_c32_index.csv}&
+All 112 full phase kernels and individual exclusion certificates.\\
+\path{results/e8_absorption.json}, \path{results/continuation_verification.json}&
+Complete small-factor anomalies and continuation verification.\\
+\path{results/graph_continuation.json}, \path{results/graph_permutations.json}&
+31 graph models and additional permutation-image phase systems.\\
+\path{results/extremal48.json}, \path{results/codes48.json}&
+Extremal-lattice group certificates and 40 code/neighbor images.\\
+\path{results/graph_icosahedral_c48_witness.json}&
+Explicit rank-30 action with two arithmetic verifications.\\
+\path{results/nonlattice48.json}&
+Historical canonical phase equations and the previous two-route handoff.\\
+\path{results/orbifold_followup.json}&
+Swap rank theorem data, all 23 mixed characters, and the explicit
+$A_{24}$ neighbour and rank-15 Clifford certificate.\\
+\path{results/orbifold_followup_verification.json}&
+Independent character, neighbour and shifted-norm arithmetic checks.\\
+\path{results/orbifold_round4.json}&
+Fifteen Lie/inner-group records, fifteen new exact rank-30 exclusions,
+all-class lower bounds, the canonical rank formula and uniform neighbours.\\
+\path{results/orbifold_round4_verification.json}&
+Independent subspace, spinor-character, Baby, $E_8$-capacity,
+reverse-sector, lattice and shifted-norm checks.\\
+\path{results/transport_round5.json}, \path{results/round5_transport/}&
+Complete two-algorithm quotient histograms and all-residue canonical
+transport distributions for thirteen equality actions.\\
+\path{results/neighbours_round5.json}&
+Four quarter-shift lattice certificates, 34 semispin classes, 141
+$E_8$ involution classes, and enhanced-family proofs' arithmetic.\\
+\path{results/round5_verification.json}&
+Independent projected norms, product distributions, neighbour inclusions,
+root counts, character products and semispin shifted-norm checks.\\
+\path{results/classes_round6.csv}, \path{results/classes_round6.json},
+\path{results/classes_round6_table.tex}&
+All 175 individual verdicts, gain bounds, certificate references and
+the original 142-row priority order.\\
+\path{results/semispin_round6.json},
+\path{results/semispin_round6_verification.json}&
+22 exact semispin exclusions; independent quadratic and discriminant checks.\\
+\path{results/round6_e8.json}, \path{results/round6_e8_verification.json}&
+15 new exact $E_8$ exclusions, spectator capacities, branching and permutation checks.\\
+\path{results/round6_e8_quantum.json}, \path{results/round6_e8_quantum_verification.json}&
+52 new exact mixed-swap exclusions; 24 branching-support types and
+1,256 independently checked residual actions, including relative Ising permutations.\\
+\path{results/round6_pure_b.json}, \path{results/round6_pure_b_verification.json}&
+18 exact pure-$B$ exclusions; 584 matrix words, 66 neighbour identities,
+2,734 low-profile inequalities and a realized mixed-defect example.\\
+\path{results/round6_e8_purea.json}, \path{results/round6_e8_purea_verification.json}&
+Three exact six-$A$ exclusions; rational glue, 13,671 OR-pair differences
+and all 271 elementary subgroups of $S_6$.\\
+\path{results/round6_e8_purea8.json}, \path{results/round6_e8_purea8_verification.json}&
+Exact rank 40 for the eight-$A$ target; all 26,574 faithful orbit systems
+and the invariant centers of the diagonal quotient.\\
+\path{results/round6_e8_d4.json}, \path{results/round6_e8_d4_verification.json}&
+Four exact $D_4E_7^4$ bounds; rational glue, all coupled trialities,
+OR tuples in dimensions four and five, and all elementary $S_4$ groups.\\
+\path{results/round6_e8_mixed_higha.json}, \path{results/round6_e8_mixed_higha_verification.json}&
+13 mixed four/six-$A$ exact bounds; six rational glue families,
+the strengthened OR estimate, and all 53,108 faithful stabilizer systems.\\
+\path{results/quarter_round6.json}, \path{results/quarter_round6_verification.json}&
+Exact ranks 26 and 34 for the two quarter-shift intervals;
+explicit lifts and two independent quadratic type calculations.\\
+\path{results/compensation_round6.json}&
+Same-base charge-40 neighbours with identical canonical data and different
+full gains; exact reflection and lattice-coordinate checks.\\
+\path{results/round6_bw40.json}, \path{results/round6_bw40_verification.json}&
+Full outer groups and intrinsic commutants for four BW40 branches,
+all-residue counts, and independently checked lattice arithmetic.\\
+\path{results/round6_bw_sylow.json}, \path{results/round6_bw_sylow_verification.json}&
+Full BW Sylow/frame reduction, pointwise-frame rank-20 obstruction to
+the grading shortcut, and a 59-equation contradiction for one rank-nine image.\\
+\path{results/round4_conway/verification.json}&
+Complete Conway-profile replay by two quadratic algorithms, with
+read-only K4 source hashes and explicit coverage dependency.\\
+\path{results/baby_rank14.json}, \path{results/round4_baby/}&
+Full Baby Sylow bound, two complete compatible-image replays,
+norm-four orbit and independently computed Monster trace.\\
+\path{results/sources/orbifold/manifest.json}&
+Primary-source URLs and PDF hashes for the orbifold follow-up.\\
+\path{results/neighbor_trials.json}&48 additional exact neighbor trials.\\
+\path{results/z4_frames.json}, \path{results/ternary_frames.json}&
+Actual quaternary codes and ternary lattice models.\\
+\path{results/routes.json}, \path{results/bw_tower.json}&
+Count, orbifold and tower certificates.\\
+\path{results/final_validation.json}&Delivery and arithmetic checks,
+scoped to the recorded artifacts.\\\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+\bibitem{inputs} Supplied K9, K10, K11, K2 and K7 reports and
+\path{inputs/COMBINATORIAL_CORE.md}.
+\bibitem{atlasbaby} ATLAS of Finite Group Representations,
+\emph{Baby Monster group}, order and 2-part,
+\url{https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/B/}.
+Archived with URL, byte count and SHA-256 in
+\path{results/sources/orbifold/round4_manifest.json}.
+\bibitem{yu} J. Yu, \emph{Elementary abelian 2-subgroups of compact
+Lie groups}, Section 7 and Lemma 7.2,
+\url{https://arxiv.org/abs/1108.2398}.
+The $E_8$ family audit uses the corrected models supplied by K1.
+\bibitem{k4roundfour} Read-only K4, \emph{K4 AUDIT},
+\path{../K4/K4_AUDIT.tex}, complete Conway image covering and
+sign-plane theorem; and K5, \emph{K5 REPORT},
+\path{../K5/K5_REPORT.tex}, full Leech exclusion.
+The relevant K4 sources and data are hashed and replayed in this round.
+\bibitem{codes} M. Harada and A. Munemasa,
+\emph{Database of self-dual codes},
+\url{https://www.math.is.tohoku.ac.jp/~munemasa/research/codes/sd2.htm}.
+\bibitem{krr} C. A. Keller, A. W. Roberts and J. Roberts,
+\emph{CFTs with Large Gap from Barnes--Wall Lattice Orbifolds},
+\url{https://arxiv.org/html/2411.13646v2}, Appendix A.
+\bibitem{catalogue48} G. Nebe and N. J. A. Sloane,
+\emph{Catalogue of Lattices}, entries
+\url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/P48p.html},
+\url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/P48q.html}, and
+\url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/CQ48a.html}.
+The last entry cites G. Nebe, \emph{Some cyclo-quaternionic lattices},
+J. Algebra 199 (1998), 472--498, and explicitly identifies the full
+automorphism group. Archived source hashes are supplied.
+\bibitem{liu} X. Liu, \emph{On divisible codes over finite fields},
+Caltech thesis (2006). The all-length inequality is retained in the
+form supplied by the input framework; its primary-source scope is not
+independently audited here.
+\bibitem{bdm} K. Barron, C. Dong and G. Mason,
+\emph{Twisted sectors for tensor product vertex operator algebras
+associated to permutation groups}, equation (3.6) and the ordinary-module
+weight calculation in Section 3,
+\url{https://arxiv.org/abs/math/9803118}.
+\bibitem{abe} T. Abe, \emph{$C_2$-cofiniteness of 2-cyclic permutation
+orbifold models}, \url{https://arxiv.org/abs/1107.2709}.
+\bibitem{dg} C. Dong and R. L. Griess Jr.,
+\emph{Automorphism groups and derivation algebras of finitely generated
+vertex operator algebras}, Theorem 2.4,
+\url{https://arxiv.org/abs/math/0106051}.
+\bibitem{shbw} H. Shimakura, \emph{The automorphism group of the
+$\mathbb Z_2$-orbifold of the Barnes--Wall lattice vertex operator
+algebra of central charge 32}, Proposition 1.4 (simple-current lifting)
+and Section 2.8 (careful treatment of algebraicity versus finiteness),
+\url{https://arxiv.org/abs/1310.6832}.
+\bibitem{hohn} G. H\"ohn, \emph{The Group of Symmetries of the shorter
+Moonshine Module}, Section 1, including the account of
+$\operatorname{Aut}(V_2^\natural)=\mathbb M$ and Griess generation,
+\url{https://arxiv.org/abs/math/0210076}.
+\bibitem{vems} J. van Ekeren, S. M\"oller and N. R. Scheithauer,
+\emph{Construction and Classification of Holomorphic Vertex Operator
+Algebras}, Theorems 4.2 and 5.16,
+\url{https://arxiv.org/abs/1507.08142}.
+\bibitem{shniemeier} H. Shimakura, \emph{Automorphism groups of the
+holomorphic vertex operator algebras associated with Niemeier lattices
+and the $-1$-isometries}, \url{https://arxiv.org/abs/1811.05119}.
+\bibitem{lsextra} C. H. Lam and H. Shimakura, \emph{Extra automorphisms
+of cyclic orbifolds of lattice vertex operator algebras},
+\url{https://arxiv.org/abs/2103.08085}.
+\bibitem{yama} H. Yamauchi, \emph{2A-orbifold construction and the
+baby-monster vertex operator superalgebra}, Corollary 5.13,
+\url{https://arxiv.org/abs/math/0312164}. The primary text is also
+archived with the supplied K1 sources.
+\end{thebibliography}
+\end{document}

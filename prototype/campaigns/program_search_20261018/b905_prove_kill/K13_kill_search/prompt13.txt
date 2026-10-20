@@ -1,0 +1,5 @@
+CONTINUATION, round 13. Read the latest round12 report/ledger, TODO.md, final_message.md.
+
+D9 branch at c = 40, target action rank 26: all pure-sign images (kernel bound k <= 25 − b), all non-sign images of rank >= 19, every exact permutation-class-12 image, and several subimage ranges are excluded; all 59 permutation classes have verified kernel-intersection bounds. Still open: non-sign images of ranks 7–18 with kernel rank 26 − b.
+
+Work continuously; do NOT stop after one lemma. Generalise the pure-sign kernel bound k <= 25 − b to non-sign images (e.g. k <= 25 − b + correction(q, d, e) and show the correction is non-positive, using the bound r <= 25 + q − d + e and the per-class kernel-intersection bounds), closing the remaining ranks in bulk; enumerate only what is left, with certificates. Any rank >= 26 action is a KILL (explicit generators; all involutions verified by two independent methods). When D9 closes, do D8, the two E7 branches and the base maximum 25. Same status line.

@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.18273100000806153,
+  "peak_rss_bytes": 85131264,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round4_frontier_verify.py"
+}

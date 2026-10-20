@@ -1,0 +1,472 @@
+\section{Round 12: all sign images and all non-sign images of rank at least nineteen}
+\label{roundtwelved9}
+The round-11 exclusions remain in force. This section uses the central
+toral kernel of an actual elementary action, without extending its
+lattice image to an unproved compatible lift. At action rank 26 and
+image rank 19, the required kernel has dimension seven.
+
+\subsection{A fixed-module bound covering all two-codimensional images}
+For containing image $C=(1,0)$, of rank 21, put $V=N/2N$ and
+$T_0=0$, $T_{j+1}=\{v:(g-1)v\in T_j\ (g\in C)\}$. The dimensions are
+\[
+                     0,5,28,39,40.
+\]
+For $B\le C$ of codimension two, let $W=B^\perp\le C^*$.
+The successive difference tensor of a $B$-fixed vector has every
+argument supported on $W$. The third tensor, on the final
+one-dimensional layer, has support rank seven, so $V^B\subseteq T_3$.
+The 2,047 nonzero second tensors have support-rank distribution
+\[
+\begin{array}{c|rrrrrr}
+\text{rank}&2&6&7&9&15&17\\\hline
+\text{count}&63&64&112&784&128&896.
+\end{array}
+\]
+Consequently a fixed vector outside $T_2$ can occur only for one of
+the supports of those 63 rank-two tensors.
+
+On $T_2/T_1$, the first difference is an injective linear map to
+$\operatorname{Hom}(C,T_1)$. Exhausting its $2^{23}-1$ nonzero
+elements gives support-rank counts
+\[
+\begin{array}{c|rrrrr}
+\text{rank}&1&2&3&4&5\\\hline
+\text{count}&382&66945&464220&1852260&6004800.
+\end{array}
+\]
+For each two-space $W$, the tensors supported on $W$ form a vector
+space. Its dimension is obtained by counting the rank-two tensors
+with exact support $W$ and the rank-one tensors on its three lines.
+Two-spaces supporting only rank-one tensors are included separately.
+Together with all 63 possible higher-layer supports, this leaves
+exactly 45,847 candidate $W$. Every other $W$ has
+$\dim V^B\le6$, and therefore total action rank at most $19+6=25$.
+This covers all
+\[
+             \genfrac{[}{]}{0pt}{}{21}{2}_2=733,006,703,275
+\]
+rank-19 images inside $C$.
+
+Actual signed integral normalizers divide the candidates into 66
+orbits. Each representative has fixed dimension seven, so the
+required kernel must be its entire fixed torus. In 26 orbits, the
+toral quadratic form or a mixed projected polar form bounds the
+kernel by at most six. The other 40 orbits, containing 20,127 images,
+are excluded by complete mixed equations and cubic-anomaly contradictions.
+Every contradiction has an independently checked inverse-Gram and RUP
+certificate. Thus every rank-19 subimage of $(1,0)$ has total action
+rank at most 25. Together with round 11, this covers its ranks 19--21.
+
+The independent module verifier reconstructs the integral matrices,
+augmentation spaces and tensors. Its binary-counter scan reduces
+columns in the five-dimensional output space, independently of the
+producer's Gray-code row elimination. It rechecks every tensor and
+support count. It also verifies the signed normalizers on actual
+lattice matrices and traverses the entire candidate orbit cover.
+Toral quadratic bounds are checked by counting all quadratic values;
+mixed forms are reconstructed by the self-adjoint projection identity.
+The artifacts are \path{results/round12_d9_rank19.json} and
+\path{results/round12_d9_rank19_verification.json}.
+
+\subsection{All hyperplanes of containing image $(37,0)$}
+This rank-20 parent has fixed-torus dimension six. For each nonzero
+$u$ in that fixed space, compute the characters $\phi$ for which
+$(g-1)v=\phi(g)u$ is solvable. Exactly two of the 63 resulting
+character spaces are nonzero: their dimensions are eight and six,
+and their intersection is zero. Thus only
+$(2^8-1)+(2^6-1)=318$ of the $2^{20}-1$ hyperplanes can have a
+seven-dimensional fixed torus; the others have total rank at most 25.
+Actual signed normalizers divide these 318 candidates into twelve
+orbits. Two orbits, containing 120 hyperplanes, have a nonzero toral
+quadratic form. The other 198 hyperplanes, in ten orbits, have
+independently verified mixed and cubic-anomaly exclusions. This settles
+all rank-19 subimages of $(37,0)$, not merely its full image.
+
+\subsection{A core-intersection reduction for $(58,0)$}
+Write the rank-21 parent as $C=C_0\oplus R$, where $R$ is the
+eight-dimensional even sign group on the nine root axes. The rank-13
+core $C_0$ consists of the elements with uniform signs on those axes.
+This definition, the direct sum, and the relevant signed normalizers
+are checked on the actual lattice. Any rank-19 subimage $B$ satisfies
+$\dim(B\cap C_0)\ge11$.
+
+Every rank-11 core image is the annihilator of a two-space in $C_0^*$.
+A direct plane traversal gives 560 representatives, covering
+$\genfrac{[}{]}{0pt}{}{13}{2}_2=11,180,715$ planes.
+The independent cover instead uses 22 first-vector orbits and their
+stabilizers, giving 2,744 independent ordered-pair representatives.
+Every saved stabilizer generator is a checked word in actual signed
+normalizers. Independent orbit traversals and changes of the two-vector
+basis recover the plane cover; no GAP stabilizer order is required
+for the exclusion argument.
+
+Binary lift equations are used for images containing negation.
+For the others, the full relaxed square and commutator equations
+modulo eight are used. Explicit linear dependencies exclude 557
+representatives. The three remaining core families have masses
+$7,21,504$, totaling 532. In particular no rank-12 core image can
+lift: it would have $2^{12}-1=4095$ distinct liftable hyperplanes,
+more than the entire remaining rank-11 cover permits.
+Consequently a liftable rank-19 image must satisfy
+$\dim(B\cap C_0)=11$ exactly.
+
+Its annihilator is therefore a graph from one of the three surviving
+dual two-spaces to $R^*$. Identify $R^*$ with even nine-vectors.
+An ordered pair is determined up to root permutations by its four
+coordinate-color multiplicities. There are 55 possible multiplicity
+tuples; an independent enumeration of all $256^2$ pairs checks both
+the representatives and their masses. Thus only $3\cdot55=165$
+graph representatives remain. Complete lift contradictions exclude
+162 of them. The three exceptions have zero root graph.
+
+Explicit integral conjugators identify the first exception with the
+full containing image $(40,0)$, already excluded in round 10, and put
+the second inside $(37,0)$, excluded above. These are actual generator-word
+equalities, not an inference that a proper-image lift extends.
+The third omits negation and requires the general phase calculation
+in the next subsection. Explicit inclusions also put both rank-20
+parents $(54,0)$ and $(55,0)$ inside $(58,0)$.
+
+\subsection{The remaining image without negation: complete eighth-root phases}
+The final image has rank 19 and fixed-torus dimension seven, so its
+required kernel is the entire fixed torus. Its normalized phases are
+variables in $\mathbb Z/8$, with every square and commutator retained.
+For a fixed-torus representative $v$, put $w=(v+vS)/2$. Vanishing
+mixed anomaly gives the further linear congruence
+\[
+                 t_S(w)=4\bigl(w^2/2+F_S(w)\bigr)\pmod8.
+\]
+The projected pair forms vanish; image words of weights one and two
+give all mixed coefficients. No binary normalization is asserted.
+
+The complete affine solution group has order $2^{248}$ and 168 cyclic
+generators. A modular diagonalization supplies a particular solution,
+the generators, their orders, and an invertible column transformation.
+The independent verifier checks them against independently assembled
+equations and computes the module order by row-only elimination and
+successive division by two. Invertibility and the order count certify
+that no homogeneous phases are omitted.
+
+For any image word, a homogeneous phase variation restricts to a
+multiple of four on the primitive fixed lattice. Its fixed character
+therefore depends only on the parity of its cyclic parameter; twice
+that variation is invisible to the cyclic anomaly. Section changes by
+the chosen toral kernel give a further 100-dimensional binary anomaly
+radical, because all mixed coefficients already vanish. Quotienting
+these directions and the fixed-character kernel leaves 28 effective
+binary phase parameters. The verifier reconstructs the section changes
+by binary inversion and two successive lifts modulo four and eight,
+and checks that the quotient covers all characters in the equations
+used for the contradiction, modulo these anomaly-radical directions.
+
+The type numerator is quadratic in unreduced integral fixed characters,
+so every retained equation is an exact quadratic polynomial in these
+phase parameters. Eighty-one necessary image-word equations are
+inconsistent. Independent saturated fixed lattices give 32,967 direct
+inverse-Gram evaluations, and the solver-free checker verifies 123,689
+RUP additions, including the final empty clause. This excludes the
+last image for every original phase and every rank-seven toral kernel.
+The certificate is \path{results/round12_d9_general_phase_verification.json}.
+
+\subsection{A rank-preserving reduction for every pure-sign image}
+\label{roundtwelvesigntransfer}
+There is a stronger reduction for the entire sign branch; it does not
+require a maximal toral kernel. Use physical frame coordinates
+$f_i=2e_i$, so the forty frame vectors have norm four. Let $A$ be
+$\operatorname{RM}(1,5)$ on the 32 points, with zero repeated nine
+times in total, and put
+\[
+ Z=\langle t_{f_i}:1\le i\le40\rangle.
+\]
+Here $Z$ is an actual toral group of rank six, not the full pointwise
+frame stabilizer. It is anomaly-free, since its generating lattice
+vectors have norms four and pairwise inner products zero. Every sign
+isometry fixes their residues modulo $2N$, so $Z$ centralizes every
+elementary action whose lattice image consists of signs.
+
+Let $E$ be such an anomaly-free elementary group, of rank $r$.
+The norm-four frame normalization makes its exponential coefficients
+$\pm1$. Write $s_i,p_i\in E^*$ for the two actual characters defined by
+\[
+ g(f_i)=(-1)^{s_i(g)}f_i,\qquad
+ g(e^{f_i})=(-1)^{p_i(g)}e^{(-1)^{s_i(g)}f_i}.
+\]
+Both are linear: signs commute, and inverting a coefficient $\pm1$
+does not change it. Every element of $E\cap Z$ lies in every
+$\ker p_i$, because $(f_i,f_j)$ is divisible by four.
+
+The mixed cyclic anomaly with $t_{f_i}$ is exactly
+\begin{equation}\label{roundtwelveframemixed}
+ a(g t_{f_i})+a(g)=(1+s_i(g))p_i(g).
+\end{equation}
+If $s_i=1$, the fixed projection of $f_i$ is zero. If $s_i=0$,
+it is $f_i$ itself; its quadratic contribution is $f_i^2/2=2$,
+and its remaining contribution is its actual exponential character
+$p_i$. This proves the formula for arbitrary original lift phases.
+All anomaly coefficients involving two elements of $Z$ and one of
+$E$ vanish: the projected pair form on the frame vectors is diagonal
+with entries zero or four. Consequently the mixed anomaly is linear
+in its $Z$ argument. This accounts for the full cubic anomaly, not
+only generator types.
+
+Set $h=\dim(E\cap Z)$ and $m=6-h$. Choose $m$ of the frame vectors
+whose toral classes form a basis of $Z/(E\cap Z)$, and define
+\[
+ H=E\cap\bigcap_{i\text{ chosen}}\ker p_i,\qquad F=H+Z.
+\]
+These are actual subgroups, and $E\cap Z\subseteq H$.
+Equation~\eqref{roundtwelveframemixed}, linearity in $Z$, and anomaly
+freeness on $E$ show that $F$ is elementary and anomaly-free. Its rank
+satisfies
+\begin{equation}\label{roundtwelverankbalance}
+ \dim F=\dim H+6-h\ge r-(6-h)+6-h=r.
+\end{equation}
+No lift of an enlarged lattice image is asserted: we restrict the given
+action by specified characters and adjoin commuting toral involutions.
+
+We now identify a useful gauging of $Z$. The fixed VOA is $V_{L_0}$,
+where, in the same physical coordinates,
+\[
+ L_0=N\cap\mathbb Z^{40}
+     =\{x\in\mathbb Z^{40}:x\bmod2\in A^\perp\}.
+\]
+It has Gram determinant $2^{12}$ and a two-elementary discriminant
+group. Both $N/L_0$ and a transverse $D_{40}^{+}/L_0$ have dimension
+six. To see transversality explicitly, $N$ has the all-half-integral
+coset with odd integer-part parity, whereas the target uses even
+integer-part parity. Their integer intersection is $L_0$; their
+half-integral cosets are disjoint. The certificate gives integral
+bases, the actual original half-coset word, and both inclusions.
+Both extensions are even unimodular. Thus these are two transverse
+maximal singular subgroups of $L_0^*/L_0$.
+
+For completeness, changing the gauging choice here preserves the rank
+of an anomaly-free elementary action containing $Z$. Under the retained
+regular abelian-orbifold hypotheses, the representation category of
+$V_N^F$ has the hyperbolic pointed quadratic group
+$F\oplus F^*$, with quadratic value $\chi(g)$ on $(g,\chi)$.
+The fixed VOA $V_N^Z$ corresponds to the electric subgroup
+$\operatorname{Ann}(Z)\le F^*$. An even holomorphic extension of
+$V_N^Z$ lifts to a maximal singular subgroup of $F\oplus F^*$
+containing $\operatorname{Ann}(Z)$. Its character group acts faithfully
+on that extension and has rank $\dim F$. Every maximal singular
+subgroup of a hyperbolic binary quadratic space has a singular
+complement, so this character action has trivial anomaly. Equivalently,
+one may perform successive cyclic gaugings and choose the transported
+lifts by an alternating bicharacter on $Z$; there are $2^{15}$ such
+choices. This explains why the chosen transverse $D_{40}^{+}$ extension
+is allowed, rather than assuming a specific sequence of frame
+reflections produces it.
+
+We therefore obtain an anomaly-free elementary action of rank at least
+$r$ on $V_{D_{40}^{+}}$. The full $\operatorname{HSpin}(80)$ bound of
+Section~\ref{roundsixsplit} is 25, including projective orthogonal
+images and arbitrary anomalies before absorption. Hence
+\[
+ \boxed{\dim E\le25\quad\text{for every pure-sign lattice image}.}
+\]
+In particular the desired image-dependent kernel bound is
+$\dim K\le25-\dim B$ throughout the sign branch. It includes all
+previously open sign ranks 7--21 and every compatible toral kernel.
+
+\subsection{An independent support bound for direct frame enlargement}
+The rank-balanced restriction above makes a support census unnecessary
+for the exclusion. A separately verified stronger statement explains
+when no restriction is needed. The vector of mixed values in
+\eqref{roundtwelveframemixed} lies in $A$, since it is a character of
+$Z$. It vanishes wherever the sign word is one. On the first 32
+coordinates, a nonzero affine function can vanish on the support of a
+quadratic Boolean polynomial only for 683 possible polynomials: zero,
+the 62 nonconstant affine functions, and the 620 indicators of affine
+three-flats. Denote this set by $\mathcal S$.
+
+The exact nontrivial Fourier spectrum of $1_{\mathcal S}$ is
+\[
+\begin{array}{c|rrrrrrrr}
+\text{value}&-21&-9&11&43&55&139&171&311\\\hline
+\text{multiplicity}&13888&27776&17360&868&4960&496&155&32.
+\end{array}
+\]
+For any polynomial subspace $P$ of dimension $p$, its intersection
+with $\mathcal S$ is the average of these Fourier coefficients over
+$P^\perp$, including the constant coefficient 683. Bounding that sum
+by the largest $2^{16-p}-1$ nonconstant coefficients gives
+\[
+\begin{array}{c|rrrrrrr}
+p&10&11&12&13&14&15&16\\\hline
+|P\cap\mathcal S|\text{ upper}&249&322&334&357&404&497&683.
+\end{array}
+\]
+Each is strictly below $2^{p-2}$. For a sign image $B$ with polynomial
+projection $P$ and root-sign intersection of dimension $t$, fewer than
+$2^{p+t-2}$ image elements can support a nonzero mixed value. Their
+preimages occupy less than one quarter of $E$. But a nonzero function
+$(1+s_i)p_i$ on an elementary group has support at least one quarter.
+Thus all frame mixed anomalies already vanish when $p\ge10$, and
+$E+Z$ itself is anomaly-free in those cases.
+
+The producer uses a Walsh transform. The independent verifier builds
+the affine-flat set separately, exhausts all 65,536 polynomial truth
+tables, and checks all 65,535 nonconstant Fourier sums directly. It
+also reconstructs the lattice inclusions, parity separation, toral
+centrality, projected forms, and all seven rank-balance cases. These
+finite checks support the explicit analytic transport argument above;
+they are not described as an enumeration of arbitrary actions. The
+certificate is \path{results/round12_d9_sign_transfer_verification.json}.
+
+\subsection{A kernel bound for every permutation class}
+The same rank accounting improves the non-sign reduction. Let $Q$ be
+the exact permutation image of an elementary action $E$, of rank $q$,
+and let $E_0$ be its pure-sign kernel. Set
+\[
+\begin{aligned}
+ W=[Q,Z]=\sum_{g\in Q}(g-1)Z,\qquad d=\dim W,\qquad
+ &U=E\cap Z=K\cap Z,\\
+ &h=\dim U,\qquad e=\dim(U\cap W).
+\end{aligned}
+\]
+For $x\in E_0$, commutation with every element of $E$ makes both
+$s_i(x)$ and $p_i(x)$ constant on the $Q$-orbits of frame lines.
+This follows directly by comparing their two actions on $e^{f_i}$;
+all normalized frame coefficients are $\pm1$. Thus its mixed frame
+character annihilates $W$. It also annihilates $U$, since $U\le E$.
+
+Choose $m=6-d-h+e$ frame classes spanning $Z/(W+U)$ and impose their
+phase characters on $E_0$. The resulting subgroup still contains $U$,
+and adjoining $Z$ gives an anomaly-free elementary group of rank at least
+\[
+                   r-q-m+6-h=r-q+d-e.
+\]
+Apply the same $D_{40}^{+}$ transfer to obtain the uniform bounds
+\begin{equation}\label{roundtwelveframekernel}
+ \boxed{r\le25+q-d+e,\qquad
+        \dim K\le25+q-d+e-\dim B.}
+\end{equation}
+For rank 26 it is therefore necessary that
+$e\ge d-q+1$. Since $U$ is pointwise fixed by $Q$, also
+$e\le j:=\dim(W\cap Z^Q)$. This explicitly retains the kernel
+intersection; replacing $e$ by zero without proof would be invalid.
+
+All 59 exact $\operatorname{GL}(5,2)$ quotient classes have an
+independently checked $(q,d,j)$ ledger. In class 12 these numbers are
+$(2,3,1)$, so the lower bound $e\ge2$ contradicts $e\le1$.
+This closes that entire exact quotient class, for every sign section,
+proper image, kernel and phase. The trivial quotient class is the sign
+theorem above. Among the other classes, the transvection class 1
+requires $e=1$, class 2 requires $e=2$, classes 27 and 32 require
+$e=1$, and class 31 requires $e=2$. All remaining permissible values
+are recorded individually, without claiming that they are attained.
+
+The producer uses the five-dimensional natural quotient representation.
+The verifier instead acts on the actual forty frame residues, traverses
+each elementary permutation group and its 64 toral residues, and
+checks every feasible rank-accounting case. The complete certificate is
+\path{results/round12_d9_frame_kernel_verification.json}. Its quotient
+class must be the exact permutation image; closure of class 12 is not
+claimed to be hereditary to its smaller permutation subgroups.
+
+\subsection{Invariant support bounds close further proper images}
+The support argument can be sharpened inside the polynomial signs fixed
+by the exact quotient $Q$. Let $P_Q$ be that invariant polynomial
+space, and let $P$ be the polynomial projection of the pure-sign image
+of $E_0$. If its dimension is $p$, then
+\[
+ P\le P_Q,\qquad p\ge b-q-8.
+\]
+The last inequality uses the actual eight-dimensional root-sign kernel.
+For each of the 59 classes we independently recompute the Fourier
+spectrum of $\mathcal S\cap P_Q$ and the corresponding bounds on its
+intersection with every $p$-subspace. Once the bound is below $2^{p-2}$,
+all frame mixed anomalies on $E_0$ vanish, and $E_0+Z$ is already
+anomaly-free. Writing $f=\dim Z^Q$ gives
+\begin{equation}\label{roundtwelveinvariantsupport}
+ r-q+6-h\le25,\qquad r\le19+q+h\le19+q+f.
+\end{equation}
+In particular a rank-26 action in this range requires $h\ge7-q$.
+
+For class 1, $P_Q$ has dimension 12 and contains 187 bad polynomials.
+A sharper support cover proves that every eight-space contains at most
+63 of them, below $2^6=64$. Here is the complete finite reduction.
+For its four-dimensional annihilator, call a nonzero Fourier coefficient
+high when it exceeds 27. There are 124 high positions. If at most six
+occur, the sum of the fifteen nonconstant coefficients is bounded by
+the largest six plus nine copies of 27, namely 833. Otherwise at least
+seven high points occur. Their span has dimension three or four.
+In the latter case four independent high points generate the entire
+annihilator. In the former, all seven nonzero points of a three-space
+are high, and one additional arbitrary vector suffices.
+
+There are 212 such all-high three-spaces. The producer traverses all
+high four-vector bases and all extensions of these three-spaces,
+10,177,888 tests in total, with deliberate repetitions. Their maximum
+nonconstant sum is 757. A separate vectorized verifier generates the
+full spans and tests independence by counting zero preimages, rather
+than using the producer's scalar reductions. It reconstructs the
+Fourier coefficients by direct character sums. Thus the uniform bound is
+\[
+ \left\lfloor\frac{187+\max(833,757)}{16}\right\rfloor=63.
+\]
+The certificate is \path{results/round12_d9_parent1_support_verification.json}.
+Since $q=1$ and $f=5$, every image of rank at least 17 is excluded.
+This extends the $(1,0)$ parent exclusion through codimension four
+without enumerating those lattice images. For class 2,
+the corresponding dimensions are 10 and 67; every eight-space contains
+at most 55 bad polynomials, below 64. Here $q=1,f=4$, so images of
+rank at least 17 have total action rank at most 24.
+
+The following further exact-quotient thresholds are independently checked.
+The column $p_0$ is the polynomial dimension at which direct enlargement
+is forced; $b_0=q+8+p_0$ is the resulting image threshold.
+\[
+\begin{array}{c|rrrrrr}
+\text{class}&q&\dim P_Q&p_0&f&b_0&\text{action rank upper}\\\hline
+1&1&12&8&5&17&25\\
+2&1&10&8&4&17&24\\
+5&2&8&8&4&18&25\\
+6&2&9&8&4&18&25\\
+7&2&8&7&4&17&25\\
+8&2&8&8&3&18&24\\
+11&2&7&7&4&17&25
+\end{array}
+\]
+Class 12 was already closed at all ranks. The same method gives weaker
+thresholds in classes 4 and 48, which are superseded by their inherited
+containment exclusions. The threshold for class 7 concerns its exact
+quotient, not arbitrary smaller permutation projections inside its parent.
+The current section cover keeps this distinction explicitly.
+
+The verifier derives polynomial invariance from evaluation equalities
+along actual coordinate permutations, independently of the producer's
+coefficient action. It computes every Fourier sum directly. The remaining
+cover CSV records the allowed polynomial-rank interval, the trigger for
+\eqref{roundtwelveinvariantsupport}, and the resulting requirement on
+$h=\dim(K\cap Z)$, alongside the bound on $e=\dim(K\cap W)$.
+
+\subsection{Global rank ledger and remaining obligation}
+The previous containing-image ledger left only
+$(1,0),(37,0),(54,0),(55,0),(58,0)$ at non-sign image rank 19.
+The preceding results exclude all five families. Together with round
+11, every non-sign image of rank at least 19 is now excluded at action
+rank 26. The frame-transfer argument excludes every pure-sign image,
+and all rank-18--23 subimages of $(48,0)$ remain excluded.
+\input{results/round12_d9_rank_kernel_table.tex}
+The table counts remaining containing-image cover rows, not actual
+survivors or subgroup classes. Each remaining containing-image row is
+used for its exact quotient class, as in the round-9 section cover;
+the now closed classes 0 and 12 are omitted. Only non-sign image ranks
+7--18 remain open, with required kernel dimension $26-b$ and the
+additional intersection constraints in~\eqref{roundtwelveframekernel}.
+The full proper-image
+problem is not complete. In particular,
+for a nonmaximal singular kernel the half-projectors need only preserve
+the dual of the rescaled lattice; integral orthogonal splitting cannot
+be assumed.
+
+The full $D_9$ maximum is unresolved. Following the requested order,
+$D_8$, both $E_7$ branches, and the base maximum remain pending.
+There is no KILL and no newly closed BW40 branch. All new arithmetic
+and independent replays run in \texttt{instrMCPdev}. The authoritative
+ledger and certificate index are
+\path{results/round12_d9_verification.json} and
+\path{results/round12_status.json}. The status remains
+\texttt{classes\_closed=175/175; bw40\_branches\_closed=0/4}.

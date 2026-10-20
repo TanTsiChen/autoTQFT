@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "existing_proof_cross_checks": [
+    {
+      "class_index": 1,
+      "agrees_with_python_checker": true
+    },
+    {
+      "class_index": 3,
+      "agrees_with_python_checker": true
+    }
+  ],
+  "invalid_empty_clause_rejected": true,
+  "unit_contradiction_accepted": true
+}

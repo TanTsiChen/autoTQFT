@@ -1,0 +1,207 @@
+\section{Round 5: the compensated diagonal root datum and outer group}
+\label{r5compensated}
+This section determines the connected root datum and the exact outer
+quotient of the specified compensated VOA $Z$. It does \emph{not}
+claim an exact nontoral inner or full anomaly-free maximum.
+
+Use orthonormal vectors $e_x$, $x\in\F^4$, for the Cartan of $X$.
+At level two, the $A_1$ coroot is $2e_x$, and a spin module has
+charges in $\frac12e_x+\mathbb Ze_x$. Put
+\[
+ R=\mathrm{RM}(1,4),\quad C_0=R^\perp,\quad
+ P_X=\mathbb Z^{16}+\tfrac12R,\quad
+ L_X=P_X^*=\{l\in\mathbb Z^{16}:l\bmod2\in C_0\}.
+\]
+Here $P_X$ is the full charge lattice, not just the vacuum affine
+charge lattice. This distinction includes the nontrivial coset.
+Let $S$ be the six-set in round 4, write $s=\sum_{x\in S}e_x$,
+and choose an $E_8$ root $\alpha$. In the parent Cartan set
+\[
+ L=L_X\perp E_8,\qquad h=(s/2,\alpha/2),\qquad h^2=2.
+\]
+The exact cocharacter lattice of $\Inn(Z)$ is
+\begin{equation}\label{r5period}
+ L_Z=L_0+\mathbb Zh,\qquad
+ L_0=\{l\in L:(l,h)\in\mathbb Z\}.
+\end{equation}
+Indeed the untwisted invariant charges are
+$P_0=P\cap h^\perp\pmod{\mathbb Z}$, for $P=P_X\perp E_8$.
+Li shifting changes a weight by $(h,p)+h^2/2$, so the integral
+twisted charges are $h+P_0$. Thus the full new charge lattice is
+$P_0+\mathbb Zh$, whose dual is exactly \eqref{r5period}.
+Both indices $[L:L_0]$ and $[L_Z:L_0]$ are two.
+No assumption that the charge-three coset is trivial has entered.
+
+The currents have physical root vectors $\pm e_x$ for $x\notin S$,
+the 126 $E_7$ roots perpendicular to $\alpha$, and
+\[
+ \pm\alpha,\qquad \pm s/2\pm\alpha/2.
+\]
+Together with \eqref{r5period} and the invariant Euclidean metric,
+these specify the full connected compact group, including all
+central identifications and the levels.
+Its derived group is
+\begin{equation}\label{r5derived}
+ [G_Z,G_Z]=
+ \bigl(\mathrm{SU}(2)^{10}/C_S\bigr)\times E_{7,\mathrm{sc}}
+                                      \times\mathrm{SU}(3),
+ \qquad C_S=\{c\in C_0:c|_S=0\}.
+\end{equation}
+The code $C_S$ has dimension five and weight enumerator
+$1+15z^4+15z^6+z^{10}$. In particular the simply connected $E_7$
+and $A_2$ factors embed; their centers must still be retained when
+gluing the derived group to the central torus.
+
+To check the absence of another derived kernel, a central period
+$l+\epsilon h$ has constant $S$ coordinates $t=j+\epsilon/2$.
+Write its $E_8$ part as $v+\epsilon\alpha/2$, with $v\in E_8$.
+Integrality against the two new $A_2$ roots forces $(v,\alpha)$
+even. The $E_7$ component therefore belongs to its root lattice.
+The $A_2$ component also belongs to its root lattice: its two
+integer coefficients in $s/2,\alpha/2$ have the same parity.
+Removing those root periods leaves precisely $C_S$ on the ten
+$A_1$ centers. In particular an odd $A_2$ central quotient is not
+being silently discarded.
+
+\subsection{The central torus and exact toral ranks}
+On the six $S$ coordinates the central five-torus has period lattice
+\[
+ L_T=\{x\in\mathbb Z^6:\sum x_i=0,\quad
+                       x\bmod2\in\langle\mathbf1\rangle\}
+     =2A_5+\mathbb Z(1,1,1,-1,-1,-1).
+\]
+Its determinant is $3\cdot2^9$. On $L_T/2L_T$ the involution
+anomaly $x^2/2\pmod2$ is a nonzero linear function: the polar
+form vanishes, whereas the displayed odd generator has norm six.
+Thus this torus has exact anomaly-free rank four, not five.
+The full center has abstract compact type $U(1)^5\times C_2$;
+its two-torsion has rank six and anomaly-free rank five. The Smith
+form of the root-character matrix verifies the single finite $C_2$.
+
+The integral Gram matrix of $L_Z$ has determinant $2^{10}$ and
+Smith invariants $1^{14}2^{10}$. Its quadratic form on $L_Z/2L_Z$
+has a zero radical of dimension ten and a nonsingular plus
+fourteen-space. Consequently
+\begin{equation}\label{r5toral}
+ \af(T_Z)=17,\qquad \af(T_{Z\otimes E_8})=21.
+\end{equation}
+The second assertion adds a nonsingular plus eight-space, rather
+than adding the full nontoral $E_8$ rank five to a toral calculation.
+The scripts give an explicit rank-17 basis and verify all 131,071
+nonidentity elements by binary Gram arithmetic and by unreduced
+physical Euclidean norms. Both routes use the same inner-twist
+formula; they are not an independent two-method KILL certificate.
+Using the rank-five $E_8$ witness does give the full-group lower
+bounds 17 and 22 for the two compensated examples.
+
+\subsection{The quantum involution and the exact outer quotient}
+Choose an $E_8$ root $\beta$ with $(\alpha,\beta)=1$, and put
+$\mu=\beta-\alpha/2$. Then $\mu$ is the nontrivial $E_7$ central
+coweight, $\mu^2=3/2$, and the quantum involution is
+\[
+ z^*=\exp(2\pi i\beta_0)
+     =z_7\,\exp(2\pi i(\alpha/2)_0).
+\]
+Indeed $\beta\in L\setminus L_0$, so it is trivial on $P_0$ and
+negative on $h+P_0$. It has type zero. Every automorphism of $Z$
+preserves its inner conjugacy class: the unique $E_7$ ideal fixes
+$z_7$, and every nonidentity inner involution of $A_2$ is conjugate
+to the displayed one, including under its diagram automorphism.
+
+It therefore suffices for the outer quotient to use the centralizer
+of $z^*$. Reverse orbifolding identifies its fixed-point actions with
+those of $C_{\Aut(X)\times E_8}(g,a)$. The two cyclic lift kernels
+are inner. The connected centralizer of $z^*$ in $G_Z$ is connected:
+the $A_2$ centralizer is $S(U(2)\times U(1))$, the $E_7$ factor is
+centralized, and no order-three central multiple of the $A_2$
+involution is conjugate to it. Formula~\eqref{r5derived} rules out
+an additional projective $E_7$ commutator at this step.
+
+The parent permutation image is the stabilizer of $S$ in
+$\mathrm{AGL}_4(2)$. The six points of $S$ form an affine circuit:
+any five are affinely independent, and their sole affine dependence
+uses all six. Every permutation of $S$ therefore extends uniquely,
+giving $S_6$. Such a permutation preserves the conjugacy class of
+$g$: central decorations can be corrected by sign changes on $S$,
+because restriction of $R$ to $S$ has rank five. The residual
+inner-centralizer component is the simultaneous quaternion flip
+on all six positions; $C_0$ shortened on $S$ is exactly
+$\{0,S\}$. The $E_8$ centralizer is connected.
+
+There is also a useful check on the component extension. The two
+lowest $g$-twisted ground charges are $\pm s/2$. A centralizer
+automorphism must preserve this pair, so its action on the six
+Cartan coordinates is a permutation followed by a \emph{uniform}
+sign. Its action on the central five-torus is therefore in
+$S_6\times\langle-I\rangle$, faithfully on components. All 720
+permutations and the negative sign occur, proving
+\begin{equation}\label{r5outer}
+ \Out(Z)\cong S_6\times C_2,\qquad r_2(\Out(Z))=4.
+\end{equation}
+The pointwise kernel on $Z_1$ is inner: after inverse lifting, a
+pointwise-trivial action has neither a permutation nor the uniform
+sign, and lies in the connected Cartan centralizer; the remaining
+cyclic characters are supplied by inner centers. This argument
+does not assume that $\Aut(Z)$ splits over \eqref{r5outer}.
+The $E_8$ companion has the same outer quotient.
+
+\subsection{A strict inner upper bound, with the full maximum still open}
+Every rank-15 anomaly-free inner subgroup of $G_X$ is self-centralizing
+in $G_X$. Here is the extra equality argument needed for this claim.
+Such a subgroup contains all five central directions and has a
+ten-dimensional projective image $W$. Its length-48 triply-even
+code has dimension fifteen, hence is $\mathrm{RM}(1,4)^3$.
+The equality-block argument of Section~\ref{r4frontier} leaves the
+two displayed local-kernel shapes: three singleton blocks, or one
+singleton block and two paired blocks on complementary affine
+eight-sets. In both, every local projection is a Klein four-group.
+The vector commutator equations on $\F^{32}$ give a centralizer of
+dimension ten, equal to $W$, in both shapes. Thus every centralizer
+element is already in the given rank-15 group. The two exact
+linear checks are retained in \path{results/round5_inner_bound.json}.
+
+By the equality observation after Theorem~\ref{r5E8}, an anomaly-free
+rank-20 subgroup of $G_X\times E_8$ has a rank-15 anomaly-free
+subgroup in its $G_X$ projection. Self-centralization forces that
+entire projection to be anomaly-free. Consequently such a subgroup
+cannot contain $(g,a)$, since $g$ is anomalous.
+
+Now let $E\le G_Z$ be anomaly-free. Conjugate its $A_2$ projection
+into a torus; the odd central cover of $\mathrm{SU}(3)$ presents no
+two-primary obstruction. It then centralizes $z^*$.
+For $e\in E$, write $\epsilon(e)$ for the square of an $E_7$
+lift, with values in its central $C_2$. The lifts commute, by
+\eqref{r5derived}, so $\epsilon$ is linear. Changing by $z^*$
+changes the cyclic type by
+\[
+ D(e)=\epsilon(e)+(2h_{A_2}(e),\alpha)\pmod2.
+\]
+This follows from $2\mu^2=3$ in the $E_7$ factor and
+$2(\alpha/2)^2=1$ in the $A_2$ factor; the two constant terms
+cancel. The second term is a torus character, hence $D$ is linear.
+If $D\ne0$, restrict to its kernel and adjoin $z^*$; since
+$z^*\notin E$ in that case, no rank is lost. If $D=0$, simply
+adjoin $z^*$. In both cases every element, not just the generators,
+has type zero. Inverse orbifold transport gives an anomaly-free
+inner subgroup of $G_X\times E_8$ of at least the same rank,
+containing $(g,a)$. The preceding paragraph excludes rank twenty.
+Therefore the currently proved numerical intervals are
+\[
+\begin{array}{c|cc}
+ &\text{inner}&\text{full}\\\hline
+c=32&17\le\af\le19&17\le\af\le23\\
+c=40&22\le\af\le24&22\le\af\le28.
+\end{array}
+\]
+The full upper bounds add the four-dimensional outer image; they
+are not claimed sharp. In particular an inner KILL is now excluded
+for both compensated models. A possible KILL must use a nontrivial
+outer image, with its lift orders, commutators, and mixed anomalies
+all accounted for. The exact inner and full maxima remain open.
+
+The additional tests of 46 diagonal-quaternion configurations and
+one transported outer plane do not improve the rank-17 witness.
+They are explicitly bounded construction tests, not a classification
+of nontoral subgroups. The root datum and its independent arithmetic
+verification are in \path{results/round5_compensated.json} and
+\path{results/round5_compensated_verification.json}.

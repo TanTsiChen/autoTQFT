@@ -1,0 +1,171 @@
+{
+  "status": "PASS_NECESSARY_CONDITION_SCREEN_ONLY",
+  "branch": "D9",
+  "scope": "Retain one hyperplane K19 of the saved K20 and its rank-five image; add only frame signs",
+  "counts": {
+    "quotient_cases": 524288,
+    "fixed_kernel_rank_rejections": 524160,
+    "mixed_polar_rejections": 84,
+    "accepted": 44,
+    "universal_hyperplane_cases": 1
+  },
+  "hyperplanes_total": 1048575,
+  "compatible_quotient_span_rank_histogram": {
+    "0": 1048560,
+    "1": 8,
+    "3": 7
+  },
+  "maximum_compatible_quotient_span_rank": 3,
+  "phase_equations_checked": false,
+  "full_anomaly_checked": false,
+  "full_branch_closed": false,
+  "candidate_hyperplanes": [
+    {
+      "hyperplane": 3839,
+      "quotient_words": [
+        1
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 131072,
+      "quotient_words": [
+        32768,
+        180224,
+        147456,
+        417792,
+        450560,
+        303104,
+        270336
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 134911,
+      "quotient_words": [
+        32769
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 262144,
+      "quotient_words": [
+        49152,
+        122880,
+        73728,
+        204800,
+        253952,
+        180224,
+        131072
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 265983,
+      "quotient_words": [
+        131073
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 393216,
+      "quotient_words": [
+        16384,
+        163840,
+        180224,
+        491520,
+        507904,
+        327680,
+        344064
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 397055,
+      "quotient_words": [
+        16385
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 524288,
+      "quotient_words": [
+        24576,
+        98304,
+        122880,
+        393216,
+        417792,
+        491520,
+        516096
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 528127,
+      "quotient_words": [
+        516097
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 655360,
+      "quotient_words": [
+        65536,
+        204800,
+        139264,
+        417792,
+        483328,
+        344064,
+        278528
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 659199,
+      "quotient_words": [
+        65537
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 786432,
+      "quotient_words": [
+        40960,
+        122880,
+        81920,
+        344064,
+        385024,
+        303104,
+        262144
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 790271,
+      "quotient_words": [
+        262145
+      ],
+      "span_rank": 1
+    },
+    {
+      "hyperplane": 917504,
+      "quotient_words": [
+        8192,
+        196608,
+        204800,
+        491520,
+        499712,
+        294912,
+        303104
+      ],
+      "span_rank": 3
+    },
+    {
+      "hyperplane": 921343,
+      "quotient_words": [
+        8193
+      ],
+      "span_rank": 1
+    }
+  ]
+}

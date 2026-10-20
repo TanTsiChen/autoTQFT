@@ -1,0 +1,1004 @@
+{
+  "status": "PASS_FRAME_KERNEL_BOUNDS_ALL_59_CLASSES",
+  "full_branch_closed": false,
+  "formula": "r <= 25 + q - d + e",
+  "kernel_formula": "k <= 25 + q - d + e - b",
+  "exact_projection_classes_excluded_at_rank26": [
+    0,
+    12
+  ],
+  "permutation_classes_verified": 59,
+  "records": [
+    {
+      "class_index": 0,
+      "permutation_rank": 0,
+      "moving_frame_dimension": 0,
+      "fixed_frame_dimension": 6,
+      "moving_fixed_frame_dimension": 0,
+      "possible_kernel_moving_intersection_ranks": [],
+      "invariant_polynomial_dimension": 16,
+      "invariant_bad_polynomial_count": 683,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 10,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 18,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 1,
+      "permutation_rank": 1,
+      "moving_frame_dimension": 1,
+      "fixed_frame_dimension": 5,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        1
+      ],
+      "invariant_polynomial_dimension": 12,
+      "invariant_bad_polynomial_count": 187,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 17,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 2,
+      "permutation_rank": 1,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        2
+      ],
+      "invariant_polynomial_dimension": 10,
+      "invariant_bad_polynomial_count": 67,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 17,
+      "direct_enlargement_action_rank_upper": 24
+    },
+    {
+      "class_index": 3,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 5,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 9,
+      "invariant_bad_polynomial_count": 67,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 4,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 1,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1
+      ],
+      "invariant_polynomial_dimension": 11,
+      "invariant_bad_polynomial_count": 171,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 9,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 19,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 5,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 18,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 6,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 9,
+      "invariant_bad_polynomial_count": 59,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 18,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 7,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 31,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 17,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 8,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 18,
+      "direct_enlargement_action_rank_upper": 24
+    },
+    {
+      "class_index": 9,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 24
+    },
+    {
+      "class_index": 10,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 11,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 17,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 12,
+      "permutation_rank": 2,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 17,
+      "direct_enlargement_action_rank_upper": 24
+    },
+    {
+      "class_index": 13,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 14,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 5,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 39,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 15,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 16,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 17,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 27,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 18,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 19,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 1,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1
+      ],
+      "invariant_polynomial_dimension": 11,
+      "invariant_bad_polynomial_count": 171,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 9,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 20,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 20,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 19,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 21,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 19,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 22,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 23,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 15,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 24,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 25,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 19,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 26,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 27,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        1
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 28,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 7,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 29,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 30,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 15,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 31,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 4,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        2
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 17,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 32,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 2,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        1
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 24
+    },
+    {
+      "class_index": 33,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 34,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 35,
+      "permutation_rank": 3,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 4,
+      "invariant_bad_polynomial_count": 11,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 36,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 37,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 8,
+      "invariant_bad_polynomial_count": 51,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 8,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 38,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 39,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 19,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 40,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 41,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 15,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 42,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 43,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 4,
+      "fixed_frame_dimension": 5,
+      "moving_fixed_frame_dimension": 4,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 33,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 28
+    },
+    {
+      "class_index": 44,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 15,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 45,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 4,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 17,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 46,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 47,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 4,
+      "invariant_bad_polynomial_count": 11,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 48,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 1,
+      "fixed_frame_dimension": 2,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1
+      ],
+      "invariant_polynomial_dimension": 11,
+      "invariant_bad_polynomial_count": 171,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": 9,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": 21,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 49,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 50,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 2,
+      "moving_fixed_frame_dimension": 1,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1
+      ],
+      "invariant_polynomial_dimension": 6,
+      "invariant_bad_polynomial_count": 23,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 25
+    },
+    {
+      "class_index": 51,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 4,
+      "invariant_bad_polynomial_count": 11,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 52,
+      "permutation_rank": 4,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 26
+    },
+    {
+      "class_index": 53,
+      "permutation_rank": 5,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 5,
+      "invariant_bad_polynomial_count": 15,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 28
+    },
+    {
+      "class_index": 54,
+      "permutation_rank": 5,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 55,
+      "permutation_rank": 5,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 27
+    },
+    {
+      "class_index": 56,
+      "permutation_rank": 5,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 4,
+      "invariant_bad_polynomial_count": 11,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 28
+    },
+    {
+      "class_index": 57,
+      "permutation_rank": 6,
+      "moving_frame_dimension": 3,
+      "fixed_frame_dimension": 4,
+      "moving_fixed_frame_dimension": 3,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "invariant_polynomial_dimension": 4,
+      "invariant_bad_polynomial_count": 11,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 29
+    },
+    {
+      "class_index": 58,
+      "permutation_rank": 6,
+      "moving_frame_dimension": 2,
+      "fixed_frame_dimension": 3,
+      "moving_fixed_frame_dimension": 2,
+      "possible_kernel_moving_intersection_ranks": [
+        0,
+        1,
+        2
+      ],
+      "invariant_polynomial_dimension": 7,
+      "invariant_bad_polynomial_count": 43,
+      "polynomial_rank_threshold_for_direct_frame_enlargement": null,
+      "image_rank_threshold_excluded_by_direct_frame_enlargement": null,
+      "direct_enlargement_action_rank_upper": 28
+    }
+  ],
+  "invariant_support_classes_verified": 59,
+  "source_sha256": {
+    "results/round12_d9_frame_kernel.json": "0635217c3c8fca66f4cb311e72ffeacb0469d8ed19dc6f73b8fb37fc41d972a7",
+    "results/round9_d9_sections.json": "652551f32d561f4b8f1fcfe188d9b2e98869bef4b772ca30923b1a3613552a3c",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round12_d9_sign_transfer.json": "f2d6d0969270041d69a27b0caf0e0afd79b0c5513be06b59966be7848487246a",
+    "results/round12_d9_parent1_support_verification.json": "dd378d359620381c76a43550b840e06a7b1cdbdafe203f2113e79f42c3aee33a",
+    "results/round12_d9_sign_transfer_verification.json": "1f59b6880e264a101cd6f70c2e51622e81eb795b5716ac35f7dfefb2cf0270b6"
+  }
+}

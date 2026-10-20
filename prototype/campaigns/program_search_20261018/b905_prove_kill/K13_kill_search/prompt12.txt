@@ -1,0 +1,5 @@
+CONTINUATION, round 12. Read round11_d9.tex, results/round11_d9_verification.json (rank/kernel ledger), TODO.md, final_message.md.
+
+D9 branch at c = 40, target action rank 26: excluded every image of rank >= 22, every non-sign image of rank >= 20, and all rank 18–23 subimages of the containing image (48,0). Still open: sign images of ranks 7–21 and non-sign images of ranks 7–19, kernel rank 26 − image rank.
+
+Work continuously, do NOT stop after one lemma. Key lever: a large kernel (rank >= 5) is toral/central; bound the anomaly-free toral kernel rank as a function of the image (e.g. via the fixed sublattice of the image and an E8/D-type rank bound on it, or the trace/positivity identities) to get dim kernel <= f(image) with f(image) + dim image <= 25, closing whole ranges at once. Then enumerate the remaining (image, kernel) pairs with certificates. Any rank >= 26 action is a KILL (explicit generators, all involutions verified twice independently). After D9: D8, the two E7 branches, the base maximum 25. Same status line.

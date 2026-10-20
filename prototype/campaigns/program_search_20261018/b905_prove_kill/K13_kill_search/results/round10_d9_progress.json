@@ -1,0 +1,22 @@
+{
+  "status": "PASS_ALL_13_FULL_IMAGES_EXCLUDED",
+  "completed_full_images": [
+    1,
+    3,
+    13,
+    14,
+    22,
+    35,
+    37,
+    40,
+    43,
+    47,
+    51,
+    56,
+    57
+  ],
+  "total_full_images": 13,
+  "full_branch_closed": false,
+  "proper_subimages_excluded": false,
+  "status_line": "STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4"
+}

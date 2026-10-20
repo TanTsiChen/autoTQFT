@@ -1,0 +1,101 @@
+{
+  "status": "PASS_FULL_IMAGES_AND_RANK23_SIGN_IMAGES_ONLY",
+  "full_branch_closed": false,
+  "full_image_anomaly_exclusions_verified": 13,
+  "containing_images_excluded_at_rank26": 516,
+  "remaining_full_image_anomaly_problems": 0,
+  "cubic_image_words_produced": 13136,
+  "inverse_gram_type_evaluations": 1395429,
+  "rup_additions_verified": 431381,
+  "affine_sign_subspaces_with_kernel_bounds": 2825,
+  "rank23_sign_hyperplanes_excluded": 16777215,
+  "rank23_sign_orbits_verified": 79,
+  "proper_subimage_enumeration_complete": false,
+  "remaining_rank26_image_kernel_pairs": [
+    [
+      7,
+      19
+    ],
+    [
+      8,
+      18
+    ],
+    [
+      9,
+      17
+    ],
+    [
+      10,
+      16
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      14,
+      12
+    ],
+    [
+      15,
+      11
+    ],
+    [
+      16,
+      10
+    ],
+    [
+      17,
+      9
+    ],
+    [
+      18,
+      8
+    ],
+    [
+      19,
+      7
+    ],
+    [
+      20,
+      6
+    ],
+    [
+      21,
+      5
+    ],
+    [
+      22,
+      4
+    ]
+  ],
+  "maximum_recorded_process_resident_set_bytes": 649084928,
+  "source_sha256": {
+    "results/round10_d9_verification_1_0.json": "cebb7c5aa8ee0c9f23ed34a0f052972e3677e6401dffb935dd9ca6c4b6b060a0",
+    "results/round10_d9_verification_3_0.json": "730585b8674a67ac9c80d03d1e2dea443156f702b3d86beaf409c0de6c6437ec",
+    "results/round10_d9_verification_13_0.json": "ae075dd43ee86fd2e42f3edd8be6d938c8d7745119e0f0788e2ca6fc7d88ce6f",
+    "results/round10_d9_verification_14_0.json": "44f4785c41072fc959426369dc45a31afdd9a8ba4527790f39577987bcd14663",
+    "results/round10_d9_verification_22_0.json": "474a0923cda8419ff29c8d65fdf1c17e405ec6e9789ae6e0a102ebe731e3e293",
+    "results/round10_d9_verification_35_0.json": "24aa89556469367eb2bbe3aaff5c2fdee729e867cdf51211610666a632d82daf",
+    "results/round10_d9_verification_37_0.json": "d8903d594310e98e0e78cee948be0feaa5f6dbf4effe862b7ae7ab6aaadb0044",
+    "results/round10_d9_verification_40_0.json": "10bdf0024a868958f325f0154bf69d68d45ba693f15a540d9223eb43209b1e37",
+    "results/round10_d9_verification_43_0.json": "a424041108e1f8ac9bf349e5759622a7f8dbf6d3867a5ae6136652a16df72c36",
+    "results/round10_d9_verification_47_0.json": "ce1a76778174087a7d6c86266f93b47a6970e45e2de4851b8249564933e8043e",
+    "results/round10_d9_verification_51_0.json": "17c00804d6d234bda326bd1e6fa149dbbaa8af5fe2405e747a4ab2c4b8dd4837",
+    "results/round10_d9_verification_56_0.json": "79e6fe7eb23e169f9d495f2abd5a968befbf081db59e19084e22a9c33d80d40f",
+    "results/round10_d9_verification_57_0.json": "e6ac5df4cdc9025616a48c030aba220d60494bb614c20a7c66acd56f919570fc",
+    "results/round10_d9_kernel_bounds_verification.json": "4b480aa6ed095c34ce3358af417a8349151c9c7e743d0ee5255494b6d41bf23d",
+    "results/round10_d9_hyperplanes_verification.json": "7a859350c8658633eedeb1d64baeab3f15e9b322cb87ecdfa016544f327c53e3",
+    "results/round10_rup_checker_validation.json": "186b6cbfdd6ebb07495257a2af3a9fb6875c1472d82e7f466c0fb975c6bd5eb3",
+    "results/round9_d9_verification.json": "3227fe99b7694360fda31adc3aa0ee894312e08efa37027b826c1060457ca47d",
+    "results/round10_d9_eighth_phases.json": "7116f6145b2b928a4c83ab838d9f8f7af9b72ce05f74a611c8378daeca3100ef"
+  }
+}

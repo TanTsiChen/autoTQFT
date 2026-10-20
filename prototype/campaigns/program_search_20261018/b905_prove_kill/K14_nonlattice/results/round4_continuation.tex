@@ -1,0 +1,225 @@
+\section{Round 4 continuation through targets 1--4}\label{r4continue}
+The exact frontier theorem does not end the continuation. This section
+records additional existence reductions, a complete finite order-three
+subfamily, a new diagonal construction and a structural reduction.
+The spectator upper bounds left open here are superseded by
+Theorem~\ref{r5E8}; the compensated example's numerical full rank
+remains open after the additional round-5 root-data and outer-group work.
+
+\subsection{Target 1: the remaining small-factor/E8 budgets}
+For a homogeneous small-factor tensor with level-one $E_8$ spectators,
+the exact central-charge equation leaves the following positive-factor
+budgets at charges 32 and 40:
+\[
+\begin{array}{c|l|l}
+\text{factor}&c=32&c=40\\\hline
+A_{1,2}&A_{1,2}^{16}E_{8,1}&A_{1,2}^{16}E_{8,1}^2\\
+C_{4,1}&C_{4,1}^4E_{8,1}&C_{4,1}^4E_{8,1}^2\\
+C_{2,1}&\text{none}&C_{2,1}^{16}\\
+D_{4,2}&\text{none}&\text{none}
+\end{array}
+\]
+The $E_8$ splitting argument from round 3 applies equally to the new
+$C_4$ rows. Every conformal extension with precisely that weight-one
+algebra is the unique charge-24 $C_{4,1}^4$ VOA tensor one or two
+$E_8$ lattice VOAs. The charge-24 factor is the $E_6^4$ inversion
+VOA and has an anomaly-free inner rank-15 action. Thus these rows
+exist and attain 20 and 25. Their full product groups are intrinsic,
+with the usual permutation of the equal $E_8$ spectators.
+An upper bound for arbitrary subgroups of those products still has
+to allow anomaly cancellation. The table is an exact budget and
+existence reduction, not an unproved additivity theorem. The
+$C_{2,1}^{16}$ inversion construction was closed in round 2; arbitrary
+extensions with that algebra are not classified here.
+
+\subsection{Target 2: all E8 three-cycle decorations at charges 32 and 40}
+Consider an order-three automorphism of $V_{E_8}^{\otimes t}$, with
+$t=4$ or $5$, whose permutation part is nontrivial. It has exactly
+one three-cycle. Decorations around that cycle can be conjugated
+away, since its cube is the identity. The remaining fixed factors
+have inner shifts $\lambda_j/3$ with $\lambda_j\in E_8$.
+
+The exact enumeration of all $3^8=6561$ cosets, followed by simple-root
+reflections, gives precisely five Weyl orbits:
+\[
+\begin{array}{r|r|r|l}
+\min\lambda^2&\text{cosets}&\text{minimal vectors per coset}&
+ \text{fixed Lie algebra}\\\hline
+0&1&1&E_8\\
+2&240&1&E_7+\mathbb C\\
+4&2160&1&D_7+\mathbb C\\
+6&2240&3&E_6+A_2\\
+8&1920&9&A_8
+\end{array}
+\]
+An integral unimodular Gram matrix and all norm-at-most-eight
+vectors supply the coset enumeration. Root reflections, independently
+of the minimum-norm labels, produce the same five classes.
+Every coset has a representative in these shells, so there is no
+unexamined larger minimum. The fixed-root counts are respectively
+$240,126,84,78,72$.
+
+The twisted minimum and type condition are
+\[
+ \rho=\frac89+\frac{\sum_j\lambda_j^2}{18},\qquad
+ 8+\frac{\sum_j\lambda_j^2}{2}\equiv0\pmod3.
+\]
+At charge 32 there are exactly two type-zero classes, of fixed-factor
+minimum norm 2 and 8. At charge 40 there are exactly five, up to
+exchange of the fixed factors:
+\[
+ (0,2),\ (0,8),\ (2,6),\ (4,4),\ (6,8).
+\]
+The norm-two case and its spectator were proved in round 3.
+For norm eight, take
+\[\lambda=(1,1,1,1,1,1,1,-1).\]
+Its shifted minimum is $4/9$, with multiplicity nine. For a direct
+check, the roots with $(\lambda,\alpha)=3$ give the eight other
+minimizers of $\|\lambda-3\alpha\|^2=8$; nonroots have norm at
+least four and $6-\sqrt8>\sqrt8$, so cannot improve this minimum.
+The orbifold twisted minimum is $4/3$, and no new currents appear.
+
+Here are all seven resulting full-group exclusions. The entries
+are upper bounds, not assertions of exact ranks.
+\begin{center}\small
+\begin{tabular}{rllr}
+\toprule
+$c$&shift norms&$W_1$&full upper bound\\\midrule
+32&$2$&$E_{8,3}+E_{7,1}+A_{1,9}$&10\\
+32&$8$&$E_{8,3}+A_{8,1}$&11\\
+40&$0,2$&$E_{8,3}+E_{7,1}+A_{1,9}+E_{8,1}$&15\\
+40&$0,8$&$E_{8,3}+A_{8,1}+E_{8,1}$&16\\
+40&$2,6$&$E_{8,3}+E_{7,1}+E_{6,1}+A_{2,1}+\mathbb C$&18\\
+40&$4,4$&$E_{8,3}+D_{7,1}^2+\mathbb C^2$&19\\
+40&$6,8$&$E_{8,3}+E_{6,1}+A_{2,1}+A_{8,1}$&18\\\bottomrule
+\end{tabular}
+\end{center}
+For the five new rows, the affine algebra plus Heisenberg part has
+a remaining coset of charge $16/11$; conformality is not presumed.
+
+To justify the full bounds, first consider the connected group.
+Before extension it is the diagonal $E_8$, together with the indicated
+fixed-factor centralizers in $E_8$. With no twisted currents, cyclic
+extension changes this group only by a central isogeny of odd degree.
+Its two-local group and involution anomaly therefore embed into
+$E_8^2$ or $E_8^3$. Replacing the diagonal level three by level one
+changes the type by $4h^2$, an even integer for an $E_8$ involution.
+The supplied charge-16 and charge-24 bounds give connected bounds
+10 and 15, including compensation between factors.
+
+The pointwise kernel on $W_1$ introduces no even component. The
+quantum automorphism is inner: $\exp(2\pi i(\sum_j\lambda_j)_0)$
+has eigenvalue $\exp(4\pi i a/3)$ on twisted sector $a$.
+An automorphism fixing $W_1$ centralizes this quantum action and
+lifts to the centralizer of the original order-three automorphism
+in the inverse orbifold. Within that centralizer, the pointwise
+centralizer of the displayed Lie algebra consists of the centers
+of the displayed connected centralizers and the three-cycle.
+Modulo its inner part it has odd
+order. Thus it is legitimate to bound the remaining elementary
+image by automorphisms of the Lie algebra.
+At charge 32 this costs at most one $A_8$ diagram bit. For the
+three new charge-40 rows the costs are at most 3, 4, 3: diagram
+bits together with at most one or two torus bits. In the middle
+row the diagram/permutation group of the two $D_7$ factors is
+$C_2\wr S_2$, of elementary rank two, and a finite elementary
+group on a rational two-torus has rank at most two.
+This proves the displayed full bounds without discarding torus
+automorphisms or the fixed-factor exchange.
+These seven cases exhaust nontrivial permutation order-three
+classes of these $E_8$ tensor powers. They do not exhaust general
+order-three lattice orbifolds or inner order-three classes with
+trivial permutation part.
+
+\subsection{Target 3: a diagonal orbifold with compensation}
+Return to the charge-24 VOA $X$ with $X_1=A_{1,2}^{16}$.
+Let $S\subset\mathbb F_2^4$ be the support of
+$x_0x_1+x_2x_3$. It has weight six and belongs to $C_0$.
+Take an inner involution $g$ whose quaternion support is $S$,
+and the type-one involution $a$ of $V_{E_8}$ with fixed algebra
+$E_{7,1}+A_{1,1}$. The individual twisted minima are
+\[
+ \rho_X(g)=3/4,\qquad \rho_{E_8}(a)=1/4.
+\]
+Thus $g$ and $a$ are anomalous but $(g,a)$ is type zero, with
+twisted minimum one. This is a genuine compensated diagonal
+construction, rather than a product of locally anomaly-free actions.
+
+For the first minimum, a rotated $A_{1,2}$ module of label
+$j=0,1,2$ has horizontal minimum $1/8,1/16,1/8$.
+An unrotated spin module has weight $3/16$.
+For a spin support $r\in R$ the resulting lower bound is
+\[
+ \frac68-\frac{|r\cap S|}{16}+\frac{3|r\setminus S|}{16}.
+\]
+Every nonzero $r$ gives a value strictly larger than $3/4$.
+For $r=0$, the shortened simple-current code on $S$ is exactly
+$\{0,S\}$; these give two one-dimensional ground spaces. Positive
+affine modes cannot lower these minima. The $E_8$ shift has its
+two ground momenta $\pm\alpha/2$. Hence there are precisely four
+new weight-one vectors in the diagonal twisted sector.
+
+The fixed algebra has dimension 172 and type
+$A_{1,2}^{10}+E_{7,1}+A_{1,1}+\mathbb C^6$.
+Write $v$ for the charge vector of the first two ground states;
+$v^2=3/2$. The new roots are $\pm v\pm\alpha/2$.
+Together with $\pm\alpha$ they are the six roots of $A_2$ at
+level one. The resulting actual non-lattice VOA $Z$ therefore has
+\begin{equation}\label{r4newfrontier}
+ c=32,\qquad Z_1=A_{1,2}^{10}+E_{7,1}+A_{2,1}+\mathbb C^5,
+ \qquad \dim Z_1=176,\quad\rk Z_1=24.
+\end{equation}
+Its affine plus Heisenberg charge is 29, leaving a coset of charge
+three. Tensoring an untouched $E_8$ gives a charge-40 companion.
+The full connected quotient, torus lattice, extension kernel and
+outer action of these new examples remain unresolved. Their Lie
+ranks are not anomaly-free group ranks. No rank-21 or rank-26
+action is claimed.
+
+\subsection{Target 4: a structural reduction for an unenhanced D8 ideal}
+\begin{proposition}\label{r4D8reduction}
+Let $W$ be holomorphic of charge 32, with a level-one $D_8$ affine
+subVOA $D$ which is its commutant's full mutual commutant. Suppose
+the commutant is strongly rational and the $D_8$ ideal is not
+enhanced to $E_8$ in $W_1$. Then $W$ is a diagonal involution
+orbifold of a charge-24 holomorphic VOA tensor $V_{E_8}$.
+\end{proposition}
+\begin{proof}
+The multiplicity-one and braid-reversing theorems
+\cite[Theorems 3.1 and 3.3]{Lin} identify the fusion subcategories
+that occur in branching. If their common global dimension is $a$,
+then $a\le4$, whereas holomorphy gives $a^2=4\dim\operatorname{Rep}(U)$
+and $\dim\operatorname{Rep}(U)\ge a$, for the commutant $U$.
+Thus $a=4$ and both subcategories are the full categories.
+The commutant's category is consequently the reverse of the
+four-object hyperbolic category of $D_{8,1}$. Each of the two
+nonzero isotropic lines
+extends the commutant to a holomorphic charge-24 VOA $X_i$.
+The associated grading involution has the original commutant as
+its fixed algebra. Pairing its four sectors with $0,s,c,v$ in
+$D_{8,1}$ recovers exactly the extension identity
+\eqref{r4branch}, equivalently the diagonal orbifold of
+$X_i\otimes V_{E_8}$ by its grading involution and the
+$D_8$-centralizer involution of $E_8$.
+The nonzero isotropic extensions of $D_{8,1}$ itself are $E_8$;
+they would add spinor currents. Thus the no-enhancement condition
+also rules out that possible enlargement of the mutual commutant.
+\end{proof}
+For a conformal full affine tensor $A_{1,2}^{16}D_{8,1}$,
+the required commutant is a finite conformal extension of
+$A_{1,2}^{16}$, so the regular extension hypotheses apply.
+This reduces arbitrary realizations of that affine tensor to
+charge-24 holomorphic VOAs and their involutions. It does not
+identify all those involutions, nor assert that their charge-24
+extensions retain the same weight-one algebra. In particular it
+does not turn Theorem~\ref{r4exact} into a uniqueness theorem.
+For other affine tensors, or a general nontrivial coset, no universal
+full-rank bound is proved here. The concrete next charge-32 frontier
+\eqref{r4newfrontier} records where that extension/coset problem now
+appears explicitly.
+
+All exact computations for this continuation are in
+\path{scripts/round4_continuation.py} and
+\path{results/round4_continuation.json}. The latter preserves separate
+flags for existence, lower bounds, full upper bounds and unresolved
+families; unrestricted targets 1--4 remain open.

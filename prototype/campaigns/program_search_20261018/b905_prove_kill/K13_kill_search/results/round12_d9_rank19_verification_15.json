@@ -1,0 +1,28 @@
+{
+  "lattice_image_rank": 19,
+  "full_fixed_torus_rank": 7,
+  "complete_effective_elementary_phase_dimension": 33,
+  "status": "PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL",
+  "method": "inverse-Gram cubic polynomials and independent RUP",
+  "mixed_phase_dimension": 33,
+  "mixed_words_verified": 190,
+  "polynomials_verified": 83,
+  "inverse_gram_evaluations": 102316,
+  "proof": {
+    "rup_additions_verified": 29581,
+    "deletion_lines_ignored": 39527,
+    "empty_clause_verified": true,
+    "verifier": "independent C++ watched-literal unit propagation"
+  },
+  "orbit_index": 15,
+  "orbit_size": 42,
+  "maximum_resident_set_bytes": 147587072,
+  "source_sha256": {
+    "results/round12_d9_rank19.json": "3a0282bc8095c4efde0b5f9e4e376f1b19e5a0091fbc1ea6b56963f3f1332e87",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round12_d9_rank19_anomaly_15.json": "4ae3d6529d1fe818cedb86a6d5aaf6194a2f63388140cb72c632e675743f0596",
+    "results/round12_d9_rank19_anomaly_15.cnf": "7e9dfcf8f16a4e9b13736affcf8f947b3523573799b435e489d6e81cdf9dcd0f",
+    "results/round12_d9_rank19_anomaly_15.rup": "95473f230330dbb2600492496cb56999486e7c69f70afadeab149c0cf6bdfad0",
+    "scripts/check_rup.cpp": "eab308eb253245441bdf479c514b96fb77b6b79374b5be6d15eb66915c86ff6f"
+  }
+}

@@ -1,0 +1,4 @@
+PASS: all 59 complete signed-section spaces and the 516-image cover
+PASS: 398 lift contradictions, 118 complete lift spaces, 105 rank bounds
+PASS: all eight cubic-example involutions by inverse-Gram arithmetic
+PASS_REDUCTIONS_ONLY_NOT_A_D9_MAXIMUM peak bytes 153272320

@@ -1,0 +1,84 @@
+{
+  "status": "PASS_ALL_D9_IMAGE_RANKS_AT_LEAST_22_EXCLUDED_AT_ACTION_RANK26",
+  "polynomial_rank14_subspaces_excluded": 715795115,
+  "polynomial_rank14_subspaces_containing_negation": 178940587,
+  "polynomial_rank14_subspaces_omitting_negation": 536854528,
+  "ordered_pencil_representatives_verified": 1342,
+  "binary_contradiction_rows_verified": 20411,
+  "eighth_root_contradiction_rows_verified": 131199,
+  "class48_rank22_hyperplanes_excluded": 8388607,
+  "full_branch_closed": false,
+  "proper_subimage_enumeration_complete": false,
+  "remaining_rank26_image_kernel_pairs": [
+    [
+      7,
+      19
+    ],
+    [
+      8,
+      18
+    ],
+    [
+      9,
+      17
+    ],
+    [
+      10,
+      16
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      14,
+      12
+    ],
+    [
+      15,
+      11
+    ],
+    [
+      16,
+      10
+    ],
+    [
+      17,
+      9
+    ],
+    [
+      18,
+      8
+    ],
+    [
+      19,
+      7
+    ],
+    [
+      20,
+      6
+    ],
+    [
+      21,
+      5
+    ]
+  ],
+  "maximum_resident_set_bytes": 198230016,
+  "source_sha256": {
+    "results/round11_d9_polynomial_orbits.json": "ac256915075836fc47a98065eedd20f269c5da79f1a72470003ca06bc0d0e5da",
+    "results/round11_d9_polynomial_lifts.json": "8b4ab8db158e17865344a99660300ebddaa3f909b6c3ff65a643ae5209c8dc8f",
+    "results/round11_d9_hyperplane_kernels.json": "36f108d6097347671548f6e2cfda7c245dd791aeda5f6d54bcf6d4bc8e2ced09",
+    "results/round8_d9_frame.json": "8556a2cb96cae1bec5edad7ff1036df74a925030f35ece57f4fbbfdc47bef4aa",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round10_d9_verification.json": "2039bb3ab959c1b9d7969e23e04bd4227144df0d4da0160db9acdb372e4dedd3"
+  }
+}

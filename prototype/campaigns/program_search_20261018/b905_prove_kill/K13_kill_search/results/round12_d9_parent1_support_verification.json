@@ -1,0 +1,34 @@
+{
+  "status": "PASS_PARENT1_ALL_INVARIANT_EIGHT_SPACES_HAVE_BAD_SUPPORT_AT_MOST_63",
+  "full_branch_closed": false,
+  "class_index": 1,
+  "invariant_polynomial_basis": [
+    1,
+    2,
+    4,
+    8,
+    48,
+    64,
+    128,
+    768,
+    1024,
+    6144,
+    24576,
+    32768
+  ],
+  "invariant_polynomial_dimension": 12,
+  "polynomial_subspace_dimension": 8,
+  "uniform_bad_polynomial_count_upper": 63,
+  "nonzero_mixed_support_minimum": 64,
+  "resulting_image_rank_threshold": 17,
+  "direct_fourier_sums": 4096,
+  "covered_high_point_bases_and_extensions": 10177888,
+  "all_high_three_spaces": 212,
+  "maximum_resident_set_bytes": 280018944,
+  "source_sha256": {
+    "results/round12_d9_parent1_support.json": "2ab4ffa53d90ae6d2629cfaab287512ca911e6261daf7cb4058c46567c9c2b11",
+    "results/round9_d9_sections.json": "652551f32d561f4b8f1fcfe188d9b2e98869bef4b772ca30923b1a3613552a3c",
+    "results/round12_d9_sign_transfer.json": "f2d6d0969270041d69a27b0caf0e0afd79b0c5513be06b59966be7848487246a",
+    "scripts/round12_d9_parent1_support.cpp": "09a2addcde9211c044f38705715f5ee161e9695b4317e5a2e5573384a7dff3ed"
+  }
+}

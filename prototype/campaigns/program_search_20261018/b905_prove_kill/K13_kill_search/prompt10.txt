@@ -1,0 +1,7 @@
+CONTINUATION, round 10. Read round9_d9.tex, results/round9_d9_classes.csv and _verification.json, TODO.md, final_message.md.
+
+D9 branch: of the 516 lattice images in the 59 quotient classes, 398 have no elementary lift of the full image and 105 have full-image rank <= 25; 13 need further anomaly analysis. Note the whole-group anomaly need not be quadratic (explicit xy+xyz).
+
+1. Resolve the 13 open full images exactly (full cubic anomaly, all involutions), one at a time, each with a certificate; any rank >= 26 is a KILL (explicit generators, all involutions verified by two independent methods).
+2. Proper subimages: prove a monotonicity/transport reduction showing that a rank-26 action with a proper subimage would induce one of the already-classified full-image cases (or a smaller lattice), or enumerate the proper subimages that can carry rank >= 26 given the kernel size bound (rank = dim image + dim central kernel; bound the central kernel).
+Then D8, the E7 branches and the base maximum 25. Processes < 4 GB. Same status line.

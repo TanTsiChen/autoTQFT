@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.05296533298678696,
+  "peak_rss_bytes": 25051136,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round3_module_outer.py"
+}

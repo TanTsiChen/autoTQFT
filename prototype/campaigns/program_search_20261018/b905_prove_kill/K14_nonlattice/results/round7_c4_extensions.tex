@@ -1,0 +1,201 @@
+\section{Round 7: arbitrary conformal extensions of C4 at level one}
+\label{r7c4}
+The $C_{4,1}^{8}$ target admits a reduction beyond the previously
+specified inversion construction. In this section ``extension''
+means a conformal extension of the full affine tensor product;
+we do not assume a priori that its branching modules are simple
+currents.
+
+\begin{theorem}\label{r7c4all}
+Every strongly rational holomorphic conformal extension $W$ of
+$U=L_{C_4}(1,0)^{\otimes8}$ with $W_1=C_{4,1}^{8}$ satisfies
+\[
+                         \af(\Aut W)=30.
+\]
+It is isomorphic to one of the three specified extensions below
+of $V_{N(E_6^4)}^+\otimes V_{N(E_6^4)}^+$. No assertion that these
+three presentations are pairwise nonisomorphic is needed.
+\end{theorem}
+
+\subsection{Recovering a lattice from an arbitrary branching algebra}
+The five $C_{4,1}$ modules have labels $j=0,\ldots,4$ and weights
+\[
+               h_j=\frac{j(10-j)}{24}.
+\]
+The module $J=\Lambda_4$ is a simple current of order two and
+weight one. Its monodromy on label $j$ is $(-1)^j$, precisely
+the character of the simply connected $\mathrm{Sp}(4)$ center.
+Moreover
+\[
+            L_{C_4}(1,0)\oplus J=V_{E_6};
+\]
+this is the affine branching in \cite[Table 15]{Shimakura}.
+Write $J_c$ for the tensor current indexed by $c\in\F^8$.
+
+Let $C\le\F^8$ be the kernel of the simply connected centers
+acting on $W$. This is also exactly the set of $c$ for which
+$J_c$ occurs in $W$, with multiplicity one. Here is a useful
+way to see the equivalence without assuming a simple-current
+branching algebra. If $b$ is the full branching vector, $Sb=b$
+and the vacuum row is positive. The $J_c$ row is the vacuum row
+times the center character. Thus
+\[
+ b_{J_c}=\sum_M\chi_c(M)S_{0M}b_M,\qquad
+                    \sum_M S_{0M}b_M=1.
+\]
+An occurring current has positive integral multiplicity, so this
+weighted average of signs must be one. Conversely a trivial
+center character on every occurring module gives $b_{J_c}=1$.
+The equality condition forces every occurring character to be
+positive. This proves the assertion and identifies the code $C$.
+It contains no coordinate word, since $J_i$ has weight one and
+would enlarge $W_1$.
+
+The effective center is $F=\F^8/C$, of rank $k=8-\dim C$.
+It is elementary and anomaly-free: a local central logarithm has
+norm two at level one, and the eight logarithms are orthogonal.
+Set $A=W^F$. Every $U$-module in $A$ has even label in each
+position, so all $J_c$ centralize its branching algebra.
+Local induction from $U$ to $A$ therefore gives invertible
+$A$-modules
+\[
+                       A\boxtimes_U J_c.
+\]
+Their quantum dimension over $A$ is one; hence they are simple.
+By Frobenius reciprocity the induced vacuum occurs precisely for
+$c\in C$. They form an isotropic group $\F^8/C$ of order $|F|$,
+because all $J_c$ have integral conformal weight. Its extension
+\[
+                W'=\bigoplus_{c\in\F^8/C}(A\boxtimes_U J_c)
+\]
+is holomorphic: the fixed algebra $A$ has global dimension
+$|F|^2$, and a local extension by $|F|$ invertible objects has
+global dimension one. These are the standard local-induction
+and extension-algebra rules used in \cite{Gannon}. The summands
+contain every $J_i$, so $W'$ contains $V_{E_6^8}$ conformally.
+Its extension over this full-rank lattice VOA is a lattice VOA
+$V_L$. Round 2 classifies the even unimodular glue: necessarily
+\[
+                         L=N(E_6^4)\perp N(E_6^4).
+\]
+The two tetracodes have no glue of norm two, so the roots remain
+exactly $E_6^8$.
+
+The dual grading group $K=F^*$ of $W'/A$ fixes $U$ pointwise.
+Its action on each $E_6$ ideal is either the identity or the
+involution with fixed algebra $C_4$. Indeed
+$E_6=C_4\oplus\Lambda_4$ as a $C_4$-module; the second summand
+is irreducible and its bracket into $C_4$ is nonzero, so an
+automorphism fixing $C_4$ pointwise acts there by a scalar of
+square one. The pointwise kernel on the full $E_6^8$ affine VOA
+is the character group of the ternary glue, of odd order $3^4$.
+Consequently $K$ embeds in the diagonal sign stabilizer of that
+glue. The latter is $C_2^2$, one sign per tetracode block.
+Possible phase lifts are conjugate by the odd character group,
+by coprime complement conjugacy.
+
+Every coordinate must be negated by some element of $K$:
+otherwise the corresponding $\Lambda_4$ currents would lie in
+$A\subset W$. Hence $K$ is either the simultaneous sign on
+both blocks or the full two-dimensional sign group. In both
+cases $W$ contains
+\[
+                       A_0=V_N^+\otimes V_N^+,
+                       \qquad N=N(E_6^4).
+\]
+
+\subsection{The three residual pointed extensions}
+Write the four $V_N^+$ modules as $A=V_N^+$, $B=V_N^-$,
+$C$ the integral twisted module, and $D$ the half-integral
+twisted module. Their minima are respectively
+\[
+                          0,\quad1,\quad2,\quad3/2.
+\]
+Their fusion group is the hyperbolic binary plane, with $B,C$
+singular and $D=B+C$ nonsingular. The module group of $A_0$
+is therefore a nonsingular plus four-space. Holomorphic extensions
+are exactly its six maximal singular planes. Three contain
+$B\otimes A$ or $A\otimes B$ and enlarge weight one; the other
+three are
+\[
+\begin{array}{c|l}
+\text{presentation}&\text{four summands over }A_0\\\hline
+\text{product}&AA,\ CA,\ AC,\ CC\\
+\text{global inversion}&AA,\ BB,\ CC,\ DD\\
+\text{crossed extension}&AA,\ BC,\ CB,\ DD.
+\end{array}
+\]
+All added summands have minimum at least two. Thus all three
+extensions exist and have exactly the required weight-one algebra.
+The pointed local extension is unique for each specified isotropic
+subgroup. This finishes the construction reduction, including
+extensions with non-simple-current $U$-modules.
+
+The current codes are $C_{\rm even}$ on all eight coordinates
+for the global inversion, and the sum of the even codes on the
+two four-sets for the other two. Their connected groups are
+respectively $G_8$ and $G_4\times G_4$, in the notation of
+Section~\ref{r2c4}. Their center ranks are $k=1$ and $k=2$.
+
+\subsection{The full-group bound and attainment}
+Every automorphism of $W$ normalizes the intrinsic center $F$.
+It preserves the induced-current extension used to construct
+$V_L$, since it permutes the affine factors and their unique
+nontrivial simple currents. It therefore lifts to $V_L$ after
+restriction to $W^F$. The two restriction kernels are the grading
+groups $F$ and $K$. Modulo the inner $\mathrm{Sp}(4)$ factors,
+the remaining pointwise action comes from the diagonal glue
+signs modulo $K$, together with an odd-order phase group.
+Thus the additional elementary two-rank in the pointwise kernel
+is at most $2-k$. This argument controls the full kernel; it does
+not import the charge-24 kernel theorem.
+
+Let the affine-factor permutation image of an elementary
+anomaly-free group have $f$ singleton orbits, $t$ other orbits,
+and rank $d$. The fixed-coordinate kernel has anomaly-free rank
+at most $k+7f/2$. For the product-center cases, quotienting the
+two centers to the common-center group loses at most one rank
+and preserves anomaly; the common-center bound of
+Lemma~\ref{sp4uniform} then proves the assertion. The same
+argument applies when only one of the blocks has fixed coordinates.
+When $f=0$ only the at most $k$ central directions remain.
+On each even orbit the projective coordinates are conjugate,
+so contribute at most $m_2(\mathrm{PSp}(4))=6$.
+The pointwise component kernel adds at most $2-k$, giving
+\[
+ \dim E\le k+\frac{7f}{2}+6t+(2-k)+d
+          =2+\frac{7f}{2}+6t+d\le30.
+\]
+For the last step, $d\le\sum_O\log_2|O|$ and
+$6+\log_2|O|\le7|O|/2$ on every nontrivial orbit. This uses
+only a necessary permutation envelope and covers nonsplit lifts
+and anomaly cancellations.
+
+For attainment, the product extension has the rank-thirty
+anomaly-free action of the two $G_4$ witnesses, containing both
+central grading involutions. The same rank transports to every
+one of the six pointed extensions of $A_0$. Explicitly, in the
+hyperbolic metric group of the fixed algebra of this rank-thirty
+action, $A_0$ corresponds to a singular subspace of rank 28.
+Each new extension corresponds to a maximal singular extension
+of this subspace, of rank 30. It has a complementary singular
+subspace, so its grading action is faithful, elementary, and
+anomaly-free of rank 30. This is the finite-abelian version of
+the rank-preserving partial-orbifold argument already used in
+the report. The six complements in the residual four-space
+are retained in the certificate. In particular all three
+admissible presentations attain thirty.
+
+\paragraph{Scope and continuation.}
+This closes arbitrary \emph{conformal} $C_{4,1}^8$ extensions
+with the specified full weight-one algebra. It does not assume
+conformality for an arbitrary VOA with an unclassified coset.
+The analogous $C_{2,1}$ current has weight $1/2$, so the bosonic
+induction of all coordinate currents used here does not apply
+to $C_{2,1}^{16}$. Section~\ref{r7c2} closes that target by a
+different frame-stabilizer argument. The remaining mixed/odd-A
+families and general order-three and diagonal orbifolds remain
+unresolved. The files
+\path{results/round7_c4_extensions.json} and its generating
+script record the local weights, monodromies, glue signs,
+all six residual extensions, and all eight-point orbit bounds.

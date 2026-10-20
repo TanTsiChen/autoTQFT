@@ -1,0 +1,5 @@
+CONTINUATION, round 3. Read K14_REPORT.tex, final_message.md, TODO.md and results/. Same rules as prompt.txt (write only here; instrMCPdev; GAP at ../K1/gap read-only; each process < 4 GB; a KILL needs every involution's twisted weight verified by two independent methods).
+
+PRIORITY: the explicit c = 32 inversion VOA from the A7^4 A1^4 lattice glue with V1 = D4,2^4 + C^4. Determine its EXACT full anomaly-free elementary-abelian 2-rank (inner part from exp(V1) with levels and the abelian summand's torus, outer part from Out via the V1-module decomposition), with a certificate. Rank >= 21 is a KILL of B905: then build explicit generators and verify all 2^r - 1 involutions by two independent methods. Also check neighbouring glue choices with the same or larger V1 (other D4,2^m + abelian configurations at c = 32 and 40, where 26 would be a KILL).
+
+Then continue target 1 (small-factor configurations), then targets 2–4 of prompt2.txt (Z3 orbifolds, diagonal orbifolds of Schellekens products, general non-simple-current extensions). Same status-line convention.

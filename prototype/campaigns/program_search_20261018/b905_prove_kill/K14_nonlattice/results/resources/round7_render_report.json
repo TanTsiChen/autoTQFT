@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 9.902953749988228,
+  "peak_rss_bytes": 117358592,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round7_render_report.py"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS_REDUCTIONS_ONLY_NOT_A_D9_MAXIMUM",
+  "full_branch_closed": false,
+  "quotient_classes_verified": 59,
+  "containing_lattice_images_verified": 516,
+  "inconsistent_full_image_lifts": 398,
+  "consistent_full_image_lifts": 118,
+  "full_image_rank26_exclusions_by_toral_bound": 105,
+  "full_image_lift_equations_recomputed": 611425,
+  "remaining_full_images_requiring_anomaly_analysis": 13,
+  "proper_subimage_maxima_determined": false,
+  "cubic_example_involutions_verified": 7,
+  "scalar_image_exact_maximum": 21,
+  "maximum_resident_set_bytes": 153272320,
+  "source_sha256": {
+    "results/round9_d9_sections.json": "652551f32d561f4b8f1fcfe188d9b2e98869bef4b772ca30923b1a3613552a3c",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round9_d9_quadratic_scope.json": "4afb201d24870af4367d8e0c2f035e7dc6d020f135171927eec22d022bceaad4",
+    "results/round8_d9_gl5_elementary.gapdata": "892da9b1ccfe5b09e5345a649dc9f8b25f04d6af0d3c0c01cf9aec41b8ebf497",
+    "results/round8_d9_frame.json": "8556a2cb96cae1bec5edad7ff1036df74a925030f35ece57f4fbbfdc47bef4aa",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

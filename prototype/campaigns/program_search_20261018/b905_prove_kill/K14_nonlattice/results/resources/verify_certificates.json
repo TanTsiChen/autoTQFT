@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 2.8125382920261472,
+  "peak_rss_bytes": 49250304,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/verify_certificates.py"
+}

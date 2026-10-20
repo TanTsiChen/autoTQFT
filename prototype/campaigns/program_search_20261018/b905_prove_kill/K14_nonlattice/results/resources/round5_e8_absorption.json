@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.03252116707153618,
+  "peak_rss_bytes": 22675456,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round5_e8_absorption.py"
+}

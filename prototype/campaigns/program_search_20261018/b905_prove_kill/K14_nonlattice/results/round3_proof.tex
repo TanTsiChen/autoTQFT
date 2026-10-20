@@ -1,0 +1,370 @@
+\section{Round 3: the exact \texorpdfstring{$A_7^4A_1^4$}{A7 fourth power A1 fourth power} answer}\label{r3exact}
+\begin{theorem}\label{r3main}
+There is one isometry class of even unimodular lattices with root
+system exactly $A_7^4A_1^4$. For its inversion orbifold $W$,
+\[
+ c=32,\qquad W_1=D_{4,2}^4\oplus\mathbb C^4,\qquad
+ \boxed{\af(\Inn(W))=18,\quad \af(\Aut(W))=20.}
+\]
+In particular this entire glue family obeys B905. The full maximum
+uses automorphisms outside the connected group.
+\end{theorem}
+The following arguments and finite certificates prove the theorem.
+The outer group is bounded by a module stabilizer; neither equality
+with that stabilizer nor a splitting of the automorphism group is
+assumed. Thus an exact full \emph{rank} does not depend on an
+unproved description of every outer lift.
+
+\subsection{All neighboring glues with these roots}
+Let $C\le(\mathbb Z/8)^4\oplus\F^4$ be a root-preserving
+Lagrangian glue. Reduction of its quadratic form modulo four shows
+that an odd residue in its four $A_7$ coordinates is $1111$.
+If every residue were even, maximal isotropy in
+$2\mathbb Z_8^4\oplus\F^4$ would force its radical
+$4\mathbb Z_8^4$ into $C$, adding an $A_7$ norm-two weight.
+Thus the number of order-eight invariant factors is one.
+
+For an element of $C[2]$, write its $A_7$ coordinates as $4a$.
+Isotropy makes its $A_1$ word either $0000$ or $1111$.
+Absence of new roots excludes each of the five coordinate unit
+vectors in this five-dimensional binary space. The group order
+$|C|=2^8$, with only one order-eight invariant factor, forces
+$\dim C[2]\ge4$. Consequently
+\[
+ C[2]=\{(4a;\wt(a)\mathbf1):a\in\F^4\}.                 \tag{R3.1}
+\]
+Indeed a dimension-four hyperplane avoiding all five units has
+all five defining coefficients nonzero. A dimension-five space is
+impossible. The invariant factors are $8,4,4,2$.
+
+An odd glue element can be normalized to
+$g=(1,1,1,1;1,0,0,0)$: adding (R3.1) and changing coordinate
+signs makes all four odd coordinates one, after which isotropy
+makes the $A_1$ word have weight one. Put
+$H=\langle C[2],g\rangle$, of order 64.
+The exact quotient $H^\perp/H$ has order 16 and six Lagrangians.
+All six corresponding order-256 glues have minimum nonzero coset
+norm four. The signed-permutation stabilizer of $H$, of order 288,
+is transitive on them. These statements are exhaustively verified
+in \path{scripts/round3_glue.py}; normalization makes this a
+classification, not a sample of six arbitrarily chosen codes.
+
+\subsection{The torus, the connected quotient, and the pointwise kernel}
+Normalize four orthogonal vectors $\alpha_i$ by
+$(\alpha_i,\alpha_j)=2\delta_{ij}$. Write
+\[
+ M=\left\{\sum_i n_i\alpha_i:n_i\in\mathbb Z,
+                    \ \sum_i n_i\equiv0\pmod2\right\}
+   \cong\sqrt2D_4.
+\]
+The commutant of the four affine $D_{4,2}$ factors is exactly $V_M$.
+To see this, use $V_{A_1}^+\cong V_{2A_1}$ and conjugate the local
+$A_1$ inversion to a torus element. The affine vacuum can occur
+only in the zero $A_7$ coset with all four positive vacuum labels.
+The glue has no nonzero word supported only on the $A_1$ factors.
+The global positive-inversion condition then says that the sum of
+the four integral $A_1$ momenta is even. Twisted $A_7$ modules are
+spinor modules and cannot contribute an affine vacuum. This also
+proves that $V_M$ is intrinsic.
+
+Let $S\cong\F^2$ denote the simple-current labels of $D_{4,2}$,
+with nonzero labels $2\Lambda_1,2\Lambda_3,2\Lambda_4$.
+Inside $M^*/M$ let
+\[
+ R=\langle\alpha_1+M,\tfrac12\textstyle\sum_i\alpha_i+M\rangle
+       \cong\F^2.
+\]
+Both generators and their sum have norm two modulo $M$.
+The complete simple-current part of $W$ over
+$U=D_{4,2}^{\otimes4}\otimes V_M$ is
+\[
+ \mathcal C=\{(s_1,s_2,s_3,s_4;r):
+                    r=s_1+s_2+s_3+s_4\in R\},            \tag{R3.2}
+\]
+of order $2^8$. This follows directly from (R3.1): writing the
+two bits of a local current as $a_i,b_i$, its torus label has bits
+$\sum a_i,\sum b_i$. Choices of the local positive labels absorb
+an additive linear sign convention. Table 10 of \cite{Shimakura}
+shows that no twisted module is a simple current.
+
+For clarity, holomorphy makes (R3.2) an \emph{exact} kernel
+calculation. If a simple current $J$ centralizes every constituent
+of a holomorphic extension, the relation $Sb=b$ gives
+$b_J=b_0=1$. Conversely each current in the extension has trivial
+monodromy with all its constituents. Applying spectral flow to the
+affine centers and to lattice momenta therefore gives
+\[
+ G=\Inn(W)=
+ \bigl(\mathrm{Spin}(8)^4\times(\mathbb R^4/M)\bigr)/\mathcal C.
+                                                               \tag{R3.3}
+\]
+Here a current label acts through the corresponding simply
+connected center, and $r$ acts through the torus. The torus injects
+in $G$, since $\mathcal C$ has no nontrivial pure torus word.
+The derived group is the central product with kernel
+$\{(s_i):\sum s_i=0\}$, and its remaining center $\F^2$ is
+identified with $R$ inside the torus. In particular
+$Z(G)=T=\mathbb R^4/M$ is connected. The quantum involution $z$
+is one of these nontrivial shared central elements: a local
+$\mathrm{Spin}(8)\to\mathrm{SO}(8)$ kernel element acts trivially
+on untwisted modules and negatively on the twisted spinors.
+
+There is no omitted finite pointwise kernel outside $G$.
+An automorphism fixing $W_1$ fixes $z\in G$ and lifts through the
+inverse orbifold to the lattice VOA. In each $A_7$ factor the
+centralizer of $\mathrm{SO}(8)$ in $\mathrm{SU}(8)$ is its scalar
+center; in each $A_1$ factor the centralizer of the fixed
+one-dimensional torus is that torus. Let $C_A=C\cap\mathbb Z_8^4$.
+The finite scalar condition is $2a\in C_A$. Exact enumeration gives
+\[
+ \{a\in\mathbb Z_8^4:2a\in C_A\}=\pi_A(C),\qquad
+ |C_A|=16,\quad|\pi_A(C)|=256.                            \tag{R3.4}
+\]
+Thus every such scalar is absorbed into the $A_1$ torus by glue.
+The only diagonal $A_7$ sign changes preserving $C$ are the identity
+and global negation. Modulo the full inversion the latter is again
+an $A_1$ torus element. Factor permutations cannot fix $W_1$
+pointwise. Finally the lifting kernel $\langle z\rangle$ is already
+in $T$. Hence $\ker(\Aut(W)\to\Aut(W_1))=T$.
+
+\subsection{Exact inner square and anomaly calculation}
+For a projective elementary subgroup in a $D_4$ factor, let
+$Q_i$ be the square of its spin lift, valued in $S=\F^2$.
+Put $\delta(a,b)=a+b+ab$, the indicator of a nonzero center label.
+At level two Li's formula is
+$4\rho_i=\delta(Q_i)\pmod2$. For an orthogonal involution with
+$w$ negative eigenvalues this is $w/2\pmod2$; for a representative
+squaring to $-I$ it is one. Multiplication by a spin center changes
+this expression by an even integer.
+
+Every torus involution is anomaly-free: it is represented by
+$x/\sqrt2$ with $x\in D_4$, and $4\rho=\|x\|^2$ is even.
+Square roots in the torus of the two generators of $R$ may be
+chosen as $\alpha_1/2$ and $\sum\alpha_i/4$. Their combined
+anomaly is $\delta(a,b)$, and changing the root by $T[2]$ changes
+no anomaly. Therefore, on a projective inner elementary image $P$,
+\[
+ Q=\sum_iQ_i\text{ is linear},\qquad
+ \sum_i\delta(Q_i)+\delta(Q)=0.                         \tag{R3.5}
+\]
+The first equation is the complete commutator constraint. The
+second holds on every vector, including mixed products.
+
+Yu's real, complex, and quaternionic orthogonal profiles in
+dimension eight are covered by four finite quadratic models:
+three six-dimensional plus-type models $Q=cq$, $c\ne0$, and
+the five-dimensional model
+\[
+ T:\quad Q=t(1+x+z)v+xz\,s,\qquad t=r_1+r_2+r_3.         \tag{R3.6}
+\]
+The verifier reconstructs all nine signed-matrix profiles and all
+six center relabelings, checking 54 explicit injective
+quadratic-map embeddings. It then verifies rational Fourier dual
+certificates for all eleven four-factor model multisets, modulo
+simultaneous triality. Appending a two-dimensional linear variable
+for $Q$ turns (R3.5) into a pointwise support condition on a linear
+code. Nonnegative Fourier sums bound its cardinality. The exact
+certificates give projective dimension at most 14 in every case;
+the corresponding two-factor bound is seven. All Fourier cells
+and rational inequalities are rechecked without an optimizer.
+Adding $\dim T[2]=4$ proves the inner upper bound 18.
+
+For attainment, pair the four $T$ models. In each pair use equal
+$x,z$ and require equality of the two sign parities $t$.
+This gives $2+5=7$ projective dimensions per pair. Squares,
+commutators and anomalies cancel between the two factors.
+Add all of $T[2]$. The resulting elementary group has rank 18.
+The verifier checks its 262,144 elements, including identity,
+using both the quadratic presentation and the actual signed
+orthogonal eigenvalues. The latter is an independent local
+arithmetic check of the level-two anomaly formula.
+
+\subsection{The full outer bound}
+Preserving (R3.2) forces the four diagram trialities to agree with
+the action of $O(M)=O(D_4)$ on $R$. Thus the initial outer envelope
+is $O(D_4)\times S_4$, with the trialities prescribed by its first
+factor. Further modules impose a necessary additional condition.
+For an untwisted constituent with exactly two $\Lambda_2$ labels,
+the pair of affine positions determines a class in
+\[
+ D_4/2D_4^*\cong\F^2.
+\]
+Using four-bit support masks modulo complementation, the three
+pair classes $3,5,6$ correspond to torus classes $6,5,3$.
+This is obtained directly from the original glue: even $A_7$
+labels $2\pmod4$ specify the affine pair and the $A_1$ glue word
+specifies the torus class. Triality fixes $\Lambda_2$.
+Consequently every outer automorphism lies in
+\[
+ F=\{(u,p)\in O(D_4)\times S_4:
+            \tau(u)\phi=\phi\bar p\},\qquad |F|=4608.    \tag{R3.7}
+\]
+Here $\tau$ is the action on $D_4/2D_4^*$ and $\bar p$ is the
+action on pair partitions. Equation (R3.4) justifies using this
+as an envelope for the \emph{entire} outer group.
+
+Let $B\le F$ be an elementary image, $d=\rk B$, and
+$k=\dim T[2]^B$. Let $f$ be its number of fixed affine positions
+and $t$ its number of other affine orbits. Along a nonsingleton
+orbit a commuting projective inner image is determined by one
+$\mathrm{PSO}(8)$ projection, of rank at most six. The kernel
+supported on fixed positions is bounded by (R3.5). Thus
+\[
+ \rk E\le k+d+6t+\begin{cases}0&f=0,\\7&f=2,\\14&f=4.
+                                  \end{cases}           \tag{R3.8}
+\]
+If $B$ has nontrivial common triality, replace the last term by
+$3f$. Indeed, a fixed-coordinate diagram involution is represented
+by a determinant-minus-one orthogonal matrix. Its two eigenspaces
+have odd dimension. Any projectively commuting orthogonal
+representative therefore commutes with it literally and cannot
+square to $-I$ on these odd spaces. The resulting inner image is
+a real sign model. Its common-center symplectic form gives $3f$.
+This argument allows arbitrary inner twists of the outer lift.
+
+GAP enumerates all 808 elementary subgroup classes of a Sylow
+subgroup of $F$, of order 512. Python independently verifies the
+generators, ranks, orbit profiles, action on $M/2M$, and (R3.8).
+The largest bound is 20. Four rows attain that upper bound; no
+claim that those rows themselves lift is used. This proves
+$\af(\Aut(W))\le20$ for arbitrary, possibly nonsplit outer lifts.
+
+\subsection{An explicit rank-20 action and exhaustive anomaly certificate}
+The matching lower bound is obtained on $V_L$ and transported
+through its original inversion. All lattice bases, 20 generators,
+and lift phases are specified by
+\path{round3_rank20_probe.json} and
+\path{round3_lift_solution.json} in \path{results/}.
+Here is a coordinate description sufficient to reconstruct them.
+
+Use simple-root coordinates in $Q=A_7^4A_1^4$ and the row Hermite
+basis of $Q+C$ (denominator eight). Number the four factors from
+zero. Let $X$ exchange the first four and last four coordinates in
+the standard eight-coordinate realization of $A_7$.
+The six commuting lattice isometries are:
+\begin{enumerate}
+\item $X$ in factors $0,3$;
+\item $X$ in factors $1,2$;
+\item negation in all four $A_7$ factors;
+\item negation in $A_1$ coordinates $0,1$;
+\item negation in $A_7$ factors $1,2$, together with the $A_1$
+      permutation $(01)(23)$;
+\item full negation $-I_{32}$.
+\end{enumerate}
+They generate a faithful rank-six image. For each of the two
+factor pairs add six toral generators: one has doubled diagonal
+logarithm $(0,0,0,0,1,1,-1,-1)$ in both factors; five are the
+pairwise sums of one fixed multiplicity sign with each of the
+other five multiplicity signs. The six multiplicity signs have
+doubled logarithms $e_j-e_{j+4}$, $j=0,1,2$, in either factor.
+The last two toral generators have logarithms
+$(\alpha_0+\alpha_1)/2$ and $(\alpha_2+\alpha_3)/2$.
+Their half-lattice classes are independent, giving toral rank 14.
+
+For the integer Gram matrix $G_L$, use the lattice cocycle matrix
+$C_{ii}=(G_L)_{ii}/2$, $C_{ij}=(G_L)_{ij}$ for $i>j$, and zero
+above the diagonal. An isometry $S$ has lift sign
+\[
+ (-1)^{F_S(x)+t_S\cdot x},\qquad
+ F_S(x)=\sum_{i<j}(C-SCS^{\mathsf T})_{ij}x_ix_j\pmod2.
+\]
+The five phase masks, with the low bit corresponding to the first
+Hermite basis vector, are
+\[
+ \texttt{0x19},\quad\texttt{0x0},\quad\texttt{0x8000000},
+ \quad\texttt{0x8102000},\quad\texttt{0x0}.
+\]
+Full negation has zero phase and is the original inversion.
+The exact square and commutator equations have an 85-dimensional
+solution space. Quotienting by the 70 changes of generators from
+the prescribed toral group leaves dimension 15. The mixed anomaly
+equations have rank 13 on that quotient; all four surviving
+sections satisfy every remaining type equation. The displayed
+section is one of them.
+
+For completeness the verification does not stop at solving those
+polynomials. For each of the 64 isometry words and each of the
+$2^{14}$ toral words it directly evaluates the twisted-sector
+type. If $U_S$ is an integral row basis of $L^S$, put
+$H_S=U_SG_LU_S^{\mathsf T}$ and let $a$ be the binary character
+of the actual lift restricted to this fixed lattice. Then
+\[
+ \rho\equiv\frac{32-\rk L^S}{16}
+              +\frac{a^{\mathsf T}H_S^{-1}a}{8}
+                    \pmod{\tfrac12\mathbb Z}.            \tag{R3.9}
+\]
+This is the general lattice twisted-module formula
+\cite[Theorem 7.6]{vEMS}, including the nonstandard lift character;
+see also \cite[Section 4]{BK}. The script checks all 1,048,575
+nonidentity involutions. A second arithmetic route reconstructs
+the fixed lattice by Hermite normal form and binary saturation
+instead of Smith normal form, and repeats every type computation.
+Both give zero type for every element. These are two implementations
+of the same VOA formula, not two distinct VOA theorems; no KILL
+and no two-independent-method KILL certificate is claimed.
+
+The group contains the original inversion, so the anomaly-free
+central orbifold transport lemma from the supplied K7 report
+gives a faithful anomaly-free rank-20 action on $W$. Explicitly,
+for $A=\langle\theta\rangle\oplus A_0$ the extension subgroup
+in $A\oplus A^*$ is
+$\langle(\theta,0)\rangle\oplus\operatorname{Ann}(\theta)$;
+its 20 independent grading characters are the transported
+generators. The complementary isotropic subgroup supplies the
+type-zero twisted sectors. On the four abelian currents the
+witness's outer image is generated by $-I_4$,
+$\operatorname{diag}(-1,-1,1,1)$, and $(01)(23)$.
+It has rank three, while its intersection with $G$ has rank 17.
+These are computed from the actual lift signs on the $A_1$ root
+vectors. The separate rank-18 inner maximum therefore cannot be
+added to this outer rank. This proves attainment and completes
+Theorem~\ref{r3main}.
+
+\subsection{Other full-root \texorpdfstring{$D_{4,2}^m$}{D4,2} plus torus inversion configurations}\label{r3neighbors}
+For a full-rank root system giving only $D_{4,2}$ and abelian
+summands, the lattice roots must be $A_7^mA_1^a$ with $7m+a=c$.
+If $1\le m\le3$, isotropy forces every $A_7$ discriminant
+coordinate even. The same radical-saturation argument used above
+then forces an individual norm-two $A_7$ weight into the glue.
+Thus such an exact root system is impossible.
+
+At charge 40, $A_7^4A_1^{12}$ is also impossible. The glue has
+order $2^{12}$; its odd $A_7$ residue has dimension at most one.
+Writing its invariant factors as $8^k4^\ell2^j$ gives
+$3k+2\ell+j=12$, $k\le1$, and $k+\ell\le4$, hence
+$\dim C[2]=k+\ell+j\ge7$. Its subcode supported purely on the
+12 $A_1$ coordinates has dimension at least three. It is doubly
+even, and absence of extra roots forbids weight four, so its
+minimum weight is at least eight. The binary Griesmer bound for
+$[12,3,8]$ would require length $8+4+2=14$, a contradiction.
+
+For $A_7^5A_1^5$, distinct nonzero odd $A_7$ residues would be
+weight-four words of length five with odd mutual dot product.
+Thus again $k\le1$. The order-$2^{10}$ glue has
+$\dim C[2]\ge5$. Its $A_1$ torsion projection has dimension at
+most one, since distinct length-five weight-four words are not
+orthogonal. Projection of $C[2]$ to its five $A_7$ torsion bits
+is injective: a pure weight-four $A_1$ word would add roots.
+Consequently $C[2]$ has dimension five and is the graph
+$a\mapsto\wt(a)y_0$ for a fixed weight-four word $y_0$; otherwise
+one of the five coordinate units would add a root.
+Orthogonality to this graph forces the odd $A_7$ residue of every
+glue element to be constant on all five coordinates. The all-one
+word is not isotropic. With no odd residue, radical saturation
+again adds roots.
+
+The other determinant-compatible five-$A_7$ companions are also
+excluded. $A_2^2A_1$ has the anisotropic 3-primary obstruction.
+For $D_4A_1$ a two-torsion isotropic element must have zero
+companion coordinates. The order-$2^9$ glue then forces its
+two-torsion to be the even-parity hyperplane on five $A_7$ bits;
+orthogonality again forces the forbidden all-one odd residue.
+Together with the square-determinant test, this excludes every
+full-root charge-40 lattice with five $A_7$ factors.
+
+Hence among full-root inversion constructions at charges 32 and
+40 with $m>0$ and only $D_{4,2}^m$ plus abelian weight one, the
+unique charge-32 example above is the only possibility. This
+statement does not cover root-deficient lattices with an additional
+rootless orthogonal complement, other mixed root systems, or
+arbitrary VOA extensions with the same weight-one Lie algebra.

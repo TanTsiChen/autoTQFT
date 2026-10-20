@@ -1,0 +1,150 @@
+{
+  "status": "PASS_ALL_SIGN_IMAGES_EXCLUDED_AT_ACTION_RANK26",
+  "full_branch_closed": false,
+  "polynomial_projection_rank_range_with_zero_full_frame_mixed_anomaly": [
+    10,
+    16
+  ],
+  "sign_image_rank_range_excluded": [
+    0,
+    24
+  ],
+  "all_sign_images_excluded_at_action_rank26": true,
+  "rank_balancing_restriction": [
+    {
+      "intersection_rank": 0,
+      "frame_characters_imposed_at_most": 6,
+      "restricted_rank_at_least": 20,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 1,
+      "frame_characters_imposed_at_most": 5,
+      "restricted_rank_at_least": 21,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 2,
+      "frame_characters_imposed_at_most": 4,
+      "restricted_rank_at_least": 22,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 3,
+      "frame_characters_imposed_at_most": 3,
+      "restricted_rank_at_least": 23,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 4,
+      "frame_characters_imposed_at_most": 2,
+      "restricted_rank_at_least": 24,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 5,
+      "frame_characters_imposed_at_most": 1,
+      "restricted_rank_at_least": 25,
+      "enlarged_rank_at_least": 26
+    },
+    {
+      "intersection_rank": 6,
+      "frame_characters_imposed_at_most": 0,
+      "restricted_rank_at_least": 26,
+      "enlarged_rank_at_least": 26
+    }
+  ],
+  "local_mixed_truth_table": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0
+    ]
+  ],
+  "polynomial_truth_tables_checked": 65536,
+  "bad_polynomials_verified": 683,
+  "direct_nonzero_fourier_sums_verified": 65535,
+  "uniform_subspace_bounds": [
+    {
+      "polynomial_projection_rank": 10,
+      "annihilator_size": 64,
+      "fourier_numerator_upper": 15936,
+      "bad_polynomial_count_upper": 249,
+      "nonzero_local_mixed_support_minimum": 256
+    },
+    {
+      "polynomial_projection_rank": 11,
+      "annihilator_size": 32,
+      "fourier_numerator_upper": 10324,
+      "bad_polynomial_count_upper": 322,
+      "nonzero_local_mixed_support_minimum": 512
+    },
+    {
+      "polynomial_projection_rank": 12,
+      "annihilator_size": 16,
+      "fourier_numerator_upper": 5348,
+      "bad_polynomial_count_upper": 334,
+      "nonzero_local_mixed_support_minimum": 1024
+    },
+    {
+      "polynomial_projection_rank": 13,
+      "annihilator_size": 8,
+      "fourier_numerator_upper": 2860,
+      "bad_polynomial_count_upper": 357,
+      "nonzero_local_mixed_support_minimum": 2048
+    },
+    {
+      "polynomial_projection_rank": 14,
+      "annihilator_size": 4,
+      "fourier_numerator_upper": 1616,
+      "bad_polynomial_count_upper": 404,
+      "nonzero_local_mixed_support_minimum": 4096
+    },
+    {
+      "polynomial_projection_rank": 15,
+      "annihilator_size": 2,
+      "fourier_numerator_upper": 994,
+      "bad_polynomial_count_upper": 497,
+      "nonzero_local_mixed_support_minimum": 8192
+    },
+    {
+      "polynomial_projection_rank": 16,
+      "annihilator_size": 1,
+      "fourier_numerator_upper": 683,
+      "bad_polynomial_count_upper": 683,
+      "nonzero_local_mixed_support_minimum": 16384
+    }
+  ],
+  "common_lattice_rank": 40,
+  "common_lattice_gram_determinant": 4096,
+  "transverse_unimodular_extensions_verified": true,
+  "target_lattice": "D40+",
+  "target_full_anomaly_free_rank": 25,
+  "analytic_dependencies": [
+    "norm-four frame phase normalization",
+    "cyclic anomaly detection for elementary 2-groups",
+    "rank-preserving gauging with arbitrary discrete torsion inside an anomaly-free elementary group",
+    "full HSpin(80) anomaly-free rank 25"
+  ],
+  "maximum_resident_set_bytes": 78168064,
+  "source_sha256": {
+    "results/round12_d9_sign_transfer.json": "f2d6d0969270041d69a27b0caf0e0afd79b0c5513be06b59966be7848487246a",
+    "results/round8_d9_frame.json": "8556a2cb96cae1bec5edad7ff1036df74a925030f35ece57f4fbbfdc47bef4aa",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

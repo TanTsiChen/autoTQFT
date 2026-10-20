@@ -1,0 +1,8 @@
+PASS_GENERAL_EIGHTH_PHASE_FULL_KERNEL_EXCLUSION polynomials 81 evaluations 32967
+PASS_ALL_PARENT1_RANK19_IMAGES_EXCLUDED phase orbits 40
+PASS_ALL_PARENT37_RANK19_IMAGES_EXCLUDED
+All 560 core representatives and ordered-pair coverage verified
+All 165 root graphs and lift exclusions verified
+PASS_PARENT58_COVER_AND_LIFT_REDUCTION last general phase excluded True
+STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4
+Binary phase polynomials 2975 general eighth-phase polynomials 81

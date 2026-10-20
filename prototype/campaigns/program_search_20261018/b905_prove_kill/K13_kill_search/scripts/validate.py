@@ -257,8 +257,233 @@ def main():
     assert bw7check['status']=='PASS' and bw7check['BW40_branches_closed']==0
     assert bw7check['artifact_sha256']==hashlib.sha256((ROOT/'results/round7_bw40.json').read_bytes()).hexdigest()
     assert all(not r['closed'] and r['full_rank_exact'] is None for r in bw7['branches'])
+    status8=json.loads((ROOT/'results/round8_status.json').read_text())
+    check8=json.loads((ROOT/'results/round8_d9_verification.json').read_text())
+    assert check8['status']=='PASS_RESTRICTED_RESULTS_ONLY' and not check8['full_branch_closed']
+    assert status8['classes_closed']==175 and status8['bw40_branches_closed']==0
+    assert status8['base']['full_rank_exact'] is None
+    assert all(not row['closed'] and row['full_rank_exact'] is None for row in status8['branches'])
+    assert [row['branch'] for row in status8['branches']]==['D9','D8','E7A2','E7A1']
+    assert all(row['round8_status']=='not_started' for row in status8['branches'][1:])
+    assert check8['mixed_anomaly_exclusions']['contradictions']==49
+    assert check8['rank25_witness']['elements_directly_enumerated']==2**25
+    for name,digest in check8['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest, name
+    assert status8['preserved_round7_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    status9=json.loads((ROOT/'results/round9_status.json').read_text())
+    check9=json.loads((ROOT/'results/round9_d9_verification.json').read_text())
+    assert check9['status']=='PASS_REDUCTIONS_ONLY_NOT_A_D9_MAXIMUM' and not check9['full_branch_closed']
+    assert status9['classes_closed']==175 and status9['bw40_branches_closed']==0
+    assert not status9['task_complete'] and status9['D9_quotient_classes_with_exact_maximum']==0
+    assert status9['base']['full_rank_exact'] is None
+    assert all(not row['closed'] and row['full_rank_exact'] is None for row in status9['branches'])
+    assert [row['branch'] for row in status9['branches']]==['D9','D8','E7A2','E7A1']
+    assert all(row['round9_status']=='not_started' for row in status9['branches'][1:])
+    assert check9['quotient_classes_verified']==59 and check9['containing_lattice_images_verified']==516
+    assert check9['inconsistent_full_image_lifts']==398 and check9['consistent_full_image_lifts']==118
+    assert check9['full_image_rank26_exclusions_by_toral_bound']==105
+    assert check9['remaining_full_images_requiring_anomaly_analysis']==13
+    assert not check9['proper_subimage_maxima_determined']
+    assert check9['cubic_example_involutions_verified']==7
+    assert check9['maximum_resident_set_bytes']<4*1024**3
+    for name,digest in check9['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
+    assert status9['verification_sha256']==hashlib.sha256((ROOT/'results/round9_d9_verification.json').read_bytes()).hexdigest()
+    assert status9['preserved_round7_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    with (ROOT/'results/round9_d9_classes.csv').open() as stream:
+        class_index9=list(csv.DictReader(stream))
+    assert len(class_index9)==59 and all(row['class_closed']=='False' and not row['exact_class_maximum'] for row in class_index9)
+    assert sum(int(row['containing_images']) for row in class_index9)==516
+    assert sum(int(row['no_full_elementary_lift']) for row in class_index9)==398
+    assert sum(int(row['full_images_rank_at_most25']) for row in class_index9)==105
+    assert sum(int(row['full_images_anomaly_unresolved']) for row in class_index9)==13
+    status10=json.loads((ROOT/'results/round10_status.json').read_text())
+    check10=json.loads((ROOT/'results/round10_d9_verification.json').read_text())
+    assert check10['status']=='PASS_FULL_IMAGES_AND_RANK23_SIGN_IMAGES_ONLY'
+    assert not check10['full_branch_closed'] and not check10['proper_subimage_enumeration_complete']
+    assert check10['full_image_anomaly_exclusions_verified']==13
+    assert check10['containing_images_excluded_at_rank26']==516 and check10['remaining_full_image_anomaly_problems']==0
+    assert check10['affine_sign_subspaces_with_kernel_bounds']==2825
+    assert check10['rank23_sign_hyperplanes_excluded']==2**24-1 and check10['rank23_sign_orbits_verified']==79
+    assert check10['remaining_rank26_image_kernel_pairs']==[[b,26-b] for b in range(7,23)]
+    assert check10['maximum_recorded_process_resident_set_bytes']<4*1024**3
+    for name,digest in check10['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
+        record=json.loads((ROOT/name).read_text())
+        for child,digest_child in record.get('source_sha256',{}).items():
+            assert hashlib.sha256((ROOT/child).read_bytes()).hexdigest()==digest_child,child
+    assert status10['verification_sha256']==hashlib.sha256((ROOT/'results/round10_d9_verification.json').read_bytes()).hexdigest()
+    assert status10['classes_closed']==175 and status10['bw40_branches_closed']==0 and not status10['task_complete']
+    assert status10['preserved_round7_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    assert status10['D9_remaining_full_images']==0 and not status10['D9_proper_subimages_complete']
+    assert status10['base']['full_rank_exact'] is None
+    assert all(not row['closed'] and row['full_rank_exact'] is None for row in status10['branches'])
+    assert all(row['round10_status']=='not_started' for row in status10['branches'][1:])
+    with (ROOT/'results/round10_d9_classes.csv').open() as stream:
+        class_index10=list(csv.DictReader(stream))
+    assert len(class_index10)==59 and all(row['class_closed']=='False' and not row['exact_class_maximum'] for row in class_index10)
+    assert sum(int(row['full_images_excluded_by_cubic_anomaly']) for row in class_index10)==13
+    assert sum(int(row['full_images_anomaly_unresolved']) for row in class_index10)==0
+    assert sum(int(row['no_full_elementary_lift']) for row in class_index10)==398
+    assert sum(int(row['full_images_rank_at_most25']) for row in class_index10)==105
+    status11=json.loads((ROOT/'results/round11_status.json').read_text())
+    check11=json.loads((ROOT/'results/round11_d9_verification.json').read_text())
+    assert check11['status']=='PASS_VERIFIED_HIGH_RANK_PROPER_IMAGE_REDUCTIONS_ONLY'
+    assert not check11['full_branch_closed'] and not check11['proper_subimage_enumeration_complete']
+    assert check11['all_image_ranks_at_least_22_excluded_at_action_rank26']
+    assert check11['all_non_sign_image_ranks_at_least_20_excluded_at_action_rank26']
+    assert check11['polynomial_rank14_subspaces_excluded']==715795115
+    assert check11['parent48_subimage_rank_range_excluded']==[18,23]
+    assert check11['parent58_rank20_hyperplanes_excluded']==check11['parent1_rank20_hyperplanes_excluded']==2**21-1
+    assert check11['remaining_rank26_image_kernel_pairs']==[[b,26-b] for b in range(7,22)]
+    assert check11['remaining_pure_sign_image_ranks']==list(range(7,22))
+    assert check11['remaining_non_sign_image_ranks']==list(range(7,20))
+    assert check11['maximum_recorded_process_resident_set_bytes']<4*1024**3
+    for name,digest in check11['source_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
+        child=json.loads((ROOT/name).read_text())
+        for path,child_digest in child.get('source_sha256',{}).items():
+            assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==child_digest,path
+    assert status11['verification_sha256']==hashlib.sha256((ROOT/'results/round11_d9_verification.json').read_bytes()).hexdigest()
+    assert status11['preserved_round7_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    assert status11['classes_closed']==175 and status11['bw40_branches_closed']==0 and not status11['task_complete']
+    assert not status11['D9_proper_subimages_complete'] and status11['base']['full_rank_exact'] is None
+    assert all(not row['closed'] and row['full_rank_exact'] is None for row in status11['branches'])
+    assert all(row['round11_status']=='not_started' for row in status11['branches'][1:])
+    with (ROOT/'results/round11_d9_rank_kernel.csv').open() as stream:
+        rank_kernel11=list(csv.DictReader(stream))
+    assert len(rank_kernel11)==19
+    assert [int(row['image_rank']) for row in rank_kernel11 if row['pure_sign_images']=='OPEN']==list(range(7,22))
+    assert [int(row['image_rank']) for row in rank_kernel11 if row['non_sign_images']=='OPEN']==list(range(7,20))
+    status12=json.loads((ROOT/'results/round12_status.json').read_text())
+    check12=json.loads((ROOT/'results/round12_d9_verification.json').read_text())
+    assert check12['status']=='PASS_ALL_SIGN_AND_NON_SIGN_RANK_AT_LEAST_19_EXCLUSIONS'
+    assert not check12['full_branch_closed'] and not check12['proper_subimage_enumeration_complete']
+    assert check12['all_image_ranks_at_least_22_excluded_at_action_rank26']
+    assert check12['all_image_ranks_at_least_19_excluded_at_action_rank26']
+    assert check12['all_sign_images_excluded_at_action_rank26']
+    assert check12['exact_permutation_classes_excluded_at_rank26']==[0,12]
+    assert check12['all_non_sign_image_ranks_at_least_19_excluded_at_action_rank26']
+    assert check12['parent1_rank_range_excluded']==[17,21]
+    assert check12['parent2_rank_range_excluded']==[17,19]
+    assert check12['parent58_rank_range_excluded']==[19,21]
+    assert check12['parent37_rank_range_excluded']==[19,20] and check12['parent48_rank_range_excluded']==[18,23]
+    assert check12['remaining_rank26_image_kernel_pairs']==[[b,26-b] for b in range(7,19)]
+    assert check12['remaining_pure_sign_image_ranks']==[]
+    assert check12['remaining_non_sign_image_ranks']==list(range(7,19))
+    assert check12['binary_phase_orbits_verified']==50
+    assert check12['binary_phase_polynomials_verified']==2975
+    assert check12['binary_inverse_gram_evaluations']==4112637
+    assert check12['binary_rup_additions_verified']==1201453
+    assert check12['general_eighth_phase_polynomials_verified']==81
+    assert check12['general_eighth_phase_inverse_gram_evaluations']==32967
+    assert check12['general_eighth_phase_rup_additions_verified']==123689
+    assert check12['maximum_recorded_process_resident_set_bytes']<4*1024**3
+    # Follow the complete certificate dependency graph, including all phase replays.
+    pending=list(check12['source_sha256'].items()); checked12={}
+    while pending:
+        name,digest=pending.pop()
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
+        if name in checked12:
+            assert checked12[name]==digest,name
+            continue
+        checked12[name]=digest
+        if name.endswith('.json'):
+            child=json.loads((ROOT/name).read_text())
+            if isinstance(child,dict):pending.extend(child.get('source_sha256',{}).items())
+    parent1=json.loads((ROOT/'results/round12_d9_rank19_verification.json').read_text())
+    parent37=json.loads((ROOT/'results/round12_d9_parent37_verification.json').read_text())
+    parent58=json.loads((ROOT/'results/round12_d9_parent58_verification.json').read_text())
+    general12=json.loads((ROOT/'results/round12_d9_general_phase_verification.json').read_text())
+    assert parent1['parent1_rank19_excluded'] and parent1['codimension_two_images_covered']==733006703275
+    assert parent1['first_tensors_verified']==2**23-1 and parent1['candidate_images']==45847
+    assert parent1['candidate_orbits']==66 and parent1['kernel_bound_orbits']==26 and parent1['phase_orbits_verified']==40
+    assert parent37['parent37_rank19_excluded'] and parent37['hyperplanes_covered']==2**20-1
+    assert parent37['candidate_images']==318 and parent37['candidate_orbits']==12
+    assert parent37['excluded_by_toral_form']==120 and parent37['excluded_by_phase']==198
+    assert parent58['core_rank11_subspaces_covered']==11180715
+    assert parent58['ordered_pair_representatives']==2744 and parent58['plane_representatives']==560
+    assert parent58['core_lift_exclusions']==557 and parent58['remaining_core_images']==532
+    assert parent58['root_graph_representatives']==165 and parent58['root_graph_lift_exclusions']==162
+    assert parent58['last_general_phase_excluded'] and set(parent58['parent_inclusions'])=={'54','55'}
+    assert parent58['verified_conjugate_destinations']==[[54,40,19],[109,37,20],[164,54,20]]
+    assert general12['status']=='PASS_GENERAL_EIGHTH_PHASE_FULL_KERNEL_EXCLUSION'
+    assert general12['extension_index']==164 and general12['complete_phase_module_log2_order']==248
+    assert general12['homogeneous_generators']==168 and general12['effective_parameters']==28
+    assert general12['toral_translation_parameter_rank']==100 and general12['action_rank_upper']==25
+    sign12=json.loads((ROOT/'results/round12_d9_sign_transfer_verification.json').read_text())
+    frame12=json.loads((ROOT/'results/round12_d9_frame_kernel_verification.json').read_text())
+    assert sign12['status']=='PASS_ALL_SIGN_IMAGES_EXCLUDED_AT_ACTION_RANK26'
+    assert sign12['all_sign_images_excluded_at_action_rank26']
+    assert sign12['sign_image_rank_range_excluded']==[0,24]
+    assert sign12['common_lattice_gram_determinant']==4096
+    assert sign12['transverse_unimodular_extensions_verified'] and sign12['target_full_anomaly_free_rank']==25
+    assert sign12['bad_polynomials_verified']==683 and sign12['direct_nonzero_fourier_sums_verified']==65535
+    assert len(sign12['rank_balancing_restriction'])==7
+    assert all(row['enlarged_rank_at_least']==26 for row in sign12['rank_balancing_restriction'])
+    assert frame12['status']=='PASS_FRAME_KERNEL_BOUNDS_ALL_59_CLASSES'
+    assert frame12['exact_projection_classes_excluded_at_rank26']==[0,12]
+    assert frame12['permutation_classes_verified']==len(frame12['records'])==59
+    assert frame12['invariant_support_classes_verified']==59
+    for ci,threshold in check12['direct_frame_enlargement_exact_quotient_thresholds'].items():
+        assert frame12['records'][int(ci)]['image_rank_threshold_excluded_by_direct_frame_enlargement']==threshold
+    assert {i:check12['direct_frame_enlargement_exact_quotient_thresholds'][str(i)] for i in (1,2,6,7)}=={1:17,2:17,6:18,7:17}
+    support1=json.loads((ROOT/'results/round12_d9_parent1_support_verification.json').read_text())
+    assert support1['uniform_bad_polynomial_count_upper']==63
+    assert support1['covered_high_point_bases_and_extensions']==10177888
+    assert frame12['kernel_formula']==check12['frame_kernel_bound']=='k <= 25 + q - d + e - b'
+    assert (frame12['records'][12]['permutation_rank'],frame12['records'][12]['moving_frame_dimension'],
+            frame12['records'][12]['moving_fixed_frame_dimension'])==(2,3,1)
+    constraints_path=ROOT/'results/round12_d9_remaining_kernel_constraints.csv'
+    assert hashlib.sha256(constraints_path.read_bytes()).hexdigest()==check12['remaining_kernel_constraints_csv_sha256']
+    with constraints_path.open() as stream: constraints12=list(csv.DictReader(stream))
+    assert len(constraints12)==check12['remaining_kernel_constraint_cover_rows']
+    expected_constraints={(int(b),ci,si) for b,rows in check12['remaining_non_sign_containing_image_cover'].items() for ci,si in rows}
+    assert len(expected_constraints)==len(constraints12)
+    assert {(int(r['image_rank']),int(r['exact_permutation_class']),int(r['containing_section'])) for r in constraints12}==expected_constraints
+    for row in constraints12:
+        b=int(row['image_rank']); ci=int(row['exact_permutation_class']); rec=frame12['records'][ci]
+        assert ci not in (0,12) and row['status']=='OPEN_COVER_ROW'
+        assert int(row['required_kernel_rank'])==26-b
+        q=rec['permutation_rank']; d=rec['moving_frame_dimension']
+        assert int(row['permutation_rank'])==q and int(row['moving_frame_dimension'])==d
+        assert int(row['kernel_moving_intersection_min'])==min(rec['possible_kernel_moving_intersection_ranks'])
+        assert int(row['kernel_moving_intersection_max'])==max(rec['possible_kernel_moving_intersection_ranks'])
+        assert int(row['kernel_bound_constant'])==25+q-d-b
+        assert int(row['pure_sign_polynomial_rank_min'])==max(0,b-q-8)
+        assert int(row['pure_sign_polynomial_rank_max'])==min(rec['invariant_polynomial_dimension'],b-q)
+        trigger=rec['polynomial_rank_threshold_for_direct_frame_enlargement']
+        assert row['polynomial_rank_trigger']==('' if trigger is None else str(trigger))
+        assert row['frame_intersection_min_if_trigger']==('' if trigger is None else str(max(0,7-q)))
+        assert int(row['frame_intersection_max'])==min(rec['fixed_frame_dimension'],26-b)
+    phases12=[json.loads(p.read_text()) for family in ('rank19','parent37')
+              for p in sorted((ROOT/'results').glob(f'round12_d9_{family}_verification_*.json'))]
+    assert len(phases12)==50 and all(r['status'].startswith('PASS') for r in phases12)
+    assert sum(r['polynomials_verified'] for r in phases12)==check12['binary_phase_polynomials_verified']
+    assert sum(r['inverse_gram_evaluations'] for r in phases12)==check12['binary_inverse_gram_evaluations']
+    assert sum(r['proof']['rup_additions_verified'] for r in phases12)==check12['binary_rup_additions_verified']
+    assert status12['verification_sha256']==hashlib.sha256((ROOT/'results/round12_d9_verification.json').read_bytes()).hexdigest()
+    assert status12['preserved_round7_ledger_sha256']==hashlib.sha256((ROOT/'results/classes_round7.json').read_bytes()).hexdigest()
+    assert status12['classes_closed']==175 and status12['bw40_branches_closed']==0 and not status12['task_complete']
+    assert not status12['D9_proper_subimages_complete'] and status12['D9_verified_lower_bound']==25
+    assert status12['all_D9_sign_images_excluded_at_rank26'] and status12['exact_permutation_classes_excluded_at_rank26']==[0,12]
+    for key in ('remaining_rank26_image_kernel_pairs','remaining_pure_sign_image_ranks','remaining_non_sign_image_ranks'):
+        assert status12[key]==check12[key]
+    assert status12['base']['full_rank_exact'] is None and status12['base']['round12_status']=='not_started'
+    assert all(not row['closed'] and row['full_rank_exact'] is None for row in status12['branches'])
+    assert all(row['round12_status']=='not_started' for row in status12['branches'][1:])
+    with (ROOT/'results/round12_d9_rank_kernel.csv').open() as stream:
+        rank_kernel12=list(csv.DictReader(stream))
+    assert len(rank_kernel12)==19
+    for actual,expected in zip(rank_kernel12,check12['rank_kernel_table']):
+        assert actual=={key:str(value) for key,value in expected.items()}
+        assert int(actual['image_rank'])+int(actual['required_toral_kernel_rank'])==26
+        assert int(actual['remaining_non_sign_containing_representatives'])==len(check12['remaining_non_sign_containing_image_cover'][actual['image_rank']])
+    assert not any(row['pure_sign_images']=='OPEN' for row in rank_kernel12)
+    assert [int(row['image_rank']) for row in rank_kernel12 if row['non_sign_images']=='OPEN']==list(range(7,19))
+    assert (ROOT/'results/round12_d9_rank_kernel_table.tex').read_text().count('open')==12
     status=(ROOT/'final_message.md').read_text()
-    assert status.splitlines()[0]==f'STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=3; classes_closed={classes7["classes_closed"]}/175'
+    assert status.splitlines()[0]==status12['status_line']==status11['status_line']==status10['status_line']==status9['status_line']==f'STATUS: NOT-KILLED; classes_closed={classes7["classes_closed"]}/175; bw40_branches_closed=0/4'
     assert len(status)<2500 and status.count('STATUS:')==1
     report=(ROOT/'K13_REPORT.tex').read_text()
     assert report.count('\\begin{document}')==report.count('\\end{document}')==1
@@ -275,9 +500,15 @@ def main():
                      for p in sorted((ROOT/'results').glob('*.json')) if p.name!='final_validation.json'}
     delivery_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in scripts+[ROOT/'K13_REPORT.tex',ROOT/'USAGE.txt',ROOT/'TODO.md',ROOT/'final_message.md']
-                    +sorted(ROOT.glob('round6_*.tex'))+sorted(ROOT.glob('round7_*.tex'))
+                    +sorted(ROOT.glob('round6_*.tex'))+sorted(ROOT.glob('round7_*.tex'))+sorted(ROOT.glob('round8_*.tex'))+sorted(ROOT.glob('round9_*.tex'))+sorted(ROOT.glob('round10_*.tex'))+sorted(ROOT.glob('round11_*.tex'))+sorted(ROOT.glob('round12_*.tex'))
+                    +sorted((ROOT/'scripts').glob('round10_*.cpp'))+sorted((ROOT/'scripts').glob('round11_*.cpp'))+sorted((ROOT/'scripts').glob('round12_*.cpp'))+[ROOT/'scripts/check_rup.cpp',ROOT/'scripts/check_round12_tensors.cpp']
                     +[ROOT/'results/round6_bw40.tex',ROOT/'results/round6_bw_sylow.tex',ROOT/'results/classes_round6_table.tex',ROOT/'results/classes_round6.csv',
-                      ROOT/'results/round7_closed_table.tex',ROOT/'results/classes_round7.csv']}
+                      ROOT/'results/round7_closed_table.tex',ROOT/'results/classes_round7.csv',
+                      ROOT/'results/round9_d9_classes_table.tex',ROOT/'results/round9_d9_classes.csv',
+                      ROOT/'results/round10_d9_full_images_table.tex',ROOT/'results/round10_d9_full_images.csv',ROOT/'results/round10_d9_classes.csv',
+                      ROOT/'results/round11_d9_rank_kernel.csv',ROOT/'results/round11_d9_rank_kernel_table.tex',
+                      ROOT/'results/round12_d9_rank_kernel.csv',ROOT/'results/round12_d9_rank_kernel_table.tex',
+                      ROOT/'results/round12_d9_remaining_kernel_constraints.csv']}
     out={'status':'PASS','environment':os.environ['CONDA_PREFIX'],'arithmetic_audit':arithmetic,
          'script_syntax_files':len(scripts),'source_files_verified':len(manifest)+len(extra_sources)+len(round4_sources)+sum('file' in r for r in orbifold_sources),
          'original_full_image_glue_cases':22,'code_images_excluded':2414,'code_images_unresolved':0,
@@ -301,6 +532,42 @@ def main():
          'round6_BW40_residues_counted':549756338175,
          'round7_classes_closed':175,'round7_new_exact_exclusions':14,
          'round7_BW40_branches_closed':0,'round7_BW40_task_complete':False,
+         'round8_BW40_branches_closed':0,'round8_BW40_task_complete':False,
+         'round8_D9_restricted_sign_cosets':524288,'round8_D9_restricted_images_excluded':49,
+         'round8_D9_witness_involutions_directly_checked':2**25-1,
+         'round9_BW40_branches_closed':0,'round9_BW40_task_complete':False,
+         'round9_D9_signed_section_classes':59,'round9_D9_containing_lattice_images':516,
+         'round9_D9_full_image_lift_contradictions':398,'round9_D9_full_image_toral_bounds':105,
+         'round9_D9_full_images_still_requiring_anomalies':13,'round9_D9_proper_subimages_complete':False,
+         'round10_BW40_branches_closed':0,'round10_BW40_task_complete':False,
+         'round10_D9_full_image_anomaly_exclusions':13,'round10_D9_full_images_still_requiring_anomalies':0,
+         'round10_D9_affine_sign_subspaces':2825,'round10_D9_rank23_sign_images_excluded':2**24-1,
+         'round10_D9_remaining_image_ranks':[7,22],'round10_D9_proper_subimages_complete':False,
+         'round11_BW40_branches_closed':0,'round11_BW40_task_complete':False,
+         'round11_D9_polynomial_rank14_subspaces_excluded':715795115,
+         'round11_D9_remaining_sign_image_ranks':[7,21],
+         'round11_D9_remaining_non_sign_image_ranks':[7,19],
+         'round11_D9_proper_subimages_complete':False,
+         'round12_BW40_branches_closed':0,'round12_BW40_task_complete':False,
+         'round12_D9_parent1_rank19_images_excluded':733006703275,
+         'round12_D9_parent1_image_rank_range_excluded':[17,21],
+         'round12_D9_parent2_image_rank_range_excluded':[17,19],
+         'round12_D9_parent1_high_Fourier_cover_tests':10177888,
+         'round12_D9_parent37_rank19_images_excluded':2**20-1,
+         'round12_D9_parent58_rank11_core_images_covered':11180715,
+         'round12_D9_phase_orbits_verified':50,
+         'round12_D9_anomaly_polynomials_verified':3056,
+         'round12_D9_inverse_gram_evaluations':4145604,
+         'round12_D9_rup_additions_verified':1325142,
+         'round12_D9_all_sign_images_excluded':True,
+         'round12_D9_exact_quotient_classes_excluded':[0,12],
+         'round12_D9_frame_kernel_classes_verified':59,
+         'round12_D9_invariant_support_classes_verified':59,
+         'round12_D9_remaining_kernel_constraint_cover_rows':len(constraints12),
+         'round12_D9_remaining_sign_image_ranks':[],
+         'round12_D9_remaining_non_sign_image_ranks':[7,18],
+         'round12_D9_proper_subimages_complete':False,
+         'round12_certificate_dependencies_hash_checked':len(checked12),
          'additional_neighbors_excluded':48,'final_message_characters':len(status),
          'input_sha256':input_hashes,'artifact_sha256':artifact_hashes,'delivery_sha256':delivery_hashes,
          'scope':'PASS validates the recorded constructions, checks and delivery; B905 remains unproved and unrefuted.'}

@@ -1,0 +1,48 @@
+[
+  {
+    "affine_dimension": 0,
+    "kernel_upper_bound": 20,
+    "count": 1
+  },
+  {
+    "affine_dimension": 1,
+    "kernel_upper_bound": 20,
+    "count": 63
+  },
+  {
+    "affine_dimension": 2,
+    "kernel_upper_bound": 20,
+    "count": 651
+  },
+  {
+    "affine_dimension": 3,
+    "kernel_upper_bound": 18,
+    "count": 1240
+  },
+  {
+    "affine_dimension": 3,
+    "kernel_upper_bound": 20,
+    "count": 155
+  },
+  {
+    "affine_dimension": 4,
+    "kernel_upper_bound": 17,
+    "count": 496
+  },
+  {
+    "affine_dimension": 4,
+    "kernel_upper_bound": 18,
+    "count": 155
+  },
+  {
+    "affine_dimension": 5,
+    "kernel_upper_bound": 17,
+    "count": 63
+  },
+  {
+    "affine_dimension": 6,
+    "kernel_upper_bound": 17,
+    "count": 1
+  }
+]
+PASS_NECESSARY_CENTRAL_KERNEL_BOUNDS_ONLY MiB 97.8

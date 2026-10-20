@@ -1,0 +1,414 @@
+\section{Round 6: the six-support full-group KILL is excluded}
+\label{r6priority}
+The exact numerical maximum requested in round 6 has not been
+determined. Nevertheless the proposed full-group KILL in the
+six-support family can now be excluded, including nonsplit outer
+lifts and all possible mixed anomalies. The upper-bound proof uses
+a necessary condition on the inner intersection, so it does not
+need to assert values for the uncomputed outer twisted weights.
+
+\begin{theorem}\label{r6bound}
+For the specified six-support compensated VOA $Z$ and its spectator,
+\[
+ 18\le\af(\Aut Z)\le20,\qquad
+ 23\le\af(\Aut(Z\otimes V_{E_8}))\le25.
+\]
+Thus neither is a counterexample to B905. The inner intervals are
+still $[17,19]$ and $[22,24]$. These are bounds, not exact full ranks.
+\end{theorem}
+
+\subsection{A central completion lemma}
+Let $G=\Inn(Z)$, let $T$ be its maximal torus, and write
+$Q=L_Z/2L_Z$ for $T[2]$. Its anomaly is
+$q(l)=l^2/2\pmod2$, with polarization
+$b(l,m)=(l,m)\pmod2$. Define the intrinsic central subgroup
+\[
+ F=Z(G)[2]\cap\operatorname{rad}(b)\cap q^{-1}(0).
+\]
+The root-character and Gram matrices give
+\begin{equation}\label{r6centralradical}
+ \dim F=5.
+\end{equation}
+Here $F$ is exactly the anomaly-zero part of the six-dimensional
+central two-torsion. In the integer cocharacter basis in the
+certificate, a basis of $F$ is given by binary masks
+\[
+                   1,\ 2,\ 4,\ 16,\ 256.
+\]
+Each mask specifies a sum of rows of the displayed cocharacter
+basis, followed by division by two to obtain an involution logarithm.
+Every such vector is orthogonal modulo two to \emph{all} 24 basis
+vectors, not just to the center.
+
+For any inner involution $u$ and $f\in F$, choose an inner
+conjugation putting $u$ in $T$. It fixes $f$, because $f$ is
+central. The toral calculation therefore proves, without assuming
+simultaneous torality of an elementary group,
+\begin{equation}\label{r6derivative}
+                   a(uf)=a(u).
+\end{equation}
+Consequently $HF$ is elementary and anomaly-free whenever
+$H\le G$ is elementary and anomaly-free. The subgroup $F$ is
+characteristic under $\Aut(Z)$: its defining property is centrality,
+zero anomaly, and zero anomaly derivative on every inner involution.
+
+Now let $E\le\Aut(Z)$ be any anomaly-free elementary group,
+$H=E\cap G$, and $B=E/H\le\Out(Z)$. Set $d=\dim B$ and
+$k_B=\dim F^B$. Elements of $H\cap F$ commute with every outer
+lift in $E$, so $\dim(H\cap F)\le k_B$. The proved round-5
+inner bound applies to $HF$, giving
+\begin{equation}\label{r6completion}
+ \dim H+5-\dim(H\cap F)\le19,
+ \qquad \dim E\le14+k_B+d.
+\end{equation}
+This argument places no condition on the anomaly of a projected
+factor, and makes no splitting assumption on $\Aut(Z)$.
+
+\subsection{All elementary subgroups of the outer quotient}
+There are exactly 1,322 elementary subgroups of $S_6\times C_2$,
+in 40 conjugacy classes in the \emph{full} quotient. The counts are
+\[
+\begin{array}{c|rrrrr}
+d&0&1&2&3&4\\\hline
+\text{actual subgroups}&1&151&735&405&30\\
+\text{conjugacy classes}&1&7&17&13&2.
+\end{array}
+\]
+In particular there are two conjugacy classes of rank four, not
+just one. GAP first obtains 78 classes in a Sylow subgroup of order
+32 and fuses them in the full group of order 1,440. Independently,
+the Python computation starts with all 151 involutions, closes
+every commuting elementary subgroup, and takes conjugacy orbits
+under the adjacent transpositions. Every GAP representative and
+every conjugacy-class size agrees with the independent computation.
+
+For each of the 40 classes, the certificate records generators,
+all its elements, both coordinate-orbit partitions, the action on
+central two-torsion, and its fixed central quadratic form. It also
+records the fixed toral form for the displayed root-datum action;
+the latter is explicitly \emph{not} treated as the centralizer of
+every possible inner decoration of a lift.
+The intrinsic central calculation gives
+\begin{equation}\label{r6finitebound}
+                  k_B+d\le6
+       \quad\text{for all 40 conjugacy classes}.
+\end{equation}
+Equations~\eqref{r6completion}--\eqref{r6finitebound} prove the
+charge-32 upper bound in Theorem~\ref{r6bound}. The spectator
+theorem gives the charge-40 bound. Only certificate rows
+2, 9, 26 and 39 reach the upper bound 20 in this argument.
+They are remaining equality cases, not rank-20 constructions.
+The following outer extension improves the certified lower rank
+to eighteen.
+
+\subsection{An explicit rank-eighteen action in both examples}
+\label{r6rank18}
+In the parent $X\otimes V_{E_8}$ choose quaternion units $i,j$
+in each $\mathrm{SU}(2)$ factor. Let
+\[
+ f=(i\text{ on }S,\ a),\qquad
+ t=(j\text{ on all sixteen positions},\ \theta_{E_8}),
+\]
+where $a=\exp(2\pi i(\alpha/2)_0)$ and $\theta_{E_8}$ is
+the standard order-two lift of lattice inversion. This works
+for either support of weight six or ten.
+Both $f$ and $t$ are involutions. The commutator on $X$ is
+the central support word $S\in C_0$, hence trivial; inversion
+conjugates $a$ to $a^{-1}=a$. The three nonidentity cyclic types
+of their four-group are
+\[
+\begin{array}{c|ccc}
+ &f&t&ft\\\hline
+X&1&0&0\\
+E_8&1&0&0\\
+X\otimes E_8&0&0&0.
+\end{array}
+\]
+For $ft$, the quaternion support on $X$ is all sixteen positions.
+On $E_8$, the element $a\theta_{E_8}$ is torus-conjugate to
+$\theta_{E_8}$; the latter has twisted minimum $8/16=1/2$.
+Thus the entire four-group, not just its generators, is anomaly-free.
+
+Rank-preserving partial orbifold transport supplies an order-two,
+type-zero lift $\widetilde t$ in the orbifold by $f$. Its action
+on the preserved 24-dimensional Cartan space is $-I$; no new
+Cartan directions are needed in either example. It therefore
+inverts the entire connected maximal torus $T$, and centralizes
+$T[2]$. If $A\le T[2]$ is the explicit singular rank-17 group,
+then
+\[
+                    \langle A,\widetilde t\rangle\cong C_2^{18}.
+\]
+The new generator is outer: it inverts the nonzero connected
+center of the inner group. For every $u\in A$, choose $x\in T$
+with $x^2=u$. Then
+\[
+                 x\widetilde t x^{-1}=u\widetilde t.
+\]
+All 131,072 outer-coset involutions thus have the same twisted
+spectrum as $\widetilde t$, and have type zero. The 131,071
+nonidentity elements of $A$ are covered by the toral certificate.
+This proves zero anomaly for all 262,143 nonidentity elements of
+the rank-18 group. Both possible lifts from the transported
+four-group are type zero; no splitting of the entire outer
+extension is being assumed. Explicit toral logarithms, the parent
+description of the extra generator, and a complete group-label
+audit are in \path{results/round6_rank18.json}.
+The universal spectator theorem gives rank 23 on both companions.
+This proof uses inner weights, partial orbifold transport and
+conjugacy. It is not two independent constructions of the twisted
+modules, and is not offered as a two-method KILL certificate.
+
+The files are \path{results/round6_outer.json},
+\path{results/round6_outer_gap.tsv}, and their generating scripts.
+This is a full-group \emph{upper certificate}; it is not the
+requested complete classification of lifts or an exact full-rank
+certificate. In particular no outer cyclic type has been inferred
+solely from its permutation cycle structure.
+
+\section{Round 6: the complementary weight-ten example}
+\label{r6complement}
+Write $Z_{10}$ for the dimension-164 example. It has a different
+component group and cannot inherit the six-support enumeration.
+
+\subsection{The odd-norm neighbour and its connected group}
+Keep the parent lattice $L=L_X\perp E_8$, and put
+$h=(s_{10}/2,\alpha/2)$, where $s_{10}$ is the sum of the ten
+support coordinates. Now $h^2=3$, so using $L_0+\mathbb Zh$
+would be incorrect: it would not be even. Choose $\beta\in E_8$
+with $(\beta,\alpha)=1$, and set
+\begin{equation}\label{r6oddperiod}
+ L_{10}=L_0+\mathbb Z(h+\beta),\qquad
+ L_0=\{l\in L:(l,h)\in\mathbb Z\}.
+\end{equation}
+Indeed the integral twisted charges are $h+P_1$, where
+$P_1=\{p\in P:(h,p)=1/2\pmod{\mathbb Z}\}$; the constant
+term $h^2/2=3/2$ forces this coset. Dualizing
+$P_0\cup(h+P_1)$ gives \eqref{r6oddperiod}. Both neighbour
+indices are two and the determinant remains $2^{10}$.
+
+The radical of the Cartan quadratic form has dimension ten,
+is zero under the quadratic form, and the nonsingular
+fourteen-dimensional quotient is of plus type. Hence
+\[
+ \af(T_{10})=17,
+ \qquad \af(T_{10}\times T_{E_8})=21.
+\]
+Explicit generators and all 131,071 nonidentity elements of a
+rank-17 witness are checked by unreduced physical norms. This is
+an inner-twist calculation, not an independent two-method KILL
+verification. The full center has two-torsion rank eleven and
+anomaly-free rank eight. Its quadratic polar rank is four, with
+a seven-dimensional odd radical. Inside the radical of the
+\emph{full Cartan} quadratic form, its zero central subgroup has
+dimension five, just as in the six-support case.
+
+The derived subgroup is
+\[
+  (\mathrm{SU}(2)^6/\langle(-1)^6\rangle)
+       \times E_{7,\mathrm{sc}}\times\mathrm{SU}(2).
+\]
+There is no further derived kernel. A period lying in the derived
+space has all ten central coordinates zero, ruling out the
+half-integral neighbour coset. In the remaining parent coset,
+$(v,\alpha)$ must be even, so the $E_7$ and last $A_1$ periods
+are root periods. The only shortened codeword on the six remaining
+coordinates is their full support. The finite centers must still
+be glued to the ten-torus, as specified by \eqref{r6oddperiod}.
+
+The quantum involution is
+\[
+ z^*=\exp(2\pi i\beta_0)=z_7z_1,
+\]
+where $z_1$ is the center of the unique level-one $A_1$ factor.
+It is central in $G_{10}$ and fixed by every automorphism, because
+both simple ideals and their central involutions are intrinsic.
+For an inner elementary group, the $E_7$ and last $A_1$ lifts
+commute: neither has a central commutator in the derived kernel.
+Their lift-square bits $\epsilon_7,\epsilon_1$ are therefore
+linear, and
+\[
+                a(uz^*)-a(u)=\epsilon_7(u)+\epsilon_1(u).
+\]
+The two constant terms, both one, cancel. Restricting to the
+kernel of this derivative when necessary and adjoining $z^*$
+preserves rank. Inverse orbifold transport produces an inner
+anomaly-free group in $G_X\times E_8$ containing the anomalous
+support-ten involution paired with $a$. The round-5 equality
+centralizer obstruction excludes rank twenty there, exactly as
+for the six-support involution. Thus
+\[
+                     17\le\af(G_{10})\le19.
+\]
+
+\subsection{The larger outer quotient}
+Every automorphism centralizes $z^*$, so inverse orbifolding
+reduces the component calculation to the centralizer of $(g_{10},a)$
+in $\Aut(X)\times E_8$. Its permutation image is again the
+stabilizer $S_6$ of the complementary affine circuit. Its sign
+kernel, however, is the five-dimensional shortened code
+\[
+ C_{10}=\{c\in C_0:\operatorname{supp}(c)\subseteq S_{10}\},
+ \qquad W_{C_{10}}(z)=1+15z^4+15z^6+z^{10}.
+\]
+Each word gives a simultaneous quaternion sign flip on its support.
+The simple-current part of the $g_{10}$-twisted ground space has
+the 32 charge vectors $s_{10}/2-c$, $c\in C_{10}$.
+This set is preserved by a centralizing automorphism; the
+nonzero spin-support sectors have different charge residues and
+cannot replace this set. Consequently its signed permutation on
+the ten-torus has sign word in $C_{10}$. Every permutation can be
+lifted after a sign correction, since restriction of $R$ to the
+ten-set has rank five. Multiplying by a permitted sign flip then
+gives the pure permutation action. The action on the ten-torus is
+faithful on components; a pointwise-trivial component lifts back
+to the connected Cartan centralizer, and the cyclic lift characters
+are inner. Therefore
+\begin{equation}\label{r6outer10}
+           \Out(Z_{10})=C_{10}\rtimes S_6\cong W(D_6),
+           \qquad |\Out(Z_{10})|=23040.
+\end{equation}
+This is a splitting statement for the finite \emph{component
+representation}, not for its extension by $G_{10}$.
+
+The last abstract isomorphism requires care. The sign code is
+not obtained by simply evaluating the natural even six-point
+module on the ten unordered $3+3$ partitions; that gives the
+punctured, rather than shortened, Reed--Muller code. Instead take
+the fifteen weight-four words. There are exactly six five-word
+sets whose pairwise sums all have weight six. Each weight-four
+word belongs to two such sets. These six sets identify a new
+six-point action, related to the original one by the exceptional
+outer automorphism of $S_6$. Mapping the associated pair to the
+complement of its weight-four codeword gives the required linear
+isomorphism with the even sign module of $W(D_6)$. The certificate
+checks linearity and equivariance under all 720 permutations.
+
+There are 50,969 elementary subgroups of this quotient, in 290
+full-group classes:
+\[
+\begin{array}{c|rrrrrrr}
+d&0&1&2&3&4&5&6\\\hline
+\text{classes}&1&10&62&131&72&13&1\\
+\text{subgroups}&1&751&12275&25895&11041&991&15.
+\end{array}
+\]
+GAP's 808 Sylow classes fuse to these 290 classes. Independently,
+direct signed-permutation closure enumerates all 50,969 subgroups
+and matches every representative and class size. In particular the
+outer elementary rank is six.
+
+The five-dimensional central anomaly radical again gives the
+bound $14+k_B+d$. A second necessary bound uses the six $A_1$
+projections. Their commutator vector belongs to
+$\langle\mathbf1_6\rangle$. If it is zero, every local image
+is cyclic and the projective image has dimension at most the
+number $o$ of factor orbits. If it is nonzero, all six local
+alternating forms agree and have rank two; their common radical
+vanishes in the projective image, so its dimension is two.
+The projective $E_7$ image has rank at most seven. Indeed its
+commuting preimage in $E_{7,\mathrm{sc}}$ is elementary or
+$C_4\times C_2^{d-1}$, and its two-torsion has rank at most seven.
+The last $A_1$ image has rank at most one, since its lifts commute
+in $\mathrm{SU}(2)$. If $w_B$ is the singular index of the fixed
+central two-torsion, this gives
+\[
+ \dim E\le
+ \min\{14+k_B+d,\ w_B+\max(o,2)+8+d\}.
+\]
+All 290 rows give at most 24; exactly 20 rows still permit a
+rank above 20. Thus the presently proved full intervals are
+\begin{equation}\label{r6interval10}
+ 18\le\af(\Aut Z_{10})\le24,
+ \qquad
+ 23\le\af(\Aut(Z_{10}\otimes V_{E_8}))\le29.
+\end{equation}
+No KILL is excluded or asserted for this complementary pair.
+The remaining rows require further lift and anomaly constraints.
+
+\section{Round 6: nontoral checks and continuation through targets 1--4}
+\label{r6continue}
+\paragraph{A bounded nontoral construction search.}
+For the six-support model, the derived $A_1$ kernel is a
+five-dimensional length-ten code. On a three-dimensional
+projective domain the three commutator words span a subspace of
+this code. All 155 two-dimensional and 155 three-dimensional
+subspaces are enumerated, in ten $S_6$ orbits. The local
+quaternion square form must be the elliptic refinement of each
+nonzero alternating form. Five orbits admit the required square
+refinements; the five with independent commutator triples do not.
+Adjoining the complete commuting torus gives exact singular
+ranks within these five constructions of at most sixteen.
+Two of the anomaly functions have a nonzero cubic term. A
+singular subgroup then projects into a proper plane of the
+three-dimensional domain, since a quadratic toral function cannot
+cancel a nonzero cubic restriction. All seven planes are checked.
+This computation does not classify higher projective rank or
+nontoral $E_7$ couplings, and proves no new global inner maximum.
+
+\paragraph{Targets 1 and 2.}
+The new upper theorem closes the six-support full-group KILL
+route, but does not resolve unrestricted small-factor extensions.
+The earlier product and inversion theorems retain their stated
+scope. General order-three orbifolds of other lattices remain
+open; the complete $E_8^4,E_8^5$ result is unchanged. No numerical
+screening survivor is promoted to an existence or rank theorem.
+
+\paragraph{Target 3: exhaust the compensated inner supports of this X.}
+Every inner involution of $X$ is conjugate to a quaternion-support
+representative with support $c\in C_0$. Its anomaly is
+$\wt(c)/2\pmod2$, independently of the central decoration.
+The only anomalous weights are six and ten. Exact affine-group
+orbits on the 2,048 codewords give one orbit of 448 supports of
+each weight. Restriction of $R$ to each such support has rank five,
+so local conjugations on the support remove all central
+decorations. Thus there are precisely two anomalous inner
+conjugacy classes in this particular $X$. Since the anomalous
+$E_8$ involution has a unique class, the two examples treated
+here exhaust the compensated inner-diagonal constructions from
+$X\otimes V_{E_8}$. This does not classify outer involutions of
+$X$ or diagonal constructions from other Schellekens VOAs.
+
+\paragraph{Target 4: identify the concrete replacement, not just its category.}
+Let $s$ be either support vector, of norm $w=6$ or $10$. The
+subVOA $V_{\mathbb Zs}\otimes V_{E_8}$ in the parent is a
+rank-nine lattice VOA. Its shift neighbour is a rank-nine even
+lattice $M_w$ of determinant $w$. For $w=6$, its roots
+$E_7+A_2$ already have full rank and determinant six, hence
+\[
+                         M_6=E_7\perp A_2.
+\]
+For $w=10$, put $\mu=\beta-\alpha/2$. Then
+\[
+ M_{10}=A_1\perp
+       \bigl(E_7\perp\mathbb Zs+\mathbb Z(\mu+s/2)\bigr).
+\]
+The second summand has determinant five and root system exactly
+$E_7$: the new coset has minimum norm at least
+$3/2+10/4=4$. The roots of $M_{10}$ therefore have type
+$E_7+A_1$ and rank eight. The Gram certificates exhibit cyclic
+discriminant generators and verify every value
+\[
+                  q(j)=j^2/(2w)\pmod1,
+                  \qquad 0\le j<w.
+\]
+These are the discriminant forms of $\mathbb Zs$ itself.
+The shift is in this rank-nine subspace, so the complementary
+charge-23 multiplicity spaces are unchanged. Replacing $M_w$
+by $V_{\mathbb Zs}$ with these same labelled sectors recovers
+the original charge-24 $X$, with its specified diagonal lattice
+embedding. In particular the six-support replacement from
+round 5 is concretely No.~5 in this construction. This does not
+classify arbitrary rank-one embeddings or arbitrary commutants.
+
+\paragraph{Precisely what has not been certified.}
+Neither example has an exact full maximum in these files. The
+40 and 290 quotient classes are completely enumerated, but their
+full inverse images in the VOA groups have not been classified
+into elementary lifts. Twisted-module characters and explicit
+outer twisted-module constructions are still missing for those
+lifts. No complete mixed-anomaly table, rank-21 construction,
+or two-method KILL certificate is claimed. The independent group
+enumerations certify finite subgroup counts, not VOA anomalies.
+The six-support no-KILL theorem is valid without those missing
+data because its upper bound already covers every possible lift.

@@ -1,0 +1,5 @@
+CONTINUATION, round 11. Read round10_d9.tex, results/round10_d9_verification.json, TODO.md, final_message.md and earlier D9 rounds.
+
+D9 branch at c = 40 (5c/8 = 25): all 13 full images are excluded with cubic-anomaly certificates; all rank-23 sign images and rank-26 actions with toral kernel rank 20 are excluded. Still open: proper images of ranks 7–22.
+
+Work continuously, do NOT stop after one lemma. Close the proper images: organise them by image rank and by central/toral kernel rank (rank = dim image + dim kernel), prove a transport/monotonicity reduction where possible, otherwise enumerate with certificates. Any rank >= 26 action is a KILL: explicit generators, all involutions verified by two independent methods. When D9 is closed, do D8, the two E7 branches and the base maximum 25. Processes < 4 GB. Same status line with bw40_branches_closed=<k>/4.

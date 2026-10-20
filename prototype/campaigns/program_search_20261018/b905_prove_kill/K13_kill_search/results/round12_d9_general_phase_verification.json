@@ -1,0 +1,27 @@
+{
+  "status": "PASS_GENERAL_EIGHTH_PHASE_FULL_KERNEL_EXCLUSION",
+  "extension_index": 164,
+  "complete_phase_module_log2_order": 248,
+  "homogeneous_generators": 168,
+  "toral_translation_parameter_rank": 100,
+  "effective_parameters": 28,
+  "polynomials_verified": 81,
+  "inverse_gram_evaluations": 32967,
+  "proof": {
+    "rup_additions_verified": 123689,
+    "deletion_lines_ignored": 126341,
+    "empty_clause_verified": true,
+    "verifier": "independent C++ watched-literal unit propagation"
+  },
+  "action_rank_upper": 25,
+  "full_branch_closed": false,
+  "maximum_resident_set_bytes": 338952192,
+  "source_sha256": {
+    "results/round12_d9_general_phase.json": "7212ed2a4affb4388c1a03de622fa194dd23346b6438547c76aa28c19cde1b95",
+    "results/round12_d9_parent58_extensions.json": "51e31171afc28047176cc6cde476e4ff070714355a24e0a53740b043e7274095",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round12_d9_general_phase.cnf": "72f99785e079effb817630d1c32f0d11590b7f272c1a8a2c40b17b293de7349c",
+    "results/round12_d9_general_phase.rup": "38299f2b3706aa790bb27750db943a19f45da2bdc63a34259df044b3b25d506a",
+    "scripts/check_rup.cpp": "eab308eb253245441bdf479c514b96fb77b6b79374b5be6d15eb66915c86ff6f"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.13259554200340062,
+  "peak_rss_bytes": 29835264,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round3_outer_bounds.py"
+}

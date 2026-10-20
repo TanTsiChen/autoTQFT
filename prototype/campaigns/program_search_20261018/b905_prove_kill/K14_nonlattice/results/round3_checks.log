@@ -1,0 +1,84 @@
+PASS: adjoint monodromy, root-coordinate Casimirs, inner support classes, even-A bounds
+{
+  "status": "PASS",
+  "family": "E6^8 lattice inversion orbifold",
+  "inner_rank": 29,
+  "full_anomaly_free_rank": 30,
+  "systematic_ternary_glue_matrices": 1152
+}
+{
+  "z4_lift_count": 128,
+  "minimum_glue_norm_times_four": 16,
+  "inner_witness_rank": 25,
+  "elementary_outer_classes": 752,
+  "full_rank_bound_histogram": {
+    "10": 4,
+    "12": 11,
+    "13": 15,
+    "14": 30,
+    "15": 45,
+    "16": 12,
+    "17": 2,
+    "18": 68,
+    "19": 33,
+    "20": 62,
+    "21": 251,
+    "22": 156,
+    "23": 24,
+    "24": 10,
+    "25": 29
+  },
+  "unresolved_outer_rows": []
+}
+{
+  "status": "PASS",
+  "realized_root_system": "A7^4 A1^4",
+  "minimum_glue_norm": "4",
+  "rank_status": "UNRESOLVED"
+}
+{
+  "status": "PASS",
+  "code_count": 175,
+  "enumerated_elementary_classes": 27526,
+  "analytic_cases": [
+    [
+      24,
+      43
+    ],
+    [
+      24,
+      147
+    ]
+  ],
+  "source_hashes_checked": 33,
+  "maxima": {
+    "16": 20,
+    "20": 25,
+    "24": 30
+  },
+  "bound_histograms": {
+    "16": {
+      "20": 1
+    },
+    "20": {
+      "23": 4,
+      "25": 2
+    },
+    "24": {
+      "25": 1,
+      "26": 61,
+      "27": 72,
+      "28": 28,
+      "30": 6
+    }
+  }
+}
+{"status": "PASS", "normalized_glue_count": 6, "glue_isometry_orbits": [[0, 1, 2, 3, 4, 5]], "excluded_exact_root_systems": ["A7^4 A1^12", "A7^5 A1^5", "A7^5 D4 A1", "A7^5 A2^2 A1"]}
+{"status": "PASS", "inner_anomaly_free_rank": 18, "classical_profiles_checked": 54, "witness_elements_including_identity": 262144}
+{"status": "PASS", "elementary_sylow_classes": 808, "upper_bound": 20, "histogram": {"18": 88, "19": 26, "16": 108, "17": 171, "15": 1, "10": 73, "12": 120, "11": 187, "13": 28, "20": 4, "14": 2}}
+verified lattice elements 262144
+verified lattice elements 524288
+verified lattice elements 786432
+verified lattice elements 1048576
+{"status": "PASS", "nonidentity_involutions": 1048575, "full_orbifold_anomaly_free_rank": 20, "inner_orbifold_anomaly_free_rank": 18}
+{"status": "PASS", "A1_E8_budgets": 2, "Z3_excluded_families": 2, "diagonal_realized_frontiers": 2}

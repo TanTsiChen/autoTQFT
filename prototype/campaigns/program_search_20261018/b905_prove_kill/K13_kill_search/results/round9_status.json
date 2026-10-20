@@ -1,0 +1,48 @@
+{
+  "status_line": "STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4",
+  "round": 9,
+  "classes_closed": 175,
+  "bw40_branches_closed": 0,
+  "task_complete": false,
+  "D9_quotient_classes_with_exact_maximum": 0,
+  "D9_signed_section_classes_completely_solved": 59,
+  "D9_containing_lattice_images": 516,
+  "D9_full_image_no_lift": 398,
+  "D9_full_image_rank_at_most25": 105,
+  "D9_remaining_full_images": 13,
+  "D9_proper_subimages_complete": false,
+  "branches": [
+    {
+      "branch": "D9",
+      "closed": false,
+      "full_rank_exact": null,
+      "round9_status": "full_signed_section_cover_and_partial_full_image_bounds"
+    },
+    {
+      "branch": "D8",
+      "closed": false,
+      "full_rank_exact": null,
+      "round9_status": "not_started"
+    },
+    {
+      "branch": "E7A2",
+      "closed": false,
+      "full_rank_exact": null,
+      "round9_status": "not_started"
+    },
+    {
+      "branch": "E7A1",
+      "closed": false,
+      "full_rank_exact": null,
+      "round9_status": "not_started"
+    }
+  ],
+  "base": {
+    "full_rank_exact": null,
+    "verified_lower_bound": 25,
+    "round9_status": "not_started"
+  },
+  "remaining_obligation": "All compatible lifts of proper subimages, all toral kernels, and joint cubic anomalies; 13 full containing images also still require anomaly analysis.",
+  "preserved_round7_ledger_sha256": "358a3d5875cccd174b7b401e9b36a716ef8e4681e8d9944019133f9483cc4227",
+  "verification_sha256": "3227fe99b7694360fda31adc3aa0ee894312e08efa37027b826c1060457ca47d"
+}

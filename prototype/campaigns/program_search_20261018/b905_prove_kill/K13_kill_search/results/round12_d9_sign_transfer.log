@@ -1,0 +1,4 @@
+Bad polynomials 683 Fourier bounds [(10, 249), (11, 322), (12, 334), (13, 357), (14, 404), (15, 497), (16, 683)]
+Transverse D40+ extension and rank-balanced restriction; every sign image excluded subject to independent replay
+Independent affine-flat cover and 65,535 direct Fourier sums verified
+PASS_ALL_SIGN_IMAGES_EXCLUDED_AT_ACTION_RANK26 rank-balanced frame transfer covers every pure-sign image

@@ -1,0 +1,1 @@
+Per-class SAT/RUP certificates and per-class anomaly polynomial files from rounds 8-12 (several hundred files, ~60 MB) are kept in the local campaign work directory; the verification summaries (*_verification.json) and rank/kernel ledgers here record their checked results.

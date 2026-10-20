@@ -1,0 +1,3595 @@
+{
+  "status": "ORDERED_SYMMETRIC_PENCIL_COVER",
+  "generators": [
+    [
+      16,
+      1,
+      2,
+      4,
+      8,
+      256,
+      2048,
+      8192,
+      16384,
+      32,
+      64,
+      128,
+      512,
+      1024,
+      4096
+    ],
+    [
+      1,
+      35,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      576,
+      1152,
+      2304,
+      4096,
+      8192,
+      16384
+    ]
+  ],
+  "first_form_orbits": [
+    {
+      "representative": 0,
+      "orbit_size": 1,
+      "stabilizer_order": 9999360,
+      "stabilizer_generators": [
+        [
+          16,
+          1,
+          2,
+          4,
+          8,
+          256,
+          2048,
+          8192,
+          16384,
+          32,
+          64,
+          128,
+          512,
+          1024,
+          4096
+        ],
+        [
+          1,
+          35,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          576,
+          1152,
+          2304,
+          4096,
+          8192,
+          16384
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 31
+        },
+        {
+          "representative": 3,
+          "orbit_size": 465
+        },
+        {
+          "representative": 7,
+          "orbit_size": 4340
+        },
+        {
+          "representative": 15,
+          "orbit_size": 13020
+        },
+        {
+          "representative": 31,
+          "orbit_size": 13888
+        },
+        {
+          "representative": 32,
+          "orbit_size": 155
+        },
+        {
+          "representative": 640,
+          "orbit_size": 868
+        }
+      ]
+    },
+    {
+      "representative": 1,
+      "orbit_size": 31,
+      "stabilizer_order": 322560,
+      "stabilizer_generators": [
+        [
+          1,
+          35,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          576,
+          1152,
+          2304,
+          4096,
+          8192,
+          16384
+        ],
+        [
+          1,
+          19899,
+          4,
+          8,
+          16408,
+          416,
+          64,
+          128,
+          384,
+          12864,
+          17536,
+          3456,
+          4096,
+          12288,
+          16384
+        ],
+        [
+          1,
+          273,
+          2355,
+          8533,
+          16793,
+          256,
+          288,
+          320,
+          384,
+          2080,
+          8256,
+          16512,
+          10848,
+          19616,
+          28864
+        ],
+        [
+          1,
+          2,
+          518,
+          1034,
+          16408,
+          32,
+          96,
+          160,
+          384,
+          512,
+          1024,
+          3072,
+          5632,
+          15360,
+          19456
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 1
+        },
+        {
+          "representative": 2,
+          "orbit_size": 30
+        },
+        {
+          "representative": 3,
+          "orbit_size": 30
+        },
+        {
+          "representative": 6,
+          "orbit_size": 420
+        },
+        {
+          "representative": 7,
+          "orbit_size": 420
+        },
+        {
+          "representative": 14,
+          "orbit_size": 3360
+        },
+        {
+          "representative": 15,
+          "orbit_size": 3360
+        },
+        {
+          "representative": 30,
+          "orbit_size": 6720
+        },
+        {
+          "representative": 31,
+          "orbit_size": 6720
+        },
+        {
+          "representative": 32,
+          "orbit_size": 15
+        },
+        {
+          "representative": 33,
+          "orbit_size": 15
+        },
+        {
+          "representative": 36,
+          "orbit_size": 420
+        },
+        {
+          "representative": 44,
+          "orbit_size": 2520
+        },
+        {
+          "representative": 60,
+          "orbit_size": 6720
+        },
+        {
+          "representative": 512,
+          "orbit_size": 140
+        },
+        {
+          "representative": 513,
+          "orbit_size": 140
+        },
+        {
+          "representative": 640,
+          "orbit_size": 420
+        },
+        {
+          "representative": 641,
+          "orbit_size": 420
+        },
+        {
+          "representative": 6144,
+          "orbit_size": 448
+        },
+        {
+          "representative": 6145,
+          "orbit_size": 448
+        }
+      ]
+    },
+    {
+      "representative": 3,
+      "orbit_size": 465,
+      "stabilizer_order": 21504,
+      "stabilizer_generators": [
+        [
+          1,
+          2,
+          11127,
+          8,
+          16,
+          32,
+          352,
+          128,
+          256,
+          2592,
+          1024,
+          2048,
+          21632,
+          10496,
+          16384
+        ],
+        [
+          1,
+          2,
+          518,
+          1034,
+          16408,
+          32,
+          96,
+          160,
+          384,
+          512,
+          1024,
+          3072,
+          5632,
+          15360,
+          19456
+        ],
+        [
+          1,
+          2,
+          32286,
+          8212,
+          69,
+          32,
+          480,
+          320,
+          64,
+          3584,
+          2560,
+          544,
+          23040,
+          13280,
+          8512
+        ],
+        [
+          1,
+          2,
+          4,
+          8,
+          28700,
+          32,
+          64,
+          128,
+          448,
+          512,
+          1024,
+          3584,
+          4096,
+          12288,
+          20480
+        ],
+        [
+          2,
+          1,
+          273,
+          1034,
+          5646,
+          32,
+          2080,
+          1024,
+          1536,
+          256,
+          160,
+          224,
+          18592,
+          26848,
+          4608
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 2
+        },
+        {
+          "representative": 3,
+          "orbit_size": 1
+        },
+        {
+          "representative": 4,
+          "orbit_size": 28
+        },
+        {
+          "representative": 5,
+          "orbit_size": 56
+        },
+        {
+          "representative": 7,
+          "orbit_size": 28
+        },
+        {
+          "representative": 12,
+          "orbit_size": 336
+        },
+        {
+          "representative": 13,
+          "orbit_size": 672
+        },
+        {
+          "representative": 15,
+          "orbit_size": 336
+        },
+        {
+          "representative": 28,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 29,
+          "orbit_size": 3584
+        },
+        {
+          "representative": 31,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 32,
+          "orbit_size": 1
+        },
+        {
+          "representative": 33,
+          "orbit_size": 2
+        },
+        {
+          "representative": 35,
+          "orbit_size": 1
+        },
+        {
+          "representative": 36,
+          "orbit_size": 28
+        },
+        {
+          "representative": 37,
+          "orbit_size": 56
+        },
+        {
+          "representative": 39,
+          "orbit_size": 28
+        },
+        {
+          "representative": 44,
+          "orbit_size": 336
+        },
+        {
+          "representative": 45,
+          "orbit_size": 672
+        },
+        {
+          "representative": 47,
+          "orbit_size": 336
+        },
+        {
+          "representative": 60,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 61,
+          "orbit_size": 3584
+        },
+        {
+          "representative": 63,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 64,
+          "orbit_size": 28
+        },
+        {
+          "representative": 65,
+          "orbit_size": 28
+        },
+        {
+          "representative": 66,
+          "orbit_size": 28
+        },
+        {
+          "representative": 67,
+          "orbit_size": 28
+        },
+        {
+          "representative": 72,
+          "orbit_size": 672
+        },
+        {
+          "representative": 74,
+          "orbit_size": 672
+        },
+        {
+          "representative": 88,
+          "orbit_size": 2688
+        },
+        {
+          "representative": 90,
+          "orbit_size": 2688
+        },
+        {
+          "representative": 576,
+          "orbit_size": 14
+        },
+        {
+          "representative": 577,
+          "orbit_size": 28
+        },
+        {
+          "representative": 579,
+          "orbit_size": 14
+        },
+        {
+          "representative": 584,
+          "orbit_size": 336
+        },
+        {
+          "representative": 585,
+          "orbit_size": 336
+        },
+        {
+          "representative": 600,
+          "orbit_size": 1344
+        },
+        {
+          "representative": 601,
+          "orbit_size": 1344
+        },
+        {
+          "representative": 640,
+          "orbit_size": 84
+        },
+        {
+          "representative": 641,
+          "orbit_size": 168
+        },
+        {
+          "representative": 643,
+          "orbit_size": 84
+        },
+        {
+          "representative": 656,
+          "orbit_size": 1344
+        },
+        {
+          "representative": 4096,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4097,
+          "orbit_size": 224
+        },
+        {
+          "representative": 4099,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4128,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4129,
+          "orbit_size": 224
+        },
+        {
+          "representative": 4131,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4352,
+          "orbit_size": 448
+        },
+        {
+          "representative": 4353,
+          "orbit_size": 448
+        },
+        {
+          "representative": 4354,
+          "orbit_size": 448
+        },
+        {
+          "representative": 4355,
+          "orbit_size": 448
+        },
+        {
+          "representative": 6400,
+          "orbit_size": 224
+        },
+        {
+          "representative": 6401,
+          "orbit_size": 448
+        },
+        {
+          "representative": 6403,
+          "orbit_size": 224
+        }
+      ]
+    },
+    {
+      "representative": 7,
+      "orbit_size": 4340,
+      "stabilizer_order": 2304,
+      "stabilizer_generators": [
+        [
+          1,
+          2,
+          4,
+          8,
+          28700,
+          32,
+          64,
+          128,
+          448,
+          512,
+          1024,
+          3584,
+          4096,
+          12288,
+          20480
+        ],
+        [
+          1,
+          2,
+          4,
+          4108,
+          8533,
+          32,
+          64,
+          192,
+          320,
+          512,
+          1536,
+          2592,
+          4096,
+          8256,
+          28864
+        ],
+        [
+          1,
+          2,
+          4,
+          10774,
+          1195,
+          32,
+          64,
+          352,
+          160,
+          512,
+          2560,
+          1056,
+          8704,
+          4672,
+          24416
+        ],
+        [
+          1,
+          2,
+          4,
+          28700,
+          5646,
+          32,
+          64,
+          448,
+          224,
+          512,
+          3584,
+          1536,
+          12288,
+          4608,
+          28160
+        ],
+        [
+          2,
+          1,
+          4,
+          10774,
+          8,
+          32,
+          512,
+          2560,
+          1024,
+          64,
+          352,
+          128,
+          8704,
+          4096,
+          21504
+        ],
+        [
+          4,
+          2,
+          1,
+          16,
+          1195,
+          512,
+          64,
+          8192,
+          4672,
+          32,
+          2048,
+          1056,
+          256,
+          160,
+          18688
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 3
+        },
+        {
+          "representative": 3,
+          "orbit_size": 3
+        },
+        {
+          "representative": 7,
+          "orbit_size": 1
+        },
+        {
+          "representative": 8,
+          "orbit_size": 24
+        },
+        {
+          "representative": 9,
+          "orbit_size": 72
+        },
+        {
+          "representative": 11,
+          "orbit_size": 72
+        },
+        {
+          "representative": 15,
+          "orbit_size": 24
+        },
+        {
+          "representative": 24,
+          "orbit_size": 192
+        },
+        {
+          "representative": 25,
+          "orbit_size": 576
+        },
+        {
+          "representative": 27,
+          "orbit_size": 576
+        },
+        {
+          "representative": 31,
+          "orbit_size": 192
+        },
+        {
+          "representative": 32,
+          "orbit_size": 3
+        },
+        {
+          "representative": 33,
+          "orbit_size": 6
+        },
+        {
+          "representative": 35,
+          "orbit_size": 3
+        },
+        {
+          "representative": 36,
+          "orbit_size": 3
+        },
+        {
+          "representative": 37,
+          "orbit_size": 6
+        },
+        {
+          "representative": 39,
+          "orbit_size": 3
+        },
+        {
+          "representative": 40,
+          "orbit_size": 72
+        },
+        {
+          "representative": 41,
+          "orbit_size": 144
+        },
+        {
+          "representative": 43,
+          "orbit_size": 72
+        },
+        {
+          "representative": 44,
+          "orbit_size": 72
+        },
+        {
+          "representative": 45,
+          "orbit_size": 144
+        },
+        {
+          "representative": 47,
+          "orbit_size": 72
+        },
+        {
+          "representative": 56,
+          "orbit_size": 576
+        },
+        {
+          "representative": 57,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 59,
+          "orbit_size": 576
+        },
+        {
+          "representative": 60,
+          "orbit_size": 576
+        },
+        {
+          "representative": 61,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 63,
+          "orbit_size": 576
+        },
+        {
+          "representative": 96,
+          "orbit_size": 3
+        },
+        {
+          "representative": 97,
+          "orbit_size": 3
+        },
+        {
+          "representative": 98,
+          "orbit_size": 6
+        },
+        {
+          "representative": 99,
+          "orbit_size": 6
+        },
+        {
+          "representative": 102,
+          "orbit_size": 3
+        },
+        {
+          "representative": 103,
+          "orbit_size": 3
+        },
+        {
+          "representative": 104,
+          "orbit_size": 72
+        },
+        {
+          "representative": 105,
+          "orbit_size": 72
+        },
+        {
+          "representative": 106,
+          "orbit_size": 144
+        },
+        {
+          "representative": 107,
+          "orbit_size": 144
+        },
+        {
+          "representative": 110,
+          "orbit_size": 72
+        },
+        {
+          "representative": 111,
+          "orbit_size": 72
+        },
+        {
+          "representative": 120,
+          "orbit_size": 576
+        },
+        {
+          "representative": 121,
+          "orbit_size": 576
+        },
+        {
+          "representative": 122,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 123,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 126,
+          "orbit_size": 576
+        },
+        {
+          "representative": 127,
+          "orbit_size": 576
+        },
+        {
+          "representative": 128,
+          "orbit_size": 36
+        },
+        {
+          "representative": 129,
+          "orbit_size": 36
+        },
+        {
+          "representative": 130,
+          "orbit_size": 72
+        },
+        {
+          "representative": 131,
+          "orbit_size": 72
+        },
+        {
+          "representative": 134,
+          "orbit_size": 36
+        },
+        {
+          "representative": 135,
+          "orbit_size": 36
+        },
+        {
+          "representative": 144,
+          "orbit_size": 576
+        },
+        {
+          "representative": 146,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 150,
+          "orbit_size": 576
+        },
+        {
+          "representative": 608,
+          "orbit_size": 1
+        },
+        {
+          "representative": 609,
+          "orbit_size": 3
+        },
+        {
+          "representative": 611,
+          "orbit_size": 3
+        },
+        {
+          "representative": 615,
+          "orbit_size": 1
+        },
+        {
+          "representative": 616,
+          "orbit_size": 24
+        },
+        {
+          "representative": 617,
+          "orbit_size": 72
+        },
+        {
+          "representative": 619,
+          "orbit_size": 72
+        },
+        {
+          "representative": 623,
+          "orbit_size": 24
+        },
+        {
+          "representative": 632,
+          "orbit_size": 192
+        },
+        {
+          "representative": 633,
+          "orbit_size": 576
+        },
+        {
+          "representative": 635,
+          "orbit_size": 576
+        },
+        {
+          "representative": 639,
+          "orbit_size": 192
+        },
+        {
+          "representative": 640,
+          "orbit_size": 36
+        },
+        {
+          "representative": 641,
+          "orbit_size": 36
+        },
+        {
+          "representative": 642,
+          "orbit_size": 72
+        },
+        {
+          "representative": 643,
+          "orbit_size": 72
+        },
+        {
+          "representative": 646,
+          "orbit_size": 36
+        },
+        {
+          "representative": 647,
+          "orbit_size": 36
+        },
+        {
+          "representative": 656,
+          "orbit_size": 576
+        },
+        {
+          "representative": 658,
+          "orbit_size": 1152
+        },
+        {
+          "representative": 662,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1152,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1153,
+          "orbit_size": 72
+        },
+        {
+          "representative": 1155,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1156,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1157,
+          "orbit_size": 72
+        },
+        {
+          "representative": 1159,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1168,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1169,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1172,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1173,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1216,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1217,
+          "orbit_size": 72
+        },
+        {
+          "representative": 1219,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1220,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1221,
+          "orbit_size": 72
+        },
+        {
+          "representative": 1223,
+          "orbit_size": 36
+        },
+        {
+          "representative": 1232,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1233,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1236,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1237,
+          "orbit_size": 576
+        },
+        {
+          "representative": 1280,
+          "orbit_size": 144
+        },
+        {
+          "representative": 1281,
+          "orbit_size": 288
+        },
+        {
+          "representative": 1283,
+          "orbit_size": 144
+        },
+        {
+          "representative": 1284,
+          "orbit_size": 144
+        },
+        {
+          "representative": 1285,
+          "orbit_size": 288
+        },
+        {
+          "representative": 1287,
+          "orbit_size": 144
+        },
+        {
+          "representative": 5248,
+          "orbit_size": 12
+        },
+        {
+          "representative": 5249,
+          "orbit_size": 36
+        },
+        {
+          "representative": 5251,
+          "orbit_size": 36
+        },
+        {
+          "representative": 5255,
+          "orbit_size": 12
+        },
+        {
+          "representative": 5264,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5265,
+          "orbit_size": 576
+        },
+        {
+          "representative": 5267,
+          "orbit_size": 576
+        },
+        {
+          "representative": 5271,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5280,
+          "orbit_size": 12
+        },
+        {
+          "representative": 5281,
+          "orbit_size": 36
+        },
+        {
+          "representative": 5283,
+          "orbit_size": 36
+        },
+        {
+          "representative": 5287,
+          "orbit_size": 12
+        },
+        {
+          "representative": 5376,
+          "orbit_size": 144
+        },
+        {
+          "representative": 5377,
+          "orbit_size": 144
+        },
+        {
+          "representative": 5378,
+          "orbit_size": 288
+        },
+        {
+          "representative": 5379,
+          "orbit_size": 288
+        },
+        {
+          "representative": 5382,
+          "orbit_size": 144
+        },
+        {
+          "representative": 5383,
+          "orbit_size": 144
+        },
+        {
+          "representative": 6528,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6529,
+          "orbit_size": 144
+        },
+        {
+          "representative": 6531,
+          "orbit_size": 144
+        },
+        {
+          "representative": 6535,
+          "orbit_size": 48
+        },
+        {
+          "representative": 16384,
+          "orbit_size": 64
+        },
+        {
+          "representative": 16385,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16387,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16391,
+          "orbit_size": 64
+        },
+        {
+          "representative": 16416,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16417,
+          "orbit_size": 384
+        },
+        {
+          "representative": 16419,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16420,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16421,
+          "orbit_size": 384
+        },
+        {
+          "representative": 16423,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16480,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16481,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16482,
+          "orbit_size": 384
+        },
+        {
+          "representative": 16483,
+          "orbit_size": 384
+        },
+        {
+          "representative": 16486,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16487,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16992,
+          "orbit_size": 64
+        },
+        {
+          "representative": 16993,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16995,
+          "orbit_size": 192
+        },
+        {
+          "representative": 16999,
+          "orbit_size": 64
+        }
+      ]
+    },
+    {
+      "representative": 15,
+      "orbit_size": 13020,
+      "stabilizer_order": 768,
+      "stabilizer_generators": [
+        [
+          1,
+          2,
+          4,
+          8,
+          28700,
+          32,
+          64,
+          128,
+          448,
+          512,
+          1024,
+          3584,
+          4096,
+          12288,
+          20480
+        ],
+        [
+          1,
+          2,
+          4,
+          8,
+          16408,
+          32,
+          64,
+          128,
+          384,
+          512,
+          1024,
+          3072,
+          4096,
+          12288,
+          16384
+        ],
+        [
+          1,
+          2,
+          4,
+          8,
+          16793,
+          32,
+          64,
+          128,
+          384,
+          512,
+          1024,
+          3104,
+          4096,
+          12352,
+          16512
+        ],
+        [
+          1,
+          2,
+          4,
+          8,
+          2066,
+          32,
+          64,
+          128,
+          288,
+          512,
+          1024,
+          2048,
+          4096,
+          8704,
+          17408
+        ],
+        [
+          2,
+          1,
+          4,
+          8,
+          28700,
+          32,
+          512,
+          1024,
+          3584,
+          64,
+          128,
+          448,
+          4096,
+          12288,
+          20480
+        ],
+        [
+          4,
+          1,
+          2,
+          8,
+          8533,
+          64,
+          512,
+          4096,
+          8256,
+          32,
+          128,
+          320,
+          1024,
+          2592,
+          20608
+        ],
+        [
+          8,
+          2,
+          1,
+          4,
+          10774,
+          1024,
+          128,
+          4096,
+          21504,
+          32,
+          512,
+          2560,
+          64,
+          352,
+          8704
+        ],
+        [
+          1195,
+          4301,
+          615,
+          5646,
+          32767,
+          5728,
+          5824,
+          4832,
+          23360,
+          5792,
+          1760,
+          26400,
+          5344,
+          15744,
+          26848
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 8
+        },
+        {
+          "representative": 3,
+          "orbit_size": 12
+        },
+        {
+          "representative": 7,
+          "orbit_size": 8
+        },
+        {
+          "representative": 15,
+          "orbit_size": 1
+        },
+        {
+          "representative": 16,
+          "orbit_size": 16
+        },
+        {
+          "representative": 17,
+          "orbit_size": 128
+        },
+        {
+          "representative": 19,
+          "orbit_size": 192
+        },
+        {
+          "representative": 23,
+          "orbit_size": 128
+        },
+        {
+          "representative": 31,
+          "orbit_size": 16
+        },
+        {
+          "representative": 32,
+          "orbit_size": 12
+        },
+        {
+          "representative": 33,
+          "orbit_size": 24
+        },
+        {
+          "representative": 35,
+          "orbit_size": 6
+        },
+        {
+          "representative": 36,
+          "orbit_size": 24
+        },
+        {
+          "representative": 37,
+          "orbit_size": 48
+        },
+        {
+          "representative": 39,
+          "orbit_size": 24
+        },
+        {
+          "representative": 44,
+          "orbit_size": 6
+        },
+        {
+          "representative": 45,
+          "orbit_size": 24
+        },
+        {
+          "representative": 47,
+          "orbit_size": 12
+        },
+        {
+          "representative": 48,
+          "orbit_size": 192
+        },
+        {
+          "representative": 49,
+          "orbit_size": 384
+        },
+        {
+          "representative": 51,
+          "orbit_size": 96
+        },
+        {
+          "representative": 52,
+          "orbit_size": 384
+        },
+        {
+          "representative": 53,
+          "orbit_size": 768
+        },
+        {
+          "representative": 55,
+          "orbit_size": 384
+        },
+        {
+          "representative": 60,
+          "orbit_size": 96
+        },
+        {
+          "representative": 61,
+          "orbit_size": 384
+        },
+        {
+          "representative": 63,
+          "orbit_size": 192
+        },
+        {
+          "representative": 96,
+          "orbit_size": 12
+        },
+        {
+          "representative": 98,
+          "orbit_size": 48
+        },
+        {
+          "representative": 99,
+          "orbit_size": 48
+        },
+        {
+          "representative": 102,
+          "orbit_size": 12
+        },
+        {
+          "representative": 103,
+          "orbit_size": 24
+        },
+        {
+          "representative": 104,
+          "orbit_size": 24
+        },
+        {
+          "representative": 105,
+          "orbit_size": 12
+        },
+        {
+          "representative": 106,
+          "orbit_size": 48
+        },
+        {
+          "representative": 107,
+          "orbit_size": 48
+        },
+        {
+          "representative": 111,
+          "orbit_size": 12
+        },
+        {
+          "representative": 112,
+          "orbit_size": 192
+        },
+        {
+          "representative": 114,
+          "orbit_size": 768
+        },
+        {
+          "representative": 115,
+          "orbit_size": 768
+        },
+        {
+          "representative": 118,
+          "orbit_size": 192
+        },
+        {
+          "representative": 119,
+          "orbit_size": 384
+        },
+        {
+          "representative": 120,
+          "orbit_size": 384
+        },
+        {
+          "representative": 121,
+          "orbit_size": 192
+        },
+        {
+          "representative": 122,
+          "orbit_size": 768
+        },
+        {
+          "representative": 123,
+          "orbit_size": 768
+        },
+        {
+          "representative": 127,
+          "orbit_size": 192
+        },
+        {
+          "representative": 224,
+          "orbit_size": 4
+        },
+        {
+          "representative": 225,
+          "orbit_size": 8
+        },
+        {
+          "representative": 226,
+          "orbit_size": 24
+        },
+        {
+          "representative": 227,
+          "orbit_size": 12
+        },
+        {
+          "representative": 230,
+          "orbit_size": 12
+        },
+        {
+          "representative": 231,
+          "orbit_size": 24
+        },
+        {
+          "representative": 238,
+          "orbit_size": 8
+        },
+        {
+          "representative": 239,
+          "orbit_size": 4
+        },
+        {
+          "representative": 240,
+          "orbit_size": 64
+        },
+        {
+          "representative": 241,
+          "orbit_size": 128
+        },
+        {
+          "representative": 242,
+          "orbit_size": 384
+        },
+        {
+          "representative": 243,
+          "orbit_size": 192
+        },
+        {
+          "representative": 246,
+          "orbit_size": 192
+        },
+        {
+          "representative": 247,
+          "orbit_size": 384
+        },
+        {
+          "representative": 254,
+          "orbit_size": 128
+        },
+        {
+          "representative": 255,
+          "orbit_size": 64
+        },
+        {
+          "representative": 256,
+          "orbit_size": 64
+        },
+        {
+          "representative": 257,
+          "orbit_size": 64
+        },
+        {
+          "representative": 258,
+          "orbit_size": 192
+        },
+        {
+          "representative": 259,
+          "orbit_size": 192
+        },
+        {
+          "representative": 262,
+          "orbit_size": 192
+        },
+        {
+          "representative": 263,
+          "orbit_size": 192
+        },
+        {
+          "representative": 270,
+          "orbit_size": 64
+        },
+        {
+          "representative": 271,
+          "orbit_size": 64
+        },
+        {
+          "representative": 608,
+          "orbit_size": 4
+        },
+        {
+          "representative": 609,
+          "orbit_size": 24
+        },
+        {
+          "representative": 611,
+          "orbit_size": 12
+        },
+        {
+          "representative": 617,
+          "orbit_size": 12
+        },
+        {
+          "representative": 619,
+          "orbit_size": 24
+        },
+        {
+          "representative": 623,
+          "orbit_size": 4
+        },
+        {
+          "representative": 624,
+          "orbit_size": 64
+        },
+        {
+          "representative": 625,
+          "orbit_size": 384
+        },
+        {
+          "representative": 627,
+          "orbit_size": 192
+        },
+        {
+          "representative": 633,
+          "orbit_size": 192
+        },
+        {
+          "representative": 635,
+          "orbit_size": 384
+        },
+        {
+          "representative": 639,
+          "orbit_size": 64
+        },
+        {
+          "representative": 640,
+          "orbit_size": 3
+        },
+        {
+          "representative": 643,
+          "orbit_size": 12
+        },
+        {
+          "representative": 646,
+          "orbit_size": 12
+        },
+        {
+          "representative": 655,
+          "orbit_size": 3
+        },
+        {
+          "representative": 656,
+          "orbit_size": 48
+        },
+        {
+          "representative": 659,
+          "orbit_size": 192
+        },
+        {
+          "representative": 662,
+          "orbit_size": 192
+        },
+        {
+          "representative": 671,
+          "orbit_size": 48
+        },
+        {
+          "representative": 672,
+          "orbit_size": 12
+        },
+        {
+          "representative": 673,
+          "orbit_size": 48
+        },
+        {
+          "representative": 675,
+          "orbit_size": 12
+        },
+        {
+          "representative": 677,
+          "orbit_size": 48
+        },
+        {
+          "representative": 684,
+          "orbit_size": 12
+        },
+        {
+          "representative": 685,
+          "orbit_size": 48
+        },
+        {
+          "representative": 687,
+          "orbit_size": 12
+        },
+        {
+          "representative": 688,
+          "orbit_size": 192
+        },
+        {
+          "representative": 689,
+          "orbit_size": 768
+        },
+        {
+          "representative": 691,
+          "orbit_size": 192
+        },
+        {
+          "representative": 693,
+          "orbit_size": 768
+        },
+        {
+          "representative": 700,
+          "orbit_size": 192
+        },
+        {
+          "representative": 701,
+          "orbit_size": 768
+        },
+        {
+          "representative": 703,
+          "orbit_size": 192
+        },
+        {
+          "representative": 736,
+          "orbit_size": 12
+        },
+        {
+          "representative": 742,
+          "orbit_size": 12
+        },
+        {
+          "representative": 743,
+          "orbit_size": 24
+        },
+        {
+          "representative": 744,
+          "orbit_size": 24
+        },
+        {
+          "representative": 745,
+          "orbit_size": 12
+        },
+        {
+          "representative": 751,
+          "orbit_size": 12
+        },
+        {
+          "representative": 752,
+          "orbit_size": 192
+        },
+        {
+          "representative": 758,
+          "orbit_size": 192
+        },
+        {
+          "representative": 759,
+          "orbit_size": 384
+        },
+        {
+          "representative": 760,
+          "orbit_size": 384
+        },
+        {
+          "representative": 761,
+          "orbit_size": 192
+        },
+        {
+          "representative": 767,
+          "orbit_size": 192
+        },
+        {
+          "representative": 768,
+          "orbit_size": 192
+        },
+        {
+          "representative": 769,
+          "orbit_size": 192
+        },
+        {
+          "representative": 770,
+          "orbit_size": 384
+        },
+        {
+          "representative": 771,
+          "orbit_size": 384
+        },
+        {
+          "representative": 774,
+          "orbit_size": 192
+        },
+        {
+          "representative": 775,
+          "orbit_size": 192
+        },
+        {
+          "representative": 776,
+          "orbit_size": 192
+        },
+        {
+          "representative": 777,
+          "orbit_size": 192
+        },
+        {
+          "representative": 778,
+          "orbit_size": 384
+        },
+        {
+          "representative": 779,
+          "orbit_size": 384
+        },
+        {
+          "representative": 782,
+          "orbit_size": 192
+        },
+        {
+          "representative": 783,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1728,
+          "orbit_size": 3
+        },
+        {
+          "representative": 1733,
+          "orbit_size": 12
+        },
+        {
+          "representative": 1743,
+          "orbit_size": 3
+        },
+        {
+          "representative": 1744,
+          "orbit_size": 48
+        },
+        {
+          "representative": 1749,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1759,
+          "orbit_size": 48
+        },
+        {
+          "representative": 1763,
+          "orbit_size": 6
+        },
+        {
+          "representative": 1772,
+          "orbit_size": 6
+        },
+        {
+          "representative": 1779,
+          "orbit_size": 96
+        },
+        {
+          "representative": 1788,
+          "orbit_size": 96
+        },
+        {
+          "representative": 1792,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1793,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1794,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1795,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1796,
+          "orbit_size": 384
+        },
+        {
+          "representative": 1797,
+          "orbit_size": 384
+        },
+        {
+          "representative": 1798,
+          "orbit_size": 384
+        },
+        {
+          "representative": 1799,
+          "orbit_size": 384
+        },
+        {
+          "representative": 1804,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1805,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1806,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1807,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2304,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2305,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2307,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2308,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2309,
+          "orbit_size": 384
+        },
+        {
+          "representative": 2316,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2317,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2319,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2368,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2369,
+          "orbit_size": 384
+        },
+        {
+          "representative": 2371,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2372,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2373,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2375,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2376,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2377,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2379,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2380,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2383,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2496,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2497,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2499,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2500,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2501,
+          "orbit_size": 384
+        },
+        {
+          "representative": 2508,
+          "orbit_size": 48
+        },
+        {
+          "representative": 2509,
+          "orbit_size": 192
+        },
+        {
+          "representative": 2511,
+          "orbit_size": 48
+        },
+        {
+          "representative": 5856,
+          "orbit_size": 1
+        },
+        {
+          "representative": 5871,
+          "orbit_size": 1
+        },
+        {
+          "representative": 5872,
+          "orbit_size": 16
+        },
+        {
+          "representative": 5887,
+          "orbit_size": 16
+        },
+        {
+          "representative": 5888,
+          "orbit_size": 64
+        },
+        {
+          "representative": 5889,
+          "orbit_size": 64
+        },
+        {
+          "representative": 5890,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5891,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5894,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5895,
+          "orbit_size": 192
+        },
+        {
+          "representative": 5902,
+          "orbit_size": 64
+        },
+        {
+          "representative": 5903,
+          "orbit_size": 64
+        },
+        {
+          "representative": 6400,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6403,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6404,
+          "orbit_size": 192
+        },
+        {
+          "representative": 6412,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6415,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6465,
+          "orbit_size": 384
+        },
+        {
+          "representative": 6469,
+          "orbit_size": 192
+        },
+        {
+          "representative": 6473,
+          "orbit_size": 192
+        },
+        {
+          "representative": 6592,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6595,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6596,
+          "orbit_size": 192
+        },
+        {
+          "representative": 6604,
+          "orbit_size": 48
+        },
+        {
+          "representative": 6607,
+          "orbit_size": 48
+        },
+        {
+          "representative": 26880,
+          "orbit_size": 8
+        },
+        {
+          "representative": 26881,
+          "orbit_size": 64
+        },
+        {
+          "representative": 26883,
+          "orbit_size": 48
+        },
+        {
+          "representative": 26887,
+          "orbit_size": 64
+        },
+        {
+          "representative": 26895,
+          "orbit_size": 8
+        },
+        {
+          "representative": 26912,
+          "orbit_size": 48
+        },
+        {
+          "representative": 26913,
+          "orbit_size": 192
+        },
+        {
+          "representative": 26915,
+          "orbit_size": 48
+        },
+        {
+          "representative": 26916,
+          "orbit_size": 192
+        },
+        {
+          "representative": 26917,
+          "orbit_size": 192
+        },
+        {
+          "representative": 26924,
+          "orbit_size": 48
+        },
+        {
+          "representative": 26927,
+          "orbit_size": 48
+        },
+        {
+          "representative": 27488,
+          "orbit_size": 8
+        },
+        {
+          "representative": 27491,
+          "orbit_size": 48
+        },
+        {
+          "representative": 27503,
+          "orbit_size": 8
+        }
+      ]
+    },
+    {
+      "representative": 31,
+      "orbit_size": 13888,
+      "stabilizer_order": 720,
+      "stabilizer_generators": [
+        [
+          2,
+          1,
+          4,
+          8,
+          16,
+          32,
+          512,
+          1024,
+          2048,
+          64,
+          128,
+          256,
+          4096,
+          8192,
+          16384
+        ],
+        [
+          4,
+          1,
+          2,
+          8,
+          16,
+          64,
+          512,
+          4096,
+          8192,
+          32,
+          128,
+          256,
+          1024,
+          2048,
+          16384
+        ],
+        [
+          8,
+          1,
+          2,
+          4,
+          16,
+          128,
+          1024,
+          4096,
+          16384,
+          32,
+          64,
+          256,
+          512,
+          2048,
+          8192
+        ],
+        [
+          4301,
+          5646,
+          615,
+          1195,
+          16,
+          1760,
+          5792,
+          5728,
+          24832,
+          5344,
+          4832,
+          26624,
+          5824,
+          10496,
+          18688
+        ],
+        [
+          16,
+          1,
+          2,
+          4,
+          8,
+          256,
+          2048,
+          8192,
+          16384,
+          32,
+          64,
+          128,
+          512,
+          1024,
+          4096
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 15
+        },
+        {
+          "representative": 3,
+          "orbit_size": 60
+        },
+        {
+          "representative": 7,
+          "orbit_size": 60
+        },
+        {
+          "representative": 15,
+          "orbit_size": 15
+        },
+        {
+          "representative": 31,
+          "orbit_size": 1
+        },
+        {
+          "representative": 32,
+          "orbit_size": 60
+        },
+        {
+          "representative": 33,
+          "orbit_size": 120
+        },
+        {
+          "representative": 35,
+          "orbit_size": 15
+        },
+        {
+          "representative": 36,
+          "orbit_size": 180
+        },
+        {
+          "representative": 37,
+          "orbit_size": 360
+        },
+        {
+          "representative": 39,
+          "orbit_size": 90
+        },
+        {
+          "representative": 44,
+          "orbit_size": 90
+        },
+        {
+          "representative": 45,
+          "orbit_size": 360
+        },
+        {
+          "representative": 47,
+          "orbit_size": 180
+        },
+        {
+          "representative": 60,
+          "orbit_size": 15
+        },
+        {
+          "representative": 61,
+          "orbit_size": 120
+        },
+        {
+          "representative": 63,
+          "orbit_size": 60
+        },
+        {
+          "representative": 96,
+          "orbit_size": 45
+        },
+        {
+          "representative": 98,
+          "orbit_size": 360
+        },
+        {
+          "representative": 99,
+          "orbit_size": 360
+        },
+        {
+          "representative": 102,
+          "orbit_size": 60
+        },
+        {
+          "representative": 103,
+          "orbit_size": 180
+        },
+        {
+          "representative": 104,
+          "orbit_size": 180
+        },
+        {
+          "representative": 106,
+          "orbit_size": 720
+        },
+        {
+          "representative": 107,
+          "orbit_size": 720
+        },
+        {
+          "representative": 111,
+          "orbit_size": 180
+        },
+        {
+          "representative": 120,
+          "orbit_size": 180
+        },
+        {
+          "representative": 121,
+          "orbit_size": 60
+        },
+        {
+          "representative": 122,
+          "orbit_size": 360
+        },
+        {
+          "representative": 123,
+          "orbit_size": 360
+        },
+        {
+          "representative": 127,
+          "orbit_size": 45
+        },
+        {
+          "representative": 226,
+          "orbit_size": 360
+        },
+        {
+          "representative": 227,
+          "orbit_size": 180
+        },
+        {
+          "representative": 230,
+          "orbit_size": 180
+        },
+        {
+          "representative": 231,
+          "orbit_size": 360
+        },
+        {
+          "representative": 238,
+          "orbit_size": 120
+        },
+        {
+          "representative": 239,
+          "orbit_size": 60
+        },
+        {
+          "representative": 240,
+          "orbit_size": 60
+        },
+        {
+          "representative": 241,
+          "orbit_size": 120
+        },
+        {
+          "representative": 242,
+          "orbit_size": 360
+        },
+        {
+          "representative": 243,
+          "orbit_size": 180
+        },
+        {
+          "representative": 246,
+          "orbit_size": 180
+        },
+        {
+          "representative": 247,
+          "orbit_size": 360
+        },
+        {
+          "representative": 480,
+          "orbit_size": 15
+        },
+        {
+          "representative": 481,
+          "orbit_size": 15
+        },
+        {
+          "representative": 482,
+          "orbit_size": 120
+        },
+        {
+          "representative": 483,
+          "orbit_size": 120
+        },
+        {
+          "representative": 486,
+          "orbit_size": 180
+        },
+        {
+          "representative": 487,
+          "orbit_size": 180
+        },
+        {
+          "representative": 494,
+          "orbit_size": 120
+        },
+        {
+          "representative": 495,
+          "orbit_size": 120
+        },
+        {
+          "representative": 510,
+          "orbit_size": 15
+        },
+        {
+          "representative": 511,
+          "orbit_size": 15
+        },
+        {
+          "representative": 608,
+          "orbit_size": 20
+        },
+        {
+          "representative": 609,
+          "orbit_size": 180
+        },
+        {
+          "representative": 611,
+          "orbit_size": 45
+        },
+        {
+          "representative": 617,
+          "orbit_size": 180
+        },
+        {
+          "representative": 619,
+          "orbit_size": 180
+        },
+        {
+          "representative": 633,
+          "orbit_size": 45
+        },
+        {
+          "representative": 635,
+          "orbit_size": 180
+        },
+        {
+          "representative": 639,
+          "orbit_size": 20
+        },
+        {
+          "representative": 640,
+          "orbit_size": 45
+        },
+        {
+          "representative": 643,
+          "orbit_size": 180
+        },
+        {
+          "representative": 646,
+          "orbit_size": 180
+        },
+        {
+          "representative": 655,
+          "orbit_size": 45
+        },
+        {
+          "representative": 656,
+          "orbit_size": 45
+        },
+        {
+          "representative": 659,
+          "orbit_size": 180
+        },
+        {
+          "representative": 662,
+          "orbit_size": 180
+        },
+        {
+          "representative": 671,
+          "orbit_size": 45
+        },
+        {
+          "representative": 672,
+          "orbit_size": 180
+        },
+        {
+          "representative": 673,
+          "orbit_size": 720
+        },
+        {
+          "representative": 675,
+          "orbit_size": 180
+        },
+        {
+          "representative": 677,
+          "orbit_size": 720
+        },
+        {
+          "representative": 684,
+          "orbit_size": 180
+        },
+        {
+          "representative": 685,
+          "orbit_size": 720
+        },
+        {
+          "representative": 687,
+          "orbit_size": 180
+        },
+        {
+          "representative": 688,
+          "orbit_size": 180
+        },
+        {
+          "representative": 689,
+          "orbit_size": 720
+        },
+        {
+          "representative": 691,
+          "orbit_size": 180
+        },
+        {
+          "representative": 693,
+          "orbit_size": 720
+        },
+        {
+          "representative": 700,
+          "orbit_size": 180
+        },
+        {
+          "representative": 701,
+          "orbit_size": 720
+        },
+        {
+          "representative": 703,
+          "orbit_size": 180
+        },
+        {
+          "representative": 736,
+          "orbit_size": 180
+        },
+        {
+          "representative": 744,
+          "orbit_size": 360
+        },
+        {
+          "representative": 745,
+          "orbit_size": 180
+        },
+        {
+          "representative": 758,
+          "orbit_size": 180
+        },
+        {
+          "representative": 759,
+          "orbit_size": 360
+        },
+        {
+          "representative": 767,
+          "orbit_size": 180
+        },
+        {
+          "representative": 896,
+          "orbit_size": 180
+        },
+        {
+          "representative": 898,
+          "orbit_size": 360
+        },
+        {
+          "representative": 902,
+          "orbit_size": 90
+        },
+        {
+          "representative": 903,
+          "orbit_size": 90
+        },
+        {
+          "representative": 904,
+          "orbit_size": 360
+        },
+        {
+          "representative": 905,
+          "orbit_size": 360
+        },
+        {
+          "representative": 906,
+          "orbit_size": 720
+        },
+        {
+          "representative": 907,
+          "orbit_size": 720
+        },
+        {
+          "representative": 910,
+          "orbit_size": 360
+        },
+        {
+          "representative": 911,
+          "orbit_size": 360
+        },
+        {
+          "representative": 920,
+          "orbit_size": 90
+        },
+        {
+          "representative": 921,
+          "orbit_size": 90
+        },
+        {
+          "representative": 923,
+          "orbit_size": 360
+        },
+        {
+          "representative": 927,
+          "orbit_size": 180
+        },
+        {
+          "representative": 928,
+          "orbit_size": 180
+        },
+        {
+          "representative": 930,
+          "orbit_size": 180
+        },
+        {
+          "representative": 932,
+          "orbit_size": 360
+        },
+        {
+          "representative": 933,
+          "orbit_size": 180
+        },
+        {
+          "representative": 938,
+          "orbit_size": 720
+        },
+        {
+          "representative": 939,
+          "orbit_size": 720
+        },
+        {
+          "representative": 940,
+          "orbit_size": 720
+        },
+        {
+          "representative": 941,
+          "orbit_size": 720
+        },
+        {
+          "representative": 954,
+          "orbit_size": 180
+        },
+        {
+          "representative": 955,
+          "orbit_size": 360
+        },
+        {
+          "representative": 957,
+          "orbit_size": 180
+        },
+        {
+          "representative": 959,
+          "orbit_size": 180
+        },
+        {
+          "representative": 992,
+          "orbit_size": 60
+        },
+        {
+          "representative": 994,
+          "orbit_size": 180
+        },
+        {
+          "representative": 995,
+          "orbit_size": 180
+        },
+        {
+          "representative": 998,
+          "orbit_size": 90
+        },
+        {
+          "representative": 999,
+          "orbit_size": 45
+        },
+        {
+          "representative": 1000,
+          "orbit_size": 360
+        },
+        {
+          "representative": 1002,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1003,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1007,
+          "orbit_size": 360
+        },
+        {
+          "representative": 1016,
+          "orbit_size": 45
+        },
+        {
+          "representative": 1017,
+          "orbit_size": 90
+        },
+        {
+          "representative": 1018,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1019,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1023,
+          "orbit_size": 60
+        },
+        {
+          "representative": 1728,
+          "orbit_size": 15
+        },
+        {
+          "representative": 1733,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1743,
+          "orbit_size": 45
+        },
+        {
+          "representative": 1744,
+          "orbit_size": 45
+        },
+        {
+          "representative": 1749,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1759,
+          "orbit_size": 15
+        },
+        {
+          "representative": 1860,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1863,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1865,
+          "orbit_size": 360
+        },
+        {
+          "representative": 1869,
+          "orbit_size": 360
+        },
+        {
+          "representative": 1880,
+          "orbit_size": 180
+        },
+        {
+          "representative": 1883,
+          "orbit_size": 180
+        },
+        {
+          "representative": 4065,
+          "orbit_size": 60
+        },
+        {
+          "representative": 4067,
+          "orbit_size": 15
+        },
+        {
+          "representative": 4069,
+          "orbit_size": 180
+        },
+        {
+          "representative": 4077,
+          "orbit_size": 180
+        },
+        {
+          "representative": 4092,
+          "orbit_size": 15
+        },
+        {
+          "representative": 4093,
+          "orbit_size": 60
+        },
+        {
+          "representative": 5856,
+          "orbit_size": 15
+        },
+        {
+          "representative": 5887,
+          "orbit_size": 15
+        },
+        {
+          "representative": 6624,
+          "orbit_size": 15
+        },
+        {
+          "representative": 6655,
+          "orbit_size": 15
+        },
+        {
+          "representative": 7040,
+          "orbit_size": 12
+        },
+        {
+          "representative": 7071,
+          "orbit_size": 12
+        },
+        {
+          "representative": 32736,
+          "orbit_size": 1
+        },
+        {
+          "representative": 32767,
+          "orbit_size": 1
+        }
+      ]
+    },
+    {
+      "representative": 32,
+      "orbit_size": 155,
+      "stabilizer_order": 64512,
+      "stabilizer_generators": [
+        [
+          2,
+          1,
+          4,
+          8,
+          16,
+          32,
+          512,
+          1024,
+          2048,
+          64,
+          128,
+          256,
+          4096,
+          8192,
+          16384
+        ],
+        [
+          2,
+          1,
+          8,
+          4,
+          16,
+          32,
+          1024,
+          512,
+          2048,
+          128,
+          64,
+          256,
+          4096,
+          16384,
+          8192
+        ],
+        [
+          2,
+          1,
+          16,
+          4,
+          8,
+          32,
+          2048,
+          512,
+          1024,
+          256,
+          64,
+          128,
+          8192,
+          16384,
+          4096
+        ],
+        [
+          1,
+          35,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          576,
+          1152,
+          2304,
+          4096,
+          8192,
+          16384
+        ],
+        [
+          2,
+          1,
+          273,
+          8,
+          4,
+          32,
+          2080,
+          1024,
+          512,
+          256,
+          128,
+          64,
+          16512,
+          8256,
+          4096
+        ],
+        [
+          1,
+          2,
+          16,
+          16408,
+          4,
+          32,
+          256,
+          384,
+          64,
+          2048,
+          3072,
+          512,
+          16384,
+          8192,
+          12288
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 3
+        },
+        {
+          "representative": 3,
+          "orbit_size": 3
+        },
+        {
+          "representative": 4,
+          "orbit_size": 28
+        },
+        {
+          "representative": 5,
+          "orbit_size": 84
+        },
+        {
+          "representative": 7,
+          "orbit_size": 84
+        },
+        {
+          "representative": 12,
+          "orbit_size": 336
+        },
+        {
+          "representative": 13,
+          "orbit_size": 1008
+        },
+        {
+          "representative": 15,
+          "orbit_size": 1008
+        },
+        {
+          "representative": 28,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 29,
+          "orbit_size": 5376
+        },
+        {
+          "representative": 31,
+          "orbit_size": 5376
+        },
+        {
+          "representative": 32,
+          "orbit_size": 1
+        },
+        {
+          "representative": 36,
+          "orbit_size": 28
+        },
+        {
+          "representative": 44,
+          "orbit_size": 336
+        },
+        {
+          "representative": 60,
+          "orbit_size": 1792
+        },
+        {
+          "representative": 64,
+          "orbit_size": 42
+        },
+        {
+          "representative": 65,
+          "orbit_size": 42
+        },
+        {
+          "representative": 66,
+          "orbit_size": 84
+        },
+        {
+          "representative": 72,
+          "orbit_size": 1008
+        },
+        {
+          "representative": 74,
+          "orbit_size": 1008
+        },
+        {
+          "representative": 88,
+          "orbit_size": 4032
+        },
+        {
+          "representative": 90,
+          "orbit_size": 4032
+        },
+        {
+          "representative": 640,
+          "orbit_size": 84
+        },
+        {
+          "representative": 641,
+          "orbit_size": 252
+        },
+        {
+          "representative": 656,
+          "orbit_size": 1344
+        },
+        {
+          "representative": 4096,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4097,
+          "orbit_size": 336
+        },
+        {
+          "representative": 4099,
+          "orbit_size": 336
+        },
+        {
+          "representative": 4128,
+          "orbit_size": 112
+        },
+        {
+          "representative": 4352,
+          "orbit_size": 672
+        },
+        {
+          "representative": 4353,
+          "orbit_size": 672
+        },
+        {
+          "representative": 4354,
+          "orbit_size": 1344
+        }
+      ]
+    },
+    {
+      "representative": 640,
+      "orbit_size": 868,
+      "stabilizer_order": 11520,
+      "stabilizer_generators": [
+        [
+          2,
+          1,
+          8,
+          4,
+          16,
+          32,
+          1024,
+          512,
+          2048,
+          128,
+          64,
+          256,
+          4096,
+          16384,
+          8192
+        ],
+        [
+          2,
+          1,
+          137,
+          4,
+          16,
+          32,
+          1056,
+          512,
+          2048,
+          128,
+          64,
+          256,
+          4160,
+          16640,
+          8192
+        ],
+        [
+          1,
+          2,
+          518,
+          8,
+          273,
+          32,
+          96,
+          128,
+          256,
+          512,
+          1024,
+          2080,
+          5120,
+          10336,
+          16512
+        ],
+        [
+          1,
+          2,
+          69,
+          1034,
+          16,
+          32,
+          64,
+          160,
+          256,
+          544,
+          1024,
+          2048,
+          4768,
+          8448,
+          18432
+        ],
+        [
+          2,
+          35,
+          8,
+          4108,
+          16,
+          32,
+          1024,
+          1536,
+          2048,
+          1152,
+          1728,
+          2304,
+          4096,
+          16384,
+          24576
+        ],
+        [
+          2,
+          1,
+          8,
+          4,
+          8212,
+          32,
+          1024,
+          512,
+          2560,
+          128,
+          64,
+          320,
+          4096,
+          20480,
+          8192
+        ],
+        [
+          8,
+          4,
+          2,
+          1,
+          273,
+          4096,
+          1024,
+          128,
+          16512,
+          512,
+          64,
+          8256,
+          32,
+          2080,
+          256
+        ]
+      ],
+      "second_form_orbits": [
+        {
+          "representative": 0,
+          "orbit_size": 1
+        },
+        {
+          "representative": 1,
+          "orbit_size": 15
+        },
+        {
+          "representative": 3,
+          "orbit_size": 45
+        },
+        {
+          "representative": 6,
+          "orbit_size": 60
+        },
+        {
+          "representative": 7,
+          "orbit_size": 180
+        },
+        {
+          "representative": 15,
+          "orbit_size": 45
+        },
+        {
+          "representative": 16,
+          "orbit_size": 16
+        },
+        {
+          "representative": 17,
+          "orbit_size": 240
+        },
+        {
+          "representative": 19,
+          "orbit_size": 720
+        },
+        {
+          "representative": 22,
+          "orbit_size": 960
+        },
+        {
+          "representative": 23,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 31,
+          "orbit_size": 720
+        },
+        {
+          "representative": 32,
+          "orbit_size": 15
+        },
+        {
+          "representative": 36,
+          "orbit_size": 180
+        },
+        {
+          "representative": 44,
+          "orbit_size": 180
+        },
+        {
+          "representative": 45,
+          "orbit_size": 180
+        },
+        {
+          "representative": 48,
+          "orbit_size": 240
+        },
+        {
+          "representative": 52,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 60,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 61,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 110,
+          "orbit_size": 60
+        },
+        {
+          "representative": 126,
+          "orbit_size": 960
+        },
+        {
+          "representative": 128,
+          "orbit_size": 20
+        },
+        {
+          "representative": 134,
+          "orbit_size": 15
+        },
+        {
+          "representative": 144,
+          "orbit_size": 320
+        },
+        {
+          "representative": 150,
+          "orbit_size": 240
+        },
+        {
+          "representative": 256,
+          "orbit_size": 120
+        },
+        {
+          "representative": 257,
+          "orbit_size": 120
+        },
+        {
+          "representative": 258,
+          "orbit_size": 720
+        },
+        {
+          "representative": 262,
+          "orbit_size": 720
+        },
+        {
+          "representative": 264,
+          "orbit_size": 960
+        },
+        {
+          "representative": 266,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 270,
+          "orbit_size": 2880
+        },
+        {
+          "representative": 640,
+          "orbit_size": 1
+        },
+        {
+          "representative": 656,
+          "orbit_size": 16
+        },
+        {
+          "representative": 672,
+          "orbit_size": 15
+        },
+        {
+          "representative": 688,
+          "orbit_size": 240
+        },
+        {
+          "representative": 768,
+          "orbit_size": 120
+        },
+        {
+          "representative": 769,
+          "orbit_size": 120
+        },
+        {
+          "representative": 776,
+          "orbit_size": 960
+        },
+        {
+          "representative": 1216,
+          "orbit_size": 12
+        },
+        {
+          "representative": 1232,
+          "orbit_size": 192
+        },
+        {
+          "representative": 1280,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1281,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1282,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1283,
+          "orbit_size": 720
+        },
+        {
+          "representative": 1284,
+          "orbit_size": 2880
+        }
+      ]
+    }
+  ],
+  "ordered_matrix_pair_orbits": 686,
+  "ordered_matrix_pairs_covered": 1073741824,
+  "full_branch_closed": false,
+  "maximum_resident_set_bytes": 91111424,
+  "source_sha256": {
+    "results/round11_d9_polynomial_orbits.gapdata": "a51fb8f947ea45cc345e3c7db70678d312f573f8e781bbcf9f6fd7299b696b59"
+  }
+}

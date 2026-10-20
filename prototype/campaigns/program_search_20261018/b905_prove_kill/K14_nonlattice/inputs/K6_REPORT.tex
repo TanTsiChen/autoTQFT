@@ -1,0 +1,1600 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\SU}{\operatorname{SU}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\af}{r_2^0}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\title{K6: non-lattice holomorphic VOAs at central charge 24}
+\author{Central quotients, involution anomalies, and finite verification}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status: no KILL; all 23 assigned cases excluded.}
+The supplied validity report leaves 23 non-lattice, nonzero-weight-one
+cases open. This report excludes rank sixteen in all twenty-three:
+\[
+ 2,5,7,16,17,18,19,20,25,26,31,33,34,38,39,40,44,47,48,50,52,53,56.
+\]
+The continuation closes the last three cases with
+\[
+ \boxed{\af(V_5)=15,\qquad\af(V_{16})\leq15,\qquad\af(V_{25})\leq15.}
+\]
+An explicit anomaly-free rank-fifteen action is verified in No.~5,
+$A_{1,2}^{16}$. The continuation now proves this is the maximum rank,
+including mixed inner/outer actions. No rank-sixteen action has been found.
+Thus the requested elimination of all 23 cases is complete.
+Combining the new exclusions with the 23 exclusions supplied as input
+accounts for all 46 non-lattice, nonzero-weight-one cases in the BLS
+tables. This is not a proof of B905 for all charge-24 VOAs: the lattice
+cases still open in the supplied reports are outside this task.
+The Monster rank fifteen is taken as settled, as instructed, and is not
+recomputed or used to replace any non-lattice calculation.
+
+\section{Exact input and source accounting}
+\noindent\textbf{Continuation checkpoint.}
+The present continuation reopens Nos.~5, 16 and 25 using explicit
+lattice-orbifold realizations and projective representation constraints.
+The starting bounds were $21,24,23$. No.~5 is now closed by the code
+bound and rank-preserving orbifold argument below. The full anomaly,
+including mixed inner/outer terms, is essential to that argument.
+The explicit glue and projective calculations also close Nos.~16 and 25
+below. The full anomaly is used through rank-preserving orbifold
+duality, rather than by assuming that an outer lift has the anomaly of
+its permutation or that a central extension splits.
+
+The open numbers are read from the final table and the explicit list in
+\path{inputs/B905_VALIDITY.tex}, and cross-checked against
+\path{inputs/A11_results/schellekens_bounds.json}:
+\[
+2,5,7,16,17,18,19,20,25,26,31,33,34,38,39,40,44,47,48,50,52,53,56.
+\]
+Numbers throughout are the No.~column of BLS, not a newly assigned ordering.
+We use arXiv:2203.15992v3 \cite{BLS}. Its Theorem~1.1 and Table~1,
+p.~4, say that
+\[
+ K(V)=\ker(\Aut(V)\longrightarrow\Aut(V_1))\subseteq\Inn(V),
+ \qquad \Out(V)=\Aut(V)/\Inn(V).
+\]
+In particular, $K(V)$ is \emph{not} the outer group. The connected compact
+form of $\Inn(V)$ is $\widetilde G/C$, where $\widetilde G$ is the
+product of simply connected compact groups and $C$ is central. BLS does
+not assert a splitting of the automorphism-group extension.
+
+BLS Proposition~3.12 and its proof, pp.~17--18, identify the kernel of
+$h\mapsto\exp(2\pi i h_0)$ with the orbit lattice $L$. Consequently
+\begin{equation}\label{cover}
+ C=L/\bigoplus_i\sqrt{k_i}Q_i^\vee,
+ \qquad Z(\widetilde G)/C=K(V).
+\end{equation}
+Here roots have long-root norm two; the lattice and level factors are
+essential. The proof of Proposition~3.12 also gives
+$K(V)=\widetilde Q^*/L$, with
+$\widetilde Q=\bigoplus_i k_i^{-1/2}Q_i$.
+The following table transcribes the exact group entries. Table~26,
+pp.~41--42, supplies $\Out_1$, the factor-preserving subgroup, and
+$\Out_2$, the permutation quotient. The other cited table supplies
+$K$ and $\Out$ for that same row.
+\input{results/source_table.tex}
+
+For genus B, BLS Section~5.1 and Tables~5--6, pp.~25--27, give
+\begin{equation}\label{genusB}
+ \rk L=16,\qquad L^*/L\cong C_2^{10},\qquad U=\sqrt2L^*.
+\end{equation}
+For No.~2, Table~13, p.~32, gives $L=\sqrt2D_{12}$ and
+$\Out=M_{12}$. For Nos.~7 and 18, the glue generators in Table~15,
+p.~35, are used explicitly below. A discrepancy involving No.~19 in
+that table is isolated in Section~\ref{no19}; its exclusion does not
+require choosing a side of that discrepancy.
+
+\section{Anomaly and rank tools}
+Write $m_2(G)$ for ordinary elementary abelian 2-rank, and $\af(G)$
+for the rank bound with the specified VOA levels and anomaly restriction.
+For any elementary $E\leq\Aut(V)$,
+\begin{equation}\label{extension}
+ \rk E\leq\af(\Inn(V))+m_2(\Out(V)).
+\end{equation}
+More generally, for a homomorphism $G\to H$ with kernel $N$,
+\begin{equation}\label{fibre}
+ \rk E\leq\af(N)+m_2(H).
+\end{equation}
+Only the kernel must be anomaly-free in this inequality: anomalies
+in different projected factors are allowed to cancel. Finite components
+of a kernel must be counted. An odd central isogeny causes no problem:
+the inverse image of an elementary 2-group has a unique Sylow 2-subgroup
+isomorphic to it, and the pulled-back VOA action has the same anomaly.
+
+Li's inner-twist formula \cite[Proposition~4.1]{Li} gives
+\[
+ L_0^{(h)}=L_0+h_0+\tfrac12\langle h,h\rangle.
+\]
+If $g=\exp(2\pi i h_0)$ is an involution, $2h\in L$, so all its
+twisted weights belong to
+$\langle h,h\rangle/2+\tfrac12\mathbb Z$. Its cyclic anomaly is
+\begin{equation}\label{anomaly}
+ a(g)=2\langle h,h\rangle\pmod2.
+\end{equation}
+For $h=\beta/2$, $\beta\in L$, this is
+$q(\beta)=\beta^2/2\pmod2$ on $L/2L$.
+We use the all-involutions criterion in the question; checking only
+generators would not suffice.
+
+Equation~\eqref{genusB} implies that the polar form of this toral
+quadratic space has rank six and radical dimension ten. Therefore every
+anomaly-free \emph{toral} elementary group in every genus B case has rank
+at most $10+3=13$. This does not exclude non-toral groups.
+
+The ordinary compact-group ranks used below are Chen's
+Theorems~9.2, 9.3, 9.5, 10.1, 11.1 and 11.2 \cite{Chen};
+$m_2(E_{7,\mathrm{ad}})=8$ is also recorded in ADL Table~6 \cite{ADL}.
+In particular,
+\[
+\begin{array}{c|rrrrrrrr}
+G&\mathrm{PSU}(6)&\mathrm{PSU}(8)&\mathrm{PSU}(10)&\mathrm{PSO}(8)
+ &\mathrm{PSp}(5)&\mathrm{PSp}(6)&\mathrm{PSp}(10)&F_4\\\hline
+m_2(G)&5&7&9&6&6&7&11&5.
+\end{array}
+\]
+
+\begin{lemma}\label{smallanomaly}
+At odd level, an anomaly-free elementary subgroup of $\Spin(N)$
+projects to a triply even binary sign code of length $N$, with a kernel
+of rank at most one. At level one, $\af(\Sp(n))=n-1$ and
+$\af(\SU(6))=2$. At even level every involution of a simply connected
+group of type A, B, C or D has zero cyclic anomaly.
+\end{lemma}
+\begin{proof}
+Commuting involutions in $\SO(N)$ are simultaneously diagonal signs.
+A Clifford lift of weight $w$ squares to one precisely when
+$4\mid w$; its anomaly is $kw/4\pmod2$ at level $k$.
+The central lift changes this by an even integer. Thus odd $k$ requires
+$8\mid w$. For $N<16$, the Griesmer bound with minimum distance eight
+gives the code-dimension bounds
+\[
+\begin{array}{c|rrrrrr}N&7&9&11&12&13&14\\\hline
+\dim D\text{ at most}&0&1&1&2&2&3.
+\end{array}
+\]
+For symplectic groups, an elementary group is toral; its involutions
+have $j$ quaternionic negative signs and anomaly $kj\pmod2$.
+For $\SU(6)$ the toral quadratic space is $A_5/2A_5$, of Witt index
+two. The exact calculation in \path{scripts/check_bounds.py} gives
+polar rank four, radical dimension one and zero Gauss sum.
+Finally the simply connected cocharacter lattices of these types are
+even; multiplying the level by an even integer annihilates
+\eqref{anomaly} for every conjugacy class of involutions.
+\end{proof}
+
+\clearpage
+\section{Per-VOA results}
+In the following table $I$ is an upper bound on anomaly-free inner
+rank, $o=m_2(\Out(V))$, and $b$ is the final bound. A bound smaller
+than $I+o$ uses factor orbits or the full-anomaly orbifold argument.
+Some $I$ values remain deliberately coarse ordinary bounds. There are
+no unresolved rows in the final table.
+\begingroup\small
+\input{results/verdict_table.tex}
+\endgroup
+The table is generated from \path{scripts/make_verdicts.py}; its 23
+numbers are asserted to equal exactly the open input list.
+
+\section{The many-$A_1$ and many-$A_3$ cases}
+\subsection{No. 2: $A_{1,4}^{12}$}\label{a1-four}
+From $L=\sqrt2D_{12}$ and the simply connected cocharacter lattice
+$2\sqrt2\mathbb Z^{12}$,
+\[
+ \Inn(V)=\SU(2)^{12}/C_{\mathrm{even}},\qquad
+ C_{\mathrm{even}}=\{x\in\F^{12}:\wt(x)\equiv0\pmod2\}.
+\]
+Thus all factor centers are identified. In each $\SO(3)$ projection
+an elementary subgroup lies in a Klein four group. Its inverse image
+lies in $Q_8$, and the resulting common-center product has the
+nondegenerate commutator form on $\F^{24}$. Hence inner rank is at most
+$12+1=13$.
+
+Let an elementary outer image have rank $d$, with $f$ singleton
+orbits and $t$ other orbits on the twelve factors. Centralizing a lift
+determines a projection at every position in an orbit from one
+representative. Inner twists do not change the commutator pairing.
+On a singleton the isotropic contribution is at most one; on an even
+orbit it is at most two. Including the common central involution gives
+\begin{equation}\label{m12bound}
+ \rk E\leq1+f+2t+d.
+\end{equation}
+The GAP computation enumerates all 25 elementary subgroup classes in
+a Sylow subgroup of $M_{12}$ of order 64. The rank-three profiles are
+$(2,2,2,2,4)$, $(4,4,4)$ and $(4,8)$; their bounds are $14,10,8$.
+The maximum over every rank is fifteen, attained as a bound for the
+rank-two profile $(2,2,2,2,2,2)$. Thus No.~2 is excluded, already by
+ordinary group theory. Its inner involutions in fact all have zero
+anomaly: the order-two condition is even quaternionic support and
+level four gives that support weight modulo two in \eqref{anomaly}.
+
+\subsection{No. 7: $A_{3,4}^{3}A_{1,2}$}\label{a3-four}
+Table~15 gives $C=\langle(z_1,-1),(z_2,-1),(z_3,-1)\rangle
+\cong C_4^3$ in $\SU(4)^3\times\SU(2)$, where $z_i$ generates
+the corresponding order-four center. Dividing first by $z_i^2$ gives
+\[
+ G=(\SO(6)^3\times\Sp(1))/C_{\mathrm{even}}.
+\]
+If $X,Y\in\SO(6)$ satisfy $X^2,Y^2\in\{I,-I\}$, they cannot
+anticommute. If either squares to $I$, its $+1,-1$ eigenspaces would
+both have dimension three, giving determinant $-1$. If both square
+to $-I$, they make $\mathbb R^6$ quaternionic, which is impossible.
+Therefore the inverse images of an elementary subgroup in all three
+$\SO(6)$ factors commute. The even-center relation then forces
+commutation in $\Sp(1)$ too.
+
+A real-sign $\SO(6)$ factor contributes at most four projective
+dimensions. If its commuting lifts include a complex structure, they
+lie in $U(3)$ and contribute at most three. The $\Sp(1)$ factor
+contributes at most one projective dimension. Whenever a complex
+structure occurs, the square condition supplies a nonzero linear
+equation. Adding the common center gives at most thirteen in every
+case. Table~16 has $\Out=C_2^2:S_3\cong S_4$, of 2-rank two.
+Thus $\af(V)\leq15$.
+
+\subsection{No. 5: an explicit rank-fifteen witness}\label{a1-two-open}
+Let $R=\mathrm{RM}(1,4)\leq\F^{16}$ be the evaluation code of affine
+linear functions on $\F^4$, and $C=R^\perp=\mathrm{RM}(2,4)$.
+The lattice
+\[
+ U=\sqrt2(\mathbb Z^{16}+\tfrac12R)
+\]
+is even of determinant $2^6$, has level two and root system $A_1^{16}$.
+The nonzero code weights are eight and sixteen, so no additional roots
+occur. The uniqueness in BLS Section~5.1/Table~5 identifies this $U$;
+$L=\sqrt2U^*=\{x\in\mathbb Z^{16}:x\bmod2\in C\}$.
+Equation~\eqref{cover} therefore gives
+\begin{equation}\label{rmgroup}
+ \Inn(V)=\SU(2)^{16}/C.
+\end{equation}
+
+In $Q_8^{16}/C$, take quaternion generators $i,j$ and write an element
+as $(a,b,c)$, meaning $(-1)^c i^a j^b$ coordinatewise, with $c$ modulo
+$C$. Take five $i$-support generators from a basis of $R$, five
+$j$-support generators from the same basis, and five central signs
+at coordinates $0,1,2,4,8$ (coordinates are the binary integers
+$0,\ldots,15$). Products of affine functions have degree at most two,
+so all generator squares and commutators vanish modulo $C$.
+The ten projective generators and five central generators are
+independent. For every resulting involution,
+\[
+ a(g)=\frac{\wt(a\mathbin{\lor}b)}2\pmod2.
+\]
+For $a,b\in R$ the union weights are $0,8,12,16$, so every element is
+anomaly-free. Central signs change the expression by an even integer.
+The script checks all 32,768 distinct elements, with support histogram
+\[
+ 0:32,\quad8:2880,\quad12:26880,\quad16:2976.
+\]
+It also computes the toral Witt index thirteen directly from an integer
+basis of $L$, whose determinant is $2^{10}$.
+
+This witness is self-centralizing. In the Pauli quotient, its
+commutant is the ten-dimensional space $R\oplus R$, verified by exact
+binary linear equations. Every factor projection is the full Klein
+group, so an inner centralizer element must already be in that Pauli
+quotient. The outer group $\mathrm{AGL}_4(2)$ acts faithfully on
+$K(V)=\F^{16}/C$, dual to $R$, so no nonidentity outer element
+centralizes the witness's full central subgroup.
+This proves maximality by inclusion, \emph{not} maximum rank.
+
+For a general inner elementary group, the all-one word of $R$ supplies
+a scalar symplectic commutator constraint, so its projective image has
+dimension at most sixteen; the central kernel adds five. For an outer
+subgroup $B$ of rank $d$, let $k_B=\dim K(V)^B$. The same orbit argument
+as \eqref{m12bound} gives
+\[
+ \rk E\leq k_B+f+2t+d.
+\]
+GAP enumerates all 752 elementary subgroup classes in an affine Sylow
+subgroup of order 1024. It finds $m_2(\mathrm{AGL}_4(2))=6$ and a
+maximum of 21 in this inequality. The fixed central dimension is
+computed as $5-\dim\langle(b-1)R:b\in B\rangle$, not guessed from
+the number of orbits. This was the starting interval:
+\[
+                         15\leq\af(V)\leq21.
+\]
+A deterministic 160-trial extension search reaches ranks
+13, 14, 15 in 43, 34, 83 trials respectively. It is bounded and
+non-exhaustive. Its failure to reach sixteen is not an exclusion.
+The complete continuation proof in Section~\ref{no5-closed} supersedes
+this coarse bound and does not rely on that search.
+
+\section{Exclusions by a smaller connected kernel}\label{fibres}
+The following table records the actual fibre used in
+\eqref{fibre}, its anomaly-free bound, and the adjoint quotient bound.
+Odd central isogenies are harmless as explained above.
+\begin{center}\small
+\begin{tabular}{rllrrr}
+\toprule No.&Kernel&Quotient&Kernel bound&Quotient bound&With outer\\\midrule
+17&$\SU(2)^3$&$\mathrm{PSU}(6)\times\mathrm{PSO}(8)$&2&11&14\\
+18&$\SU(2)^3$&$\mathrm{PSU}(8)$&2&7&10\\
+20&$\Spin(12)$&$\SO(3)^2$&3&4&7\\
+34&$\Spin(14)$&$\mathrm{PSU}(4)\times G_2$&4&7&11\\
+40&$\Spin(7)$&$\mathrm{PSU}(10)\times\mathrm{PSU}(5)$&1&13&15\\
+44&$\SU(6)$&$E_{6,\mathrm{ad}}\times\mathrm{PSp}(5)$&2&12&15\\
+53&$\Spin(11)$&$E_{7,\mathrm{ad}}\times F_4$&2&13&15\\
+56&$\Spin(13)$&$\mathrm{PSp}(10)$&3&11&14\\\bottomrule
+\end{tabular}
+\end{center}
+Here is the central-quotient justification, rather than an assumption
+that the product of adjoint groups lifts.
+
+For No.~17 the 2-part of $Z(\widetilde G)$ has rank six and that of
+$K$ has rank three, so $|C|_2=8$. No nontrivial central element supported
+only on the three level-one $\SU(2)$ factors has even cocharacter norm:
+its norm is $w/2$, $1\leq w\leq3$. Thus $C$ projects isomorphically
+onto the 2-part of the center of $\SU(6)\times\Spin(8)$, of order eight.
+This proves the stated kernel. Its anomaly is the parity of the three
+central signs, hence its free rank is two. For No.~18, Table~15's
+generator $(1;100)$ projects onto the entire order-eight center of
+$\SU(8)$ and proves the kernel directly.
+
+For No.~20, $C$ has order four. The nontrivial $\Spin(12)$ center
+cocharacters at level five have norms $5,15/2,15/2$, none even.
+Hence $C$ projects isomorphically onto the two $\SU(2)$ centers,
+leaving the faithful $\Spin(12)$ kernel. For No.~34, $C$ has order
+four and intersects neither the $\Spin(14)$ center at level three
+nor the $\SU(4)$ center at level one. It is a diagonal $C_4$.
+
+For Nos.~40, 53, 56 the 2-part of $C$ is a diagonal involution between
+the two nontrivial 2-centers. Killing a center in just one factor would
+require an even norm, whereas the relevant norms are respectively
+$(5,1)$, $(3,1)$ and $(5,1)$. The remaining factors have odd or trivial
+center. For No.~44, the order-two centers in $\Sp(5)$ and $\SU(6)$
+have norms $5/2$ and $3/2$, so they must be paired. The order-three
+centers of $E_6$ and $\SU(6)$ are likewise paired: their norms at the
+given levels are $8/3$ and $4/3$. The projection of $C$ onto the
+$E_6\times\Sp(5)$ center is onto and leaves the claimed faithful
+$\SU(6)$ kernel. Lemma~\ref{smallanomaly} now proves all eight bounds.
+
+\section{No. 19 and an apparent source-table discrepancy}\label{no19}
+The exact entries are $V_1=D_{5,4}C_{3,2}A_{1,1}^2$,
+$K=C_2^3$, $\Out=C_2$, in BLS Tables~1 and 16. The simply connected
+center is $C_4\times C_2^3$, so these entries imply $|C|=4$.
+On center coordinates $(a,b,c,d)\in C_4\times C_2^3$, the evenness
+condition on a cocharacter is
+\begin{equation}\label{no19q}
+ \tfrac52a^2+\tfrac32b+\tfrac14(c+d)=0\pmod1.
+\end{equation}
+Put $g=(1,1,0,0)$ and $h=(0,1,1,1)$. Exact enumeration gives precisely
+three isotropic subgroups of order four:
+\[
+ \langle g\rangle,\quad\langle g+h\rangle,\quad\langle2g,h\rangle.
+\]
+The first two project onto the whole $D_5$ center. The kernel over
+$\mathrm{PSO}(10)$ is then $\Sp(3)_{2}\times\SU(2)_1^2$, of free
+rank at most $3+1=4$. Including the quotient and outer group gives
+$4+8+1=13$.
+
+The third gives a direct factor $\SO(10)$ at level four and
+\[
+ H=(\Sp(3)_2\times\SU(2)_1^2)/\langle(-I,-1,-1)\rangle.
+\]
+We claim $\af(H)\leq5$. If the lifts of an elementary subgroup
+commute, it is toral, of rank at most five. Otherwise both $\SO(3)$
+projections are Klein four groups with the same nonzero commutator
+form. The $\Sp(3)$ module is three copies of the quaternionic
+two-dimensional complex representation. Its commuting involution
+multiplicity signs have rank three. Together with the two $\SU(2)$
+centers, modulo the diagonal center, the radical has rank four;
+the common quaternionic quotient adds two. Rank six would therefore
+contain the whole radical, including a pure level-one $\SU(2)$ central
+involution, which is anomalous. Hence the free rank is at most five.
+As $m_2(\SO(10))=9$, this gives $9+5+1=15$.
+
+In contrast, Table~15 prints $L/Q_g=C_4\times C_2$, with generators
+$(1;111;00)$ and $(0;111;11)$, i.e. $\langle g,h\rangle$ of order
+eight. Direct determinants agree with that order:
+$\det Q_g=2^{20}$ and $\det L=2^{14}$, giving index eight.
+Since here $Q_g$ is the coroot cocharacter lattice, this would give
+$|K|=4$, not the printed eight. We record this as an apparent
+inconsistency between these exact entries; we do not silently repair
+the source. If the order-eight glue is instead used, the kernel over
+$\mathrm{PSO}(10)$ is $H$, and the bound is $5+8+1=14$.
+Thus the exclusion is valid under either set of the printed entries.
+The finite enumeration and determinants are in
+\path{results/finite_checks.json}.
+
+\section{No. 26: $A_{5,2}^2C_{2,1}A_{2,1}^2$}\label{no26}
+The 2-part of the connected group, up to an odd central isogeny, is
+the common-center product of two $\SU(6)$ factors and $\Sp(2)$,
+times the two $\SU(3)$ factors. Indeed $|C|_2=4$, and all three
+individual center cocharacters have odd norm, namely $3,3,1$.
+Thus $C_2$ is exactly the even-sign hyperplane on these three centers.
+The map to $\mathrm{PSU}(6)^2\times\mathrm{PSU}(3)^2$ has kernel
+$\Sp(2)_1$, of free rank one. This first gives inner bound fifteen.
+
+Equality would force the projected group to have rank fourteen, with
+rank five in each $\mathrm{PSU}(6)$ and rank two in each
+$\mathrm{PSU}(3)$. Every rank-five elementary subgroup of
+$\mathrm{PSU}(6)$ is toral: if the scalar commutator is nonzero,
+its irreducible projective representation has dimension two and the
+multiplicity is three, giving at most $2+(3-1)=4$ projective
+dimensions. The $\SU(3)$ factors are also toral. Consequently all
+these lifted components commute, and the absence of a pure central
+kernel in $\Sp(2)$ forces commutation there too. The whole group would
+be toral, contradicting the genus B toral bound thirteen.
+Thus the inner bound improves to fourteen.
+
+If the outer image has no factor permutation, it lies in
+$\Out_1=C_2$, giving at most fifteen. Otherwise it swaps an $A_5$
+pair or an $A_2$ pair. The kernel bound using orbit representatives is
+at most $1+5+4=10$ in the former case and $1+10+2=13$ in the latter.
+The outer group $\mathrm{Dih}_8$ has 2-rank two. The total is again
+at most fifteen. These are precisely the two permutation pairs in
+Table~26, No.~26; no unspecified outer action is assumed.
+
+\section{Projective symplectic groups and the remaining exclusions}
+\subsection{A representation bound used below}\label{spmatrix}
+For an elementary $F\leq\mathrm{PSp}(n)$, let $b$ be the commutator
+form of its lifts and write $\rk b=2s$, $t=\dim\operatorname{rad}b$.
+The lift-square function $q$ polarizes to $b$. Standard decomposition
+of the finite matrix algebra generated by the lifts gives the following
+bounds, also verifiable from the classical classification in Yu,
+Section~2 \cite{Yu}:
+\[
+\begin{array}{c|c|c}
+\text{type}&\text{divisibility}&t\text{ at most}\\\hline
+q\ne0\text{ on the radical (complex)}&2^s\mid n&n/2^s\\
+q=0\text{ on radical, real extraspecial module}&2^s\mid n&n/2^s-1\\
+q=0\text{ on radical, quaternionic module}&2^{s-1}\mid n&n/2^{s-1}-1
+\end{array}
+\]
+The last two rows have $s\geq1$. To see the bounds, decompose the
+natural quaternionic module into the equal-dimensional irreducible
+projective modules. Commuting radical involutions give independent
+signs on multiplicity blocks, with the common scalar sign removed;
+a radical complex structure contributes one further projective bit.
+The all-sign toral group is contained in the first row with $s=0$.
+
+The maximum isotropic contribution to a direct sum commutator form is
+$s+t$. For $n=4$ this is at most four, with equality only in these
+two possible ambient profiles:
+\begin{itemize}
+\item J: a common complex structure (one active bit), with three
+independent projective multiplicity signs;
+\item Q: a quaternion pair (two active bits), with three such signs.
+\end{itemize}
+All other profiles have $s+t\leq3$. For $n=6$, the corresponding
+maximal profiles have five sign bits and $s+t=6$; all other maximal
+profiles have $s+t\leq4$. For $n=8$ the only profile of projective
+rank nine is Q with seven sign bits. It contains an involution with
+one negative quaternionic coordinate, of anomaly one at level one.
+Consequently
+\begin{equation}\label{psp8}
+                     \af(\mathrm{PSp}(8)_1)\leq8.
+\end{equation}
+The script enumerates the integer possibilities in these formulas;
+the matrix decomposition, not that enumeration alone, supplies
+completeness.
+
+\subsection{No. 38: $C_{4,1}^{4}$}\label{sp4}
+Here $K=C_2$. Thus $C$ is a hyperplane in the four factor centers.
+It is invariant under the full outer $S_4$, forcing the even-sign
+hyperplane. Write $G_m$ for the common-center product of $m$ copies
+of $\Sp(4)$ at level one. We prove
+\begin{equation}\label{sp4bounds}
+                  \af(G_2)\leq8,\qquad\af(G_4)\leq15.
+\end{equation}
+
+First suppose all local projective profiles are J or Q. In either
+case let $u_i$ be the active vector, of dimension one or two, and
+let $s_i\in\F^3$ be the projective sign coordinates. Put
+$\epsilon_i=1_{u_i\ne0}$ and let $\ell_i(s_i)$ be sign parity.
+The square function is $\epsilon_i$; the cyclic anomaly is
+\[
+ \epsilon_i+(1+\epsilon_i)\ell_i(s_i).
+\]
+In the common-center quotient the square condition is
+$\sum_i\epsilon_i=0$, so the anomaly reduces to
+$\sum_i(1+\epsilon_i)\ell_i(s_i)$.
+For an elementary projective image $W$, let $A$ be its active image
+and $R$ its sign kernel. Let $S$ be the span in $\F^m$ of the
+all-one vector and the support vectors $\epsilon(u)$ for $u\in A$.
+Then necessarily
+\begin{equation}\label{supportbound}
+ \dim R\leq3m-\dim S,\qquad
+ \rk E\leq1+3m-\dim S+\dim A.
+\end{equation}
+The active image is totally singular for $\sum_i\epsilon_i$.
+For four Q factors it has dimension at most four. If its dimension
+is four, $\dim S\geq2$: a subspace with every nonzero support equal
+to the full support injects into one two-dimensional active factor.
+If its dimension is at most three, $\dim S\geq1$ already suffices.
+If any J factor is present, the quadratic radical is nonsingular
+for $q$, so the active bound is three. All cases give fifteen.
+For two factors the same argument gives eight.
+
+If a local profile has smaller $s+t$, two deficits already give
+ordinary bound fifteen for $m=4$. With exactly one deficit, rank
+sixteen would require a maximum isotropic image containing the entire
+commutator radical. A remaining Q factor then supplies an anomalous
+odd-parity multiplicity sign; a J factor instead already imposes a
+nonzero square equation on that radical. Thus sixteen is again
+impossible. For $m=2$, one deficit gives ordinary bound eight.
+This proves \eqref{sp4bounds}. The script also checks every totally
+singular active subspace in all the J/Q profiles (dimensions at most
+eight), evaluating \eqref{supportbound} directly.
+
+For a nontrivial outer image, the $S_4$ profiles are $(2,1,1)$,
+$(2,2)$ or $(4)$. In the first case the paired orbit contributes at
+most $m_2(\mathrm{PSp}(4))=6$, and its kernel is $G_2$, giving
+$6+8+1=15$. Two pairs give $6+6+1+d\leq15$; a transitive orbit
+gives $6+1+d\leq9$. These estimates allow arbitrary inner twists in
+the outer lifts. No.~38 is excluded.
+
+\subsection{No. 48: $C_{6,1}^{2}B_{4,1}$}\label{sp6-spin9}
+The three center cocharacters have odd norms $3,3,1$, and $K=C_2$.
+Hence the inner group is the common-center product
+$\Sp(6)\circ\Sp(6)\circ\Spin(9)$.
+The sign image of $\Spin(9)$ is the eight-dimensional even-weight
+space in $\F^9$ with quadratic form $\wt/2\pmod2$, of plus type.
+It has 136 zeros and 120 ones, checked exactly.
+
+A nonmaximal symplectic profile has a deficit at least two in the
+isotropic capacity, so gives ordinary bound
+$1+6+4+4=15$. Otherwise there are ten multiplicity sign bits, and
+the two active symplectic factors are J or Q. With two Q factors,
+the total active quadratic space (including the Spin sign space)
+has dimension twelve and Witt index six. Let $S$ be the support
+span on the two symplectic factors, including $(1,1)$.
+If $\dim S=2$, the sign kernel has dimension at most eight, and
+the total rank is at most $1+8+6=15$.
+
+If $\dim S=1$, the two active symplectic supports agree. The active
+kernel of projection to the first Q factor is supported solely on
+the Spin sign space. On this kernel, $\wt/4$ must be a linear
+function: it is canceled by the parity of a linear choice of sign
+section. Its zero kernel is a triply even length-nine code, of
+dimension at most one. Thus this active kernel has dimension at
+most two, the whole active image at most four, and the total rank
+is at most $1+9+4=14$. If a J factor occurs, the active Witt bound
+is five and the sign kernel bound nine, again giving fifteen.
+The anomaly formula used here is, before imposing the square equation,
+\[
+ a=\tfrac32(\epsilon_1+\epsilon_2)+\tfrac{\wt(v)}4
+       +\sum_{i=1}^2(1+\epsilon_i)\ell_i(s_i)\pmod2.
+\]
+Fractions cancel for actual involutions; no individual anomalous
+projection is being discarded.
+
+The nontrivial outer element swaps the two $\Sp(6)$ factors.
+The inner kernel is bounded by one projective representative of
+rank seven and the pure $\Spin(9)$ kernel of free rank two.
+Including the outer involution gives ten. Thus the total bound
+is fifteen.
+
+\subsection{No. 52: $C_{8,1}F_{4,1}^{2}$}\label{f4-pair}
+Here $K=1$, so the inner group is
+$\mathrm{PSp}(8)\times F_4\times F_4$.
+Yu's Section~5, definition of $F_{r,s}$ and Lemma~5.2,
+pp.~19--20 of the preprint \cite{Yu}, place every elementary
+subgroup of $F_4$ in $F_{2,3}\cong\F^2\oplus\F^3$ up to conjugacy.
+ADL Table~5 and Section~6.4 \cite{ADL} give the compatible distribution
+$2A^{28}2B^3$. The three $2B$ elements, together with the identity,
+form the first $\F^2$; $2B$ has centralizer $\Spin(9)$.
+Formula~\eqref{anomaly} assigns anomaly zero to $2B$ and one to
+$2A$: for example they are represented in $\Spin(9)$ by weights
+eight and four respectively. Thus the anomaly function is
+\[
+                a(r,u)=f(u),\qquad f(u)=1_{u\ne0}.
+\]
+
+An anomaly-free subspace in $F_4^2$ has active image a graph of an
+isomorphism between subspaces of $\F^3$; its rank is at most
+$4+3=7$. Together with ordinary $m_2(\mathrm{PSp}(8))=9$, this
+first gives sixteen. Equality would force the $F_4^2$ kernel to
+contain the full four-dimensional radical and a full three-dimensional
+graph. For an additional element with active coordinates $(x,y)$,
+centralization and anomaly on every translate by that kernel require
+$f(x+u)+f(y+u)$ to be constant for all $u\in\F^3$, after identifying
+the two active spaces. This is possible only when $x=y$, and the
+constant is then zero. Therefore the $\mathrm{PSp}(8)$ image would
+itself be anomaly-free, contradicting its bound eight in
+\eqref{psp8}. This excludes inner rank sixteen. The 64 pairs $(x,y)$
+and all eight translates are checked explicitly in the script.
+
+The outer involution swaps the $F_4$ factors. One $F_4$ representative
+contributes five and the pure $\mathrm{PSp}(8)$ kernel eight; including
+the outer involution gives fourteen. The total bound is fifteen.
+
+\section{Further exclusions using the central quotient}
+\subsection{No. 31: $D_{5,2}^2A_{3,1}^2$}\label{no31}
+Regard the simply connected factors as
+$\Spin(10)^2\times\Spin(6)^2$, at levels $(2,2,1,1)$.
+The center is $C_4^4$ and its quotient is $K=C_4^2$. Thus $|C|=16$,
+its reduction modulo two has dimension two, and
+$C\cap2C_4^4=2C$ has order four. The central isotropy function is
+\[
+ \frac54(a_1^2+a_2^2)+\frac38(a_3^2+a_4^2)\pmod1.
+\]
+Its zero vectors reduce precisely to
+\[
+ H=\langle(1,1,0,0),(1,0,1,1)\rangle\leq\F^4.
+\]
+Consequently both the parity image of $C$ and its intersection with the
+four vector centers are this $H$. The code checks all 256 central
+vectors; 48 are isotropic, with exactly these four parities.
+
+As in No.~7, anticommuting orthogonal lifts with scalar squares cannot
+exist in real dimensions ten or six. Hence each orthogonal projection
+of an elementary group consists of commuting matrices with squares
+$I$ or $-I$. Let $j_i$ record the latter square. These give a linear
+map $j:E\to H$, of rank at most two. Put $E_0=\ker j$.
+Its full inverse image has a binary sign code $D$ in blocks of lengths
+$(10,10,6,6)$, each of even weight. Its code contains the volume-sign
+image $H$ of $C$. If $k$ is the rank of the intersection with the
+image of the four vector centers, then
+\begin{equation}\label{no31rank}
+                    \rk E_0=\dim D-2+k\leq\dim D,
+                  \qquad k\leq2.
+\end{equation}
+The lift-square and commutator conditions say respectively
+\[
+ (w_i/2\bmod2)_{i=1}^4\in H,\qquad
+ (x_i\cdot y_i)_{i=1}^4\in H.
+\]
+The anomaly is $(2w_1+2w_2+w_3+w_4)/4\pmod2$.
+Using the square conditions, zero anomaly is equivalent to
+$w_3\equiv w_4\pmod8$, hence to $w_3=w_4$ because both lie between
+zero and six. This identity is checked for every allowed weight tuple.
+The last two projections of $D$ are therefore the graph of a
+weight-preserving linear isomorphism. Its dimension is at most five.
+The kernel on these projections is a doubly even code of length
+twenty, of dimension at most nine: a dimension-ten code would be
+doubly even self-dual, impossible at length twenty. Thus
+$\dim D\leq14$ in the all-real branch.
+
+If either six-dimensional orthogonal factor has a complex structure,
+both do, since $j(E)\leq H$. Their real-sign kernels have paired
+coordinates, so the graph dimension is at most three. This gives
+$\rk E\leq9+3+2=14$. If neither does but $j$ is nonzero, both
+ten-dimensional factors have complex structures and $\rk j=1$.
+Their real-sign kernels are paired, so their commutator pairings vanish.
+The condition in $H$ then forces the six-coordinate projection to be
+self-orthogonal, of dimension at most three. This gives
+$\rk E\leq9+3+1=13$. The inner bound is therefore fourteen.
+
+If the outer image has no permutation, $\Out_1=C_2$ gives total bound
+fifteen. If it swaps the two six-dimensional factors, the fixed rank
+on the vector-center image $\F^4/H$ is one. Thus $k\leq1$ in
+\eqref{no31rank}, reducing every preceding inner bound by one.
+If it swaps the ten-dimensional factors, their sign codes agree up
+to a coordinate permutation and the all-one word. Since the block
+weights and block length are even, their commutator pairings agree.
+The six-coordinate projection is again self-orthogonal, giving at
+most three dimensions. Moreover $j_1=j_2$ forces $j_3=j_4=0$ in $H$,
+so the only complex branch has rank at most thirteen. In either
+permuting case the inner bound is at most thirteen; the outer rank
+two gives fifteen. This covers arbitrary inner twists, since equality
+of simultaneous-sign representations is equality of their character
+multisets. No.~31 is excluded.
+
+\subsection{No. 33: $A_{7,2}C_{3,1}^2A_{3,1}$}\label{no33}
+For $A_{7,2}C_{3,1}^2A_{3,1}$, the center is
+$C_8\times C_2^2\times C_4$ and $|C|=16$. In the last three
+factors the only possible nonzero isotropic central element is
+$(-I,-I,-I)$, where the last entry is the square of the $\SU(4)$
+center generator. Thus $C$ projects onto the full $\SU(8)$ center
+and the kernel over $\mathrm{PSU}(8)$ is
+\[
+ H=(\Sp(3)_1^2\times\SU(4)_1)/\langle(-I,-I,-I)\rangle.
+\]
+Its free rank is at most eight. If all lifted components commute,
+it is toral of rank nine, but its full torus 2-torsion contains an
+anomalous pure factor involution. Otherwise the common commutator
+is a quaternionic plane. Each $\Sp(3)$ has three sign blocks and
+$\SU(4)$ has two; modulo the diagonal center the radical has rank
+seven and the active plane has rank two. Rank nine would contain
+the full radical, again including an anomalous pure sign. Hence
+$\af(H)\leq8$, giving inner bound $8+7=15$.
+
+Suppose first that the outer image permutes the two $\Sp(3)$ factors.
+An elementary subgroup of $H$ centralizing such an outer lift has
+rank at most six, as follows. In the non-toral quaternionic case its
+active image has dimension two, and its radical signs have multiplicities
+$3+3+2$, modulo the diagonal sign. The outer lift exchanges the first
+two triples, and permutes the last two signs. Equality in the quotient
+allows a common diagonal discrepancy. For any such character permutation
+$p$, the fixed sign rank is at most four:
+\[
+ \dim\{x\in\F^8:p(x)+x\in\langle\mathbf1\rangle\}
+                  /\langle\mathbf1\rangle\leq4.
+\]
+Repeated characters only decrease the rank; an intertwiner identifies
+the multisets of characters, so this covers arbitrary inner twists.
+In the toral case take the kernel of the common lift-square character.
+There are $3+3+4$ signs, with even parity on the last four, modulo the
+diagonal sign. Its fixed rank is at most five; the square character
+adds at most one. Thus both cases give six. The code checks all
+$6^2\cdot2=72$ and $6^2\cdot24=864$ character permutations respectively,
+including the common diagonal discrepancy as a binary unknown.
+Using the $\mathrm{PSU}(8)$ quotient and the outer rank two now gives
+$6+7+2=15$.
+
+If the outer image is nontrivial but has no factor permutation, it has
+rank one. The central kernel forces its diagram action to be simultaneous
+complex conjugation on $\SU(8)$ and $\SU(4)$: writing center coordinates
+as $(a,b,c,d)\in C_8\times C_2^2\times C_4$, the kernel has generators
+\[
+ g=(1,b,1-b,d),\quad h=(0,1,1,2),\qquad d\text{ odd}.
+\]
+Negating only $a$ or only $d$ fails to preserve this subgroup. The finite
+check verifies this for every possible such kernel.
+
+Rank sixteen would require an inner subgroup of rank fifteen and an
+$H$-kernel of rank eight. The toral quadratic space of $H$ has dimension
+nine, polar rank four, radical dimension five and Gauss sum $128$;
+its Witt index is seven. An explicit integral cocharacter Gram matrix
+is recorded and checked in \path{results/finite_checks.json}.
+Thus that rank-eight kernel must be quaternionic, with its
+six-dimensional radical equal to the parity-zero hyperplane of the
+seven-dimensional sign radical. It projects onto all the sign blocks
+in each factor. An outer lift centralizing it can have no nontrivial
+common central discrepancy on the radical: on either full three-sign
+$\Sp(3)$ projection, a permutation cannot differ from the identity by
+a nonzero map into the all-one line. On the active quaternionic plane,
+multiply the outer lift by an element of that kernel to remove its
+common commutator character. This preserves its order two and its
+outer image. Its $\Sp(3)$ components now centralize all quaternion
+blocks, so their squares are $I$. Its antiunitary $\SU(4)$ component
+centralizes each of the two irreducible quaternionic blocks and therefore
+squares to $-I$. The antiunitary $\SU(8)$ component has scalar square
+$I$ or $-I$. The resulting square tuple cannot belong to $C$: its
+cocharacter norm is $1$ or $1+4$, both odd. This contradicts the
+order-two condition. No.~33 is therefore excluded with bound fifteen.
+
+\subsection{No. 50: $D_{9,2}A_{7,1}$}\label{no50}
+Here $Z(\widetilde G)=C_4\times C_8$ and $K=C_8$, so $|C|=4$.
+On center coordinates the isotropy condition is
+\[
+ \frac94a^2+\frac{b(8-b)}{16}=0\pmod1.
+\]
+There are three isotropic subgroups of order four. The one of type
+$C_2^2$ gives quotient $C_2\times C_4$ and is incompatible with the
+printed $K=C_8$. The two cyclic possibilities identify the order-four
+spinor center $\omega\in\Spin(18)$ with $iI$ or $-iI$ in $\SU(8)$.
+These finite assertions are checked explicitly.
+
+Let $F$ be the image of an inner elementary group in $\mathrm{PSU}(8)$.
+Its scalar commutator is alternating of rank $2s$. If $s>0$, the
+irreducible projective module has complex dimension $2^s$, so
+\[
+ \dim F\leq2s+8/2^s-1
+       =5,5,6\quad\text{for }s=1,2,3.
+\]
+The spin components have the same scalar commutator, now in the vector
+center $\{1,-1\}$. Their orthogonal images commute. They cannot include
+a complex structure: its centralizer is $U(9)$, whose commuting unitary
+matrices lie in a torus, forcing the lifted spin commutator to vanish.
+Thus they are simultaneous real signs on eighteen coordinates.
+The even-weight sign space has dimension seventeen, polar rank sixteen,
+and radical generated by $\mathbf1$, with $q(\mathbf1)=18/2=1$.
+Orthogonality to the nondegenerate $2s$-dimensional commutator part
+leaves Witt index $8-s$. The pure spin kernel therefore has rank at
+most $9-s$. There is no additional kernel component: a scalar
+$\SU(8)$ phase outside $\langle iI\rangle$ would force a spin orthogonal
+square of $-I$, the excluded complex-structure case. Hence the total
+inner bound in this branch is
+\[
+ (2s+8/2^s-1)+(9-s)=13,12,12.
+\]
+
+If $s=0$, the $\SU(8)$ lifts commute, and so do the spin lifts since
+$C\cap\Spin(18)=1$. If an orthogonal complex structure occurs, the
+whole elementary group is toral, of free rank at most thirteen.
+Otherwise the spin images are real signs, of even weight $w$, and
+the $\SU(8)$ matrices have the form
+$i^j\operatorname{diag}((-1)^{b_1},\ldots,(-1)^{b_8})$, where
+$j\in\F$ and $m=\wt(b)$ is even. The order-two relation is
+$j=w/2\pmod2$. Formula~\eqref{anomaly} gives spin anomaly $w/2$ and
+unitary anomaly $j+m/2$, so the total anomaly is exactly
+\[
+                              m/2\pmod2.
+\]
+Thus the sign code on the eight unitary coordinates is doubly even.
+Modulo its all-one word its dimension is at most three (adjoining
+that word preserves double evenness). The spin kernel has ordinary
+rank nine, giving bound twelve. The exact fractional torus computation
+of the unitary formula is checked for every $j$ and even $m$.
+We have proved inner bound thirteen in every branch. The outer
+$C_2$ gives $\af(V)\leq14$, without needing an outer splitting.
+
+\subsection{No. 47: $D_{8,2}B_{4,1}^2$}\label{no47}
+Write $v,s$ for a vector and a spinor center generator in $\Spin(16)$,
+and $b_1,b_2$ for the two $\Spin(9)$ centers. Since $K=C_2^2$, the
+central kernel $C$ has dimension two. Even cocharacter norms require
+the two $B$-center coordinates to agree. BLS Table~5 further requires
+$U=\sqrt2L^*$ to be even with root system $D_8B_4^2$.
+These conditions determine, up to interchange of the spinor choices,
+\[
+                   C=\langle s,\;v+b_1+b_2\rangle.
+\]
+Here is an explicit finite check of this identification. The seven
+two-planes in $\langle v,s,b_1+b_2\rangle$ have annihilator glue
+spaces of dimension two in the weight-coset group. The minimum norms
+of the four $D_8$ cosets are $0,1,2,2$, and each $B_4$ spinor coset
+has $U$-norm two. Require all glue norms even and forbid any new
+norm-two root outside the stated root system. Exactly two kernels
+survive, corresponding to the two spinor choices. The pairing matrix
+on the $D_8$ center and weight cosets is
+$\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$;
+the two $B$ pairings are the identity. All seven checks are saved.
+
+Thus, with $S=\Spin(16)/\langle s\rangle$,
+\[
+ \Inn(V)=(S\times\Spin(9)^2)/\langle(z,-1,-1)\rangle,
+ \qquad m_2(S)=9.
+\]
+Every involution of $S$ at level two is anomaly-free: its cocharacter
+lattice is $\sqrt2E_8$, so \eqref{anomaly} vanishes on all toral
+representatives. The pure $\Spin(9)^2$ kernel is faithful.
+
+First suppose the $\SO(16)$ representatives of the projective
+$D_8$ image are commuting real signs. The full inverse image has
+a code $D$ in even blocks of lengths $(16,9,9)$. The vector-center
+kernel is the diagonal line, so its three square forms and three
+commutator forms agree. Zero anomaly is equivalent to
+\[
+                       w_{B_1}\equiv w_{B_2}\pmod8.
+\]
+Let $S_B$ be the image on the last two blocks, and let $2s$ be the
+rank of their common commutator form. Each even length-nine sign
+space is nonsingular symplectic of dimension eight. Its projected
+subspace of commutator rank $2s$ has dimension at most $4+s$.
+The kernel of projection to either $B$ block is a triply even
+length-nine code, of dimension at most one. Hence
+$\dim S_B\leq5+s$. The code kernel on the sixteen-coordinate block
+is totally singular and orthogonal to a nondegenerate $2s$-space;
+its dimension is at most $8-s$. The remaining central rank correction
+is at most one. Therefore the real-sign branch has rank at most
+$(8-s)+(5+s)+1=14$.
+
+For completeness, the other elementary projective orthogonal
+profiles in dimension sixteen have rank at most nine. If the scalar
+commutator has rank $2r>0$, a real irreducible module of dimension
+$2^r$ gives bound $2r+16/2^r-1$; a quaternionic one has twice that
+real dimension and a smaller bound. A radical complex structure
+gives $2r+8/2^r$, also at most eight. Thus nine occurs only for a
+real two-dimensional irreducible module with eight sign multiplicities.
+The commuting complex-structure profile has rank at most eight too.
+These are the same real/complex/quaternionic matrix-algebra
+decompositions used in Section~\ref{spmatrix}, now for a real module.
+
+The free rank of $\Spin(9)^2$ is at most seven. Indeed every elementary
+subgroup of $\Spin(9)$ extends to rank five: extend its doubly even
+sign code to a maximal singular four-space in the plus eight-space.
+Such a code has fourteen words of weight four, one of weight eight,
+and one zero word. To check the support statement, there is at most
+one weight-eight word at length nine; averaging the coordinate weights
+forces exactly one and effective length eight. It is self-dual on
+that support. The resulting rank-five group's anomaly is $\mathrm{OR}_3$
+with radical dimension two, and its centralizer in $\Spin(9)$ is itself.
+The same graph argument as for $F_4^2$ gives the pair bound seven.
+
+The non-real branch could therefore reach sixteen only with a
+nine-dimensional projective $D_8$ image and a seven-dimensional
+$\Spin(9)^2$ kernel. Equality forces both kernel projections to be
+the full rank-five groups just described. Their self-centralizers
+force all $B$ components into those elementary groups. Thus their
+squares and commutators are trivial. In the displayed central product,
+the $S$ components must then themselves form an elementary group,
+all of whose involutions are anomaly-free. Consequently the projected
+$B$-group is also anomaly-free, of rank at most seven. The full inverse
+image is now elementary in a product of ranks at most nine and seven;
+dividing by the diagonal central involution gives at most fifteen.
+This rules out equality sixteen. The inner bound is fifteen.
+
+Finally the outer involution swaps the two $B_4$ factors (Table~26).
+Its fixed pure $\Spin(9)^2$ kernel is a subgroup of a twisted diagonal
+$\Spin(9)$, of ordinary rank at most five; there is no central
+discrepancy because that pure kernel is faithful. In a non-real
+projective $D_8$ branch the total bound is $9+5+1=15$. The real branch
+already has bound $14+1=15$. No.~47 is excluded.
+
+\subsection{No. 39: $D_{6,2}C_{4,1}B_{3,1}^2$}\label{no39}
+Write $v,s$ for the vector and one spinor center of $\Spin(12)$,
+$p$ for the $\Sp(4)$ center, and $a,b$ for the two $\Spin(7)$ centers.
+Table~6 has $K=C_2^2$, so the cover kernel has dimension three.
+Evenness of its cocharacters requires $s+a+b=0$ on center coordinates.
+As in No.~47, Table~5 determines it further from the even lattice
+$U=\sqrt2L^*$ with root system $D_6C_4B_3^2$. The fifteen candidate
+three-spaces give just two possibilities, interchanged by the $D_6$
+diagram automorphism. Choose
+\begin{equation}\label{no39center}
+              C=\langle v+p,\ v+a+b,\ s+b\rangle.
+\end{equation}
+For reproducibility, the pairing on the two $D_6$ coordinates is
+$\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)$ and
+the other three pairings are the identity. The minimum $U$-coset
+norms are $(0,1,3/2,3/2)$ in $D_6$, $0,1$ in $C_4$, and $0,3/2$
+in either $B_3$. In either surviving annihilator glue space all three
+nonzero cosets have norm four. All fifteen checks are recorded in
+\path{results/no39_checks.json}.
+
+The center of the connected group is generated by the images of $a,b$.
+The nontrivial outer element exchanges the two $B_3$ factors; preserving
+\eqref{no39center} also requires $s\mapsto s+v$. Thus its fixed central
+rank is one. This remains true after any inner twist of its lift.
+
+\paragraph{The real orthogonal branch.}
+Suppose the projective $D_6$ image has commuting real-sign representatives
+in $\SO(12)$. The kernel of the map to $\mathrm{PSp}(4)$ is
+\[
+ H=(\Spin(12)\times\Spin(7)^2)
+                     /\langle v+a+b,\ s+b\rangle.
+\]
+An elementary subgroup in this kernel has a full inverse-image sign
+code $D$ in even blocks of lengths $12,7,7$. The square conditions are
+$w_D/2=w_A/2=w_B/2\pmod2$. Its anomaly is
+$(2w_D+w_A+w_B)/4\pmod2$; hence zero anomaly is equivalent to
+$w_A=w_B$, since these two even weights lie between zero and six.
+The two $B$ projections are consequently the graph of a
+weight-preserving linear isomorphism. Dropping one of them embeds $D$
+in the totally singular subspaces of
+\[
+ ((\F^{12})_{\rm even},\wt/2)\ \perp\
+ ((\F^7)_{\rm even},\wt/2).
+\]
+This quadratic space has dimension seventeen, radical dimension one,
+and Gauss sum $-512$. Indeed the two factors have respectively
+$(992,1056)$ and $(36,28)$ zeros and ones. Its Witt index is eight,
+so $\dim D\leq8$.
+
+The cover kernel has one-dimensional sign image, the all-one word in
+the twelve-coordinate block, while the remaining central kernel has
+rank at most two. Thus $\rk(E\cap H)\leq\dim D-1+2\leq9$.
+Using $m_2(\mathrm{PSp}(4))=6$ gives inner bound fifteen. If an outer
+involution is present, the central rank in this count is at most one,
+so the full bound is $8+6+1=15$.
+
+\paragraph{A second kernel for the other orthogonal profiles.}
+The kernel over $\mathrm{PSO}(12)$ is
+\[
+ T=(\Sp(4)\times\Spin(7)^2)/\langle(-I,-1,-1)\rangle.
+\]
+We prove $\af(T)\leq8$, with the bound reduced to seven when the
+central intersection has rank at most one. In the projective image of
+an elementary subgroup of $T$, the three lift-square forms are a
+common quadratic form $q$, and the three commutator forms are its
+common polar form $b$. Put $\rk b=2s$. Both $B_3$ sign spaces are
+the plus quadratic space of dimension six.
+
+First let $q$ vanish on the radical. Choose a nondegenerate complement
+of dimension $2s$; let its type be $+$ or $-$. In either $B_3$
+projection its orthogonal complement then has dimension $6-2s$ and
+the same type. The singular radical image there has dimension at most
+$p=3-s$ for type $+$ and $p=2-s$ for type $-$. The real and
+quaternionic representation bounds of Section~\ref{spmatrix} give
+the $\Sp(4)$ radical bound $t$ in the following table. On that sign
+space the anomaly is a linear parity function, nonzero exactly in
+the cases marked $\delta=1$.
+\[
+\begin{array}{c|c|r|r|r|r|r}
+\text{type}&s&t&p&\delta&M(p)&2+2s+t-\delta+M(p)\\\hline
++&0&3&3&1&3&7\\
++&1&1&2&0&2&7\\
+-&1&3&1&1&2&8\\
++&2&0&1&0&2&8\\
+-&2&1&0&0&0&7
+\end{array}
+\]
+The omitted type $-$ at $s=3$ cannot embed in either plus six-space;
+type $+$ at $s=3$ cannot act on a quaternionic module of dimension four.
+Here $M(p)$ is the maximum dimension of a subspace on which
+$\mathrm{OR}_p(x)+\mathrm{OR}_p(y)$ is linear:
+\[
+                     M(0),M(1),M(2),M(3)=0,2,2,3.
+\]
+For $p=2$ this follows from its nondegenerate polar form on four
+variables. For $p=3$, a four-dimensional linear restriction would
+have a three-dimensional zero kernel, necessarily a full graph.
+Translation by an extra vector would require
+$\mathrm{OR}_3(x+u)+\mathrm{OR}_3(y+u)$ to be a nonzero constant
+for every $u$, which is impossible. Smaller $p$ are immediate;
+the code also checks every subspace in these dimensions.
+
+To justify the last column, a singular $B_3$ sign code has only weights
+zero and four, so its anomaly is exactly the nonzero-vector indicator
+$\mathrm{OR}_p$. On the radical the symplectic sign anomaly is linear.
+It can cancel the two $B_3$ anomalies only on a subspace where their
+sum is linear. The sign kernel contributes at most $t-\delta$;
+then add $2s$ active dimensions and at most two central dimensions.
+The parity loss $\delta$ is one precisely for a quaternionic sign block
+of odd dimension (one in the cases shown). Even block dimensions give
+zero parity loss. This argument allows cancellation between all factors.
+
+If $q$ is nonzero on the radical, its kernel there has codimension one.
+The symplectic representation is of complex type. Its $q$-zero sign
+radical has dimension $t_0=4/2^s-1$. In either $B_3$ projection the
+$q$-zero radical has dimension at most $p=2-s$: adjoining the common
+nonsingular radical vector gives an isotropic space for $b$ of
+dimension at most $3-s$. The same argument gives
+\[
+\begin{array}{c|r|r|r|r}
+s&t_0&p&\delta&2+2s+1+t_0-\delta+M(p)\\\hline
+0&3&2&1&7\\
+1&1&1&0&8\\
+2&0&0&0&7
+\end{array}
+\]
+These profiles exhaust the symplectic matrix-algebra possibilities.
+They prove the claimed bound eight. All displayed bounds include two
+central dimensions, so a central intersection of rank at most one
+reduces them by one.
+
+Every non-real elementary projective orthogonal profile in dimension
+twelve has rank at most seven. The real, quaternionic and complex
+module bounds are respectively
+$2r+12/2^r-1$, $2r+12/2^{r+1}-1$, and $2r+6/2^r$, when the indicated
+divisibility holds; in the first two cases $r\geq1$.
+The commuting complex-structure case is the last formula at $r=0$.
+The integer profiles are checked explicitly. Thus this branch has
+inner rank at most $8+7=15$. With an outer involution, the central
+intersection of the $T$ kernel has rank at most one, giving
+$7+7+1=15$. This completes the exclusion of No.~39.
+
+\section{Continuation: full anomaly and explicit orbifold constructions}\label{coarse-open}
+Shimakura \cite[Theorem~1.1, Table~1, Sections~6.2.1--6.2.3]{Sh}
+constructs Nos.~5, 16 and 25 as the $-1$ orbifolds of the Niemeier
+lattice VOAs with root systems $A_3^8$, $A_5^4D_4$ and $A_7^2D_5^2$,
+respectively. These give the affine levels, explicit simple-current
+glue, and actual outer actions. We also use the cyclic orbifold
+dimension formula in H\"ohn--M\"oller \cite[Corollary~3.2]{HM}.
+\subsection{Continuation: a complete inner bound for No.~5}
+For $w=(a,b)$ in the projective image $W\leq\F^{16}\oplus\F^{16}$,
+put $s(w)=a\lor b$ and
+\[
+ \gamma(w)=(a,b,a+b)\in\F^{48},\qquad
+ \delta(r)=(r,r,r)\quad(r\in R=\mathrm{RM}(1,4)).
+\]
+The order-two condition gives $s(w)\in R^\perp$, and zero anomaly
+gives $4\mid\wt(s(w))$. Every word of the binary linear code
+$D=\gamma(W)+\delta(R)$ has weight
+\[
+ \wt(\gamma(w)+\delta(r))
+   =2\wt(s(w))+3\wt(r)-4\wt(s(w)\cap r)\equiv0\pmod8.
+\]
+Here $8\mid\wt(r)$ and $2\mid\wt(s(w)\cap r)$.
+The two summands intersect trivially: the parity of each coordinate
+triple is zero on $\gamma(W)$ and equals $r$ on $\delta(R)$.
+Thus $\dim D=\dim W+5$.
+Betsumiya--Munemasa, Theorem~29 and Table~2 \cite{BM}, give
+$\dim D\leq15$ for every triply even length-48 code. Since an inner
+elementary subgroup has central kernel of rank at most five,
+\[
+ \boxed{\af(\Inn(V_{\mathrm{No.}\,5}))\leq15.}
+\]
+The existing witness proves equality. This argument covers every inner
+subgroup: each elementary image in $\SO(3)$ is conjugate into a Klein
+four group. It does not yet bound mixed inner/outer groups.
+
+\subsection{No.~5: complete exclusion, including mixed actions}\label{no5-closed}
+We use the rank-preserving partial-orbifold lemma in the supplied
+validity report (label \texttt{duality}). If $E=C_2^r$ has zero anomaly
+and $1\ne g\in E$, then $V^{\operatorname{orb}(g)}$ has a faithful
+anomaly-free elementary action $E'\cong C_2^r$. Its restriction to
+$V^g$ is $E/\langle g\rangle$ and it contains the dual grading
+involution $g^*$. Indeed $\operatorname{Rep}(V^E)$ has metric group
+$E\oplus E^*$ with $q(x,\chi)=\chi(x)$. Exchanging the electric and
+magnetic coordinates in the $g$-plane gives two complementary
+elementary Lagrangians again. This proves faithfulness, exponent two
+and zero anomaly of the new action. Zero anomaly only on the inner
+kernel would not justify this operation.
+
+\begin{lemma}\label{globalquaternion}
+An anomaly-free elementary subgroup in No.~5 containing an inner four-group
+which projects onto a Klein four group in every $A_1$ factor has rank
+at most fifteen.
+\end{lemma}
+\begin{proof}
+Conjugate its generators coordinatewise to $g=(i,\ldots,i)$ and
+$h=(j,\ldots,j)$. Signs in these lifts can be removed simultaneously
+by local quaternion conjugation. On the three integrable
+$L_{A_1}(2,j)$ modules, $j=0,1,2$, the $g$-twisted minimum weights are
+\[
+ \frac{j(j+2)}{16}-\frac j4+\frac18
+            =\frac18,\ \frac1{16},\ \frac18.
+\]
+Positive affine modes cannot lower these horizontal minima. Thus the
+full $g$-twisted $V$-module has minimum weight at least one.
+Also $\dim V_1=48$ and $\dim V_1^g=16$. The extremal cyclic dimension
+formula gives $\dim(V^{\operatorname{orb}(g)})_1=24+3(16)-48=24$.
+This VOA is $V_\Lambda$: the central-charge-24 weight-one theorem makes
+its weight-one algebra abelian of rank 24, and the lattice has no roots.
+
+Transport the entire $E$ to this Leech VOA. The lift of $h$ acts as
+$-1$ on the old sixteen-dimensional weight-one subspace, so its fixed
+rank on the Leech space is at most eight. A Leech-lattice involution
+cannot have fixed rank $1,\ldots,7$: its fixed lattice is even, has
+minimum norm at least four, and is 2-elementary with determinant at
+most $2^s$ in rank $s$. The classical Blichfeldt Hermite bound gives
+\[
+ \min(L)\leq\frac4\pi\Gamma(2+s/2)^{2/s}<4
+                       \quad(1\leq s\leq7),
+\]
+a contradiction. For completeness, this bound follows directly by integrating
+$f(x)=\max(0,1-\|x\|^2/2)$: for points at pairwise distance at least
+two, $\sum f(x-v)\leq1$, by the identity for the sum of squared pairwise
+distances. Hence a lattice of minimum norm four has covolume at least
+$(2\pi)^{s/2}/\Gamma(2+s/2)>2^{s/2}$ for $1\leq s\leq7$, contradicting
+its determinant bound. The last strict inequalities follow already
+from $\pi>31/10$ and are checked with rational arithmetic.
+Thus the fixed rank is zero or eight. The dual
+$g^*$ is $+1$ on the old sixteen-space and $-1$ on the new eight-space.
+One of $h$ and $hg^*$ therefore acts as $-1$ on the full Leech space.
+Any such automorphism is torus-conjugate to the standard $-1$ lift.
+Its orbifold is the actual Moonshine VOA by the lattice construction,
+not by an assumed uniqueness theorem for weight-one-zero VOAs.
+A second rank-preserving orbifold would give $C_2^r$ in the Monster.
+The supplied Monster bound $m_2(M)=15$ proves the lemma.
+\end{proof}
+
+For an arbitrary outer image, choose one representative of each factor
+orbit. Conjugation identifies its local Klein group with those at the
+other orbit positions, so the projective inner image embeds into one
+$\F^2$ per orbit. For $r\in R$, the square condition gives the quadratic
+form $\sum_O(|O\cap\operatorname{supp}(r)|\bmod2)\epsilon_O$, where
+$\epsilon_O$ is one on the three nonzero vectors of the local plane.
+A form supported on $s$ orbit planes bounds the singular dimension by
+$2n-s-(s\bmod2)$, where $n$ is the number of orbits. For fixed-point-free
+actions the anomaly supplies the same form on the two-element orbits.
+We also impose $\dim W\leq10$. On the fixed positions, shorten the
+tripled $R$ code and use the triply even bounds in lengths $3f$;
+then project to the remaining orbit representatives. These bounds
+allow arbitrary inner twists in outer lifts.
+
+The complete computation covers all 752 elementary subgroup classes
+in the affine Sylow group. Orbit masks and bounds are saved in
+\path{results/continuation_bounds.json}. Exactly six classes still
+allow sixteen before the following boundary arguments:
+\begin{itemize}
+\item Five have outer rank three, central fixed rank three and orbit
+profile $1^4 2^2 4^2$. Rank sixteen forces $\dim W=10$ and a
+two-dimensional kernel on the fixed four positions. They form an
+affine plane. Every nonzero kernel vector has full support there,
+so the kernel is a diagonal quaternion plane. Its commutant on those
+positions has dimension two: the shortened $\mathrm{RM}(2,4)$ is the
+all-one line. Subtracting kernel vectors therefore removes every
+fixed-position component. Surjectivity onto the eight remaining
+projective coordinates would give a vector supported on a two-element
+orbit, violating the minimum weight four of $\mathrm{RM}(2,4)$.
+\item The last has outer rank six, central fixed rank two and four
+orbits of size four. Rank sixteen forces the full eight-dimensional
+projective orbit image. It contains two vectors independent at every
+position. Their lifts generate the four-group of
+Lemma~\ref{globalquaternion}, giving the contradiction.
+\end{itemize}
+Every other class already has bound at most fifteen. Consequently
+\[
+                 \boxed{\af(V_{\mathrm{No.}\,5})=15.}
+\]
+
+\paragraph{No. 16: a level-sensitive bound of twenty-four.}
+This paragraph records the starting bound; the complete proof below
+supersedes it.
+The universal center is $C_4^4\times C_2^4$, and Table~6 gives
+$K=C_4\times C_2^3$. Thus $|C|=128$. Its intersection $C_A$ with
+the four $A_{1,1}$ centers is either trivial or the all-one line:
+their cocharacter norm is $w/2$, even only for $w=0,4$.
+Project to $\mathrm{PSU}(4)^4$. The connected kernel is
+$\SU(2)^4/C_A$. If $C_A=1$, its free rank is three, since every
+involution is central and its anomaly is sign parity. If $|C_A|=2$,
+every noncentral involution has four imaginary-quaternion components;
+its anomaly is $4(1/4)=1$, independently of central signs. Only the
+central parity-zero subgroup remains, of rank two.
+
+The component group of this kernel is $C_4^4/\operatorname{pr}_{A_3}C$.
+Its order is respectively two or four in the two cases above.
+Its ordinary elementary rank is therefore at most one or two. The
+full kernel has free rank at most four in either case. Chen's bound
+$m_2(\mathrm{PSU}(4))=4$ then gives inner bound $4+16=20$;
+the exact outer rank four gives $\af(V)\leq24$.
+This uses the level-one anomaly and includes the disconnected kernel;
+it still leaves rank sixteen unresolved.
+
+\subsection{No.~16: the explicit glue gives a full bound of fifteen}\label{no16-closed}
+Identify $\SU(4)=\Spin(6)$ and use center coordinates
+$(a_1,a_2,a_3,a_4;t_1,t_2,t_3,t_4)\in C_4^4\times C_2^4$.
+Shimakura \cite[Section~6.2.2]{Sh} gives the simple-current glue
+\[
+\begin{split}
+ C=\langle &(2,0,0,0;1111),\ (1,1,0,0;1100),\\
+            &(0,1,0,1;0101),\ (1,1,1,1;0000)\rangle.
+\end{split}
+\]
+This is also the central kernel: coweight spectral flow sends the
+affine vacuum to the corresponding simple current; a simple current
+in the VOA extension has trivial monodromy with every summand, which
+is precisely triviality of its central inner automorphism. The order
+is 128, agreeing with BLS's $K=C_4\times C_2^3$.
+Direct enumeration gives
+\begin{equation}\label{no16scalar}
+ C\cap(2C_4)^4\times C_2^4
+ =\{(2u_1,\ldots,2u_4;\epsilon,\epsilon,\epsilon,\epsilon):
+              \epsilon=\textstyle\sum_i u_i\}.
+\end{equation}
+The pure $A_1$ center embeds faithfully and equals $K[2]\cong C_2^4$;
+the square of an $A_3$ center generator equals its all-one vector.
+The anomaly on $K[2]$ is sign parity, so its free part has rank three.
+The image $J$ of $C$ under $(a,t)\mapsto(a\bmod2,t)$ has dimension
+four. Its projection to $a\bmod2$ is the even-weight hyperplane, and
+\begin{equation}\label{no16J}
+ (j,t)\in J,\ t\in\langle1111\rangle
+       \quad\Longrightarrow\quad j\in\langle1111\rangle.
+\end{equation}
+
+Every local projective $\Spin(6)$ image has commuting representatives
+in $\SO(6)$. Anticommuting orthogonal representatives are impossible:
+a square-$I$ representative would have two three-dimensional
+eigenspaces and determinant $-1$, while two square-$-I$
+representatives would make $\mathbb R^6$ quaternionic.
+There are therefore two ambient profiles:
+\begin{itemize}
+\item R: real signs of even weight on six coordinates, modulo the
+all-one sign. This has dimension four and a nondegenerate spin
+commutator form; its square has even $C_4$ coordinate.
+\item C: a common complex structure and commuting signs in $U(3)$,
+modulo the scalar sign. There are two sign coordinates and one
+complex-structure character $j$. The spin lifts commute.
+\end{itemize}
+One may always enlarge the local ambient profile for an upper bound.
+The diagram involution preserves both profiles, their commutator
+forms, and the character $j$.
+
+By \eqref{no16scalar} the four $A_1$ commutator forms coincide, say
+with $b$, and the sum of the four $A_3$ spin commutator forms is $b$.
+If $b\ne0$, every $A_1$ projection is a Klein group, with common
+two-dimensional active quotient. Their square functions all coincide.
+Equation~\eqref{no16J} then permits only $j=0$ or $1111$. The presence
+of an R factor forces $j=0$ throughout; if all factors were C their
+commutator sum would be zero. Thus all factors in this branch are R.
+For an outer image with $r$ singleton $A_3$ orbits and $e$ even
+$A_3$ orbits, the projective inner rank is at most $2r+4e+1$.
+If $r=0$ this branch is impossible: the spin commutators cancel
+orbitwise and would force $b=0$.
+
+If $b=0$, each $A_1$ projection lies in a cyclic group. Its active bit
+is its lift-square character $t_i$. For each selection of C orbits
+among the $A_3$ orbits, let $\ell$ be the dimension of the subspace
+of $J$ satisfying: $j_i=0$ on R orbits, $j$ is constant on $A_3$
+orbits, and $t$ is constant on $A_1$ orbits. If $r,e,c$ count
+singleton R orbits, even R orbits, and C orbits, respectively, then
+\[
+               \dim W\leq2r+4e+2c+\ell.
+\]
+This is the isotropic capacity of the R commutator form, with the
+C sign coordinates and allowed square characters added. If all
+factors are C, the entire inner subgroup is toral and also has the
+separate bound thirteen.
+
+Finally, if the outer image has rank $d$, its fixed anomaly-free
+center has dimension $k$, equal to the number of $A_1$ orbits minus
+one when there is a singleton, and equal to that number otherwise.
+Add $k+d$ to each projective bound. The code constructs the actual
+192-element outer group as all signed $A_3$ permutations and $A_1$
+permutations preserving the displayed glue. GAP enumerates all 42
+elementary subgroup classes of a full Sylow subgroup. The resulting
+bounds, including all R/C choices, give
+\[
+ \boxed{\af(\Inn(V_{\mathrm{No.}\,16}))\leq14,
+        \qquad\af(V_{\mathrm{No.}\,16})\leq15.}
+\]
+The generators, square images, actual factor orbits and every profile
+bound are saved in \path{results/continuation_bounds.json} and
+\path{results/no16_outer.json}. No splitting of $\Aut(V)$ over its
+outer quotient has been assumed.
+
+\paragraph{No. 25: a level-sensitive bound of twenty-three.}
+This is the historical starting bound, superseded by the complete
+projective and orbifold argument below.
+The universal center has dimension eight and $K=C_2^3$, so
+$\dim C=5$. Use center coordinates for two $D_4$ factors and four
+$C_2$ factors. The $D_4$ cocharacter norms at level two are even;
+the $C_2$ center norms at level one are one. Thus $C$ has even parity
+on the last four coordinates. In the dual glue for $U$, every nonzero
+$D_4$ coset has minimum norm one, and the available vector coset in
+each $C_2$ factor has minimum norm one. Evenness and the absence of
+additional roots prohibit any nonzero pure-$D_4^2$ dual glue, whose
+norm would be one or two. Consequently $C$ projects onto the full
+four-dimensional $D_4^2$ center and $C\cap C_2^4=\langle w\rangle$.
+If $w$ had weight two, the three-dimensional projection of the dual
+glue onto $C_2^4$ would be $w^\perp$, which contains a unit vector.
+The corresponding glue norm would lie between one and three, again
+impossible. Hence $w=1111$.
+
+The kernel over $\mathrm{PSO}(8)^2$ is therefore
+\[
+                 H=\Sp(2)^4/\langle(-I,-I,-I,-I)\rangle.
+\]
+Its free rank is at most eight. The local square and commutator forms
+are common to all four factors. For commuting lifts their common
+square character adds at most one to four projective sign bits, and
+the center adds three, giving at most eight. For a nonzero common
+commutator, the real, complex and quaternionic representation profiles
+in quaternionic dimension two give ordinary bounds $5,6,7,9$.
+The only bound-nine profile is a common quaternionic plane with one
+multiplicity sign in each factor: two active bits, four sign bits and
+three central bits. Equality would include an odd multiplicity sign
+in a single factor, an anomalous involution. Thus nine is excluded
+and the free bound is eight. The complete profile table is recorded
+in \path{results/open_case_bounds.json}.
+
+As an independent finite check of the kernel identification, the script
+enumerates all 2,667 three-dimensional dual glue spaces containing the
+required word $0000\,1111$. Thirty-six obey the necessary evenness and
+root constraints; every one gives the same pure $C_2^4$ central kernel
+$\langle1111\rangle$ and surjects onto the $D_4^2$ center.
+Using $m_2(\mathrm{PSO}(8)^2)=12$ and
+$m_2(C_2\times S_4)=3$ yields $\af(V)\leq8+12+3=23$.
+No exclusion or rank-sixteen witness follows from this bound.
+
+\subsection{No.~25: a complete projective and full-anomaly exclusion}\label{no25-closed}
+Use $C_2=B_2$, so the simply connected group is
+$\Spin(8)^2\times\Spin(5)^4$, at levels $(2,2,1,1,1,1)$.
+Write the first two centers as $\F^2=\{0,v,s,v+s\}$ and the last four
+as $\F$. Shimakura \cite[Section~6.2.3]{Sh} gives the central kernel
+\begin{equation}\label{no25C}
+ C=\langle(v,v;0000),(s,s;0000),(0,0;1111),
+                    (v,0;1100),(s,0;1010)\rangle.
+\end{equation}
+The identification with the simple-current glue is the spectral-flow
+and monodromy argument used for No.~16. In particular $|C|=32$ and
+\[
+ K=Z(\Inn(V))\cong\F^4/\langle1111\rangle.
+\]
+The displayed isomorphism uses the four pure $B_2$ centers. The outer
+$S_4$ permutes them, and the outer $C_2$ interchanging the $D_4$
+factors acts trivially on $K$.
+
+\paragraph{Exact square and anomaly functions.}
+For a projective elementary subgroup of $\mathrm{PSO}(8)$, let
+$Q_D(x)\in\F^2$ be the square of a lift to $\Spin(8)$. If its
+$\SO(8)$ representative squares to $I$ and has $w$ negative
+eigenvalues, then $Q_D=(w/2\bmod2)v$. If it squares to $-I$, then
+$Q_D=s$ or $v+s$, according to the complex orientation. At level two,
+Li's formula gives, in both cases,
+\[
+                       a_D(x)=1_{Q_D(x)\ne0}.
+\]
+For $B_2$, the adjoint group is $\SO(5)$. All commuting involutions
+are even signs on five coordinates. For such a sign vector $y$, put
+\[
+ q_B(y)=\wt(y)/2\pmod2,\qquad a_B(y)=\wt(y)/4\pmod2.
+\]
+The latter can be half-integral before the factors are combined.
+Multiplying any lift by a factor-center element changes the total
+anomaly by an even integer; hence these functions suffice without
+choosing a section of the central quotient.
+
+Writing $Q_D(x_i)=a_i v+b_i s$, a projective vector gives an
+anomaly-free involution only if
+\begin{align}
+ &(Q_D(x_1),Q_D(x_2);q_B(y_1),\ldots,q_B(y_4))\in C,\label{no25square}\\
+ &4\bigl(1_{Q_D(x_1)\ne0}+1_{Q_D(x_2)\ne0}\bigr)
+                    +\sum_{i=1}^4\wt(y_i)\equiv0\pmod8.\label{no25anom}
+\end{align}
+The square condition ensures that the total anomaly is integral.
+These are imposed on every vector, not just on generators.
+
+\paragraph{An involution forbidden in a hypothetical rank-sixteen action.}
+Call a projective vector balanced if $x_1,x_2\ne0$, both have
+$Q_D=0$, and all four $y_i$ have weight two. In each $D_4$ factor it
+has fixed algebra $D_2^2$ of dimension twelve; in each $B_2$ factor
+it has fixed algebra $\mathfrak{so}(2)\oplus\mathfrak{so}(3)$ of
+dimension four. Thus $\dim V_1^g=40$ while $\dim V_1=96$.
+All central modifications of this balanced lift are conjugate
+coordinatewise, so the following twisted-weight bound covers every lift.
+
+For $D_{4,2}$ use the torus vector $(1/2,1/2,0,0)$ in standard
+$D_4$ root coordinates. For its eleven integrable highest weights
+$\lambda$ the twisted minima are
+\[
+ \frac{(\lambda,\lambda+2\rho)}{16}
+                   -\frac{\lambda_1+\lambda_2}{2}+\frac12
+                         \ \geq\ \frac14,
+\]
+where the subscripted $\lambda_i$ here denotes its orthogonal
+coordinate, not a Dynkin label. For $B_{2,1}$ the vector $(1/2,0)$
+gives minima $1/8,1/8,3/16$ on the vacuum, vector and spinor modules.
+The affine positive modes have nonnegative shifted energies in these
+alcoves. Hence the full twisted module has minimum weight at least
+$2(1/4)+4(1/8)=1$. The cyclic dimension formula gives
+\[
+               \dim(V^{\operatorname{orb}(g)})_1=24+3(40)-96=48.
+\]
+The exact BLS numbers of dimension 48 are $5,6,7,8,9,10,11$.
+Every one is now excluded (Nos.~6,8,9,10,11 by the input, No.~7
+above, and No.~5 in Section~\ref{no5-closed}). No Niemeier lattice
+VOA has weight-one dimension 48. By full-anomaly rank-preserving
+duality, a rank-sixteen action containing a balanced involution
+would transfer to one of these excluded VOAs. Thus such an action
+must avoid all balanced vectors in its inner image.
+
+\paragraph{A complete covering by four finite quadratic models.}
+Yu's orthogonal matrix classification \cite[Section~2.2,
+Proposition~2.12]{Yu} makes this reduction finite. If the scalar
+commutator of the $\SO(8)$ representatives has rank $2s$, its
+irreducible real projective module has dimension $2^s$ in real type
+and $2^{s+1}$ in quaternionic or complex type. Enlarge the commuting
+multiplicity signs to their full sign group. The resulting ambient
+profiles are
+\[
+\begin{array}{c|c|c}
+\text{type}&s&\text{projective dimensions}\\\hline
+\text{real}&0,1,2,3&6,5,5,6\\
+\text{complex}&0,1,2&4,4,5\\
+\text{quaternionic}&1,2&3,4.
+\end{array}
+\]
+For $s=0$ in real type, impose determinant one and quotient the
+all-one sign. The other sign blocks already have even dimension.
+These nine profiles include arbitrary multiplicities and radical
+subgroups, not merely irreducible projective representations.
+The script constructs signed permutation matrices for each profile,
+computes lift squares using negative eigenspaces or the Pfaffian of
+a complex structure, and checks that the result is a quadratic map.
+It includes all six changes of basis of the two-dimensional center,
+so there are 54 profiles to cover.
+
+Explicit injective linear maps, checked on every vector, embed these
+quadratic maps in four models. Three are a six-dimensional plus-type
+quadratic space with $Q_D=vq$, $sq$, or $(v+s)q$. The fourth has
+coordinates $(x,z,r_1,r_2,r_3)$ and
+\[
+ t=r_1+r_2+r_3,\qquad Q_D=t(1+x+z)v+xz\,s.
+\]
+Only preservation of $Q_D$ and injectivity are needed: these preserve
+the square and anomaly conditions and whether a vector is balanced.
+The corresponding finite covering and every embedding are archived
+in \path{results/no25_profiles.json}.
+
+\paragraph{Exact Fourier certificates.}
+For each of the ten unordered pairs of $D_4$ models, take its product
+with four copies of the four-dimensional $B_2$ sign space. Partition
+each local space into cells on which the quadratic data are constant,
+refining by finite Fourier transforms until the character sums on
+the dual cells are constant on each primal cell. The three $B_2$
+cells have weights $0,4,2$ and character-sum matrix
+\[
+                   P_B=\begin{pmatrix}1&5&10\\1&-3&2\\1&1&-2\end{pmatrix}.
+\]
+For a product primal type $t$ and dual type $s$, write $P(t,s)$ for
+the product character sum. If $W$ is a binary linear subspace, then
+\[
+ \sum_{w\in W}P(t(w),s)
+       =|W|\,|\{\chi\text{ in dual cell }s:\chi|_W=1\}|\ \geq0.
+\]
+For every model pair, the saved rational numbers $y_s\geq0$ give
+$f(t)=\sum_s y_sP(t,s)\leq-1$ on every nonzero type satisfying
+\eqref{no25square}--\eqref{no25anom} and avoiding the balanced type.
+Consequently $|W|\leq1+f(0)$. The exact certified bounds satisfy
+\[
+\begin{array}{c|rrrr}
+\text{model pair}&R_iR_i&R_iR_j\ (i\ne j)&R_iT&TT\\\hline
+\text{certified strict upper bound on }|W|&1497&1020&1342&1698
+\end{array}
+\]
+Here $R_i$ are the three six-dimensional models and $T$ is the
+five-dimensional model. In particular every bound is strictly below
+2048, so $\dim W\leq10$. An optimizer only proposes coefficients;
+\path{scripts/verify_no25.py} independently rebuilds character sums
+from binary dot products and checks all ten rational certificates
+and all 860 allowed type combinations without using an optimizer.
+
+\paragraph{Adding the actual outer action.}
+Let $B$ be the outer image, $d=\rk B$, and $k=\dim K^B$.
+Since $K=\F^4/\langle1111\rangle$ has the permutation action of
+$S_4$, its fixed dimension is three for the trivial permutation
+image, two for an involution, two for the regular Klein group, and
+one for the Klein group generated by two disjoint transpositions.
+The extra $C_2$ in $\Out(V)=C_2\times S_4$ adds at most one to $d$.
+Thus $k+d\leq5$ in every case; all 14 elementary subgroups of $S_4$
+are checked directly. A hypothetical rank-sixteen action avoids
+balanced inner involutions, so the preceding certificates give
+\[
+                  \rk E=\dim W+\rk(E\cap K)+d
+                        \leq10+k+d\leq15.
+\]
+This contradiction proves $\boxed{\af(V_{\mathrm{No.}\,25})\leq15}$.
+No extension splitting or guessed anomaly for a mixed outer lift
+is used. The full anomaly is essential to the exclusion of balanced
+involutions by orbifold transport.
+
+\section{Reproduction and scope of the verification}
+All code and outputs are in this directory. The supplied inputs and
+the GAP installation at \path{../K1/gap} are read-only. Run
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/reproduce.py
+\end{verbatim}
+The source archive, URLs and SHA-256 hashes are in
+\path{results/sources/manifest.json}; PDFs and extracted text are cached.
+Images of the BLS table pages used for visual cross-checking are in
+\path{results/sources/tables/}. The finite outputs are
+\path{results/outer_groups.json}, \path{results/finite_checks.json},
+\path{results/no39_checks.json}, \path{results/open_case_bounds.json},
+\path{results/a1_rank15.json},
+\path{results/a1_search.json},
+\path{results/continuation_bounds.json},
+\path{results/no16_outer.json},
+\path{results/no25_profiles.json},
+\path{results/no25_lp.json},
+\path{results/no25_verified.json}, and
+\path{results/verdicts.json}. GAP's raw output is a sequence of JSON
+objects which may contain wrapped lines; the Python reader decodes
+whole objects rather than assuming one physical line per object.
+
+The finite checks verify every elementary subgroup class of the
+specified finite Sylow groups, the small active quadratic spaces,
+the explicit rank-fifteen group, and the exact arithmetic recorded
+above, including the exact rational dual certificates. They do not
+machine-prove the compact-group representation classification, cyclic
+orbifold theory, triply even code classification or the supplied
+Monster theorem; those mathematical dependencies are stated explicitly
+in the text. The full mixed anomaly is handled by orbifold duality;
+the report does not claim to have separately tabulated every mixed
+involution's lowest weight. The historical starting bounds and bounded
+random search are retained and clearly superseded by the final proofs.
+
+\begin{thebibliography}{12}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{BLS} K.~Betsumiya, C.~H.~Lam, H.~Shimakura,
+\emph{Automorphism groups and uniqueness of holomorphic vertex
+operator algebras of central charge 24}, arXiv:2203.15992v3.
+Theorem~1.1; Proposition~3.12; Tables~1,5,6,8,10,13,15,16,26.
+\url{https://arxiv.org/abs/2203.15992v3}.
+\bibitem{Chen} B.-Y.~Chen, \emph{The 2-ranks of connected compact
+Lie groups}, arXiv:1307.1932. Theorems~9.2,9.3,9.5,10.1,11.1,11.2.
+\url{https://arxiv.org/abs/1307.1932}.
+\bibitem{ADL} J.~An, H.~Dietrich, A.~J.~Litterick,
+\emph{Elementary abelian subgroups: from algebraic groups to finite
+groups}, arXiv:2303.02364, downloaded version. Tables~5--6;
+Section~6.4. \url{https://arxiv.org/abs/2303.02364}.
+\bibitem{Yu} J.~Yu, \emph{Elementary abelian 2-subgroups of compact
+Lie groups}, Geom. Dedicata 167 (2013), 245--293;
+arXiv:1108.2398v2. Section~2; Section~5, Lemma~5.2 and the displayed
+construction of $F_{r,s}$.
+\url{https://arxiv.org/abs/1108.2398v2}.
+\bibitem{Li} H.~Li, \emph{The theory of physical superselection sectors
+in terms of vertex operator algebra language}, arXiv:q-alg/9504026.
+Proposition~4.1 and the $\Delta$-operator construction.
+\url{https://arxiv.org/abs/q-alg/9504026}.
+\bibitem{BM} K.~Betsumiya and A.~Munemasa,
+\emph{On triply even binary codes}, arXiv:1012.4134v3.
+Theorems~29--30 and Table~2.
+\url{https://arxiv.org/abs/1012.4134}.
+\bibitem{Sh} H.~Shimakura, \emph{Automorphism groups of the holomorphic
+vertex operator algebras associated with Niemeier lattices and the
+$-1$-isometries}, arXiv:1811.05119; J. Math. Soc. Japan 72 (2020),
+1119--1143. Theorem~1.1, Table~1, Sections~6.2.1--6.2.3.
+\url{https://arxiv.org/abs/1811.05119}.
+\bibitem{HM} G.~H\"ohn and S.~M\"oller, \emph{Systematic Orbifold
+Constructions of Schellekens' Vertex Operator Algebras from Niemeier
+Lattices}, arXiv:2010.00849, Section~3, especially Corollary~3.2.
+\url{https://arxiv.org/abs/2010.00849}.
+\bibitem{Input} Supplied read-only \emph{B905 validity report},
+\path{inputs/B905_VALIDITY.tex}, section ``The other 46 Schellekens
+VOAs'' and accompanying \path{inputs/A11_results/schellekens_bounds.json}.
+The Monster status is supplied in the task and supported by the supplied
+K1 and K4 reports; no additional Monster claim is made here.
+\end{thebibliography}
+\end{document}

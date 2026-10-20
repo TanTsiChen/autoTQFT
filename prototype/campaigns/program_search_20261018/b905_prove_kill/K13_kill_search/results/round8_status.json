@@ -1,0 +1,66 @@
+{
+  "status": "NOT-KILLED",
+  "round": 8,
+  "classes_closed": 175,
+  "classes_total": 175,
+  "bw40_branches_closed": 0,
+  "bw40_branches_total": 4,
+  "task_complete": false,
+  "base": {
+    "rank_lower": 25,
+    "full_rank_exact": null,
+    "unconditional_modular_upper": 40,
+    "maximum_25_proved_or_refuted": false
+  },
+  "branches": [
+    {
+      "branch": "D9",
+      "closed": false,
+      "full_rank_exact": null,
+      "rank_lower": 25,
+      "unconditional_upper": 40,
+      "conditional_upper_if_base_25": 32,
+      "round8_status": "restricted_search_verified_full_maximum_unresolved"
+    },
+    {
+      "branch": "D8",
+      "closed": false,
+      "full_rank_exact": null,
+      "rank_lower": 21,
+      "unconditional_upper": 40,
+      "conditional_upper_if_base_25": 32,
+      "round8_status": "not_started"
+    },
+    {
+      "branch": "E7A2",
+      "closed": false,
+      "full_rank_exact": null,
+      "rank_lower": 21,
+      "unconditional_upper": 40,
+      "conditional_upper_if_base_25": 26,
+      "round8_status": "not_started"
+    },
+    {
+      "branch": "E7A1",
+      "closed": false,
+      "full_rank_exact": null,
+      "rank_lower": 21,
+      "unconditional_upper": 40,
+      "conditional_upper_if_base_25": 26,
+      "round8_status": "not_started"
+    }
+  ],
+  "D9_restricted_search": {
+    "sign_cosets": 524288,
+    "candidate_rank_seven_images": 49,
+    "all_phase_mixed_anomaly_exclusions": 49,
+    "full_branch_exclusion": false
+  },
+  "D9_explicit_witness": {
+    "rank": 25,
+    "nonidentity_involutions_directly_checked": 33554431,
+    "certificate": "results/round8_d9_witness.json"
+  },
+  "preserved_round7_ledger_sha256": "358a3d5875cccd174b7b401e9b36a716ef8e4681e8d9944019133f9483cc4227",
+  "verification_sha256": "6d85600fd4ce19b4cb2897062e1c819c6c3502c7435b03ac5e69a13fd05f0fec"
+}

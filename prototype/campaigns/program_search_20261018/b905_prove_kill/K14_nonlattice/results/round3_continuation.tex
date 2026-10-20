@@ -1,0 +1,142 @@
+\section{Bounded continuation of the remaining targets}\label{r3continue}
+\noindent\textbf{Historical round-3 handoff.} The charge-32 diagonal
+frontier declared unresolved below is superseded by
+Theorem~\ref{r4exact}; its charge-40 spectator is closed by
+Corollary~\ref{r5products} in round 5.
+The priority example is now completely settled. The results below
+continue the next requested routes in order, with a distinction
+between a family exclusion and an unresolved extension.
+
+\paragraph{Remaining target 1: level-two A1 with holomorphic E8 factors.}
+For a conformal tensor $A_{1,2}^nE_{8,1}^m$ at charges 32 and 40,
+the equation $3n/2+8m=c$ leaves, for $n>0$, only
+\[
+ (c,n,m)=(32,16,1),\qquad(40,16,2).
+\]
+These exist: take the charge-24 Schellekens No.~5 VOA $X$, with
+$X_1=A_{1,2}^{16}$, and tensor with $V_{E_8}^{\otimes m}$.
+Moreover every conformal holomorphic extension of this indicated
+affine tensor splits in that way. The level-one $E_8$ VOA has
+only its vacuum module; decomposing the extension over that
+holomorphic factor gives $V_{E_8}^{\otimes m}\otimes\operatorname{Com}$.
+The charge-24 classification then identifies the commutant with $X$.
+Its full automorphism group is
+\[
+ \Aut(X)\times(E_8^m\rtimes S_m),
+\]
+since the $E_8$ ideals at level one and their generated holomorphic
+subVOAs are intrinsic. The supplied K6 rank-15 witness and the
+rank-five $E_8$ witnesses attain 20 and 25. This identifies the
+VOAs and their full product groups; it does not silently assume
+that anomaly-free rank is additive for arbitrary subgroups whose
+anomalies can cancel between tensor factors. That coupled upper
+bound is not newly proved here.
+
+\paragraph{Target 2: an explicit compensated order-three family.}
+Let $A=V_{E_8}^{\otimes4}$, choose a root $\alpha$ in the last
+factor, and set
+\[
+ g=(123)\,\exp(2\pi i(\alpha/3)_0).
+\]
+The permutation twisted minimum is $8/9$, and the inner-shift
+minimum is $1/9$. The latter is attained uniquely by the momentum
+$\alpha/3$; every other lattice momentum has larger norm, by
+$\|\lambda+\alpha/3\|\ge\sqrt2-\sqrt2/3$ for $\lambda\ne0$.
+The inverse coset has the same minimum. Thus $g$ is type zero and
+both nontrivial twisted modules start at weight one, with
+one-dimensional top spaces. The orbifold is holomorphic.
+
+The invariant weight-one algebra is $E_{8,3}\oplus E_{7,1}\oplus
+\mathbb C\alpha$. The two new root vectors have $\alpha$-charges
+$\pm2/3$, so their coroot is $H=3\alpha$ and their level is nine.
+Consequently this construction has
+\[
+ W_1=E_{8,3}\oplus E_{7,1}\oplus A_{1,9},\qquad
+ \dim W_1=384,\quad\rk W_1=16,
+\]
+and its affine central charges sum to
+$248/11+7+27/11=32$. Tensoring an untouched $E_8$ factor gives
+a charge-40 example with one additional $E_{8,1}$ ideal.
+
+These two \emph{full} automorphism groups satisfy
+\[
+ \af(\Aut(W_{32}))\le10,
+ \qquad \af(\Aut(W_{40}))\le15.                          \tag{R3.10}
+\]
+Here are the kernel and level checks behind this stronger bound.
+The connected group is
+$E_8\times(E_7\times\mathrm{SU}(2))/\langle(-1,-1)\rangle$,
+with the indicated levels $(3,1,9)$, and an extra $E_8$ at charge
+40. In all sectors the parity of the $A_1$ coroot charge is the
+original $E_7$ central character: the charges are
+$3(\alpha,\lambda)+2j$ in sector $j$. Thus the diagonal central
+kernel is exact. On every involution, changing levels $(3,1,9)$
+to $(1,1,1)$ changes $4\rho$ by an even integer. For the first
+$E_8$ factor, $2h\in E_8$ makes the difference $4h^2$ even.
+For the $A_1$ factor, $h=n\alpha/4$ makes the level-eight
+difference $16h^2=2n^2$ even. The resulting group and anomaly
+embed into $E_8^2$, or $E_8^3$ with the spectator. The supplied
+charge-16 and charge-24 bounds give (R3.10) for the connected group.
+
+There is no additional elementary two-rank from an unexamined
+pointwise kernel. The quantum order-three automorphism is inner:
+$\exp(2\pi i\alpha_0)$ acts on sector $j$ by $\exp(4\pi i j/3)$.
+An automorphism fixing $W_1$ therefore centralizes it and lifts
+through the inverse cyclic orbifold. The hyperbolic
+$\mathbb F_3^2$ fusion form has exactly two isotropic lines, so
+preserving the original extension line also preserves the inverse
+extension line. In the parent, the centralizer of $g$ fixing
+the diagonal $E_8$ and the $E_7$ Cartan decomposition is a circle
+times the three-cycle group. Quotienting by $g$ is a circle; the
+remaining lifting kernel has order three. Thus the pointwise
+kernel modulo its inner identity component has odd order.
+There are no diagram automorphisms of these distinct affine
+ideals (and their levels distinguish the two $E_8$ ideals at
+charge 40). Hence every elementary two-subgroup lies in the
+connected group. This excludes this specified order-three family,
+not all generalized deep holes or all order-three lattice isometries.
+
+\paragraph{Target 3: a concrete diagonal frontier at the KILL boundary.}
+Let $N$ be the Niemeier lattice with roots $A_3^8$ and
+$X=V_N^{\operatorname{orb}(-1)}$, so $X_1=A_{1,2}^{16}$.
+The octacode already used in the round-2 $D_5^8$ calculation
+also gives $N$: the $A_3$ coset minimum norms are
+$0,3/4,1,3/4$, and the saved 256-word glue has minimum norm four.
+Let $z$ be the quantum involution of $X$ and let $t$ be the
+type-zero $D_8$-centralizer involution of $V_{E_8}$.
+Then
+\[
+ Y=(X\otimes V_{E_8})^{\operatorname{orb}(z,t)},\qquad
+ Y_1=A_{1,2}^{16}\oplus D_{8,1},\qquad c=32.              \tag{R3.11}
+\]
+The two twisted minima are respectively $1$ and $1/2$, so the
+diagonal twisted sector starts at $3/2$ and adds no weight one.
+Equivalently $Y$ is the inversion orbifold of
+$V_{N\oplus E_8}$, after the $E_8$ self-orbifold identification.
+The four fixed-point modules give the same extension identity
+used earlier for $E_6^8$.
+
+The K6 rank-15 witness in $X$ contains its entire central
+five-space, and hence $z$. A rank-five $E_8$ witness can be chosen
+to contain $t$, since all nonidentity type-zero $E_8$ involutions
+are in that class. The product and central transport therefore
+give $\af(\Aut(Y))\ge20$. With an untouched $E_8$ spectator at
+charge 40, the lower bound is 25 and the weight-one algebra is
+$A_{1,2}^{16}\oplus D_{8,1}\oplus E_{8,1}$.
+The full enhanced-group upper bounds for these two diagonal
+constructions remain unresolved here. Their existence, levels,
+and attained ranks are not heuristic budget survivors.
+
+\paragraph{Target 4 and the remaining scope.}
+Equation (R3.11) isolates an explicit non-simple-current affine
+extension at the smallest requested charge, now that the previous
+$D_{4,2}^4\oplus\mathbb C^4$ frontier is closed. It is not a
+claim of minimality among Lie algebras, and no structural theorem
+for all non-simple-current extensions follows from it. In
+particular a normalizer calculation for a chosen orbifold
+involution does not determine the full enhanced automorphism
+group. General mixed odd-A systems, root-deficient lattices,
+unrestricted order-three orbifolds, and arbitrary diagonal
+Schellekens constructions remain outside the completed proofs.
+The exact arithmetic and scope flags for this continuation are
+in \path{results/round3_next_families.json}.

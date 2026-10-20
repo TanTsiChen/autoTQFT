@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "group_order": 23040,
+  "nonidentity_involutions": 751,
+  "all_elementary_subgroups": 50969,
+  "full_conjugacy_classes": 290,
+  "classes_by_rank": {
+    "0": 1,
+    "1": 10,
+    "2": 62,
+    "3": 131,
+    "4": 72,
+    "5": 13,
+    "6": 1
+  },
+  "subgroups_by_rank": {
+    "0": 1,
+    "1": 751,
+    "2": 12275,
+    "3": 25895,
+    "4": 11041,
+    "5": 991,
+    "6": 15
+  },
+  "all_GAP_representatives_matched_once": true,
+  "all_GAP_class_sizes_agree": true,
+  "scope": "Independent finite-group verification only; no VOA twisted-module anomaly is computed"
+}

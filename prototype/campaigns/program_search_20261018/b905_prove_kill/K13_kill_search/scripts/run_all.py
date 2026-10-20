@@ -34,7 +34,10 @@ def main():
                  ['verify_round6_e8_mixed_higha.py'],
                  ['verify_quarter_round6.py'],['verify_round6_bw40.py'],['verify_round6_bw_sylow.py'],
                  ['verify_classes_round6.py'],['verify_classes_round7.py'],
-                 ['round7_bw40.py'],['verify_round7_bw40.py'],['validate.py']]
+                 ['round7_bw40.py'],['verify_round7_bw40.py'],['verify_round8_d9.py'],
+                 ['verify_round9_d9.py'],['round9_d9_catalog.py'],
+                 ['verify_round10_d9_all.py'],['verify_round11_d9_all.py'],
+                 ['verify_round12_d9_all.py'],['validate.py']]
     for name,*arguments in commands:
         print('Running',name,*arguments,flush=True)
         subprocess.run([sys.executable,str(ROOT/'scripts'/name),*arguments],cwd=ROOT,check=True)

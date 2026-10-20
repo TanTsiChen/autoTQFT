@@ -1,0 +1,443 @@
+{
+  "status": "PASS",
+  "commutator_subspaces": 310,
+  "orbits": 10,
+  "rows": [
+    {
+      "commutator_word_basis": [
+        51,
+        85,
+        0
+      ],
+      "orbit_size": 15,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "elliptic_refinement_exists": true,
+      "projective_supports": [
+        0,
+        34679,
+        51,
+        34679,
+        85,
+        34679,
+        102,
+        34679
+      ],
+      "anomaly_values": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "cubic_coefficient": 0,
+      "commuting_torus_dimension": 18,
+      "total_elementary_rank": 21,
+      "quadratic_singular_rank": 16,
+      "cubic_projection_plane_checks": [],
+      "exact_rank_in_this_construction": 16
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        854,
+        0
+      ],
+      "orbit_size": 45,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "elliptic_refinement_exists": true,
+      "projective_supports": [
+        0,
+        34679,
+        51,
+        34679,
+        854,
+        34679,
+        869,
+        34679
+      ],
+      "anomaly_values": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cubic_coefficient": 0,
+      "commuting_torus_dimension": 16,
+      "total_elementary_rank": 19,
+      "quadratic_singular_rank": 13,
+      "cubic_projection_plane_checks": [],
+      "exact_rank_in_this_construction": 13
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        1285,
+        0
+      ],
+      "orbit_size": 60,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        8,
+        10
+      ],
+      "elliptic_refinement_exists": true,
+      "projective_supports": [
+        0,
+        34679,
+        51,
+        34679,
+        1285,
+        34679,
+        1334,
+        34679
+      ],
+      "anomaly_values": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "cubic_coefficient": 1,
+      "commuting_torus_dimension": 17,
+      "total_elementary_rank": 20,
+      "quadratic_singular_rank": null,
+      "cubic_projection_plane_checks": [
+        {
+          "basis": [
+            1,
+            2
+          ],
+          "singular_rank": 13
+        },
+        {
+          "basis": [
+            1,
+            4
+          ],
+          "singular_rank": 13
+        },
+        {
+          "basis": [
+            1,
+            6
+          ],
+          "singular_rank": 12
+        },
+        {
+          "basis": [
+            2,
+            4
+          ],
+          "singular_rank": 12
+        },
+        {
+          "basis": [
+            2,
+            5
+          ],
+          "singular_rank": 13
+        },
+        {
+          "basis": [
+            3,
+            4
+          ],
+          "singular_rank": 13
+        },
+        {
+          "basis": [
+            3,
+            5
+          ],
+          "singular_rank": 12
+        }
+      ],
+      "exact_rank_in_this_construction": 13
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        34628,
+        0
+      ],
+      "orbit_size": 15,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        15
+      ],
+      "elliptic_refinement_exists": true,
+      "projective_supports": [
+        0,
+        34679,
+        51,
+        34679,
+        34628,
+        34679,
+        34679,
+        34679
+      ],
+      "anomaly_values": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cubic_coefficient": 0,
+      "commuting_torus_dimension": 14,
+      "total_elementary_rank": 17,
+      "quadratic_singular_rank": 11,
+      "cubic_projection_plane_checks": [],
+      "exact_rank_in_this_construction": 11
+    },
+    {
+      "commutator_word_basis": [
+        854,
+        1379,
+        0
+      ],
+      "orbit_size": 20,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "elliptic_refinement_exists": true,
+      "projective_supports": [
+        0,
+        34679,
+        854,
+        34679,
+        1379,
+        34679,
+        1589,
+        34679
+      ],
+      "anomaly_values": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cubic_coefficient": 1,
+      "commuting_torus_dimension": 15,
+      "total_elementary_rank": 18,
+      "quadratic_singular_rank": null,
+      "cubic_projection_plane_checks": [
+        {
+          "basis": [
+            1,
+            2
+          ],
+          "singular_rank": 11
+        },
+        {
+          "basis": [
+            1,
+            4
+          ],
+          "singular_rank": 11
+        },
+        {
+          "basis": [
+            1,
+            6
+          ],
+          "singular_rank": 11
+        },
+        {
+          "basis": [
+            2,
+            4
+          ],
+          "singular_rank": 10
+        },
+        {
+          "basis": [
+            2,
+            5
+          ],
+          "singular_rank": 11
+        },
+        {
+          "basis": [
+            3,
+            4
+          ],
+          "singular_rank": 11
+        },
+        {
+          "basis": [
+            3,
+            5
+          ],
+          "singular_rank": 11
+        }
+      ],
+      "exact_rank_in_this_construction": 11
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        85,
+        771
+      ],
+      "orbit_size": 45,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "elliptic_refinement_exists": false
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        85,
+        34577
+      ],
+      "orbit_size": 15,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        15
+      ],
+      "elliptic_refinement_exists": false
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        854,
+        1285
+      ],
+      "orbit_size": 60,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "elliptic_refinement_exists": false
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        854,
+        33863
+      ],
+      "orbit_size": 15,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        15
+      ],
+      "elliptic_refinement_exists": false
+    },
+    {
+      "commutator_word_basis": [
+        51,
+        1285,
+        33345
+      ],
+      "orbit_size": 20,
+      "active_coordinates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        15
+      ],
+      "elliptic_refinement_exists": false
+    }
+  ],
+  "quadratic_rank_histogram": {
+    "16": 1,
+    "13": 1,
+    "11": 1
+  },
+  "best_rank_in_this_search": 16,
+  "scope": "All derived-A1 projective rank-three configurations with commutator span of dimension two or three, enlarged by their commuting torus; higher projective rank and E7 nontoral couplings are not classified",
+  "exact_inner_rank": null,
+  "exact_full_rank": null
+}

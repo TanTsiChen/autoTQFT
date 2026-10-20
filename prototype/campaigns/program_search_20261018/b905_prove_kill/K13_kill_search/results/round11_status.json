@@ -1,0 +1,137 @@
+{
+  "status_line": "STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4",
+  "round": 11,
+  "classes_closed": 175,
+  "bw40_branches_closed": 0,
+  "task_complete": false,
+  "D9_proper_subimages_complete": false,
+  "D9_verified_lower_bound": 25,
+  "remaining_rank26_image_kernel_pairs": [
+    [
+      7,
+      19
+    ],
+    [
+      8,
+      18
+    ],
+    [
+      9,
+      17
+    ],
+    [
+      10,
+      16
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      14,
+      12
+    ],
+    [
+      15,
+      11
+    ],
+    [
+      16,
+      10
+    ],
+    [
+      17,
+      9
+    ],
+    [
+      18,
+      8
+    ],
+    [
+      19,
+      7
+    ],
+    [
+      20,
+      6
+    ],
+    [
+      21,
+      5
+    ]
+  ],
+  "remaining_pure_sign_image_ranks": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "remaining_non_sign_image_ranks": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "branches": [
+    {
+      "branch": "D9",
+      "closed": false,
+      "full_rank_exact": null,
+      "round11_status": "proper_image_reductions_incomplete"
+    },
+    {
+      "branch": "D8",
+      "closed": false,
+      "full_rank_exact": null,
+      "round11_status": "not_started"
+    },
+    {
+      "branch": "E7A2",
+      "closed": false,
+      "full_rank_exact": null,
+      "round11_status": "not_started"
+    },
+    {
+      "branch": "E7A1",
+      "closed": false,
+      "full_rank_exact": null,
+      "round11_status": "not_started"
+    }
+  ],
+  "base": {
+    "full_rank_exact": null,
+    "verified_lower_bound": 25,
+    "round11_status": "not_started"
+  },
+  "remaining_obligation": "Sign images of ranks 7\u201321 and non-sign images of ranks 7\u201319, including all compatible phases, central kernels and cubic anomalies; then D8, both E7 branches and the base.",
+  "preserved_round7_ledger_sha256": "358a3d5875cccd174b7b401e9b36a716ef8e4681e8d9944019133f9483cc4227",
+  "verification_sha256": "a54483b7175b628826796eef7d2e3a2433fa321a0cac6afb7feba35b31a86e79"
+}

@@ -1,0 +1,25 @@
+candidate zero words 40 independent 9 SAT True seconds 1.9
+candidate zero words 80 independent 21 SAT True seconds 4.2
+candidate zero words 120 independent 21 SAT True seconds 6.5
+candidate zero words 160 independent 33 SAT True seconds 8.9
+candidate zero words 200 independent 35 SAT True seconds 10.3
+candidate zero words 240 independent 35 SAT True seconds 12.4
+candidate zero words 280 independent 35 SAT True seconds 13.3
+candidate zero words 320 independent 41 SAT True seconds 15.3
+candidate zero words 360 independent 41 SAT True seconds 17.4
+candidate zero words 400 independent 42 SAT True seconds 19.8
+candidate zero words 440 independent 55 SAT True seconds 23.5
+candidate zero words 480 independent 55 SAT True seconds 25.5
+candidate zero words 520 independent 67 SAT True seconds 27.3
+candidate zero words 560 independent 69 SAT True seconds 29.2
+candidate zero words 600 independent 69 SAT True seconds 31.6
+candidate zero words 640 independent 69 SAT True seconds 33.7
+candidate zero words 680 independent 69 SAT True seconds 35.9
+candidate zero words 720 independent 69 SAT True seconds 37.8
+candidate zero words 760 independent 69 SAT True seconds 40.1
+candidate zero words 800 independent 69 SAT True seconds 42.2
+candidate zero words 840 independent 69 SAT True seconds 44.4
+candidate zero words 880 independent 69 SAT True seconds 46.0
+candidate zero words 920 independent 69 SAT True seconds 47.7
+candidate zero words 960 independent 83 SAT False seconds 55.1
+UNSAT_PENDING_INDEPENDENT_REPLAY

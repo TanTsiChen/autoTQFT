@@ -1,0 +1,115 @@
+{
+  "status_line": "STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4",
+  "round": 10,
+  "classes_closed": 175,
+  "bw40_branches_closed": 0,
+  "task_complete": false,
+  "D9_quotient_classes_with_exact_maximum": 0,
+  "D9_containing_lattice_images": 516,
+  "D9_full_image_no_lift": 398,
+  "D9_full_image_rank_at_most25": 105,
+  "D9_full_image_anomaly_exclusions": 13,
+  "D9_remaining_full_images": 0,
+  "D9_proper_subimages_complete": false,
+  "D9_rank23_sign_hyperplanes_excluded": 16777215,
+  "remaining_rank26_image_kernel_pairs": [
+    [
+      7,
+      19
+    ],
+    [
+      8,
+      18
+    ],
+    [
+      9,
+      17
+    ],
+    [
+      10,
+      16
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      13,
+      13
+    ],
+    [
+      14,
+      12
+    ],
+    [
+      15,
+      11
+    ],
+    [
+      16,
+      10
+    ],
+    [
+      17,
+      9
+    ],
+    [
+      18,
+      8
+    ],
+    [
+      19,
+      7
+    ],
+    [
+      20,
+      6
+    ],
+    [
+      21,
+      5
+    ],
+    [
+      22,
+      4
+    ]
+  ],
+  "branches": [
+    {
+      "branch": "D9",
+      "closed": false,
+      "full_rank_exact": null,
+      "round10_status": "all_containing_full_images_excluded_at_rank26_and_proper_image_reductions"
+    },
+    {
+      "branch": "D8",
+      "closed": false,
+      "full_rank_exact": null,
+      "round10_status": "not_started"
+    },
+    {
+      "branch": "E7A2",
+      "closed": false,
+      "full_rank_exact": null,
+      "round10_status": "not_started"
+    },
+    {
+      "branch": "E7A1",
+      "closed": false,
+      "full_rank_exact": null,
+      "round10_status": "not_started"
+    }
+  ],
+  "base": {
+    "full_rank_exact": null,
+    "verified_lower_bound": 25,
+    "round10_status": "not_started"
+  },
+  "remaining_obligation": "Proper lattice images of ranks 7 through 22, with complete compatible phases, central kernels, and cubic anomalies; then D8, E7A2, E7A1 and the base.",
+  "preserved_round7_ledger_sha256": "358a3d5875cccd174b7b401e9b36a716ef8e4681e8d9944019133f9483cc4227",
+  "verification_sha256": "2039bb3ab959c1b9d7969e23e04bd4227144df0d4da0160db9acdb372e4dedd3"
+}

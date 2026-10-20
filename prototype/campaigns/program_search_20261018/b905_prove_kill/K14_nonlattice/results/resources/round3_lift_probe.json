@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 3.5943724169628695,
+  "peak_rss_bytes": 76300288,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round3_lift_probe.py"
+}

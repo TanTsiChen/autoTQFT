@@ -11,8 +11,8 @@
 \newcommand{\wt}{\operatorname{wt}}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}[proposition]{Lemma}
-\title{K13 round 7: full-group neighbour bounds\\
-Sequential two-$A$ certificates and BW40 analysis}
+\title{K13 round 12: the D9 neighbour search\\
+Proper-image exclusions and remaining anomaly problem}
 \author{Lattice, code, and VOA construction investigation}
 \date{20 October 2026}
 \begin{document}
@@ -22,7 +22,42 @@ Sequential two-$A$ certificates and BW40 analysis}
 \textbf{STATUS: NOT-KILLED.} No faithful anomaly-free elementary group
 with $r>5c/8$ was constructed. Best constructed ranks are $32:20$,
 $40:25$, $48:30$, $56:35$, $64:40$, $88:55$, $128:80$, and $512:320$.
-The current round-7 ledger has $175/175$ closed classes.  All fourteen
+The preserved round-7 ledger has $175/175$ closed classes; the separate
+BW40 branch count is $0/4$. Round 12 excludes every pure-sign lattice
+image and every non-sign image of rank at least 19 at action rank 26.
+A rank-balanced frame restriction and transverse $D_{40}^{+}$ gauging
+give the all-sign bound. Hereditary fixed-torus
+bounds, a complete core-intersection cover, and binary/eighth-root
+phase certificates account for all remaining rank-19 containing-image
+families. A further frame-kernel bound closes exact permutation class 12.
+Only non-sign ranks 7--18 remain unresolved, with certified additional
+kernel-intersection constraints;
+Section~\ref{roundtwelved9} gives the current ledger. The following
+earlier-round statements retain their historical scopes.
+Round 11 excludes every image of rank at
+least 22 at action rank 26, including proper images, by polynomial-sign
+lift certificates and an exact fixed-torus calculation. Further
+filtration and cubic-anomaly certificates exclude all non-sign images
+of rank at least 20. Its remaining sign ranks were 7--21 and non-sign
+ranks 7--19; Section~\ref{roundelevend9}
+records the verified scope. Round 10 excludes all thirteen remaining
+full images by cubic-anomaly certificates, all rank-23 sign images,
+and the maximal-kernel case. The following round-9 account is historical.
+Round 9 solves the signed lattice-section
+equations over all 59 quotient classes and obtains a cover by 516
+containing images. Of these, 398 have no full elementary VOA lift and
+105 have full-image rank at most 25. Thirteen full-image anomaly problems
+and the proper-subimage problems remain unresolved. An explicit cubic
+anomaly explains why quadratic phase-coset calculations do not alone
+determine a maximum per quotient class. Section~\ref{roundnined9}
+records the verified scope; no BW40 branch is newly closed.
+Round 8 identifies the full $D_9$ lattice
+frame group, covers its permutation quotients, and excludes all 49
+rank-seven images in an exhaustive extension search around the displayed
+rank-25 action. Explicit neighbour generators and a direct all-involution
+check are supplied. These restricted exclusions do not determine the
+full $D_9$ maximum or the base maximum 25. Section~\ref{roundeightd9}
+records the exact coverage and unclosed obligations. All fourteen
 two-$A$ classes were certified individually, with exact rank $5c/8$.
 The odd-$B$ proof uses a quaternion-pair code compression and accounts
 for the complete central cover.  Sections~\ref{roundseven}--\ref{roundsevenoddb}
@@ -2793,6 +2828,11 @@ no unrestricted compensation theorem or KILL is established.
 \input{round7_a2_odd.tex}
 \input{results/round7_closed_table.tex}
 \input{round7_bw40.tex}
+\input{round8_d9.tex}
+\input{round9_d9.tex}
+\input{round10_d9.tex}
+\input{round11_d9.tex}
+\input{round12_d9.tex}
 
 \section{Barnes--Wall towers}
 For odd $m$ use
@@ -2867,6 +2907,53 @@ parsed only as data, never executed.
 \begin{longtable}{p{.41\textwidth}p{.53\textwidth}}
 \toprule
 Artifact&Contents\\\midrule
+\path{round12_d9.tex}, \path{results/round12_d9_verification.json}&
+Every pure-sign image and every non-sign rank at least 19 excluded;
+only non-sign ranks 7--18 remain open.\\
+\path{results/round12_d9_rank_kernel.csv}, \path{results/round12_status.json}&
+Current image/kernel ledger and explicit zero-of-four BW40 branch status.\\
+\path{results/round12_d9_general_phase_verification.json}&
+Complete eighth-root phase module, 28 effective parameters,
+81 inverse-Gram polynomials and 123,689 RUP additions.\\
+\path{results/round12_d9_sign_transfer_verification.json}&
+Rank-balanced frame restriction, transverse $D_{40}^{+}$ lattices,
+and the supplementary 683-polynomial Fourier bound.\\
+\path{results/round12_d9_frame_kernel_verification.json},
+\path{results/round12_d9_remaining_kernel_constraints.csv}&
+Kernel-intersection bounds for all 59 exact quotient classes,
+class-12 closure, invariant support bounds, and constraints on every
+remaining cover row.\\
+\path{results/round12_d9_parent1_support_verification.json}&
+Independent high-Fourier cover proving the rank-17--21 exclusion for
+all subimages of parent $(1,0)$.\\
+\path{round11_d9.tex}, \path{results/round11_d9_verification.json}&
+Proper-image exclusions at ranks 22 and above, all non-sign ranks at
+least 20, and the remaining image/kernel ledger.\\
+\path{results/round11_d9_filtration_verification.json}, \path{results/round11_d9_rank_kernel.csv}&
+Hereditary bounds for all rank-18--23 subimages of containing image
+$(48,0)$, complete phase certificates, and unresolved rank pairs.\\
+\path{round10_d9.tex}, \path{results/round10_d9_full_images.csv}&
+All thirteen full-image cubic anomaly exclusions, each with an independently replayed certificate.\\
+\path{results/round10_d9_kernel_bounds.json}, \path{results/round10_d9_hyperplanes_verification.json}&
+Central-kernel bounds for all 2,825 affine-sign subspaces; all 16,777,215 rank-23 sign images excluded.\\
+\path{results/round10_d9_verification.json}, \path{results/round10_status.json}&
+Historical round-10 scope: proper image ranks 7--22 remained; no D9 branch closure or base maximum.\\
+\path{round9_d9.tex}, \path{results/round9_d9_sections.json}&
+All 59 signed-section solution spaces and a 516-image containment cover; no class maximum asserted.\\
+\path{results/round9_d9_full_images.json}, \path{results/round9_d9_classes.csv}&
+398 full-image lift contradictions, 118 complete lift spaces, and 105 full-image rank bounds; proper subimages remain open.\\
+\path{results/round9_d9_quadratic_scope.json}, \path{results/round9_d9_verification.json}&
+Explicit cubic anomaly, noncentral kernel, small-subfamily maxima, and independent exact verification.\\
+\path{round8_d9.tex}, \path{results/round8_d9_frame.json}&
+Full $D_9$ lattice frame group, explicit signed lifts, and the root-permutation reduction.\\
+\path{results/round8_d9_witness.json}, \path{results/round8_d9_allwords.json}&
+Explicit rank-25 neighbour action and direct enumeration of all $2^{25}$ elements.\\
+\path{results/round8_d9_extensions.json},
+\path{results/round8_d9_extension_phases.json},
+\path{results/round8_d9_extension_anomaly.json}&
+All 524,288 restricted sign cosets, 49 full phase spaces, and all-phase mixed-anomaly contradictions.\\
+\path{results/round8_d9_verification.json}, \path{results/round8_status.json}&
+Independent arithmetic verification and explicit zero-of-four branch status; no full maximum claimed.\\
 \path{results/classes_round7.csv}, \path{results/classes_round7.json}&
 Current 175-row ledger; 175 exact maxima and the sequential 14-class closure history.\\
 \path{round7_mixed_a2.tex}, \path{round7_a2_odd.tex},

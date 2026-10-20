@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/private/tmp/b905-tectonic-arm/tectonic",
+    "-X",
+    "compile",
+    "--bundle",
+    "<work>/b905-kill/K2/tools/tex-bundle",
+    "--outdir",
+    "<work>/b905-kill/K13/results",
+    "--keep-logs",
+    "--keep-intermediates",
+    "K13_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "pdf_exists": true,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "pdf_sha256": "5f456ac43abbc0ed48625afd9cd67e009021100936c89edc7ddbb35d101499d1"
+}

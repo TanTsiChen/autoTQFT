@@ -1,0 +1,80 @@
+\section{Round 13: permutation-sensitive kernel bounds}
+\label{roundthirteend9}
+The notation $Z,W,U,q,d,e,h$ is that of
+Section~\ref{roundtwelved9}. None of the bounds below replaces a
+proper image by its containing image.
+
+\subsection{The middle quadratic layer}
+Use physical coordinates in which the frame vectors are $2e_i$.
+Let $A\le\F_2^{40}$ be the six-dimensional affine residue code.
+The kernel of the half-integral residue map is the integer lattice
+$N_0=N\cap\Z^{40}$, whose parity code is $A^\perp$.
+The toral filtration is
+\[
+ Z\subset Z^\perp=N_0/2N\subset N/2N,
+ \qquad Z^\perp/Z\simeq A^\perp/A.
+\]
+The middle quadratic form is $x\mapsto\wt(x)/2\pmod2$.
+Signs act trivially on this layer, so its action depends only on
+the exact permutation image $Q$, regardless of the signed section.
+Write $w_Q$ for the singular index of $(A^\perp/A)^Q$.
+
+For an anomaly-free toral kernel $K$, put
+$a=\dim(K/(K\cap Z^\perp))$ and $h=\dim(K\cap Z)$.
+The middle image of $K\cap Z^\perp$ is singular and fixed by $Q$;
+therefore $k-a-h\le w_Q$. The top image of $K$ annihilates both
+$U=K\cap Z$ (by singularity) and $W=[Q,Z]$ (by centrality).
+Consequently $a\le6-d-h+e$ and
+\begin{equation}\label{roundthirteengraded}
+ \boxed{k\le w_Q+6-d+e,\qquad
+ k\le\min(25+q-b,w_Q+6)-d+e.}
+\end{equation}
+These inequalities retain the actual intersection $e$; they do not
+assert that the correction $q-d+e$ is non-positive.
+
+All 59 middle spaces have independently verified singular indices.
+The producer uses quadratic Witt reduction. The verifier reconstructs
+the residue code from the physical lattice, obtains fixed-space
+equations by reduction modulo that code, and determines each index
+from an exact quadratic Gauss sum. In particular it does not import
+the producer's quadratic-form algorithm. The certificate is
+\path{results/round13_d9_graded_verification.json}.
+
+\subsection{Conditioning mixed support on the actual frame intersection}
+For the pure-sign kernel $E_0$ of $E\to Q$, the mixed frame map
+$f:E_0\to A$ has coordinates $(1+s_i)p_i$. It takes values in
+\[
+ M=\operatorname{Ann}(W+U),\qquad \dim M=6-d-h+e.
+\]
+Every scalar component of $f$ is a Boolean polynomial of degree at
+most two. If nonzero, its support occupies at least one quarter of
+$E_0$. For a functional $\lambda\in M^*$ define
+\[
+ S_{M,\lambda}=\{P\in P_Q:\text{there is }a\in M,
+                         \ \lambda(a)=1,\ Pa=0\},
+\]
+where $P_Q$ is the invariant degree-at-most-two polynomial space on
+the 32 affine points. If the polynomial projection of the sign image
+has dimension $p$, and every such $p$-space meets $S_{M,\lambda}$ in
+fewer than $2^{p-2}$ points, then $\lambda f=0$.
+The necessary vanishing on the 31 nonzero labels also forces vanishing
+at zero: a nonzero quadratic polynomial on an affine four-flat has
+weight at least four, and cannot be supported only at zero.
+Thus the test includes actions with arbitrary root-sign decorations.
+
+After imposing every certified functional constraint, replace $M$ by
+their common kernel and repeat. Let $L$ be the resulting space and
+$\ell=\dim L$. Choose $\ell$ frame classes with independent restrictions
+to $L$ and impose their actual phase characters on $E_0$.
+The remaining mixed map is zero; adjoining $Z$ gives an anomaly-free
+elementary action of rank at least $r-q-\ell+6-h$.
+The round-12 transfer to $D_{40}^+$ therefore proves
+\begin{equation}\label{roundthirteenconditioned}
+ \boxed{r\le19+q+h+\ell,\qquad k\le w_Q+h+\ell.}
+\end{equation}
+The second bound uses $f|_K$ equal to the top toral residue map,
+so its dimension $a$ is at most $\ell$.
+These statements require enumeration only of subspaces of the
+at-most-five-dimensional fixed frame space and of short Fourier
+spectra. They do not enumerate compatible actions or assert that a
+remaining parameter row is realizable.

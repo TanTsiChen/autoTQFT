@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.008271207916550338,
+  "peak_rss_bytes": 17334272,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round3_next_families.py"
+}

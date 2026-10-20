@@ -1,0 +1,29 @@
+{
+  "status": "PASS_NECESSARY_CENTRAL_KERNEL_BOUNDS_ONLY",
+  "affine_subspaces_verified": 2825,
+  "subspace_counts": [
+    1,
+    63,
+    651,
+    1395,
+    651,
+    63,
+    1
+  ],
+  "effective_affine_rank_kernel_bounds": {
+    "0": 20,
+    "1": 20,
+    "2": 20,
+    "3": 18,
+    "4": 17,
+    "5": 17
+  },
+  "toral_witt_bound": 20,
+  "proper_subimage_enumeration_complete": false,
+  "full_branch_closed": false,
+  "maximum_resident_set_bytes": 99893248,
+  "source_sha256": {
+    "results/round10_d9_kernel_bounds.json": "a89b62afd44811c76a5b4cbeddb4fb112ac873c6c2516c20110a3ff2f00bbc94",
+    "results/round9_d9_quadratic_scope.json": "4afb201d24870af4367d8e0c2f035e7dc6d020f135171927eec22d022bceaad4"
+  }
+}

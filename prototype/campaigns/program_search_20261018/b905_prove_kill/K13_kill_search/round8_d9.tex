@@ -1,0 +1,251 @@
+\section{Round 8: the D9 branch and an exact restricted extension search}
+\label{roundeightd9}
+The prescribed order is maintained: this round works on $D_9$ only.
+No $D_8$ or $E_7$ branch is declared closed or advanced past it.
+The status remains
+\[
+ \texttt{classes\_closed=175/175},\qquad
+ \texttt{bw40\_branches\_closed=0/4}.
+\]
+In particular the results below do \emph{not} determine the full $D_9$
+maximum, and do not prove or refute
+$r_2^0(V_{BW_{32}}\otimes V_{E_8})=25$.
+
+\subsection{The full lattice group preserves one forty-line frame}
+Use the neighbour and norm-four frame $F=(f_1,\ldots,f_{40})$
+specified in \path{results/round6_bw40_d9.json}.
+Write $A=BF^{-1}$ for the neighbour basis in frame coordinates,
+and $C_1\subset\F_2^{40}$ for the reduction of $4A$ modulo two.
+Its forty columns consist of the 32 affine points of $\F_2^5$,
+with the distinguished point zero repeated nine times in total.
+The other 31 columns are distinct. The nine repeated coordinates
+are precisely the root-frame axes of $D_9$.
+
+The full coordinate-sign kernel is
+\[
+ D=(C_1*C_1)^\perp,\qquad \dim D=40-16=24,
+\]
+where $*$ denotes coordinatewise multiplication. The necessity is
+the usual Type-II $\Z_4$-code sign condition
+$sC_1\subset C_1^\perp$. For sufficiency the script checks every
+one of 24 independent sign generators as an integral lattice
+isometry. Thus no proposed sign-mask group is substituted for the
+actual integral one.
+
+Every coordinate permutation preserving $C_1$ fixes its repeated
+column. It therefore induces a linear transformation on the other
+31 points and an independent permutation of the nine equal columns.
+The resulting permutation group is
+$\operatorname{GL}(5,2)\times S_9$.
+All its generators really lift to signed lattice permutations.
+Here is an exact way to check this without assuming a split extension.
+Put $Z=4A$ and $Q=A^{-1}$, both integral. For a proposed permutation
+matrix $P$, a sign mask $s$ must satisfy
+\[
+ A\operatorname{diag}((-1)^s)PQ\in\operatorname{Mat}_{40}(\Z).
+\]
+The matrix $ZPQ$ is even in every case considered. Dividing the
+integrality congruence modulo four by two gives 1,600 binary equations
+\[
+ \sum_k Z_{ik}(PQ)_{kj}s_k=(ZPQ)_{ij}/2\pmod2.
+\]
+For each of the twenty elementary transvections of $\operatorname{GL}(5,2)$
+and eight adjacent transpositions of $S_9$, the system has rank 16.
+The saved particular solution is a concrete signed lift; its
+24-dimensional homogeneous kernel is exactly $D$.
+
+The resulting frame group has order
+\[
+ 2^{24}|\operatorname{GL}(5,2)|\,9!
+ =60\,877\,265\,026\,469\,068\,800.
+\]
+This is the order of the \emph{full} lattice group, not just a Sylow
+comparison. Indeed the primitive-commutant theorem of
+Section~\ref{bw40intrinsic}, the minimum-line orbit of length 73,440,
+and the retained full Barnes--Wall group give
+\[
+ |O(M)_{\{\pm b\}}|=2^{16}|\operatorname{GL}(5,2)|,
+ \qquad |W(D_9)|=2^8\,9!.
+\]
+Their product equals the displayed frame-group order. Hence
+\[
+ 1\longrightarrow 2^{24}\longrightarrow O(N)
+ \longrightarrow\operatorname{GL}(5,2)\times S_9
+ \longrightarrow1
+\]
+is an exact description of the full lattice group. A splitting is
+not asserted. The full-VOA search still includes the intrinsic
+commutant torus and the connected root group.
+
+\subsection{Eliminating root permutations for elementary actions}
+There is a further conjugacy reduction for an elementary subgroup
+$E$ of the full VOA automorphism group. Its action on the compact
+$D_9$ root algebra has image in $PO(18)$. The inverse image of this
+elementary projective image in $O(18)$ is a finite central extension
+with scalar squares and commutators. As in the representation argument
+in Section~\ref{bw40intrinsic}, its real irreducible constituents on
+which scalar $-I$ acts negatively have the same power-of-two dimension.
+That dimension divides 18, so it is one or two.
+
+If it is one, pair the eighteen invariant real lines. If it is two,
+use the nine invariant real two-planes. Thus the entire projective
+group preserves each of nine orthogonal two-planes individually.
+An inner conjugation identifies these with the standard rotation
+planes of a root Cartan. The elementary action can consequently be
+chosen to induce signs, with no permutations, on all nine root
+Cartan axes. This conjugation acts trivially on the intrinsic
+31-dimensional commutant Heisenberg space.
+
+It follows that every elementary action is conjugate into the torus
+normalizer with lattice image in the inverse image of
+$\operatorname{GL}(5,2)\times1$. After Sylow reduction and the same
+frame phase normalization as before, the finite search group has order
+\[
+ |T_J|\,2^{24}\,|\operatorname{GL}(5,2)|_2
+       =2^{80+24+10}=2^{114}.
+\]
+This reduces the previous order $2^{121}$ by the root permutation
+factor. It is not an anomaly-free rank bound.
+
+\subsection{Complete elementary covers of the permutation quotients}
+The GAP calculation begins with the trivial subgroup. At an elementary
+subgroup $H$, it takes all involution classes of $C_G(H)$, adjoins a
+representative outside $H$, and removes conjugate overgroups using
+conjugacy in $G$. Every larger elementary group has a codimension-one
+predecessor, and conjugating that predecessor to a saved representative
+puts the additional involution in its centralizer. Taking centralizer
+conjugacy classes and then full-group conjugacy classes therefore loses
+no overgroup. The traversal terminates only when there are no extensions.
+
+The numbers of $\operatorname{GL}(5,2)$ classes at ranks zero through
+six are
+\[
+ 1,\ 2,\ 10,\ 23,\ 17,\ 4,\ 2;
+\]
+there are 59 in total, and no rank-seven subgroup. For $S_9$ the
+corresponding numbers at ranks zero through four are
+$1,4,11,10,3$, totaling 29. The latter enumeration is retained as
+an audit of the original full permutation quotient; root permutations
+can be removed by the preceding conjugation argument.
+
+An independent C++ traversal, without conjugacy pruning, enumerates
+\emph{every} elementary subgroup of $\operatorname{UT}_5(2)$.
+It uses the unique greedy generating sequence of each subgroup and
+the least representative of each new coset. Its rank counts are
+\[
+ 1,\ 191,\ 2091,\ 3643,\ 1449,\ 130,\ 2,
+\]
+totaling 7,507. Independently enumerate the 374 subspaces of $\F_2^5$
+and count invariant complete flags $f(H)$ for each GAP representative.
+The double count
+\[
+ \#\{H^g\subset\operatorname{UT}_5(2)\}
+       =\frac{1024\,f(H)}{|N_{\operatorname{GL}(5,2)}(H)|}
+\]
+reproduces all seven C++ counts. The normalizer orders in this mass
+check are GAP inputs; the verifier does not claim a second independent
+normalizer algorithm. None of these quotient covers classifies the
+central lifts in the order-$2^{114}$ search group.
+
+\subsection{Explicit rank-25 neighbour generators}
+The round-7 lower bound is now realized directly on a neighbour lattice,
+rather than specified only by transport. In a common metric $1/8$,
+take the basis $\operatorname{diag}(B_{BW},2B_{E_8})$ from the two
+archived witnesses and the charge
+\[
+ v=B_{BW}[28]+2B_{E_8}[0]+2B_{E_8}[1],\qquad v^2=8.
+\]
+Let $K_0$ be their rank-20 product toral space and
+$M=2L+K_0\subset L$, with representatives understood in lattice
+coordinates. The neighbour $N$ contains $M$ and $2N\subset M$;
+the singular toral space $K=M/2N$ still has dimension twenty.
+The five lattice signs are the original four BW signs and the
+$E_8$ negation, with global negation used as the first generator.
+
+The file \path{results/round8_d9_witness.json} gives the full neighbour
+basis, twenty independent toral vectors, five image generators with
+their cocycle phases, and every one of the 32 image-word lifts.
+All these lifts have trivial character on their full saturated fixed
+lattice. In each image coset the projected toral Gram matrix has even
+entries and diagonal divisible by four, and the minus rank is divisible
+by eight. This proves the anomaly of every element is zero.
+
+The independent verifier recovers fixed lattices by dualizing HNF bases
+of projected lattices, instead of using the producer's Smith-kernel
+calculation. A separate C++ calculation directly sums ambient coordinate
+squares for all $32\cdot2^{20}=33,554,432$ elements, including the
+identity. All $33,554,431$ nonidentity involutions pass. These are two
+arithmetic implementations of the retained lattice twisted-weight
+theorem. This is an explicit lower bound 25, not a KILL and not an
+exact-maximum certificate.
+
+\subsection{An exhaustive restricted search for rank 26}
+Let $B_0\cong2^5$ be the image of this witness. Transport its norm-four
+frame so that $B_0$ consists of frame signs. Consider all actions whose
+toral kernel contains a hyperplane $K_{19}<K$ and whose lattice image
+contains $B_0$, and allow arbitrary additional frame signs and arbitrary
+compatible phases. The hyperplane and the lift section are not fixed.
+This is a restricted family; arbitrary $K$ and nontrivial
+$\operatorname{GL}(5,2)$ permutation images are outside it.
+
+In this frame, $2KF^{-1}$ is integral. Consequently the two necessary
+maps, for a sign mask $s$, are linear functions of $s$ over $\F_2$:
+\[
+ \Delta_s=(S_s-I)|_K:K\longrightarrow N/2N,\qquad
+ P_s=(\pi_s\cdot,\pi_s\cdot)|_K\pmod2.
+\]
+Both vanish on $B_0$. The full sign kernel has rank 24, leaving exactly
+$2^{19}=524,288$ cosets to test. A hyperplane can be fixed only when
+$\rk\Delta_s\le1$; on a fixed hyperplane the form $P_s$ must vanish.
+The complete counts are
+\[
+\begin{array}{lr}
+ \rk\Delta_s>1&524160\\
+ \text{failed mixed polar condition}&84\\
+ \text{surviving cosets, including zero}&44.
+\end{array}
+\]
+Among all $2^{20}-1$ hyperplanes, 1,048,560 admit no additional sign
+direction, eight admit one, and seven admit a three-dimensional space
+of compatible sign directions. The last seven each have seven
+two-dimensional subspaces. Thus there are exactly 49 possible
+rank-seven images for a rank-26 action in this family.
+
+All 49 images have consistent elementary lift equations. After
+normalizing the global-negation lift, each has 240 sign-phase variables,
+840 square/commutator equations of rank 101, and affine solution
+dimension 139. Translating its six non-negation generators by
+$K_{19}$ removes 114 dimensions without changing the subgroup.
+The remaining 25 binary variables cover \emph{all} sections modulo
+these translations; no choice of a standard section is imposed.
+
+For a phase parameter $t$ and an image-word lift $g_w(t)$, require
+\[
+ a(g_w(t)t_k)+a(g_w(t))=0\qquad(k\text{ in a basis of }K_{19}).
+\]
+For a fixed image word, its homogeneous phase changes are commuting
+toral involutions that centralize its lift. Its anomaly is a quadratic
+function on this toral coset; the displayed derivative is therefore
+affine linear in the 25 section parameters. Image words of weight
+one and two give 532 such equations. They include products of two
+image generators with a toral involution, so this is not a test of
+generator types alone.
+
+Each of the 49 systems is inconsistent. A short saved subset of its
+mixed equations has XOR $0=1$. The independent verifier reconstructs
+the complete affine phase spaces, checks their dimensions modulo
+$K_{19}$, and recalculates each contradiction by the HNF/duality
+fixed-lattice formula. Thus this restricted family has no rank-26
+action, even allowing arbitrary eighth-root phases before the
+global-negation normalization. A larger-rank action in the family
+would contain one of these rank-26 subactions and is also excluded.
+
+\paragraph{Remaining obligation.}
+The exact maximum for the full $D_9$ branch is still unknown. The
+calculation does not cover other toral kernels, sign images omitting
+$B_0$, or the nontrivial permutation quotient classes and all their
+compatible central lifts. In particular 59 quotient classes must not
+be reported as a complete subgroup enumeration of the order-$2^{114}$
+lift group. The base maximum $R=25$ also remains unproved and unrefuted;
+the preceding reverse bounds retain their conditional status.
+There is no rank-at-least-26 construction and hence no KILL.

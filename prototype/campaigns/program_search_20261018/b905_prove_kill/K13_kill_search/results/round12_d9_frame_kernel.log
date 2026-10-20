@@ -1,0 +1,5 @@
+r <= 25 + q - d + e exact projection classes excluded: [0, 12]
+New large-image thresholds: {1: 17, 2: 17, 5: 18, 6: 18, 7: 17, 8: 18, 11: 17, 12: 17}
+PASS_FRAME_KERNEL_BOUNDS_ALL_59_CLASSES whole exact quotient classes closed [0, 12]
+STATUS: NOT-KILLED; classes_closed=175/175; bw40_branches_closed=0/4
+Binary phase polynomials 2975 general eighth-phase polynomials 81

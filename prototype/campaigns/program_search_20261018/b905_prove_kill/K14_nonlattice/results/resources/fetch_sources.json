@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.571329417056404,
+  "peak_rss_bytes": 34144256,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/fetch_sources.py"
+}

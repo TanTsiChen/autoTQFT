@@ -1,0 +1,173 @@
+\section{Round 2: the \texorpdfstring{$D_5^8$}{D5 eighth power} inversion orbifold}\label{r2c2}
+There is a unique even unimodular lattice $L$ with root system
+exactly $D_5^8$. Its inversion orbifold satisfies
+\[
+ W_1=B_{2,1}^{16}=C_{2,1}^{16},\quad c=40,\quad
+ \boxed{\af(\Aut(W))=\af(\Inn(W))=25}.
+\]
+This classifies the specified inversion construction, not arbitrary
+holomorphic extensions with the same affine algebra.
+
+\paragraph{Glue and existence.}
+The discriminant group of $D_5$ is $\mathbb Z_4$, with quadratic
+form $5a^2/8$ and coset minimum norms $0,5/4,1,5/4$. Its length-eight
+glue is a self-dual Type II $\mathbb Z_4$ code $\mathcal O$.
+Let $H$ be its binary residue and $H^\perp$ its torsion code.
+Type II makes torsion words even, so $\mathbf1\in H$; absence of
+new roots excludes weight two in $H^\perp$. Thus the generator
+columns of $H$ are distinct and $8\le2^{\dim H-1}$. Since $H$ is
+doubly even and self-orthogonal, $\dim H\le4$. Hence $H$ is the
+extended Hamming code $\mathrm{RM}(1,3)$ and $\mathcal O$ is free.
+All systematic lifts have generator $[I_4\mid A]$, with
+$A\bmod2=J_4-I_4$. Exhausting the $2^{16}$ lift choices gives 128
+self-dual Type II matrices, all equivalent by coordinate signs.
+The saved representative has 256 words and minimum glue norm four,
+proving existence with precisely the stated roots and uniqueness
+in this family. Only the two global coordinate signs preserve its glue.
+
+\paragraph{The group kernel.}
+In paired $B_2$ coordinates, Table 14 of \cite{Shimakura} gives
+the intrinsic simple-current code
+\[
+ C=\{(p,q):p+q\in\mathrm{RM}(1,3),\ \wt(q)\equiv0\pmod2\}
+   \simeq\mathrm{RM}(2,4).
+\]
+Local label choices absorb any linear term in the parity equation.
+Its dual is $R=\mathrm{RM}(1,4)$, of dimension five. Untwisted
+spin supports form the duplicated Hamming code; twisted supports
+form its other affine coset. Thus
+\[
+ \Inn(W)=\mathrm{Spin}(5)^{16}/C,\qquad Z(\Inn(W))\cong R^*.
+\]
+Here is a direct pointwise-kernel argument at charge 40. The proof
+of \cite[Lemma 6.3(1),(2)]{Shimakura} applies: an automorphism fixing
+$W_1$ preserves the disjoint untwisted and twisted affine module
+types, so fixes the quantum involution and lifts to the Cartan
+stabilizer in $V_L$. Modulo that involution, its phase subgroup is
+$(L\cap2Q^*)/2L$, $Q=D_5^8$. Its order is $2^4$, because the
+numerator modulo $2Q$ has order $2^8|H|=2^{12}$ and
+$[2L:2Q]=2^8$. The diagonal-isometry quotient is trivial by the
+glue sign calculation. The full pointwise kernel has order at most
+$2^5$, already supplied by the inner centers. Therefore
+$K(W)=Z(\Inn(W))$, without importing the charge-24 kernel theorem.
+All remaining automorphisms permute affine factors and preserve $C$:
+\[
+ \Aut(W)/\Inn(W)\hookrightarrow\Aut(C)=\mathrm{AGL}(4,2).
+\]
+Neither surjectivity nor splitting is needed.
+
+\paragraph{Inner rank 25.}
+Diagonalize the elementary image in each $\mathrm{SO}(5)$. Its
+local sign word $v_i\in\mathbb F_2^5$ has even weight, with lift
+square $q_i(v_i)=\wt(v_i)/2\bmod2$. This quadratic four-space has
+minus type. If $P$ is the projective image, order two and anomaly
+zero require
+\[
+ (q_i(v_i))_{i=1}^{16}\in C,\qquad
+ \sum_i\wt(v_i)\equiv0\pmod8.                         \tag{R2.3}
+\]
+The second follows from the Clifford shift
+$\sum_i\wt(v_i)/16$ modulo $\frac12\mathbb Z$; changing central
+lifts preserves this residue. Repeat each bit of $r\in R$ five
+times to obtain $\delta(r)$. Then $D=P+\delta(R)$ is triply even:
+\[
+ \wt(v+\delta(r))=\wt(v)+5\wt(r)-2\sum_i r_i\wt(v_i),
+\]
+where the final sum is divisible by four by (R2.3). The summands
+intersect trivially by their block parities, so $\dim D=\dim P+5$.
+Liu's finite-length Theorem 4.8 \cite{Liu} gives $\dim D\le25$
+at length 80. Including the at most five central ranks proves the
+inner bound.
+
+For attainment, take four arbitrary affine-linear sign rows
+$f_1,\ldots,f_4\in R$, and $f_5=f_1+\cdots+f_4$. They give
+$\dim P=20$ and total weight divisible by eight. The local square
+word is quadratic in the affine coordinates, hence lies in $C$.
+Its full central preimage is elementary of rank 25 and every
+element satisfies (R2.3). Independently, the script checks the
+weight, pair-intersection and triple-intersection divisibilities
+for a basis of $D=R^{\oplus5}$; polarization covers all codewords.
+
+\paragraph{All outer classes.}
+GAP enumerates all 752 elementary subgroup classes in a Sylow
+2-subgroup of $\mathrm{AGL}(4,2)$ of order 1024. For a representative
+$B$ of rank $d$, with $o$ orbits and $f$ fixed positions, the
+invariant central rank is
+\[
+ k_B=\dim(R^*)^B=5-\dim\sum_{g\in B}(g-1)R.
+\]
+Using $\dim R^B$ instead would be incorrect. The projective inner
+kernel has dimension at most 20 and at most $4o$. For each $r\in R$,
+the square equation gives a form on the orbit representatives with
+$|O\cap\operatorname{supp}(r)|$ odd. If it involves $s$ orbits,
+the singular-space bound is $4o-2s-(s\bmod2)$. When $f=0$, the
+anomaly gives the same bound for the two-point-orbit form.
+Inner twists in the outer lifts preserve these local forms.
+
+For the fixed positions $F$, put
+$R_F=\{r\in R:\operatorname{supp}(r)\subseteq F\}$.
+Shortening the sign construction gives the further projective bound
+$4(o-f)+M(5f)-\dim R_F$, with safe values
+\[
+\begin{array}{c|rrrrr}f&0&2&4&8&16\\\hline M(5f)&0&1&6&11&25.\end{array}
+\]
+Length ten uses Griesmer. Length twenty is padded to 24; Liu's
+Theorems 4.10 and 4.8 cover lengths 24, 40 and 80. No conjectural
+all-length inequality is used. Adding $k_B+d$ to the least bound
+excludes rank 26 in 747 classes.
+
+\paragraph{Five boundary classes.}
+Each has $d=k_B=3$ and profile $1^4 2^2 4^2$. Rank 26 forces
+projective dimension 20. Its kernel $P_0$ on the four nontrivial
+orbits has dimension at least four. The fixed four-set is an affine
+plane, and $C$ shortened there is the all-one line, so the four
+local square forms agree on $P_0$.
+
+Write $e$ for a local isotropic line and $A$ for an anisotropic
+plane perpendicular to it. Up to independent local orthogonal
+transformations and permutation of the fixed coordinates, there
+are five models for $P_0$:
+\begin{enumerate}
+\item a diagonal nonsingular minus four-space (dimension four);
+\item diagonal $A$ with a two-dimensional even code on the four
+$e$-lines, of support three or paired support four (two models,
+both dimension four);
+\item a common nonzero linear square direction with the full even
+code on the four $e$-lines (dimension four);
+\item diagonal $A$ with that full even code (dimension five).
+\end{enumerate}
+To check completeness, classify the common polar form. Rank four
+forces local isometries. Rank two leaves at most one local radical
+direction. A plus active plane has anisotropic complement and
+allows no square-zero radical. A nonzero square on the radical
+allows at most one common radical bit. Thus dimension at least
+four forces a minus plane and a square-zero sign radical; anomaly
+zero makes its code even. Its dimensions two and three give the
+listed models. With polar rank zero, square zero gives at most
+three ranks, while a nonzero linear square gives the third case.
+In particular $\dim P_0\le5$.
+
+For each model, test all $2^{16}$ possible fixed restrictions $x$
+against every $v\in P_0$, imposing
+\[
+ (b_i(x_i,v_i))_{i=1}^4\in\langle1111\rangle,\qquad
+ \sum_i\wt(x_i+v_i)-\sum_i\wt(x_i)\equiv0\pmod8.
+\]
+The resulting certificate says that any even-weight four-bit
+square pattern of an allowed $x$ is constant.
+The projective image on the other four orbit representatives has
+dimension at least 15 in a 16-space. Its intersection with either
+two-point-orbit four-space has dimension at least three, so it
+contains a square-one vector: a minus four-space has singular
+index one. Its full square word is that pair plus a fixed pattern.
+Since $C$ is even, the fixed pattern is even, hence constant.
+Neither the pair alone nor its union with the fixed plane lies
+in $C$. This is checked for both pairs in each boundary class and
+contradicts (R2.3). The full rank is therefore at most 25.
+
+Certificates are \path{results/round2_affine_outer.tsv} and
+\path{results/round2_c2.json}. They include glue, all orbit bounds,
+and the boundary models and allowed square patterns. Python
+independently verifies the saved GAP generators, elementary
+orders, commutation and orbits. GAP supplies completeness of the
+subgroup-class list; the report supplies the structural reductions.

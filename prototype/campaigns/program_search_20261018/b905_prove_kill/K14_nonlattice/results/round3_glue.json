@@ -1,0 +1,459 @@
+{
+  "status": "PASS",
+  "normalized_base_order": 64,
+  "quotient_order": 16,
+  "normalized_lagrangians": [
+    [
+      0,
+      4,
+      9,
+      14
+    ],
+    [
+      0,
+      4,
+      10,
+      13
+    ],
+    [
+      0,
+      5,
+      8,
+      14
+    ],
+    [
+      0,
+      5,
+      10,
+      12
+    ],
+    [
+      0,
+      6,
+      8,
+      13
+    ],
+    [
+      0,
+      6,
+      9,
+      12
+    ]
+  ],
+  "normalized_glue_count": 6,
+  "stabilizer_order": 288,
+  "glue_isometry_orbits": [
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  ],
+  "original_glue_index": 0,
+  "glue_generators": [
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      4,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "additional_generators": [
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1
+      ]
+    ]
+  ],
+  "a7_diagonal_signs": [
+    [
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  ],
+  "center_square_preimage_equals_glue_projection": true,
+  "glue_projection_order": 256,
+  "pure_a7_glue_order": 16,
+  "c40_five_a7_odd_residue_patterns": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      0
+    ]
+  ],
+  "c40_a7_five_d4_a1_torsion_companions": [
+    [
+      0,
+      0
+    ]
+  ],
+  "excluded_exact_root_systems": [
+    "A7^4 A1^12",
+    "A7^5 A1^5",
+    "A7^5 D4 A1",
+    "A7^5 A2^2 A1"
+  ],
+  "full_root_D4_plus_abelian_family": [
+    {
+      "c": 32,
+      "A7_factors": 1,
+      "A1_factors": 25,
+      "minimum_torsion_dimension": 13,
+      "pure_A1_dimension_lower": 12,
+      "Griesmer_required_length": 23,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 2,
+      "A1_factors": 18,
+      "minimum_torsion_dimension": 10,
+      "pure_A1_dimension_lower": 8,
+      "Griesmer_required_length": 19,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 3,
+      "A1_factors": 11,
+      "minimum_torsion_dimension": 7,
+      "pure_A1_dimension_lower": 4,
+      "Griesmer_required_length": 15,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 4,
+      "A1_factors": 4,
+      "minimum_torsion_dimension": 4,
+      "pure_A1_dimension_lower": 0,
+      "Griesmer_required_length": 0,
+      "verdict": "unique realized glue"
+    },
+    {
+      "c": 40,
+      "A7_factors": 1,
+      "A1_factors": 33,
+      "minimum_torsion_dimension": 17,
+      "pure_A1_dimension_lower": 16,
+      "Griesmer_required_length": 27,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 2,
+      "A1_factors": 26,
+      "minimum_torsion_dimension": 14,
+      "pure_A1_dimension_lower": 12,
+      "Griesmer_required_length": 23,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 3,
+      "A1_factors": 19,
+      "minimum_torsion_dimension": 11,
+      "pure_A1_dimension_lower": 8,
+      "Griesmer_required_length": 19,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 4,
+      "A1_factors": 12,
+      "minimum_torsion_dimension": 7,
+      "pure_A1_dimension_lower": 3,
+      "Griesmer_required_length": 14,
+      "verdict": "pure A1 Griesmer obstruction"
+    },
+    {
+      "c": 40,
+      "A7_factors": 5,
+      "A1_factors": 5,
+      "minimum_torsion_dimension": 5,
+      "pure_A1_dimension_lower": 0,
+      "Griesmer_required_length": 0,
+      "verdict": "five-A7 torsion obstruction"
+    }
+  ],
+  "scope": "Charge-40 exclusions also use the torsion-dimension proof in the report."
+}

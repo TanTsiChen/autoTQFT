@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.7528241659747437,
+  "peak_rss_bytes": 22413312,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/build_report.py"
+}

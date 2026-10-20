@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 74.13036958395969,
+  "peak_rss_bytes": 628490240,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round3_d4_models.py"
+}

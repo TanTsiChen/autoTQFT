@@ -1,0 +1,2 @@
+Parent 1 invariant eight-spaces: bad support <=63<64; {'high_points': 124, 'all_high_three_spaces': 212, 'tested_high_four_bases': 9311232, 'tested_extensions': 866656, 'maximum_nonconstant_sum': 757, 'maximizing_basis': [1, 3, 5, 2048]}
+PASS_PARENT1_ALL_INVARIANT_EIGHT_SPACES_HAVE_BAD_SUPPORT_AT_MOST_63 10177888 independently checked candidate bases/extensions

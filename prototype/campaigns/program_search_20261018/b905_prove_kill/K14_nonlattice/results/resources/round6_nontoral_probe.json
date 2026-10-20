@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.20039112505037338,
+  "peak_rss_bytes": 68665344,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round6_nontoral_probe.py"
+}

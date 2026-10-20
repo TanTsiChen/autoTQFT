@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "examples": [
+    {
+      "weight": 6,
+      "toral_rank": 17,
+      "toral_involutions_checked": 131071,
+      "central_anomaly_radical_dimension": 5,
+      "outer_classes_checked": 40,
+      "central_completion_full_upper": 20,
+      "derived_central_kernel_size": 32,
+      "exact_full_rank": null
+    },
+    {
+      "weight": 10,
+      "toral_rank": 17,
+      "toral_involutions_checked": 131071,
+      "central_anomaly_radical_dimension": 5,
+      "outer_classes_checked": 290,
+      "central_completion_full_upper": 24,
+      "derived_central_kernel_size": 2,
+      "exact_full_rank": null
+    }
+  ],
+  "six_support_KILL_excluded": true,
+  "full_rank_lower_bounds": {
+    "32": 18,
+    "40": 23
+  },
+  "complementary_KILL_excluded": false,
+  "exact_full_ranks_resolved": false,
+  "complete_outer_lift_classification": false,
+  "complete_outer_twisted_weight_table": false,
+  "two_independent_VOA_methods_verified": false,
+  "independent_methods_scope": "Group enumeration and lattice arithmetic only; no KILL claim"
+}

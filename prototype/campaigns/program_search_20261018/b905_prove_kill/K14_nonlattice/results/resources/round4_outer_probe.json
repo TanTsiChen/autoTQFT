@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.3749972090590745,
+  "peak_rss_bytes": 143147008,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round4_outer_probe.py"
+}

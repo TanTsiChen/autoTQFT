@@ -1,0 +1,568 @@
+{
+  "status": "PASS",
+  "budgets": [
+    {
+      "c": 32,
+      "factor": "A1,2",
+      "n": 16,
+      "E8_spectators": 1,
+      "splitting": "Every conformal E8,1 factor splits as a holomorphic tensor factor",
+      "existence": "known"
+    },
+    {
+      "c": 32,
+      "factor": "C4,1",
+      "n": 4,
+      "E8_spectators": 1,
+      "splitting": "Every conformal E8,1 factor splits as a holomorphic tensor factor",
+      "existence": "known"
+    },
+    {
+      "c": 40,
+      "factor": "A1,2",
+      "n": 16,
+      "E8_spectators": 2,
+      "splitting": "Every conformal E8,1 factor splits as a holomorphic tensor factor",
+      "existence": "known"
+    },
+    {
+      "c": 40,
+      "factor": "C4,1",
+      "n": 4,
+      "E8_spectators": 2,
+      "splitting": "Every conformal E8,1 factor splits as a holomorphic tensor factor",
+      "existence": "known"
+    },
+    {
+      "c": 40,
+      "factor": "C2,1",
+      "n": 16,
+      "E8_spectators": 0,
+      "splitting": "Every conformal E8,1 factor splits as a holomorphic tensor factor",
+      "existence": "known"
+    }
+  ],
+  "small_factor_product_classification": "C4,1^4 E8,1^m splits into the unique charge-24 C4,1^4 VOA and E8 factors; coupled upper bounds not asserted",
+  "z3_root_dot_histogram": {
+    "-2": 28,
+    "0": 56,
+    "2": 28,
+    "-3": 8,
+    "-1": 56,
+    "1": 56,
+    "3": 8
+  },
+  "E8_mod_three_Weyl_orbits": [
+    {
+      "minimum_norm": 0,
+      "size": 1,
+      "minimum_multiplicity": 1,
+      "fixed_roots": 240,
+      "representative_scaled_by_two": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "minimum_norm": 2,
+      "size": 240,
+      "minimum_multiplicity": 1,
+      "fixed_roots": 126,
+      "representative_scaled_by_two": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "minimum_norm": 4,
+      "size": 2160,
+      "minimum_multiplicity": 1,
+      "fixed_roots": 84,
+      "representative_scaled_by_two": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        -2,
+        2
+      ]
+    },
+    {
+      "minimum_norm": 6,
+      "size": 2240,
+      "minimum_multiplicity": 3,
+      "fixed_roots": 78,
+      "representative_scaled_by_two": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        -4,
+        2,
+        -2
+      ]
+    },
+    {
+      "minimum_norm": 8,
+      "size": 1920,
+      "minimum_multiplicity": 9,
+      "fixed_roots": 72,
+      "representative_scaled_by_two": [
+        0,
+        0,
+        0,
+        -4,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  ],
+  "order_three_family": [
+    {
+      "c": 32,
+      "shift": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1
+      ],
+      "shift_norm": 8,
+      "construction": "E8 three-cycle times exp(2 pi i lambda_0/3), with E8 spectators",
+      "V1": "E8,3 + A8,1",
+      "fixed_roots_last_factor": 72,
+      "shift_ground_multiplicity": 9,
+      "twisted_lowest_weight": "4/3",
+      "new_weight_one_vectors": 0,
+      "affine_coset_central_charge": "16/11",
+      "connected_rank_lower": 9,
+      "connected_rank_upper": 10,
+      "full_rank_upper": 11,
+      "exact_full_rank": null,
+      "full_bound_reason": "2-local inner group embeds with its anomaly in E8^(2+u); outer image at most C2; pointwise kernel modulo inner group has odd order"
+    },
+    {
+      "c": 40,
+      "shift": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1
+      ],
+      "shift_norm": 8,
+      "construction": "E8 three-cycle times exp(2 pi i lambda_0/3), with E8 spectators",
+      "V1": "E8,3 + A8,1 + E8,1",
+      "fixed_roots_last_factor": 72,
+      "shift_ground_multiplicity": 9,
+      "twisted_lowest_weight": "4/3",
+      "new_weight_one_vectors": 0,
+      "affine_coset_central_charge": "16/11",
+      "connected_rank_lower": 14,
+      "connected_rank_upper": 15,
+      "full_rank_upper": 16,
+      "exact_full_rank": null,
+      "full_bound_reason": "2-local inner group embeds with its anomaly in E8^(2+u); outer image at most C2; pointwise kernel modulo inner group has odd order"
+    }
+  ],
+  "additional_charge40_order_three_families": [
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        2,
+        6
+      ],
+      "twisted_lowest_weight": "4/3",
+      "V1": "E8,3 + E7,1 + E6,1 + A2,1 + C",
+      "V1_dimension": 468,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 3,
+      "full_rank_upper": 18,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    },
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        4,
+        4
+      ],
+      "twisted_lowest_weight": "4/3",
+      "V1": "E8,3 + D7,1^2 + C^2",
+      "V1_dimension": 432,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 4,
+      "full_rank_upper": 19,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    },
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        6,
+        8
+      ],
+      "twisted_lowest_weight": "5/3",
+      "V1": "E8,3 + E6,1 + A2,1 + A8,1",
+      "V1_dimension": 414,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 3,
+      "full_rank_upper": 18,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    }
+  ],
+  "all_E8_wreath_three_cycle_type_zero_classes": {
+    "c32": [
+      [
+        2
+      ],
+      [
+        8
+      ]
+    ],
+    "c40": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "all_seven_full_rank_bounds_proved": true
+  },
+  "diagonal_spin_support_minima": [
+    {
+      "support": 0,
+      "weight": 0,
+      "intersection": 0,
+      "minimum": "3/4"
+    },
+    {
+      "support": 65535,
+      "weight": 16,
+      "intersection": 6,
+      "minimum": "9/4"
+    },
+    {
+      "support": 43690,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 21845,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 52428,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 13107,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 26214,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 39321,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 61680,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 3855,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 23130,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 42405,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 15420,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 50115,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 38550,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 26985,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 65280,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 255,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 21930,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 43605,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 13260,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 52275,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 39270,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 26265,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 4080,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 61455,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 42330,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 23205,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 49980,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    },
+    {
+      "support": 15555,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 27030,
+      "weight": 8,
+      "intersection": 4,
+      "minimum": "5/4"
+    },
+    {
+      "support": 38505,
+      "weight": 8,
+      "intersection": 2,
+      "minimum": "7/4"
+    }
+  ],
+  "diagonal_family": [
+    {
+      "c": 32,
+      "construction": "Weight-six A1,2 inner involution on X times the type-one E8 involution",
+      "A1_support_mask": 30856,
+      "A1_support": [
+        3,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "X_twisted_minimum": "3/4",
+      "X_twisted_top_dimension": 2,
+      "E8_twisted_minimum": "1/4",
+      "E8_twisted_top_dimension": 2,
+      "diagonal_type": 0,
+      "diagonal_twisted_minimum": "1",
+      "twisted_new_currents": 4,
+      "V1": "A1,2^10 + E7,1 + A2,1 + C^5",
+      "V1_dimension": 176,
+      "Lie_rank": 24,
+      "affine_plus_Heisenberg_c": 29,
+      "remaining_coset_c": 3,
+      "exact_full_rank": null,
+      "rank_upper": null,
+      "rank_lower": null,
+      "scope": "Existence and weight-one calculation; full connected quotient and full group rank remain unresolved"
+    },
+    {
+      "c": 40,
+      "construction": "Weight-six A1,2 inner involution on X times the type-one E8 involution",
+      "A1_support_mask": 30856,
+      "A1_support": [
+        3,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "X_twisted_minimum": "3/4",
+      "X_twisted_top_dimension": 2,
+      "E8_twisted_minimum": "1/4",
+      "E8_twisted_top_dimension": 2,
+      "diagonal_type": 0,
+      "diagonal_twisted_minimum": "1",
+      "twisted_new_currents": 4,
+      "V1": "A1,2^10 + E7,1 + A2,1 + C^5 + E8,1",
+      "V1_dimension": 424,
+      "Lie_rank": 32,
+      "affine_plus_Heisenberg_c": 37,
+      "remaining_coset_c": 3,
+      "exact_full_rank": null,
+      "rank_upper": null,
+      "rank_lower": null,
+      "scope": "Existence and weight-one calculation; full connected quotient and full group rank remain unresolved"
+    }
+  ],
+  "D8_structural_reduction": {
+    "c": 32,
+    "statement": "A conformal non-simple-current extension with an unenhanced D8,1 ideal and regular mutual commutant is a diagonal involution orbifold of a charge-24 holomorphic VOA tensor E8",
+    "hypotheses": [
+      "strong rationality of the mutual commutant",
+      "no E8 enhancement of D8,1"
+    ],
+    "application": "automatic finite conformal commutant for a full A1,2^16 D8,1 affine extension",
+    "all_Schellekens_involutions_classified": false
+  },
+  "targets_1_to_4_fully_resolved": false,
+  "next_explicit_charge32_frontier": {
+    "c": 32,
+    "construction": "Weight-six A1,2 inner involution on X times the type-one E8 involution",
+    "A1_support_mask": 30856,
+    "A1_support": [
+      3,
+      7,
+      11,
+      12,
+      13,
+      14
+    ],
+    "X_twisted_minimum": "3/4",
+    "X_twisted_top_dimension": 2,
+    "E8_twisted_minimum": "1/4",
+    "E8_twisted_top_dimension": 2,
+    "diagonal_type": 0,
+    "diagonal_twisted_minimum": "1",
+    "twisted_new_currents": 4,
+    "V1": "A1,2^10 + E7,1 + A2,1 + C^5",
+    "V1_dimension": 176,
+    "Lie_rank": 24,
+    "affine_plus_Heisenberg_c": 29,
+    "remaining_coset_c": 3,
+    "exact_full_rank": null,
+    "rank_upper": null,
+    "rank_lower": null,
+    "scope": "Existence and weight-one calculation; full connected quotient and full group rank remain unresolved"
+  }
+}

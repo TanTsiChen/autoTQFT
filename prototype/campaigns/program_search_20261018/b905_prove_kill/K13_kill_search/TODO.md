@@ -145,3 +145,127 @@ Round 7 (one class at a time, then the BW40 branches):
 - [x] Round 7: close `E8(t=5;p=0,a=2,b=2,i=1)` with exact rank 25; certificate `results/round7_a2_t5_b2.json` verified independently.
 
 - [x] Round 7: close `E8(t=5;p=0,a=2,b=3,i=0)` with exact rank 25; certificate `results/round7_a2_t5_b3.json` verified independently.
+
+Round 8 (D9 first; later branches wait for a D9 closure or a verified KILL):
+
+- [x] Read the round-7 report, handoff, TODO and 175-class ledger; audit the saved D9 finite-group reduction and the unproved base maximum.
+- [x] Construct explicit generators for the full D9 lattice frame group, with sign kernel 2^24 and permutation quotient GL(5,2) x S9.
+- [x] Enumerate the 59 elementary subgroup classes of GL(5,2) and 29 of S9; independently enumerate all 7,507 elementary subgroups of UT(5,2).
+- [x] Replace the transport-only D9 lower bound by explicit lattice-coordinate generators and directly check all 33,554,431 nonidentity involutions of the rank-25 group.
+- [x] Exhaust all 524,288 frame-sign cosets for extensions retaining a hyperplane of the witness's toral kernel; identify all 49 candidate rank-seven images and solve their complete lift systems.
+- [x] Independently verify all-phase mixed-anomaly exclusions for the 49 restricted images; 194 independently recomputed equations give 49 contradictions. This does not close the full D9 branch.
+- [ ] Determine the exact D9 maximum over the full group, or independently verify an explicit rank-at-least-26 action.
+- [ ] Prove or refute the base maximum 25, retaining cross-factor anomaly cancellation.
+- [ ] After D9, resolve D8 and then the two E7 branches sequentially.
+- [x] Verify the round-8 computations in instrMCPdev and update the report and reproduction instructions; final integrity validation passes and the report compiles.
+
+Round-8 outcome: no KILL; `classes_closed=175/175` and
+`bw40_branches_closed=0/4`. The exact restricted sign-extension search is
+complete, but the full D9 maximum and the base maximum 25 remain unresolved.
+The subsequent D8/E7 branches were not started.
+
+Round 9:
+
+- [x] Read the round-8 report, TODO, handoff, and all D9 JSON inputs.
+- [x] Solve the signed elementary section equations for all 59 GL(5,2) classes, including all sign choices and conjugation parameters; obtain a cover by 516 containing lattice images.
+- [x] Check all 516 full-image VOA lift systems: 398 explicit contradictions, 118 complete affine solution spaces, and 105 rank-at-most-25 bounds from their fixed tori. Proper subimages are not excluded by these bounds.
+- [x] Verify an explicit cubic anomaly in the actual D9 trivial quotient class, the noncentral eighth-root phase kernel, and the exact maxima 20 and 21 for the toral-only and scalar-negation-image subfamilies.
+- [ ] Determine the exact anomaly-free maximum for every complete lift family and close D9, or construct and independently verify rank at least 26.
+- [ ] After D9, resolve D8 and both E7 branches, then the base maximum with cross-factor anomaly cancellation.
+- [x] Independently verify round-9 certificates in instrMCPdev and update the report and reproduction instructions; 611,425 lift equations replayed, peak verifier memory 146.2 MiB, integrity validation passes, and the report compiles. The exact-maximum tasks above remain incomplete.
+
+Round 10:
+
+- [x] Read the round-9 full-image certificates, per-class ledger, report, TODO, and handoff.
+- [x] Resolve the thirteen remaining full-image anomaly problems individually, retaining the full cubic anomaly and certificates; each admits no anomaly-free action surjecting onto it, at any rank.
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 1, section 0)`; independent inverse-Gram phase calculations and a solver-free RUP checker verify the certificate.
+- [ ] Prove a valid proper-subimage reduction or enumerate the proper subimages capable of rank 26 using their central-kernel bounds.
+- [x] Prove the maximal-toral-kernel splitting lemma: a rank-20 toral kernel forces lattice-image rank at most five, so rank 26 requires image rank at least seven and toral kernel at most nineteen.
+- [x] Enumerate and independently verify central-kernel bounds for all 2,825 subspaces of the affine-sign code; these are necessary conditions, not a complete proper-subimage enumeration.
+- [x] Classify all 16,777,215 rank-23 sign images into 79 orbits and exclude every elementary lift: 39 binary-phase contradictions and 40 eighth-root-phase contradictions, with independent orbit-mass and arithmetic verification.
+- [ ] After D9, resolve D8, the two E7 branches, and the base maximum, in that order.
+- [x] Independently verify the new certificates in instrMCPdev, keep processes below 4 GB, and update the report and status; integrity validation passes, the report compiles, and the largest recorded computation peak is 619 MiB.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 3, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 13, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 14, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 22, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 35, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 37, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 40, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 43, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 47, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 51, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 56, section 0)`; independent arithmetic and RUP certificate verified.
+
+- [x] Round 10: exclude every anomaly-free lift surjecting onto full image `(class 57, section 0)`; independent arithmetic and RUP certificate verified.
+
+Round-10 outcome: all thirteen open full images and all 16,777,215
+rank-23 sign images are excluded. The maximal-toral-kernel splitting
+lemma and 2,825 affine-sign subspace bounds further restrict proper images.
+Proper image ranks 7–22 remain unresolved; the corresponding rank-26
+kernel ranks are 19–4. This is not a full proper-image enumeration or a
+D9 maximum. D8, both E7 branches, and the base maximum remain pending.
+The status stays `classes_closed=175/175; bw40_branches_closed=0/4`.
+
+Round 11:
+
+- [x] Read round 10, its verification artifacts, the handoff, and earlier D9 rounds.
+- [x] Exclude all 715,795,115 rank-14 polynomial sign subspaces through an ordered symmetric-pencil cover and 1,342 independently replayed binary/eighth-root lift contradictions.
+- [x] Bound the fixed tori of all 8,388,607 hyperplanes of containing image `(48,0)` by three; combine with the polynomial exclusions and previous full-image certificates to exclude every D9 image of rank at least 22 at action rank 26.
+- [x] Prove and independently verify the augmentation-filtration reduction for every subimage of `(48,0)` of ranks 18–23; enumerate all 32,767 second tensors, reduce the remaining 35 rank-18 images to one explicit conjugacy class, and verify its complete mixed and cubic-anomaly exclusion with a RUP certificate.
+- [x] Exclude all 2,097,151 rank-20 hyperplanes of containing image `(58,0)` through 109 orbits, actual signed normalizers, and independently replayed binary/eighth-root lift contradictions.
+- [x] Exclude all rank-20 hyperplanes of `(1,0)`: a complete tensor calculation leaves 382 exceptions in eleven orbits; 120 fail the toral quadratic form and 262 are excluded by independently verified cubic-anomaly certificates.
+- [x] Verify actual inclusions `(4,0),(19,0) <= (48,0)` and close every non-sign D9 image of rank at least 20 at action rank 26; write the explicit image/kernel ledger and residual containing-image cover counts.
+- [ ] Continue the proper-image analysis for ranks 7–21, organized by image and central-kernel ranks, without treating containing-image exclusions as hereditary.
+- [ ] Close D9, then D8, both E7 branches, and the base maximum, or verify an explicit KILL by two independent all-involution methods.
+- [x] Run final integrity and report-build checks for round 11 in instrMCPdev; preserve the open sign ranks 7–21 and non-sign ranks 7–19 explicitly. All new independent replays pass; peak recorded memory is 449.3 MiB and the report compiles.
+
+Round-11 outcome: every D9 image of rank at least 22 and every non-sign
+image of rank at least 20 is excluded at action rank 26. The full proper-image
+problem is incomplete: sign ranks 7–21 and non-sign ranks 7–19 remain,
+with toral kernel rank 26 minus image rank. The later branches and base
+maximum remain pending. No KILL; `bw40_branches_closed=0/4`.
+
+Round 12:
+
+- [x] Read the round-11 report, complete rank/kernel ledger, TODO, and handoff; retain the distinction between full images and proper subimages.
+- [x] Compute and independently replay all 8,388,607 first tensors and the higher augmentation tensors for `(1,0)`; reduce all 733,006,703,275 rank-19 subimages to 45,847 candidates in 66 actual normalizer orbits.
+- [x] Independently verify toral quadratic and mixed-polar kernel bounds for the 26 directly excluded candidate orbits of `(1,0)`.
+- [x] Finish and independently replay the 40 remaining rank-19 cubic-anomaly certificates for `(1,0)`; all 733,006,703,275 rank-19 subimages are excluded.
+- [x] Complete the hereditary hyperplane analysis of `(37,0)`: 318 exceptions in twelve orbits, 120 toral exclusions, and ten independently verified cubic certificates for the remaining 198 images.
+- [x] Complete the rank-19 analysis of `(58,0)`, including its contained parents `(54,0)` and `(55,0)`: cover all 11,180,715 core subimages, reduce three remaining core families to 165 root graphs, exclude 162 by lift contradictions, and resolve the final three by explicit conjugacy and complete eighth-root phases.
+- [x] Independently verify the complete general-phase module (order 2^248), its 28 effective anomaly parameters, 81 inverse-Gram phase polynomials, and 123,689 RUP additions; exclude every non-sign D9 image of rank at least 19 at action rank 26.
+- [x] Prove the rank-balanced frame-character restriction and transverse D40+ gauging; exclude every pure-sign image with the uniform kernel bound k <= 25 minus image rank, independently checking the physical lattices and rank accounting.
+- [x] Independently verify the 683-polynomial support census and all 65,535 direct Fourier sums, giving direct anomaly-free frame enlargement whenever the polynomial projection has rank at least ten.
+- [x] Prove the non-sign frame-kernel bound r <= 25 + q - d + e and independently check all 59 exact permutation classes; close class 12 completely and record each remaining kernel-intersection constraint.
+- [x] Independently compute invariant-polynomial support bounds for all 59 quotient classes; extend parents (1,0) and (2,0) through rank 17, exclude further exact-quotient families, and add polynomial and frame-intersection constraints to every remaining cover row.
+- [x] Independently replay the high-Fourier cover of every invariant eight-space in class 1: 212 three-spaces and 10,177,888 basis/extension tests certify bad support at most 63, excluding all rank-17–21 subimages of parent (1,0).
+- [ ] Close all remaining non-sign image/kernel pairs; then D8, both E7 branches, and the base maximum, or verify a KILL twice independently.
+- [x] Update the authoritative rank ledger, reproduction instructions, report, and final status, and run integrity/build checks in `instrMCPdev`; all sign images and exact quotient class 12 are excluded, certificate dependencies are hash-checked, and the report compiles.
+
+Round-12 mathematical outcome: every pure-sign D9 image and every
+non-sign image of rank at least 19 is excluded at action rank 26.
+Exact permutation class 12 is also closed at every image rank.
+Remaining non-sign ranks are 7–18, with kernel rank 26 minus image rank
+and the verified frame-kernel intersection constraints. D9 is still
+open, and D8, both E7 branches, and the base maximum remain pending.
+No KILL; `classes_closed=175/175; bw40_branches_closed=0/4`.
+
+Round 13:
+
+- [x] Read the round-12 report, ledger, TODO, and final message; retain the open non-sign ranks 7–18.
+- [x] Prove the section-independent middle-layer bound k <= w_Q + 6 - d + e for all 59 permutation classes; independently verify the physical residue spaces and exact quadratic Gauss sums in instrMCPdev.
+- [ ] Certify mixed-support bounds conditioned on the actual frame intersection, and combine them with the middle-layer bounds in an exhaustive residual parameter ledger.
+- [ ] Continue the residual D9 analysis to an exact maximum or a twice-verified KILL; then resolve D8, both E7 branches, and the base maximum.
+- [ ] Update the report, reproduction commands, authoritative status, and final message; run integrity and report-build checks in instrMCPdev.

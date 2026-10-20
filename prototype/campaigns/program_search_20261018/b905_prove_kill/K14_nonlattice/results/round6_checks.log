@@ -1,0 +1,300 @@
+PASS: adjoint monodromy, root-coordinate Casimirs, inner support classes, even-A bounds
+{
+  "status": "PASS",
+  "family": "E6^8 lattice inversion orbifold",
+  "inner_rank": 29,
+  "full_anomaly_free_rank": 30,
+  "systematic_ternary_glue_matrices": 1152
+}
+{
+  "z4_lift_count": 128,
+  "minimum_glue_norm_times_four": 16,
+  "inner_witness_rank": 25,
+  "elementary_outer_classes": 752,
+  "full_rank_bound_histogram": {
+    "10": 4,
+    "12": 11,
+    "13": 15,
+    "14": 30,
+    "15": 45,
+    "16": 12,
+    "17": 2,
+    "18": 68,
+    "19": 33,
+    "20": 62,
+    "21": 251,
+    "22": 156,
+    "23": 24,
+    "24": 10,
+    "25": 29
+  },
+  "unresolved_outer_rows": []
+}
+{
+  "status": "PASS",
+  "realized_root_system": "A7^4 A1^4",
+  "minimum_glue_norm": "4",
+  "rank_status": "UNRESOLVED"
+}
+{
+  "status": "PASS",
+  "code_count": 175,
+  "enumerated_elementary_classes": 27526,
+  "analytic_cases": [
+    [
+      24,
+      43
+    ],
+    [
+      24,
+      147
+    ]
+  ],
+  "source_hashes_checked": 35,
+  "maxima": {
+    "16": 20,
+    "20": 25,
+    "24": 30
+  },
+  "bound_histograms": {
+    "16": {
+      "20": 1
+    },
+    "20": {
+      "23": 4,
+      "25": 2
+    },
+    "24": {
+      "25": 1,
+      "26": 61,
+      "27": 72,
+      "28": 28,
+      "30": 6
+    }
+  }
+}
+{"status": "PASS", "normalized_glue_count": 6, "glue_isometry_orbits": [[0, 1, 2, 3, 4, 5]], "excluded_exact_root_systems": ["A7^4 A1^12", "A7^5 A1^5", "A7^5 D4 A1", "A7^5 A2^2 A1"]}
+{"status": "PASS", "inner_anomaly_free_rank": 18, "classical_profiles_checked": 54, "witness_elements_including_identity": 262144}
+{"status": "PASS", "elementary_sylow_classes": 808, "upper_bound": 20, "histogram": {"18": 88, "19": 26, "16": 108, "17": 171, "15": 1, "10": 73, "12": 120, "11": 187, "13": 28, "20": 4, "14": 2}}
+verified lattice elements 262144
+verified lattice elements 524288
+verified lattice elements 786432
+verified lattice elements 1048576
+{"status": "PASS", "nonidentity_involutions": 1048575, "full_orbifold_anomaly_free_rank": 20, "inner_orbifold_anomaly_free_rank": 18}
+{"status": "PASS", "A1_E8_budgets": 2, "Z3_excluded_families": 2, "diagonal_realized_frontiers": 2}
+{"status": "PASS", "inner_anomaly_free_rank": 20, "full_anomaly_free_rank": 20, "outer_sylow_classes": 752, "nonreal_orbit_profiles": 35802, "witness_nonidentity_involutions": 1048575}
+{"status": "PASS", "small_factor_budgets": 5, "E8_mod_three_cosets": 6561, "new_Z3_exclusions": 5, "all_three_cycle_classes": 7, "new_diagonal_frontiers": 2}
+{"status": "PASS", "toral_anomaly": {"dimension": 24, "polar_rank": 14, "radical_dimension": 10, "radical_odd": false, "arf": 0, "witt_index": 17}, "central_torus": {"dimension": 5, "polar_rank": 0, "radical_dimension": 5, "radical_odd": true, "arf": null, "witt_index": 4}, "smith": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "shortened_code": {"0": 1, "4": 15, "6": 15, "10": 1}, "quaternion_ranks": {"16": 15, "12": 30, "10": 1}, "best_blocks": [4], "centre": {"dimension": 6, "polar_rank": 0, "radical_dimension": 6, "radical_odd": true, "arf": null, "witt_index": 5}, "root_character_smith": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], "outer_plane": {"dimension": 20, "polar_rank": 14, "radical_dimension": 6, "radical_odd": true, "arf": null, "witt_index": 12}}
+{"status": "PASS", "c32_toral_anomaly_free_rank": 17, "c40_toral_anomaly_free_rank": 21, "c32_certified_lower_rank": 17, "c40_certified_lower_rank": 22, "toral_witness_nonidentity_involutions": 131071}
+{"status": "PASS", "model_count": 66, "routes": {"ordinary projection rank": 41, "quadratic absorption": 24, "transverse singular graph": 1}, "largest_spectator_cost": 5, "partial_graphs_checked": 512}
+{"status": "PASS", "equality_shapes": 2, "c32": {"inner_lower": 17, "inner_upper": 19, "full_lower": 17, "full_upper": 23, "exact_inner_rank": null, "exact_full_rank": null}, "c40": {"inner_lower": 22, "inner_upper": 24, "full_lower": 22, "full_upper": 28, "exact_inner_rank": null, "exact_full_rank": null}}
+{"status": "PASS", "E8_power_Z3_nonlattice_family_closed": true, "new_diagonal_weight_one_dimension": 164, "metric_group_order": 6}
+{"status": "PASS", "processes": [{"script": "round6_outer.g", "peak_rss_bytes": 82165760, "elapsed_seconds": 0.7802992499200627, "workspace_limit_bytes": 2147483648, "rss_watchdog_bytes": 3221225472}, {"script": "round6_complement_outer.g", "peak_rss_bytes": 111853568, "elapsed_seconds": 7.348027667030692, "workspace_limit_bytes": 2147483648, "rss_watchdog_bytes": 3221225472}]}
+{"6": {"toral_anomaly": {"dimension": 24, "polar_rank": 14, "radical_dimension": 10, "radical_odd": false, "arf": 0, "witt_index": 17}, "centre_two_torsion_dimension": 6, "centre_anomaly": {"dimension": 6, "polar_rank": 0, "radical_dimension": 6, "radical_odd": true, "arf": null, "witt_index": 5}, "component_sign_code_dimension": 1, "component_sign_code_weight_enumerator": {"0": 1, "6": 1}}, "10": {"toral_anomaly": {"dimension": 24, "polar_rank": 14, "radical_dimension": 10, "radical_odd": false, "arf": 0, "witt_index": 17}, "centre_two_torsion_dimension": 11, "centre_anomaly": {"dimension": 11, "polar_rank": 4, "radical_dimension": 7, "radical_odd": true, "arf": null, "witt_index": 8}, "component_sign_code_dimension": 5, "component_sign_code_weight_enumerator": {"0": 1, "4": 15, "6": 15, "10": 1}}}
+{
+  "status": "PASS",
+  "group": "S6 x C2",
+  "group_order": 1440,
+  "all_elementary_subgroups": 1322,
+  "full_conjugacy_classes": 40,
+  "classes_by_rank": {
+    "0": 1,
+    "1": 7,
+    "2": 17,
+    "3": 13,
+    "4": 2
+  },
+  "subgroups_by_rank": {
+    "0": 1,
+    "1": 151,
+    "2": 735,
+    "3": 405,
+    "4": 30
+  },
+  "central_anomaly_radical_dimension": 5,
+  "full_rank_upper": 20,
+  "c32_full_interval": [
+    18,
+    20
+  ],
+  "c40_full_interval": [
+    23,
+    25
+  ],
+  "no_KILL_in_this_compensated_pair": true,
+  "scope": "Exact quotient-subgroup and intrinsic central fixed-space certificate; displayed Cartan actions do not classify all lifts",
+  "complete_lift_certificate": false,
+  "complete_outer_anomaly_certificate": false,
+  "exact_full_rank": null
+}
+{
+  "status": "PASS",
+  "group": "W(D6) = 2^5 semidirect S6",
+  "order": 23040,
+  "elementary_two_rank": 6,
+  "full_conjugacy_classes": 290,
+  "classes_by_rank": {
+    "0": 1,
+    "1": 10,
+    "2": 62,
+    "3": 131,
+    "4": 72,
+    "5": 13,
+    "6": 1
+  },
+  "total_subgroups_by_rank": {
+    "0": 1,
+    "1": 751,
+    "2": 12275,
+    "3": 25895,
+    "4": 11041,
+    "5": 991,
+    "6": 15
+  },
+  "six_mystic_stars": [
+    [
+      51,
+      1285,
+      1632,
+      33090,
+      33300
+    ],
+    [
+      51,
+      1360,
+      1542,
+      33060,
+      33345
+    ],
+    [
+      85,
+      771,
+      1632,
+      33060,
+      33810
+    ],
+    [
+      85,
+      816,
+      1542,
+      33090,
+      33825
+    ],
+    [
+      102,
+      771,
+      1360,
+      33300,
+      33825
+    ],
+    [
+      102,
+      816,
+      1285,
+      33345,
+      33810
+    ]
+  ],
+  "module_identification_uses_exceptional_outer_automorphism": true,
+  "c32": {
+    "toral_rank": 17,
+    "inner_lower": 17,
+    "inner_upper": 19,
+    "full_lower": 18,
+    "full_upper": 24,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "c40": {
+    "toral_rank": 21,
+    "inner_lower": 22,
+    "inner_upper": 24,
+    "full_lower": 23,
+    "full_upper": 29,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "extension_by_inner_group_known_to_split": false,
+  "complete_outer_anomaly_certificate": false,
+  "proof_dependency": "round6_progress.tex; the finite component representation does not settle its VOA lift"
+}
+{
+  "status": "PASS",
+  "group_order": 23040,
+  "nonidentity_involutions": 751,
+  "all_elementary_subgroups": 50969,
+  "full_conjugacy_classes": 290,
+  "classes_by_rank": {
+    "0": 1,
+    "1": 10,
+    "2": 62,
+    "3": 131,
+    "4": 72,
+    "5": 13,
+    "6": 1
+  },
+  "subgroups_by_rank": {
+    "0": 1,
+    "1": 751,
+    "2": 12275,
+    "3": 25895,
+    "4": 11041,
+    "5": 991,
+    "6": 15
+  },
+  "all_GAP_representatives_matched_once": true,
+  "all_GAP_class_sizes_agree": true,
+  "scope": "Independent finite-group verification only; no VOA twisted-module anomaly is computed"
+}
+{
+  "status": "PASS",
+  "commutator_subspaces": 310,
+  "orbits": 10,
+  "quadratic_rank_histogram": {
+    "16": 1,
+    "13": 1,
+    "11": 1
+  },
+  "best_rank_in_this_search": 16,
+  "scope": "All derived-A1 projective rank-three configurations with commutator span of dimension two or three, enlarged by their commuting torus; higher projective rank and E7 nontoral couplings are not classified",
+  "exact_inner_rank": null,
+  "exact_full_rank": null
+}
+{"status": "PASS", "anomalous_classes": [{"weight": 6, "size": 448, "representative": 854, "all_central_decorations_removed_by_local_conjugation": true, "restriction_rank": 5}, {"weight": 10, "size": 448, "representative": 6014, "all_central_decorations_removed_by_local_conjugation": true, "restriction_rank": 5}], "replacements": ["E7 + A2", "A1 + (E7 + <10> + Z(mu + s/2))"]}
+{"status": "PASS", "examples": [{"support_weight": 6, "full_lower_rank": 18, "inner_intersection_rank": 17, "outer_image_rank": 1, "involution_counts": {"inner_nonidentity": 131071, "outer": 131072}, "c40_full_lower_rank": 23}, {"support_weight": 10, "full_lower_rank": 18, "inner_intersection_rank": 17, "outer_image_rank": 1, "involution_counts": {"inner_nonidentity": 131071, "outer": 131072}, "c40_full_lower_rank": 23}]}
+{
+  "status": "PASS",
+  "examples": [
+    {
+      "weight": 6,
+      "toral_rank": 17,
+      "toral_involutions_checked": 131071,
+      "central_anomaly_radical_dimension": 5,
+      "outer_classes_checked": 40,
+      "central_completion_full_upper": 20,
+      "derived_central_kernel_size": 32,
+      "exact_full_rank": null
+    },
+    {
+      "weight": 10,
+      "toral_rank": 17,
+      "toral_involutions_checked": 131071,
+      "central_anomaly_radical_dimension": 5,
+      "outer_classes_checked": 290,
+      "central_completion_full_upper": 24,
+      "derived_central_kernel_size": 2,
+      "exact_full_rank": null
+    }
+  ],
+  "six_support_KILL_excluded": true,
+  "full_rank_lower_bounds": {
+    "32": 18,
+    "40": 23
+  },
+  "complementary_KILL_excluded": false,
+  "exact_full_ranks_resolved": false,
+  "complete_outer_lift_classification": false,
+  "complete_outer_twisted_weight_table": false,
+  "two_independent_VOA_methods_verified": false,
+  "independent_methods_scope": "Group enumeration and lattice arithmetic only; no KILL claim"
+}

@@ -1,0 +1,36 @@
+{
+  "status": "PASS_ALL_SUBIMAGES_OF_48_0_OF_RANK_AT_LEAST_18_HAVE_ACTION_RANK_AT_MOST25",
+  "parent_class_index": 48,
+  "parent_section_index": 0,
+  "image_rank_range_closed": [
+    18,
+    23
+  ],
+  "codimension_five_images": 35,
+  "image_conjugacy_classes": 1,
+  "complete_mixed_phase_dimension": 44,
+  "second_tensors_independently_enumerated": 32767,
+  "mixed_image_words_independently_verified": 171,
+  "phase_polynomials_independently_verified": 83,
+  "inverse_gram_evaluations": 156296,
+  "proof": {
+    "rup_additions_verified": 117156,
+    "deletion_lines_ignored": 122856,
+    "empty_clause_verified": true,
+    "verifier": "independent C++ watched-literal unit propagation"
+  },
+  "full_branch_closed": false,
+  "proper_subimage_enumeration_complete": false,
+  "maximum_resident_set_bytes": 168804352,
+  "source_sha256": {
+    "results/round11_d9_filtration.json": "f8e042ca4acb20bf4551fea06707369d21716f21edc487d30f3f88b8ba40edda",
+    "results/round11_d9_candidate_orbit.json": "a5a4a4bae91feea00a2d451b36b368f7cc19fbb9f1e9bc225fe122dfca495558",
+    "results/round11_d9_candidate_anomaly.json": "715bff7759d263607ea6656f9448d1eebc64e443e364c427ad68a4ece72d6704",
+    "results/round11_d9_hyperplane_kernels.json": "36f108d6097347671548f6e2cfda7c245dd791aeda5f6d54bcf6d4bc8e2ced09",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round11_d9_candidate_anomaly.cnf": "5b9178d1848e6ba5d0d4afdf45938418da3cc71722a760810569d9ea282756e2",
+    "results/round11_d9_candidate_anomaly.rup": "963bc5e4df8aed61c89ebdf9d3a33b496b967055e18ac9d3c24865fd215646e4",
+    "scripts/check_rup.cpp": "eab308eb253245441bdf479c514b96fb77b6b79374b5be6d15eb66915c86ff6f"
+  }
+}

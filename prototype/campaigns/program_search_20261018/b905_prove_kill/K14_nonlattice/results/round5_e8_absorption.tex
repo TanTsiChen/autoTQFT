@@ -1,0 +1,115 @@
+\section{Round 5: a universal E8 spectator theorem}\label{r5spectator}
+The coupled spectator question can be closed without a local
+anomaly-freeness assumption on either projection.
+\begin{theorem}\label{r5E8}
+Let $A$ be an actual automorphism group of a holomorphic VOA, or
+any specified subgroup of that automorphism group, with its cyclic
+anomaly function. For a level-one $E_8$ factor,
+\[
+ \af(A\times E_8)=\af(A)+5.
+\]
+Also $\af(A\times(E_8^2\rtimes S_2))=\af(A)+10$.
+These are product theorems, not assertions about full groups after
+an arbitrary diagonal orbifold.
+\end{theorem}
+\begin{proof}
+Write $R=\af(A)$ and let $E\le A\times E_8$ be elementary and
+anomaly-free. Let $P$ be its $E_8$ projection. We use the 66 anomaly
+models in Yu's classification, with the ADL indexing corrections
+\cite[Section 8]{Yu}\cite[Appendix B.1]{ADL}
+audited in K1. The value of the anomaly is the indicator of class
+$2A$; write $\operatorname{OR}_s(x)=\mathbf1_{x\ne0}$.
+
+First, if $\dim P\le5$, its projection kernel is an actual
+anomaly-free subgroup of $A$, giving $\dim E\le R+5$.
+For 24 of the remaining 25 models there is a subspace $P_0\le P$
+of codimension $a$, with an injective isometry of its anomaly into
+a nonsingular hyperbolic quadratic space $H_{2m}$, where $a+m\le5$.
+Here an isometry concerns binary functions; no containment in a
+particular Lie subgroup is being assumed.
+
+For clarity, the complete model reductions are as follows.
+All primed quadratic models embed into $H_8$. The indexed models
+have function $(1+t)q$, with $q$ embedding into $H_8$; impose $t=0$.
+For $0_r+\operatorname{OR}_2+\operatorname{OR}_3$, impose the last
+coordinate of the three-block to be zero: two elliptic planes give
+$H_4$, and the $r$ zero coordinates embed into $r$ further hyperbolic
+planes. The only larger $\operatorname{OR}_1+\operatorname{OR}_3$
+model has $r=2$; the same cut embeds into $H_8$.
+For $0_r+\operatorname{OR}_3+\operatorname{OR}_3$, with $r=0,1$,
+cut one coordinate in each three-block, obtaining $H_4+0_r$ at
+cost $2+(2+r)\le5$. Finally the only double-prime model of rank
+greater than five is $0_3+t(1+y_1)(1+y_2)$. The cut $y_2=0$
+gives $H_2+0_3$, which embeds into $H_8$, again at total cost five.
+The script retains and checks each embedding, rather than relying
+on class counts alone.
+
+Put $E_0=E\cap(A\times P_0)$, and let $Q$ be its $A$ projection.
+The pullback of the anomaly on $Q$ equals a quadratic function on
+$E_0$. A linear section of $E_0\to Q$ shows that the anomaly on
+$Q$ is quadratic. Hence
+\[
+ \dim E_0\le w(Q)+m\le R+m,\qquad \dim E\le R+a+m\le R+5.
+\]
+We used the exact identity $w(q\perp H_{2m})=w(q)+m$,
+including degenerate and defective quadratic forms.
+
+There is one exceptional model, $F_{2,3}$, of dimension eight:
+\[
+ P=\F^2\oplus\F^3\oplus\F^3,\qquad
+ f(z,x,y)=\operatorname{OR}_3(x)+\operatorname{OR}_3(y).
+\]
+Let $K\le P$ be the image of $E\cap(1\times E_8)$.
+It is singular. Its image in the last six coordinates is the graph
+of an isomorphism $L:U\to U'$: a singular vector with either
+$x=0$ or $y=0$ has both zero. Extend $L$ to
+$\widetilde L\in\mathrm{GL}_3(2)$, and choose
+$T\in\mathrm{GL}_3(2)$ with no nonzero fixed vector. Then
+\[
+ Q_0=\{(0,x,\widetilde LTx):x\in\F^3\}
+\]
+is a singular three-space with $Q_0\cap K=0$.
+The inverse image of $Q_0$ in $E$ has rank $\dim E-5$, and projects
+injectively to an anomaly-free subgroup of $A$. This proves the
+same bound. The calculation checks all 512 partial graphs and an
+explicit fixed-point-free $T$.
+
+A rank-five $E_8$ witness gives the reverse inequality. Applying
+the theorem twice handles the block-preserving part of two
+spectators. If the elementary group has a nontrivial swap image,
+conjugate a swapping involution to the pure swap in its $E_8^2$
+projection. Its centralizer there is diagonal $E_8$ times the swap.
+The diagonal projection has ordinary elementary rank at most nine;
+the swap adds one. The projection kernel in $A$ is anomaly-free,
+giving $R+10$. Products attain this bound as well.
+\end{proof}
+
+An equality observation will be useful below. In every branch of
+the proof, if $\dim E=R+5$, its $A$ projection contains an actual
+anomaly-free subgroup of rank $R$. In the quadratic branch this is
+a maximal singular subspace of the actual group $Q$, not of an
+unrealized formal anomaly model.
+
+\begin{corollary}\label{r5products}
+The constructed charge-40 VOA
+$Y\otimes V_{E_8}$, with $Y_1=A_{1,2}^{16}+D_{8,1}$, has exact
+inner and full anomaly-free ranks $25/25$.
+The classified $A_{1,2}^{16}E_{8,1}^m$ and
+$C_{4,1}^4E_{8,1}^m$ products, for $m=1,2$, have exact inner and
+full ranks $15+5m$.
+\end{corollary}
+The holomorphic $E_8$ ideals are intrinsic, so their full groups are
+the product groups used in the theorem, including exchange of the
+two spectators. The lower-charge factors have inner and full rank
+15, as established in K6 and the preceding constructions.
+
+For the compensated VOA $Z$ of Equation~\eqref{r4newfrontier}, the
+same argument gives the exact relations
+\[
+ \af(\Inn(Z\otimes V_{E_8}))=\af(\Inn(Z))+5,\qquad
+ \af(\Aut(Z\otimes V_{E_8}))=\af(\Aut(Z))+5.
+\]
+Thus the two requested KILL thresholds, 21 and 26, are equivalent
+for this pair. Their numerical full ranks are not supplied by the
+spectator theorem alone. The complete finite audit is in
+\path{results/round5_e8_absorption.json}.

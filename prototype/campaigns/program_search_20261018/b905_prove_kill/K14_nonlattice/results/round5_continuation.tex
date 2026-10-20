@@ -1,0 +1,86 @@
+\section{Round 5 continuation through targets 1--4}\label{r5continue}
+\paragraph{Target 1: the classified small-factor product budgets.}
+Theorem~\ref{r5E8} removes the compensation gap left in rounds 3
+and 4. The $A_{1,2}^{16}/E_8$ and $C_{4,1}^4/E_8$ product budgets
+now have exact full ranks 20 and 25, with all spectator exchanges
+included. This does not classify arbitrary $C_{2,1}^{16}$ or
+$C_{4,1}^8$ extensions, mixed affine tensors, or their cosets.
+
+\paragraph{Target 2: complete the non-lattice E8-power order-three route.}
+The seven nontrivial-permutation type-zero classes in round 4 exhaust
+the non-lattice order-three constructions from $V_{E_8}^{\otimes4}$
+and $V_{E_8}^{\otimes5}$. Indeed an order-three automorphism with
+trivial permutation part is inner in each $E_8$ factor, hence
+conjugate to a Cartan shift. All $c$ Heisenberg directions survive
+in the orbifold. A strongly rational holomorphic VOA with Cartan
+rank equal to $c$ is a lattice VOA. Equivalently the shift sectors
+give the usual cyclic even unimodular neighbour lattice. Thus the
+previously unexamined trivial-permutation classes stay in the
+lattice category; no new B905 bound for all those lattices is being
+asserted here. Other parent lattices and other order-three
+automorphisms remain outside this family exclusion.
+
+\paragraph{Target 3: the complementary anomalous support.}
+Replace the six-set $S$ by its ten-point complement $S'$. It is
+again in $C_0$ and its quaternion involution is anomalous. For every
+spin support $r\in R$, the shifted horizontal lower bound is
+\[
+ \frac{10}{8}-\frac{|r\cap S'|}{16}
+                +\frac{3|r\setminus S'|}{16}\ge\frac54.
+\]
+The vacuum affine summand attains $5/4$, so this is the exact
+minimum. Pairing with the type-one $E_8$ involution gives total
+minimum $3/2$ and no twisted weight-one currents. Consequently
+there is another actual non-lattice diagonal example
+\[
+ c=32,\qquad V_1=A_{1,2}^{6}+E_{7,1}+A_{1,1}+\mathbb C^{10},
+ \qquad\dim V_1=164,\quad\rk V_1=24.
+\]
+Its affine-plus-Heisenberg charge is 27, leaving a charge-five
+coset. Its $E_8$ companion has central charge 40 and exactly five
+more full anomaly-free ranks by Theorem~\ref{r5E8}. No numerical
+full rank for this new example is claimed. It does not displace
+the requested six-support priority.
+
+\paragraph{Target 4: an E7--A2 replacement reduction.}
+There is a second useful reduction for non-simple-current
+extensions, with the regularity hypotheses stated explicitly.
+Suppose $D=E_{7,1}\otimes A_{2,1}$ is the full double commutant
+of a strongly rational commutant $U$ in a charge-32 holomorphic
+VOA, and all nonvacuum $U$-modules have positive lowest weight.
+This last positivity hypothesis is stated separately from strong
+rationality. The pointed module category of $D$ is
+\[
+ \mathbb Z/6,\qquad q(j)=j^2/12\pmod1,
+\]
+under $j\mapsto(j\bmod2,j\bmod3)$. This is exactly the metric
+category of $V_{\sqrt6\mathbb Z}$, of central charge one.
+
+The multiplicity-one and braid-reversing commutant theorems imply
+that all six $D$-modules occur and that $\operatorname{Rep}(U)$
+is their reverse category. For completeness, if the common
+branching subcategory has dimension $a$, then $a\le6$,
+$\dim\operatorname{Rep}(U)\ge a$, and holomorphy gives
+$a^2=6\dim\operatorname{Rep}(U)$; hence $a=6$.
+Transport the diagonal extension algebra along the braided
+equivalence from $D$ to $V_{\sqrt6\mathbb Z}$. The same six
+commutant modules therefore give a holomorphic VOA of charge
+$23+1=24$. The positivity hypothesis ensures that this extension
+has no extra weight-zero states. This reduces the problem to a charge-24 holomorphic
+VOA with a specified rank-one lattice embedding and branching.
+It does not classify those embeddings, and regularity of an
+arbitrary nonconformal commutant is not presumed.
+
+The two modules with $j=1,5$ have lowest $D$-weight $13/12$,
+whereas their rank-one lattice replacements have weight $1/12$;
+the other four minimum weights agree. Thus the replacement can
+add weight-one vectors. One cannot identify the resulting
+charge-24 VOA simply by retaining the old weight-one algebra.
+The six quadratic values, all polarized pairings, and these
+weight differences are independently explicit in
+\path{results/round5_continuation.json}.
+
+Unrestricted targets 1--4 are still open. In particular the
+numerical full anomaly-free rank of the compensated six-support
+VOA is still required, despite the exact root datum, outer group,
+and the strict exclusion of an inner KILL.

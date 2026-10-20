@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 128, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 115, in main
+    result=verify(c,anomaly_path if c['mixed_consistent'] else None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 47, in verify
+    assert not np.any(gram%2) and not np.any(np.diag(gram)%4)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

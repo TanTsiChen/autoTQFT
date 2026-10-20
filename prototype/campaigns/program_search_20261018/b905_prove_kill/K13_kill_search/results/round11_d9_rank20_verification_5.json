@@ -1,0 +1,64 @@
+{
+  "lattice_image_rank": 20,
+  "full_fixed_torus_rank": 6,
+  "status": "PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL",
+  "method": "nonzero toral quadratic form on the required full kernel",
+  "toral_gram": [
+    [
+      4,
+      4,
+      4,
+      4,
+      2,
+      4
+    ],
+    [
+      4,
+      8,
+      4,
+      4,
+      4,
+      4
+    ],
+    [
+      4,
+      4,
+      8,
+      4,
+      4,
+      4
+    ],
+    [
+      4,
+      4,
+      4,
+      8,
+      4,
+      4
+    ],
+    [
+      2,
+      4,
+      4,
+      4,
+      18,
+      2
+    ],
+    [
+      4,
+      4,
+      4,
+      4,
+      2,
+      8
+    ]
+  ],
+  "action_rank_upper": 25,
+  "orbit_index": 5,
+  "orbit_size": 84,
+  "maximum_resident_set_bytes": 91095040,
+  "source_sha256": {
+    "results/round11_d9_rank20.json": "c0e910f2c5f4f386ec0901b9a4ddf2ffd40d8d1cf0388dd79445bc958d45fa52",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

@@ -1,0 +1,254 @@
+\section{Round 7: the complementary weight-ten KILL is excluded}
+\label{r7quantum}
+The gap in Equation~\eqref{r6interval10} can be closed without
+assuming a split outer extension or constructing its individual
+twisted modules. The new ingredient is a uniform calculation of
+the anomaly \emph{change under central affine shifts}, followed by
+quantum completion and inverse orbifolding.
+
+\begin{theorem}\label{r7main}
+For the complementary weight-ten VOA $Z_{10}$ of dimension 164,
+\[
+ 18\le\af(\Aut Z_{10})\le20,\qquad
+ 23\le\af(\Aut(Z_{10}\otimes V_{E_8}))\le25.
+\]
+An anomaly-free subgroup containing the quantum involution has
+rank at most nineteen at charge 32. Thus all twenty outer-image
+rows that previously allowed ranks 21--24 are excluded, including
+arbitrary inner decorations of their lifts. The exact maxima are
+still not determined.
+\end{theorem}
+
+\subsection{The full parent centralizer has rank at most fourteen}
+Let $X$ be Schellekens No.~5, let $g$ be either anomalous inner
+class, and put $C=C_{\Aut(X)}(g)$. The central subgroup
+\[
+ F_X=Z(\Inn X)=\F^{16}/C_0\cong\F^5
+\]
+has zero anomaly and zero anomaly derivative on every inner
+involution. This follows either from the quaternion support formula
+or the parent Cartan form: multiplying a local quaternion by $-1$
+does not change its support, and a central sign contributes an even
+integer to the cyclic type.
+
+Every anomaly-free subgroup of $C\cap\Inn(X)$ has rank at most
+fourteen. Indeed, the round-5 equality argument proves that every
+rank-fifteen anomaly-free inner subgroup of $X$ is self-centralizing
+in $\Inn(X)$. Such a group cannot centralize the anomalous $g$.
+This uses the equality classification, not merely the existence of
+one self-centralizing rank-fifteen witness.
+
+Let $A\le C$ be elementary and anomaly-free, $H=A\cap\Inn(X)$,
+and $B=A/H$. Its permutation image is a subgroup of $S_6$: it
+preserves the six-point affine circuit, which is the support for
+weight six and the complementary support for weight ten.
+Adjoining $F_X$ preserves both commutation with $g$ and anomaly
+freeness. Therefore, with $d=\dim B$ and $k_B=\dim F_X^B$,
+\[
+ \dim H+5-\dim(H\cap F_X)\le14,
+ \qquad \dim A\le9+k_B+d.
+\]
+Restriction of $R=\mathrm{RM}(1,4)$ to the circuit identifies it
+with the even six-point permutation module. Hence $F_X=R^*$ is
+its \emph{dual}, and the relevant fixed dimension is that of the
+dual module, not the number of coordinate orbits.
+
+All 271 elementary subgroups of $S_6$ fall into eleven full-group
+classes. In these classes the complete list of $(d,k_B)$ is
+\[
+ (0,5),\ (1,4),\ 2(1,3),\ (2,3),\ 4(2,2),\ (3,2),\ (3,1).
+\]
+In particular $k_B+d\le5$. Direct enumeration is checked against
+the sign-zero classes of the previously independently verified
+$S_6\times C_2$ enumeration. It follows that
+\begin{equation}\label{r7parentC}
+                \af(C_{\Aut(X)}(g))\le14.
+\end{equation}
+No splitting of the parent centralizer is used.
+
+Let $a$ be the anomalous $E_8$ involution and $f=(g,a)$.
+The universal spectator theorem, applied to the actual subgroup
+$C$, now gives
+\begin{equation}\label{r7parent19}
+ \af\bigl(C_{\Aut(X\otimes V_{E_8})}(f)\bigr)
+ =\af\bigl(C\times C_{E_8}(a)\bigr)\le14+5=19.
+\end{equation}
+The inequality allows arbitrary anomaly cancellation between
+the two factors. It does not assume either projection is
+anomaly-free.
+
+\subsection{A central-shift formula valid for disconnected involutions}
+\begin{lemma}\label{r7shift}
+Let a holomorphic VOA contain an intrinsic level-one simple ideal
+of type $E_7$ or $A_1$, whose simply connected group embeds in its
+inner group. Write $z=\exp(2\pi i\lambda_0)$ for the nontrivial
+central involution of that factor. For any involution $e$ of the
+full automorphism group, let $\epsilon(e)\in\F$ be the square bit
+of a simply connected lift of its action on the ideal. Then
+\begin{equation}\label{r7shiftformula}
+                  a(ez)+a(e)=1+\epsilon(e).
+\end{equation}
+This includes involutions with nontrivial component image.
+\end{lemma}
+\begin{proof}
+Both diagrams have trivial automorphism group. Conjugate the
+restriction of $e$ to the ideal to $\exp(2\pi i t_0)$, where
+\[
+                    2t\in Q+\epsilon(e)\lambda.
+\]
+Here $Q$ is its root lattice. The commuting automorphism
+$e'=e\exp(-2\pi i t_0)$ fixes the affine VOA pointwise and has
+finite order dividing four. Its twisted module restricts to a
+sum of integrable, untwisted modules of this affine VOA. Every
+Cartan charge $p$ therefore lies in the weight lattice $P$.
+Li shifting by $t$ and by $t+\lambda$ constructs the $e$- and
+$ez$-twisted modules from this same module. The difference of the
+corresponding conformal weights is
+\[
+                 (\lambda,p+t)+\lambda^2/2.
+\]
+We compare weights modulo $1/2$, so this calculation does not
+require the two modules to have the same minimizing vector.
+Since $2\lambda\in Q$, $4(\lambda,p)$ is even for every $p\in P$.
+Also $(\lambda,Q)\subseteq\mathbb Z$ and
+\[
+  \lambda^2=3/2\quad(E_7),\qquad
+  \lambda^2=1/2\quad(A_1).
+\]
+Consequently
+\[
+ 4(\lambda,t)+2\lambda^2\equiv\epsilon(e)+1\pmod2.
+\]
+For an involution, $a=4\rho\pmod2$, which proves the formula
+on the unique twisted module. Regularity of the affine subVOA
+justifies the integrable-module restriction. No cyclic type has
+been inferred from the action on weight one alone.
+\end{proof}
+
+For $Z_{10}$ the factors $E_{7,1}$ and $A_{1,1}$ are unique and
+intrinsic, and their simply connected groups embed by the
+round-6 derived-kernel calculation. Their central involutions
+$z_7,z_1$ are therefore fixed by every automorphism. They have
+anomaly one separately, and their product is the type-zero quantum
+involution $z^*=z_7z_1$. Their central logarithms are orthogonal.
+Applying Lemma~\ref{r7shift} twice gives the \emph{full-group}
+identity
+\begin{equation}\label{r7D}
+       a(ez^*)+a(e)=D(e):=\epsilon_7(e)+\epsilon_1(e).
+\end{equation}
+The square bits do not change on multiplying by the other central
+factor. Thus there is no uncomputed cross term in this formula.
+
+\subsection{Quantum completion loses at most one rank}
+Let $E\le\Aut(Z_{10})$ be elementary and anomaly-free.
+The square functions $\epsilon_7,\epsilon_1$ are quadratic
+functions: they are the square maps of the pullbacks of the
+central double covers to the elementary adjoint images.
+For an elementary subgroup of $E_{7,\mathrm{ad}}$, Yu's
+Lemma~7.2 says that the identity together with class $\sigma_1$
+is a subgroup of codimension at most two. Section~3.1 identifies
+precisely these elements as those whose simply connected lifts
+have square one. Therefore
+\[
+ \epsilon_7=\operatorname{OR}_s\circ\ell_7,\quad 0\le s\le2,
+ \qquad
+ \epsilon_1=\operatorname{OR}_t\circ\ell_1,\quad 0\le t\le2.
+\]
+Here $\operatorname{OR}_j$ is one off the origin, with
+$\operatorname{OR}_0=0$. The second assertion is just the cyclic
+or Klein-four classification in $\mathrm{SO}(3)$: a nonidentity
+element has a lift of square $-1$ in $\mathrm{SU}(2)$.
+
+Every restriction of $\operatorname{OR}_s+\operatorname{OR}_t$
+has a singular subspace of codimension at most two. For example,
+$\operatorname{OR}_2$ is an anisotropic plane, its sum with
+$\operatorname{OR}_1$ is a defective three-space, and the sum of
+two such planes is a plus four-space. Each of the nine full spaces
+embeds in the nonsingular plus four-space; intersecting a singular
+plane with any image subspace proves the codimension bound.
+The finite certificate also checks all 119 joint image subspaces
+for $0\le s,t\le2$, with an explicit singular subspace for each.
+This includes correlated images and does not presume their
+independence.
+
+Choose $E_0\le E$ of codimension at most two with $D|_{E_0}=0$.
+If $z^*\notin E$, Equation~\eqref{r7D} shows that
+\[
+                 \widehat E=\langle E_0,z^*\rangle
+\]
+is elementary and anomaly-free, with
+$\dim\widehat E\ge\dim E-1$. Every element in its new coset has
+zero anomaly by the displayed identity, not merely its generators.
+If $z^*\in E$, take $\widehat E=E$ directly.
+
+Inverse orbifold transport across $z^*$ sends $\widehat E$ to
+an anomaly-free elementary group of the same rank in
+$\Aut(X\otimes V_{E_8})$, containing $f$. It is therefore in
+the full parent centralizer bounded in \eqref{r7parent19}.
+It follows that $\dim E-1\le19$, and $\dim E\le19$ when
+$z^*\in E$. The rank-eighteen construction from round 6 and the
+spectator theorem prove Theorem~\ref{r7main}.
+
+\subsection{A general criterion and all compensated inner supports}
+\begin{theorem}\label{r7criterion}
+Let $Z=V^{\operatorname{orb}(f)}$ be a regular holomorphic
+type-zero involution orbifold. Suppose its quantum involution is
+the product of the central involutions of intrinsic, embedded
+simply connected level-one $E_7$ and $A_1$ factors. Then
+\[
+ \af(\Aut Z)\le \af(C_{\Aut(V)}(f))+1.
+\]
+Subgroups containing the quantum involution satisfy the bound
+without the extra one.
+\end{theorem}
+\begin{proof}
+The central-shift formula, Yu's square-zero subgroup theorem,
+and quantum completion above use only the stated hypotheses.
+Rank-preserving inverse orbifold transport gives the assertion.
+\end{proof}
+This is a criterion for full groups, including nonsplit extensions
+and all mixed anomalies. It is not a claim that every diagonal
+orbifold has these intrinsic factors or this quantum involution.
+
+\begin{corollary}\label{r7allsupports}
+Let $g$ be \emph{any} anomalous inner involution of Schellekens
+No.~5, with any central decoration, and let $a$ be the anomalous
+involution of $V_{E_8}$. Then every elementary anomaly-free
+subgroup of
+\[
+ \Aut\bigl((X\otimes V_{E_8})^{\operatorname{orb}(g,a)}
+                        \otimes V_{E_8}^{\otimes m}\bigr)
+ \quad (m=0,1,2)
+\]
+has rank at most $20+5m=5(32+8m)/8$.
+\end{corollary}
+\begin{proof}
+The support code has exactly 896 anomalous words, in two affine
+orbits of 448 words of weights six and ten. Restriction of $R$ to
+either support has rank five, so local conjugations remove every
+central decoration. The anomalous $E_8$ class is unique.
+Thus these constructions give precisely $Z_6$ and $Z_{10}$.
+Round 6 bounds the former and Theorem~\ref{r7main} bounds the
+latter by twenty. The universal spectator theorem adds exactly
+five or ten, including exchange of two $E_8$ spectators.
+\end{proof}
+This closes the compensated \emph{inner} family from this $X$
+for all supports at once. It does not cover outer involutions of
+$X$, other charge-24 VOAs, or diagonals with several active
+spectator factors. The broader order-three, mixed-root and
+arbitrary affine-extension targets remain open.
+
+\paragraph{Certificate scope.}
+The files \path{results/round7_quantum_bound.json} and
+\path{results/round7_verification.json} retain all finite inputs,
+119 explicit completion subspaces, the parent-centralizer classes,
+and the revised bounds for all 290 outer rows. The independent
+checker enumerates fixed characters directly and uses Gauss sums
+for the small quadratic forms. It does not reuse the producer's
+singular-subspace search or dual fixed-space rank calculation.
+These are independent arithmetic checks of an upper-bound proof,
+not two independent VOA twisted-module constructions. No KILL is
+proposed, and no complete table of disconnected lifts or absolute
+mixed cyclic types is asserted. The central-shift identity supplies
+exact anomaly differences for all involutions, which is sufficient
+for the exclusion.

@@ -1,0 +1,429 @@
+{
+  "status": "PASS",
+  "c": 32,
+  "V1": "A1,2^16 + D8,1",
+  "inner_anomaly_free_rank": 20,
+  "full_anomaly_free_rank": 20,
+  "outer_sylow_classes": 752,
+  "nonreal_orbit_profiles": 35802,
+  "real_boundary_indices": [
+    258,
+    283,
+    301,
+    403,
+    545,
+    751
+  ],
+  "real_boundaries_closed_by": [
+    "length-64 equality and distinct A1 kernels",
+    "length-64 equality and distinct A1 kernels",
+    "length-64 equality and distinct A1 kernels",
+    "length-64 equality and distinct A1 kernels",
+    "length-64 equality and distinct A1 kernels",
+    "fixed center modulo z equals fixed center; Spin(16) saturation"
+  ],
+  "quaternion_s1_closed_by": "paired-parity code bound; uniform nonreal orbit rows",
+  "length_28_bound": 7,
+  "length_28_checks": [
+    {
+      "parent_dimension": 10,
+      "cut_rank_histogram": {
+        "3": 280,
+        "4": 35680
+      },
+      "bound": 7
+    },
+    {
+      "parent_dimension": 9,
+      "cut_rank_histogram": {
+        "3": 344,
+        "4": 35616
+      },
+      "bound": 6
+    }
+  ],
+  "block_costs": [
+    {
+      "affine_dimension": 1,
+      "zero_in_image": false,
+      "minimum_coordinates": 38
+    },
+    {
+      "affine_dimension": 1,
+      "zero_in_image": true,
+      "minimum_coordinates": 22
+    },
+    {
+      "affine_dimension": 2,
+      "zero_in_image": false,
+      "minimum_coordinates": 36
+    },
+    {
+      "affine_dimension": 2,
+      "zero_in_image": true,
+      "minimum_coordinates": 28
+    },
+    {
+      "affine_dimension": 3,
+      "zero_in_image": false,
+      "minimum_coordinates": 32
+    },
+    {
+      "affine_dimension": 3,
+      "zero_in_image": true,
+      "minimum_coordinates": 28
+    },
+    {
+      "affine_dimension": 4,
+      "zero_in_image": false,
+      "minimum_coordinates": 24
+    },
+    {
+      "affine_dimension": 4,
+      "zero_in_image": true,
+      "minimum_coordinates": 22
+    }
+  ],
+  "equality_A1_models": [
+    {
+      "kind": "three_single_blocks",
+      "rank": 10,
+      "distinct_local_kernels": 16,
+      "maps": [
+        [
+          1,
+          32
+        ],
+        [
+          3,
+          96
+        ],
+        [
+          5,
+          160
+        ],
+        [
+          7,
+          224
+        ],
+        [
+          9,
+          288
+        ],
+        [
+          11,
+          352
+        ],
+        [
+          13,
+          416
+        ],
+        [
+          15,
+          480
+        ],
+        [
+          17,
+          544
+        ],
+        [
+          19,
+          608
+        ],
+        [
+          21,
+          672
+        ],
+        [
+          23,
+          736
+        ],
+        [
+          25,
+          800
+        ],
+        [
+          27,
+          864
+        ],
+        [
+          29,
+          928
+        ],
+        [
+          31,
+          992
+        ]
+      ]
+    },
+    {
+      "kind": "one_single_two_paired_blocks",
+      "rank": 10,
+      "distinct_local_kernels": 16,
+      "maps": [
+        [
+          1,
+          16
+        ],
+        [
+          3,
+          16
+        ],
+        [
+          5,
+          16
+        ],
+        [
+          7,
+          16
+        ],
+        [
+          9,
+          16
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          13,
+          16
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          32,
+          512
+        ],
+        [
+          96,
+          512
+        ],
+        [
+          160,
+          512
+        ],
+        [
+          224,
+          512
+        ],
+        [
+          288,
+          512
+        ],
+        [
+          352,
+          512
+        ],
+        [
+          416,
+          512
+        ],
+        [
+          480,
+          512
+        ]
+      ]
+    }
+  ],
+  "spin_constant_anomaly_cosets": 32,
+  "paired_parity_code_bound": {
+    "length": 48,
+    "upper_dimension": 14,
+    "equality_parent": "RM(1,4)^3",
+    "six_column_distributions": [
+      [
+        0,
+        0,
+        6
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        6,
+        0,
+        0
+      ]
+    ],
+    "block_length": 16
+  },
+  "central_mod_z": [
+    {
+      "index": 751,
+      "t": 6,
+      "central_fixed": 2,
+      "preimage_fixed_mod_z": 2
+    },
+    {
+      "index": 751,
+      "t": 9,
+      "central_fixed": 2,
+      "preimage_fixed_mod_z": 2
+    },
+    {
+      "index": 751,
+      "t": 15,
+      "central_fixed": 2,
+      "preimage_fixed_mod_z": 2
+    }
+  ],
+  "spin_zero_square_matrix_checks": [
+    {
+      "kind": "real",
+      "s": 2,
+      "irreducible_dimension": 4,
+      "multiplicity": 4,
+      "active_dimension": 4,
+      "zero_square_signed_matrices_checked": 160,
+      "spin_type_histogram": {
+        "0": 152,
+        "1": 8
+      },
+      "extra_parity_restriction": true,
+      "pure_projective_sign_kernel_upper": 2
+    },
+    {
+      "kind": "real",
+      "s": 3,
+      "irreducible_dimension": 8,
+      "multiplicity": 2,
+      "active_dimension": 6,
+      "zero_square_signed_matrices_checked": 144,
+      "spin_type_histogram": {
+        "0": 144
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 1
+    },
+    {
+      "kind": "real",
+      "s": 4,
+      "irreducible_dimension": 16,
+      "multiplicity": 1,
+      "active_dimension": 8,
+      "zero_square_signed_matrices_checked": 272,
+      "spin_type_histogram": {
+        "0": 272
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 0
+    },
+    {
+      "kind": "minus",
+      "s": 1,
+      "irreducible_dimension": 4,
+      "multiplicity": 4,
+      "active_dimension": 2,
+      "zero_square_signed_matrices_checked": 16,
+      "spin_type_histogram": {
+        "0": 8,
+        "1": 8
+      },
+      "extra_parity_restriction": true,
+      "pure_projective_sign_kernel_upper": 2
+    },
+    {
+      "kind": "minus",
+      "s": 2,
+      "irreducible_dimension": 8,
+      "multiplicity": 2,
+      "active_dimension": 4,
+      "zero_square_signed_matrices_checked": 24,
+      "spin_type_histogram": {
+        "0": 24
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 1
+    },
+    {
+      "kind": "minus",
+      "s": 3,
+      "irreducible_dimension": 16,
+      "multiplicity": 1,
+      "active_dimension": 6,
+      "zero_square_signed_matrices_checked": 56,
+      "spin_type_histogram": {
+        "0": 56
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 0
+    },
+    {
+      "kind": "complex",
+      "s": 1,
+      "irreducible_dimension": 4,
+      "multiplicity": 4,
+      "active_dimension": 3,
+      "zero_square_signed_matrices_checked": 64,
+      "spin_type_histogram": {
+        "0": 56,
+        "1": 8
+      },
+      "extra_parity_restriction": true,
+      "pure_projective_sign_kernel_upper": 2
+    },
+    {
+      "kind": "complex",
+      "s": 2,
+      "irreducible_dimension": 8,
+      "multiplicity": 2,
+      "active_dimension": 5,
+      "zero_square_signed_matrices_checked": 64,
+      "spin_type_histogram": {
+        "0": 64
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 1
+    },
+    {
+      "kind": "complex",
+      "s": 3,
+      "irreducible_dimension": 16,
+      "multiplicity": 1,
+      "active_dimension": 7,
+      "zero_square_signed_matrices_checked": 128,
+      "spin_type_histogram": {
+        "0": 128
+      },
+      "extra_parity_restriction": false,
+      "pure_projective_sign_kernel_upper": 0
+    }
+  ],
+  "spin_lift_sign_retained": true,
+  "nonreal_code_condition": "Use q=0 and, in real s=2 / minus s=1 / complex s=1, multiplicity parity zero; spin-lift signs on q=1 are unrestricted",
+  "witness_rank": 20,
+  "witness_nonidentity_involutions": 1048575,
+  "witness_affine_16rho_histogram": {
+    "0": 64,
+    "8": 960,
+    "32": 812352,
+    "40": 89280,
+    "16": 5760,
+    "24": 140160
+  },
+  "witness_code_weight_histogram": {
+    "0": 1,
+    "32": 820806,
+    "16": 5404,
+    "24": 108360,
+    "48": 5404,
+    "8": 120,
+    "40": 108360,
+    "64": 1,
+    "56": 120
+  },
+  "witness_code_bijection": "(a,b,r,d) -> (a+r,b+r,a+b+r,d) on RM(1,4)^4",
+  "kill_claimed": false,
+  "dependencies": [
+    "K6 exact rank 15 for Schellekens No.5",
+    "Liu Theorem 4.8 at lengths 48 and 64",
+    "Betsumiya--Munemasa Theorem 30 at length 32",
+    "Yu scalar-commutator real representation classification",
+    "VOA reconstruction and boundary proofs in round4_frontier.tex"
+  ]
+}

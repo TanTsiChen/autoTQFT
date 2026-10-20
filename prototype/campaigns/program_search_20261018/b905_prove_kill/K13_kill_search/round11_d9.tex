@@ -1,0 +1,226 @@
+\section{Round 11: proper-image exclusions and kernel filtrations}
+\label{roundelevend9}
+The round-10 full-image exclusions are retained with their original
+scope.  This round first excludes every image of rank at least 22 at
+action rank 26, including proper images.  The full $D_9$ maximum is not
+inferred from this step.
+
+\subsection{A hereditary obstruction from polynomial signs}
+Write the full sign group as $D=P\oplus R$, where
+$P\cong\operatorname{RM}(2,5)$ has dimension 16 and $R$ is the
+eight-dimensional even root-sign group.  The polynomial constant acts
+on all nine root axes; this specifies the embedding of $P$, not just
+its abstract module type.  A rank-22 subspace $B\leq D$ has
+$\dim(B\cap P)\geq14$.  It therefore suffices to exclude elementary
+VOA lifts of every rank-14 subspace of $P$.  This implication uses
+restriction of an actual elementary action and is valid for every
+central kernel and every original lift phase.
+
+As in round 10, the polynomial dual is
+$P^*=\F_2\oplus\operatorname{Sym}_5(\F_2)$.  A codimension-two
+subspace is the common kernel of an independent pair of functionals.
+For pairs with zero constant coordinates, both constants are zero.
+Otherwise a change of basis in the annihilator makes the constants
+$(1,0)$.  We deliberately retain ordered pairs and allow repeated
+representatives under changes of annihilator basis.
+
+There are eight congruence orbits of the first symmetric matrix.
+For each representative the stabilizer acts on all 32,768 possible
+second matrices.  These give 686 ordered matrix-pair orbits.  Removing
+dependent functional pairs and adjoining the two required constant
+patterns gives 1,342 tested representatives.  Their orbit masses,
+divided by six in the $(0,0)$ case and by two in the $(1,0)$ case,
+are respectively
+\[
+ 178,940,587\quad\hbox{and}\quad536,854,528.
+\]
+Their sum is exactly
+$\genfrac{[}{]}{0pt}{}{16}{2}_2=715,795,115$.
+
+Every tested image has an inconsistent elementary lift system.
+The  first constant pattern contains scalar negation and permits the
+binary normalization.  The second uses the complete square and
+commutator congruences modulo eight, with frame-character constraints
+relaxed as in round 10.  Each contradiction is an explicit sum of
+original congruences giving $0=1\pmod2$ or $0=4\pmod8$.
+
+The independent verifier does not call GAP or a lift solver.  It
+recovers the five-variable substitutions from every saved stabilizer
+generator and checks them on all 32 polynomial evaluation points.
+It then traverses each orbit itself and checks the full mass.  Direct
+lattice-cocycle arithmetic replays 20,411 binary and 131,199
+modulo-eight certificate rows.  Thus all rank-14 polynomial subspaces,
+and consequently all rank-22 pure-sign images, have no elementary lift.
+
+\subsection{Fixed tori of all hyperplanes of the rank-23 image}
+Let $C$ be a containing elementary lattice image, $V=N/2N$, and
+$F=V^C$.  If $H=\ker\phi$ is a hyperplane of $C$ and $v\in V^H$,
+then
+\[
+ \delta_v(g)=(g-1)v=\phi(g)u\qquad(g\in C)
+\]
+for a unique $u\in F$.  Indeed, modulo $H$ there are only two
+operators on $v$, and the involution identity and commutativity make
+their difference $C$-fixed.  The map $\delta$ has kernel $F$.
+
+For each nonzero $u\in F$, compute the linear space
+\[
+ U_u=\{\phi\in C^*: \delta_v=\phi\otimes u
+                          \text{ for some }v\in V\}.
+\]
+This is an exact module calculation.  If the nonzero parts of the
+$U_u$ are pairwise disjoint, every hyperplane has fixed dimension
+at most $\dim F+1$, with no restriction on its lift phases.
+
+The only containing images of rank at least 22 are $(0,0)$,
+$(19,0)$, and $(48,0)$, of ranks 24, 22, and 23.  The first is $D$;
+the second full image was already excluded in round 9.  For $(48,0)$,
+$\dim F=2$, and the three spaces $U_u$ have dimensions $8,14,0$
+and pairwise zero intersection.  Consequently exactly 16,638 of its
+8,388,607 hyperplanes have fixed dimension three; the other 8,371,969
+have fixed dimension two.  All their action ranks are at most
+$22+3=25$.  Together with the polynomial exclusions and the earlier
+rank-23 and full-image certificates, this excludes every remaining
+rank-22 image.
+
+The reproducible arithmetic and independent replay are in
+\path{results/round11_d9_rank22_verification.json}.  At this stage the
+remaining rank-26 pairs are $(b,26-b)$ for $7\leq b\leq21$.
+The status remains \texttt{classes\_closed=175/175} and
+\texttt{bw40\_branches\_closed=0/4}.
+
+\subsection{A hereditary bound through five codimensions}
+Continue with $C=(48,0)$ and define its augmentation filtration by
+$T_0=0$ and
+\[
+ T_{j+1}=\{v\in V:(g-1)v\in T_j\text{ for every }g\in C\}.
+\]
+Its dimensions are $0,2,24,39,40$.  The nonzero rank-one tensor
+spaces from the preceding subsection are $U_1,U_2$, of dimensions
+8 and 14.  They have zero intersection and exhaust the second layer:
+$T_2/F\cong U_1\oplus U_2$, with the two coordinates taking values
+in the two specified independent vectors of $F$.
+
+For $B\leq C$ of codimension $d$, let $W=B^\perp\leq C^*$.
+Then
+\[
+ \dim(V^B\cap T_2)=2+\dim(W\cap U_1)+\dim(W\cap U_2)\leq2+d.
+\]
+This is a valid monotonicity bound as long as fixed vectors outside
+$T_2$ are accounted for.  We do so explicitly, rather than assuming
+that the full-image bound is hereditary.
+
+The second difference of $v\in T_3$ is the $F$-valued alternating
+tensor $(g,h)\mapsto(g-1)(h-1)v$.  It depends only on $v\bmod T_2$.
+Every $B$-fixed vector has this tensor supported on $W$.  Enumeration
+of all $2^{15}-1$ nonzero second tensors gives the support-rank counts
+\[
+\begin{array}{c|rrrrrrrr}
+ \text{rank}&4&6&8&10&12&14&18&22\\\hline
+ \text{count}&35&360&2548&6720&6720&256&8960&7168.
+\end{array}
+\]
+The third difference on the one-dimensional quotient $T_4/T_3$
+has support rank 14.  Thus for $d\leq5$ every fixed vector lies in
+$T_3$.  For $d\leq3$ it lies in $T_2$, giving total rank at most 25.
+
+The 35 rank-four second tensors have distinct supports $W_4$, all
+inside $U_2$; two such supports span dimension at least seven.  On
+$R=\ker W_4$, the first difference of a chosen representative has
+two character coordinates $\tau_1,\tau_2$.  The restrictions of
+$U_1,U_2$ to $R$ have dimensions 8 and 10 and zero intersection.
+Direct calculation gives
+\[
+ \tau_1\notin U_1|_R,\qquad \tau_2\in U_2|_R,
+ \qquad \tau_1\in U_1|_R+U_2|_R.
+\]
+Adding a vector of $T_2$ changes the two coordinates independently
+by these two restricted spaces.  The first condition therefore
+excludes a fixed vector over $R$ itself, settling $d=4$.
+
+For $d=5$, at most one nonzero second-layer class can be fixed,
+because two rank-four supports span at least seven dimensions.
+To exceed total rank 25, equality must hold in the displayed bound
+for $V^B\cap T_2$, so $W=(W\cap U_1)\oplus(W\cap U_2)$.
+Since $W_4\subset U_2$, extending in the $U_1$ direction cannot
+remove the obstruction $\tau_1$.  Extending in $U_2$ gives exactly
+one possible five-space $W_5$ for each $W_4$: its new direction is
+the unique $U_2|_R$ component of $\tau_1$, modulo $W_4$.
+This produces exactly 35 candidate rank-18 images.  Each has fixed
+torus dimension eight, so a rank-26 action would require the entire
+fixed torus as its kernel.
+
+Two explicit signed integral normalizers of $C$ connect all 35
+images.  Their conjugation equations and paths are verified on
+actual lattice matrices.  For one representative, the complete
+elementary phase quotient has dimension 52; the full mixed equations
+have rank eight, leaving 44 parameters.  Its remaining cubic
+anomaly is inconsistent.  Eighty-three independently reconstructed
+phase equations give a CNF contradiction with 117,156 independently
+checked RUP additions.  The verifier checks 171 mixed image words
+by saturated fixed-lattice inverse-Gram calculations and makes
+156,296 type evaluations in total.  Consequently every subimage
+of $C$ with rank 18--23 has action rank at most 25.
+
+\subsection{A second complete hyperplane exclusion}
+Containing image $(58,0)$ has rank 21.  Four linear-coordinate
+normalizers, two root-coordinate permutations, and eight sign
+normalizers are lifted to actual signed integral lattice isometries.
+Their action on its nonzero dual vectors has 109 orbits, covering
+all $2^{21}-1=2,097,151$ hyperplanes.  Every representative has an
+inconsistent lift system: binary phases are used when it contains
+negation, and eighth-root phases otherwise.  An independent batch
+orbit traversal checks the entire cover and direct cocycle arithmetic
+checks every saved contradiction.  Thus none of these rank-20
+subimages has an elementary VOA lift, with any central kernel.
+
+\subsection{All remaining large non-sign images}
+Containing image $(1,0)$ has rank 21 and fixed-torus rank five.
+Its rank-one tensor spaces have dimensions 8 and 7, with zero
+intersection; all other such spaces vanish.  Hence only
+$(2^8-1)+(2^7-1)=382$ of its hyperplanes can have fixed-torus rank
+six.  All other hyperplanes give action rank at most $20+5=25$.
+Actual signed normalizers divide the 382 exceptions into eleven
+orbits.  Two orbits, of sizes 36 and 84, have a nonzero toral
+quadratic form, so their six-dimensional fixed torus cannot be an
+anomaly-free kernel.  Complete mixed and cubic phase calculations
+exclude the other 262 hyperplanes, in nine orbits.  Independent
+inverse-Gram replay checks 581 phase polynomials and 919,724 type
+evaluations; a solver-free checker verifies 298,951 RUP additions.
+One contradiction is already an input constant equation, in which
+case the certificate explicitly supplies the empty clause for replay.
+
+There are only six containing images of rank at least 21:
+$(0,0),(1,0),(4,0),(19,0),(48,0),(58,0)$.  Explicit generator-word
+inclusions put both $(4,0)$ and $(19,0)$ inside $(48,0)$.
+All full containing images were previously excluded at rank 26.
+The new proper-image results consequently exclude every non-sign
+image of rank at least 20.  They also give the previously stated
+global exclusion for all images of rank at least 22.
+
+\subsection{Image and kernel ledger; remaining obligation}
+An action of rank at least 26 has a rank-26 subgroup with the same
+lattice image: retain an image-generating section and restrict its
+central kernel.  Thus the relevant pair is $(b,k)=(b,26-b)$.
+The following table distinguishes the remaining sign and non-sign
+images.  ``Remaining cover rows'' counts containing-image
+representatives still capable of containing an unexcluded non-sign
+image of that rank.  It is a possibly redundant cover count, not a
+count of subgroup classes or actual survivors.
+\input{results/round11_d9_rank_kernel_table.tex}
+Ranks below six are excluded by the toral Witt bound, and rank six
+by the maximal-kernel theorem.  The open sign ranks are 7--21;
+the open non-sign ranks are 7--19.  The latter are additionally
+subject to all the subfamily exclusions above.  No result here
+turns arbitrary containment into anomaly-free completion.
+
+The full $D_9$ maximum remains unresolved, as do $D_8$, both $E_7$
+branches, and the base maximum.  There is no KILL and no newly
+closed BW40 branch.  The status is
+\texttt{classes\_closed=175/175; bw40\_branches\_closed=0/4}.
+All new arithmetic runs in \texttt{instrMCPdev}.  The largest
+recorded round-11 process peak is 449.3 MiB; a separate replay
+measures the GAP child at 144.7 MiB.  Complete certificates and the
+explicitly incomplete rank ledger are indexed by
+\path{results/round11_d9_verification.json} and
+\path{results/round11_status.json}.

@@ -1,0 +1,7 @@
+CONTINUATION, round 9. Read K13_REPORT.tex, round8_d9.tex, TODO.md, final_message.md and results/round8_d9_*.json.
+
+Round 8 reduced D9-branch elementary actions to a finite lift group of order 2^114, enumerated the 59 elementary subgroup classes of the GL(5,2) permutation quotient, verified a rank-25 witness exactly, and excluded rank-26 extensions within 524,288 sign cosets around it (all 49 rank-seven images fail mixed anomaly equations).
+
+Goal for D9: the EXACT maximal anomaly-free rank, i.e. decide whether rank 26 exists anywhere in the branch (a KILL at c = 40). Do not only search near the witness. Use the 59 quotient classes: for each, determine the maximal anomaly-free central lift by exact linear algebra over F2 (the anomaly conditions on all involutions are quadratic; reduce to the kernel/radical structure as in your earlier certificates), giving a certificate per class. If any class admits rank >= 26, construct it explicitly and verify all involutions by two independent methods.
+
+Then proceed to D8 and the two E7 branches, and to the base maximum 25. Keep processes < 4 GB. Status line: "STATUS: ... classes_closed=175/175; bw40_branches_closed=<k>/4".

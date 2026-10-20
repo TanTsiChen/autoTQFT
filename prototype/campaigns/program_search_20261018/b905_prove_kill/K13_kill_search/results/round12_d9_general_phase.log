@@ -1,0 +1,30 @@
+module generators 168 log order 248
+type-radical translation dimension 100
+words 40 character dimension 28 equations 9 SAT True seconds 12.2
+words 80 character dimension 28 equations 21 SAT True seconds 13.7
+words 120 character dimension 28 equations 21 SAT True seconds 15.3
+words 160 character dimension 28 equations 30 SAT True seconds 16.9
+words 200 character dimension 28 equations 35 SAT True seconds 18.3
+words 240 character dimension 28 equations 35 SAT True seconds 19.1
+words 280 character dimension 28 equations 35 SAT True seconds 19.9
+words 320 character dimension 28 equations 35 SAT True seconds 20.7
+words 360 character dimension 28 equations 41 SAT True seconds 21.7
+words 400 character dimension 28 equations 41 SAT True seconds 23.1
+words 440 character dimension 28 equations 46 SAT True seconds 24.9
+words 480 character dimension 28 equations 55 SAT True seconds 26.8
+words 520 character dimension 28 equations 55 SAT True seconds 28.4
+words 560 character dimension 28 equations 60 SAT True seconds 30.0
+words 600 character dimension 28 equations 69 SAT True seconds 32.2
+words 640 character dimension 28 equations 69 SAT True seconds 34.5
+words 680 character dimension 28 equations 69 SAT True seconds 37.7
+words 720 character dimension 28 equations 69 SAT True seconds 40.6
+words 760 character dimension 28 equations 69 SAT True seconds 43.2
+words 800 character dimension 28 equations 69 SAT True seconds 45.7
+words 840 character dimension 28 equations 69 SAT True seconds 48.1
+words 880 character dimension 28 equations 69 SAT True seconds 50.5
+words 920 character dimension 28 equations 69 SAT True seconds 53.0
+words 960 character dimension 28 equations 69 SAT True seconds 55.6
+words 1000 character dimension 28 equations 69 SAT True seconds 58.0
+words 1040 character dimension 28 equations 70 SAT True seconds 61.2
+words 1080 character dimension 28 equations 81 SAT False seconds 68.0
+UNSAT_PENDING_INDEPENDENT_REPLAY

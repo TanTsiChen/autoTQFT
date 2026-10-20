@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.20153904205653816,
+  "peak_rss_bytes": 16859136,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round2_symplectic.py"
+}

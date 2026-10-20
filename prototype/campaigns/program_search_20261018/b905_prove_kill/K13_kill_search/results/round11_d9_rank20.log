@@ -1,0 +1,14 @@
+class 1 fixed 5 nonzero tensor dimensions [8, 7]
+class 58 fixed 7 nonzero tensor dimensions [8]
+hyperplane orbit 1 size 36 phases 35 mixed False polars 0
+hyperplane orbit 2 size 28 phases 37 mixed True polars 0
+hyperplane orbit 3 size 7 phases 37 mixed True polars 0
+hyperplane orbit 4 size 9 phases 35 mixed True polars 0
+hyperplane orbit 5 size 28 phases 37 mixed True polars 0
+hyperplane orbit 6 size 84 phases 35 mixed False polars 0
+hyperplane orbit 7 size 126 phases 35 mixed True polars 0
+hyperplane orbit 8 size 1 phases 42 mixed True polars 0
+hyperplane orbit 9 size 28 phases 37 mixed True polars 0
+hyperplane orbit 10 size 7 phases 37 mixed True polars 0
+hyperplane orbit 11 size 28 phases 37 mixed True polars 0
+RANK20_NON_SIGN_HYPERPLANE_REDUCTION orbits 11

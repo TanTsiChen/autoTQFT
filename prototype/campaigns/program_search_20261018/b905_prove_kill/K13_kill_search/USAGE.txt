@@ -2,11 +2,157 @@ Run all commands from K13 in the required environment:
   source ~/miniforge3/etc/profile.d/conda.sh
   conda activate instrMCPdev
 
+Round 12 (current; all sign images and all non-sign ranks >=19 excluded):
+  python scripts/round12_d9_rank19.py
+  python scripts/round12_d9_phases.py --family rank19 --recompute
+  python scripts/round12_d9_parent37.py
+  python scripts/round12_d9_phases.py --family parent37 --recompute
+  python scripts/round12_d9_parent58_cover.py
+  python scripts/round12_d9_parent58_lifts.py
+  python scripts/round12_d9_parent58_extensions.py
+  python scripts/round12_d9_conjugacy.py
+  python scripts/round12_d9_general_phase.py
+  python scripts/round12_d9_sign_transfer.py
+  python scripts/verify_round12_d9_sign_transfer.py
+  python scripts/round12_d9_parent1_support.py
+  python scripts/verify_round12_d9_parent1_support.py
+  python scripts/round12_d9_frame_kernel.py
+  python scripts/verify_round12_d9_all.py
+  python scripts/validate.py
+  python scripts/compile_report.py
+
+Verification from archived producer certificates:
+  python scripts/verify_round12_d9_all.py
+
+This repeats every binary and eighth-root phase replay and the independent
+RUP checks. --reuse-phase-replays checks the source hashes of the existing
+50 successful binary replays instead; the module/cover and general-phase
+verifiers still run. For one binary phase certificate, use:
+  python scripts/round12_d9_phases.py --family rank19 --index 14 --verify --replay
+The parent37 family has the same interface. --recompute on a producer
+replaces its cached phase results after upstream artifacts are regenerated.
+
+The parent-1 module calculation covers all 733,006,703,275 rank-19
+subimages, reducing them to 45,847 candidates in 66 orbits. Kernel bounds
+exclude 26 orbits; 40 complete phase certificates exclude the rest.
+Parent 37 has 318 exceptional hyperplanes in twelve orbits, with 120
+toral exclusions and ten complete phase exclusions for the other 198.
+
+The parent-58 core calculation covers all 11,180,715 rank-11 subspaces
+of an explicit rank-13 subgroup. Of 560 representatives, 557 have lift
+contradictions. Three residual core families lead to 165 root graphs;
+162 fail the lift equations and the remaining three are resolved by
+actual conjugacies and a general eighth-root phase exclusion. The latter
+checks the full phase module of order 2^248, then 81 anomaly polynomials
+on 28 effective binary parameters and 123,689 RUP additions. The
+independent verifier uses row elimination/Hensel lifts, primitive fixed
+lattices from rational-kernel saturation, and direct inverse-Gram values.
+No arbitrary-phase family is replaced by a binary normalization.
+
+Every pure-sign image is now excluded, at every kernel rank capable of
+action rank 26. Restrict at most 6-h actual frame-phase characters and
+adjoin the six-dimensional frame toral group, where h is its intersection
+with the original action. This preserves or increases rank. The report
+proves that the resulting anomaly-free group transfers to the explicit
+transverse D40+ extension, whose full maximum is 25. The independent
+verifier reconstructs the common lattice, its two unimodular extensions,
+their parity separation, and all seven rank-accounting cases.
+
+A stronger direct-enlargement criterion is also certified: the 683 bad
+quadratic polynomials have fewer than one quarter of the elements in any
+polynomial subspace of rank at least ten. The producer uses a Walsh
+transform; the verifier builds affine flats and evaluates every nonzero
+Fourier sum directly. This census is supplementary to the all-sign proof.
+
+For a non-sign image the new bound is r <= 25 + q - d + e, where q is the
+exact permutation-image rank, d is the moving dimension on the frame toral
+group, and e is its intersection with the actual toral kernel. All 59
+quotient classes are checked independently on the forty frame residues.
+Class 12 is excluded at every image rank. The remaining allowed e values
+are recorded in results/round12_d9_frame_kernel_verification.json and in
+results/round12_d9_remaining_kernel_constraints.csv. These are constraints
+on a containing-image cover, not an exhaustive list of actual survivors.
+The same verifier independently recomputes support spectra inside all 59
+invariant polynomial spaces. These extend both parents (1,0) and (2,0)
+through image rank 17, and exclude additional exact-quotient
+families. The CSV also records the polynomial rank interval and the trigger
+forcing h = dim(kernel intersect frame torus) >= 7 minus permutation rank.
+The sharper parent-1 threshold uses a high-Fourier cover of invariant
+eight-spaces. A C++ producer and a separate vectorized span verifier check
+212 all-high three-spaces and 10,177,888 four-basis/extension tests. The
+remaining low-coefficient case is bounded directly; together they give
+bad support <=63, strictly below the necessary 64.
+
+The GAP calls have a 3 GB workspace ceiling. The sign-screen and
+parent58_phases scripts are diagnostic explorations; the final proof
+uses the explicit conjugacies instead of their locally unresolved cases.
+They are not dependencies of the authoritative round-12 verification.
+No summary Markdown is generated. The preserved 175-class ledger is
+unchanged. Only non-sign image ranks 7--18 remain open,
+with rank-26 kernel dimension 26 minus image rank. D9 is not closed;
+D8, both E7 branches, and the base maximum remain pending. Current files:
+round12_d9.tex, results/round12_d9_verification.json,
+results/round12_d9_rank_kernel.csv, and results/round12_status.json.
+
+Round 11 proper-image work (historical):
+  python scripts/round11_d9_polynomial_orbits.py
+  python scripts/round11_d9_polynomial_lifts.py
+  python scripts/round11_d9_hyperplane_kernels.py
+  python scripts/verify_round11_d9_rank22.py
+  python scripts/round11_d9_filtration.py
+  python scripts/round11_d9_candidate_orbit.py
+  python scripts/round11_d9_candidate_anomaly.py
+  python scripts/verify_round11_d9_filtration.py
+  python scripts/round11_d9_class58.py
+  python scripts/verify_round11_d9_class58.py
+  python scripts/round11_d9_rank20.py
+
+For the nine mixed-consistent class-1 hyperplane orbits, produce anomalies:
+  for i in 1 2 3 4 6 7 8 9 10; do
+    python scripts/round11_d9_candidate_anomaly.py --family rank20 --index "$i"
+  done
+Replay all eleven orbits, including the two toral-form exclusions:
+  for i in 0 1 2 3 4 5 6 7 8 9 10; do
+    python scripts/verify_round11_d9_phase.py --index "$i"
+  done
+  python scripts/verify_round11_d9_rank20.py
+  python scripts/round11_d9_catalog.py
+
+Complete round-11 verification from archived producer certificates:
+  python scripts/verify_round11_d9_all.py
+
+The first command uses the archived K1 GAP installation, with a 3 GB
+workspace ceiling. The independent verifier uses neither GAP nor a lift
+solver. It verifies all 715,795,115 rank-14 polynomial subspaces through
+1,342 ordered-pencil representatives, then all 8,388,607 hyperplanes of
+containing image (48,0). These results exclude image rank 22 and above
+at action rank 26. Proper ranks 7--21 remain open at this checkpoint.
+--resume on the polynomial-lift producer continues a saved run; --limit
+is for development only and produces an explicitly incomplete artifact.
+The filtration calculation covers every subimage of (48,0) of ranks
+18--23, using all 32,767 nonzero second tensors and a verified cubic
+contradiction for the 35 conjugate codimension-five candidates. The
+class-58 calculation covers all 2,097,151 of its hyperplanes, in 109
+orbits. These are hereditary subimage results, with the precise scope
+recorded in round11_d9.tex; they do not close lower-rank subimages.
+The class-1 hyperplane reduction and the explicit inclusions of classes
+4 and 19 in class 48 complete the exclusion of all NON-SIGN images of
+rank at least 20. The remaining sign image ranks are 7--21 and the
+remaining non-sign ranks are 7--19. None of the four BW40 branches or
+the base maximum is declared closed. See round11_d9_rank_kernel.csv
+and round11_status.json for the authoritative current ledger.
+
 Full regeneration (original investigation plus continuation):
   python scripts/run_all.py
 
 Verification only, using archived certificates:
   python scripts/run_all.py --verify-only
+
+Optional offline LaTeX compilation (uses the installed Tectonic engine
+and read-only K2 TeX bundle, with caches confined to K13/results):
+  python scripts/compile_report.py
+Pass --engine and --bundle to use another local installation. The build
+manifest records every included round-6 TeX source and the generated PDF.
 
 Continuation only, after the original archived results exist:
   python scripts/resolve_continuation.py
@@ -35,6 +181,118 @@ Round 4 only (uses the historical orbifold_followup.json and read-only K4):
   python scripts/orbifold_round4.py
   python scripts/verify_orbifold_round4.py
   python scripts/validate.py
+
+Round 5 (all inner-residue transport accounting and new neighbour families):
+  python scripts/transport_round5.py
+  python scripts/neighbours_round5.py
+  python scripts/verify_round5.py
+  python scripts/validate.py
+
+Round 6 (requires the archived round-5 certificates):
+  python scripts/semispin_round6.py
+  python scripts/verify_semispin_round6.py
+  python scripts/round6_e8.py
+  python scripts/verify_round6_e8.py
+  python scripts/round6_e8_quantum.py
+  python scripts/verify_round6_e8_quantum.py
+  python scripts/round6_pure_b.py
+  python scripts/verify_round6_pure_b.py
+  python scripts/round6_e8_purea.py
+  python scripts/verify_round6_e8_purea.py
+  python scripts/round6_e8_purea8.py
+  python scripts/verify_round6_e8_purea8.py
+  python scripts/round6_e8_d4.py
+  python scripts/verify_round6_e8_d4.py
+  python scripts/round6_e8_mixed_higha.py
+  python scripts/verify_round6_e8_mixed_higha.py
+  python scripts/quarter_round6.py
+  python scripts/verify_quarter_round6.py
+  python scripts/compensation_round6.py
+  python scripts/round6_bw40.py
+  python scripts/verify_round6_bw40.py
+  python scripts/round6_bw_sylow.py
+  python scripts/verify_round6_bw_sylow.py
+  python scripts/classes_round6.py
+  python scripts/verify_classes_round6.py
+  python scripts/validate.py
+
+The round-6 class ledger supersedes the historical counts below: 161/175
+classes are excluded, all with exact maxima. The two historical quarter-shift
+intervals are refined to ranks 26 and 34. All 22 formerly unresolved semispin rows and 106 E8 rows have
+new exact rank 5c/8 proofs. All classes with swaps are closed; the other
+14 E8 rows have two A factors and at least two B factors and remain unresolved.
+The requested six-column table is results/classes_round6.csv (and .tex);
+its JSON retains the initial 142-class priority order and per-row sources.
+The table sorts by current conservative gain upper bounds. Generic r<=c
+bounds use K2's positive-orbifold-module theorem and are not exclusions.
+
+semispin_round6.py checks every split/crossed projective compression case,
+central glue and diagram candidate. Its verifier independently computes
+quadratic indices by Witt elimination and binomial value counts, and
+rebuilds discriminant pairings in rational D12 coordinates. The proofs
+use the stronger supplied master inequality, including linear anomalies.
+round6_e8.py and its independent verifier check the additional spectator,
+branching, scalar-kernel and permutation arithmetic. VOA branching and
+fusion, the audited Lie-group models, and the master code inequality are
+explicit mathematical dependencies, not facts proved by these scripts.
+round6_e8_quantum.py supplies the further 52 mixed-swap closures using
+an intrinsic quantum involution and the pointwise affine kernel. Its
+independent verifier reconstructs 24 branching supports from rational
+conformal weights, checks 1,124 forbidden-image witnesses and all 1,256
+ambient residual actions including relative Ising permutations.
+round6_pure_b.py supplies 18 pure-B closures. Its independent verifier
+checks 584 matrix words, 66 rational neighbour identities, 2,734 profile
+inequalities and a realized rank-17 group with mixed quantum polar rank 14.
+round6_e8_purea.py supplies three six-A closures, retaining the exact
+simply connected kernel. Its independent verifier checks rational glue,
+all 13,671 OR-pair differences in dimension five and all 271 elementary
+subgroups of S6, including simultaneous and spectator permutations.
+round6_e8_purea8.py closes the eight-A class at rank 40, checking the
+diagonal-center quotient and all 26,574 faithful permutation orbit systems.
+round6_e8_d4.py closes four enhanced D4E7^4 classes; its independent
+verifier checks rational glue, all coupled trialities, OR-square tuples
+in dimensions four and five, and all elementary S4 subgroups.
+round6_e8_mixed_higha.py closes 13 mixed four/six-A classes. Its verifier
+reconstructs six rational glue families, checks the strengthened OR bound
+in dimension five, and checks all 53,108 faithful stabilizer systems and
+their invariant quotient centers. The general low-B inverse-base lemma
+is retained in round6_mixed_lowb.tex; all component actions are included.
+quarter_round6.py supplies explicit rank-26 and rank-34 witnesses for
+L(48,2) and L(64,0), with a matching full projective-unitary upper bound.
+Its independent verifier checks cocycle/lift equations, lattice inclusions,
+and all element types using ambient projection and dual fixed-lattice
+quadratic forms. No exponential element enumeration is claimed.
+
+compensation_round6.py verifies four same-base c=40 neighbour identities
+by HNF and bidirectional integral changes of coordinates. The general
+reverse bound is q<=r0(base)+d+s+delta-1, with d the log2 quantum orbit.
+It does not prove full compensation. round6_bw40.py and its verifier
+identify primitive commutants and full outer groups in four root branches,
+and check all 549756338175 residue counts. Full anomaly bounds remain
+open, including the original BW32/E8 self-neighbour base problem.
+round6_bw_sylow.py reduces every elementary action on the original BW32/E8
+base to a full monomial Sylow and an invariant 80-axis Ising frame. Its
+independent verifier checks all 31 BW Sylow generators, all 65,536 toral
+words in the frame example, and a 59-equation contradiction excluding one
+rank-nine lattice image. This is not a classification of all Sylow images;
+the rank-20 pointwise-frame example prevents a grading-code shortcut.
+The four remaining route families are listed in classes_round6.json.
+
+transport_round5.py compiles transport_round5.cpp and checks every one of
+65,536 BW32, 1,048,576 Petersen, and 16 E8 quotient classes by BOTH
+symplectic reduction and a toral Fourier sum with independent row rank.
+The quotient argument and exact product convolution cover every nonzero
+singular toral residue for 13 specified equality actions at c=40/48/56/64.
+--reuse reuses these complete base histograms. They give canonical
+transport ranks, not upper bounds for the enhanced full automorphism groups.
+
+neighbours_round5.py supplies quarter-shift lattice bases at all four
+charges, every inner semispin involution class, every type-zero involution
+class in E8^t:S_t (t=5,6,7,8), and new enhanced-orbifold bounds.
+Absent full-group bounds are explicitly unresolved. verify_round5.py
+checks the new arithmetic without importing either new producer, including
+direct projected norms, lattice inclusions, root counts, character products,
+Clifford weight enumerators and independent shifted-norm minima.
 
 resolve_continuation.py saves every full normalized lattice phase kernel
 for the original 112 survivors. It excludes 63 by componentwise root-phase
@@ -108,8 +366,9 @@ weight-one/two characters, with eight exclusions and fifteen open cases.
 Round 4 gives the weight-one Lie algebras, levels and inner groups of all
 fifteen, and proves exact full anomaly-free rank 30 in every case.
 All 23 one-step mixed classes are therefore excluded. Together with the
-swap exclusion, this makes the status-line count 0 named route families.
-It does not count unrestricted future orbifolds or assert a proof of B905.
+swap exclusion, this made the round-4 status-line count 0 named route
+families. Round 5 uses 5 newly named route families, listed in
+neighbours_round5.json and the report; it does not reopen the mixed cases.
 
 For SB, unequal graded spinor multiplicities rule out the D8 diagram
 automorphism. The full group centralizes the quantum involution; its
@@ -198,6 +457,39 @@ least n/8-4, while a 2A self-orbifold of moonshine times D_(n-24)+ has
 gain zero. Thus the local commuting data alone cannot characterize the
 full gain. The exact formula applies to the canonical transported group.
 
+Round 5 extends the quarter-shift family to every n>=40 divisible by 8,
+using u=1/4*1+e1+...+ed with d=n/8 mod 4. The full parent ranks at
+40/48/56/64 are 21, [25,28], 29, [33,36]. The targets are the exact
+semispin benchmarks. Starting at equality on the target instead, the
+inverse step retains exactly n/2+1 of the displayed Clifford action:
+there are n/8-1 pair-parity constraints and a hyperbolic mixed plane.
+Its return gain exactly equals its earlier loss. No rank gain accumulates.
+
+All 34 semispin inner classes and all 141 E8^t:S_t type-zero involution
+classes at the four charges are listed. Full bounds exclude 12 and 21,
+respectively. The other cases are not called excluded. Every type-zero
+E8^t involution belongs to an adapted rank-5t anomaly-free action:
+pair the type-one factors using the diagonal rank-nine E8 group plus
+the swap. Thus every such orbifold attains the benchmark, even when a
+fixed product action loses ranks. This is a lower-bound theorem.
+
+New enhanced full-group bounds cover the double-swap core of charge 32
+and the swap/B core of charge 24, with arbitrary E8 spectators. Their
+cores have rank 20 and 15. The proofs use the level-two E8/Ising branching,
+its scalar kernel, and the Spin(17)/E8 joint anomaly inequality. The
+swap/AA core with one E8 spectator is also excluded at charge 40.
+The independent verifier checks low characters, branching weights,
+center characters and the numerical bounds; the full-group proofs are
+mathematical arguments in the report, not inferred from those numbers.
+
+The complete charge-40 BW neighbour root inventory does not determine
+the rootless commutants or full automorphism groups. These, Petersen
+neighbours, the remaining E8 orbifolds, semispin split/cross glues, and
+the remaining enhanced iterations are the five unresolved route families.
+With a positive loss ell, the desired full compensation is gain-ell <=
+5c/8-r_start. A plus sign applies only when loss denotes a signed change.
+No unrestricted full-group compensation theorem is claimed.
+
 Dependencies in instrMCPdev: Python, NumPy, SymPy, python-flint, NetworkX,
 requests, a C++17 compiler, read-only GAP in ../K1, and the read-only K4
 covering data for the round-4 Conway/Baby replays. Public catalogue
@@ -211,3 +503,182 @@ Optional GAP invocation:
 K13_REPORT.tex includes results/resolved_c32_table.tex. A rendered PDF is
 not required for replay. Neither these finite exclusions nor the graph
 completion theorem prove B905 for arbitrary lattices or non-lattice VOAs.
+Round 7 (run in instrMCPdev; one class per invocation):
+The producer example below applies to a fresh round-7 ledger. For this
+completed delivery, use the verification commands below instead.
+  python scripts/round7_a2.py --class-id 'E8(t=8;p=0,a=2,b=2,i=4)'
+The producer invokes the independent verifier before changing the ledger.
+It refuses an already closed row or an out-of-order row. To recheck an
+existing certificate without changing the ledger:
+  python scripts/verify_round7_a2.py results/round7_a2_t8_b2.json
+Current results: results/classes_round7.json and results/classes_round7.csv.
+Proofs: round7_mixed_a2.tex (even B) and round7_a2_odd.tex (odd B).
+All fourteen rows are now closed. The round-6 ledger remains an input.
+Replay the new arithmetic and full ledger:
+  python scripts/verify_classes_round7.py
+  python scripts/round7_bw40.py
+  python scripts/verify_round7_bw40.py
+  python scripts/validate.py
+The first command rechecks each class in its original closure order.
+The BW40 files prove bounds on the reverse mixed defects, not full rank 25.
+Even conditional on a base maximum of 25, their bounds are 26 in the
+two E7 branches and 32 in the two spin branches. No BW40 branch is closed.
+An explicit D9 parameter attains rank 25 by the regular transport theorem.
+An optional offline report build is python scripts/compile_report.py.
+
+Round 8 (D9 only; no BW40 branch closed):
+Activate instrMCPdev as above before every Python, C++ or GAP command.
+The new report section is round8_d9.tex. The full D9 lattice group has a
+24-dimensional sign kernel and quotient GL(5,2) x S9. Inner conjugation
+removes the S9 permutation image of an elementary action, leaving a finite
+lift search group of order 2^114. This is a search domain, not a rank bound.
+
+Regenerate the full frame group, quotient covers, and explicit lower bound:
+  python scripts/round8_d9_frame.py
+  DYLD_LIBRARY_PATH="$CONDA_PREFIX/lib:$CONDA_PREFIX/lib/python3.11/site-packages/symengine.dylibs" ../K1/gap/bin/gap -A -l ../K1/gap/share/gap -q scripts/round8_elementary_quotients.g
+  c++ -O3 -std=c++17 scripts/round8_ut5.cpp -o results/round8_ut5
+  results/round8_ut5 > results/round8_ut5.json
+  python scripts/round8_d9_witness.py
+  c++ -O3 -std=c++17 scripts/round8_d9_allwords.cpp -o results/round8_d9_allwords
+  results/round8_d9_allwords results/round8_d9_allwords_input.txt > results/round8_d9_allwords.json
+
+Regenerate the complete restricted extension search:
+  python scripts/round8_d9_extensions.py
+  c++ -O3 -std=c++17 scripts/round8_d9_extensions.cpp -o results/round8_d9_extensions
+  results/round8_d9_extensions results/round8_d9_extension_input.txt > results/round8_d9_extension_survivors.jsonl 2> results/round8_d9_extension_counts.json
+  python scripts/round8_d9_extensions.py --summarize
+  python scripts/round8_d9_extension_phases.py
+  python scripts/round8_d9_extension_anomaly.py
+  python scripts/verify_round8_d9.py
+  python scripts/validate.py
+  python scripts/compile_report.py
+
+The 59 GL(5,2) classes are a complete elementary subgroup conjugacy cover
+of that quotient. An independent C++ traversal enumerates all 7,507
+elementary subgroups of UT(5,2); invariant-flag mass reproduces these counts.
+The mass check retains GAP normalizer orders. Neither the 59 quotient
+classes nor the 29 S9 classes enumerate the central extension's subgroups.
+
+The sign-extension search covers all 524,288 cosets modulo the displayed
+rank-five image, for every hyperplane of its rank-20 toral kernel. It leaves
+exactly 49 possible rank-seven images. All 49 lift, with 25 phase parameters
+modulo K19 translations, but all 49 fail mixed anomaly equations. The
+verifier rebuilds complete phase spaces and checks each short contradiction
+with HNF/duality fixed lattices rather than the producer's Smith kernels.
+The explicit rank-25 witness has a separate direct 2^25-element check.
+
+These are restricted exclusions. Other toral kernels, images omitting the
+specified rank-five image, and nontrivial GL(5,2) images remain unresolved.
+The full D9 maximum and the base maximum 25 are not proved or refuted.
+D8, E7A2 and E7A1 were not started, preserving the requested branch order.
+results/round8_status.json and the first line of final_message.md retain
+classes_closed=175/175 and bw40_branches_closed=0/4. No KILL is claimed.
+
+Round 9 (all D9 quotient classes; exact full maximum still unresolved):
+Activate instrMCPdev as above. No files in the prior ledger or certificates
+are modified by these producers. No summary Markdown is generated.
+  python scripts/round9_d9_sections.py
+  python scripts/round9_d9_full_images.py
+  python scripts/round9_d9_quadratic_scope.py
+  python scripts/verify_round9_d9.py
+  python scripts/round9_d9_catalog.py
+  python scripts/validate.py
+  python scripts/compile_report.py
+
+round9_d9_sections.py solves every signed elementary section over all 59
+GL(5,2) classes. Quotienting by invariant sign translations and sign
+conjugation gives 516 containing lattice images, with no search cutoff.
+Every elementary lattice image is conjugate to a subgroup of one of these.
+The cover may have repetitions under further normalizer conjugacy.
+
+round9_d9_full_images.py checks complete normalized VOA lift equations
+for all 516 containing images. There are 398 inconsistent systems with
+explicit XOR contradictions and 118 complete affine solutions. All fixed
+toral quadratic forms vanish; 105 consistent images therefore have an
+upper bound at most 25 for actions surjecting onto the entire image.
+Thirteen full-image anomaly problems remain. Proper subimages can have
+larger fixed tori and fewer lift obstructions, so these results do not
+close any whole quotient class. All 59 exact class maxima remain null.
+
+round9_d9_quadratic_scope.py gives an actual D9 rank-three elementary
+group with anomaly xy+xyz, verified on all eight elements by inverse-Gram
+arithmetic independently of ambient norms. The whole anomaly is cubic;
+fixed-involution toral-phase anomalies are quadratic. The preimage of
+the trivial permutation group is not central: an eighth-order torus
+character has a fourth-order commutator with negation. Exact maxima 20
+and 21 apply only to trivial and scalar-negation lattice images.
+
+The independent verifier imports none of the round-9 producers. It checks
+the complete affine spaces, all 516 containing images, every full-image
+contradiction or solution, every fixed torus, and the cubic example.
+Observed peak resident memory is below 150 MiB in each producer/verifier;
+the calculations use bounded 40 by 40 matrices and small binary systems.
+results/round9_status.json records the unfinished exact-maximum task.
+D8, E7A2, E7A1 and the base maximum were not started in round 9 because
+D9 was still open. Those round-9 outputs are retained as historical
+certificates; the current handoff and machine status are updated below.
+
+Round 10 (thirteen full-image exclusions and proper-image reductions):
+Always activate instrMCPdev as above. Each image is completed and verified
+before the next image is processed. To rebuild all round-10 results:
+  c++ -O2 -std=c++17 scripts/check_rup.cpp -o results/round10_check_rup
+  python scripts/round10_d9_run.py --recompute
+  python scripts/round10_d9_kernel_bounds.py
+  python scripts/verify_round10_d9_kernel_bounds.py
+  c++ -O2 -std=c++17 scripts/round10_d9_hyperplane_orbits.cpp -o results/round10_d9_hyperplane_orbits
+  python scripts/round10_d9_hyperplanes.py
+  python scripts/round10_d9_eighth_phases.py
+  python scripts/verify_round10_d9_hyperplanes.py
+  python scripts/round10_d9_catalog.py
+  python scripts/validate.py
+  python scripts/compile_report.py
+
+For independent replay of the saved round-10 certificates:
+  python scripts/verify_round10_d9_all.py
+  python scripts/validate.py
+
+For an individual image, replace 1 by one of
+1, 3, 13, 14, 22, 35, 37, 40, 43, 47, 51, 56, 57:
+  python scripts/round10_d9_mixed.py --class-index 1
+  python scripts/round10_d9_full_anomaly.py --class-index 1
+  python scripts/round10_d9_sat.py --class-index 1
+  python scripts/verify_round10_d9.py --class-index 1
+
+The producer keeps all cubic image-word coefficients, and represents each
+as a quadratic polynomial in phase parameters. These are different variable
+sets; the global anomaly is not assumed quadratic. Every fixed torus in
+these thirteen cases is a free anomaly radical for every phase. Each full
+image admits no anomaly-free lift at any rank. All 516 containing full
+images are consequently excluded at rank 26, while their proper subimages
+remain a separate problem.
+
+The independent arithmetic verifier obtains primitive fixed lattices by
+rational nullspaces and prime saturation, and directly evaluates inverse
+Gram norms at all phase points of weight at most two for the polynomial
+equations used in each exclusion. Glucose4 creates RUP proofs; a separate
+solver-free C++ checker verifies every proof addition and its final empty
+clause. Passing --python-rup uses the slower Python reference checker.
+Both checkers agree on the first two certificates; an invalid empty-clause
+control is rejected. run_all.py now includes the full round-10 replay.
+
+For proper images, round10_d9.tex proves that a rank-20 toral kernel forces
+an orthogonal even-unimodular splitting and lattice-image rank at most five.
+Hence every image of rank at most six is excluded at rank 26. All 2,825
+subspaces of the affine-sign code have independently verified additional
+central-kernel bounds. The hyperplane computation traverses all 2^24-1
+rank-23 sign images in 79 orbits. Independent symmetric-form and root-weight
+classification verifies coverage; 39 binary and 40 eighth-root phase
+contradictions exclude every orbit. The eighth-root systems do not impose
+extra frame constraints, so their contradictions remain valid for the full
+normalized phase range.
+
+The remaining possible rank-26 pairs are (image rank b, toral kernel rank
+26-b), for 7 <= b <= 22. They have not been enumerated or excluded. No
+monotonicity theorem for all proper images, exact D9 maximum, D8/E7 branch
+closure, or base maximum 25 is claimed. The status line remains unchanged.
+The largest recorded process peak is below 620 MiB. Current entry points:
+round10_d9.tex, results/round10_d9_full_images.csv,
+results/round10_d9_classes.csv, results/round10_d9_verification.json,
+results/round10_status.json, and final_message.md. No summary Markdown was
+generated.
+

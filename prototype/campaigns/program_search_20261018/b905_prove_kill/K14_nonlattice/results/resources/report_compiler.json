@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "elapsed_seconds": 0.7044416660210118,
+  "compiler_peak_rss_bytes": 250331136,
+  "rss_watchdog_bytes": 3221225472,
+  "live_rss_monitor_available": true
+}

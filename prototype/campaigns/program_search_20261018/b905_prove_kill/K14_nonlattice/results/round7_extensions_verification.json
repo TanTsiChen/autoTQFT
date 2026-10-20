@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "round": 7,
+  "C4": {
+    "all_pointed_extensions_checked": 6,
+    "admissible_presentations": 3,
+    "orbit_profiles_checked": 10,
+    "exact_full_rank": 30,
+    "arbitrary_conformal_extensions_closed": true,
+    "pairwise_nonisomorphism_claimed": false
+  },
+  "C2": {
+    "scope": "All strongly rational holomorphic conformal extensions of C2,1^16 with exactly that weight-one algebra",
+    "spin_weight_conditions": [
+      {
+        "weight": 0,
+        "fermion_parity": 0
+      },
+      {
+        "weight": 8,
+        "fermion_parity": 1
+      },
+      {
+        "weight": 16,
+        "fermion_parity": 0
+      }
+    ],
+    "griesmer_minimum_lengths": {
+      "1": 8,
+      "2": 12,
+      "3": 14,
+      "4": 15,
+      "5": 16,
+      "6": 17
+    },
+    "spin_code": "RM(1,4)",
+    "spin_code_dimension": 5,
+    "current_code": "RM(2,4)",
+    "current_code_dimension": 11,
+    "code_weight_enumerator": {
+      "0": 1,
+      "8": 30,
+      "16": 1
+    },
+    "connected_group": "Spin(5)^16 / RM(2,4)",
+    "exact_inner_rank": 25,
+    "affine_factor_permutation_envelope": "AGL(4,2)",
+    "frame_length": 80,
+    "frame_spin_code_dimension": 5,
+    "frame_current_code_dimension": 75,
+    "block_constant_character_candidates": 2048,
+    "block_constant_characters_lifting_and_fixing_weight_one": 1,
+    "full_frame_kernel_constraint_rank": 75,
+    "pointwise_kernel": "inner center C2^5",
+    "full_pointwise_kernel_classified": true,
+    "exact_full_rank": 25,
+    "unrestricted_conformal_full_group_KILL_excluded": true,
+    "outer_classes_in_inherited_upper_certificate": 752,
+    "pointwise_kernel_primary_source": {
+      "url": "https://arxiv.org/pdf/math/0605176v3",
+      "sha256": "117ef270ecf64aadade14f1b63753b12057bfcb8606a166f2e8a64835f9096f7",
+      "bytes": 612800
+    }
+  },
+  "no_extension_uniqueness_claim_for_C2": true,
+  "complete_general_order_three_classification": false,
+  "complete_mixed_odd_A_classification": false,
+  "kill_proposed": false,
+  "two_method_KILL_certificate": false
+}

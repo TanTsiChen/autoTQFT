@@ -1,0 +1,27 @@
+{
+  "status": "PASS_ALL_PARENT37_RANK19_IMAGES_EXCLUDED",
+  "parent37_rank19_excluded": true,
+  "hyperplanes_covered": 1048575,
+  "candidate_images": 318,
+  "candidate_orbits": 12,
+  "excluded_by_toral_form": 120,
+  "phase_orbits_verified": 10,
+  "excluded_by_phase": 198,
+  "maximum_resident_set_bytes": 168099840,
+  "full_branch_closed": false,
+  "source_sha256": {
+    "results/round12_d9_parent37.json": "875a138b3ad9e41823d785f02378639feda571fc70e312c4611afaae83f26a4c",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round12_d9_parent37_verification_1.json": "ccf095aaa6409cfb2ffd2ad5b3d8e008591c67a3de528d6105b83c90256ac3e3",
+    "results/round12_d9_parent37_verification_2.json": "6e18aab1bf344fee4a37dcaacd956c5876a746cafd759349535e57fd536ded5d",
+    "results/round12_d9_parent37_verification_3.json": "05d89029b03b30f216572d8a9ed564f163e6897bd318744787239d13da9873ff",
+    "results/round12_d9_parent37_verification_4.json": "e41c0be3918fa1f04e0b88d4dde69071bd255f667933ac148d65b44847c715a8",
+    "results/round12_d9_parent37_verification_5.json": "19eba5efb5cc8d35fe3364be421606f5567d5d32e93a57d830fb54121b52d168",
+    "results/round12_d9_parent37_verification_6.json": "375172b4c5ed52cc59da89aaa9b13da4d4b8adf463f0265d23cf53240e65b24e",
+    "results/round12_d9_parent37_verification_8.json": "36fb4b0550646cf5866daf4d9f0998fffdf340275b666db8049425a5020061ae",
+    "results/round12_d9_parent37_verification_9.json": "257be99c9a05db606d31ea31c09fc88a7903d3c34137b9fbbb77077cf09c645c",
+    "results/round12_d9_parent37_verification_10.json": "e6d2f36d4ef60251f22aca6defbd1f85fd47ecbffe190af03004e773b8b2c00f",
+    "results/round12_d9_parent37_verification_11.json": "c1a5e72e8b481331e99ccdac4dc7deccb998fb433dfe3b638b3d95ba61301918"
+  }
+}

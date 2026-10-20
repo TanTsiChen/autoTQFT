@@ -1,0 +1,228 @@
+\section{Round 10: exact full-image anomaly exclusions}
+\label{roundtend9}
+The round-9 containing-image cover remains a cover by lattice images,
+not by compatible elementary VOA completions.  The full-image anomaly
+exclusions in this section do not exclude their proper subimages.
+
+\subsection{Phase equations retaining the cubic anomaly}
+Normalize scalar negation as in round 9.  For an image involution $S$,
+a sign phase $t$, and an invariant toral residue $v\in N/2N$, choose
+an integral representative and put $w=(v+vS)/2\in N^S$.  The exact
+cyclic anomaly difference is
+\[
+ a(t_v\widehat S)-a(\widehat S)
+ =w^2/2+F_S(w)+t(w)\pmod2.
+\]
+This follows by shifting the fixed-lattice character by the Gram
+pairing with $w$ in the twisted-weight formula.  It applies to a fixed
+isometry coset, and does not assert that the anomaly on the whole
+elementary group is quadratic.
+
+The complete affine phase space is quotiented by fixed-torus changes
+of section and conjugation by binary torus characters.  Dimensions
+are checked by binary linear algebra, including the intersection of
+these two discarded spaces.  A basis of their sum, and a complementary
+basis in the original phase space, are saved.
+
+For each tested image, the fixed torus has zero anomaly, and all
+mixed coefficients vanish for every phase.  This is checked on image
+words of weight one and two, on every fixed-torus generator, and on
+pairs of fixed-torus generators.  The degree-three bound on elementary
+group anomalies then proves that this torus is a free anomaly radical.
+Consequently an anomaly-free subgroup surjecting onto the image would
+remain anomaly-free after adjoining the entire fixed torus.  Testing
+complete lifts therefore loses no smaller central kernel for that
+\emph{same full lattice image}.
+
+Image words of weight at most three determine the complete cubic
+anomaly.  For each such word its anomaly is a polynomial of degree at
+most two in the phase parameters.  These are separate sets of
+variables: the quadratic phase equations do not replace the cubic
+image anomaly.  Unsatisfiability is certified by a CNF encoding with
+explicit AND and XOR gates and a reverse-unit-propagation (RUP) proof.
+
+\subsection{Independent verification}
+The producer obtains primitive fixed lattices by HNF of projected
+lattices and unimodular duality.  The verifier instead computes rational
+nullspaces and saturates at every denominator prime.  It recovers each
+phase polynomial used in an exclusion by direct inverse-Gram evaluations
+at all phase points of weight at most two.  It independently checks the
+free-radical assertion and the truth tables of the CNF gates.  A separate
+watched-literal unit-propagation implementation checks every RUP
+addition, including the final empty clause; it imports no SAT solver.
+The Python reference and streaming C++ implementation agree on the
+first two certificates; invalid empty-clause controls are rejected.
+Unused cubic equations need not be trusted for an exclusion.
+
+All thirteen remaining images are excluded individually.  The following
+table records the image rank $b$, fixed-torus rank $f$, effective phase
+dimension $d$, the number of cubic image-word values computed, and the
+number of phase equations independently replayed for the RUP proof.
+\input{results/round10_d9_full_images_table.tex}
+For example, $(1,0)$ has 42 effective phase variables and 1,561 image-word
+equations; 83 independently replayed equations suffice for its
+contradiction.  In every row, no anomaly-free action of any rank surjects
+onto that full image.  Combining these thirteen exclusions with round 9
+gives 398 images without an elementary lift, 105 with total-rank upper
+bound at most 25, and thirteen without an anomaly-free full-image lift.
+Thus all 516 containing full images are excluded at rank 26.  This does
+not close their proper subimages or any full quotient class.
+
+\subsection{A general reduction when the toral kernel is maximal}
+Let $E$ be an anomaly-free elementary group in a lattice normalizer of
+an even unimodular positive lattice $N$ of rank 40.  Let $K=E\cap T[2]$
+and let $B$ be its lattice image.  The toral quadratic form gives
+$\dim K\leq20$.  Suppose equality holds.  Then $K=K^\perp$ in $N/2N$,
+and, putting
+\[
+ M=\{x\in N:x\bmod2N\in K\},\qquad L=M/\sqrt2,
+\]
+we obtain an even unimodular positive lattice $L$ of rank 40.  Indeed
+$[N:M]=2^{20}$ and every norm in $M$ is divisible by four.
+
+For $S\in B$ write $P_S=(1+S)/2$.  Centrality of $K$ gives
+$P_SM\subseteq N$.  The coefficient involving two toral variables and
+one image variable in the full cubic anomaly is
+\[
+ \beta_S(u,v)=(P_Su,P_Sv)\pmod2.
+\]
+It is independent of the lift phase, including phases of arbitrary
+denominator before normalization.  Anomaly freeness gives
+$\beta_S(K,K)=0$.  For $x,y\in M$, self-adjointness and idempotence give
+\[
+ (P_Sx,y)=(P_Sx,P_Sy)\in2\mathbb Z.
+\]
+Since $K=K^\perp$, it follows that $P_Sx\bmod2N\in K$; hence
+$P_SM\subseteq M$.  All these integral idempotents commute.  Products
+of $P_S$ and $1-P_S$ therefore give an actual orthogonal direct-sum
+decomposition of $L$ into its nonzero character lattices.
+Each summand is even unimodular: its determinant is a positive integer,
+and the product of the determinants is one.  Each consequently has
+rank divisible by eight.  There are at most five nonzero summands.
+The faithful image $B$ embeds into the sign group on these summands, so
+\[
+                 \dim B\leq5,\qquad \rk E\leq25.
+\]
+This proves a transport and splitting reduction for the maximal-kernel
+case.  In particular \emph{every} lattice image of rank at most six
+is excluded at action rank 26.  It does not require scalar negation in
+the image and does not assume quadraticity of the global anomaly.
+
+\subsection{Further central-kernel bounds for proper images}
+For an elementary image $A$, set $F=(N/2N)^A$ and let $R$ be the radical
+of the toral polar form on $F$.  Put $f=\dim F$ and
+$g=\operatorname{rank}((\cdot,\cdot)|_F)$.  For $S\in A$, the form
+$\beta_S$ above is alternating on $F$; let its ranks on $F$ and $R$
+be $p$ and $p_R$.  Every anomaly-free central kernel satisfies
+\[
+ \dim K\leq\min\{20,\ f-g/2-\epsilon,\ f-p/2,
+                                    \ f-(g+p_R)/2\},
+\]
+where $\epsilon=1$ if the toral quadratic form is nonzero on $R$,
+and $\epsilon=0$ otherwise.  The last bound follows by projecting
+$K$ into the nondegenerate alternating space $F/R$, whose isotropic
+subspaces have dimension at most $g/2$, and bounding $K\cap R$ by the
+alternating rank of $\beta_S|_R$.  These are necessary bounds; no
+unproved existence statement for a simultaneous singular subspace is
+used.
+
+Let $C_1$ be the six-dimensional affine residue sign code.  The producer
+enumerates all 2,825 subspaces of $C_1$, and the independent verifier
+checks every saved space, joint fixed torus, radical, and bound witness.
+Distinct reduced bases and the Gaussian-binomial counts
+\[
+                    1,63,651,1395,651,63,1
+\]
+certify exhaustion of this small subspace problem.  If $z$ is scalar
+negation and $a=\dim((A+\langle z\rangle)/\langle z\rangle)$, the
+resulting upper bounds on the central kernel are
+\[
+ \begin{array}{c|rrrrrr}
+ a&0&1&2&3&4&5\\\hline
+ \dim K\text{ upper}&20&20&20&18&17&17.
+ \end{array}
+\]
+For an arbitrary image $B$, apply the row with $A=B\cap C_1$.
+Thus a rank-26 action with $(\dim B,\dim K)=(7,19)$ requires
+$a\leq2$, and one with $(8,18)$ requires $a\leq3$.
+For example the full residue sign image has rank six and admits the
+stronger total-rank upper bound $6+17=23$ from these mixed coefficients.
+
+\subsection{Every rank-23 sign image is excluded}
+The 24-dimensional full sign space has a useful equivariant description.
+On the 31 distinct nonzero labels a sign is the restriction of a Boolean
+polynomial of degree at most two on $\F_2^5$.  On the nine root axes its
+sign vector has parity equal to that polynomial's constant value.  After
+subtracting the constant vector on the nine axes, this gives
+\[
+ D\cong\operatorname{RM}(2,5)\oplus
+                 \{v\in\F_2^9:\operatorname{wt}(v)\equiv0\pmod2\}.
+\]
+The constant, five linear monomials, ten quadratic monomials, and eight
+root-pair signs are independently checked to be a basis of the archived
+sign space.  A functional on its polynomial factor is specified by a
+constant $c$ and a symmetric $5\times5$ matrix: its diagonal entries are
+the values on linear monomials, and its off-diagonal entries are the
+values on quadratic monomials.  Linear coordinate changes act by
+congruence on this matrix.  The root even space is self-dual, since nine
+is odd.  Hence
+\[
+ D^*\cong \F_2\oplus\operatorname{Sym}_5(\F_2)
+                       \oplus\operatorname{Even}(\F_2^9).
+\]
+Symmetric bilinear forms on a five-space have eight congruence types,
+classified by rank and whether the form is alternating.  Root vectors
+have five permutation types, of weights $0,2,4,6,8$.  There are therefore
+$2\cdot8\cdot5-1=79$ nonzero-functional orbits, equivalently 79 orbits
+of rank-23 sign images.
+
+The producer also traverses all $2^{24}-1=16,777,215$ hyperplanes directly
+under four generators of $\operatorname{GL}(5,2)\times S_9$.
+The verifier uses the preceding decomposition instead: it counts all
+32,768 symmetric matrices by independent binary reduction, multiplies
+by $\binom9w$ for each root weight, and checks the invariant and mass of
+each saved representative.  The standard congruence classification
+establishes transitivity of each type, so this is a coverage proof as
+well as a count check.
+
+The 39 orbits with $c=0$ contain scalar negation.  Every one has an
+inconsistent normalized binary lift system.  The 40 orbits with $c=1$
+omit negation, and binary phases alone would not suffice.  For them the
+archived frame-normalization theorem gives eighth-root phase variables.
+For each representative the full square and commutator congruences
+modulo eight are inconsistent.  Each certificate is an explicit linear
+combination of original congruences giving $0=4\pmod8$.
+Additional frame-character conditions are omitted from these systems;
+this relaxation makes the contradictions sufficient for every original
+phase choice.  The verifier reconstructs 3,104 binary certificate rows
+and 7,391 modulo-eight certificate rows without importing either solver.
+Thus none of the rank-23 sign images admits an elementary VOA lift.
+
+\subsection{What remains}
+The preceding reductions do not enumerate all remaining proper images.
+All 516 containing full images have been excluded at rank 26, so a
+putative rank-26 action must have a proper lattice image.  The only
+rank-24 containing image is $D$ itself.  Thus a proper rank-23 image
+would be one of the sign hyperplanes just excluded.  After retaining an
+image-generating section and restricting the central kernel, the
+remaining rank pairs are
+\[
+                  (\dim B,\dim K)=(b,26-b),\qquad 7\leq b\leq22.
+\]
+All compatible sections, kernels, and cubic anomalies in those families
+still need analysis.  In particular neither containment nor the new
+maximal-kernel lemma supplies a monotonicity theorem for kernels of
+rank at most nineteen.  No D9 maximum, later branch closure, or base
+maximum is inferred from these reductions.
+
+All calculations run in \texttt{instrMCPdev}.  The largest recorded
+process peak is below 620 MiB, in the modulo-eight elimination; the
+other producers and independent verifiers use less memory.  The new
+artifacts, per-image and per-class tables, proof replay commands, and
+explicitly incomplete status are indexed in \path{USAGE.txt},
+\path{results/round10_d9_verification.json}, and
+\path{results/round10_status.json}.  The status remains
+\texttt{classes\_closed=175/175} and
+\texttt{bw40\_branches\_closed=0/4}.  There is no KILL.  The requested
+complete proper-subimage analysis and the subsequent $D_8$, $E_7$, and
+base maxima are unfinished.

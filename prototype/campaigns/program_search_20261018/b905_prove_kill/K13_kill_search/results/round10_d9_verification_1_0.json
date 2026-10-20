@@ -1,0 +1,32 @@
+{
+  "class_index": 1,
+  "section_index": 0,
+  "status": "PASS_NO_ANOMALY_FREE_FULL_IMAGE_LIFT",
+  "any_rank_full_image_anomaly_free_lift_exists": false,
+  "fixed_torus_is_free_anomaly_radical_for_every_phase": true,
+  "phase_quotient_dimension": 42,
+  "mixed_image_words_verified": 231,
+  "phase_polynomials_independently_verified": 83,
+  "inverse_gram_type_evaluations": 136940,
+  "full_image_cubic_words_produced": 1561,
+  "full_cubic_words_all_independently_replayed": false,
+  "proof": {
+    "rup_additions_verified": 27257,
+    "deletion_lines_ignored": 32056,
+    "empty_clause_verified": true,
+    "verifier": "independent Python watched-literal unit propagation"
+  },
+  "proper_subimages_excluded": false,
+  "full_branch_closed": false,
+  "elapsed_seconds": 60.35125829093158,
+  "maximum_resident_set_bytes": 172310528,
+  "source_sha256": {
+    "results/round10_d9_mixed_1_0.json": "f03cbc580966eccc381a519d14032e4abc2684a3e3672b187a0e65e60ac4caa7",
+    "results/round10_d9_anomaly_1_0.json": "41b35d9d0c663f9cd3eeac3eb8d3aaabb4e590cdf179d180dd77417dc02789bb",
+    "results/round10_d9_sat_1_0.json": "40667ed259b74ef795e352092d7d849edebad7d73023e554c6207612046d5ad9",
+    "results/round10_d9_sat_1_0.cnf": "72d8cd4b42c88966fc9c333a596fd62e9058748e8893612ad65c4fe621aa5706",
+    "results/round10_d9_sat_1_0.rup": "56352b0275d0474204239282bc60d74df6be61a23dd8c398f65c701d7b1f0684",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

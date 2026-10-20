@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "processes": [
+    {
+      "script": "round6_outer.g",
+      "peak_rss_bytes": 82296832,
+      "elapsed_seconds": 0.806813457980752,
+      "workspace_limit_bytes": 2147483648,
+      "rss_watchdog_bytes": 3221225472
+    },
+    {
+      "script": "round6_complement_outer.g",
+      "peak_rss_bytes": 105545728,
+      "elapsed_seconds": 12.633455708040856,
+      "workspace_limit_bytes": 2147483648,
+      "rss_watchdog_bytes": 3221225472
+    }
+  ]
+}

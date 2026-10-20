@@ -1,0 +1,116 @@
+{
+  "status": "ALL_RANK22_HYPERPLANES_HAVE_TORAL_KERNEL_AT_MOST_THREE",
+  "class_index": 48,
+  "section_index": 0,
+  "lattice_image_rank": 23,
+  "fixed_torus_basis": [
+    2,
+    131624
+  ],
+  "rank_one_tensor_spaces": [
+    {
+      "fixed_vector": 2,
+      "preimage_basis": [
+        2,
+        131624,
+        16384,
+        4294967296,
+        8589934592,
+        17179869184,
+        34359738368,
+        68719476736,
+        137438953472,
+        274877906944
+      ],
+      "dual_basis": [
+        2,
+        510,
+        8194,
+        24576,
+        40960,
+        73728,
+        139264,
+        270336
+      ]
+    },
+    {
+      "fixed_vector": 131624,
+      "preimage_basis": [
+        1,
+        2,
+        332052,
+        8,
+        32,
+        17043520,
+        538976384,
+        512,
+        1315840,
+        570435584,
+        18104320,
+        536903680,
+        131072,
+        573046784,
+        545259520,
+        671088640
+      ],
+      "dual_basis": [
+        12,
+        24,
+        36,
+        120,
+        136,
+        384,
+        980,
+        1944,
+        2056,
+        5084,
+        524288,
+        1048576,
+        2097152,
+        4194304
+      ]
+    },
+    {
+      "fixed_vector": 131626,
+      "preimage_basis": [
+        2,
+        131624
+      ],
+      "dual_basis": []
+    }
+  ],
+  "pair_intersections": [
+    {
+      "indices": [
+        1,
+        0
+      ],
+      "basis": []
+    },
+    {
+      "indices": [
+        2,
+        0
+      ],
+      "basis": []
+    },
+    {
+      "indices": [
+        2,
+        1
+      ],
+      "basis": []
+    }
+  ],
+  "hyperplane_counts_by_fixed_dimension": {
+    "2": 8371969,
+    "3": 16638
+  },
+  "hyperplanes_covered": 8388607,
+  "rank22_total_rank_upper": 25,
+  "maximum_resident_set_bytes": 131842048,
+  "source_sha256": {
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

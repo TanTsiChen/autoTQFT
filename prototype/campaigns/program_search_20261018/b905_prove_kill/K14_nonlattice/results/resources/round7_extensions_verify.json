@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.06569879094604403,
+  "peak_rss_bytes": 21954560,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round7_extensions_verify.py"
+}

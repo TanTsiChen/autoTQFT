@@ -386,156 +386,156 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 
 ] [2] [3]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 2
-22.
+57.
  (t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
+) [4]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 277.
+(hyperref)                removing `math shift' on input line 312.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 277.
+(hyperref)                removing `math shift' on input line 312.
 
-[4] [5] [6] [7] [8] (results/resolved_c32_table.tex [9] [10] [11]) [12]
-[13] [14] [15]
-LaTeX Font Info:    Trying to load font information for U+euf on input line 909
+[5] [6] [7] [8] [9] (results/resolved_c32_table.tex [10] [11]) [12] [13]
+[14] [15]
+LaTeX Font Info:    Trying to load font information for U+euf on input line 944
 .
  (ueuf.fd
 File: ueuf.fd 2013/01/14 v3.01 Euler Fraktur
 ) [16]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 974.
+(hyperref)                removing `math shift' on input line 1009.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 974.
+(hyperref)                removing `subscript' on input line 1009.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `superscript' on input line 974.
+(hyperref)                removing `superscript' on input line 1009.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 974.
+(hyperref)                removing `math shift' on input line 1009.
 
 [17] [18] [19] [20]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1244.
+(hyperref)                removing `math shift' on input line 1279.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1244.
+(hyperref)                removing `math shift' on input line 1279.
 
 [21]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1303.
+(hyperref)                removing `math shift' on input line 1338.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1303.
+(hyperref)                removing `math shift' on input line 1338.
 
 [22]
-Underfull \hbox (badness 3029) in paragraph at lines 1441--1446
+Underfull \hbox (badness 3029) in paragraph at lines 1476--1481
 []\T1/lmr/m/n/10.95 The files are $\T1/lmtt/m/n/10.95 scripts / replay _ baby _
  round4 . py$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 scripts / probe _ baby _ b
 ound . cpp$\T1/lmr/m/n/10.95 , and
  []
 
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1447.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1447.
-
 [23]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1517.
+(hyperref)                removing `math shift' on input line 1482.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1517.
+(hyperref)                removing `math shift' on input line 1482.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1517.
+(hyperref)                removing `math shift' on input line 1552.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1517.
+(hyperref)                removing `math shift' on input line 1552.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1552.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1552.
 
 [24]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1552.
+(hyperref)                removing `math shift' on input line 1587.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1552.
+(hyperref)                removing `math shift' on input line 1587.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1552.
+(hyperref)                removing `math shift' on input line 1587.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1552.
+(hyperref)                removing `math shift' on input line 1587.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1603.
+(hyperref)                removing `math shift' on input line 1638.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1603.
+(hyperref)                removing `math shift' on input line 1638.
 
 [25] [26]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1763.
+(hyperref)                removing `math shift' on input line 1798.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1763.
+(hyperref)                removing `math shift' on input line 1798.
 
 [27]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1831.
+(hyperref)                removing `math shift' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 1831.
+(hyperref)                removing `subscript' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1831.
+(hyperref)                removing `math shift' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1831.
+(hyperref)                removing `math shift' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 1831.
+(hyperref)                removing `subscript' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `superscript' on input line 1831.
+(hyperref)                removing `superscript' on input line 1866.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1831.
+(hyperref)                removing `math shift' on input line 1866.
 
 [28] [29] [30] [31] [32] [33] [34] [35]
-Underfull \hbox (badness 2359) in paragraph at lines 2380--2386
+Underfull \hbox (badness 2359) in paragraph at lines 2415--2421
 []\T1/lmr/m/n/10.95 Since $\OML/cmm/m/it/10.95 B$ \T1/lmr/m/n/10.95 fixes $\OML
 /cmm/m/it/10.95 K$ \T1/lmr/m/n/10.95 point-wise and pre-serves its non-sin-gu-l
 ar sym-plec-tic am-bi-ent space,
@@ -544,19 +544,19 @@ ar sym-plec-tic am-bi-ent space,
 [36] [37]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2521.
+(hyperref)                removing `math shift' on input line 2556.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 2521.
+(hyperref)                removing `subscript' on input line 2556.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `superscript' on input line 2521.
+(hyperref)                removing `superscript' on input line 2556.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2521.
+(hyperref)                removing `math shift' on input line 2556.
 
 [38] [39] [40] (round6_semispin.tex [41] [42] [43]) (round6_e8.tex [44]
 
@@ -760,284 +760,447 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 1.
 
 [80] [81]) (results/round7_closed_table.tex) (round7_bw40.tex [82] [83])
-[84]
-Underfull \hbox (badness 10000) in paragraph at lines 2870--2870
+(round8_d9.tex [84] [85] [86]) (round9_d9.tex [87] [88]
+(results/round9_d9_classes_table.tex [89]) [90]) (round10_d9.tex [91]
+(results/round10_d9_full_images_table.tex [92]) [93] [94]) (round11_d9.tex
+[95] [96] [97] (results/round11_d9_rank_kernel_table.tex [98])) (round12_d9.tex
+[99]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 71.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 71.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 85.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 85.
+
+[100] [101] [102] [103] [104] [105] (results/round12_d9_rank_kernel_table.tex))
+[106] [107]
+Underfull \hbox (badness 10000) in paragraph at lines 2910--2910
+[]|$\T1/lmtt/m/n/10.95 round12 _ d9 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.
+95 results / round12 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2913--2913
+[]|$\T1/lmtt/m/n/10.95 results / round12 _ d9 _ rank _ kernel .
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2915--2915
+[]|$\T1/lmtt/m/n/10.95 results / round12 _ d9 _ general _ phase _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2918--2918
+[]|$\T1/lmtt/m/n/10.95 results / round12 _ d9 _ sign _ transfer _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2921--2922
+[]|$\T1/lmtt/m/n/10.95 results / round12 _ d9 _ frame _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2921--2922
+\T1/lmtt/m/n/10.95 kernel _ verification . json$\T1/lmr/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2921--2922
+\T1/lmtt/m/n/10.95 results / round12 _ d9 _ remaining _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2926--2926
+[]|$\T1/lmtt/m/n/10.95 results / round12 _ d9 _ parent1 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2929--2929
+[]|$\T1/lmtt/m/n/10.95 round11 _ d9 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.
+95 results / round11 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2932--2932
+[]|$\T1/lmtt/m/n/10.95 results / round11 _ d9 _ filtration _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2932--2932
+\T1/lmtt/m/n/10.95 verification . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 
+results /
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2935--2935
+[]|$\T1/lmtt/m/n/10.95 round10 _ d9 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.
+95 results / round10 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2937--2937
+[]|$\T1/lmtt/m/n/10.95 results / round10 _ d9 _ kernel _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2937--2937
+\T1/lmtt/m/n/10.95 bounds . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 result
+s / round10 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2939--2939
+[]|$\T1/lmtt/m/n/10.95 results / round10 _ d9 _ verification .
+ []
+
+
+Underfull \hbox (badness 3838) in paragraph at lines 2941--2941
+[]|$\T1/lmtt/m/n/10.95 round9 _ d9 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.9
+5 results / round9 _ d9 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2943--2943
+[]|$\T1/lmtt/m/n/10.95 results / round9 _ d9 _ full _ images .
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2943--2943
+\T1/lmtt/m/n/10.95 json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results / round
+9 _ d9 _ classes .
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2945--2945
+[]|$\T1/lmtt/m/n/10.95 results / round9 _ d9 _ quadratic _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2945--2945
+\T1/lmtt/m/n/10.95 scope . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results
+ / round9 _ d9 _
+ []
+
+
+Underfull \hbox (badness 3838) in paragraph at lines 2947--2947
+[]|$\T1/lmtt/m/n/10.95 round8 _ d9 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.9
+5 results / round8 _ d9 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2949--2949
+[]|$\T1/lmtt/m/n/10.95 results / round8 _ d9 _ witness . json$\T1/lmr/m/n/10.95
+ ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2951--2953
+[]|$\T1/lmtt/m/n/10.95 results / round8 _ d9 _ extensions .
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2951--2953
+\T1/lmtt/m/n/10.95 phases . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 result
+s / round8 _ d9 _
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2955--2955
+[]|$\T1/lmtt/m/n/10.95 results / round8 _ d9 _ verification .
+ []
+
+
+Underfull \hbox (badness 2103) in paragraph at lines 2956--2957
+[]|\T1/lmr/m/n/10.95 Independent arith-metic ver-i-fi-ca-tion and ex-plicit
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 2957--2957
 []|$\T1/lmtt/m/n/10.95 results / classes _ round7 . csv$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2872--2873
+Underfull \hbox (badness 10000) in paragraph at lines 2959--2960
 []|$\T1/lmtt/m/n/10.95 round7 _ mixed _ a2 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/
 m/n/10.95 round7 _ a2 _
  []
 
 
-Underfull \hbox (badness 3838) in paragraph at lines 2872--2873
+Underfull \hbox (badness 3838) in paragraph at lines 2959--2960
 \T1/lmtt/m/n/10.95 odd . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results / 
 round7 _ a2 _ t* _ b* .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2875--2875
+Underfull \hbox (badness 10000) in paragraph at lines 2962--2962
 []|$\T1/lmtt/m/n/10.95 results / classes _ round7 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2877--2878
+Underfull \hbox (badness 10000) in paragraph at lines 2964--2965
 []|$\T1/lmtt/m/n/10.95 round7 _ bw40 . tex$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10
 .95 results / round7 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2877--2878
+Underfull \hbox (badness 10000) in paragraph at lines 2964--2965
 \T1/lmtt/m/n/10.95 bw40 . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results 
 / round7 _ bw40 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2881--2881
+Underfull \hbox (badness 10000) in paragraph at lines 2968--2968
 []|$\T1/lmtt/m/n/10.95 results / bw32 _ witness . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2887--2887
+Underfull \hbox (badness 10000) in paragraph at lines 2974--2974
 []|$\T1/lmtt/m/n/10.95 results / refined _ glue _ c32 . json$\T1/lmr/m/n/10.95 
 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2889--2889
+Underfull \hbox (badness 10000) in paragraph at lines 2976--2976
 []|$\T1/lmtt/m/n/10.95 results / refined _ verification .
  []
 
 
-Underfull \hbox (badness 3838) in paragraph at lines 2889--2889
+Underfull \hbox (badness 3838) in paragraph at lines 2976--2976
 \T1/lmtt/m/n/10.95 json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results / verif
 y _ phase _ ranks .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2893--2893
+Underfull \hbox (badness 10000) in paragraph at lines 2980--2980
 []|$\T1/lmtt/m/n/10.95 results / resolved _ c32 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2895--2895
+Underfull \hbox (badness 10000) in paragraph at lines 2982--2982
 []|$\T1/lmtt/m/n/10.95 results / e8 _ absorption . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2895--2895
+Underfull \hbox (badness 10000) in paragraph at lines 2982--2982
 \T1/lmtt/m/n/10.95 results / continuation _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2897--2897
+Underfull \hbox (badness 10000) in paragraph at lines 2984--2984
 []|$\T1/lmtt/m/n/10.95 results / graph _ continuation . json$\T1/lmr/m/n/10.95 
 ,
  []
 
 
-Underfull \hbox (badness 3838) in paragraph at lines 2899--2899
+Underfull \hbox (badness 3838) in paragraph at lines 2986--2986
 []|$\T1/lmtt/m/n/10.95 results / extremal48 . json$\T1/lmr/m/n/10.95 , $\T1/lmt
 t/m/n/10.95 results /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2900--2901
+Underfull \hbox (badness 10000) in paragraph at lines 2987--2988
 []|\T1/lmr/m/n/10.95 Extremal-lattice group cer-tifi-cates and 40
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2901--2901
+Underfull \hbox (badness 10000) in paragraph at lines 2988--2988
 []|$\T1/lmtt/m/n/10.95 results / graph _ icosahedral _ c48 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2908--2908
+Underfull \hbox (badness 10000) in paragraph at lines 2995--2995
 []|$\T1/lmtt/m/n/10.95 results / orbifold _ followup _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2913--2913
+Underfull \hbox (badness 10000) in paragraph at lines 3000--3000
 []|$\T1/lmtt/m/n/10.95 results / orbifold _ round4 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2916--2916
+Underfull \hbox (badness 10000) in paragraph at lines 3003--3003
 []|$\T1/lmtt/m/n/10.95 results / transport _ round5 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2925--2926
+Underfull \hbox (badness 10000) in paragraph at lines 3012--3013
 []|$\T1/lmtt/m/n/10.95 results / classes _ round6 . csv$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2925--2926
+Underfull \hbox (badness 10000) in paragraph at lines 3012--3013
 \T1/lmtt/m/n/10.95 results / classes _ round6 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2929--2930
+Underfull \hbox (badness 10000) in paragraph at lines 3016--3017
 []|$\T1/lmtt/m/n/10.95 results / semispin _ round6 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2929--2930
+Underfull \hbox (badness 10000) in paragraph at lines 3016--3017
 \T1/lmtt/m/n/10.95 results / semispin _ round6 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2932--2932
+Underfull \hbox (badness 10000) in paragraph at lines 3019--3019
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 . json$\T1/lmr/m/n/10.95 , $\T1/lm
 tt/m/n/10.95 results /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2934--2934
+Underfull \hbox (badness 10000) in paragraph at lines 3021--3021
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 _ quantum . json$\T1/lmr/m/n/10.95
  ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2934--2934
+Underfull \hbox (badness 10000) in paragraph at lines 3021--3021
 \T1/lmtt/m/n/10.95 results / round6 _ e8 _ quantum _
  []
 
 
-Underfull \hbox (badness 1436) in paragraph at lines 2935--2937
+Underfull \hbox (badness 1436) in paragraph at lines 3022--3024
 \T1/lmr/m/n/10.95 support types and 1,256 in-de-pen-dently checked
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2937--2937
+Underfull \hbox (badness 10000) in paragraph at lines 3024--3024
 []|$\T1/lmtt/m/n/10.95 results / round6 _ pure _ b . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2937--2937
+Underfull \hbox (badness 10000) in paragraph at lines 3024--3024
 \T1/lmtt/m/n/10.95 results / round6 _ pure _ b _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2940--2940
+Underfull \hbox (badness 10000) in paragraph at lines 3027--3027
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 _ purea . json$\T1/lmr/m/n/10.95 ,
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2940--2940
+Underfull \hbox (badness 10000) in paragraph at lines 3027--3027
 \T1/lmtt/m/n/10.95 results / round6 _ e8 _ purea _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2943--2943
+Underfull \hbox (badness 10000) in paragraph at lines 3030--3030
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 _ purea8 . json$\T1/lmr/m/n/10.95 
 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2943--2943
+Underfull \hbox (badness 10000) in paragraph at lines 3030--3030
 \T1/lmtt/m/n/10.95 results / round6 _ e8 _ purea8 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2946--2946
+Underfull \hbox (badness 10000) in paragraph at lines 3033--3033
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 _ d4 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2946--2946
+Underfull \hbox (badness 10000) in paragraph at lines 3033--3033
 \T1/lmtt/m/n/10.95 results / round6 _ e8 _ d4 _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2949--2949
+Underfull \hbox (badness 10000) in paragraph at lines 3036--3036
 []|$\T1/lmtt/m/n/10.95 results / round6 _ e8 _ mixed _ higha .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2949--2949
+Underfull \hbox (badness 10000) in paragraph at lines 3036--3036
 \T1/lmtt/m/n/10.95 json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.95 results / round
 6 _ e8 _ mixed _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2952--2952
+Underfull \hbox (badness 10000) in paragraph at lines 3039--3039
 []|$\T1/lmtt/m/n/10.95 results / quarter _ round6 . json$\T1/lmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2952--2952
+Underfull \hbox (badness 10000) in paragraph at lines 3039--3039
 \T1/lmtt/m/n/10.95 results / quarter _ round6 _
  []
 
 
-Underfull \hbox (badness 4266) in paragraph at lines 2956--2958
+Underfull \hbox (badness 4266) in paragraph at lines 3043--3045
 []|\T1/lmr/m/n/10.95 Same-base charge-40 neigh-bours with iden-ti-cal
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2961--2961
+Underfull \hbox (badness 10000) in paragraph at lines 3048--3048
 []|$\T1/lmtt/m/n/10.95 results / round6 _ bw _ sylow . json$\T1/lmr/m/n/10.95 ,
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2961--2961
+Underfull \hbox (badness 10000) in paragraph at lines 3048--3048
 \T1/lmtt/m/n/10.95 results / round6 _ bw _ sylow _
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2964--2964
+Underfull \hbox (badness 10000) in paragraph at lines 3051--3051
 []|$\T1/lmtt/m/n/10.95 results / round4 _ conway /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2970--2970
+Underfull \hbox (badness 10000) in paragraph at lines 3057--3057
 []|$\T1/lmtt/m/n/10.95 results / sources / orbifold /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2973--2973
+Underfull \hbox (badness 10000) in paragraph at lines 3060--3060
 []|$\T1/lmtt/m/n/10.95 results / z4 _ frames . json$\T1/lmr/m/n/10.95 , $\T1/lm
 tt/m/n/10.95 results /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 2975--2975
+Underfull \hbox (badness 10000) in paragraph at lines 3062--3062
 []|$\T1/lmtt/m/n/10.95 results / routes . json$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/
 n/10.95 results / bw _
  []
 
 
-Underfull \hbox (badness 1859) in paragraph at lines 2977--2978
+Underfull \hbox (badness 1859) in paragraph at lines 3064--3065
 []|\T1/lmr/m/n/10.95 Delivery and arith-metic checks, scoped to the
  []
 
-[85] [86] [87]
-Underfull \hbox (badness 10000) in paragraph at lines 3004--3012
+[108] [109] [110]
+Underfull \hbox (badness 10000) in paragraph at lines 3091--3099
 \T1/lmtt/m/n/10.95 de / ~Gabriele . Nebe / LATTICES / P48p . html$[][]\T1/lmr/m
 /n/10.95 , [][]$\T1/lmtt/m/n/10.95 https : / / www . math . rwth-[]aachen . de 
 /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 3004--3012
+Underfull \hbox (badness 10000) in paragraph at lines 3091--3099
 \T1/lmtt/m/n/10.95 ~Gabriele . Nebe / LATTICES / P48q . html$[][]\T1/lmr/m/n/10
 .95 , and [][]$\T1/lmtt/m/n/10.95 https : / / www . math . rwth-[]aachen . de /
 
  []
 
 
-Underfull \hbox (badness 2662) in paragraph at lines 3004--3012
+Underfull \hbox (badness 2662) in paragraph at lines 3091--3099
 \T1/lmtt/m/n/10.95 ~Gabriele . Nebe / LATTICES / CQ48a . html$[][]\T1/lmr/m/n/1
 0.95 . The last en-try cites G. Nebe, \T1/lmr/m/it/10.95 Some cyclo-
  []
 
-[88] [89] (K13_REPORT.aux)
+[111] [112] (K13_REPORT.aux)
 Package rerunfilecheck Info: File `K13_REPORT.out' has not changed.
-(rerunfilecheck)             Checksum: 9BC43B90E9DA7C7C98E5EB7EDDB0B02F;28203.
+(rerunfilecheck)             Checksum: 3DFFCB8E8E0DA9BA655634CF502534BB;39139.
  )
-Output written on K13_REPORT.xdv (89 pages, 544136 bytes).
+Output written on K13_REPORT.xdv (112 pages, 670684 bytes).

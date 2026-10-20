@@ -1,0 +1,136 @@
+\section{Round 7: arbitrary conformal C2 extensions are closed}
+\label{r7c2}
+The fermionic current in $C_{2,1}$ prevents applying the preceding
+bosonic induction unchanged. Nevertheless its modular data determine
+the connected group for \emph{every} conformal extension in the
+remaining target, without assuming a lattice-inversion origin.
+
+\begin{theorem}\label{r7c2inner}
+Let $W$ be a strongly rational holomorphic conformal extension of
+$L_{C_2}(1,0)^{\otimes16}$, with exactly $C_{2,1}^{16}$ at weight
+one. Then
+\[
+ \Inn(W)=\mathrm{Spin}(5)^{16}/\mathrm{RM}(2,4),
+ \qquad \af(\Inn(W))=\af(\Aut(W))=25.
+\]
+Its pointwise kernel on $W_1$ is the inner center $C_2^5$, and
+its affine-factor permutation image is contained in
+$\mathrm{AGL}(4,2)$. Uniqueness of the holomorphic extension is
+not asserted or needed.
+\end{theorem}
+\begin{proof}
+The local category has vacuum, fermion $\psi$, and spin module
+$\sigma$, of weights $0,1/2,5/16$ and quantum dimensions
+$1,1,\sqrt2$. Let $C\le\F^{16}$ be the kernel of the sixteen
+simply connected central involutions. Exactly as in the positive
+vacuum-row argument above, $c\in C$ if and only if the current
+$\psi_c$ occurs in $W$, with multiplicity one. Integral weights
+force $C$ to be even, and the absence of additional weight-one
+vectors excludes every word of weight two.
+
+The spin supports are the characters of the effective central
+group $F=\F^{16}/C$. Every character occurs in the faithful
+action on the simple VOA: the nonzero eigenspaces are closed
+under addition, and faithfulness makes their span the full dual.
+Thus the actual support set is the binary code $D=C^\perp$.
+For a support $d$ of weight $w$, a branching module has weight
+\[
+                        \frac{5w}{16}+\frac p2
+                        \pmod{\mathbb Z},
+\]
+where $p$ is the parity of its fermion labels outside the spin
+support. Integrality gives $8\mid w$. Therefore $D$ is triply
+even and, because $C$ is even, contains the all-one word.
+
+Put $k=\dim D$ and choose the all-one word as the first generator.
+No two generator columns can coincide: otherwise their two
+positions give a word of weight two in $C$. Hence
+$16\le2^{k-1}$, so $k\ge5$. Conversely a binary code of minimum
+weight at least eight and dimension six has Griesmer length at
+least
+\[
+                         8+4+2+1+1+1=17.
+\]
+Thus $k\le5$. Its sixteen distinct columns exhaust the affine
+hyperplane $(1,x)$, $x\in\F^4$, proving
+\[
+                  D=\mathrm{RM}(1,4),\qquad
+                  C=\mathrm{RM}(2,4)
+\]
+up to a coordinate permutation.
+
+The simply connected kernel and affine levels now agree exactly
+with the round-2 $D_5^8$ example. The inner anomaly is determined
+by those levels and the connected group, so the triply-even
+length-80 upper bound and explicit rank-25 witness in
+Section~\ref{r2c2} apply unchanged. Finally every full
+automorphism permutes the sixteen ideals and preserves this
+kernel code, giving the stated permutation envelope. It remains
+to control its pointwise kernel; the following frame argument
+does this for every extension.
+
+Realize each $B_{2,1}=C_{2,1}$ factor as the even VOA of five
+free Majorana fermions. It contains a conformal frame of five
+Ising vectors; its spin module has $1/16$-word $11111$, while
+its vacuum and vector modules have zero $1/16$-word. Thus $W$
+is framed with eighty Ising vectors and spin code
+\[
+ D_{80}=\delta_5(D),\qquad
+ \delta_5(d)=(d_1^5,\ldots,d_{16}^5).
+\]
+Holomorphy gives current code $C_{80}=D_{80}^\perp$, by
+\cite[Corollary 5.10]{LamYamauchi}.
+
+Let $u$ fix $W_1$ pointwise. It fixes the affine VOA, hence this
+frame, pointwise. Lemma~6.2 and Theorem~6.7 of
+\cite{LamYamauchi} give a vector $\xi\in\F^{80}$ such that
+$u$ restricts to the code VOA as its character $\sigma_\xi$, and
+\begin{equation}\label{r7framecondition}
+                    \alpha\cdot\xi\in C_{80}
+                       \quad(\alpha\in D_{80}).
+\end{equation}
+Here the dot denotes coordinatewise product. The local weight-one
+fermion bilinears have codewords supported on any two positions
+in one five-block. Fixing them forces all five entries of $\xi$
+in each block to agree. Write $\xi=\delta_5(b)$.
+Since the block length five is odd, \eqref{r7framecondition} is
+exactly
+\[
+                          b\cdot d\in C\quad(d\in D).
+\]
+The coordinatewise products of affine-linear functions span the
+quadratic Reed--Muller code:
+\[
+                   \langle D\cdot D\rangle
+                     =\mathrm{RM}(2,4)=C.
+\]
+Hence the condition is $b\in C^\perp=D$, and
+$\xi\in D_{80}=C_{80}^\perp$. Its code character is trivial.
+By \cite[Lemma 6.2(2)]{LamYamauchi}, $u$ is therefore in the
+group of frame $\tau$-involutions. All five frame $\tau$-involutions
+in a local block coincide with that $\mathrm{Spin}(5)$ factor's
+central involution: both are negative exactly on its spin module.
+Their effective group is the inner center $F\cong C_2^5$.
+Thus the full pointwise kernel is exactly $F$.
+
+The full quotient by the inner group consequently embeds in
+$\mathrm{AGL}(4,2)$, with no additional hidden pointwise kernel.
+Every ingredient of the 752-class upper certificate and its five
+boundary cases in Section~\ref{r2c2} uses just this envelope,
+the connected group, and its level-one anomaly. In particular
+the boundary argument permits arbitrary decorated outer lifts.
+It applies unchanged, giving the full upper bound 25; the inner
+witness gives attainment.
+\end{proof}
+
+The pointwise-kernel proof above replaces the inversion-specific
+argument; agreement of codes alone would not have justified the
+full conclusion. The independent arithmetic checks enumerate all
+2,048 block-constant code characters and find only the trivial
+one satisfying the lift criterion. A second calculation imposes
+the local bilinear and product-code equations directly on all
+eighty coordinates: their rank is 75, leaving exactly the
+five-dimensional $D_{80}$. The primary source PDF and SHA-256
+metadata are retained locally. These checks, the integrality cases,
+Griesmer values, and code identification are in
+\path{results/round7_extensions_verification.json}.

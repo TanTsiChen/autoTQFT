@@ -1,0 +1,1205 @@
+{
+  "status": "NOT-KILLED",
+  "round": 7,
+  "best_nonlattice_attained": {
+    "32": 20,
+    "40": 25,
+    "48": 30
+  },
+  "whole_nonlattice_class_resolved": false,
+  "target_1_complete": false,
+  "targets_2_to_4_complete": false,
+  "exact_new_families": {
+    "E6^8 inversion": {
+      "c": 48,
+      "inner": 29,
+      "full": 30
+    },
+    "D5^8 inversion": {
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    },
+    "A7^4 A1^4 inversion": {
+      "c": 32,
+      "inner": 18,
+      "full": 20
+    },
+    "A3^8 E8 inversion": {
+      "c": 32,
+      "inner": 20,
+      "full": 20
+    },
+    "A3^8 E8 inversion tensor E8": {
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    },
+    "all conformal C4,1^8 extensions": {
+      "c": 48,
+      "full": 30
+    },
+    "all conformal C2,1^16 extensions": {
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    }
+  },
+  "priority_complete": true,
+  "priority_KILL_excluded": true,
+  "priority_exact_rank_resolved": false,
+  "priority_witness_inner_intersection": 17,
+  "priority_witness_outer_rank": 1,
+  "involutions_verified": 262143,
+  "involution_verification_scope": "131071 toral elements by arithmetic, 131072 outer elements by transport and conjugacy; not two independent VOA methods",
+  "smallest_charge_realized_frontier": {
+    "inner_lower": 17,
+    "inner_upper": 19,
+    "full_lower": 18,
+    "full_upper": 20,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "compensated_companion": {
+    "inner_lower": 22,
+    "inner_upper": 24,
+    "full_lower": 23,
+    "full_upper": 25,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "complementary_weight_ten": {
+    "inner_lower": 17,
+    "inner_upper": 19,
+    "full_lower": 18,
+    "full_upper": 20,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "complementary_companion": {
+    "inner_lower": 22,
+    "inner_upper": 24,
+    "full_lower": 23,
+    "full_upper": 25,
+    "exact_inner_rank": null,
+    "exact_full_rank": null
+  },
+  "compensated_inner_family_complete": true,
+  "compensated_inner_family_scope": "Schellekens No.5 anomalous inner supports with E8 class 2A; up to two passive E8 spectators",
+  "arbitrary_conformal_C4_extensions_complete": true,
+  "arbitrary_conformal_C2_inner_rank": 25,
+  "arbitrary_conformal_C2_full_group_complete": true,
+  "compensated_outer_group": {
+    "isomorphism": "S6 x C2",
+    "order": 1440,
+    "elementary_two_rank": 4,
+    "affine_permutations_checked": 720,
+    "affine_generators": [
+      [
+        4,
+        5,
+        6,
+        7,
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        0,
+        6,
+        5,
+        3,
+        4,
+        2,
+        1,
+        7,
+        15,
+        9,
+        10,
+        12,
+        11,
+        13,
+        14,
+        8
+      ],
+      [
+        1,
+        0,
+        2,
+        3,
+        5,
+        4,
+        6,
+        7,
+        9,
+        8,
+        10,
+        11,
+        13,
+        12,
+        14,
+        15
+      ],
+      [
+        0,
+        2,
+        1,
+        3,
+        4,
+        6,
+        5,
+        7,
+        8,
+        10,
+        9,
+        11,
+        12,
+        14,
+        13,
+        15
+      ]
+    ],
+    "extra_generator": "negate the six support coordinates; E8 coordinates fixed",
+    "extension_of_full_automorphism_group_assumed_split": false,
+    "proof_dependency": "reverse-orbifold centralizer argument in round5_compensated.tex"
+  },
+  "universal_E8_spectator_theorem": true,
+  "spectator_consequences": [
+    {
+      "VOA": "constructed A1,2^16 D8,1 tensor E8",
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    },
+    {
+      "VOA": "Schellekens A1,2^16 tensor E8",
+      "c": 32,
+      "inner": 20,
+      "full": 20
+    },
+    {
+      "VOA": "Schellekens A1,2^16 tensor E8^2",
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    },
+    {
+      "VOA": "Schellekens C4,1^4 tensor E8",
+      "c": 32,
+      "inner": 20,
+      "full": 20
+    },
+    {
+      "VOA": "Schellekens C4,1^4 tensor E8^2",
+      "c": 40,
+      "inner": 25,
+      "full": 25
+    }
+  ],
+  "round3_glue_classification": [
+    {
+      "c": 32,
+      "A7_factors": 1,
+      "A1_factors": 25,
+      "minimum_torsion_dimension": 13,
+      "pure_A1_dimension_lower": 12,
+      "Griesmer_required_length": 23,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 2,
+      "A1_factors": 18,
+      "minimum_torsion_dimension": 10,
+      "pure_A1_dimension_lower": 8,
+      "Griesmer_required_length": 19,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 3,
+      "A1_factors": 11,
+      "minimum_torsion_dimension": 7,
+      "pure_A1_dimension_lower": 4,
+      "Griesmer_required_length": 15,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 32,
+      "A7_factors": 4,
+      "A1_factors": 4,
+      "minimum_torsion_dimension": 4,
+      "pure_A1_dimension_lower": 0,
+      "Griesmer_required_length": 0,
+      "verdict": "unique realized glue"
+    },
+    {
+      "c": 40,
+      "A7_factors": 1,
+      "A1_factors": 33,
+      "minimum_torsion_dimension": 17,
+      "pure_A1_dimension_lower": 16,
+      "Griesmer_required_length": 27,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 2,
+      "A1_factors": 26,
+      "minimum_torsion_dimension": 14,
+      "pure_A1_dimension_lower": 12,
+      "Griesmer_required_length": 23,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 3,
+      "A1_factors": 19,
+      "minimum_torsion_dimension": 11,
+      "pure_A1_dimension_lower": 8,
+      "Griesmer_required_length": 19,
+      "verdict": "even-residue radical forces new roots"
+    },
+    {
+      "c": 40,
+      "A7_factors": 4,
+      "A1_factors": 12,
+      "minimum_torsion_dimension": 7,
+      "pure_A1_dimension_lower": 3,
+      "Griesmer_required_length": 14,
+      "verdict": "pure A1 Griesmer obstruction"
+    },
+    {
+      "c": 40,
+      "A7_factors": 5,
+      "A1_factors": 5,
+      "minimum_torsion_dimension": 5,
+      "pure_A1_dimension_lower": 0,
+      "Griesmer_required_length": 0,
+      "verdict": "five-A7 torsion obstruction"
+    }
+  ],
+  "round3_Z3_families": [
+    {
+      "c": 32,
+      "construction": "E8 three-cycle times root/3 inner shift, with E8 spectators",
+      "fixed_weight_one_dimension": 382,
+      "twisted_weight_one_dimension": 2,
+      "V1": "E8,3 + E7,1 + A1,9",
+      "permutation_twisted_minimum": "8/9",
+      "shift_twisted_minimum": "1/9",
+      "full_twisted_minimum": "1",
+      "full_anomaly_free_rank_upper_bound": 10,
+      "exact_rank": null,
+      "proof": "Inner anomaly embeds into E8^(2+m); the outer quotient has odd order"
+    },
+    {
+      "c": 40,
+      "construction": "E8 three-cycle times root/3 inner shift, with E8 spectators",
+      "fixed_weight_one_dimension": 630,
+      "twisted_weight_one_dimension": 2,
+      "V1": "E8,3 + E7,1 + A1,9 + E8,1",
+      "permutation_twisted_minimum": "8/9",
+      "shift_twisted_minimum": "1/9",
+      "full_twisted_minimum": "1",
+      "full_anomaly_free_rank_upper_bound": 15,
+      "exact_rank": null,
+      "proof": "Inner anomaly embeds into E8^(2+m); the outer quotient has odd order"
+    }
+  ],
+  "round4_Z3_families": [
+    {
+      "c": 32,
+      "shift": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1
+      ],
+      "shift_norm": 8,
+      "construction": "E8 three-cycle times exp(2 pi i lambda_0/3), with E8 spectators",
+      "V1": "E8,3 + A8,1",
+      "fixed_roots_last_factor": 72,
+      "shift_ground_multiplicity": 9,
+      "twisted_lowest_weight": "4/3",
+      "new_weight_one_vectors": 0,
+      "affine_coset_central_charge": "16/11",
+      "connected_rank_lower": 9,
+      "connected_rank_upper": 10,
+      "full_rank_upper": 11,
+      "exact_full_rank": null,
+      "full_bound_reason": "2-local inner group embeds with its anomaly in E8^(2+u); outer image at most C2; pointwise kernel modulo inner group has odd order"
+    },
+    {
+      "c": 40,
+      "shift": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1
+      ],
+      "shift_norm": 8,
+      "construction": "E8 three-cycle times exp(2 pi i lambda_0/3), with E8 spectators",
+      "V1": "E8,3 + A8,1 + E8,1",
+      "fixed_roots_last_factor": 72,
+      "shift_ground_multiplicity": 9,
+      "twisted_lowest_weight": "4/3",
+      "new_weight_one_vectors": 0,
+      "affine_coset_central_charge": "16/11",
+      "connected_rank_lower": 14,
+      "connected_rank_upper": 15,
+      "full_rank_upper": 16,
+      "exact_full_rank": null,
+      "full_bound_reason": "2-local inner group embeds with its anomaly in E8^(2+u); outer image at most C2; pointwise kernel modulo inner group has odd order"
+    },
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        2,
+        6
+      ],
+      "twisted_lowest_weight": "4/3",
+      "V1": "E8,3 + E7,1 + E6,1 + A2,1 + C",
+      "V1_dimension": 468,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 3,
+      "full_rank_upper": 18,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    },
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        4,
+        4
+      ],
+      "twisted_lowest_weight": "4/3",
+      "V1": "E8,3 + D7,1^2 + C^2",
+      "V1_dimension": 432,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 4,
+      "full_rank_upper": 19,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    },
+    {
+      "c": 40,
+      "shift_minimum_norms": [
+        6,
+        8
+      ],
+      "twisted_lowest_weight": "5/3",
+      "V1": "E8,3 + E6,1 + A2,1 + A8,1",
+      "V1_dimension": 414,
+      "new_weight_one_vectors": 0,
+      "affine_plus_Heisenberg_coset_c": "16/11",
+      "inner_rank_upper": 15,
+      "outer_rank_upper": 3,
+      "full_rank_upper": 18,
+      "scope": "All inner decorations of one E8 three-cycle; fixed-factor exchange included"
+    }
+  ],
+  "round4_D8_structural_reduction": {
+    "c": 32,
+    "statement": "A conformal non-simple-current extension with an unenhanced D8,1 ideal and regular mutual commutant is a diagonal involution orbifold of a charge-24 holomorphic VOA tensor E8",
+    "hypotheses": [
+      "strong rationality of the mutual commutant",
+      "no E8 enhancement of D8,1"
+    ],
+    "application": "automatic finite conformal commutant for a full A1,2^16 D8,1 affine extension",
+    "all_Schellekens_involutions_classified": false
+  },
+  "round5_continuation": {
+    "status": "PASS",
+    "target1": {
+      "classified_product_budgets_closed": true,
+      "unrestricted_small_factor_extensions_closed": false
+    },
+    "target2": {
+      "all_nonlattice_Z3_orbifolds_of_E8_power_4_or_5_closed": true,
+      "nontrivial_permutation_type_zero_classes": 7,
+      "trivial_permutation_reason": "Conjugate to an inner Cartan shift; all c Heisenberg directions survive, so the holomorphic orbifold is a lattice VOA",
+      "general_lattice_Z3_orbifolds_closed": false
+    },
+    "target3": {
+      "weight_ten_support": 34679,
+      "spin_support_minima": [
+        {
+          "spin_support": 0,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 65535,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 43690,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 21845,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 52428,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 13107,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 26214,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 39321,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 61680,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 3855,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 23130,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 42405,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 15420,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 50115,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 38550,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 26985,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 65280,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 255,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 21930,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 43605,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 13260,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 52275,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 39270,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 26265,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 4080,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 61455,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 42330,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 23205,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 49980,
+          "lower_minimum": "5/4"
+        },
+        {
+          "spin_support": 15555,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 27030,
+          "lower_minimum": "7/4"
+        },
+        {
+          "spin_support": 38505,
+          "lower_minimum": "5/4"
+        }
+      ],
+      "shortened_simple_current_words": 32,
+      "X_twisted_minimum": "5/4",
+      "E8_twisted_minimum": "1/4",
+      "diagonal_twisted_minimum": "3/2",
+      "new_weight_one_vectors": 0,
+      "c32_V1": "A1,2^6 + E7,1 + A1,1 + C^10",
+      "c32_V1_dimension": 164,
+      "Lie_rank": 24,
+      "affine_plus_Heisenberg_c": 27,
+      "coset_c": 5,
+      "c40_companion": "tensor with E8; its full rank is the c32 full rank plus 5",
+      "exact_full_rank": null,
+      "all_diagonal_Schellekens_orbifolds_closed": false
+    },
+    "target4": {
+      "metric_group": "Z/6, q(j)=j^2/12 mod 1",
+      "metric_checks": [
+        {
+          "label": 0,
+          "E7_label": 0,
+          "A2_label": 0,
+          "E7_A2_lowest_weight": "0",
+          "rank_one_lowest_weight": "0",
+          "quadratic_value": "0",
+          "weight_difference": "0"
+        },
+        {
+          "label": 1,
+          "E7_label": 1,
+          "A2_label": 1,
+          "E7_A2_lowest_weight": "13/12",
+          "rank_one_lowest_weight": "1/12",
+          "quadratic_value": "1/12",
+          "weight_difference": "1"
+        },
+        {
+          "label": 2,
+          "E7_label": 0,
+          "A2_label": 2,
+          "E7_A2_lowest_weight": "1/3",
+          "rank_one_lowest_weight": "1/3",
+          "quadratic_value": "1/3",
+          "weight_difference": "0"
+        },
+        {
+          "label": 3,
+          "E7_label": 1,
+          "A2_label": 0,
+          "E7_A2_lowest_weight": "3/4",
+          "rank_one_lowest_weight": "3/4",
+          "quadratic_value": "3/4",
+          "weight_difference": "0"
+        },
+        {
+          "label": 4,
+          "E7_label": 0,
+          "A2_label": 1,
+          "E7_A2_lowest_weight": "1/3",
+          "rank_one_lowest_weight": "1/3",
+          "quadratic_value": "1/3",
+          "weight_difference": "0"
+        },
+        {
+          "label": 5,
+          "E7_label": 1,
+          "A2_label": 2,
+          "E7_A2_lowest_weight": "13/12",
+          "rank_one_lowest_weight": "1/12",
+          "quadratic_value": "1/12",
+          "weight_difference": "1"
+        }
+      ],
+      "structural_reduction": "Replace a regular full mutual E7,1 A2,1 factor by V_{sqrt(6)Z}; the same six commutant modules extend to a holomorphic c24 VOA",
+      "hypotheses": [
+        "strongly rational mutual commutant",
+        "positive lowest weights for all nonvacuum commutant modules",
+        "the E7,1 A2,1 subVOA is the full double commutant"
+      ],
+      "unrestricted_extensions_closed": false
+    },
+    "targets_1_to_4_fully_resolved": false
+  },
+  "round6_verification": {
+    "status": "PASS",
+    "examples": [
+      {
+        "weight": 6,
+        "toral_rank": 17,
+        "toral_involutions_checked": 131071,
+        "central_anomaly_radical_dimension": 5,
+        "outer_classes_checked": 40,
+        "central_completion_full_upper": 20,
+        "derived_central_kernel_size": 32,
+        "exact_full_rank": null
+      },
+      {
+        "weight": 10,
+        "toral_rank": 17,
+        "toral_involutions_checked": 131071,
+        "central_anomaly_radical_dimension": 5,
+        "outer_classes_checked": 290,
+        "central_completion_full_upper": 24,
+        "derived_central_kernel_size": 2,
+        "exact_full_rank": null
+      }
+    ],
+    "six_support_KILL_excluded": true,
+    "full_rank_lower_bounds": {
+      "32": 18,
+      "40": 23
+    },
+    "complementary_KILL_excluded": false,
+    "exact_full_ranks_resolved": false,
+    "complete_outer_lift_classification": false,
+    "complete_outer_twisted_weight_table": false,
+    "two_independent_VOA_methods_verified": false,
+    "independent_methods_scope": "Group enumeration and lattice arithmetic only; no KILL claim"
+  },
+  "round7_verification": {
+    "status": "PASS",
+    "round": 7,
+    "S6_subgroups": 271,
+    "S6_classes": 11,
+    "direct_fixed_character_histogram": {
+      "(0, 5)": 1,
+      "(1, 3)": 60,
+      "(1, 4)": 15,
+      "(2, 2)": 120,
+      "(2, 3)": 45,
+      "(3, 1)": 15,
+      "(3, 2)": 15
+    },
+    "equality_centralizer_models_rechecked": 2,
+    "square_function_images_checked": 119,
+    "exact_completion_codimension_histogram": {
+      "0": 31,
+      "1": 73,
+      "2": 15
+    },
+    "support_orbits": [
+      {
+        "weight": 6,
+        "size": 448
+      },
+      {
+        "weight": 10,
+        "size": 448
+      }
+    ],
+    "all_central_decorations_covered": true,
+    "all_290_outer_upper_rows_checked": true,
+    "previously_open_KILL_rows_closed": 20,
+    "c32_full_interval": [
+      18,
+      20
+    ],
+    "c40_full_interval": [
+      23,
+      25
+    ],
+    "c48_two_spectator_interval": [
+      28,
+      30
+    ],
+    "six_support_KILL_excluded": true,
+    "complementary_KILL_excluded": true,
+    "entire_compensated_inner_family_from_X_KILL_excluded": true,
+    "exact_full_ranks_resolved": false,
+    "complete_lift_classification": false,
+    "complete_absolute_mixed_anomaly_table": false,
+    "exact_quantum_mixed_anomaly_derivative_proved": true,
+    "independent_arithmetic_methods": [
+      "direct quotient characters",
+      "quadratic Gauss sums",
+      "physical neighbour membership"
+    ],
+    "two_independent_VOA_methods_verified": false,
+    "kill_proposed": false,
+    "unrestricted_targets_1_to_4_complete": false
+  },
+  "round7_extension_verification": {
+    "status": "PASS",
+    "round": 7,
+    "C4": {
+      "all_pointed_extensions_checked": 6,
+      "admissible_presentations": 3,
+      "orbit_profiles_checked": 10,
+      "exact_full_rank": 30,
+      "arbitrary_conformal_extensions_closed": true,
+      "pairwise_nonisomorphism_claimed": false
+    },
+    "C2": {
+      "scope": "All strongly rational holomorphic conformal extensions of C2,1^16 with exactly that weight-one algebra",
+      "spin_weight_conditions": [
+        {
+          "weight": 0,
+          "fermion_parity": 0
+        },
+        {
+          "weight": 8,
+          "fermion_parity": 1
+        },
+        {
+          "weight": 16,
+          "fermion_parity": 0
+        }
+      ],
+      "griesmer_minimum_lengths": {
+        "1": 8,
+        "2": 12,
+        "3": 14,
+        "4": 15,
+        "5": 16,
+        "6": 17
+      },
+      "spin_code": "RM(1,4)",
+      "spin_code_dimension": 5,
+      "current_code": "RM(2,4)",
+      "current_code_dimension": 11,
+      "code_weight_enumerator": {
+        "0": 1,
+        "8": 30,
+        "16": 1
+      },
+      "connected_group": "Spin(5)^16 / RM(2,4)",
+      "exact_inner_rank": 25,
+      "affine_factor_permutation_envelope": "AGL(4,2)",
+      "frame_length": 80,
+      "frame_spin_code_dimension": 5,
+      "frame_current_code_dimension": 75,
+      "block_constant_character_candidates": 2048,
+      "block_constant_characters_lifting_and_fixing_weight_one": 1,
+      "full_frame_kernel_constraint_rank": 75,
+      "pointwise_kernel": "inner center C2^5",
+      "full_pointwise_kernel_classified": true,
+      "exact_full_rank": 25,
+      "unrestricted_conformal_full_group_KILL_excluded": true,
+      "outer_classes_in_inherited_upper_certificate": 752,
+      "pointwise_kernel_primary_source": {
+        "url": "https://arxiv.org/pdf/math/0605176v3",
+        "sha256": "117ef270ecf64aadade14f1b63753b12057bfcb8606a166f2e8a64835f9096f7",
+        "bytes": 612800
+      }
+    },
+    "no_extension_uniqueness_claim_for_C2": true,
+    "complete_general_order_three_classification": false,
+    "complete_mixed_odd_A_classification": false,
+    "kill_proposed": false,
+    "two_method_KILL_certificate": false
+  },
+  "certificate_sha256": {
+    "round3_glue": "f1814a0324b2c8ff1ae99cd3e8cdb93c626bd0de177d170f1143ec7d06e3b537",
+    "round3_inner_verification": "f8c2cce3045e65a06461ddd6b36ff7316d728f5222af6917e5f24abd9cf014a3",
+    "round3_outer_bounds": "05f562d858c8265da8ee6f52a3313e2e1c950cd371be5638e02335a275ba2bf9",
+    "round3_rank20_verification": "9323752b02955e000864b15198eeaa6e0c2357f825892e317964960b235cb3c7",
+    "round3_witness_outer": "0f36d234db0b8b3b645d1ee9a4dfe4d079892dbe34e9314fac014810c6291bdf",
+    "round3_next_families": "aa92adcf9dce1741bc2130afaa5223d837e1405f98d160ab7abf211161924f60",
+    "round4_frontier_verification": "55a9c5f4833a811ca3e6852d7ebea0f6d6601b27ad1d81650641d85a75295d53",
+    "round4_continuation": "5db246990bf9551b19a7897c911d3b086f4f71003f4554c44a4a0ca8573c6576",
+    "round5_compensated": "5f56c112d4c7ce8e91e4f180bfa7d46058e85bf55b55ea8a3724a1f95cbd4540",
+    "round5_compensated_verification": "39dee523f593c6528ea827a1f878fcb138ca0262258993aeb24eab2b08d6ef47",
+    "round5_e8_absorption": "df2cdb10eb3155e8b62631058b417580c01757a8a3cd161805fce1bba0f43610",
+    "round5_inner_bound": "2abb047b3010cf9721e9de11a4876cf3a5d8c113ece5e023adbb7f7670bf9982",
+    "round5_continuation": "8512e33ed7670b53c2f0d148620bc78930e9afc5bee647465be739a5aef30118",
+    "round6_cartan": "83fab0f3da06c9535212e644cdb66f01e9b5a01960dd5c655645f765ff10f19b",
+    "round6_outer": "8089726bbc09971876fac77979c5da71d4ae5c1348b5d1971a0f61ee459b5d39",
+    "round6_complement_outer": "8cad60e16080df40acc42c4c34197890e4ef7c534490deba53ee971094e3bbc9",
+    "round6_complement_enumeration": "312346d0fe68905b17e37c308d153b7e780822950d31b83dafe63e36ce1b57c2",
+    "round6_nontoral_probe": "0199eceb5f29615e0a04e64407540e018e99ffb472efc903efdd7866269ad279",
+    "round6_continuation": "19c15f4ff9fd4b5c07a1f99b6c2004f494e957e55a57c8d5bd0453cc6effcad0",
+    "round6_rank18": "f41c8cbd2509818f9e00a26049e480ffbcc69b0df85bb6f4f7cf26d6925b1574",
+    "round6_verification": "ab8f870073f69e0715381f9a78a03590ce02efaa6ca347474140f83c3f0a9169",
+    "round7_quantum_bound": "db6e0129cd053b2b1fc2f272e19acd5e99b3cbdee86d230b18202f63b29d8d89",
+    "round7_verification": "207ded9ed4f48cc22f4b715f97a7ccd7f97da4d924a61d38679a56296649b497",
+    "round7_c4_extensions": "636c92b39e572003cbed873935a8c86e2175d9fc34119641fd1814b8c1d092f4",
+    "round7_extensions_verification": "222cb12fb46263c2cccdc5a63913bb6804faa92e4c5c63839f6ab33da49e97db",
+    "round4_outer_probe": "cd7f68968f0df7a2f0af14614ac756b55b350ec40ac2c1559c114bcc48484dc0"
+  },
+  "report_sources_sha256": {
+    "K14_REPORT.tex": "a78507681fb698dcfd60baad0d07b58d7d722953f1390c45194d8e436ab54aca",
+    "results/round2_c2_proof.tex": "26c195ee7cded37b6e5944f6387807b637576f4aa5d960d93f261ca0313fbca2",
+    "results/round3_proof.tex": "9b637d4464f1f9b031bef02c450e3878833c5ccfb1bffa6ba6c9f2b33082fddb",
+    "results/round3_continuation.tex": "2bc95d2e2a6564be9c1f360d81bc0761418a8cbcb1473389da62862ec888324b",
+    "results/round4_frontier.tex": "cf2e2d827a2a631f7c014652b630e5db8d7510e9417b1b3f334a6d2ade979058",
+    "results/round4_continuation.tex": "e44d4cf8049cc75c57cadc862a6a4ad32faf31a83a6d5c4cadc2d6c328880b09",
+    "results/round5_e8_absorption.tex": "6944598cebc4cb461a46bbd3aa7982650dbfd374edc07a24bbe87163497f457c",
+    "results/round5_compensated.tex": "ef31d9d9e361ee90f32b7e71a627ffed90885345b525680c2a9da0219381f569",
+    "results/round5_continuation.tex": "25f47461832ca110a8c5ddada1e82d58ede7b204279924337c84b4abdd07fb63",
+    "results/round6_progress.tex": "4825c6114ed1b4084efe8635a30b71333b70028ee9166aa569c704cae948ed95",
+    "results/round7_quantum_bound.tex": "973ba9148da9f1c50a806f4b33e4c9bc44f1cb3f201b144a32ef9ac6158b5e11",
+    "results/round7_c4_extensions.tex": "934370d29c70c3fbe212e612245940af67ed1de5b54115e824bcc356e02b13cb",
+    "results/round7_c2_reduction.tex": "f1ce29a0dac570742c2bd43bebd2e0aa8af5be90c2bd76976ca9eea10a556d1a"
+  },
+  "report_pdf_sha256": "fee3d8554bb0825290fdde44a6e7443ed53aecb3d6a48a1cf7b7d259ec508718",
+  "report_pages": 50,
+  "report_build": "Tectonic 0.17.0; no overfull boxes or unresolved references",
+  "layout_visually_checked": true,
+  "final_message_characters": 1566,
+  "finite_certificate_checks": {
+    "status": "PASS",
+    "code_count": 175,
+    "enumerated_elementary_classes": 27526,
+    "analytic_cases": [
+      [
+        24,
+        43
+      ],
+      [
+        24,
+        147
+      ]
+    ],
+    "source_hashes_checked": 35,
+    "maxima": {
+      "16": 20,
+      "20": 25,
+      "24": 30
+    },
+    "bound_histograms": {
+      "16": {
+        "20": 1
+      },
+      "20": {
+        "23": 4,
+        "25": 2
+      },
+      "24": {
+        "25": 1,
+        "26": 61,
+        "27": 72,
+        "28": 28,
+        "30": 6
+      }
+    }
+  },
+  "round2_outer_classes": 752,
+  "round3_outer_classes": 808,
+  "round4_outer_classes": 752,
+  "round4_nonreal_orbit_profiles": 35802,
+  "python_resource_checks": {
+    "round4_frontier_verify": {
+      "elapsed_seconds": 0.18273100000806153,
+      "peak_rss_bytes": 85131264,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round4_frontier_verify.py"
+    },
+    "round3_lift_solve": {
+      "elapsed_seconds": 0.1319565000012517,
+      "peak_rss_bytes": 33947648,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_lift_solve.py"
+    },
+    "round3_torus_outer": {
+      "elapsed_seconds": 0.1795995420543477,
+      "peak_rss_bytes": 40828928,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_torus_outer.py"
+    },
+    "round7_extensions_verify": {
+      "elapsed_seconds": 0.06569879094604403,
+      "peak_rss_bytes": 21954560,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round7_extensions_verify.py"
+    },
+    "round2_symplectic": {
+      "elapsed_seconds": 0.20153904205653816,
+      "peak_rss_bytes": 16859136,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round2_symplectic.py"
+    },
+    "round7_c4_extensions": {
+      "elapsed_seconds": 0.010855666012503207,
+      "peak_rss_bytes": 16744448,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round7_c4_extensions.py"
+    },
+    "round6_rank18": {
+      "elapsed_seconds": 2.6035159999737516,
+      "peak_rss_bytes": 35717120,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_rank18.py"
+    },
+    "round5_e8_absorption": {
+      "elapsed_seconds": 0.03252116707153618,
+      "peak_rss_bytes": 22675456,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_e8_absorption.py"
+    },
+    "round5_compensated": {
+      "elapsed_seconds": 0.37584908411372453,
+      "peak_rss_bytes": 71417856,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_compensated.py"
+    },
+    "round3_glue": {
+      "elapsed_seconds": 0.1819832919863984,
+      "peak_rss_bytes": 18956288,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_glue.py"
+    },
+    "round6_verify": {
+      "elapsed_seconds": 5.552144499961287,
+      "peak_rss_bytes": 41222144,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_verify.py"
+    },
+    "round3_rank20_probe": {
+      "elapsed_seconds": 0.4833922079997137,
+      "peak_rss_bytes": 83345408,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_rank20_probe.py"
+    },
+    "round4_render_report": {
+      "elapsed_seconds": 4.615969333914109,
+      "peak_rss_bytes": 73154560,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round4_render_report.py"
+    },
+    "round2_c2": {
+      "elapsed_seconds": 0.43472779204603285,
+      "peak_rss_bytes": 20873216,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round2_c2.py"
+    },
+    "round6_complement_outer": {
+      "elapsed_seconds": 0.4540302500827238,
+      "peak_rss_bytes": 72826880,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_complement_outer.py"
+    },
+    "round7_render_report": {
+      "elapsed_seconds": 9.902953749988228,
+      "peak_rss_bytes": 117358592,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round7_render_report.py"
+    },
+    "round3_next_families": {
+      "elapsed_seconds": 0.008271207916550338,
+      "peak_rss_bytes": 17334272,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_next_families.py"
+    },
+    "round2_d4_frontier": {
+      "elapsed_seconds": 0.014524832949973643,
+      "peak_rss_bytes": 15843328,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round2_d4_frontier.py"
+    },
+    "round6_outer": {
+      "elapsed_seconds": 0.3911456250352785,
+      "peak_rss_bytes": 72187904,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_outer.py"
+    },
+    "round3_outer_bounds": {
+      "elapsed_seconds": 0.13259554200340062,
+      "peak_rss_bytes": 29835264,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_outer_bounds.py"
+    },
+    "round6_render_report": {
+      "elapsed_seconds": 6.456343458965421,
+      "peak_rss_bytes": 93175808,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_render_report.py"
+    },
+    "round5_continuation": {
+      "elapsed_seconds": 0.006152917048893869,
+      "peak_rss_bytes": 15613952,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_continuation.py"
+    },
+    "round3_rank20_verify": {
+      "elapsed_seconds": 3.142544874921441,
+      "peak_rss_bytes": 181518336,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_rank20_verify.py"
+    },
+    "round5_inner_bound": {
+      "elapsed_seconds": 0.2020215829834342,
+      "peak_rss_bytes": 68993024,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_inner_bound.py"
+    },
+    "round3_lift_probe": {
+      "elapsed_seconds": 3.5943724169628695,
+      "peak_rss_bytes": 76300288,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_lift_probe.py"
+    },
+    "round7_quantum_bound": {
+      "elapsed_seconds": 0.3661504168994725,
+      "peak_rss_bytes": 75759616,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round7_quantum_bound.py"
+    },
+    "round4_continuation": {
+      "elapsed_seconds": 0.2581530000315979,
+      "peak_rss_bytes": 21037056,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round4_continuation.py"
+    },
+    "round5_render_report": {
+      "elapsed_seconds": 5.326263666967861,
+      "peak_rss_bytes": 94896128,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_render_report.py"
+    },
+    "round6_gap": {
+      "elapsed_seconds": 13.465243707993068,
+      "peak_rss_bytes": 21856256,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_gap.py"
+    },
+    "round6_complement_enum": {
+      "elapsed_seconds": 1.7980622079921886,
+      "peak_rss_bytes": 69353472,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_complement_enum.py"
+    },
+    "round3_d4_models": {
+      "elapsed_seconds": 74.13036958395969,
+      "peak_rss_bytes": 628490240,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_d4_models.py"
+    },
+    "round6_cartan": {
+      "elapsed_seconds": 1.1325035420013592,
+      "peak_rss_bytes": 72876032,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_cartan.py"
+    },
+    "round6_continuation": {
+      "elapsed_seconds": 0.20974175003357232,
+      "peak_rss_bytes": 69943296,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_continuation.py"
+    },
+    "round3_inner_verify": {
+      "elapsed_seconds": 2.292708707973361,
+      "peak_rss_bytes": 78479360,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_inner_verify.py"
+    },
+    "round3_module_outer": {
+      "elapsed_seconds": 0.05296533298678696,
+      "peak_rss_bytes": 25051136,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round3_module_outer.py"
+    },
+    "round6_nontoral_probe": {
+      "elapsed_seconds": 0.20039112505037338,
+      "peak_rss_bytes": 68665344,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round6_nontoral_probe.py"
+    },
+    "round4_outer_probe": {
+      "elapsed_seconds": 0.3749972090590745,
+      "peak_rss_bytes": 143147008,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round4_outer_probe.py"
+    },
+    "round5_compensated_verify": {
+      "elapsed_seconds": 0.49316212499979883,
+      "peak_rss_bytes": 30015488,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round5_compensated_verify.py"
+    },
+    "round7_verify": {
+      "elapsed_seconds": 0.0374625000404194,
+      "peak_rss_bytes": 18399232,
+      "rss_watchdog_bytes": 3221225472,
+      "script": "scripts/round7_verify.py"
+    }
+  },
+  "compiler_resource_check": {
+    "status": "PASS",
+    "elapsed_seconds": 0.7044416660210118,
+    "compiler_peak_rss_bytes": 250331136,
+    "rss_watchdog_bytes": 3221225472,
+    "live_rss_monitor_available": true
+  },
+  "renderer_resource_check": {
+    "status": "PASS",
+    "pages": 50,
+    "renderer_peak_rss_bytes": 20807680,
+    "rss_watchdog_bytes": 3221225472,
+    "render_dpi": 100,
+    "visual_review_required": true
+  },
+  "round6_gap_processes": {
+    "status": "PASS",
+    "processes": [
+      {
+        "script": "round6_outer.g",
+        "peak_rss_bytes": 82296832,
+        "elapsed_seconds": 0.806813457980752,
+        "workspace_limit_bytes": 2147483648,
+        "rss_watchdog_bytes": 3221225472
+      },
+      {
+        "script": "round6_complement_outer.g",
+        "peak_rss_bytes": 105545728,
+        "elapsed_seconds": 12.633455708040856,
+        "workspace_limit_bytes": 2147483648,
+        "rss_watchdog_bytes": 3221225472
+      }
+    ]
+  },
+  "gap_workspace_limit_bytes": 2147483648,
+  "kill_proposed": false,
+  "two_method_kill_certificate_claimed": false
+}

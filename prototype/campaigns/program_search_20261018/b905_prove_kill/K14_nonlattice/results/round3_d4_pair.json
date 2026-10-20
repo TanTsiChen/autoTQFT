@@ -1,0 +1,366 @@
+{
+  "status": "PASS",
+  "projective_upper_bound": 7,
+  "bounds": [
+    {
+      "models": [
+        0,
+        0
+      ],
+      "allowed_types": 9,
+      "exact_cardinality_bound": "64",
+      "projective_rank_bound": 6,
+      "inner_rank_bound": 10,
+      "dual": [
+        {
+          "type": [
+            0,
+            2,
+            1
+          ],
+          "coefficient": "1/32"
+        },
+        {
+          "type": [
+            1,
+            2,
+            1
+          ],
+          "coefficient": "1/32"
+        },
+        {
+          "type": [
+            2,
+            0,
+            1
+          ],
+          "coefficient": "1/32"
+        },
+        {
+          "type": [
+            2,
+            1,
+            1
+          ],
+          "coefficient": "1/32"
+        }
+      ]
+    },
+    {
+      "models": [
+        0,
+        1
+      ],
+      "allowed_types": 8,
+      "exact_cardinality_bound": "64",
+      "projective_rank_bound": 6,
+      "inner_rank_bound": 10,
+      "dual": [
+        {
+          "type": [
+            0,
+            2,
+            2
+          ],
+          "coefficient": "1/8"
+        },
+        {
+          "type": [
+            0,
+            2,
+            3
+          ],
+          "coefficient": "1/8"
+        },
+        {
+          "type": [
+            2,
+            0,
+            1
+          ],
+          "coefficient": "1/32"
+        },
+        {
+          "type": [
+            2,
+            1,
+            1
+          ],
+          "coefficient": "1/32"
+        },
+        {
+          "type": [
+            2,
+            2,
+            0
+          ],
+          "coefficient": "1/32"
+        }
+      ]
+    },
+    {
+      "models": [
+        0,
+        3
+      ],
+      "allowed_types": 16,
+      "exact_cardinality_bound": "140737488355296/1099511627713",
+      "projective_rank_bound": 7,
+      "inner_rank_bound": 11,
+      "dual": [
+        {
+          "type": [
+            0,
+            0,
+            2
+          ],
+          "coefficient": "628292358729/1099511627713"
+        },
+        {
+          "type": [
+            0,
+            2,
+            2
+          ],
+          "coefficient": "58902408631/1099511627713"
+        },
+        {
+          "type": [
+            0,
+            2,
+            3
+          ],
+          "coefficient": "157073089682/1099511627713"
+        },
+        {
+          "type": [
+            0,
+            4,
+            2
+          ],
+          "coefficient": "471219269047/1099511627713"
+        },
+        {
+          "type": [
+            1,
+            2,
+            1
+          ],
+          "coefficient": "157073089682/1099511627713"
+        },
+        {
+          "type": [
+            1,
+            2,
+            2
+          ],
+          "coefficient": "58902408631/1099511627713"
+        },
+        {
+          "type": [
+            1,
+            3,
+            0
+          ],
+          "coefficient": "15707308968/1099511627713"
+        },
+        {
+          "type": [
+            1,
+            3,
+            1
+          ],
+          "coefficient": "62829235873/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            0,
+            3
+          ],
+          "coefficient": "274877906944/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            1,
+            3
+          ],
+          "coefficient": "58902408631/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            2,
+            0
+          ],
+          "coefficient": "58902408631/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            3,
+            1
+          ],
+          "coefficient": "58902408631/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            4,
+            1
+          ],
+          "coefficient": "107987749157/1099511627713"
+        },
+        {
+          "type": [
+            2,
+            4,
+            3
+          ],
+          "coefficient": "107987749157/1099511627713"
+        }
+      ]
+    },
+    {
+      "models": [
+        3,
+        3
+      ],
+      "allowed_types": 30,
+      "exact_cardinality_bound": "128",
+      "projective_rank_bound": 7,
+      "inner_rank_bound": 11,
+      "dual": [
+        {
+          "type": [
+            0,
+            2,
+            3
+          ],
+          "coefficient": "1"
+        },
+        {
+          "type": [
+            0,
+            3,
+            1
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            0,
+            3,
+            3
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            0,
+            5,
+            1
+          ],
+          "coefficient": "1/2"
+        },
+        {
+          "type": [
+            1,
+            0,
+            1
+          ],
+          "coefficient": "1/2"
+        },
+        {
+          "type": [
+            2,
+            1,
+            2
+          ],
+          "coefficient": "1/2"
+        },
+        {
+          "type": [
+            2,
+            3,
+            0
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            2,
+            3,
+            2
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            2,
+            4,
+            2
+          ],
+          "coefficient": "1/2"
+        },
+        {
+          "type": [
+            2,
+            5,
+            1
+          ],
+          "coefficient": "1/2"
+        },
+        {
+          "type": [
+            3,
+            0,
+            0
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            3,
+            0,
+            3
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            3,
+            2,
+            1
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            3,
+            2,
+            2
+          ],
+          "coefficient": "1/4"
+        },
+        {
+          "type": [
+            3,
+            3,
+            0
+          ],
+          "coefficient": "1/8"
+        },
+        {
+          "type": [
+            4,
+            2,
+            1
+          ],
+          "coefficient": "1/2"
+        }
+      ]
+    }
+  ]
+}

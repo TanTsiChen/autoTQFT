@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 0.37584908411372453,
+  "peak_rss_bytes": 71417856,
+  "rss_watchdog_bytes": 3221225472,
+  "script": "scripts/round5_compensated.py"
+}

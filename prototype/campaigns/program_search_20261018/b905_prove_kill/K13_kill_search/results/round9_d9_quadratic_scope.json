@@ -1,0 +1,291 @@
+{
+  "status": "PASS_EXPLICIT_CUBIC_AND_NONCENTRAL_KERNEL",
+  "branch": "D9",
+  "permutation_quotient_class": 0,
+  "full_branch_closed": false,
+  "toral_quadratic": {
+    "dimension": 40,
+    "polar_rank": 40,
+    "radical_dimension": 0,
+    "radical_odd": false,
+    "arf": 0,
+    "witt_index": 20
+  },
+  "hyperbolic_pairs": [
+    [
+      1,
+      2147483648
+    ],
+    [
+      2,
+      549755813888
+    ],
+    [
+      5,
+      8192
+    ],
+    [
+      8,
+      268443648
+    ],
+    [
+      17,
+      2056
+    ],
+    [
+      32,
+      67110917
+    ],
+    [
+      64,
+      33564675
+    ],
+    [
+      232,
+      257
+    ],
+    [
+      512,
+      4194516
+    ],
+    [
+      1024,
+      2105522
+    ],
+    [
+      4096,
+      526478
+    ],
+    [
+      16384,
+      4331154090
+    ],
+    [
+      49152,
+      65815
+    ],
+    [
+      131627,
+      1073796160
+    ],
+    [
+      263245,
+      536916512
+    ],
+    [
+      1052785,
+      134254088
+    ],
+    [
+      8421608,
+      16783105
+    ],
+    [
+      60129558528,
+      128849018880
+    ],
+    [
+      240518184960,
+      223338315776
+    ],
+    [
+      352187334656,
+      463856467968
+    ]
+  ],
+  "toral_only_exact_maximum": 20,
+  "scalar_negation_image_exact_maximum": 21,
+  "rank21_toral_basis": [
+    1,
+    2,
+    5,
+    8,
+    17,
+    32,
+    64,
+    232,
+    512,
+    1024,
+    4096,
+    16384,
+    49152,
+    131627,
+    263245,
+    1052785,
+    8421608,
+    60129558528,
+    240518184960,
+    352187334656
+  ],
+  "rank3_generators": {
+    "toral_vectors": [
+      1,
+      2147483648
+    ],
+    "toral_phase_masks": [
+      2147483648,
+      4331274517
+    ],
+    "negation_isometry": "-I40",
+    "negation_phase": 0
+  },
+  "all_eight_elements": [
+    {
+      "word": 0,
+      "toral_vector": 0,
+      "negation": 0,
+      "phase_mask": 0,
+      "anomaly": 0
+    },
+    {
+      "word": 1,
+      "toral_vector": 1,
+      "negation": 0,
+      "phase_mask": 2147483648,
+      "anomaly": 0
+    },
+    {
+      "word": 2,
+      "toral_vector": 2147483648,
+      "negation": 0,
+      "phase_mask": 4331274517,
+      "anomaly": 0
+    },
+    {
+      "word": 3,
+      "toral_vector": 2147483649,
+      "negation": 0,
+      "phase_mask": 6478758165,
+      "anomaly": 1
+    },
+    {
+      "word": 4,
+      "toral_vector": 0,
+      "negation": 1,
+      "phase_mask": 0,
+      "anomaly": 0
+    },
+    {
+      "word": 5,
+      "toral_vector": 1,
+      "negation": 1,
+      "phase_mask": 2147483648,
+      "anomaly": 0
+    },
+    {
+      "word": 6,
+      "toral_vector": 2147483648,
+      "negation": 1,
+      "phase_mask": 4331274517,
+      "anomaly": 0
+    },
+    {
+      "word": 7,
+      "toral_vector": 2147483649,
+      "negation": 1,
+      "phase_mask": 6478758165,
+      "anomaly": 0
+    }
+  ],
+  "anomaly_polynomial": "x*y + x*y*z",
+  "nonzero_monomial_masks": [
+    3,
+    7
+  ],
+  "third_finite_difference": 1,
+  "full_toral_negation_completion_rank": 41,
+  "full_completion_anomaly": "(1+z)*q(v)",
+  "noncentral_kernel_example": {
+    "torus_phase_eighths": [
+      4,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      2,
+      2,
+      4,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      4,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "torus_element_order": 8,
+    "other_element": "canonical scalar negation",
+    "commutator_phase_eighths": [
+      0,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      4,
+      4,
+      0,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      0,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6
+    ],
+    "commutator_order": 4
+  },
+  "implication": "One quadratic Witt/radical calculation on each whole GL5 preimage is not justified. Quadraticity holds on a fixed isometry's toral coset, not on the whole elementary completion.",
+  "source_sha256": {
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

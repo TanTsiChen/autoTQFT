@@ -1,0 +1,345 @@
+\clearpage
+\section{Round 4: exact full rank of the diagonal frontier}\label{r4frontier}
+Let $X=V_{N(A_3^8)}^{\operatorname{orb}(-1)}$, and let
+$Y=V_{N(A_3^8)\perp E_8}^{\operatorname{orb}(-1)}$.
+\begin{theorem}\label{r4exact}
+For this specified charge-32 VOA,
+\[
+ Y_1=A_{1,2}^{16}\oplus D_{8,1},\qquad
+ \af(\Inn(Y))=\af(\Aut(Y))=20.
+\]
+In particular this frontier does not give rank 21. This theorem concerns
+the constructed VOA, not every possible extension with the same Lie algebra.
+\end{theorem}
+
+\subsection{The connected quotient and the full outer envelope}
+Write $A,B,C,D$ for the four modules of $V_N^+$, with lowest weights
+$0,1,2,3/2$, respectively. Thus $X=A\oplus C$ and $V_N=A\oplus B$.
+Label the level-one $D_8$ modules by $0,s,c,v$, of lowest weights
+$0,1,1,1/2$. The extension is
+\begin{equation}\label{r4branch}
+ Y=(A\otimes0)\oplus(B\otimes s)\oplus(C\otimes c)
+       \oplus(D\otimes v).
+\end{equation}
+In particular the $D_8$ vacuum multiplicity space is intrinsically $A$.
+A $D_8$ diagram automorphism would interchange $B$ and $C$, which
+have different lowest weights. Hence no such diagram automorphism occurs.
+
+Use $R=\mathrm{RM}(1,4)$, $C_0=R^\perp=\mathrm{RM}(2,4)$ on the
+sixteen points of $\mathbb F_2^4$. The supplied K6 calculation gives
+$G_X=\mathrm{SU}(2)^{16}/C_0$ and center $K=R^*$, of dimension five.
+The quantum involution of $X$ is $z_t$, the central functional
+$r\mapsto r(0)+r(t)$ for a nonzero translation $t$.
+The original eight $A_3$ pairs are $\{x,x+t\}$. Put
+$R_0=\{r\in R:r(0)=r(t)\}$, of dimension four.
+The spin-support codes of $A,B$ are $R_0$, whereas those of $C,D$
+are its other coset in $R$. The simple-current code of $A$ is $C_0$;
+that of $B$ is $C_0+b$, where $b$ is the indicator of one such pair.
+These statements also follow directly from the $A_3$ module table
+and the octacode used in round 3.
+
+Let $\kappa\in Z(\operatorname{Spin}(16))$ be trivial on $s$ and
+negative on $c,v$, and let $\epsilon=-1$ be the vector-kernel center.
+Reading central characters in \eqref{r4branch} gives the exact group
+\begin{equation}\label{r4group}
+ G_Y=\bigl(G_X\times\operatorname{Spin}(16)\bigr)
+             /\langle(z_t,\kappa)\rangle.
+\end{equation}
+The pure Spin group embeds, and $Z(G_Y)$ has dimension six.
+
+The pointwise kernel on $Y_1$ is contained in $G_Y$. To see this,
+restrict to $A$, lift to $A\oplus C=X$, and use the K6 pointwise-kernel
+theorem for $X$. After removing the resulting inner automorphism,
+only the characters of the four summands in \eqref{r4branch} remain;
+they are supplied by the Spin center. Lifting is legitimate because
+the four $A$-modules have distinct lowest weights. This argument does
+not assume that the full component extension splits.
+The permutation image is therefore contained in
+\[
+ \mathrm{AGL}_4(2)_{t}=2^4:(2^3:\mathrm{GL}_3(2)).
+\]
+Indeed it preserves $C_0$, and its action on $R$ preserves $R_0$.
+Its index in $\mathrm{AGL}_4(2)$ is odd. It is enough to use all
+752 elementary subgroup classes in the saved affine Sylow group,
+and, for each class, every nonzero translation it fixes.
+
+\subsection{Local functions and the nonreal Spin profiles}
+Put $H=E\cap G_Y$, for an arbitrary anomaly-free elementary $E$.
+An $A_1$ adjoint projection is a subspace of a quaternion plane.
+Write its coordinates as $(a_i,b_i)$ and set
+\[
+ s_i=a_i\lor b_i,\quad
+ \gamma(a,b)=(a,b,a+b),\quad \delta(r)=(r,r,r).
+\]
+The $A_1$ contribution to the cyclic type is
+$a_A=\wt(s)/2\pmod2$. Central signs do not change it.
+For the projective orthogonal image in $\mathrm{PSO}(16)$ let $q$
+record whether an orthogonal lift squares to $I$ or $-I$.
+The central quotient implies
+\begin{equation}\label{r4square}
+ s\in C_0+bq,\qquad
+ \sum_i r_i s_i=\ell_t(r)q,\quad \ell_t(r)=r(0)+r(t).
+\end{equation}
+The polar equations give the corresponding commutator conditions.
+In particular $\wt(s)$ is even. On $H$,
+\begin{equation}\label{r4derivative}
+ a(h\epsilon)-a(h)=q(h),\qquad a(\epsilon)=0.
+\end{equation}
+This follows by changing the Spin coweight by the norm-one vector
+$e_1$: the type difference is $4h_1\pmod2$.
+
+If $q$ is zero or has a singular hyperplane, restrict to that
+hyperplane and adjoin $\epsilon$. When a restriction is needed,
+$\epsilon\notin H$, so rank does not decrease. The resulting inner
+group is still centralized by every element of $E$. We may use its
+rank in the orbit bounds, without asserting that its union with the
+old outer lifts is anomaly-free. The boundary arguments below retain
+this distinction.
+
+The remaining profiles follow from the scalar-commutator real
+representation classification \cite[Section 2.2]{Yu}. A real plus
+profile of parameter $s$ has irreducible dimension $2^s$, a quaternionic
+minus profile dimension $2^{s+1}$, and a complex profile dimension
+$2^{s+1}$. Multiplicity signs contribute at most $m-1$ projective
+radical dimensions. Let $W$ be the $A_1$ projective image of $H$.
+The active Spin space descends to $W$: its square and commutator
+vanish on the kernel of that projection, by \eqref{r4square}.
+
+The following table covers all remaining profiles. Here $c_q$
+is an upper bound on the codimension of a singular subspace for $q$,
+and $u$ bounds the pure Spin sign kernel after the $A_1$ projection;
+$\epsilon$ is absent because $q\ne0$.
+\[
+\begin{array}{c|r|r|r|r}
+\text{profile}&s&m&c_q&u\\\hline
+\text{real plus}&2&4&2&2\\
+ &3&2&3&1\\ &4&1&4&0\\
+\text{quaternionic minus}&1&4&2&2\\ &2&2&3&1\\ &3&1&4&0\\
+\text{complex}&1&4&2&2\\ &2&2&3&1\\ &3&1&4&0
+\end{array}
+\]
+One must retain the choice of Spin lift: multiplication by
+$\epsilon$ changes the type by $q$. We need only its restriction
+to $q=0$, where this ambiguity disappears. A nonidentity active
+involution with $q=0$ has eight negative directions and hence
+type zero. Multiplicity signs do not change that count. At the
+active identity, changing a multiplicity sign contributes one
+quarter of the real irreducible dimension to the type. This is
+even for irreducible dimension at least eight.
+
+There are three four-dimensional exceptions: real $s=2$,
+quaternionic $s=1$ and complex $s=1$. On $q=0$ their Spin type is
+\[
+       \mathbf1_{\mathrm{active}=0}\lambda,
+\]
+where $\lambda$ is multiplicity-sign parity. A pure Spin kernel
+element has type $\lambda$, so its anomaly forces $\lambda=0$.
+Thus $\lambda$ descends to a linear functional on $W$, and the
+pure sign kernel has dimension at most two, as in the table.
+We do not assert that $\lambda$ vanishes on all of $W$, or that
+the Spin type vanishes on the whole zero set of $q$.
+
+Choose a singular subspace for $q$ and, in these three exceptions,
+also impose $\lambda=0$. Write $e=1$ in the exceptions and $e=0$
+otherwise. The resulting subspace $W'$ has codimension at most
+$c_q+e$, and the anomaly equation forces $a_A=0$ on $W'$. Hence
+\[
+ \gamma(W')+\delta(R_0)
+\]
+is triply even of length 48. The summands intersect trivially, by
+parity in each coordinate triple. Its dimension is at most fifteen
+by Liu's finite-length theorem, and in fact at most fourteen because
+its triple-parity functions agree on the eight pairs $\{x,x+t\}$.
+To prove the latter bound, equality at dimension fifteen would
+give $\mathrm{RM}(1,4)^3$. Equal parity on two triples says that
+their six generator columns sum to zero. Within each Reed--Muller
+component the columns are distinct and have leading bit one.
+A zero sum occupying at most six positions therefore uses zero,
+four or six positions in that component; two or an odd number
+are impossible. Each six-set must consequently lie entirely in
+one component. The eight six-sets partition all 48 positions,
+which would partition each sixteen-position component into
+six-sets, a contradiction.
+
+Using this bound when $e=1$, and the usual bound fifteen when
+$e=0$, gives uniformly
+\begin{equation}\label{r4nonrealglobal}
+ \dim W\le11+c_q,\qquad \rk H\le5+\dim W+u\le20.
+\end{equation}
+This is a coupled anomaly argument, not an addition of anomaly-free
+ranks of projected factors.
+
+\subsection{Orbit bounds, including every outer component}
+Let the permutation image $B$ have rank $d$, $o$ orbits, $f$ singleton
+orbits, and let $F$ be its fixed-coordinate set. Write
+\[
+ k_B=5-\dim\langle(g-1)R:g\in B\rangle,
+\]
+where this computes fixed vectors in the \emph{dual} center $R^*$.
+For $r\in R_0$ form the orbit mask
+$m_r(O)=|O\cap\operatorname{supp}(r)|\pmod2$.
+A zero square form supported on $j$ quaternion planes gives
+$\dim W\le2o-j-(j\bmod2)$. Inner twists only identify local
+planes by symplectic isomorphisms.
+For the nine nonreal rows, also shorten on $F$. If
+$r_{0,F}=\dim\{r\in R_0:\operatorname{supp}(r)\subseteq F\}$, then
+\begin{equation}\label{r4nonrealorbit}
+ \begin{aligned}
+ \dim W&\le11+c_q,\\
+ \dim W&\le\min_{r\in R_0}(2o-\wt(m_r)-(\wt(m_r)\bmod2)),\\
+ \dim W&\le2(o-f)+\min\{f-(f\bmod2),\,
+                   T(3f)-r_{0,F}+c_q+e\}.
+ \end{aligned}
+\end{equation}
+Here $T(0),T(6),T(12),T(24),T(48)=0,0,2,6,15$ are triply-even
+dimension bounds, from Griesmer and the cited finite-length results.
+The first term inside the minimum is the Witt bound from the
+all-one square form on the fixed coordinates. The value of $e$
+is the additional parity restriction specified above.
+Including $k_B+u+d$ gives at most 20 in all 35,802 checked
+class/translation/profile rows. These bounds use only $H$'s anomaly
+and centralization by the outer lifts.
+
+For the normalized real branch lift $H$ to
+$G_X\times\operatorname{Spin}(16)$, adding one rank for
+$(z_t,\kappa)$. The Spin signs are ordinary commuting real signs.
+Adjoining $\delta(R)$ to their joint code with $\gamma(W)$ gives
+a triply-even length-64 code. Let $p$ be the dimension before that
+adjunction. The central kernel of the lift has rank at most $k_B+1$;
+therefore
+\begin{equation}\label{r4realorbit}
+\begin{split}
+ \rk H+d&\le k_B+p+d,\\
+ p&\le\min\left(15,
+ 5+\min_{r\in R}(2o-\wt(m_r)-(\wt(m_r)\bmod2)),
+ 2(o-f)+T(16+3f)-r_F\right).
+\end{split}
+\end{equation}
+Here $r_F$ is the shortened dimension of $R$, and the bounds at
+lengths $16,22,28,40,64$ are $5,6,7,11,20$.
+For length 28, pad to 32 and use the two maximal codes of
+\cite[Theorem 30]{BM}. Their dimensions are 9 and 10, and any four
+coordinate columns have rank at least three. Shortening therefore
+gives at most seven. All 35,960 cuts of each parent are checked.
+
+Exactly six rows of \eqref{r4realorbit} allow 21. Five have
+$(d,k_B)=(3,3)$ and profile $1^4 2^2 4^2$; the last has
+$(d,k_B)=(6,2)$ and profile $4^4$. Their saved indices are
+$258,283,301,403,545,751$.
+
+\paragraph{The five length-64 equality boundaries.}
+Rank 21 in one of the first five rows forces $p=15$. The resulting
+length-64 code has dimension 20 and hence is
+$\mathrm{RM}(1,4)^4$, by \cite[Theorem 4.8]{Liu}.
+Its coordinate-triple parity map on the first 48 positions has image
+exactly $R$: it is zero on $\gamma(W)$ and equals $r$ on $\delta(r)$.
+This forces the remaining sixteen positions to be one whole
+Reed--Muller component, as follows.
+
+In one component, sum its generator columns at the zero, one, two
+or three positions belonging to each $A_1$ triple $x$.
+Each component of this sum is affine in $x$, by the parity-map
+condition. If its parity is nonconstant, its eight odd triples use
+at least $24-2^a$ positions, where $a\le4$ is the affine image
+dimension: at most one single position can represent each distinct
+odd column, and all repeats require triples. The even nonzero
+columns use at least $16-2^{5-a}$ further positions if zero is in
+the image, and at least sixteen otherwise. The total is at least
+22, impossible in a sixteen-position component. Constant odd parity
+uses exactly one position in every triple. Constant even parity
+uses either no positions, or two positions in eight triples.
+Thus each component uses zero or sixteen of the first 48 positions.
+Exactly one is the pure Spin component.
+
+The remaining length-48 code has dimension 15. There are two possible
+triple patterns: three single-position components; or one single
+component and two paired components on complementary affine
+eight-sets. In the first, its projective ten-space is $R\oplus R$.
+In the second it is the sum of two five-dimensional affine-function
+spaces; at each of the eight positions in a half, the local map is
+evaluation at one pair, together with the pair-direction coefficient.
+In both patterns all sixteen local projection kernels are distinct.
+Consequently a permutation centralizing this projective ten-space,
+even with arbitrary local inner twists, fixes every coordinate.
+This contradicts $d=3$. The code verifies both local-kernel models;
+the block argument above proves that they exhaust the equality cases.
+
+\paragraph{The $4^4$ boundary.}
+Equality here forces the entire eight-dimensional $A_1$ orbit image
+and a five-dimensional pure Spin \emph{projective} sign kernel.
+One must not silently replace this by a pure Spin subgroup: its
+lifts may carry $A_1$ central decorations. For this row, for every
+possible fixed translation $t$, the exact dual-center calculation gives
+\[
+ \dim\{c\in K:(g-1)c\in\langle z_t\rangle\ (g\in B)\}
+       =\dim K^B=2.
+\]
+Commuting with the outer lifts forces precisely this condition on
+each decoration. Equality already includes $K^B$, so the decorations
+can be removed. Together with $\epsilon$, one obtains an actual
+pure Spin subgroup of rank six, with sign code $R$.
+
+Any element of $E$ centralizes this subgroup. Its orthogonal action
+is diagonal, since the sixteen characters of the sign code are
+distinct. Constancy of the cyclic type on every coset of this pure
+Spin subgroup forces its sign word $u$ to satisfy
+$|u\cap r|\equiv0\pmod4$ for all $r\in R$.
+The exact 65,536-word check gives precisely $u\in R$.
+Thus the $D_8$ adjoint image of $E$ has rank at most four.
+
+Its kernel $L$ fixes $D_8$ pointwise and has rank at most sixteen.
+For detail, the center $w$ trivial on $c$ has zero anomaly derivative
+on such an $L$. This follows by Li shifting by its spinor coweight:
+the untwisted level-one $D_8$ modules have half-integral coweight
+charges, and the coweight has norm two. Adjoin $w$ and apply
+anomaly-free orbifold transport. The inverse orbifold is
+$X\otimes V_{E_8}$, and the transported group fixes $D_8$ pointwise.
+Its $E_8$ image lies in the order-two pointwise centralizer of $D_8$;
+the kernel is an actual anomaly-free subgroup of $\Aut(X)$, of
+rank at most fifteen by K6. Hence $\rk L\le16$, and
+$\rk E\le16+4=20$. This also handles a normalization that introduced
+$\epsilon$: centralization by the pure Spin subgroup forces the
+full $E$ to have zero vector square, so adjoining $\epsilon$ is
+then anomaly-free on every outer coset as well.
+
+The quaternionic $s=1$ profile needs no additional boundary
+argument: its singular active space is zero, so $c_q=2$;
+multiplicity parity gives $e=1$ and $u=2$. It is included in
+\eqref{r4nonrealglobal} and every orbit row above. All profiles
+are now covered.
+
+\subsection{A rank-20 inner witness and verification}
+Take the K6 rank-15 quaternion action in $G_X$, with projective
+supports $R\oplus R$ and all five central directions. Take the
+rank-six subgroup of $\operatorname{Spin}(16)$ lifting the
+triply-even sign code $R$. It contains both Spin centers.
+Their product contains $(z_t,\kappa)$, so \eqref{r4group} gives
+a faithful elementary group of rank $15+6-1=20$ inside $G_Y$.
+For every element its type is
+\[
+ \frac{\wt(a\lor b)}2+\frac{\wt(d)}4\pmod2,
+ \qquad a,b,d\in R,
+\]
+which is zero. The quaternion support weights are $0,8,12,16$;
+the Spin code weights are $0,8,16$. Central decorations do not
+change the type. Unique representatives choose $d(0)=0$ and retain
+six central bits, giving all $2^{20}$ elements. The direct affine
+and Clifford calculation and a separate enumeration of the
+length-64 triply-even code check all 1,048,575 nonidentity elements.
+For an explicit bijection in the latter check, identify the five
+$A_1$ central labels with $r\in R$, and absorb the sixth central bit
+into $d$ by adding the all-one word. The map
+$(a,b,r,d)\mapsto(a+r,b+r,a+b+r,d)$ identifies these representatives
+with $R^4$. Triple intersections of words in $R$ are even, so this
+change preserves weight modulo eight in the anomaly calculation.
+This is an equality certificate, not a KILL certificate.
+
+The scripts are \path{scripts/round4_outer_probe.py} and
+\path{scripts/round4_frontier_verify.py}; the latter checks the
+shortening, equality-block costs, local projection kernels, the
+paired-parity code bound, explicit signed-matrix Spin types on $q=0$,
+center quotients, saturation and witness.
+The principal certificate is
+\path{results/round4_frontier_verification.json}.
+All finite rows in this section are reproduced in the requested
+environment and use the already certified 752-class GAP census.

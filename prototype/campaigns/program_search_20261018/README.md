@@ -222,6 +222,15 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     Rounds 5–7 close all 175 enumerated classes, each with exact rank 5c/8 and an individual
     certificate. Open: the arbitrary c = 40 BW32-neighbour bound, whose four BW40 branches have only
     conditional reverse bounds 26 (E7) and 32 (D8/D9); a D9 neighbour attains 25.
+    Rounds 8–12 (D9 branch, target rank 26): all full images, all pure-sign images (kernel bound
+    k ≤ 25 − b), all non-sign images of rank ≥ 19 and several subimage ranges are excluded with
+    independent certificates; non-sign images of rank 7–18 remain open. D8 and E7 not started.
+  - **K14 (non-lattice, c = 32–48).** No construction exceeds 5c/8. Pure affine simple-current
+    extensions are lattice VOAs; all even-A inversion orbifolds obey the bound; arbitrary C4,1^8
+    and C2,1^16 extensions have exact rank 30 and 25; an E8,1 spectator adds exactly 5; both
+    compensated diagonal VOAs (A1,2^10 E7,1 A2,1 C^5 and the weight-ten example) have full rank
+    ≤ 20 at c = 32 and ≤ 25 at c = 40. Open: other affine extensions, mixed/odd-A root systems,
+    general order-three and diagonal orbifold families.
   - **Lean (Aristotle rounds 3–4, ported to v4.35).** New theorems: L under integral
     half-projectors with a toral defect; L when all bits vanish; the weighted sign-code branch;
     Chevalley–Warning anisotropy and type-zero extension at maximal rank; existence and structure

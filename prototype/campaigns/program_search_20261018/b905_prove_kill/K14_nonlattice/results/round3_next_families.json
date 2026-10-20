@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "A1_two_E8_budgets": [
+    {
+      "c": 32,
+      "A1_level_two_factors": 16,
+      "E8_level_one_factors": 1,
+      "existence": "Schellekens No.5 tensor E8 lattice factors",
+      "rank_lower_bound": 20,
+      "full_rank_exact": null
+    },
+    {
+      "c": 40,
+      "A1_level_two_factors": 16,
+      "E8_level_one_factors": 2,
+      "existence": "Schellekens No.5 tensor E8 lattice factors",
+      "rank_lower_bound": 25,
+      "full_rank_exact": null
+    }
+  ],
+  "E8_root_inner_product_histogram": {
+    "-2": 1,
+    "-1": 56,
+    "0": 126,
+    "1": 56,
+    "2": 1
+  },
+  "order_three_family": [
+    {
+      "c": 32,
+      "construction": "E8 three-cycle times root/3 inner shift, with E8 spectators",
+      "fixed_weight_one_dimension": 382,
+      "twisted_weight_one_dimension": 2,
+      "V1": "E8,3 + E7,1 + A1,9",
+      "permutation_twisted_minimum": "8/9",
+      "shift_twisted_minimum": "1/9",
+      "full_twisted_minimum": "1",
+      "full_anomaly_free_rank_upper_bound": 10,
+      "exact_rank": null,
+      "proof": "Inner anomaly embeds into E8^(2+m); the outer quotient has odd order"
+    },
+    {
+      "c": 40,
+      "construction": "E8 three-cycle times root/3 inner shift, with E8 spectators",
+      "fixed_weight_one_dimension": 630,
+      "twisted_weight_one_dimension": 2,
+      "V1": "E8,3 + E7,1 + A1,9 + E8,1",
+      "permutation_twisted_minimum": "8/9",
+      "shift_twisted_minimum": "1/9",
+      "full_twisted_minimum": "1",
+      "full_anomaly_free_rank_upper_bound": 15,
+      "exact_rank": null,
+      "proof": "Inner anomaly embeds into E8^(2+m); the outer quotient has odd order"
+    }
+  ],
+  "A3_eight_glue_generator": [
+    [
+      1,
+      0,
+      0,
+      0,
+      2,
+      3,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      1,
+      2,
+      3,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      3,
+      1,
+      2,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+    ]
+  ],
+  "A3_eight_minimum_glue_norm": "4",
+  "diagonal_family": [
+    {
+      "c": 32,
+      "construction": "Diagonal quantum involution on (A3^8 inversion) tensor E8, with E8 spectators",
+      "equivalent_inversion_roots": "A3^8 E8",
+      "V1": "A1,2^16 + D8,1",
+      "affine_central_charge": "32",
+      "V1_dimension": 168,
+      "diagonal_twisted_minimum": "3/2",
+      "full_rank_lower_bound": 20,
+      "full_rank_exact": null,
+      "scope": "Existence and attained lower bound; full enhanced automorphism upper bound remains open"
+    },
+    {
+      "c": 40,
+      "construction": "Diagonal quantum involution on (A3^8 inversion) tensor E8, with E8 spectators",
+      "equivalent_inversion_roots": "A3^8 E8^2 with inversion only on first E8",
+      "V1": "A1,2^16 + D8,1 + E8,1",
+      "affine_central_charge": "40",
+      "V1_dimension": 416,
+      "diagonal_twisted_minimum": "3/2",
+      "full_rank_lower_bound": 25,
+      "full_rank_exact": null,
+      "scope": "Existence and attained lower bound; full enhanced automorphism upper bound remains open"
+    }
+  ],
+  "smallest_charge_new_unresolved_extension": "c=32, A1,2^16 + D8,1 diagonal orbifold; not a minimality claim on Lie algebras",
+  "all_general_targets_complete": false
+}

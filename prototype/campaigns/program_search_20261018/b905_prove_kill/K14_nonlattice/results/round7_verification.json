@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "round": 7,
+  "S6_subgroups": 271,
+  "S6_classes": 11,
+  "direct_fixed_character_histogram": {
+    "(0, 5)": 1,
+    "(1, 3)": 60,
+    "(1, 4)": 15,
+    "(2, 2)": 120,
+    "(2, 3)": 45,
+    "(3, 1)": 15,
+    "(3, 2)": 15
+  },
+  "equality_centralizer_models_rechecked": 2,
+  "square_function_images_checked": 119,
+  "exact_completion_codimension_histogram": {
+    "0": 31,
+    "1": 73,
+    "2": 15
+  },
+  "support_orbits": [
+    {
+      "weight": 6,
+      "size": 448
+    },
+    {
+      "weight": 10,
+      "size": 448
+    }
+  ],
+  "all_central_decorations_covered": true,
+  "all_290_outer_upper_rows_checked": true,
+  "previously_open_KILL_rows_closed": 20,
+  "c32_full_interval": [
+    18,
+    20
+  ],
+  "c40_full_interval": [
+    23,
+    25
+  ],
+  "c48_two_spectator_interval": [
+    28,
+    30
+  ],
+  "six_support_KILL_excluded": true,
+  "complementary_KILL_excluded": true,
+  "entire_compensated_inner_family_from_X_KILL_excluded": true,
+  "exact_full_ranks_resolved": false,
+  "complete_lift_classification": false,
+  "complete_absolute_mixed_anomaly_table": false,
+  "exact_quantum_mixed_anomaly_derivative_proved": true,
+  "independent_arithmetic_methods": [
+    "direct quotient characters",
+    "quadratic Gauss sums",
+    "physical neighbour membership"
+  ],
+  "two_independent_VOA_methods_verified": false,
+  "kill_proposed": false,
+  "unrestricted_targets_1_to_4_complete": false
+}

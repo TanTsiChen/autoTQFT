@@ -1,0 +1,86 @@
+# K14 work items
+
+- [x] Inspect supplied reports and record an initial status.
+- [x] Screen affine factors and central-charge configurations using exact arithmetic.
+- [x] Check holomorphic simple-current extension obstructions.
+- [x] Exclude the seven homogeneous high-level A1 budgets by the Witt obstruction.
+- [x] Investigate the most promising existing non-lattice families and their central quotients.
+- [x] Bound all pure even-A lattice inversion orbifolds at charges 32, 40, and 48.
+- [x] Prove the uniform indecomposable ternary-glue bound for all n >= 12.
+- [x] Audit the KILL requirement: no counterexample was proposed; no two-method KILL certificate is claimed.
+- [x] Write K14_REPORT.tex with explicit proof scope and unresolved cases.
+- [x] Reproduce computations in instrMCPdev and update final_message.md.
+- [ ] Resolve general non-simple-current affine extensions and their full automorphism kernels.
+- [x] Round 2: classify E6^8 lattice glue and prove exact full anomaly-free rank 30 for its C4,1^8 inversion orbifold (inner rank 29).
+- [x] Round 2: resolve arbitrary conformal C4,1^8 extensions beyond the inversion construction (round 7: three pointed-extension presentations, all exact full rank 30).
+- [x] Round 2: classify D5^8 glue and prove exact full rank 25 for its C2,1^16 inversion orbifold, including 752 outer classes and five boundary cases.
+- [x] Audit the primary source for the length-80 triply-even code bound (Liu, Theorem 4.8); do not assume an all-length theorem.
+- [x] Round 2: resolve arbitrary conformal C2,1^16 extensions beyond the inversion construction (round 7: forced RM codes, full pointwise kernel, exact inner/full ranks 25/25).
+- [ ] Round 2: resolve D4,2, A1,2/E8 and mixed/odd-A configurations.
+- [x] Exclude exact lattice root systems A7^4 D4 and A7^4 A2^2 by discriminant forms.
+- [x] Construct and verify A7^4 A1^4 glue at c = 32, giving an actual unresolved D4,2^4 plus abelian-rank-four inversion VOA.
+- [x] Determine that c = 32 VOA's connected quotient, torus intersection and exact full anomaly-free rank using a certified outer envelope (inner 18, full 20).
+- [ ] Identify the exact outer quotient and all lifting relations, beyond what is needed for the proved rank.
+- [ ] Resolve the remaining mixed/odd-A and mixed E6-root inversion orbifolds.
+- [ ] Resolve general order-three and diagonal orbifold families, or find a verified KILL.
+- [x] Round 2: reproduce all new finite checks in instrMCPdev, rebuild the 14-page report, inspect rendered pages and refresh deliverable metadata.
+- [x] Round 3: classify all A7^4 A1^4 glues (six normalized choices, one isometry class).
+- [x] Round 3: exclude all full-root charge-40 constructions with five A7 factors.
+- [x] Round 3: derive the sqrt(2) D4 torus commutant and the common D4 center from the simple-current module code.
+- [x] Round 3: obtain exact rational inner-rank upper certificates and a rank-18 inner construction.
+- [x] Round 3: bound the full group by rank 20 using 808 elementary outer-envelope classes.
+- [x] Round 3: construct and certify rank 20, proving the exact full maximum; its inner intersection has rank 17 and its outer image rank 3.
+- [x] Round 3: independently check all 1,048,575 witness involutions by two fixed-lattice arithmetic routes (same VOA formula; no KILL claim).
+- [x] Round 3: exclude A7^4 A1^12 and all remaining full-root D4,2^m plus abelian inversion configurations at c = 32, 40.
+- [x] Round 3: reduce conformal A1,2/E8 budgets at c = 32, 40 to Schellekens No.5 products; retain the coupled-rank upper-bound question.
+- [x] Round 3: construct the compensated Z3 family E8,3 + E7,1 + A1,9 and bound its full rank by 10 (15 with an E8 spectator).
+- [x] Round 3: construct the diagonal frontier A1,2^16 + D8,1 and its E8 spectator, attaining 20 and 25.
+- [ ] Resolve unrestricted targets 1–4 (the earlier diagonal frontier and its c=40 spectator are closed in rounds 4 and 5).
+- [x] Round 3: independently verify new certificates, update the report, compile 21 pages and inspect the rendered pages.
+- [x] Round 4: determine the constructed A1,2^16 + D8,1 frontier's exact inner and full anomaly-free rank: 20/20.
+- [x] Round 4: derive the central quotient and outer envelope without assuming the full component extension splits.
+- [x] Round 4: close the six real outer boundary rows and all 35,802 nonreal class/translation/profile rows, including quaternionic s=1.
+- [x] Round 4: certify all 1,048,575 nonidentity elements of the rank-20 inner witness.
+- [x] Round 4: retain Spin-lift signs, impose multiplicity parity in all three four-dimensional profiles, and recover the rank bound by the paired-parity length-48 lemma; verify all nine profiles by signed matrices.
+- [x] Round 4: continue targets 1–4 beyond this frontier, retaining precise proof scopes.
+- [x] Round 4: classify the C4,1/E8 conformal budgets by holomorphic splitting and charge-24 uniqueness.
+- [x] Round 4: enumerate all 6,561 E8/3E8 cosets and five Weyl orbits; exclude all seven type-zero three-cycle classes at c=32,40, including full automorphism kernels.
+- [x] Round 4: construct the compensated type-one/type-one diagonal family A1,2^10 + E7,1 + A2,1 + C^5 at c=32, and its c=40 E8 companion.
+- [x] Round 4: reduce regular extensions with an unenhanced D8,1 ideal to diagonal orbifolds of charge-24 holomorphic VOAs tensor E8.
+- [ ] Determine the new compensated diagonal family's full group and anomaly-free rank, including its charge-three coset and rank-five torus.
+- [x] Prove the coupled upper bounds for the c=40 E8 spectator of the resolved A1,2^16 D8,1 frontier and the small-factor/E8 products (round 5 universal spectator theorem).
+- [x] Round 4: reproduce the full check suite in instrMCPdev, rebuild and visually inspect the 30-page report, and refresh deliverable metadata.
+- [x] Round 5: recover the compensated diagonal VOA's exact cocharacter lattice and derived-group central kernel from all orbifold charge sectors.
+- [x] Round 5: determine the exact toral anomaly-free ranks 17 and 21, the central five-torus rank 4, and verify all 131,071 elements of a rank-17 toral witness by two arithmetic routes.
+- [x] Round 5: recover the compensated family's pointwise kernel and exact outer quotient S6 x C2; do not assume the full component extension splits.
+- [x] Round 5: prove the universal E8 spectator theorem, including the exceptional F_{2,3} anomaly model and all 512 partial singular graphs.
+- [x] Round 5: close the c=40 A1,2^16 D8,1 E8,1 spectator at exact inner/full rank 25/25.
+- [x] Round 5: close the A1,2^16/E8 and C4,1^4/E8 products at exact inner/full ranks 20 and 25, including exchange of two E8 factors.
+- [x] Round 5: prove that rank-15 anomaly-free inner subgroups of X are self-centralizing; use quantum normalization to exclude an inner KILL in the compensated pair (upper bounds 19 and 24).
+- [x] Round 5: close all non-lattice Z3 orbifolds of E8^4 and E8^5; trivial-permutation cases remain lattice VOAs.
+- [x] Round 5: construct the complementary weight-ten diagonal family with dimension 164 and a charge-five coset.
+- [x] Round 5: derive the E7,1 A2,1 replacement reduction to a charge-24 holomorphic VOA with a specified rank-one lattice embedding, under explicit regularity and positive-module-weight hypotheses.
+- [ ] Round 5: determine the compensated family's nontoral inner maximum and full maximum; its companion has exactly five more ranks, but neither numerical maximum is yet proved.
+- [ ] Round 5: complete the remaining unrestricted targets 1–4; retain the distinction between product theorems and orbifold theorems.
+- [x] Round 5: reproduce all new certificates, rebuild and inspect the 36-page report, and refresh deliverable metadata; keep the compensated full-rank priority explicitly incomplete.
+- [x] Round 6: enumerate all 1,322 elementary subgroups of S6 x C2 in 40 full-group conjugacy classes; independently match GAP and direct permutation enumeration.
+- [x] Round 6: identify the central anomaly radical C2^5 and use central completion to exclude a full-group KILL in the six-support pair: full ranks at most 20 and 25.
+- [x] Round 6: compute the complementary odd-norm Cartan neighbour, exact toral rank 17, and the W(D6) outer quotient, including its exceptional S6 module identification.
+- [x] Round 6: enumerate all 50,969 elementary subgroups of W(D6) in 290 classes; independently match GAP and direct signed-permutation enumeration.
+- [x] Round 6: exhaust the 310 derived-A1 rank-three commutator spaces in ten orbits, including cubic anomaly restrictions; no construction improves the toral lower bound.
+- [x] Round 6: classify the two anomalous inner X conjugacy classes (448 supports each) and identify both concrete charge-24 lattice replacements.
+- [x] Round 6: extend both toral rank-17 witnesses by a Cartan-inverting outer involution; prove all 262,143 involutions have type zero, attaining full rank 18 and companion rank 23.
+- [x] Round 6: prove the complementary inner upper bound 19 and full upper bound 24, and isolate the 20 outer-image rows still permitting a KILL.
+- [ ] Round 6: determine the exact full ranks of both compensated pairs; the six-support KILL is excluded, but its rank interval is still 18–20, not an exact maximum.
+- [ ] Round 6: classify disconnected lifts and their full mixed twisted-module anomalies, including the complementary weight-ten example.
+- [x] Round 6: reproduce all new certificates in instrMCPdev, update the report and status, and visually verify the rendered 41-page report.
+- [x] Round 7: prove the full anomalous-parent centralizer bound 14, including all 271 elementary subgroups of S6 in eleven classes.
+- [x] Round 7: prove the E7/A1 central spectral-flow identity for every involution, including disconnected and decorated lifts.
+- [x] Round 7: verify all 119 joint square-function images and prove quantum completion loses at most one rank.
+- [x] Round 7: exclude the complementary weight-ten KILL; improve its full intervals to 18–20 and 23–25 and close all twenty formerly dangerous outer-image rows.
+- [x] Round 7: prove a general intrinsic-E7/A1 quantum-completion criterion and close all 896 compensated inner supports of Schellekens No. 5, with central decorations and up to two E8 spectators.
+- [ ] Round 7: determine exact numerical ranks and full lift/absolute mixed-anomaly tables; these are not required for the new no-KILL theorem.
+- [x] Round 7: reduce arbitrary conformal C4,1^8 extensions to E6^8 by bosonic-current induction, retain the crossed extension, and prove exact full rank 30 for all three presentations.
+- [x] Round 7: determine the RM(2,4) connected kernel and exact inner rank 25 for every conformal C2,1^16 extension, without assuming lattice inversion.
+- [x] Round 7: determine the full pointwise kernel for arbitrary conformal C2,1^16 extensions using Lam--Yamauchi's frame-stabilizer criterion; verify both 2,048 block characters and the rank-75 system on the 80-coordinate frame, proving exact full rank 25.
+- [x] Round 7: reproduce the expanded checks in instrMCPdev, rebuild and inspect the 50-page report, and refresh deliverable metadata.

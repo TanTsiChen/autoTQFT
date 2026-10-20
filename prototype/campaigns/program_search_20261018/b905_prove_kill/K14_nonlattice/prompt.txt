@@ -1,0 +1,24 @@
+You are a VOA classification expert (holomorphic VOAs, Z_n orbifold constructions, Lie algebras of weight one, automorphism groups). GOAL: KILL B905 with a NON-LATTICE holomorphic VOA at c = 32, 40 or 48, or show why this whole class obeys the bound. Write code only in this directory. Use the instrMCPdev environment; GAP is at ../K1/gap (read-only). Network access is enabled. Keep every process under 4 GB of RAM; the machine is shared.
+
+B905: a holomorphic VOA W of central charge c has anomaly-free elementary abelian 2-rank r ≤ 5c/8. Anomaly-free for (Z/2)^r means every involution's twisted module has L0-weights in (1/2)Z; cyclic restrictions detect the full anomaly.
+
+State of play (inputs/):
+- c ≤ 24 is settled. At c = 24, K6 handled the non-lattice VOAs via Aut(V) = Inn(V).Out(V), with V_1 and level data.
+- Lattice c = 32 is nearly closed (K12).
+- Orbifolds built from V♮, E8, BW32 and semispin pieces were checked in K13; all attain exactly 5c/8 or less.
+
+NOT yet covered: non-lattice holomorphic VOAs at c ≥ 32 whose weight-one Lie algebra V_1 is LARGE, with many A1/A3/D4/C_n factors at levels that make many inner involutions anomaly-free. Examples:
+- Z_2 and Z_3 orbifolds of lattice VOAs at c = 32 and 40 (Möller–Scheithauer style, generalized deep holes at higher c);
+- simple-current extensions of tensor products of affine VOAs at c = 32 (e.g. A1,k^n, C_n at level 1, D4,2^m) chosen so that the extension is holomorphic;
+- tensor products of c = 24 Schellekens VOAs with c = 8 or 16 pieces, then orbifolded by diagonal involutions.
+
+Method (as in K6):
+- inner part: the maximal anomaly-free elementary abelian 2-subgroup of the connected group exp(V_1), using its 2-local structure and the levels (anomaly of an inner involution = conformal weight of its twisted module mod 1/2, computable from the coweight and the levels);
+- outer part: the 2-rank of Out from the decomposition of V as a V_1-module.
+Search for configurations with r > 5c/8. Prioritize families whose inner 2-rank grows faster than 5/8 per unit of c: many small factors at high level. Check heuristically first, then exactly.
+
+Deliverables, written in this directory:
+- K14_REPORT.tex;
+- scripts and results/;
+- final_message.md, under 2,500 characters, written early and updated, beginning with "STATUS: KILLED" or "STATUS: NOT-KILLED best=<c:r list>".
+A KILL needs every involution's twisted weight verified by two independent methods.

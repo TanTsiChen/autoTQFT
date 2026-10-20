@@ -1,0 +1,818 @@
+{
+  "status": "PASS",
+  "inner_anomaly_free_rank": 18,
+  "projective_upper_bound": 14,
+  "classical_profiles_checked": 54,
+  "covering_embeddings": [
+    {
+      "profile": "real_0",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_0",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_0",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_0",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_0",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_0",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        30,
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        6,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        5,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        6,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        5,
+        7,
+        11,
+        19
+      ]
+    },
+    {
+      "profile": "real_1",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 3,
+      "basis_images": [
+        1,
+        2,
+        7,
+        11,
+        19
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_2",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "real_3",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 3,
+      "basis_images": [
+        3,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 3,
+      "basis_images": [
+        7,
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 3,
+      "basis_images": [
+        4,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 3,
+      "basis_images": [
+        7,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 3,
+      "basis_images": [
+        4,
+        7,
+        11,
+        19
+      ]
+    },
+    {
+      "profile": "complex_0",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 3,
+      "basis_images": [
+        3,
+        7,
+        11,
+        19
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_1",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        12,
+        16
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "complex_2",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        1,
+        2,
+        4,
+        8,
+        48
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_1",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        16
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        1,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        1,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        2,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        2,
+        3
+      ],
+      "model": 2,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        3,
+        1
+      ],
+      "model": 0,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    },
+    {
+      "profile": "quaternionic_2",
+      "center_images": [
+        3,
+        2
+      ],
+      "model": 1,
+      "basis_images": [
+        3,
+        13,
+        16,
+        32
+      ]
+    }
+  ],
+  "witness_pair_basis": [
+    33,
+    66,
+    12,
+    20,
+    132,
+    260,
+    516
+  ],
+  "native_center_change": [
+    1,
+    2
+  ],
+  "witness_projective_rank": 14,
+  "torus_two_rank": 4,
+  "witness_elements_including_identity": 262144,
+  "method_1": "Lift-square quadratic maps and level-two Li anomaly",
+  "method_2": "Signed orthogonal eigenvalue counts; torus norm parity"
+}

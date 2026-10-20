@@ -1,0 +1,10 @@
+CONTINUATION, round 2. Read K14_REPORT.tex, final_message.md, TODO.md and results/. Same rules as prompt.txt (write only here; instrMCPdev; GAP at ../K1/gap read-only; each process < 4 GB; a KILL needs every involution's twisted weight verified by two independent methods).
+
+Round 1 proved: pure affine simple-current extensions are lattice VOAs; seven high-level A1 budgets fail the Witt obstruction; all A_(2a)^m inversion orbifolds at c = 32, 40, 48 obey the bound (uniform proof for indecomposable A2^n, n >= 12; 175 ternary codes cross-checked).
+
+Round 2 targets, ONE AT A TIME, in this order (highest kill potential first):
+1. Configurations with many small factors where inner 2-rank can grow fastest: C4,1^8, C2,1^16-type, D4,2^m, A1,2^n mixed with E8, and odd-A / mixed-A root systems at c = 32 and 40. For each decide existence of a holomorphic extension (Witt/ glue-code/ dimension-formula constraints) and the exact anomaly-free 2-rank including outer automorphisms.
+2. Z3 orbifolds of lattice VOAs at c = 32 and 40 (generalized deep-hole construction): which V_1 arise, and their 2-ranks.
+3. Tensor products of c = 24 Schellekens VOAs with c = 8/16 pieces, orbifolded by diagonal involutions: bound the 2-rank via Inn/Out structure.
+4. General non-simple-current extensions: prove a structural bound, or isolate the smallest unresolved configuration.
+Look for any configuration with r > 5c/8 (21 at c = 32, 26 at c = 40, 31 at c = 48). Keep final_message.md updated with the same status-line convention.

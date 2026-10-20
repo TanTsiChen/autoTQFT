@@ -1,0 +1,61 @@
+VERIFY 0
+0 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 1
+mixed image words 100 verified
+mixed image words 200 verified
+1 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 2
+mixed image words 100 verified
+mixed image words 200 verified
+2 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 3
+mixed image words 100 verified
+mixed image words 200 verified
+3 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 4
+mixed image words 100 verified
+mixed image words 200 verified
+4 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 5
+5 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 6
+mixed image words 100 verified
+mixed image words 200 verified
+Traceback (most recent call last):
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 137, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 124, in main
+    result=verify(c,anomaly_path if c['mixed_consistent'] else None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/b905-kill/K13/scripts/verify_round11_d9_phase.py", line 111, in verify
+    completed=subprocess.run([str(ROOT/'results/round10_check_rup'),str(cnf),str(proof)],capture_output=True,text=True,check=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/miniforge3/envs/instrMCPdev/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<work>/b905-kill/K13/results/round10_check_rup', '<work>/b905-kill/K13/results/round11_d9_rank20_anomaly_6.cnf', '<work>/b905-kill/K13/results/round11_d9_rank20_anomaly_6.rup']' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+  File "<home>/miniforge3/envs/instrMCPdev/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<home>/miniforge3/envs/instrMCPdev/bin/python', 'scripts/verify_round11_d9_phase.py', '--index', '6']' returned non-zero exit status 1.
+VERIFY 6
+mixed image words 100 verified
+mixed image words 200 verified
+6 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 7
+mixed image words 100 verified
+mixed image words 200 verified
+7 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 8
+mixed image words 100 verified
+mixed image words 200 verified
+8 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 9
+mixed image words 100 verified
+mixed image words 200 verified
+9 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL
+VERIFY 10
+mixed image words 100 verified
+mixed image words 200 verified
+10 PASS_NO_ANOMALY_FREE_LIFT_WITH_REQUIRED_FULL_KERNEL

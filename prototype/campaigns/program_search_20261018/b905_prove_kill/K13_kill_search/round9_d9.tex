@@ -1,0 +1,154 @@
+\section{Round 9: a complete signed-section cover, but no D9 maximum}
+\label{roundnined9}
+The requested exact maximum is not established.  In particular rank 26
+is neither constructed nor excluded for the full $D_9$ branch.  The
+preserved ledger still has $175/175$ closed classes, and
+$\texttt{bw40\_branches\_closed=0/4}$.  Following the specified order,
+$D_8$, the two $E_7$ branches, and the base maximum are not advanced
+past this unresolved step.  No exact maximum is assigned to any of the
+59 permutation-quotient classes.
+
+The new computation is not confined to the round-8 witness.  It solves
+the signed \emph{lattice} section problem over every quotient class,
+obtains a cover by 516 containing elementary lattice images, and checks
+the complete VOA lift equations for each containing image.  A cover by
+containing lattice images is different from a cover by liftable elementary
+VOA completions: passing to a proper lattice subimage can remove a lift
+obstruction and increase the available toral kernel.
+
+\subsection{All signed sections over every quotient class}
+Use the archived basis, frame, and matrices $A=BF^{-1}$, $Z=4A$,
+$Q=A^{-1}$.  Write $D\cong\F_2^{24}$ for the full sign kernel.  For
+each of the 59 saved elementary groups $H\leq\operatorname{GL}(5,2)$,
+choose its saved independent permutation generators $p_1,\ldots,p_h$.
+A signed section generator has form
+\[
+ S_i=A\operatorname{diag}((-1)^{s_i})P_iA^{-1},\qquad s_i\in\F_2^{40}.
+\]
+Its integrality constraints are exactly the round-8 binary equations.
+With $(p^*s)_k=s_{p(k)}$, elementary squares and commutators add
+\[
+ (1+p_i^*)s_i=0,\qquad
+ (1+p_j^*)s_i+(1+p_i^*)s_j=0.
+\]
+These equations are affine linear in $40h$ variables.  All 59 systems
+are consistent.  The artifact saves a particular solution and a complete
+homogeneous basis for each system, rather than choosing only one signed
+representative of a quotient generator.
+
+Let $D^H$ be the invariant sign space.  Replacing $s_i$ by
+$s_i+d_i$, with $d_i\in D^H$, does not change the containing group
+\[
+ B(H,s)=\langle D^H,S_1,\ldots,S_h\rangle.
+\]
+Conjugation by a sign $d\in D$ changes $s_i$ by $(1+p_i^*)d$.
+Both changes lie in the homogeneous solution space.  Quotienting by
+their \emph{combined} span leaves dimension $e$ between zero and six.
+All $2^e$ remaining representatives are retained; there is no sampling
+or imposed cutoff.  Their counts sum to 516.
+
+To prove coverage, let $B$ be any elementary lattice image whose
+permutation image is conjugate to $H$.  Its kernel in $D$ lies in $D^H$.
+Since $B$ is elementary, the surjection $B\to H$ splits as a map of
+binary vector spaces.  A chosen section satisfies the displayed
+equations.  Sign conjugation and invariant translations put it in a
+saved representative without changing the requisite containment.
+Consequently $B$ is conjugate to a subgroup of a saved $B(H,s)$.
+The 516 groups are a cover, not an assertion of 516 distinct conjugacy
+classes under the full normalizer of $H$.
+
+\subsection{Complete lift equations for the containing images}
+Every containing image includes scalar negation.  Normalize its VOA
+lift to canonical negation by torus conjugation.  The other phases
+are then signs, so the saved square and commutator systems cover
+arbitrary original phase denominators for actions surjecting onto
+that entire image.
+
+Of the 516 systems, 398 are inconsistent.  Each exclusion has explicit
+equations whose XOR is $0=1$.  The other 118 have complete affine phase
+spaces.  For each consistent system calculate
+\[
+ F_B=(N/2N)^B.
+\]
+All 118 restricted toral quadratic forms happen to vanish identically.
+The maximum \emph{ordinary} elementary lift rank over the full image is
+therefore exactly $\dim B+\dim F_B$: every lift can be enlarged by all
+of the fixed toral involutions.  This gives an anomaly-free rank upper
+bound at most 25 for 105 images.  Thirteen remaining full-image bounds
+are 26, 27, or 28.  Their phase spaces have not been solved for the
+complete anomaly.  The following table gives a record for every
+quotient class, including those with no remaining full-image candidate.
+\input{results/round9_d9_classes_table.tex}
+
+\paragraph{Why this does not close a class.}
+Neither a contradiction for $B(H,s)$ nor the dimension bound for its
+fixed torus is inherited as an upper bound for all proper subimages.
+For example the trivial permutation class has containing image $D$;
+its full lift equations are inconsistent, while the existing rank-25
+witness has sign image properly inside $D$.  Thus the zero in that
+class's last table column cannot be interpreted as a rank-26 exclusion.
+All compatible proper subimages, their phases, and their larger fixed
+tori remain part of the exact-maximum obligation.
+
+\subsection{Quadraticity on a coset does not imply a quadratic global anomaly}
+There is an explicit counterexample to a single quadratic-form model
+of the entire lift problem, already over the trivial permutation class.
+Let $T[2]\cong N/2N$ be the toral involutions and let $z$ be canonical
+negation.  They generate an elementary group of ordinary rank 41.
+Its anomaly is
+\[
+ a(v,z)=(1+z)q(v),\qquad q(v)=v^2/2\pmod2.
+\]
+Indeed toral involutions have anomaly $q(v)$, whereas every element
+with isometry $-I$ has numerator 40 and anomaly $40/4=0\pmod2$.
+The saved hyperbolic pair $u,v\in N/2N$ satisfies
+$q(u)=q(v)=0$ and $(u,v)=1\pmod2$.  On
+$\langle t_u,t_v,z\rangle$ the anomaly is therefore
+\[
+                         xy+xyz.
+\]
+Its third finite difference is one.  All eight values are checked
+both by ambient toral norms and by the saturated fixed-lattice
+inverse-Gram formula.  In particular this is a cubic function in
+the actual $D_9$ branch, not merely an abstract cubic example.
+Quadraticity on a fixed isometry's toral phase coset remains valid;
+it does not justify applying a single Witt-index computation to
+the whole quotient preimage.
+
+The preimage kernel is also not a central extension kernel.  Choose
+the saved eighth-order character $t\in T_J$.  Both $t$ and $z$ map
+trivially to $\operatorname{GL}(5,2)$, but
+$[z,t]=t^{-2}$ has order four.  These are explicit eighth-root phase
+vectors in the certificate.  An elementary subgroup's own kernel is
+central within that subgroup; determining which ambient elements
+can belong to it still requires the compatibility equations.
+
+For completeness, the same calculation determines two small global
+subfamilies exactly.  With trivial lattice image the maximum is 20.
+With lattice image contained in $\{I,-I\}$ the maximum is 21.
+The upper bound is the toral Witt index 20 plus one, and the saved
+twenty-dimensional singular torus together with $z$ attains it.
+These statements do not bound the other sign images in quotient
+class zero.
+
+\subsection{Verification and remaining work}
+The separate verifier reconstructs the uncompressed 1,600 integrality
+equations per permutation, uses low-pivot binary reduction to check
+every complete solution space, and verifies every member of the
+516-image cover.  It recomputes all 398 lift contradictions and all
+118 complete lift spaces, including their fixed tori.  It imports
+none of the round-9 producers.  Its peak resident memory is below
+150 MiB; the producers also remain below that bound.  The scripts
+run in \texttt{instrMCPdev}.  The outputs are
+\path{results/round9_d9_sections.json},
+\path{results/round9_d9_full_images.json},
+\path{results/round9_d9_quadratic_scope.json}, and
+\path{results/round9_d9_verification.json}.
+
+This round supplies exact reductions and exclusions for specified
+full images, not the requested maximum per quotient class.  The
+remaining problem includes both the thirteen full-image anomaly
+systems and compatible lifts of proper subimages throughout the
+cover.  The original rank-25 lower bound is retained; no new KILL,
+no D9 maximum, no later BW40 branch closure, and no base maximum
+25 are claimed.

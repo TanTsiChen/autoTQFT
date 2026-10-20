@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "next_target": "D4,2 and odd/mixed-A inversion systems",
+  "realized_unresolved": {
+    "c": 32,
+    "root_system": "A7^4 A1^4",
+    "glue_generators": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        6,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        6,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "glue_order": 256,
+    "minimum_nonzero_glue_norm": "4",
+    "V1": "D4,2^4 plus a four-dimensional abelian summand",
+    "V1_dimension": 116,
+    "V1_rank": 20,
+    "orbifold_twisted_oscillator_weight": "2",
+    "kill_threshold": 21,
+    "exact_anomaly_free_rank": null,
+    "missing": "Full connected quotient, outer kernel and all-involution anomaly analysis"
+  },
+  "excluded_lattice_root_systems": [
+    "A7^4 D4",
+    "A7^4 A2^2"
+  ],
+  "a7_four_d4_isotropic_elements": 320,
+  "a7_four_d4_odd_isotropic_elements": 0,
+  "c40_five_a7_residual_checks": [
+    {
+      "root": "A5",
+      "determinant": 196608,
+      "square": false
+    },
+    {
+      "root": "D5",
+      "determinant": 131072,
+      "square": false
+    },
+    {
+      "root": "A4 A1",
+      "determinant": 327680,
+      "square": false
+    },
+    {
+      "root": "D4 A1",
+      "determinant": 262144,
+      "square": true
+    },
+    {
+      "root": "A3 A2",
+      "determinant": 393216,
+      "square": false
+    },
+    {
+      "root": "A3 A1^2",
+      "determinant": 524288,
+      "square": false
+    },
+    {
+      "root": "A2^2 A1",
+      "determinant": 589824,
+      "square": true
+    },
+    {
+      "root": "A2 A1^3",
+      "determinant": 786432,
+      "square": false
+    },
+    {
+      "root": "A1^5",
+      "determinant": 1048576,
+      "square": true
+    }
+  ],
+  "scope": "No exclusion of arbitrary non-simple-current affine extensions is inferred"
+}

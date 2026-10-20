@@ -1,0 +1,3 @@
+CONTINUATION, round 4. Read K14_REPORT.tex, final_message.md, TODO.md and results/. Same rules as prompt.txt (write only here; instrMCPdev; GAP at ../K1/gap read-only; processes < 4 GB; a KILL needs every involution verified by two independent methods).
+
+Round 3: D4,2^4 + C^4 (A7^4 A1^4) has exact full rank 20; other D4,2^m + torus configurations at c = 32, 40 are excluded. Next explicit open case: A1,2^16 + D8,1 at c = 32 (attains 20; rank 21 is a KILL). Determine its exact full rank, then continue through targets 1–4 of prompt2.txt (small-factor configurations, Z3 orbifolds, diagonal orbifolds of Schellekens products, general non-simple-current extensions), working continuously, not stopping after one case. Same status-line convention.

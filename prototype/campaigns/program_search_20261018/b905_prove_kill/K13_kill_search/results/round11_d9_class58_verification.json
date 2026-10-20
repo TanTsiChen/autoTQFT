@@ -1,0 +1,16 @@
+{
+  "status": "PASS_ALL_2097151_CLASS58_HYPERPLANES_HAVE_NO_ELEMENTARY_LIFT",
+  "hyperplanes_excluded": 2097151,
+  "normalizers_verified": 14,
+  "orbits_verified": 109,
+  "binary_contradiction_rows_verified": 4344,
+  "eighth_root_contradiction_rows_verified": 15431,
+  "full_branch_closed": false,
+  "proper_subimage_enumeration_complete": false,
+  "maximum_resident_set_bytes": 168476672,
+  "source_sha256": {
+    "results/round11_d9_class58.json": "0356c2d54d13dc902796ddf2230b7deee0bdbbd05d1b6b585dacd187ebca782b",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b"
+  }
+}

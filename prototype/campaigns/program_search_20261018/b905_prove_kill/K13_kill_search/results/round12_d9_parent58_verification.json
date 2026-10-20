@@ -1,0 +1,91 @@
+{
+  "status": "PASS_PARENT58_COVER_AND_LIFT_REDUCTION",
+  "core_rank11_subspaces_covered": 11180715,
+  "ordered_pair_representatives": 2744,
+  "plane_representatives": 560,
+  "core_lift_exclusions": 557,
+  "remaining_core_images": 532,
+  "root_graph_representatives": 165,
+  "root_graph_lift_exclusions": 162,
+  "verified_conjugate_destinations": [
+    [
+      54,
+      40,
+      19
+    ],
+    [
+      109,
+      37,
+      20
+    ],
+    [
+      164,
+      54,
+      20
+    ]
+  ],
+  "parent_inclusions": {
+    "54": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768,
+      65536,
+      131072,
+      262144,
+      524288
+    ],
+    "55": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768,
+      65536,
+      131072,
+      524288,
+      1310720
+    ]
+  },
+  "contradiction_rows": {
+    "8": 102827,
+    "2": 18433
+  },
+  "last_general_phase_excluded": true,
+  "full_branch_closed": false,
+  "maximum_resident_set_bytes": 260472832,
+  "source_sha256": {
+    "results/round12_d9_parent58_cover.json": "2dbec7f890a25f52806f234efd8c5796b4478ba2f9a69a5905365a5d55ef52d5",
+    "results/round12_d9_parent58_lifts.json": "8a0b2d48bbd41ed87517c9101106e68406c554e30d6de9c24696cecb73687ab0",
+    "results/round12_d9_parent58_extensions.json": "51e31171afc28047176cc6cde476e4ff070714355a24e0a53740b043e7274095",
+    "results/round12_d9_conjugacy.json": "4a47bf2dd232a04eadd22851fe57212f1887ee97cef3076685839af0da0e5c2c",
+    "results/round11_d9_class58.json": "0356c2d54d13dc902796ddf2230b7deee0bdbbd05d1b6b585dacd187ebca782b",
+    "results/round9_d9_full_images.json": "3d9e3982abfcdf3449f737cb631c393db37687d5c0698bcbcac49265662d3c4b",
+    "results/round6_bw40_d9.json": "149c492ef9a9904c1eb0ad25fc7d9b5cbcd3459aa563c1084093a184cfeef35b",
+    "results/round8_d9_frame.json": "8556a2cb96cae1bec5edad7ff1036df74a925030f35ece57f4fbbfdc47bef4aa",
+    "results/round12_d9_general_phase_verification.json": "1f25ab97aa9aeaa67a2cfe5edc015a3c819810b1aeea585457c9844943a0196c"
+  }
+}

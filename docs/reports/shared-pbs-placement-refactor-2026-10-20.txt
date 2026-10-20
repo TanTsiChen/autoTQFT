@@ -434,3 +434,48 @@ exports, YAML/JSON and host lists keep their literal checks. Seven new positive
 and adverse examples bring the passing self-test to 80 cluster cases and 21
 email cases, with its delta/history controls intact. The actual main-delta
 history scan passes. No history was rewritten or scan scope bypassed.
+
+
+Configured observer peer receiving — 2026-10-20
+
+The independent review on a8aa7ab73 supplied another executable counterexample:
+exclusive startup counted a concurrent invocation of the same configured
+observer as resident scientific work. The earlier startup-controller ancestry
+repair did not recognize that peer. A new retained-shell control reproduces
+exit125 and an unstarted payload for the custom peer, while a standard collector
+peer succeeds. A second valid observation policy on that same program also
+reproduces the refusal. This finding is tracked under issue346; passing earlier
+suites did not cover it.
+
+The existing shared collector now receives the selected custom program and its
+one settings operand privately through the observer invocation. It checks its
+own procfs command against that declaration before recognizing peers with the
+same actual program/interpreter prefix, executable identity, account and a
+valid policy operand. The ordinary thirty-second process lifetime remains.
+The same declared launch qualifies its dedicated shell even when procfs shows
+the shebang interpreter. This applies to preflight and startup, uses the same
+transport owner and adds no observer registry or scientific classification.
+
+The maintained composed control has three positive cases (standard collector,
+same custom program, different valid policy) and nine adverse cases (research
+program, extra operand, malformed policy, wrong executable, age, account, child
+work, missing declaration and changed declared program). It executes actual
+submission/startup fixtures with synthetic idle procfs and reopens each
+successful original without another qsub. Existing parent/ancestor/spooled
+shell controls also pass; both private contexts are absent from the payload.
+Physical CPU and memory totals remain unfiltered.
+
+The broad run exercised179 Python cases:178 passed and one transport assertion
+still expected the observer to be argv[0]. That assertion now checks the actual
+selected program operand on the common transport, accommodating its private
+environment declaration. All four final direct/hosted/peer controls pass in
+12.073s, including that corrected assertion. The selected full-chain gate
+passes. The initial fixture also canonicalized an alias differently from its
+real invocation; this fixture-only mismatch was corrected before these final
+runs. No production assertion or failed scientific result was suppressed.
+
+These are portable controls, not live custom-observer site qualification or
+proof against deliberate process impersonation. Standard observation remains
+unchanged, old accepted scripts keep their producing bytes, and active science
+and deployed controllers are not modified. Independent confirmation of the new
+published heads and the remaining346/400/246 receiving retain separate scopes.

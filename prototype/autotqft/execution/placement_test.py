@@ -624,6 +624,7 @@ class PlacementTest(unittest.TestCase):
         self.cluster.launcher_python = sys.executable
         self.cluster.memory_reservation_bytes = 128*1024**3
         code = ('import os\nfrom pathlib import Path\nassert '+repr(placement.STARTUP_CONTEXT)+
+                ' not in os.environ\nassert '+repr(placement.OBSERVER_COMMAND)+
                 ' not in os.environ\nPath("payload").write_text("started")')
         job = self.submit(name='custom', sharing='exclusive', code=code)
         self.assertEqual(pbs.inspect(self.cluster, job)['status'], 'completed')
@@ -654,6 +655,39 @@ class PlacementTest(unittest.TestCase):
                 self.assertEqual(facts['startup']['status'], 'busy')
                 self.assertGreater(facts['startup']['observation']['other_process_count'], 0)
                 self.assertFalse((self.root/'payload').exists())
+
+    def test_custom_observer_peers_remain_controls_without_hiding_research(self):
+        self.cluster.destinations['default']['observer'] = [collecting_observer(self.root)]
+        self.cluster.launcher_python = sys.executable
+        self.cluster.memory_reservation_bytes = 128*1024**3
+        code = 'from pathlib import Path; Path("payload").open("x").write("once")'
+        for index, mode in enumerate(('peer-standard', 'peer-custom', 'peer-policy',
+                                      'peer-research', 'peer-operand', 'peer-malformed-policy',
+                                      'peer-executable', 'peer-old', 'peer-user', 'peer-child',
+                                      'peer-missing-context', 'peer-changed-program')):
+            with self.subTest(mode=mode):
+                (self.root/'collector-case').write_text(mode)
+                if mode in ('peer-standard', 'peer-custom', 'peer-policy'):
+                    (self.root/'peer-preflight').touch()
+                else:
+                    (self.root/'peer-preflight').unlink(missing_ok=True)
+                job = self.submit(name='peer'+str(index), sharing='exclusive', code=code)
+                facts = pbs.inspect(self.cluster, job)
+                if mode in ('peer-standard', 'peer-custom', 'peer-policy'):
+                    self.assertEqual(facts['status'], 'completed', facts)
+                    self.assertEqual(facts['startup']['observation']['other_process_count'], 0)
+                    self.assertEqual((self.root/'payload').read_text(), 'once')
+                    original = {name: Path(job, name).read_bytes() for name in ('request.json', 'job_id', 'run.sh')}
+                    self.assertEqual(self.submit(name='peer'+str(index), sharing='exclusive', code=code), job)
+                    self.assertEqual({name: Path(job, name).read_bytes() for name in original}, original)
+                    (self.root/'payload').unlink()
+                else:
+                    self.assertEqual(facts['status'], 'failed', facts)
+                    self.assertEqual(facts['command_exit']['exit_code'], 125)
+                    self.assertIsNone(facts['command_exit']['started_at'])
+                    self.assertGreater(facts['startup']['observation']['other_process_count'], 0)
+                    self.assertFalse((self.root/'payload').exists())
+        self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 12)
 
     def test_concurrent_observer_transports_do_not_hide_sibling_or_descendant_work(self):
         proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'pressure').mkdir()

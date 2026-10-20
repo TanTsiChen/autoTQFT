@@ -1,5 +1,10 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/central-square-2026-10-19/diagnostic.py,claim-scoped
+docs/reports/evidence/central-square-2026-10-19/diagnostic_test.py,claim-scoped
+docs/reports/evidence/central-square-2026-10-19/original_gauge.jl,claim-scoped
+docs/reports/evidence/central-square-2026-10-19/paired_replay.py,claim-scoped
+docs/reports/evidence/central-square-2026-10-19/paired_splitting.jl,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/method.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/run.py,claim-scoped
 docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped

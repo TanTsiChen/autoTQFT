@@ -94,6 +94,34 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertNotIn('-A',outer)
         self.assertEqual(run.call_args.kwargs['input'],'payload')
 
+    def test_default_compute_route_preserves_fqdn_through_new_submission(self):
+        self.compute_fqdn = self.hostname+'.example.invalid'
+        settings = placement_profile(self.root, {'default': self.compute_fqdn})
+        del settings['destinations']['default']['ssh_hops']
+        arguments = dict(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+            compute_host=self.compute_fqdn, login_hosts=['login.example.invalid'], walltime_seconds=60, **settings)
+        self.cluster = pbs.Cluster(**arguments)
+        self.assertEqual(self.cluster.destinations['default']['compute_host'], self.hostname)
+        (self.root/'defer-command').touch()
+        original = pbs.Cluster.run
+        routes = []
+        def resolver(cluster, args, **options):
+            if args[0] == 'ssh':
+                routes.append(args[-2])
+                if args[-2] != self.compute_fqdn:
+                    raise subprocess.CalledProcessError(255, ['ssh'], stderr='Short names do not resolve here.')
+                return original(cluster, shlex.split(args[-1]), **options)
+            return original(cluster, args, **options)
+        with patch.object(pbs.Cluster, 'run', resolver):
+            directory = self.submit()
+        self.assertEqual(routes, [self.compute_fqdn])
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+        self.assertEqual(json.loads(Path(directory, 'request.json').read_text())['compute_host'], self.hostname)
+        # The normalized common profile may be serialized and reconstructed by
+        # an adapter; its effective transport must survive that round trip.
+        again = pbs.Cluster(**dict(arguments, destinations=self.cluster.destinations))
+        self.assertEqual(again.destinations['default']['ssh_hops'], [self.compute_fqdn])
+
     def test_explicit_resources_thread_environment_and_no_ambient_export(self):
         job=self.submit(code='import os,json; print(json.dumps(dict(os.environ)))',
                         env={'OMP_NUM_THREADS':'99','NUMBA_NUM_THREADS':'99','LABEL':'a b'})

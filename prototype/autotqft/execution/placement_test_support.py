@@ -9,11 +9,13 @@ import sys
 def profile(root, hosts=None):
     root = Path(root)
     hosts = hosts or {'default': socket.gethostname().lower().split('.')[0]}
-    observer = root/'node-observer'
-    observer.write_text('#!'+sys.executable+'''\nimport json,os,sys,time
+    observers = {}
+    for name, host in hosts.items():
+        observer = root/('node-observer' if name == 'default' else 'node-observer-'+name)
+        observer.write_text('#!'+sys.executable+'\nhost='+repr(host)+'''\nimport json,os,sys,time
 from pathlib import Path
 root=Path(__file__).parent
-host=sys.argv[1]
+assert len(sys.argv)==2 and isinstance(json.loads(sys.argv[1]),dict)
 with (root/'probes.jsonl').open('a') as log:
     log.write(json.dumps(dict(host=host,startup=bool(os.environ.get('PBS_JOBID'))))+'\\n')
 path=root/('startup-observations.json' if os.environ.get('PBS_JOBID') else 'observations.json')
@@ -29,9 +31,10 @@ value=dict(hostname=host,started_at=now-.01,observed_at=now,
 value.update(overrides)
 print(json.dumps(value))
 ''')
-    observer.chmod(0o700)
+        observer.chmod(0o700)
+        observers[name] = str(observer)
     return dict(observation={'sample_seconds': .01}, sharing_modes=['shared', 'exclusive'],
-                destinations={key: dict(compute_host=host, ssh_hops=[], observer=[str(observer), host])
+                destinations={key: dict(compute_host=host, ssh_hops=[], observer=[observers[key]])
                               for key, host in hosts.items()})
 
 

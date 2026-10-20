@@ -4,7 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import pwd
+import shlex
 import subprocess
+import sys
 import time
 import unittest
 from unittest.mock import patch
@@ -310,6 +313,17 @@ class PlacementTest(unittest.TestCase):
         path.write_bytes(('\0'.join(argv)+'\0').encode()); (proc/'uptime').write_text('31 0\n')
         self.assertFalse(placement._observer_process(proc, 42, row))
 
+    def test_startup_refuses_custom_command_operands_before_executing_them(self):
+        marker = self.root/'not-an-observation'
+        program = self.root/'replacement.py'
+        program.write_text('from pathlib import Path\nPath('+repr(str(marker))+').touch()\n')
+        specification = dict(nodes={self.hostname: {'observer': [sys.executable, str(program)]}},
+            observation=placement.policy({'sample_seconds': .01}),
+            requirements=dict(memory_bytes=1024, threads=1, sharing='exclusive'))
+        self.assertEqual(placement.startup(self.root, specification), 125)
+        self.assertFalse(marker.exists())
+        self.assertEqual(json.loads((self.root/'startup.json').read_text())['status'], 'unavailable')
+
     def test_concurrent_observer_transports_do_not_hide_sibling_or_descendant_work(self):
         proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'pressure').mkdir()
         (proc/'self/status').write_text('NSpid:\t1\n')
@@ -318,31 +332,40 @@ class PlacementTest(unittest.TestCase):
         (proc/'pressure/memory').write_text('some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n')
         (proc/'uptime').write_text('10 0\n')
         binaries = {}
-        for name in ('python', 'sshd', 'sh', 'science'):
+        for name in ('python', 'sshd', 'science'):
             binaries[name] = self.root/name; binaries[name].touch()
+        binaries['sh'] = Path('/bin/sh')
         (proc/'self/exe').symlink_to(binaries['python'])
         own = os.getpid()
         peer, shell, ssh, other_shell, other_ssh, root, work = [own+i for i in range(1, 8)]
+        privileged, other_privileged = own+8, own+9
+        account = pwd.getpwuid(os.getuid()).pw_name
         argv = b'python3\0-I\0-S\0-\0collect\0{}\0'+placement.OBSERVER_MARKER.encode()+b'\0'
+        shell_argv = ('sh\0-c\0'+shlex.join(argv.rstrip(b'\0').decode().split('\0'))+'\0').encode()
         rows = {}
         for pid, parent, binary, command in (
                 (own, shell, 'python', argv), (peer, other_shell, 'python', argv),
-                (shell, ssh, 'sh', b'sh\0-c\0python3 -I -S - collect {} marker\0'),
-                (other_shell, other_ssh, 'sh', b'sh\0-c\0python3 -I -S - collect {} marker\0'),
-                (ssh, root, 'sshd', b'sshd: fixture@notty\0'),
-                (other_ssh, root, 'sshd', b'sshd: fixture@notty\0'),
+                (shell, ssh, 'sh', shell_argv),
+                (other_shell, other_ssh, 'sh', shell_argv),
+                (ssh, privileged, 'sshd', f'sshd: {account}@notty\0'.encode()),
+                (other_ssh, other_privileged, 'sshd', f'sshd: {account}@notty\0'.encode()),
+                (privileged, root, 'sshd', f'sshd: {account} [priv]\0'.encode()),
+                (other_privileged, root, 'sshd', f'sshd: {account} [priv]\0'.encode()),
                 (root, 0, 'sshd', b'sshd: listener\0')):
-            rows[pid] = dict(parent=parent, start=0, ticks=0, rss=1024, uid=os.getuid(), cgroups=['/session'])
+            uid = 0 if pid in (root, privileged, other_privileged) else os.getuid()
+            rows[pid] = dict(parent=parent, start=0, ticks=0, rss=1024, uid=uid, cgroups=['/session'])
             entry = proc/str(pid); entry.mkdir()
             (entry/'exe').symlink_to(binaries[binary]); (entry/'cmdline').write_bytes(command)
-        settings = placement.policy({'sample_seconds': .01})
+            (entry/'comm').write_text(binary+'\n')
+        settings = placement.policy({'sample_seconds': .01, 'service_uids': [0]})
+        original_collect = placement.collect
         def collect():
             with patch.object(placement.sys, 'platform', 'linux'), \
                  patch.object(placement.os, 'sched_getaffinity', return_value={0, 1}, create=True), \
                  patch.object(placement, '_processes', return_value=(rows, False)), \
                  patch.object(placement, '_cpu', side_effect=[{0: (100, 100), 1: (100, 100)},
                                                              {0: (200, 200), 1: (200, 200)}]):
-                return placement.collect(settings, proc=proc)
+                return original_collect(settings, proc=proc)
         self.assertEqual(collect()['other_process_count'], 0)
         stat = Path.stat
         def restricted(path, *args, **kwargs):
@@ -354,22 +377,69 @@ class PlacementTest(unittest.TestCase):
             self.assertEqual(observed['other_process_count'], 0)
             self.assertEqual(placement.physical(observed, observed['hostname'], settings,
                 memory_bytes=1024, threads=1, sharing='exclusive')['status'], 'available')
+        # The same peer is a control when our ancestry comes from PBS instead
+        # of SSH. Exercise the actual startup result, including an exec-elided
+        # login shell, rather than just the private process classifier.
+        (proc/str(shell)/'cmdline').write_bytes(b'sh\0run.sh\0')
+        (proc/str(ssh)/'cmdline').write_bytes(b'pbs_mom\0')
+        rows[ssh]['uid'] = 0
+        specification = dict(nodes={self.hostname: {}}, observation=settings,
+            requirements=dict(memory_bytes=1024, threads=1, sharing='exclusive'))
+        def startup():
+            with patch.object(placement, 'collect', side_effect=lambda settings: collect()):
+                return placement.startup(self.root, specification)
+        peer_rows = {pid: rows.pop(pid) for pid in (peer, other_shell, other_ssh, other_privileged)}
+        self.assertEqual(startup(), 0)
+        rows.update(peer_rows)
+        self.assertEqual(startup(), 0)
+        command = proc/str(other_shell)/'cmdline'
+        command.write_bytes(b'sh\0-c\0exec '+shell_argv.split(b'\0')[2]+b'\0')
+        self.assertEqual(startup(), 0)
+        command.write_bytes(shell_argv)
+        for server in ('sshd-session', 'sshd'):
+            for pid, suffix in ((other_ssh, '@notty'), (other_privileged, ' [priv]')):
+                (proc/str(pid)/'comm').write_text(server+'\n')
+                (proc/str(pid)/'cmdline').write_text(f'{server}: {account}{suffix}\0')
+            self.assertEqual(startup(), 0)
+        rows[peer]['parent'] = other_ssh
+        saved_shell = rows.pop(other_shell)
+        self.assertEqual(startup(), 0)
+        self.assertEqual(json.loads((self.root/'startup.json').read_text())['observation']['other_process_count'], 0)
+        rows[peer]['parent'] = other_shell
+        rows[other_shell] = saved_shell
         for parent in (other_ssh, other_shell, peer):
             with self.subTest(workload_parent=parent):
                 rows[work] = dict(parent=parent, start=0, ticks=0, rss=1024,
                                   uid=os.getuid(), cgroups=['/session'])
                 self.assertGreaterEqual(collect()['other_process_count'], 1)
+                self.assertEqual(startup(), 125)
                 del rows[work]
         # A wrapper with a different command, an old transport, or a Python
         # parent containing research state must never inherit the exception.
         command = proc/str(other_shell)/'cmdline'
         saved = command.read_bytes(); command.write_bytes(b'sh\0science.sh\0')
         self.assertGreaterEqual(collect()['other_process_count'], 1)
+        command.write_bytes(b'sh\0-c\0science.py; '+shell_argv.split(b'\0')[2]+b'\0')
+        self.assertGreaterEqual(collect()['other_process_count'], 1)
         command.write_bytes(saved); rows[other_shell]['start'] = -10000
         self.assertGreaterEqual(collect()['other_process_count'], 1)
         rows[other_shell]['start'] = 0
         (proc/str(other_shell)/'exe').unlink(); (proc/str(other_shell)/'exe').symlink_to(binaries['python'])
         self.assertGreaterEqual(collect()['other_process_count'], 1)
+        (proc/str(other_shell)/'exe').unlink(); (proc/str(other_shell)/'exe').symlink_to(binaries['sh'])
+        # Session titles alone do not authorize an unrelated process: check its
+        # kernel comm, privileged parent, account, age and dedicated children.
+        for filename, replacement in (('comm', 'python3\n'),
+                                      ('cmdline', 'sshd: unrelated@notty\0')):
+            path = proc/str(other_ssh)/filename
+            saved = path.read_bytes(); path.write_text(replacement)
+            self.assertEqual(startup(), 125)
+            path.write_bytes(saved)
+        rows[other_privileged]['uid'] = os.getuid()
+        self.assertEqual(startup(), 125)
+        rows[other_privileged]['uid'] = 0
+        rows[other_ssh]['start'] = -10000
+        self.assertEqual(startup(), 125)
 
 
 if __name__ == '__main__':

@@ -58,11 +58,12 @@ class Files:
             self.pbs_hosts = {key: node['compute_host'] for key, node in cluster.destinations.items()}
             for node in cluster.destinations.values():
                 if node.get('observer'):
-                    # Check every alias/ancestor and pin the canonical command
+                    # C accepts one observer program with no configured operands.
+                    # Check every alias/ancestor and pin the canonical program
                     # into both observation and retained startup. Missing retired
                     # observers must not prevent reading or reusing originals.
                     path = operator_path(node['observer'][0], self.workspace, strict=False)
-                    node['observer'] = [str(path), *node['observer'][1:]]
+                    node['observer'] = [str(path)]
             self.pbs = dict(self.pbs, destinations=cluster.destinations)
         # Bind the operator's launcher before C or DSH changes cwd. A missing
         # selection stays absent; execution may not discover a workspace copy.

@@ -1650,9 +1650,13 @@ scopes are not a deduplicated internal DB.
 The [per-command PBS placement reconstruction](docs/reports/shared-pbs-placement-refactor-2026-10-20.txt)
 implements fresh compute-node observations and selection through the common
 owner for direct and hosted calls. Original-job re-entry precedes observation;
-input locality and the pre-payload occupancy check remain mandatory. All 164
-Python controls, 34 DSH controls and the TypeScript build are covered by passing
-runs at the report's stated scopes. Two new native controls are accepted and
+input locality and the pre-payload occupancy check remain mandatory. Current
+review corrections restrict custom observers to one authorized executable,
+recognize dedicated SSH probes independently of PBS startup ancestry, and
+preserve configured FQDN transport addresses. All 200 affected Python controls,
+34 DSH controls and TypeScript compilation pass. Read-only native overlap
+checks preserve the three existing resident processes and refuse the busy node.
+Two native controls are accepted and
 their original identities survive re-entry, but payload execution and release
 remain pending while they queue on native resource contention. This delivery
 depends on draft #387; independent review, final-controller native receiving

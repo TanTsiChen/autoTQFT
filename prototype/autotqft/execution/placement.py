@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shlex
 import socket
 import subprocess
 import sys
@@ -69,10 +70,13 @@ def policy(settings):
 def collector_command(node, settings, python):
     command = node.get('observer')
     if command is not None:
-        if (not isinstance(command, (list, tuple)) or not command or
-                any(not isinstance(part, str) or not part or '\0' in part for part in command)
-                or not command[0].startswith('/')):
-            raise ValueError('Select an absolute operator-owned node observer and literal arguments.')
+        # One qualified program, not a generic interpreter/shell command. The
+        # host can authorize that program without guessing executable operands
+        # in arbitrary languages. Site parameters belong to the trusted adapter.
+        if (not isinstance(command, (list, tuple)) or len(command) != 1 or
+                not isinstance(command[0], str) or not command[0].startswith('/')
+                or '\0' in command[0]):
+            raise ValueError('Select one absolute operator-owned observer executable, without command operands.')
         return [*command, json.dumps(settings)]
     return [python, '-I', '-S', '-', 'collect', json.dumps(settings), OBSERVER_MARKER]
 
@@ -136,13 +140,62 @@ def _observer_process(proc, pid, row):
         return False
 
 
-def _observer_controls(proc, before, after):
-    """Exclude collectors and equivalent short transport branches only.
+def _observer_transport(proc, pid, child, after):
+    """Recognize the exact SSH invocation that carries a qualified collector.
 
-    A peer's ancestors must join our own control ancestry with the same UID,
-    full argv and executable identity (when readable) at each step. Every child must be part
-    of that one observation. A sibling workload keeps its parent visible.
-    Unreadable, older or different transports remain ordinary resident work.
+    A shell must execute that child's complete argv through the account's login
+    shell or /bin/sh. An SSH session must have the exact non-PTY account title
+    below its root-owned privilege-separation process. This operational check
+    does not attest against deliberate process impersonation by the same user.
+    """
+    import pwd
+    row = after[pid]
+    if row['uid'] != os.getuid():
+        return False
+    try:
+        age = float((proc/'uptime').read_text().split()[0]) - row['start']/os.sysconf('SC_CLK_TCK')
+        if not 0 <= age <= 30:
+            return False
+        def argv(process):
+            return (proc/str(process)/'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+        command = argv(pid)
+        account = pwd.getpwuid(row['uid'])
+        if len(command) == 3 and command[1] == '-c':
+            invoked = shlex.split(command[2])
+            target = argv(child)
+            if invoked not in (target, ['exec', *target]):
+                return False
+            executable = (proc/str(pid)/'exe').stat()
+            for shell in ('/bin/sh', account.pw_shell):
+                try:
+                    candidate = Path(shell).stat()
+                except OSError:
+                    continue
+                if (executable.st_dev, executable.st_ino) == (candidate.st_dev, candidate.st_ino):
+                    return True
+            return False
+        # Privilege-separated SSH normally denies /proc/PID/exe reads. Use the
+        # complete session title, kernel UID/comm and root-owned parent together;
+        # a process name, user, cgroup or an arbitrary shell is never sufficient.
+        parent = row['parent']
+        for server in ('sshd', 'sshd-session'):
+            if (command == [f'{server}: {account.pw_name}@notty']
+                    and (proc/str(pid)/'comm').read_text().strip() == server
+                    and after.get(parent, {}).get('uid') == 0
+                    and argv(parent) == [f'{server}: {account.pw_name} [priv]']
+                    and (proc/str(parent)/'comm').read_text().strip() == server):
+                return True
+    except (OSError, ValueError, KeyError, IndexError):
+        pass
+    return False
+
+
+def _observer_controls(proc, before, after):
+    """Exclude short collectors and their dedicated, qualified SSH transport.
+
+    Qualification depends on the peer's invocation, not our own SSH or PBS
+    ancestry. Unrelated children keep their transport parent visible. Physical
+    CPU and memory totals are never filtered by these process-count exceptions.
     """
     ancestors, current = [], os.getpid()
     while current and current not in ancestors:
@@ -153,43 +206,15 @@ def _observer_controls(proc, before, after):
     children = {}
     for pid, row in after.items():
         children.setdefault(row['parent'], set()).add(pid)
-    def identity(pid):
-        entry = proc/str(pid)
-        argv = (entry/'cmdline').read_bytes().rstrip(b'\0')
-        if not argv:
-            raise ValueError('Unreadable control invocation.')
-        try:
-            file = (entry/'exe').stat()
-            executable = (file.st_dev, file.st_ino)
-        except PermissionError:
-            # Privilege-separated SSH processes normally deny this read even
-            # to their session's user. Match their complete invocation and
-            # ancestry against our own transport, never a process name alone.
-            executable = None
-        return after[pid]['uid'], argv, executable
     for peer in peers - set(ancestors):
-        branch, current = [], after[peer]['parent']
-        while current and current not in ancestors and current not in branch and len(branch) < len(ancestors):
-            branch.append(current)
-            current = after.get(current, {}).get('parent', 0)
-        if current not in ancestors:
-            continue
-        reference = ancestors[1:ancestors.index(current)]
-        if len(branch) != len(reference):
-            continue
-        try:
-            uptime = float((proc/'uptime').read_text().split()[0])
-            ticks = os.sysconf('SC_CLK_TCK')
-            interpreter = (proc/'self/exe').stat()
-            if any(identity(pid) != identity(own)
-                   or identity(pid)[2] == (interpreter.st_dev, interpreter.st_ino)
-                   or not 0 <= uptime-after[pid]['start']/ticks <= 30
-                   or not children.get(pid, set()) <= set(branch) | {peer}
-                   for pid, own in zip(branch, reference)):
-                continue
-        except (OSError, ValueError, KeyError):
-            continue
-        controls.update(branch)
+        child, current, visited = peer, after[peer]['parent'], {peer}
+        while current in after and current not in controls and current not in visited:
+            visited.add(current)
+            if (children.get(current) != {child}
+                    or not _observer_transport(proc, current, child, after)):
+                break
+            controls.add(current)
+            child, current = current, after[current]['parent']
     return controls
 
 
@@ -463,7 +488,7 @@ def startup(directory, specification):
         settings = specification['observation']
         began = time.time()
         if node.get('observer'):
-            response = subprocess.run([*node['observer'], json.dumps(settings)], capture_output=True,
+            response = subprocess.run(collector_command(node, settings, sys.executable), capture_output=True,
                                       text=True, timeout=30, check=True)
             observed = json.loads(response.stdout)
         else:

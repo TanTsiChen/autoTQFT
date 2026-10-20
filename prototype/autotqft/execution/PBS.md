@@ -35,6 +35,24 @@ numerical environment setup and physical-host assignments remain separate;
 separate profiles do not justify separate submission mechanisms. Shared
 execution does not grant access to another role's scientific inputs or outputs.
 
+The boundaries apply to direct and hosted callers alike:
+
+| Owner | Responsibility |
+| --- | --- |
+| Scientific caller | Chooses the work, exact input/runtime eligibility, sharing policy and predicted demand; decides continuation, revision or stopping at scientific checkpoints. |
+| Operator configuration and hosted file adapter | Authorize destinations, routes, programs and file grants. The hosted adapter checks observer program paths against its writable workspace and translates grants into the common interface. |
+| `execution.pbs` | Reopens originals, obtains fresh facts for each new command, selects among eligible destinations and submits once; preserves identity during inspection or explicit adjustment. |
+| `execution.placement` | Collects compute-origin facts and evaluates the declared physical/native requirements, including the actual-host check before payload startup. |
+| SSH | Transports bounded control calls through existing authorized access. A configured connection address is preserved independently of normalized host identity. |
+| Native PBS | Owns queueing, concurrent allocation, reservation and release. Its accounting cannot establish absence of work launched outside PBS. |
+
+Observation is a read-only control operation. Its own qualified transport must
+not appear as competing research, but its CPU and memory use remain in physical
+totals. A failed startup check records an operational nonresult before the
+payload starts; it neither decides a scientific conclusion nor submits a
+replacement. These responsibilities require no new site queue, label, project
+daemon, node lock or administrator-managed selector.
+
 An idle-host observation is a snapshot, not a resource acquisition. Concurrent
 callers can both observe idle and submit; the qualified PBS allocation must
 prevent incompatible commands from running together. Apply the same native
@@ -118,7 +136,7 @@ the profile contains no password or private key material.
 | `queue` | Optional native queue; omission uses the site's default. |
 | `login_hosts` | Required physical login/submission hostnames, which are excluded from computation. |
 | `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias or login host. |
-| `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use SSH to its physical hostname; an explicit empty list means this control endpoint is the actual compute host. |
+| `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use the original configured hostname, including its domain; an explicit empty list means this control endpoint is the actual compute host. Normalized short identity does not replace the connection address. |
 | `observation` | Required for new placement: qualified actual-node collection settings. Absence still permits original-job reads/reuse, but cannot qualify a new submission. |
 | `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `exclusive`. Scientific policy chooses these modes; C does not classify programs. |
 | `account`, `project` | Optional native accounting/project strings. |
@@ -303,21 +321,33 @@ The collector itself and its control ancestors are excluded from the count.
 Concurrent standard collectors from the same account are recognized by their
 interpreter identity, exact control invocation and bounded process age. They
 do not count as competing research processes; their CPU use remains visible.
-Their short transport branches are excluded only when they join our own control
-ancestry with matching UIDs, complete invocations and executable identities
-where readable. Privilege-separated SSH may deny executable reads; the full
-invocation and ancestry still have to match. A branch with other children, an
-older process or a different command remains visible. This is not a general
-SSH, shell, process-name or user-session exception.
+Their short dedicated transport is checked independently of whether the current
+collector started through SSH or PBS. A shell must use the account's login-shell
+or `/bin/sh` executable identity and invoke the child's complete argv through
+`-c`, optionally with `exec`. A non-PTY OpenSSH session must have the exact
+account invocation, kernel UID/comm and a root-owned privilege-separation
+parent. SSH executable reads may be denied; the latter checks do not require
+them. Only the same account's short processes with solely that control child
+are excluded. Other children, older processes, arbitrary wrappers, changed
+commands and research Python parents remain visible. Unsupported transports
+need site qualification rather than a broad SSH, shell, name or user exception.
 This operational identification is not adversarial process attestation.
 
 
-A destination may instead select an absolute operator-owned `observer` argv on
-the actual compute host. It receives the JSON observation settings and must
+A destination may instead select `observer: ["/absolute/operator/program"]` on
+the actual compute host: one executable program with no configured operands.
+It receives one JSON observation-settings argument and must
 produce the same structured facts; a text assertion of idleness is insufficient.
 This is a qualified site adapter, not an agent-supplied command. Standard
 collection needs no site-specific installed script: source travels through the
 existing control transport, and the startup script retains its own exact copy.
+An executable script with an operator-owned shebang/runtime is supported;
+generic `[python, script, ...]`, shell commands and configured extra arguments
+are refused at the shared boundary, including startup. Site parameters and
+dependencies belong to the trusted adapter, outside the research workspace;
+the executor does not parse arbitrary interpreter grammars or authorize programs
+from strings that an interpreter might treat as code. This restriction concerns
+the privileged observer, not the scientific payload's ordinary literal argv.
 The hosted adapter checks every observer path alias and ancestor against the
 writable workspace and retains the canonical command in the startup script.
 The qualified shared runtime must give that canonical path the same meaning

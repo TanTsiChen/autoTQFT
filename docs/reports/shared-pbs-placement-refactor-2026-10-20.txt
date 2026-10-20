@@ -131,7 +131,7 @@ The integration checkpoint inspected concurrent theory through a3b82e9e0.
 Its intervening central-square scientific diagnostics/reports do not modify
 this common execution boundary; no unrelated theory work is merged here.
 
-Independent-review corrections on PR391
+Independent-review corrections at 5e5962080
 
 Both independent reports on ba6ec5b03 identified actionable defects:
 https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580261843
@@ -196,7 +196,72 @@ not final-controller scheduling, startup or scientific execution.
 The two earlier accepted controls retain their frozen producer and original
 identities; their last read still reports queueing. Corrected-source native
 submission/startup/release and actual three-side caller receiving remain pending.
-Keep PR391 draft and issues #346/#246 open for those deliveries and current-head
-independent review. PR390's separate formal approval requirement is unchanged.
+At this checkpoint PR391 remained draft and issues #346/#246 remained open for
+those deliveries and current-head independent review. PR390 had not yet merged.
 The concurrent theory checkpoint through 0c2a307d27 adds scientific replay/report
 and scoped delivery records, without changing this execution boundary.
+
+Follow-up boundary correction after current-head review
+
+Two reports on 5e5962080 contain four inline comments and three unique findings:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580537711
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580576099
+All three were independently reproduced. The original argv[0] and same-SSH
+controls passed but did not qualify interpreter script operands or mixed
+PBS-startup/SSH ancestry. The additional FQDN defect confused physical identity
+normalization with a connection address.
+
+The shared observer interface now accepts one absolute executable and appends
+one JSON settings argument. Generic interpreter/script commands, shell command
+operands and extra configured arguments are refused, including at startup.
+An operator-owned executable script remains usable; its site parameters and
+dependencies belong to that trusted program. The hosted adapter authorizes and
+pins its path, checking every alias and ancestor. It does not try to recognize
+code operands in arbitrary language grammars. The scientific payload retains
+its ordinary literal command argv and separate confinement.
+
+Peer control recognition checks the peer's actual transport, independently of
+the current collector's SSH or PBS ancestry. A retained login shell must have
+the configured account shell or /bin/sh executable identity and invoke precisely
+the child's full argv. A non-PTY OpenSSH session requires the exact account
+title, kernel UID/comm and root-owned privilege-separation parent. Every excluded
+transport is short, belongs to the observing account and has only the qualified
+control child. Sibling/descendant computation, arbitrary wrappers, research
+Python parents, changed commands and old transports remain visible. Aggregate
+CPU and memory are always retained. This is operational control recognition,
+not adversarial process attestation or a general SSH/user/cgroup exemption.
+
+Default observation routes now retain the original configured hostname and
+domain. Only physical identity comparisons use the normalized short name.
+The effective route survives common-profile reconstruction and hosted grant
+translation. No DNS alias, new queue, site label or administrator change is
+required. The ownership table in execution/PBS.md separates scientific policy,
+operator/file authority, common submission, fact collection, SSH transport and
+native allocation; no second scheduler or observer service is introduced.
+
+All 200 affected Python tests pass without skips in 239.349 seconds. They cover
+the actual retained shell and confined payload, rejected script operands before
+execution, mixed startup/control ancestry with unrelated-work negatives,
+FQDN-only resolver submission in direct and hosted callers, retired-observer
+original re-entry, and the real-duration remote timeout regression. The expanded
+transport control also checks exec-prefixed login shells and both OpenSSH
+session-title forms. All 34 affected DSH controls pass in 115.85 seconds with
+the qualified Python and pinned DSH runtime. TypeScript compilation and source
+lifecycle/diff checks pass. These tests do not establish
+native allocation, native payload startup or scientific correctness.
+
+Read-only existing-node receiving uses the exact corrected collector source.
+Baseline startup, two simultaneous standard collectors and startup overlapping
+a standard SSH collector all retain the same three other resident processes,
+complete visibility and about eight busy CPU cores. Startup correctly refuses
+the busy node with exit125 both alone and during overlap. This qualifies the
+observed transport shape and absence of extra control-process counts; it does
+not establish an idle-site startup or PBS scheduling/release result. No native
+job was submitted and no production profile or running controller was changed.
+
+PR390 is separately merged at 826f831d91996c811ea009ee7fafc160d1178faf.
+Concurrent theory method-delivery source 5399a300ad adds scoped capability and
+receiving reports without modifying this execution boundary; it is not merged
+into this correction. PR391 remains draft for independent review of the final
+correction, PR387 receiving, original native lifecycle evidence and actual
+three-side caller rollout. Issues #346/#246 remain open.

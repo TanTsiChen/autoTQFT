@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import socket
 import subprocess
 import sys
@@ -141,7 +142,9 @@ elif name=='pbsnodes':
         path = root/'pbs-bin'/name
         path.write_text('#!'+sys.executable+'\n'+body)
         path.chmod(0o700)
-    return {**config, **placement_profile(root, {'default': 'unavailable'}),
+    settings = placement_profile(root, {'default': 'unavailable', 'alternate': actual})
+    del settings['destinations']['alternate']  # Exposed through the hosted grant below.
+    return {**config, **settings,
             'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
 
 
@@ -1050,7 +1053,7 @@ class PBSRecoveryTest(unittest.TestCase):
             python=sys.executable, runtime_paths=[sys.prefix, sys.base_prefix],
             environment={'PATH': os.defpath}, pbs=profile,
             pbs_destinations={'alternate': dict(compute_host=actual, ssh_hops=[],
-                observer=[str(self.root/'node-observer'), actual])})
+                observer=[str(self.root/'node-observer-alternate')])})
         choose = patch.object(pbs.secrets, 'choice', side_effect=lambda candidates: candidates[0])
         choose.start(); self.addCleanup(choose.stop)
         self.files = Files(self.config)
@@ -1335,7 +1338,8 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_retired_observation_does_not_block_original_jobs_or_results(self):
         self.run_job()
-        (self.root/'node-observer').unlink()
+        for program in self.root.glob('node-observer*'):
+            program.unlink()
         files = Files(self.config)
         self.assertIn('Path', files.read('work.py')['text'])
         self.assertEqual(files.job('original')['status'], 'waiting')
@@ -1358,10 +1362,10 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertFalse(self.calls('qsub'))
 
     def test_accepted_observer_is_canonical_in_retained_startup(self):
-        trusted = self.root/'node-observer'
+        trusted = self.root/'node-observer-alternate'
         alias = self.root/'external-observer'; alias.symlink_to(trusted)
         config = {**self.config, 'pbs_destinations': {'alternate': dict(
-            self.config['pbs_destinations']['alternate'], observer=[str(alias), self.config['pbs_destinations']['alternate']['compute_host']])}}
+            self.config['pbs_destinations']['alternate'], observer=[str(alias)])}}
         files = Files(config)
         files.run('original', 'work.py', 64*1024**2, 1)
         job = Path(config['pbs']['work_root'])/'original'
@@ -1381,6 +1385,40 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertFalse(marker.exists())
         self.assertEqual(json.loads((job/'startup.json').read_text())['status'], 'available')
         self.assertEqual((job/'request.json').read_bytes(), original)
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_observer_program_cannot_be_an_interpreter_command_with_script_operands(self):
+        mutable = self.workspace/'observer-link'
+        mutable.symlink_to(self.root/'node-observer-alternate')
+        alias = self.root/'external-observer.py'; alias.symlink_to(mutable)
+        for command in ([sys.executable, str(alias)], ['/bin/sh', '-c', str(alias)],
+                        [str(self.root/'node-observer-alternate'), str(alias)]):
+            with self.subTest(command=command[0]), self.assertRaisesRegex(ValueError, 'without command operands'):
+                Files({**self.config, 'pbs_destinations': {'alternate': dict(
+                    self.config['pbs_destinations']['alternate'], observer=command)}})
+        self.assertFalse(self.calls('qsub'))
+
+    def test_hosted_new_command_preserves_default_fqdn_transport(self):
+        node = self.config['pbs_destinations']['alternate']
+        self.compute_fqdn = node['compute_host']+'.example.invalid'
+        config = {**self.config, 'pbs_destinations': {'alternate': dict(
+            compute_host=self.compute_fqdn, observer=node['observer'])}}
+        files = Files(config)
+        self.assertEqual(files.pbs['destinations']['alternate']['ssh_hops'], [self.compute_fqdn])
+        original = pbs.Cluster.run
+        routes = []
+        def resolver(cluster, args, **options):
+            if args[0] == 'ssh':
+                routes.append(args[-2])
+                if args[-2] != self.compute_fqdn:
+                    raise subprocess.CalledProcessError(255, ['ssh'], stderr='Short names do not resolve here.')
+                return original(cluster, shlex.split(args[-1]), **options)
+            return original(cluster, args, **options)
+        with patch.object(pbs.Cluster, 'run', resolver):
+            files.run('original', 'work.py', 64*1024**2, 1, destination='alternate')
+        self.assertEqual(routes, [self.compute_fqdn])
+        self.assertEqual(self.wait()['status'], 'completed')
+        self.assertTrue((self.workspace/'once.txt').exists())
         self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_site_failure_retains_native_cause_and_independent_occupancy(self):
@@ -1429,7 +1467,7 @@ class PBSRecoveryTest(unittest.TestCase):
         with patch.object(pbs.Cluster, 'run', at_control_site):
             result = files.site('alternate')
         self.assertTrue(result['physical_occupancy']['observation']['coverage']['cpu'])
-        self.assertIn(str(self.root/'node-observer'), [args[0] for args in controls])
+        self.assertIn(str(self.root/'node-observer-alternate'), [args[0] for args in controls])
 
     def test_server_defaults_remain_visible_with_explicit_or_default_queue(self):
         original = pbs.Cluster.run

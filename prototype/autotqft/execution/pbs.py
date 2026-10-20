@@ -142,10 +142,12 @@ class Cluster:
                         'compute_host', 'ssh_hops', 'observer', 'memory_reservation_bytes',
                         'whole_host_memory_bytes'}):
                 raise ValueError('Use named operator-owned compute destinations.')
+            # Identity comparisons use the short physical name; transport uses
+            # the operator's original hostname, including its DNS domain.
+            route = node.get('ssh_hops', [node.get('compute_host')])
             node = dict(node, compute_host=_host(node.get('compute_host')))
             if node['compute_host'] in {_host(value) for value in login_hosts}:
                 raise ValueError('A login host cannot be a compute destination.')
-            route = node.get('ssh_hops', [node['compute_host']])
             if (not isinstance(route, (list, tuple)) or any(
                     not isinstance(h, str) or not h or h.startswith('-') or '\0' in h
                     or any(c.isspace() for c in h) for h in route)):

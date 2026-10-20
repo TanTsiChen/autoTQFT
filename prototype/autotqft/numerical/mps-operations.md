@@ -247,7 +247,7 @@ this addition-specific preparation. Different physical sectors are not silently
 converted. `mps_mes.combine(states, coefficients)` performs this native
 preparation/addition on private copies, retaining the coefficients and norm.
 
-`mps_mes.minimize_entropy(states, basis, region=...)` searches complex rays in
+`mps_mes.minimize_entropy(states, basis, region=..., n=2)` searches complex rays in
 the supplied finite MPS span. It prepares each cut once with the same adjustable
 `trunc_params`, builds a native orthonormal working frame and caches the small
 Renyi-2 contraction tensor. SciPy searches coefficient space; there is no
@@ -258,6 +258,22 @@ Save frame states with `mps.save` and coordinates with NumPy when needed;
 no special MES archive or producer session is required. Coordinates refer to
 the returned frame, not the original input MPS. Optional starting `initial`
 coefficients, however, refer to the original inputs including their stored norms.
+
+Explicit `n=1` selects von Neumann minimization instead. It uses the same
+prepared physical span, but evaluates each ray through native MPS addition,
+Schmidt data and cross-environment derivatives; it constructs no purity cache.
+The addition can enlarge bonds and is usually the dominant per-evaluation cost.
+Use `mps_memory.mes_requirements(..., n=1)` for this selected path. Numerical
+addition and swap truncation remain separate from entropy order and optimizer
+tolerance. Measuring `mps.entropy(..., n=1)` after an S2 search does not optimize S1.
+
+Both searches return `n`, `search_constraint='full_span'`, `entropy_nats` in
+each attempt, and the corresponding `renyi2_nats` or `von_neumann_nats`.
+Timing separates preparation, optimization and the objective/gradient time
+within optimization; do not add nested times. An unfinished optimizer return
+still contains its actual rays. Continue selected attempts using the returned
+frame and coordinates as ordinary inputs, preserving already useful results.
+There is no automatic orthogonal-complement search or phase verdict.
 
 For cross-cut S observations, retain the selected MES coordinates **and their
 actual native frames**. A coefficient-only dot product between independent

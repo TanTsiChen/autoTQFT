@@ -1,4 +1,4 @@
-"""Finite-MPS Renyi-2 candidates using native contractions and SciPy search.
+"""Finite-MPS entropy candidates using native contractions and SciPy search.
 
 The cached quantity is Tr(rho_ij rho_kl), not a physical reduced density matrix.
 TeNPy supplies overlaps, coherent sums and charge-block contractions. SciPy
@@ -9,6 +9,7 @@ remain observations; no MES-basis selection or topological verdict is made.
 from copy import copy
 import itertools
 import math
+import time
 
 import numpy as np
 from scipy import linalg, optimize
@@ -142,10 +143,61 @@ def _objective(tensor):
     return evaluate
 
 
+def _von_neumann_objective(states, bond, transform, cutoff):
+    """Native S1 derivative, pulled back to normalized working coordinates.
+
+    Each evaluation constructs one coherent native MPS. Schmidt weights and
+    cross environments contract <phi_i|[-log(rho_A)-S]|psi>/<psi|psi>.
+    Native addition's cutoff remains a numerical approximation, independent
+    of the selected physical cut and the optimizer tolerance.
+    """
+    from tenpy.linalg import np_conserved as npc
+    from tenpy.networks.mps import MPSEnvironment
+    q = len(states)
+
+    def evaluate(x):
+        raw = x[:q]+1j*x[q:]
+        length = np.linalg.norm(raw)
+        if not math.isfinite(length) or length == 0:
+            raise ValueError('Entropy requires finite nonzero coefficient coordinates.')
+        point = raw/length
+        state = combine(states, transform @ point, cutoff=cutoff)
+        norm = abs(state.norm)**2
+        if not math.isfinite(norm) or norm <= 0:
+            raise ValueError('Entropy requires a finite nonzero physical ray.')
+        singular = state.get_SL(bond)
+        probabilities = singular**2
+        entropy = float(state.entanglement_entropy(n=1, bonds=[bond])[0])
+        weights = np.zeros_like(probabilities)
+        positive = probabilities > 0
+        weights[positive] = -np.log(probabilities[positive])-entropy
+        gradient = np.empty(q, np.complex128)
+        for i, source in enumerate(states):
+            env = MPSEnvironment(source, state)
+            left = env.get_LP(bond, store=False).transpose(['vR*', 'vR'])
+            right = env.get_RP(bond-1, store=False).transpose(['vL', 'vL*'])
+            right = (right.scale_axis(singular*weights, 0)
+                     .scale_axis(source.get_SL(bond), 1))
+            value = npc.inner(left, right, axes=([0, 1], [1, 0]), do_conj=False)
+            gradient[i] = value*state.norm*np.conj(source.norm)/norm
+            del env, left, right
+        gradient = transform.conj().T @ gradient
+        gradient = 2*(gradient-point*np.vdot(point, gradient).real)/length
+        return entropy, np.r_[gradient.real, gradient.imag]
+
+    return evaluate
+
+
 def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, seed=0,
                      initial=None, gradient_tolerance=1e-8, max_iterations=400,
-                     addition_cutoff=1e-15, observer=None):
+                     addition_cutoff=1e-15, observer=None, n=2):
     """Search complex rays in a supplied finite native-MPS span and graded cut.
+
+    n=2 preserves the cached Renyi-2 search. n=1 explicitly minimizes von
+    Neumann entropy through native coherent sums, Schmidt data and an analytic
+    cross-environment derivative. S1 can cost much more per evaluation; it is
+    a different objective, not an automatic refinement of S2 or a physical
+    acceptance test. Both searches use the whole supplied span.
 
     Inputs are canonical MPS in the same physical basis and compatible native
     charge representation. prepare_cut supplies the single adjustable swap
@@ -165,8 +217,9 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     including their stored norms, and replace seeded random starts.
     ``addition_cutoff`` is native MPS.add's numerical SVD cutoff, distinct from
     swap trunc_params and the SciPy gradient tolerance. Reliable defaults need
-    not be selected anew per call. Entropies are computed by the cached native
-    contractions. A selected ray can independently be reconstructed with
+    not be selected anew per call. S2 uses cached native contractions; S1
+    reconstructs one native ray per objective/gradient evaluation. A selected
+    ray can independently be reconstructed with
     combine(frame, coordinates[:, column]) and measured with mps.entropy on the
     returned prefix/basis. Search does not reconstruct a whole MPS per return.
 
@@ -177,6 +230,9 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     this function does not select that scientific subspace. It does not compare
     to a target TQFT or force independent minima to be orthogonal.
     """
+    started = time.perf_counter()
+    if isinstance(n, bool) or n not in (1, 2):
+        raise ValueError('Select n=1 (von Neumann) or n=2 (Renyi-2) for MES search.')
     states = list(states)
     region = _factor_indices(region)
     q = len(states)
@@ -229,7 +285,10 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
         observe(phase='frame_column', completed=column+1, total=q)
     del prepared, cut
     try:
-        tensor, frame_gram = _purity_tensor(frame, movements[0]['bond'], observe)
+        if n == 2:
+            tensor, frame_gram = _purity_tensor(frame, movements[0]['bond'], observe)
+        else:
+            frame_gram = _gram(frame)
     except Exception as exc:
         observe(phase='contraction_failure', error=str(exc))
         raise
@@ -237,9 +296,21 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     # in coefficient normalization and return coordinates on the actual MPS.
     metric_root = linalg.cholesky(frame_gram, lower=False)
     metric_inverse = linalg.solve_triangular(metric_root, np.eye(q))
-    tensor = np.einsum('ia,jb,kc,ld,ijkl->abcd', metric_inverse, metric_inverse.conj(),
-                       metric_inverse, metric_inverse.conj(), tensor, optimize=True)
-    evaluate = _objective(tensor)
+    if n == 2:
+        tensor = np.einsum('ia,jb,kc,ld,ijkl->abcd', metric_inverse, metric_inverse.conj(),
+                           metric_inverse, metric_inverse.conj(), tensor, optimize=True)
+        objective = _objective(tensor)
+    else:
+        objective = _von_neumann_objective(frame, movements[0]['bond'],
+                                          metric_inverse, addition_cutoff)
+    evaluation_seconds = 0.
+
+    def evaluate(x):
+        nonlocal evaluation_seconds
+        before = time.perf_counter()
+        result = objective(x)
+        evaluation_seconds += time.perf_counter()-before
+        return result
     if initial is None:
         rng = np.random.default_rng(seed)
         seeds = rng.normal(size=(q, starts))+1j*rng.normal(size=(q, starts))
@@ -254,12 +325,15 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     unit_norm = optimize.NonlinearConstraint(
         lambda x: np.dot(x, x), 1., 1., jac=lambda x: 2*x[None, :],
         hess=lambda x, multipliers: 2*multipliers[0]*np.eye(2*q))
+    prepared_at = time.perf_counter()
+    entropy_key = 'renyi2_nats' if n == 2 else 'von_neumann_nats'
     coordinates, attempts = [], []
     for number, c in enumerate(seeds.T):
         observe(phase='search_start', attempt=number)
 
         def callback(intermediate_result):
-            observe(phase='iteration', attempt=number, renyi2_nats=float(intermediate_result.fun))
+            observe(phase='iteration', attempt=number,
+                    **{entropy_key: float(intermediate_result.fun)})
 
         x0 = np.r_[c.real, c.imag]
         if q == 1:
@@ -275,7 +349,7 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
         c = result.x[:q]+1j*result.x[q:]
         c = metric_inverse @ (c/np.linalg.norm(c))
         coordinates.append(c)
-        attempt = {'renyi2_nats': float(result.fun),
+        attempt = {entropy_key: float(result.fun), 'entropy_nats': float(result.fun),
                    'optimizer_success': bool(result.success), 'status': int(result.status),
                    'message': str(result.message), 'iterations': int(result.nit), 'evaluations': int(result.nfev),
                    'gradient_norm': float(np.linalg.norm(result.grad)),
@@ -283,10 +357,14 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
         attempts.append(attempt)
         observe(phase='completed', attempt=number, **attempt)
     coordinates = np.column_stack(coordinates)
-    return {'region': sorted(region), 'basis': ordered_basis, 'bond': movements[0]['bond'],
+    return {'region': sorted(region), 'n': int(n), 'search_constraint': 'full_span',
+            'basis': ordered_basis, 'bond': movements[0]['bond'],
             'frame': frame, 'frame_gram': frame_gram, 'coordinates': coordinates,
             'overlap': coordinates.conj().T @ frame_gram @ coordinates,
             'input_ray_gram': input_gram, 'input_frame_condition_number': float(np.sqrt(weights[-1]/weights[0])),
             'candidate_rearrangements': movements, 'addition_cutoff': addition_cutoff,
             'attempts': attempts, 'observation_failures': observation_failures,
-            'scope': 'Renyi-2 candidates in the prepared finite MPS span and graded cut; no isolation, MES-basis completeness or phase assertion.'}
+            'timing_seconds': {'preparation': prepared_at-started,
+                               'optimization': time.perf_counter()-prepared_at,
+                               'objective_gradient': evaluation_seconds},
+            'scope': 'Entropy candidates in the prepared finite MPS span and graded cut; no isolation, MES-basis completeness or phase assertion.'}

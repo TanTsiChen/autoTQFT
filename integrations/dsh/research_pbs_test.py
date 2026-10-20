@@ -101,7 +101,7 @@ elif name=='qstat':
     elif '-Bf' in sys.argv: print(json.dumps({'Server':{'server.example.invalid':{'default_queue':'example'}}}))
     elif waiting.exists() and sys.argv[-1]=='41.server.example.invalid':
         saved=json.loads(waiting.read_text())
-        record={'job_state':saved['state'],
+        record={'job_state':saved['state'],'queue':'example','server':'server.example.invalid',
           'qtime':'Mon Jan 01 00:00:00 2024','Hold_Types':'n','comment':'Not Running: Insufficient amount of resource: host',
           'Resource_List':{'select':saved['select'],'ncpus':1,'mem':'64mb','walltime':'00:10:00'}}
         record.update(saved.get('evidence',{}))
@@ -1109,6 +1109,77 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(self.files.job('original', destination='alternate')['status'], 'completed')
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_legacy_explicit_destination_reentry_preserves_original_and_grants(self):
+        self.run_job(destination='default')
+        path = self.files.pool/'original/request.json'
+        retained = json.loads(path.read_text())
+        del retained['placement_intent']
+        path.write_text(json.dumps(retained))
+        original, identity = path.read_bytes(), (path.parent/'job_id').read_bytes()
+        probes = (self.root/'probes.jsonl').read_bytes()
+        config = {**self.config, 'pbs': {**self.config['pbs'], 'observation': None}}
+        files = Files(config)
+        self.assertEqual(files.run('original', 'work.py', 64*1024**2, 1,
+                                   destination='default')['status'], 'waiting')
+        with self.assertRaisesRegex(ValueError, 'new name'):
+            files.run('original', 'work.py', 64*1024**2, 1, destination='alternate')
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual((path.parent/'job_id').read_bytes(), identity)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+
+    def test_retarget_uses_the_original_queue_and_server_after_profile_changes(self):
+        self.run_job()
+        (self.root/'defer-adjusted').touch()
+        path = self.root/'waiting-job.json'
+        saved = json.loads(path.read_text())
+        request = (self.files.pool/'original/request.json').read_bytes()
+        identity = (self.files.pool/'original/job_id').read_bytes()
+        original_run = pbs.Cluster.run
+        original_started = True
+        def native(cluster, args, **options):
+            result = original_run(cluster, args, **options)
+            if '-Bf' in args:
+                server = args[-1] if args[-1] != 'json' else 'new.example.invalid'
+                result.stdout = json.dumps({'Server': {server: {'default_queue': 'new'}}})
+            elif '-Qf' in args:
+                queue = args[-1].split('@')[0]
+                attributes = next(iter(json.loads(result.stdout)['Queue'].values()))
+                attributes['started'] = original_started if queue == 'original' else not original_started
+                result.stdout = json.dumps({'Queue': {queue: attributes}})
+            return result
+        for profile_queue, original_started in (('new@new.example.invalid', True),
+                                                 ('new@new.example.invalid', False), (None, True)):
+            with self.subTest(profile_queue=profile_queue, original_started=original_started):
+                # The observed server also differs from the submission ID's origin.
+                path.write_text(json.dumps({**saved, 'evidence': {
+                    'queue': 'original', 'server': 'current.example.invalid'}}))
+                files = Files({**self.config, 'pbs': {**self.config['pbs'], 'queue': profile_queue}})
+                edits = len(self.calls('qalter'))
+                with patch.object(pbs.Cluster, 'run', native):
+                    result = files.job('original', destination='alternate')
+                self.assertEqual(len(self.calls('qalter')) - edits, int(original_started))
+                self.assertEqual('adjustment_error' in result, not original_started)
+                queries = [call for call in self.calls('qstat') if '-Qf' in call]
+                self.assertEqual(queries[-1][-1], 'original@current.example.invalid')
+                self.assertEqual([call for call in self.calls('qstat') if '-Bf' in call][-1][-1],
+                                 'current.example.invalid')
+                self.assertIn(['pbsnodes', '-s', 'current.example.invalid', '-av', '-F', 'json'],
+                              self.calls('pbsnodes'))
+                self.assertEqual(files.pbs['queue'], profile_queue)
+        for missing in ('queue', 'server'):
+            path.write_text(json.dumps({**saved, 'evidence': {
+                'queue': 'original', 'server': 'current.example.invalid', missing: None}}))
+            edits = len(self.calls('qalter'))
+            result = self.files.job('original', destination='alternate')
+            self.assertIn('adjustment_error', result)
+            self.assertEqual(len(self.calls('qalter')), edits)
+        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), request)
+        self.assertEqual((self.files.pool/'original/job_id').read_bytes(), identity)
+        self.assertEqual(len(self.calls('qsub')), 1)
         self.assertFalse(self.calls('qdel'))
 
     def test_start_race_is_rejected_by_native_pbs_without_replacement(self):

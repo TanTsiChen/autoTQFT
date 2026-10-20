@@ -359,14 +359,38 @@ class PlacementTest(unittest.TestCase):
             (entry/'comm').write_text(binary+'\n')
         settings = placement.policy({'sample_seconds': .01, 'service_uids': [0]})
         original_collect = placement.collect
-        def collect():
+        def collect(*, startup_script=None):
             with patch.object(placement.sys, 'platform', 'linux'), \
                  patch.object(placement.os, 'sched_getaffinity', return_value={0, 1}, create=True), \
                  patch.object(placement, '_processes', return_value=(rows, False)), \
                  patch.object(placement, '_cpu', side_effect=[{0: (100, 100), 1: (100, 100)},
                                                              {0: (200, 200), 1: (200, 200)}]):
-                return original_collect(settings, proc=proc)
+                return original_collect(settings, proc=proc, startup_script=startup_script)
         self.assertEqual(collect()['other_process_count'], 0)
+        # A compute-local collector can be called by an idle resident research
+        # driver. Parentage does not make it an observation control, even behind
+        # a qualified shell. Exercise the resulting exclusive submission too.
+        self.cluster.memory_reservation_bytes = 128*1024**3
+        (self.root/'defer-command').touch()
+        for ancestor in (shell, ssh):
+            with self.subTest(research_ancestor=ancestor):
+                path = proc/str(ancestor)/'cmdline'
+                saved_command, saved_rss = path.read_bytes(), rows[ancestor]['rss']
+                executable = proc/str(ancestor)/'exe'
+                saved_executable = executable.readlink()
+                executable.unlink(); executable.symlink_to(binaries['python'])
+                path.write_bytes(b'python3\0research-driver.py\0')
+                rows[ancestor]['rss'] = 100*1024**2
+                observed = collect()
+                self.assertGreaterEqual(observed['other_process_count'], 1)
+                self.assertEqual(observed['other_process_cpu_seconds'], 0)
+                with patch.object(pbs, '_probe', side_effect=lambda cluster, node: {'observation': collect()}):
+                    with self.assertRaises(pbs.PlacementUnavailable) as raised:
+                        self.submit(sharing='exclusive')
+                self.assertEqual(raised.exception.facts['destinations']['default']['physical']['status'], 'busy')
+                self.assertFalse(any(row[0] == 'qsub' for row in self.calls()))
+                path.write_bytes(saved_command); rows[ancestor]['rss'] = saved_rss
+                executable.unlink(); executable.symlink_to(saved_executable)
         stat = Path.stat
         def restricted(path, *args, **kwargs):
             if path in (proc/str(ssh)/'exe', proc/str(other_ssh)/'exe'):
@@ -386,8 +410,17 @@ class PlacementTest(unittest.TestCase):
         specification = dict(nodes={self.hostname: {}}, observation=settings,
             requirements=dict(memory_bytes=1024, threads=1, sharing='exclusive'))
         def startup():
-            with patch.object(placement, 'collect', side_effect=lambda settings: collect()):
-                return placement.startup(self.root, specification)
+            with patch.object(placement, 'collect', side_effect=lambda settings, **options: collect(**options)):
+                return placement.startup(self.root, specification, startup_script='run.sh')
+        self.assertEqual(collect()['other_process_count'], 1)  # No ordinary-collection script exception.
+        own_script = proc/str(shell)/'cmdline'
+        own_script.write_bytes(b'sh\0research.sh\0')
+        self.assertEqual(startup(), 125)
+        own_script.write_bytes(b'sh\0run.sh\0')
+        own_exe = proc/str(shell)/'exe'
+        own_exe.unlink(); own_exe.symlink_to(binaries['python'])
+        self.assertEqual(startup(), 125)
+        own_exe.unlink(); own_exe.symlink_to(binaries['sh'])
         peer_rows = {pid: rows.pop(pid) for pid in (peer, other_shell, other_ssh, other_privileged)}
         self.assertEqual(startup(), 0)
         rows.update(peer_rows)
@@ -407,7 +440,7 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(json.loads((self.root/'startup.json').read_text())['observation']['other_process_count'], 0)
         rows[peer]['parent'] = other_shell
         rows[other_shell] = saved_shell
-        for parent in (other_ssh, other_shell, peer):
+        for parent in (shell, own, other_ssh, other_shell, peer):
             with self.subTest(workload_parent=parent):
                 rows[work] = dict(parent=parent, start=0, ticks=0, rss=1024,
                                   uid=os.getuid(), cgroups=['/session'])

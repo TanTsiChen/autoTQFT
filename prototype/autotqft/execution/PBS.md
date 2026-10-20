@@ -215,6 +215,12 @@ observations through bounded parallel probes. Each candidate must satisfy both
 native and physical checks. Eligible ties are distributed without a persistent
 preferred node. Every later new command observes again.
 
+An original predating placement intents may reuse an explicit destination when
+its configured physical host is the retained host and the command, permissions
+and reservation are unchanged. Renaming that destination does not change the
+physical subject. Re-entry does not observe nodes, rewrite the request or submit
+again; a changed host or newly explicit sharing requirement needs a new command.
+
 If a slow or failed peer outlasts the native snapshot's validity, selection
 refreshes the responsive destinations and native snapshot once. Failed peers
 are not retried in that attempt. An expired refresh still refuses placement;
@@ -317,7 +323,7 @@ exceptions match exact kernel-reported membership, without descendant matching
 or process-name classification. Qualify only service units, such as a user
 manager's init scope, never the research user's slice or scientific job groups.
 This accommodates ordinary login services without hiding sibling computations.
-The collector itself and its control ancestors are excluded from the count.
+The collector itself and qualified control transport are excluded from the count.
 Concurrent standard collectors from the same account are recognized by their
 interpreter identity, exact control invocation and bounded process age. They
 do not count as competing research processes; their CPU use remains visible.
@@ -331,6 +337,11 @@ them. Only the same account's short processes with solely that control child
 are excluded. Other children, older processes, arbitrary wrappers, changed
 commands and research Python parents remain visible. Unsupported transports
 need site qualification rather than a broad SSH, shell, name or user exception.
+The same checks apply to the current collector's ancestors, stopping at the
+first unqualified process. At PBS startup, the generated shell supplies its
+actual script operand (including a native spool path). Only that immediate,
+short, dedicated shell with the qualified executable identity gains the startup
+exception; ordinary compute-local observation never exempts a research caller.
 This operational identification is not adversarial process attestation.
 
 
@@ -725,6 +736,10 @@ the current profile minimum cannot erase that requirement; an insufficient
 allocation is refused without resizing or rewriting the original job. Legacy
 requests without that intent still have to cover the current qualified target
 reservation.
+Queue and server checks use the original job's observed native attributes,
+including its current server after routing, rather than current submission
+defaults. Missing queue/server evidence refuses the adjustment. The shared
+profile is unchanged; the native edit still changes only the host operand.
 When native PBS refuses the adjustment, the result includes its bounded
 `adjustment_error` and the observed original job status. A transport failure is
 instead uncertain; it cannot establish whether the adjustment was applied.

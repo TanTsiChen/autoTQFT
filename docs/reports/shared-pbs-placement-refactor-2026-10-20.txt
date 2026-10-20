@@ -3,7 +3,8 @@ Shared PBS per-command placement reconstruction
 
 Issues: https://github.com/TanTsiChen/autoTQFT/issues/346
         https://github.com/TanTsiChen/autoTQFT/issues/246
-Dependency: PR387, input-locality head f33fc6da39926be85d4a129ca7b28529766e65f0
+Dependency: PR387, independently received input-locality head f33fc6da3;
+merged into main at 95f61f6c90866cd66ee8c352f3498037e0f701aa.
 Initial implementation through: 104ee8a73; reviewed PR391 head: ba6ec5b03
 
 Problem and provenance
@@ -108,7 +109,7 @@ delta separately. Final publication records the actual common gate outcome.
 
 Remaining handoffs, in order
 
-1. Independently receive PR387 and this implementation. Finish observation of
+1. Independently receive the corrected PR391 implementation. Finish observation of
    the two accepted originals; retain any startup refusal as an operational
    nonresult. Qualify native multi-destination distribution and shared-policy
    operation on the final controller where existing evidence does not cover it.
@@ -265,3 +266,54 @@ receiving reports without modifying this execution boundary; it is not merged
 into this correction. PR391 remains draft for independent review of the final
 correction, PR387 receiving, original native lifecycle evidence and actual
 three-side caller rollout. Issues #346/#246 remain open.
+
+Original-job and own-ancestor corrections after review of 3cb9e117d
+
+The subsequent independent reviews reproduced three remaining regressions:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580884225
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5580892884
+
+Legacy original requests now compare an explicitly selected destination's
+physical host with the retained host. Unchanged direct and hosted calls reuse
+the original even without observations; aliases may be renamed without changing
+the physical subject. Changed hosts, commands, grants and new explicit sharing
+requirements still refuse reuse. Original requests, IDs and receipts stay intact.
+
+Queued retargeting carries the inspected job's queue and current server into
+all native observations, including the bounded refresh. It does not use changed
+profile/default queues or infer the current server from the submission ID.
+Missing native queue/server evidence refuses adjustment. The original select
+operands, request and ID are unchanged except for the explicit host adjustment.
+OpenPBS defines the job's server attribute as its current managing server:
+https://github.com/openpbs/openpbs/blob/master/doc/man1/pbs_job_attributes.7B
+
+The observer now qualifies its own transport branch by the same rules as peers,
+stopping at an unqualified ancestor. An idle resident research parent or
+ancestor remains visible. At startup the generated shell passes its actual
+script operand, including a PBS spool path. Only that immediate short dedicated
+shell with matching executable identity gains the startup exception; an
+ordinary collector cannot exempt a script parent. Wrong scripts/executables,
+unrelated siblings/descendants and scientific ancestors still prevent exclusive
+admission. Host-wide CPU/memory observations remain unfiltered.
+
+Four focused controls reproduced the pre-fix failures and pass after correction.
+The combined 203-test Python selection passes without skips in 246.732 seconds;
+all 34 DSH tests pass in 116.78 seconds. These include the real-duration remote
+control-timeout tests, direct/hosted reuse and actual public retarget composition.
+The queue controls cover both false refusal and false admission after a profile
+change, changed server defaults, a current server different from the original
+ID, and unavailable native attributes. Process controls include 100 MiB idle
+research ancestors, mixed SSH/startup probes and the generated-shell boundary.
+These are repair-author controls; independent final-head receiving remains open.
+
+PR387 was merged after its independent no-finding review, unchanged implementation
+comparison, focused composition checks and the normal publication gate. Its
+only merge conflict reconciled input-locality guidance with merged PR394's
+test-execution policy. This does not qualify PR391's broader behavior.
+
+The latest read-only inspection still finds both original native controls
+waiting, with no startup or exit evidence. No duplicate command, live profile
+migration or scientific restart was made. Final-controller native startup,
+completion/release, distribution/sharing and actual three-side caller receiving
+remain open alongside whole-payload accounting and scientific checkpoint work.
+

@@ -62,7 +62,8 @@ elif name=='qdel': (root/'cancelled').touch()
         return [json.loads(line) for line in (self.root/'calls.jsonl').read_text().splitlines()]
 
     def native(self, state='R', **updates):
-        record=dict(job_state=state,Resource_List={'walltime':'240:00:00','ncpus':3},
+        record=dict(job_state=state,queue='example',server='server.example.invalid',
+                    Resource_List={'walltime':'240:00:00','ncpus':3},
                     resources_used={'walltime':'00:00:02','mem':'20kb'},comment='native status')
         record.update(updates)
         (self.root/'native.json').write_text(json.dumps({'Jobs':{'42.server.example.invalid':record}}))
@@ -195,6 +196,31 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(self.submit(), job)
         self.assertEqual(Path(job, 'request.json').read_bytes(), original)
         self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+
+    def test_legacy_explicit_destination_reuses_only_the_retained_physical_host(self):
+        self.cluster.destinations.update(placement_profile(self.root, {'other': 'compute-b'})['destinations'])
+        job = self.submit(destination='default')
+        path = Path(job, 'request.json')
+        retained = json.loads(path.read_text())
+        del retained['placement_intent']  # Request fields produced before per-command placement.
+        path.write_text(json.dumps(retained))
+        original = {name: Path(job, name).read_bytes() for name in ('request.json', 'job_id', 'exit.json')}
+        calls = (self.root/'calls.jsonl').read_bytes()
+        probes = (self.root/'probes.jsonl').read_bytes()
+        self.cluster.observation = None
+        self.assertEqual(self.submit(destination='default'), job)
+        self.cluster.destinations['renamed'] = self.cluster.destinations.pop('default')
+        self.assertEqual(self.submit(destination='renamed'), job)
+        self.assertEqual(self.submit(), job)
+        for options in ({'destination': 'other'}, {'destination': 'renamed', 'sharing': 'shared'},
+                        {'destination': 'renamed', 'compute_hosts': [self.hostname]},
+                        {'destination': 'renamed', 'code': 'print("changed")'}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'new name'):
+                self.submit(**options)
+        self.assertEqual((self.root/'calls.jsonl').read_bytes(), calls)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        for name, value in original.items():
+            self.assertEqual(Path(job, name).read_bytes(), value)
 
     def test_selected_profile_validates_reservation_without_observation(self):
         cfg = self.root/'profiles.json'

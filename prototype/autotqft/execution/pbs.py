@@ -188,14 +188,14 @@ def load(path, name):
     return Cluster(**document['clusters'][name])
 
 
-def _native_site(cluster, constraints=None):
+def _native_site(cluster, constraints=None, *, queue=None):
     """Read native queue and all vnodes for the selected physical host.
 
     These are observations, not an admission decision or proof of physical
     idleness. In particular, queue default chunks and indirect vnode resources
     must remain visible; an aggregate host's free state is insufficient.
     """
-    queue, _, server = (cluster.queue or '').partition('@')
+    queue, _, server = ((cluster.queue if queue is None else queue) or '').partition('@')
     servers = json.loads(cluster.run([
         cluster.pbs_command('qstat'), '-Bf', '-F', 'json',
         *([server] if server else [])]).stdout)['Server']
@@ -259,7 +259,7 @@ def _probe(cluster, node):
         return {'status': 'unavailable', 'control_error': control_error(error)}
 
 
-def observe(cluster, *, destinations=None, native_constraints=None):
+def observe(cluster, *, destinations=None, native_constraints=None, queue=None):
     """One fresh native snapshot plus parallel compute-origin observations.
 
     Site diagnostics and new submissions use this same owner. No observations
@@ -269,7 +269,7 @@ def observe(cluster, *, destinations=None, native_constraints=None):
         key: cluster.destinations[key] for key in destinations}
     result = {'started_at': time.time(), 'destinations': {}}
     try:
-        result['native'] = _native_site(cluster, native_constraints)
+        result['native'] = _native_site(cluster, native_constraints, queue=queue)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError) as error:
         result['native_error'] = control_error(error)
     if cluster.observation is None:
@@ -297,11 +297,11 @@ def _reservation(cluster, node, memory_bytes, sharing):
                node.get('whole_host_memory_bytes', 0) if sharing == 'exclusive' else 0)
 
 
-def _select(cluster, intent, *, native_constraints=None):
+def _select(cluster, intent, *, native_constraints=None, queue=None):
     names = [key for key, node in cluster.destinations.items()
              if node['compute_host'] in intent['compute_hosts']
              and (intent['destination'] is None or key == intent['destination'])]
-    observed = observe(cluster, destinations=names, native_constraints=native_constraints)
+    observed = observe(cluster, destinations=names, native_constraints=native_constraints, queue=queue)
     if ('native' in observed and cluster.observation is not None
             and time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
         # A slow failed peer must not permanently starve responsive nodes by
@@ -309,7 +309,7 @@ def _select(cluster, intent, *, native_constraints=None):
         # keep retrying a failed node or accept an expired allocation snapshot.
         responsive = [key for key, row in observed['destinations'].items() if 'observation' in row]
         if responsive:
-            renewed = observe(cluster, destinations=responsive, native_constraints=native_constraints)
+            renewed = observe(cluster, destinations=responsive, native_constraints=native_constraints, queue=queue)
             observed = {**renewed, 'destinations': {**observed['destinations'], **renewed['destinations']}}
         if ('native' in observed and
                 time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
@@ -362,7 +362,7 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
         'esac',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         *([shlex.join([launcher_python, '-I', '-S', '-c', Path(placement.__file__).read_text(),
-                       'startup', directory, json.dumps(startup)])+' || exit $?'] if startup is not None else []),
+                       'startup', directory, json.dumps(startup)])+' "$0" || exit $?'] if startup is not None else []),
         'cd -- '+q(cwd)+' || exit',
         # Dated foreground-command timing survives sites without job history.
         # This is second-resolution elapsed time, not CPU use or a deadline.
@@ -418,7 +418,7 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
                               for node in cluster.destinations.values() if node['compute_host'] in hosts})
 
 
-def _matches(retained, intent, *, legacy_sharing=None):
+def _matches(cluster, retained, intent, *, legacy_sharing=None):
     if 'placement_intent' in retained:
         chosen = _host(retained['compute_host'])
         if retained['placement_intent'] != intent or chosen not in intent['reservations']:
@@ -435,8 +435,9 @@ def _matches(retained, intent, *, legacy_sharing=None):
     expected = {key: value for key, value in intent.items()
                 if key not in ('destination', 'sharing', 'reservations')}
     chosen = _host(retained['compute_host'])
-    if intent['destination'] is not None:
-        return False  # Explicit placement is a new intent on a legacy request.
+    if (intent['destination'] is not None and
+            _host(cluster.destinations[intent['destination']]['compute_host']) != chosen):
+        return False
     if chosen not in intent['reservations']:
         return False
     expected.update(compute_host=chosen, memory_reservation_bytes=intent['reservations'][chosen])
@@ -504,7 +505,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     directory = str(PurePosixPath(cluster.work_root)/name)
     retained = _read(cluster, directory, 'request.json')
     if retained:
-        if not _matches(json.loads(retained), intent, legacy_sharing=sharing):
+        if not _matches(cluster, json.loads(retained), intent, legacy_sharing=sharing):
             raise ValueError('Use a new name for a changed PBS command or requirement.')
         return directory
     node, observation = _select(cluster, intent)
@@ -557,7 +558,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             retained = _read(cluster, directory, 'request.json')
         except (OSError, subprocess.SubprocessError):
             raise
-        if retained and _matches(json.loads(retained), intent, legacy_sharing=sharing):
+        if retained and _matches(cluster, json.loads(retained), intent, legacy_sharing=sharing):
             return directory
         raise
     _job_id(result.stdout.strip())
@@ -833,7 +834,7 @@ def _native_observation(result, record):
         }.get(state, 'unknown'), resources=record.get('Resource_List', {}),
                       usage=record.get('resources_used', {}), comment=record.get('comment'),
                       queued_at=record.get('qtime'), hold_types=record.get('Hold_Types'),
-                      exit_code=record.get('Exit_status'), queue=record.get('queue'),
+                      exit_code=record.get('Exit_status'), queue=record.get('queue'), server=record.get('server'),
                       execution_host=record.get('exec_host'),
                       execution_vnode=record.get('exec_vnode'), started_at=record.get('stime'))
         if result['status'] == 'finished' and result['exit_code'] is not None:
@@ -947,8 +948,17 @@ def retarget(cluster, directory, *, destination=None):
                   destination=key, compute_hosts=[target],
                   memory_bytes=request['memory_bytes'], threads=int(operands['ncpus']),
                   reservations={target: placement.memory(operands['mem'])})
+    # qalter keeps the original queue and current server, even if a profile or
+    # submission default changed. A routed job's server need not match its ID.
+    queue, server = facts.get('queue'), facts.get('server')
+    if (not isinstance(queue, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', queue)
+            or not isinstance(server, str)
+            or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*(?::[0-9]+)?', server)):
+        facts['adjustment_error'] = {'message': 'Original native queue/server is unavailable; '
+                                    'inspect before changing placement.'}
+        return facts
     try:
-        _, observation = _select(cluster, intent, native_constraints=operands)
+        _, observation = _select(cluster, intent, native_constraints=operands, queue=queue+'@'+server)
     except PlacementUnavailable as error:
         facts['adjustment_error'] = {'message': str(error), 'placement': error.facts}
         return facts

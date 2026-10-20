@@ -140,7 +140,7 @@ def _observer_process(proc, pid, row):
         return False
 
 
-def _observer_transport(proc, pid, child, after):
+def _observer_transport(proc, pid, child, after, *, startup_script=None):
     """Recognize the exact SSH invocation that carries a qualified collector.
 
     A shell must execute that child's complete argv through the account's login
@@ -160,11 +160,13 @@ def _observer_transport(proc, pid, child, after):
             return (proc/str(process)/'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
         command = argv(pid)
         account = pwd.getpwuid(row['uid'])
-        if len(command) == 3 and command[1] == '-c':
-            invoked = shlex.split(command[2])
-            target = argv(child)
-            if invoked not in (target, ['exec', *target]):
-                return False
+        shell_command = (len(command) == 3 and command[1] == '-c'
+                         and shlex.split(command[2]) in (argv(child), ['exec', *argv(child)]))
+        # Only startup identifies its immediate generated wrapper, whose PBS
+        # spool path is supplied by that shell's $0. Ordinary collection never
+        # exempts an arbitrary script parent or further research ancestors.
+        startup_command = startup_script is not None and command[1:] == [startup_script]
+        if shell_command or startup_command:
             executable = (proc/str(pid)/'exe').stat()
             for shell in ('/bin/sh', account.pw_shell):
                 try:
@@ -190,35 +192,34 @@ def _observer_transport(proc, pid, child, after):
     return False
 
 
-def _observer_controls(proc, before, after):
+def _observer_controls(proc, after, *, startup_script=None):
     """Exclude short collectors and their dedicated, qualified SSH transport.
 
-    Qualification depends on the peer's invocation, not our own SSH or PBS
-    ancestry. Unrelated children keep their transport parent visible. Physical
+    Every branch, including our own, stops at an unqualified ancestor. Startup
+    additionally identifies its immediate generated shell by its actual script
+    operand. Unrelated children keep their transport parent visible. Physical
     CPU and memory totals are never filtered by these process-count exceptions.
     """
-    ancestors, current = [], os.getpid()
-    while current and current not in ancestors:
-        ancestors.append(current)
-        current = after.get(current, before.get(current, {})).get('parent', 0)
+    own = os.getpid()
     peers = {pid for pid, row in after.items() if _observer_process(proc, pid, row)}
-    controls = set(ancestors) | peers
+    controls = {own} | peers
     children = {}
     for pid, row in after.items():
         children.setdefault(row['parent'], set()).add(pid)
-    for peer in peers - set(ancestors):
-        child, current, visited = peer, after[peer]['parent'], {peer}
+    for peer in {own} | peers:
+        child, current, visited = peer, after.get(peer, {}).get('parent', 0), {peer}
         while current in after and current not in controls and current not in visited:
             visited.add(current)
             if (children.get(current) != {child}
-                    or not _observer_transport(proc, current, child, after)):
+                    or not _observer_transport(proc, current, child, after,
+                        startup_script=startup_script if child == own else None)):
                 break
             controls.add(current)
             child, current = current, after[current]['parent']
     return controls
 
 
-def collect(settings, *, proc=Path('/proc')):
+def collect(settings, *, proc=Path('/proc'), startup_script=None):
     """Read Linux host facts, including other users and work outside PBS.
 
     The access route/namespace must be qualified at the site. Visible procfs
@@ -274,7 +275,7 @@ def collect(settings, *, proc=Path('/proc')):
     own_status = (proc/'self/status').read_text()
     pid_lines = [line for line in own_status.splitlines() if line.startswith('NSpid:')]
     restricted |= bool(pid_lines and len(pid_lines[0].split()[1:]) != 1)
-    controls = _observer_controls(proc, before, after)
+    controls = _observer_controls(proc, after, startup_script=startup_script)
     others = {pid: row for pid, row in after.items()
               if pid not in controls and row['uid'] not in settings['service_uids']
               and row['rss'] > 0 and not set(row['cgroups']) & set(settings['service_cgroups'])
@@ -480,7 +481,7 @@ def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constrain
         return dict(status='unavailable', reason=str(error))
 
 
-def startup(directory, specification):
+def startup(directory, specification, *, startup_script=None):
     """Recheck the actual host before any scientific child starts."""
     actual = host(socket.gethostname())
     try:
@@ -492,7 +493,7 @@ def startup(directory, specification):
                                       text=True, timeout=30, check=True)
             observed = json.loads(response.stdout)
         else:
-            observed = collect(settings)
+            observed = collect(settings, startup_script=startup_script)
         result = physical(observed, actual, settings, acquired_after=began,
                           **specification['requirements'])
     except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError) as error:
@@ -514,6 +515,6 @@ if __name__ == '__main__':
     if sys.argv[1] == 'collect':
         print(json.dumps(collect(json.loads(sys.argv[2]))))
     elif sys.argv[1] == 'startup':
-        sys.exit(startup(sys.argv[2], json.loads(sys.argv[3])))
+        sys.exit(startup(sys.argv[2], json.loads(sys.argv[3]), startup_script=sys.argv[4]))
     else:
         raise ValueError('Unknown node observation operation.')

@@ -1,0 +1,10 @@
+Great progress: BlockPresL f for all f now reduces to AffH83 alone (no_aff74 proved). Note on your R20_BlockPres change: that is fine (hE8 is available as the verified R19.e8RankBound).
+
+TARGET (Round 30): prove `AffH83` (B905L_R29_AffPair.lean) — then `R29.blockPresL_all` follows. Only the case where the anomaly bit is a NONZERO linear functional on the 3-dimensional affine radical P remains (the linear case is h83 via NoP53).
+
+Suggested routes, in order:
+1. Finite certificate, as for E8RankBound: by `exists_frame_conj` (R27) every rank-8 action is conjugate to frame-monomial form; the frame configurations are those of R19 (Conf, encodings, pair_obstruction, exists_conf, the sound checker). Restrict to rank 8 with a 3-dim P on which tau is affine and nonzero-linear, derive structural constraints first (e.g. via the tau/sigma split of the root trace: tau = so(16) part, sigma = half-spin part, values −8 / 24; the frame involution z; your Case 1/Case 2 split from NoP53), and enumerate with a kernel-checked certificate (decide +kernel, checker proved sound). Keep the certificate small.
+2. Your 2A-centraliser argument: the shifting element p ∈ P with tau(p) = 1 has trace 24; analyse multiplicities of the representation of A on the 248-dim root algebra (R25_Vrep machinery) restricted to the centraliser decomposition, as in Round 26.
+If AffH83 is FALSE, construct the configuration explicitly as a NEW theorem (and say whether it yields a rank-21 anomaly-free block-preserving action on four E8 blocks — that would contradict Statement L at c = 32).
+
+Persistence: NEW consolidated files, added to lakefile.toml, published after each completed piece. No statement or definition changes (except replacing blockPresL_all's dependency on the AffH83 sorry by a proof). No axiom, admit, opaque, implemented_by or native_decide (decide +kernel is fine); only propext, Classical.choice and Quot.sound.

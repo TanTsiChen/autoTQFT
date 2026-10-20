@@ -2250,3 +2250,27 @@ were proof-only: `fin_cases` on `ZMod 2` replaced by an explicit `u = 0 ∨ u = 
 unfolding for lambda-defined matrices, the current `Finset.noncommProd_mul_distrib` argument
 form, and `try` on no-progress `simp only`.  `lattice_core_L` (general `c`) remains the only
 `sorry`.
+
+## Round 29: `BlockPresL f` for every `f` reduced to `AffH83` (2026-10-20)
+
+Aristotle (task aad8c02b) strengthened the block induction to affine radicals.  An *affine
+radical* of the anomaly bit `τ` (`abit`) is a pair `P ≤ B` with `τ(x + p) = τ(x) + τ(p)` for
+`x ∈ B`, `p ∈ P`.
+
+* `B905L_R29_Core`: `affBound_add` / `affBound_sum` — the bound `dim B + dim P ≤ c + 2 dim(B ⊓ K)`
+  is subadditive over sums of translation-invariant bits.
+* `B905L_R29_Induct`: `blockPresL_of_affPair8 : AffPair8 → ∀ f, BlockPresL f` (the anomaly bit
+  is additive over blocks; `dim B + dim P ≤ 10f`, and type zero everywhere gives `2r ≤ 10f`).
+* `B905L_R29_AffPair`: `AffPair8` reduces to `AffH83` (no rank-8 action on a rank-8 lattice has a
+  3-dimensional affine radical with `B = ⊤`); the case `(7, 4)` is impossible (`no_aff74`, a
+  Parseval contradiction `4608 ≠ 8192`); `blockPresL_all_of_affH83'` uses the verified
+  `R19.e8RankBound` and `R28.selfPairBound`.
+
+Local Lean v4.35 verification: the three modules build; `#print axioms` for
+`blockPresL_all_of_affH83'`, `blockPresL_of_affPair8` and `affBound_add` lists only `propext`,
+`Classical.choice`, `Quot.sound`.  Port edits: `R28.selfPairBound` in place of the slim
+project's `selfPairBound_of_no_exceptional hE8 …`; the current Mathlib name
+`Submodule.ker_projectionOnto`; and a plain `attribute [-instance]` line in place of a
+`run_cmd`-guarded one that did not take effect.  Open: `AffH83` in the case where `τ` is a
+nonzero linear functional on `P`; if it failed, an abstract bit of this shape would allow rank
+21 on four `E8` blocks (`c = 32`).

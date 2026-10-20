@@ -111,6 +111,43 @@ class PlacementTest(unittest.TestCase):
                                      if value.startswith('select='))
                     self.assertIn(f':mem={kib}kb:', selection)
 
+    def test_default_shared_submission_uses_demand_with_resident_work(self):
+        settings = profile(self.root)
+        settings.pop('sharing_modes')
+        settings['destinations']['default']['whole_host_memory_bytes'] = 128*1024**3
+        self.cluster = pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+            login_hosts=['login.example.invalid'], queue='example', walltime_seconds=60, **settings)
+        self.observations({self.hostname: dict(other_process_count=1,
+            busy_cpu_cores=4, host_busy_cpu_cores=4, memory_available_bytes=2*1024**3)})
+        directory = pbs.submit(self.cluster, 'shared', [sys.executable, '-c', 'print("done")'],
+            cwd=str(self.root), memory_bytes=1024**3, threads=1)
+        request = json.loads(Path(directory, 'request.json').read_text())
+        self.assertEqual(request['memory_reservation_bytes'], 1024**3)
+        self.assertEqual(request['placement_intent']['sharing'], 'shared')
+        self.assertEqual(pbs.inspect(self.cluster, directory)['status'], 'completed')
+        selection = next(value for value in [row for row in self.calls() if row[0] == 'qsub'][-1]
+                         if value.startswith('select='))
+        self.assertIn(':ncpus=1:mpiprocs=1:ompthreads=1:mem=1048576kb:', selection)
+        with self.assertRaises(pbs.PlacementUnavailable):
+            pbs.submit(self.cluster, 'too-large', [sys.executable, '-c', 'print("done")'],
+                cwd=str(self.root), memory_bytes=3*1024**3, threads=1)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+
+    def test_native_memory_uses_scheduler_capacity_for_shared_and_exclusive(self):
+        snapshot = dict(queue='example', queue_attributes={'enabled': True, 'started': True},
+            server_attributes={}, vnodes={
+                'owner': dict(state='free', resources_available=dict(host='compute', ncpus=0, mem='4097kb')),
+                'cpu': dict(state='free', resources_available=dict(host='compute', ncpus=4, mem='@owner'))})
+        def check(amount, sharing='shared'):
+            return placement.native(snapshot, 'compute', memory_bytes=amount, threads=1, sharing=sharing)
+        for sharing in ('shared', 'exclusive'):
+            self.assertEqual(check(4097*1024, sharing)['status'], 'busy')
+            self.assertEqual(check(4096*1024, sharing)['status'], 'available')
+        snapshot['vnodes']['owner']['resources_assigned'] = {'mem': '1kb'}
+        self.assertEqual(check(4096*1024)['status'], 'busy')
+        self.assertEqual(check(4095*1024)['status'], 'available')
+        self.assertEqual(check(4095*1024, 'exclusive')['status'], 'busy')
+
     def test_queued_selector_repair_preserves_native_memory_units(self):
         selector = self.hostname+'.example.invalid'
         self.cluster = pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),

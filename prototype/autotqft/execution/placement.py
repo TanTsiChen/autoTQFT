@@ -497,7 +497,10 @@ def native(snapshot, expected_host, *, memory_bytes, threads, sharing, constrain
             if host(nodes[owner].get('resources_available', {}).get('host', 'unknown')) != host(expected_host):
                 raise ValueError('Native memory owner belongs to another physical host.')
             _, assigned = resource(owner, 'resources_assigned', 'mem')
-            capacity, assigned = memory(capacity), memory(assigned)
+            # OpenPBS rounds the advertised vnode memory down to whole MiB
+            # before scheduling. Keep assigned/requested amounts unchanged.
+            capacity = memory(capacity) // (1024**2) * (1024**2)
+            assigned = memory(assigned)
             if sharing == 'exclusive':
                 owners = {resource(other, 'resources_available', 'mem')[0]
                           for other, row in nodes.items()

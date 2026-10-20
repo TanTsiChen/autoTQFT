@@ -55,20 +55,21 @@ daemon, node lock or administrator-managed selector.
 
 An idle-host observation is a snapshot, not a resource acquisition. Concurrent
 callers can both observe idle and submit; the qualified PBS allocation must
-prevent incompatible commands from running together. Apply the same native
-whole-host placement or equivalent shared-resource reservation to every caller
-using that allocation, across queues and CPU pools on the physical host.
+prevent incompatible commands from running together. Ordinary numerical and
+full-chain commands share hosts using their declared CPU and memory requirements.
+Any explicitly required isolation must cover every relevant queue and CPU pool
+on the physical host; do not reserve an entire host merely to submit a command.
 Represent predicted demand, any larger scheduling reservation, actual thread
 settings and observed use distinctly. Do not inflate scientific cost estimates
 to encode isolation, or maintain per-agent host locks and reservation ledgers.
 PBS owns waiting and release; access recovery inspects the original accepted
 job rather than submitting a replacement after a lost reply.
 
-Theory's [execution policy](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
-permits remote shared-host complete verification under characterized requirements.
-Other remote theory research keeps whole-host admission. This scientific policy
-does not apply automatically to numerical or full-chain commands; no role or
-algorithm classifier belongs in the common executor.
+The [execution policy](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
+requires command-specific resource planning. Uncertain peak memory is not a
+reason to reserve a host's entire memory. A caller may declare a justified
+isolation requirement explicitly; no role or algorithm classifier belongs in
+the common executor.
 
 The shared command owner is implemented. Uniform concurrent-admission receiving
 across the actual destinations remains under issue #246. Theory's qualified
@@ -140,7 +141,7 @@ the profile contains no password or private key material.
 | `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias or login host. |
 | `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use the original configured hostname, including its domain; an explicit empty list means this control endpoint is the actual compute host. Normalized short identity does not replace the connection address. |
 | `observation` | Required for new placement: qualified actual-node collection settings. Absence still permits original-job reads/reuse, but cannot qualify a new submission. |
-| `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `exclusive`. Scientific policy chooses these modes; C does not classify programs. |
+| `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `shared`, using declared demand unless an explicit reservation is configured. Isolation requires an explicit policy; C does not classify programs. |
 | `account`, `project` | Optional native accounting/project strings. |
 | `work_root` | Absolute shared directory for small operational job records and logs. This is not the numerical state workspace. |
 | `memory_reservation_bytes` | Optional positive minimum PBS memory reservation. Omission reserves only declared command demand. A site-qualified whole shared-memory allowance can serialize commands across CPU pools; this field is neither estimated consumption nor a runtime cap. |
@@ -161,8 +162,13 @@ The caller's `memory_bytes` estimates the complete command's peak, including
 its headroom. A profile's optional `memory_reservation_bytes` is a minimum
 scheduler allocation. Submission requests the larger amount, rounded up to KiB,
 and retains both amounts separately. Native eligibility checks use that same
-rounded allocation for queue minima, maxima and available capacity. Physical
-occupancy checks retain the declared demand. A host-only adjustment checks and
+rounded allocation for queue minima, maxima and available capacity. Advertised
+vnode memory is rounded down to whole MiB, as in the
+[OpenPBS scheduler](https://github.com/openpbs/openpbs/blob/v23.06.06/src/scheduler/node_info.cpp#L504-L506), before
+checking remaining capacity or an explicit whole-host reservation. Assigned
+memory and the command request are not rounded down. This also applies when
+CPU vnodes reference a separate memory owner. Physical occupancy checks retain
+the declared demand. A host-only adjustment checks and
 preserves the original native allocation, including its units; it does not
 round or change that allocation. A request larger than the profile minimum is
 not clipped. `threads` and the scientific runtime's explicit thread choices

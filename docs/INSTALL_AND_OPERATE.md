@@ -134,15 +134,16 @@ parallel-child replication and comparable complete-path measurements. Allow
 several such jobs on one theory host when aggregate requests fit with headroom.
 Finite work is not constant-cost arithmetic or a universally tight peak estimate.
 Exact input encoding/root isolation needs its own measured requirement, not an
-assumption that it costs the same as verification. A materially uncertain job
-can still need conservative isolation; this is not a blanket verifier policy.
+assumption that it costs the same as verification. Imperfect estimates require
+reasonable headroom and observation, not blanket whole-host reservations.
 
-For remote theory research, only complete-input fixed-work exact verification
-qualifies for shared-host admission. Symbolic completion, elimination, open
-search and root encoding retain one-task-per-physical-host admission; fixed
-input alone is not an exemption.
-That is not one task across the whole theory pool: configure multiple qualified
-theory destinations, separate from numerical and login hosts. The common
+Use command-specific CPU and memory requirements for ordinary shared-host
+admission, including numerical and full-chain work. An uncertain theory memory
+estimate does not justify reserving the entire host. Estimate the actual next
+operation with reasonable headroom, observe its growth and reconsider work at
+meaningful checkpoints. A concrete need for isolation must be explicit; a
+theory/module label does not establish it. Configure the available destinations
+and their existing queue/server routes, separately from login hosts. The common
 executor selects each new command using current compute-local observations and
 native allocation facts, without per-job owner approval.
 Qualify the required isolation outcome rather than one PBS placement flag.
@@ -3580,10 +3581,10 @@ command, observed cost and available authorized resources. Follow PBS's
 [physical-host and occupancy rules](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access)
 and coordinate aggregate capacity across concurrent researchers. Name the
 authorized alternative destinations, not only the first qualified host.
-For remote theory research, only complete-input fixed-work exact verification
-may share a host under command-specific resource estimates;
-completion/search/root encoding retains whole-host isolation. Keep that
-operational choice out of mathematical input and acceptance predicates. Distinguish
+Use command-specific resource estimates for shared-host work; completion,
+search, root encoding and uncertain memory do not by themselves require an
+entire host. Any concrete isolation requirement is explicit and stays outside
+mathematical input and acceptance predicates. Distinguish
 the predicted job footprint from any larger scheduler reservation used for
 site-specific admission isolation. Within a granted allocation, routine status
 reads and result retrieval need no repeated approval unless the grant says

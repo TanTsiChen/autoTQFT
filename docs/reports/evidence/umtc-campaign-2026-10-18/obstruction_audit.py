@@ -7,6 +7,7 @@ SymPy owns exact Q(zeta35) arithmetic; Arb only certifies the chosen real signs.
 This is a finite receiving experiment, not a second maintained verifier.
 """
 import argparse
+from dataclasses import dataclass
 from functools import cache
 from itertools import product
 import json
@@ -208,8 +209,22 @@ def certified_nonconstant_count(Q, row):
     return len(coefficients)
 
 
-def audit(archive_root):
-    started = time.monotonic()
+@dataclass
+class PartialProblem:
+    """Selected original equations and values, not a complete F table."""
+    Q: Radicals
+    certificate: dict
+    contexts: list
+    contractions: list
+    weights: list
+    F: dict
+    provenance: dict
+    stored_count: int
+    N: list
+
+
+def load_problem(archive_root):
+    """Stream the same eight originals and check their exact shared context."""
     prefix = "work/rank11-relative-phase-repair-v2/data/"
     sources = [prefix + f"rank11-{s}.json" for s in (
         "common-unitary-gauge-pilot-v1", "common-unitary-gauge-remaining-v1",
@@ -279,6 +294,16 @@ def audit(archive_root):
             value = {0: Q.K.one} if unit else {}
             require(key not in F or F[key] == value, "contradictory supplied unit F")
             F[key] = value
+    return PartialProblem(Q, cert, contexts, selected_rows, weights, F,
+                          provenance, stored_count, N)
+
+
+def audit(archive_root):
+    started = time.monotonic()
+    problem = load_problem(archive_root)
+    Q, cert, contexts = problem.Q, problem.certificate, problem.contexts
+    selected_rows, weights = problem.contractions, problem.weights
+    F, provenance, stored_count = problem.F, problem.provenance, problem.stored_count
     rows = [equation(Q, terms, F) for terms in selected_rows]
     require(all(len(m) <= 1 for row in rows for m in row), "selected equations are not linear")
     unknowns = sorted({m[0] for row in rows for m in row if m})

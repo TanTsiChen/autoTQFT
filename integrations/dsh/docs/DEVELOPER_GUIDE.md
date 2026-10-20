@@ -355,6 +355,9 @@ selected untrusted source, helpers, recorded feedback, rationale and lineage
 without proof replay. An unavailable explanatory note does not gate execution.
 Selected original reports from these roots also feed confined method inputs and
 exact witness checking through one report reader; they remain untrusted data.
+For method inputs, an explicit `input_path` also selects ordinary JSON within
+the current or authorized research root, without manufacturing a finding.
+The method guide owns the same relative-file, byte and lifecycle boundary.
 The launch allocation and execution grants bound work, without separate method,
 version or per-version experiment quotas. `apply_method` copies the selected inputs once and uses
 the destination's own execution grant. `propose_method` may name an explicit

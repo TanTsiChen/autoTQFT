@@ -9,6 +9,7 @@ import unittest
 
 from matrix_controls import Trees
 from autotqft.verification.category_test import field_a4
+from autotqft.completion import pentagon as PENTAGON
 from obstruction_audit import (
     Radicals, certified_nonconstant_count, combination, contractions, equation,
 )
@@ -79,6 +80,7 @@ class Controls(unittest.TestCase):
         labels = calc.labels
         index = {label: i for i, label in enumerate(labels)}
         N = [[[calc.n(a, b, c) for c in labels] for b in labels] for a in labels]
+        sparse = {(a,b,c): N[a][b][c] for a,b,c in product(range(len(labels)), repeat=3)}
         F, count, nonzero = {}, 0, 0
         for a, b, c, d, out in product(labels, repeat=5):
             source, target = (((a, b), c), d), (a, (b, (c, d)))
@@ -96,6 +98,11 @@ class Controls(unittest.TestCase):
                                right_path=[index[right[3][3][0]], index[right[3][0]],
                                            right[3][3][1], right[3][1], right[1]])
                     terms = contractions(N, row)
+                    f,g,u,v,w = row["left_path"]
+                    ell,k,x,y,z = row["right_path"]
+                    coordinate = (*row["inputs"], row["output"], f,g,k,ell,u,v,w,x,y,z)
+                    self.assertEqual(list(PENTAGON.pentagon_terms(
+                        list(range(len(labels))), sparse, coordinate)), terms)
                     for _, keys in terms:
                         for key in keys:
                             if key not in F:

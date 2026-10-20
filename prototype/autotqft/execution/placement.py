@@ -19,6 +19,8 @@ import time
 
 # A private control invocation, not a workload-name or scientific classifier.
 OBSERVER_MARKER = '--autotqft-node-observation-v1'
+# A selected custom program declares its control invocation only to that child.
+OBSERVER_COMMAND = '_AUTOTQFT_OBSERVER_COMMAND'
 # Passed only to the selected startup observer, never to a scientific payload.
 STARTUP_CONTEXT = '_AUTOTQFT_OBSERVER_STARTUP'
 
@@ -79,8 +81,28 @@ def collector_command(node, settings, python):
                 not isinstance(command[0], str) or not command[0].startswith('/')
                 or '\0' in command[0]):
             raise ValueError('Select one absolute operator-owned observer executable, without command operands.')
-        return [*command, json.dumps(settings)]
+        return _custom_command(command[0], json.dumps(settings))
     return [python, '-I', '-S', '-', 'collect', json.dumps(settings), OBSERVER_MARKER]
+
+
+def _custom_command(program, settings):
+    command = [program, settings]
+    return ['/usr/bin/env', OBSERVER_COMMAND+'='+json.dumps(command), *command]
+
+
+def _custom_observer(proc):
+    """Identify our directly invoked operator program, including its shebang."""
+    try:
+        selected = json.loads(os.environ.get(OBSERVER_COMMAND, 'null'))
+        own = (proc/'self/cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+        if (isinstance(selected, list) and len(selected) == 2
+                and all(isinstance(arg, str) for arg in selected)
+                and selected[0].startswith('/') and own[-2:] == selected
+                and policy(json.loads(selected[1])) is not None):
+            return own[:-1]
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
 
 
 def _cpu(proc):
@@ -121,7 +143,7 @@ def _processes(proc):
     return rows, incomplete
 
 
-def _observer_process(proc, pid, row):
+def _observer_process(proc, pid, row, *, custom=None):
     """Recognize concurrent short controls owned by this observing account.
 
     Observation is not adversarial process attestation. Other users and ordinary
@@ -132,8 +154,11 @@ def _observer_process(proc, pid, row):
         return False
     try:
         argv = (proc/str(pid)/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
-        if (len(argv) != 7 or argv[1:5] != [b'-I', b'-S', b'-', b'collect']
-                or argv[6] != OBSERVER_MARKER.encode()):
+        standard = (len(argv) == 7 and argv[1:5] == [b'-I', b'-S', b'-', b'collect']
+                    and argv[6] == OBSERVER_MARKER.encode())
+        configured = (custom is not None and argv[:-1] == [arg.encode() for arg in custom]
+                      and policy(json.loads(argv[-1])) is not None)
+        if not (standard or configured):
             return False
         current, other = (proc/'self/exe').stat(), (proc/str(pid)/'exe').stat()
         age = float((proc/'uptime').read_text().split()[0]) - row['start']/os.sysconf('SC_CLK_TCK')
@@ -142,7 +167,7 @@ def _observer_process(proc, pid, row):
         return False
 
 
-def _observer_transport(proc, pid, child, after, *, startup_script=None):
+def _observer_transport(proc, pid, child, after, *, startup_script=None, custom=None):
     """Recognize a qualified collector's dedicated transport or startup shell.
 
     A shell must execute that child's complete argv through the account's login
@@ -160,8 +185,15 @@ def _observer_transport(proc, pid, child, after, *, startup_script=None):
             return (proc/str(process)/'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
         command = argv(pid)
         account = pwd.getpwuid(row['uid'])
+        child_argv = argv(child)
+        invocations = [child_argv]
+        if custom is not None and child_argv[:-1] == custom:
+            # The shell launches the declared executable; procfs may expose
+            # its shebang interpreter. Both are the same selected control.
+            invocations.append(_custom_command(custom[-1], child_argv[-1]))
+        invocations += [['exec', *value] for value in invocations]
         shell_command = (len(command) == 3 and command[1] == '-c'
-                         and shlex.split(command[2]) in (argv(child), ['exec', *argv(child)]))
+                         and shlex.split(command[2]) in invocations)
         # Only startup identifies its immediate generated wrapper, whose PBS
         # spool path is supplied by that shell's $0. Ordinary collection never
         # exempts an arbitrary script parent or further research ancestors.
@@ -237,7 +269,8 @@ def _observer_controls(proc, after, *, startup_script=None):
     """
     own = os.getpid()
     controller = _startup_parent(proc, after, own) if startup_script is None else None
-    peers = {pid for pid, row in after.items() if _observer_process(proc, pid, row)}
+    custom = _custom_observer(proc)
+    peers = {pid for pid, row in after.items() if _observer_process(proc, pid, row, custom=custom)}
     controls = {own} | peers
     children = {}
     for pid, row in after.items():
@@ -251,7 +284,7 @@ def _observer_controls(proc, after, *, startup_script=None):
                 controller[1] if controller is not None and peer == own and child == controller[0] else None)
             if (children.get(current) != {child}
                     or not (delegated or _observer_transport(proc, current, child, after,
-                                                            startup_script=script))):
+                                                            startup_script=script, custom=custom))):
                 break
             controls.add(current)
             child, current = current, after[current]['parent']

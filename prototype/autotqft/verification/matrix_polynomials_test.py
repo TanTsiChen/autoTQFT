@@ -5,6 +5,7 @@ from collections import Counter
 from itertools import permutations, product, zip_longest
 from pathlib import Path
 
+from autotqft.completion import pentagon as PENTAGON
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import matrix_polynomials as MFA
 
@@ -101,7 +102,7 @@ def _path_join_controls(ring):
     for labels, fusion in controls:
         count = 0
         for expected, actual in zip_longest(_cartesian_coordinates(labels, fusion),
-                                           MFA._pentagon_coordinates(labels, fusion)):
+                                           PENTAGON.pentagon_coordinates(labels, fusion)):
             assert actual == expected, (labels, expected, actual)
             count += 1
         assert count > 0

@@ -17,6 +17,7 @@ at this mathematical boundary.
 import collections
 import itertools
 
+from autotqft.completion.pentagon import pentagon_coordinates, pentagon_terms
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.identity import spine as SPINE
@@ -281,62 +282,18 @@ def _f_accessor(
 
 def _pentagon_residual(labels, fusion, f_value, coordinate):
     """One full polynomial predicate, without assuming any other F equation."""
-    a, b, c, d, e, f, g, k, ell, m1, m2, m3, n1, r1, r2 = coordinate
-    lhs = {}
-    for n2 in range(1, _nv(fusion, f, ell, e) + 1):
-        lhs = _poly_add(lhs, _poly_product(
-            f_value(f, c, d, e, g, ell, m2, m3, n1, n2),
-            f_value(a, b, ell, e, f, k, m1, n2, r1, r2)))
-    rhs = {}
-    for h in labels:
-        for s1, s2, t1 in itertools.product(
-                range(1, _nv(fusion, b, c, h) + 1),
-                range(1, _nv(fusion, a, h, g) + 1),
-                range(1, _nv(fusion, h, d, k) + 1)):
-            rhs = _poly_add(rhs, _poly_product(
-                f_value(a, b, c, g, f, h, m1, m2, s1, s2),
-                f_value(a, h, d, e, g, k, s2, m3, t1, r2),
-                f_value(b, c, d, k, h, ell, s1, t1, n1, r1)))
-    return _poly_add(lhs, rhs, -1)
-
-
-def _pentagon_coordinates(labels, fusion):
-    """Join the two nonzero fusion trees, in the original label/index order.
-
-    A predicate exists exactly when all six boundary multiplicities are
-    positive. Grouping left trees by e and right trees by k eliminates only
-    empty index ranges; it assumes no F equation, commutativity or unit rule.
-    Only the current (a,b,c,d) tree lists are materialized.
-    """
-    products = {(a, b): [(c, fusion[a, b, c]) for c in labels
-                          if fusion.get((a, b, c), 0)]
-                for a, b in itertools.product(labels, repeat=2)}
-    right_inputs = {(a, e): [(k, fusion[a, k, e]) for k in labels
-                             if fusion.get((a, k, e), 0)]
-                    for a, e in itertools.product(labels, repeat=2)}
-    for a, b, c, d in itertools.product(labels, repeat=4):
-        left, right = {}, {}
-        for f, p in products[a, b]:
-            for g, q in products[f, c]:
-                for e, r in products[g, d]:
-                    left.setdefault(e, []).append((f, g, p, q, r))
-        for ell, p in products[c, d]:
-            for k, q in products[b, ell]:
-                right.setdefault(k, []).append((ell, p, q))
-        for e in labels:
-            for f, g, m1, m2, m3 in left.get(e, ()):
-                for k, r2 in right_inputs[a, e]:
-                    for ell, n1, r1 in right.get(k, ()):
-                        for indices in itertools.product(*(range(1, n + 1)
-                                for n in (m1, m2, m3, n1, r1, r2))):
-                            yield (a, b, c, d, e, f, g, k, ell, *indices)
+    residual = {}
+    for sign, keys in pentagon_terms(labels, fusion, coordinate):
+        residual = _poly_add(residual,
+            _poly_product(*(f_value(*key) for key in keys)), sign)
+    return residual
 
 
 def _pentagon_family(labels, unit, fusion, f_value):
     generators = []
     descriptors = []
     seen = set()
-    for coordinate in _pentagon_coordinates(labels, fusion):
+    for coordinate in pentagon_coordinates(labels, fusion):
         residual = _pentagon_residual(labels, fusion, f_value, coordinate)
         key = _poly_key(residual)
         if not residual or key in seen:

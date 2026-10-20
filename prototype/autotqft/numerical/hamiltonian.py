@@ -10,6 +10,7 @@ No solve request, scientific assessment, execution or storage protocol enters.
 from functools import lru_cache
 from itertools import product
 import math
+from numbers import Integral
 
 import numpy as np
 import sympy as sp
@@ -215,9 +216,11 @@ def _charge_tables(basis, charges, moduli):
         tables.append(tuple(tuple(int(v) for v in row) for row in table))
     count = len(tables[0][0])
     moduli = (1,)*count if moduli is None else tuple(moduli)
-    if (len(moduli) != count or any(type(m) is not int or m < 1 for m in moduli)
+    if (len(moduli) != count or any(not isinstance(m, Integral) or isinstance(m, bool) or m < 1
+                                  for m in moduli)
             or any(len(row) != count for table in tables for row in table)):
         raise ValueError('Charge moduli use 1 for integer conservation, m>1 for Z_m.')
+    moduli = tuple(int(m) for m in moduli)
     return tuple(tuple(_reduce_charge(row, moduli) for row in table) for table in tables), moduli
 
 
@@ -347,9 +350,10 @@ class Hamiltonian:
 
     def _sector_rows(self, tables, target, moduli):
         """Enumerate support after the operation establishes its physical premises."""
-        if len(target) != len(moduli) or any(type(v) is not int for v in target):
+        if len(target) != len(moduli) or any(not isinstance(v, Integral) or isinstance(v, bool)
+                                             for v in target):
             raise ValueError('Supply one exact target per conserved charge.')
-        target = _reduce_charge(target, moduli)
+        target = _reduce_charge(tuple(int(v) for v in target), moduli)
         zero = (0,)*len(moduli)
         suffix = [{zero} for _ in range(len(tables)+1)]
         for i in reversed(range(len(tables))):
@@ -376,7 +380,9 @@ class Hamiltonian:
 
         charges[i][s] gives one integer or a sequence of simultaneous charges;
         target and moduli are sequences with one entry per charge, including
-        for a single charge. moduli[j]=1 is U(1), m>1 is Z_m. For example,
+        for a single charge. Python and NumPy integers are accepted; Boolean
+        and floating-point entries are not charge integers.
+        moduli[j]=1 is U(1), m>1 is Z_m. For example,
         sector([[0, 1]]*N, [1], moduli=[2]) selects odd occupation parity on N
         two-level factors when this parity is conserved.
         Enumerate only compatible prefixes, not the ambient Hilbert space.
@@ -460,7 +466,8 @@ class Hamiltonian:
         compress() supplies warm-start coefficients in the same selected block.
 
         Positive one-cell translation has eigenvalue exp(+2*pi*i*k/L).
-        Axes must be periodic; charges have exactly the sector() convention.
+        Axes are Python or NumPy integers and must be periodic; charges have
+        exactly the sector() convention.
         Hamiltonian/label checks precede support enumeration. Orbit construction
         checks invariance of the selected physical support: translation may
         permute local equations without fixing each charge component. These
@@ -474,9 +481,11 @@ class Hamiltonian:
         from autotqft.numerical.translations import TranslationSpace
         axes = tuple(axes)
         geometry = self.model.geometry
-        if (not axes or any(type(a) is not int or not 0 <= a < geometry.dimension for a in axes)
+        if (not axes or any(not isinstance(a, Integral) or isinstance(a, bool)
+                            or not 0 <= a < geometry.dimension for a in axes)
                 or len(set(axes)) != len(axes) or any(not geometry.periodic[a] for a in axes)):
             raise ValueError('Select distinct periodic translation axes.')
+        axes = tuple(int(a) for a in axes)
         if charges is None:
             if target is not None or moduli is not None:
                 raise ValueError('Supply local charges with their target/moduli.')

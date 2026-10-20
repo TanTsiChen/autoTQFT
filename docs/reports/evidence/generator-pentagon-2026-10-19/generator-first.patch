@@ -1,0 +1,65 @@
+--- a/prototype/jl/src/Verify.jl
++++ b/prototype/jl/src/Verify.jl
+@@ -639,7 +639,26 @@
+ the nonzero binary products avoids the former dense seven-label scan; progress
+ observation therefore does not create a large silent prepass of its own.
+ """
+-function _matrix_pentagon_equation_count(labels, Nv)
++# Experimental source only: conditional generator reduction, not trusted acceptance.
++function _experimental_generator_labels(labels, unit, Nv)
++    names = SpecIO.parse_exact_json(get(ENV, "AUTOTQFT_EXPERIMENT_GENERATORS", "[]");
++        description="experimental generator selection")
++    names isa AbstractVector && !isempty(names) &&
++        all(g -> g isa String && g in labels, names) ||
++        error("experimental reduction requires declared simple generators")
++    selected = unique(String.(names))
++    reached = Set([unit])
++    while true
++        next = union(reached, Set(c for g in selected for x in reached for c in labels
++            if Nv(g,x,c)>0))
++        next == reached && break
++        reached = next
++    end
++    reached == Set(labels) || error("experimental selection does not generate every simple")
++    selected
++end
++
++function _matrix_pentagon_equation_count(labels, Nv; first_labels=labels)
+     rank = length(labels)
+     outputs = [Tuple{Int,Int}[] for _ in 1:rank, _ in 1:rank]
+     for left in 1:rank, right in 1:rank, target in 1:rank
+@@ -652,7 +671,7 @@
+     total = BigInt(0)
+     left_paths = zeros(BigInt, rank)
+     right_paths = zeros(BigInt, rank)
+-    for a in 1:rank, b in 1:rank, c in 1:rank, d in 1:rank
++    for a in findall(in(Set(first_labels)), labels), b in 1:rank, c in 1:rank, d in 1:rank
+         fill!(left_paths, 0)
+         fill!(right_paths, 0)
+         for (f, first) in outputs[a, b]
+@@ -905,7 +924,8 @@
+             _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
+         for a in labels, b in labels, c in labels, d in labels)
+     pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
+-        _matrix_pentagon_equation_count(labels, Nv)
++        _matrix_pentagon_equation_count(labels, Nv;
++            first_labels=_experimental_generator_labels(labels, unit, Nv))
+     end
+     field = get(loaded, :coefficient_field, nothing)
+     field === nothing || return _verify_matrix_equations(
+@@ -1574,7 +1594,7 @@
+     # vectors in separate blocks for genuine-multiplicity work. Every row still
+     # owns its prefix/products across all output columns.
+     # This is a traversal order, not a canonical ordering of counterexamples.
+-    vertices = ((a,b,f,m1) for a in labels for b in labels
++    vertices = ((a,b,f,m1) for a in _experimental_generator_labels(labels, unit, Nv) for b in labels
+         for f in positive_outputs[(a,b)] for m1 in 1:Nv(a,b,f))
+     failure = EquationBlocks.check_blocks(vertices; initialize=column_cache,
+             progress=pentagon_progress, threads=threads,
+@@ -1664,5 +1684,5 @@
+     failure === nothing || return failure
+     finish_progress!(pentagon_progress;
+         strict_unit_identities=strict_unit_identities[])
+-    return (:PROVED, "all pentagon equations hold (multiplicity lane)")
++    return (:PROVED, "EXPERIMENT ONLY: generator pentagons hold; full coherence is conditional on the reviewed reduction")
+ end

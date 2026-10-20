@@ -469,10 +469,21 @@ with Path('observed.json').open('x') as output:
         restarted = Files({'workspace': str(self.workspace), 'read_paths': [str(self.input)],
             'python': sys.executable, 'pool': str(self.pool), 'runtime_paths': [sys.prefix, sys.base_prefix],
             'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}})
-        jobs = restarted.job()['jobs']
+        opened = Path.open
+        def without_output(path, *args, **kwargs):
+            if path.name == 'output.log':
+                raise AssertionError('Discovery must not read command output.')
+            return opened(path, *args, **kwargs)
+        with patch.object(Path, 'open', without_output):
+            jobs = restarted.job()['jobs']
+            self.assertEqual(restarted.usage()['status'], 'complete')
         self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]['name'], 'own')
         self.assertEqual(jobs[0]['status'], 'completed')
-        self.assertIn('retained computation', jobs[0]['output_tail'])
+        self.assertNotIn('output_tail', jobs[0])
+        named = restarted.job(jobs[0]['name'])
+        self.assertIn('retained computation', named.pop('output_tail'))
+        self.assertEqual(jobs[0], named)
         with self.assertRaises(ValueError):
             restarted.job(stop=True)
 

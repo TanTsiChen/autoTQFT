@@ -271,6 +271,44 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_confined_selected_hexagons_and_frozen_reuse(self):
+        source = '''from autotqft_method_kit import hexagon
+def construct(p):
+    tools = hexagon()
+    labels = [0,1]
+    N = {(a,b,(a+b)%2):1 for a in labels for b in labels}
+    coordinates = list(tools.hexagon_coordinates(
+        labels, N, inputs=(1,1,1), outputs=(1,)))
+    return {"coordinates":coordinates,
+            "forward":[list(tools.hexagon_terms(labels,N,c)) for c in coordinates],
+            "inverse":[list(tools.hexagon_terms(labels,N,c,inverse=True)) for c in coordinates]}
+'''
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp)/"receiver", PROGRAM)
+            self.addCleanup(producer.close)
+            self.addCleanup(receiver.close)
+            _propose(producer, source, name="selected-hexagon", statement=statement)
+            first = _call(producer, "run_method", {"name":"selected-hexagon",
+                "slots":1, "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(first["classification"], "research_report")
+            original = json.loads((producer.run_root/first["path"]/"report.json").read_text())
+            self.assertEqual(len(original["coordinates"]),1)
+            self.assertEqual(original["inverse"][0][0][1][0][0],"R_inverse")
+            producer.checkpoint()
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS":str(producer.run_root)}), \
+                    patch.object(VERBS, "_python_kit_source", side_effect=AssertionError("live helper")), \
+                    patch.object(VERBS, "resource_files", side_effect=AssertionError("live checkout")):
+                reused = _call(receiver, "apply_method", {"method_root":"producer",
+                    "name":"selected-hexagon", "version":1, "slots":1,
+                    "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(reused["classification"], "research_report")
+            self.assertEqual(json.loads((receiver.run_root/reused["path"]/"report.json").read_text()), original)
+            self.assertFalse(producer.ledger["validations"])
+            self.assertFalse(receiver.ledger["candidates"])
+
     def test_confined_selected_pentagons_and_frozen_reuse(self):
         source = '''from autotqft_method_kit import pentagon
 def construct(p):

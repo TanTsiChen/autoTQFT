@@ -153,6 +153,10 @@ research task. It reads/writes granted ordinary files and submits detached
 commands through C, without a scientific Worker. `pause` and `finish` end the
 native turn with different meanings. See the
 [ordinary-file operating guide](../../docs/INSTALL_AND_OPERATE.md#ordinary-file-numerical-research).
+`research_job({})` discovers every authorized original with its status and
+available costs, without reading command output. Select a returned `name` to
+inspect its output tail; original logs and failure diagnostics remain available.
+See the [compact-discovery receiving scope](../../docs/reports/compact-job-discovery-2026-10-20.md).
 
 The other role surfaces use one serial Python Worker per research run, independently
 owned by tmux. Short file-based control calls admit and observe operations;

@@ -102,7 +102,7 @@ elif name=='qdel': (root/'cancelled').touch()
         arguments = dict(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
             compute_host=self.compute_fqdn, login_hosts=['login.example.invalid'], walltime_seconds=60, **settings)
         self.cluster = pbs.Cluster(**arguments)
-        self.assertEqual(self.cluster.destinations['default']['compute_host'], self.hostname)
+        self.assertEqual(self.cluster.destinations['default']['compute_host'], self.compute_fqdn)
         (self.root/'defer-command').touch()
         original = pbs.Cluster.run
         routes = []
@@ -122,6 +122,7 @@ elif name=='qdel': (root/'cancelled').touch()
         # an adapter; its effective transport must survive that round trip.
         again = pbs.Cluster(**dict(arguments, destinations=self.cluster.destinations))
         self.assertEqual(again.destinations['default']['ssh_hops'], [self.compute_fqdn])
+        self.assertEqual(again.destinations['default']['compute_host'], self.compute_fqdn)
 
     def test_explicit_resources_thread_environment_and_no_ambient_export(self):
         job=self.submit(code='import os,json; print(json.dumps(dict(os.environ)))',

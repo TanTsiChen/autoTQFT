@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -891,6 +892,36 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(self.wait('control')['status'], 'completed', values)
         self.assertEqual(len(self.submissions()), 1)
 
+    def test_busy_concurrent_observation_returns_the_original_hosted_job(self):
+        self.files.write('work.py', 'print("retained original")\n')
+        original_observe = pbs.observe
+        main_thread = threading.current_thread()
+        entered, finished = threading.Event(), threading.Event()
+        def delayed(cluster, **options):
+            if threading.current_thread() is not main_thread:
+                entered.set()
+                if not finished.wait(10):
+                    raise RuntimeError('Concurrent hosted original did not finish.')
+            return original_observe(cluster, **options)
+        with patch.object(pbs, 'observe', side_effect=delayed), ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(Files(self.config).run, 'control', 'work.py', 64*1024**2, 1)
+            try:
+                self.assertTrue(entered.wait(10))
+                self.files.run('control', 'work.py', 64*1024**2, 1)
+                completed = self.wait('control')
+                self.assertEqual(completed['status'], 'completed')
+                directory = self.files.pool/'control'
+                original = {p.name: p.read_bytes() for p in directory.iterdir()}
+                hostname = self.config['pbs']['compute_host']
+                (self.root/'observations.json').write_text(json.dumps({hostname: {'busy_cpu_cores': 64}}))
+            finally:
+                finished.set()
+            returned = pending.result()
+        self.assertEqual(returned['status'], 'completed', returned)
+        self.assertEqual(returned, completed)
+        self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, original)
+        self.assertEqual(len(self.submissions()), 1)
+
     def test_missing_submission_identity_is_recovered_without_retry(self):
         self.files.write('work.py', 'print("done")\n')
         self.files.run('control', 'work.py', 64*1024**2, 1)
@@ -1097,11 +1128,14 @@ class PBSRecoveryTest(unittest.TestCase):
         self.fail('Disposable original command did not finish.')
 
     def test_slow_valid_busy_peer_does_not_block_hosted_submission(self):
-        self.config['pbs']['observation']['max_age_seconds'] = .5
+        # Keep the peer slower than the lifetime while allowing the real
+        # local scheduler subprocesses time to finish under test-runner load.
+        self.config['pbs']['observation']['max_age_seconds'] = 2
         (self.root/'observations.json').write_text(json.dumps({
-            'unavailable': {'delay': .8, 'busy_cpu_cores': 64}}))
+            'unavailable': {'delay': 2.5, 'busy_cpu_cores': 64}}))
         self.files = Files(self.config)
-        self.run_job()
+        submitted = self.run_job()
+        self.assertIn(submitted['status'], ('running', 'completed'), submitted)
         result = self.wait()
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['destination'], 'alternate')
@@ -1528,6 +1562,9 @@ class PBSRecoveryTest(unittest.TestCase):
         with patch.object(pbs.Cluster, 'run', resolver):
             files.run('original', 'work.py', 64*1024**2, 1, destination='alternate')
         self.assertEqual(routes, [self.compute_fqdn])
+        self.assertTrue(any(':host='+self.compute_fqdn in value
+                            for value in self.calls('qsub')[-1]))
+        self.assertEqual(files.pbs_cluster().destinations['alternate']['compute_host'], self.compute_fqdn)
         self.assertEqual(self.wait()['status'], 'completed')
         self.assertTrue((self.workspace/'once.txt').exists())
         self.assertEqual(len(self.calls('qsub')), 1)

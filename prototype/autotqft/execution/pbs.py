@@ -74,6 +74,10 @@ def _duration(seconds):
     return f'{seconds//3600:02d}:{seconds//60%60:02d}:{seconds%60:02d}'
 
 
+def _memory_kib(memory_bytes):
+    return (memory_bytes+1023)//1024
+
+
 def _job_id(value):
     if not re.fullmatch(r'[0-9]+(?:\.[A-Za-z0-9_.-]+)?', value):
         raise ValueError('Expected one ordinary PBS job identifier.')
@@ -142,11 +146,11 @@ class Cluster:
                         'compute_host', 'ssh_hops', 'observer', 'memory_reservation_bytes',
                         'whole_host_memory_bytes'}):
                 raise ValueError('Use named operator-owned compute destinations.')
-            # Identity comparisons use the short physical name; transport uses
-            # the operator's original hostname, including its DNS domain.
+            # Keep the configured native selector and default transport intact.
+            # Only physical identity comparisons use the short hostname.
             route = node.get('ssh_hops', [node.get('compute_host')])
-            node = dict(node, compute_host=_host(node.get('compute_host')))
-            if node['compute_host'] in {_host(value) for value in login_hosts}:
+            node = dict(node)
+            if _host(node.get('compute_host')) in {_host(value) for value in login_hosts}:
                 raise ValueError('A login host cannot be a compute destination.')
             if (not isinstance(route, (list, tuple)) or any(
                     not isinstance(h, str) or not h or h.startswith('-') or '\0' in h
@@ -158,7 +162,7 @@ class Cluster:
                     _positive(node[key], key)
             placement.collector_command(node, self.observation, launcher_python)
             self.destinations[name] = node
-        if len({node['compute_host'] for node in self.destinations.values()}) != len(self.destinations):
+        if len({_host(node['compute_host']) for node in self.destinations.values()}) != len(self.destinations):
             raise ValueError('Give each physical compute host one destination name.')
 
     def run(self, arguments, *, input=None, check=True):
@@ -301,7 +305,7 @@ def _reservation(cluster, node, memory_bytes, sharing):
 
 def _select(cluster, intent, *, native_constraints=None, queue=None):
     names = [key for key, node in cluster.destinations.items()
-             if node['compute_host'] in intent['compute_hosts']
+             if _host(node['compute_host']) in intent['compute_hosts']
              and (intent['destination'] is None or key == intent['destination'])]
     observed = observe(cluster, destinations=names, native_constraints=native_constraints, queue=queue)
     if cluster.observation is not None:
@@ -323,12 +327,17 @@ def _select(cluster, intent, *, native_constraints=None, queue=None):
     candidates, rows = [], {}
     for key in names:
         node, row = cluster.destinations[key], observed['destinations'][key]
+        reserved_memory = intent['reservations'][_host(node['compute_host'])]
+        # New submissions use KiB-rounded allocations. A host-only qalter
+        # keeps the existing native allocation, including its original units.
+        native_memory = (reserved_memory if native_constraints is not None else
+                         1024*_memory_kib(reserved_memory))
         physical = (placement.physical(row['observation'], node['compute_host'], cluster.observation,
                     memory_bytes=intent['memory_bytes'], threads=intent['threads'],
                     sharing=intent['sharing'], acquired_after=observed['started_at'])
                     if 'observation' in row else row)
         native = (placement.native(observed['native'], node['compute_host'],
-                    memory_bytes=intent['reservations'][node['compute_host']], threads=intent['threads'],
+                    memory_bytes=native_memory, threads=intent['threads'],
                     sharing=intent['sharing'], constraints=native_constraints) if 'native' in observed else
                   dict(status='unavailable', control_error=observed['native_error']))
         rows[key] = {'physical': physical, 'native': native}
@@ -400,7 +409,7 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
         raise ValueError('Set walltime_seconds in the site profile or this request; '
                          'do not silently inherit an unknown scheduler deadline.')
     _duration(seconds)
-    authorized = {node['compute_host'] for node in cluster.destinations.values()}
+    authorized = {_host(node['compute_host']) for node in cluster.destinations.values()}
     hosts = sorted(authorized)
     if compute_hosts is not None:
         if not isinstance(compute_hosts, (list, tuple)) or not compute_hosts:
@@ -411,7 +420,7 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
         if not set(hosts) <= authorized:
             raise ValueError('Command destinations must be among the authorized compute hosts.')
     if destination is not None and (not isinstance(destination, str) or destination not in cluster.destinations
-            or cluster.destinations[destination]['compute_host'] not in hosts):
+            or _host(cluster.destinations[destination]['compute_host']) not in hosts):
         raise ValueError('The selected destination must be among this command\'s authorized compute hosts.')
     sharing = cluster.sharing_modes[0] if sharing is None else sharing
     if sharing not in cluster.sharing_modes:
@@ -419,8 +428,8 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
     return dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
                 threads=threads, env=overrides, walltime_seconds=seconds,
                 compute_hosts=hosts, destination=destination, sharing=sharing,
-                reservations={node['compute_host']: _reservation(cluster, node, memory_bytes, sharing)
-                              for node in cluster.destinations.values() if node['compute_host'] in hosts})
+                reservations={_host(node['compute_host']): _reservation(cluster, node, memory_bytes, sharing)
+                              for node in cluster.destinations.values() if _host(node['compute_host']) in hosts})
 
 
 def _matches(cluster, retained, intent, *, legacy_sharing=None):
@@ -513,8 +522,19 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
         if not _matches(cluster, json.loads(retained), intent, legacy_sharing=sharing):
             raise ValueError('Use a new name for a changed PBS command or requirement.')
         return directory
-    node, observation = _select(cluster, intent)
-    selected_host = node['compute_host']
+    try:
+        node, observation = _select(cluster, intent)
+    except PlacementUnavailable:
+        # A concurrent same-name caller may have claimed the original while
+        # we observed capacity. Absence must be re-established before refusal;
+        # an unreadable/incomplete original remains a control uncertainty.
+        retained = _read(cluster, directory, 'request.json')
+        if retained:
+            if not _matches(cluster, json.loads(retained), intent, legacy_sharing=sharing):
+                raise ValueError('Use a new name for a changed PBS command or requirement.')
+            return directory
+        raise
+    selected_host = _host(node['compute_host'])
     reserved_memory = intent['reservations'][selected_host]
     request = {key: value for key, value in intent.items()
                if key not in ('destination', 'sharing', 'reservations')}
@@ -522,15 +542,15 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
                    placement_intent=intent)
     cwd, overrides = request['cwd'], request['env']
     duration = _duration(request['walltime_seconds'])
-    startup = dict(nodes={item['compute_host']: {'observer': item.get('observer')}
+    startup = dict(nodes={_host(item['compute_host']): {'observer': item.get('observer')}
                           for item in cluster.destinations.values()
-                          if item['compute_host'] in intent['compute_hosts']},
+                          if _host(item['compute_host']) in intent['compute_hosts']},
                    observation=cluster.observation,
                    requirements={key: intent[key] for key in ('memory_bytes', 'threads', 'sharing')})
     args = [cluster.pbs_command('qsub'), '-f', '-N', name, '-S', '/bin/sh',
             '-C', '', '-m', 'n', '-r', 'n', '-j', 'oe', '-k', 'oe',
             '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
-                  f'mem={(reserved_memory+1023)//1024}kb:host={selected_host}',
+                  f'mem={_memory_kib(reserved_memory)}kb:host={node["compute_host"]}',
             '-l', 'walltime='+duration]
     for flag, value in (('-q', cluster.queue), ('-A', cluster.account),
                         ('-P', cluster.project)):
@@ -578,7 +598,10 @@ def _read(cluster, directory, name):
         # An existing but incomplete original is not permission to start again.
         script = ('if test -e '+shlex.quote(directory)+' || test -L '+shlex.quote(directory)+
                   '; then test -s '+shlex.quote(path)+' && cat -- '+shlex.quote(path)+'; fi')
-    return cluster.run(['sh', '-c', script]).stdout.strip()
+    contents = cluster.run(['sh', '-c', script]).stdout
+    # Nonempty malformed requests, including whitespace-only files, must reach
+    # JSON validation rather than becoming indistinguishable from absence.
+    return contents if name == 'request.json' else contents.strip()
 
 
 def _record_files(cluster, directories, names):
@@ -916,15 +939,16 @@ def retarget(cluster, directory, *, destination=None):
     request = facts['request']
     if destination is not None and (not isinstance(destination, str) or destination not in cluster.destinations):
         raise ValueError('Select one authorized destination for queued adjustment.')
-    target = cluster.compute_host if destination is None else cluster.destinations[destination]['compute_host']
-    if target is None:
+    selector = cluster.compute_host if destination is None else cluster.destinations[destination]['compute_host']
+    if selector is None:
         raise ValueError('Select one authorized destination for queued adjustment.')
-    target = _host(target)
-    key = next((key for key, node in cluster.destinations.items() if node['compute_host'] == target), None)
+    target = _host(selector)
+    key = next((key for key, node in cluster.destinations.items() if _host(node['compute_host']) == target), None)
     authorized = request.get('compute_hosts', [request['compute_host']])
     if key is None or target not in {_host(host) for host in authorized}:
         raise ValueError('This job did not authorize that compute host at submission.')
-    if facts.get('requested_host') and _host(facts['requested_host']) == target:
+    selector = cluster.destinations[key]['compute_host']
+    if facts.get('requested_host') == selector:
         return facts  # An already-applied adjustment is an observation, even after start.
     used = facts.get('usage', {})
     if (facts.get('native_state') not in ('Q', 'H', 'W') or facts.get('stop_requested')
@@ -967,7 +991,7 @@ def retarget(cluster, directory, *, destination=None):
     except PlacementUnavailable as error:
         facts['adjustment_error'] = {'message': str(error), 'placement': error.facts}
         return facts
-    updated = ':'.join('host='+target if part.startswith('host=') else part
+    updated = ':'.join('host='+selector if part.startswith('host=') else part
                        for part in parts)
     response = cluster.run([cluster.pbs_command('qalter'), '-l', 'select='+updated,
                             facts['job_id']], check=False)

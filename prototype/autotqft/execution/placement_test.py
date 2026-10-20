@@ -8,6 +8,7 @@ import pwd
 import shlex
 import subprocess
 import sys
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -35,6 +36,165 @@ class PlacementTest(unittest.TestCase):
 
     def observations(self, rows, *, startup=False):
         (self.root/('startup-observations.json' if startup else 'observations.json')).write_text(json.dumps(rows))
+
+    def test_native_fqdn_selector_survives_submit_retarget_and_profile_round_trip(self):
+        self.two_nodes()
+        selector = 'compute-b.example.invalid'
+        settings = profile(self.root, {'default': self.hostname, 'second': selector})
+        arguments = dict(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+            compute_host=self.hostname, login_hosts=['login.example.invalid'],
+            walltime_seconds=60, **settings)
+        self.cluster = pbs.Cluster(**arguments)
+        nodes = json.loads((self.root/'vnodes.json').read_text())
+        nodes['compute-b']['resources_available']['host'] = selector
+        (self.root/'vnodes.json').write_text(json.dumps(nodes))
+        directory = self.submit(destination='default')
+        original = Path(directory, 'request.json').read_bytes()
+        selection = f'1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host={self.hostname}'
+        pbs_test.PBSCommandTest.native(self, state='Q', resources_used={},
+            Resource_List={'select': selection, 'ncpus': 3, 'mem': '2kb'})
+        pbs.retarget(self.cluster, directory, destination='second')
+        self.assertEqual([row for row in self.calls() if row[0] == 'qalter'][-1][2],
+                         'select='+selection.replace('host='+self.hostname, 'host='+selector))
+        self.assertEqual(Path(directory, 'request.json').read_bytes(), original)
+        self.cluster = pbs.Cluster(**dict(arguments, destinations=self.cluster.destinations))
+        second = self.submit(name='qualified', destination='second')
+        submitted = [row for row in self.calls() if row[0] == 'qsub'][-1]
+        self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host='+selector, submitted)
+        retained = json.loads(Path(second, 'request.json').read_text())
+        self.assertEqual(retained['compute_host'], 'compute-b')
+        self.assertEqual(retained['compute_hosts'], sorted([self.hostname, 'compute-b']))
+        calls, probes = (self.root/'calls.jsonl').read_bytes(), (self.root/'probes.jsonl').read_bytes()
+        self.cluster.observation = None
+        self.assertEqual(self.submit(name='qualified', destination='second'), second)
+        self.assertEqual((self.root/'calls.jsonl').read_bytes(), calls)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+
+    def test_native_memory_eligibility_uses_the_submitted_kib_allocation(self):
+        (self.root/'defer-command').touch()
+        original_run = self.cluster.run
+        cases = [
+            ({'resources_min': {'mem': '2kb'}}, None, None, True, 2),
+            ({'resources_max': {'mem': '1536b'}}, None, None, False, None),
+            ({}, '1536b', None, False, None),
+            ({'resources_min': {'mem': '5kb'}}, None, 4097, True, 5),
+        ]
+        for index, (limits, available, reservation, accepted, kib) in enumerate(cases):
+            with self.subTest(limits=limits, available=available, reservation=reservation):
+                self.cluster.memory_reservation_bytes = reservation
+                def native(args, **options):
+                    result = original_run(args, **options)
+                    if '-Qf' in args:
+                        value = json.loads(result.stdout)
+                        value['Queue']['example'].update(limits)
+                        result.stdout = json.dumps(value)
+                    elif 'pbsnodes' == Path(args[0]).name and available:
+                        value = json.loads(result.stdout)
+                        value['nodes'][self.hostname]['resources_available']['mem'] = available
+                        result.stdout = json.dumps(value)
+                    return result
+                submissions = sum(row[0] == 'qsub' for row in self.calls()) if (self.root/'calls.jsonl').exists() else 0
+                with patch.object(self.cluster, 'run', side_effect=native):
+                    if accepted:
+                        directory = self.submit(name='rounded'+str(index))
+                    else:
+                        with self.assertRaises(pbs.PlacementUnavailable) as raised:
+                            self.submit(name='rounded'+str(index))
+                        self.assertEqual(raised.exception.facts['destinations']['default']['physical']['status'],
+                                         'available')
+                self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), submissions+int(accepted))
+                if accepted:
+                    request = json.loads(Path(directory, 'request.json').read_text())
+                    self.assertEqual(request['memory_bytes'], 1025)
+                    self.assertEqual(request['memory_reservation_bytes'], reservation or 1025)
+                    selection = next(value for value in [row for row in self.calls() if row[0] == 'qsub'][-1]
+                                     if value.startswith('select='))
+                    self.assertIn(f':mem={kib}kb:', selection)
+
+    def test_queued_selector_repair_preserves_native_memory_units(self):
+        selector = self.hostname+'.example.invalid'
+        self.cluster = pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+            compute_host=selector, login_hosts=['login.example.invalid'], walltime_seconds=60,
+            **profile(self.root, {'default': selector}))
+        (self.root/'defer-command').touch()
+        directory = self.submit()
+        original = Path(directory, 'request.json').read_bytes()
+        selection = f'1:ncpus=3:mpiprocs=1:ompthreads=3:mem=1536b:host={self.hostname}'
+        pbs_test.PBSCommandTest.native(self, state='Q', resources_used={},
+            Resource_List={'select': selection, 'ncpus': 3, 'mem': '1536b'})
+        original_run = self.cluster.run
+        def queue(args, **options):
+            result = original_run(args, **options)
+            if '-Qf' in args:
+                value = json.loads(result.stdout)
+                value['Queue']['example']['resources_max'] = {'mem': '1536b'}
+                result.stdout = json.dumps(value)
+            return result
+        with patch.object(self.cluster, 'run', side_effect=queue):
+            pbs.retarget(self.cluster, directory, destination='default')
+        updated = selection.replace('host='+self.hostname, 'host='+selector)
+        self.assertEqual([row for row in self.calls() if row[0] == 'qalter'][-1][2], 'select='+updated)
+        self.assertEqual(Path(directory, 'request.json').read_bytes(), original)
+        pbs_test.PBSCommandTest.native(self, state='Q', resources_used={},
+            Resource_List={'select': updated, 'ncpus': 3, 'mem': '1536b'})
+        calls = (self.root/'calls.jsonl').read_bytes()
+        probes = (self.root/'probes.jsonl').read_bytes()
+        self.cluster.observation = None
+        pbs.retarget(self.cluster, directory, destination='default')
+        self.assertEqual(sum(row[0] == 'qalter' for row in self.calls()), 1)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        self.assertTrue((self.root/'calls.jsonl').read_bytes().startswith(calls))
+
+    def test_busy_concurrent_submission_recovers_only_a_matching_original(self):
+        original_observe = pbs.observe
+        main_thread = threading.current_thread()
+        for mode in ('matching', 'changed', 'absent', 'incomplete', 'empty', 'malformed', 'whitespace'):
+            with self.subTest(mode=mode):
+                self.observations({})
+                entered, finished = threading.Event(), threading.Event()
+                def late_observation(cluster, **options):
+                    if threading.current_thread() is not main_thread:
+                        entered.set()
+                        if not finished.wait(10):
+                            raise RuntimeError('Concurrent original did not finish its controlled submission.')
+                    return original_observe(cluster, **options)
+                directory = self.root/'jobs'/mode
+                before = sum(row[0] == 'qsub' for row in self.calls()) if (self.root/'calls.jsonl').exists() else 0
+                with patch.object(pbs, 'observe', side_effect=late_observation), ThreadPoolExecutor(max_workers=1) as pool:
+                    pending = pool.submit(self.submit, name=mode)
+                    try:
+                        self.assertTrue(entered.wait(10))
+                        if mode in ('matching', 'changed'):
+                            self.submit(name=mode, code='print("changed")' if mode == 'changed' else 'print("done")')
+                            original = {p.name: p.read_bytes() for p in directory.iterdir()}
+                        elif mode != 'absent':
+                            directory.mkdir()
+                            if mode != 'incomplete':
+                                (directory/'request.json').write_text(
+                                    {'empty': '', 'malformed': '{', 'whitespace': ' \n'}[mode])
+                        self.observations({self.hostname: {'busy_cpu_cores': 64}})
+                    finally:
+                        finished.set()
+                    if mode == 'matching':
+                        self.assertEqual(pending.result(), str(directory))
+                    else:
+                        expected = {'changed': ValueError, 'absent': pbs.PlacementUnavailable,
+                                    'incomplete': subprocess.CalledProcessError,
+                                    'empty': subprocess.CalledProcessError,
+                                    'malformed': ValueError, 'whitespace': ValueError}[mode]
+                        with self.assertRaises(expected):
+                            pending.result()
+                if mode in ('matching', 'changed'):
+                    self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, original)
+                elif mode != 'absent':
+                    # The next caller must reject the same incomplete original
+                    # at initial lookup too, without probing or submitting.
+                    probes = (self.root/'probes.jsonl').read_bytes()
+                    with self.assertRaises(expected):
+                        self.submit(name=mode)
+                    self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+                self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()),
+                                 before+int(mode in ('matching', 'changed')))
 
     def test_every_new_command_observes_and_selects_again_original_reentry_does_not(self):
         self.two_nodes()

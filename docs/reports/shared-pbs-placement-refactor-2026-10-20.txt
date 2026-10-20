@@ -366,3 +366,48 @@ timeout controls. The final diff and shared-owner/caller review found no further
 actionable defect. These are repair-author checks; independent review of the
 published correction and the remaining native lifecycle/caller receiving are
 still required. No production profile or accepted live job was changed.
+
+Native selectors, reservation rounding and concurrent original recovery
+-----------------------------------------------------------------------
+
+Independent review of 50109270d reproduced three P2 defects:
+https://github.com/TanTsiChen/autoTQFT/pull/391#pullrequestreview-5586083086
+Passing the earlier 208 controls did not cover these cases.
+
+The common profile now retains the configured native host selector, including
+its domain and spelling. Physical identity, authorization and retained request
+matching continue to use normalized physical names; the default SSH route
+retains its configured address. Submission and host-only adjustment send the
+original native selector. Round-tripping the hosted profile preserves it.
+Explicit queued adjustment can correct an earlier shortened selector on the
+same physical host; only an exact current selector match is a no-op. Original
+requests and accepted launch scripts are not rewritten.
+
+New-command native eligibility uses the same KiB-rounded allocation that qsub
+requests. This repairs both the reported queue-minimum refusal and the opposite
+queue-maximum/available-capacity false admission. The command's physical demand
+and profile minimum remain distinct retained values. A host-only adjustment
+checks the original native memory allocation without changing its amount or
+units. An executable queued control preserves a 1536-byte allocation while
+correcting only its host selector.
+
+If placement fails after the initial original-request lookup, submission reads
+that original again before reporting absence. A concurrent matching original
+is returned unchanged. A changed request is refused; incomplete or unreadable
+records remain control uncertainty. Both direct and hosted concurrent controls
+show one qsub and unchanged original records when the later caller observes
+busy capacity. Confirmed absence still returns PlacementUnavailable or hosted
+not_submitted. This adds no capacity lock, scheduler, retry or automatic move.
+The final adverse checks also reproduced a whitespace-only request being
+stripped into apparent absence. Request reads now retain those bytes for JSON
+validation; absent, missing, empty, malformed and whitespace-only originals
+are checked separately, at concurrent recovery and at the next initial lookup.
+
+Five new test methods cover these defects and adverse cases; two existing FQDN
+controls now check the native selector and profile round trip as well as SSH.
+Their pre-fix failures and post-fix results are retained locally. The whole-suite
+run also exposed a timing assumption in the existing slow-peer fixture: its
+half-second observation lifetime could expire during real scheduler subprocess
+startup. The test now allows two seconds while its slow peer takes 2.5 seconds,
+preserving the expiry/refresh case, and checks submission before awaiting the
+original. Production freshness limits and bounded-refresh behavior are unchanged.

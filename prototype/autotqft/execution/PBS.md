@@ -160,8 +160,12 @@ review outgoing content as required by the repository privacy policy.
 The caller's `memory_bytes` estimates the complete command's peak, including
 its headroom. A profile's optional `memory_reservation_bytes` is a minimum
 scheduler allocation. Submission requests the larger amount, rounded up to KiB,
-and retains both amounts separately. A request larger than the profile minimum
-is not clipped. `threads` and the scientific runtime's explicit thread choices
+and retains both amounts separately. Native eligibility checks use that same
+rounded allocation for queue minima, maxima and available capacity. Physical
+occupancy checks retain the declared demand. A host-only adjustment checks and
+preserves the original native allocation, including its units; it does not
+round or change that allocation. A request larger than the profile minimum is
+not clipped. `threads` and the scientific runtime's explicit thread choices
 retain their existing meaning; reserving a host's memory does not ask the code
 to use every CPU or consume that memory.
 
@@ -238,11 +242,15 @@ that race and may queue one original. No project capacity lock, placement daemon
 automatic retargeting or duplicate submission is introduced. Existing queues
 and permitted SSH routes suffice; this path requires no new site labels.
 
-If no candidate qualifies, direct callers receive `PlacementUnavailable` with
-per-destination facts; hosted callers receive `not_submitted`. No job directory
-is created, so a later explicit attempt can observe again. This differs from an
-uncertain `qsub`: after preparation, preserve the original directory and inspect
-it rather than selecting another host or submitting again. Atomic directory
+If no candidate qualifies, the adapter first rechecks the original request:
+another same-name caller may have submitted during observation. A matching
+original is reused; a changed request is refused, and unreadable or incomplete
+original records remain control uncertainty. Only confirmed absence returns
+`PlacementUnavailable` with per-destination facts to direct callers, or
+`not_submitted` to hosted callers. This path creates no job directory, so a
+later explicit attempt can observe again. This differs from an uncertain
+`qsub`: after preparation, preserve the original directory and inspect it
+rather than selecting another host or submitting again. Atomic directory
 creation prevents concurrent same-name submissions from creating two jobs.
 
 Before the payload starts, its retained launch script checks the PBS allocation,
@@ -251,8 +259,12 @@ settings. A failed startup check writes `startup.json`, exits with code 125 and
 leaves `command_exit.started_at` null. The payload did not start; this is no
 scientific conclusion and does not authorize an automatic replacement. The
 check never terminates an already-running payload. Existing frozen scripts and
-receipts are not rewritten. Hostnames use PBS physical identities; short and
-qualified spellings of the same hostname are treated alike.
+receipts are not rewritten. Physical identity comparisons treat short and
+qualified spellings of the same hostname alike. The configured native PBS
+host selector and SSH address retain their original spelling: `qsub` and
+`qalter` send the configured selector exactly. An explicit queued adjustment
+can correct an earlier shortened selector on the same physical host; an exact
+selector match is an observation-only no-op.
 
 ## Shared-host observations and access
 

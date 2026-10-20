@@ -55,7 +55,8 @@ class Files:
                     raise ValueError('Declare each destination once in the common PBS profile.')
                 self.pbs = dict(self.pbs, destinations={**self.pbs.get('destinations', {}), **destinations})
             cluster = self.pbs_cluster()
-            self.pbs_hosts = {key: node['compute_host'] for key, node in cluster.destinations.items()}
+            self.pbs_hosts = {key: node['compute_host'].lower().split('.')[0]
+                              for key, node in cluster.destinations.items()}
             for node in cluster.destinations.values():
                 if node.get('observer'):
                     # C accepts one observer program with no configured operands.

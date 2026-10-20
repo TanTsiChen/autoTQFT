@@ -22,6 +22,9 @@ THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
               'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
               'NUMBA_NUM_THREADS')
 
+# Startup-only filesystem grace, never a scientific-command retry or deadline.
+_DIRECTORY_WAIT_SECONDS = 30
+
 # Use the local runner's exec-failure lookup semantics. Shell file tests
 # cannot determine whether exec will succeed (for example, a missing shebang
 # interpreter), and shell/env operands reinterpret some literal program names.
@@ -360,13 +363,29 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
     # only that the foreground command exited, never that the science converged.
     # SIGKILL/node loss can leave no receipt; absence never means success.
     return '\n'.join([
-        '#!/bin/sh', 'umask 077', 'command_started_at=',
+        '#!/bin/sh', 'umask 077', 'command_started_at=', 'exec 3>&2',
         'finish() {', '  code=$?', '  trap - 0',
-        '  printf \'{"job_id":"%s","exit_code":%d,"started_at":%s,"finished_at":%s}\\n\' '
-        '"$PBS_JOBID" "$code" "${command_started_at:-null}" "$(date +%s)" > '+q(directory+'/exit.json.tmp'),
-        '  mv -- '+q(directory+'/exit.json.tmp')+' '+q(directory+'/exit.json'),
+        '  receipt=$(printf \'{"job_id":"%s","exit_code":%d,"started_at":%s,"finished_at":%s}\\n\' '
+        '"${PBS_JOBID:-}" "$code" "${command_started_at:-null}" "$(date +%s)")',
+        '  if ! { printf \'%s\\n\' "$receipt" > '+q(directory+'/exit.json.tmp')+
+        ' && mv -- '+q(directory+'/exit.json.tmp')+' '+q(directory+'/exit.json')+'; }; then',
+        '    printf \'autoTQFT PBS receipt unavailable: %s\\n\' "$receipt" >&3',
+        '  fi',
         '  exit "$code"', '}', 'trap finish 0',
         "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM",
+        # The submission owner has published the request before qsub, but a
+        # compute-side shared mount can still cache its absence. Wait only for
+        # that original; never create a shadow directory or start the payload
+        # without its control records. PBS retains diagnostics if it stays absent.
+        f'directory_wait={_DIRECTORY_WAIT_SECONDS}',
+        'until test -s '+q(directory+'/request.json')+' && test -r '+q(directory+'/request.json')+'; do',
+        '  if test "$directory_wait" -le 0; then',
+        '    echo "PBS operational directory unavailable; command not started" >&3',
+        '    exit 125',
+        '  fi',
+        '  sleep 1 || exit 125',
+        '  directory_wait=$((directory_wait-1))',
+        'done',
         'exec > '+q(directory+'/output.log')+' 2>&1',
         'test -n "${PBS_JOBID:-}" || { echo "PBS allocation required" >&2; exit 125; }',
         'actual_host=$(hostname -s) || exit',
@@ -383,7 +402,7 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
         'command_started_at=$(date +%s) || exit',
         # The launcher replaces this child; it owns no queue, waiter or retry.
         # The parent retains receipt writing in its original control environment.
-        '(exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',
+        '(exec 3>&-; exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',
     ])
 
 

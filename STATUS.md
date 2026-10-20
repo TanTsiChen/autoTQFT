@@ -1660,10 +1660,15 @@ their affected tests and validation limits.
 The two early native controls remain unchanged: read-only observation at
 2026-10-20 14:25 UTC finds both queued for native memory capacity, without startup
 or exit receipts. Their older producing source does not qualify the final
-controller. Input-locality PR #387 is merged; PR #391 remains draft pending
-independent review, final-controller native receiving and actual three-side
-rollout under #346. The fresh operational-directory startup failure in #400
-and whole-payload accounting in #246 remain separate open obligations.
+controller. Input-locality PR #387 is merged; PR #391's `0b8db514b` has an
+independent no-finding implementation review and remains draft pending
+final-controller native receiving and actual three-side rollout under #346.
+The separate [startup visibility correction](docs/reports/pbs-startup-visibility-2026-10-20.md)
+for #400 passes 216 affected Python cases but still needs independent review and
+native fresh/visible-root receiving. At 15:12 UTC, both qualified control
+destinations have native availability but actual physical occupation, so no
+new exclusive command is submitted; the two older originals remain queued.
+#400 and whole-payload accounting in #246 remain open.
 
 The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
 qualifies separate theory and numerical environments through ordinary remote

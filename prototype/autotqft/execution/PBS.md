@@ -474,6 +474,27 @@ overrides; Python's own startup locale is not exported to the command.
 Startup failures remain failed operational receipts. The parent
 shell writes receipts using its original control environment. This launch
 requirement does not select or combine the theory and numerical environments.
+Before opening its output log, the shell waits for its already-published
+original request to become readable on the compute-side shared mount, with at
+most thirty one-second sleeps. This is a startup visibility grace, not a
+scientific deadline, a retry of the command, or proof that every filesystem
+operation returns within that time. It neither creates a replacement directory
+nor stages scientific inputs. Persistent absence stops before the payload with
+exit code 125 and an explicit native PBS diagnostic.
+
+If the shared exit receipt cannot be written, the shell also emits the original
+job ID, exit code and command timing to its retained native PBS stderr. A null
+start distinguishes a pre-command failure; a later receipt-write failure does
+not erase an actual command start or change its exit code. The native diagnostic
+descriptor is closed before the scientific command. PBS keeps native output
+under the existing `-k oe` behavior; site-native output may therefore supply
+positive failure evidence even without job history. This is not a second
+shared job registry: ordinary inspection still reports `unknown` when it has
+neither a readable shared receipt nor a terminal native record. An operator's
+separate native-output observation must be retained with the original identity;
+missing records never authorize resubmission. See
+[issue #400](https://github.com/TanTsiChen/autoTQFT/issues/400) for native receiving
+and filesystem qualification limits.
 The supplied demand already includes the scientific caller's reviewed process
 allowance; the adapter adds no second margin and runs no estimator. PBS may
 enforce this resource as a memory limit according to site configuration

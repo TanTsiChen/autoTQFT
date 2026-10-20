@@ -582,6 +582,94 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertNotEqual(state['exit_code'],0)
         self.assertNotIn('done',Path(job,'output.log').read_text())
 
+    def test_first_start_waits_for_original_directory_then_executes_once(self):
+        (self.root/'defer-command').touch()
+        code = ('import os; from pathlib import Path\n'
+                'try: os.fstat(3)\n'
+                'except OSError: pass\n'
+                'else: raise AssertionError("native diagnostic descriptor reached payload")\n'
+                'Path("science").open("x").write("retained")\n')
+        with patch.object(pbs, '_DIRECTORY_WAIT_SECONDS', 4):
+            job = Path(self.submit(code=code))
+        original = {name: (job/name).read_bytes() for name in ('request.json', 'job_id', 'run.sh')}
+        spool = self.root/'spooled.sh'
+        spool.write_bytes(original['run.sh'])
+        hidden = self.root/'not-yet-visible'
+        job.rename(hidden)
+        process = subprocess.Popen(['sh', str(spool)],
+            env={'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'},
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            # The accepted script is already spooled, but the compute-side
+            # directory is absent for more than one actual readiness attempt.
+            time.sleep(1.1)
+            self.assertIsNone(process.poll())
+            self.assertFalse((self.root/'science').exists())
+            hidden.rename(job)
+            stdout, stderr = process.communicate(timeout=8)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertEqual(pbs.inspect(self.cluster, str(job))['status'], 'completed')
+            self.assertEqual((self.root/'science').read_text(), 'retained')
+            self.assertEqual(self.submit(code=code), str(job))
+            self.assertEqual({name: (job/name).read_bytes() for name in original}, original)
+            self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    def test_unavailable_startup_keeps_native_diagnostic_and_never_replays_original(self):
+        (self.root/'defer-command').touch()
+        code = 'from pathlib import Path; Path("science").touch()'
+        with patch.object(pbs, '_DIRECTORY_WAIT_SECONDS', 1):
+            job = Path(self.submit(code=code))
+        original = {name: (job/name).read_bytes() for name in ('request.json', 'job_id', 'run.sh')}
+        spool = self.root/'spooled.sh'
+        spool.write_bytes(original['run.sh'])
+        hidden = self.root/'unavailable'
+        job.rename(hidden)
+        result = subprocess.run(['sh', str(spool)], capture_output=True, text=True,
+            env={'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'}, timeout=5)
+        self.assertEqual(result.returncode, 125)
+        self.assertIn('PBS operational directory unavailable; command not started', result.stderr)
+        marker = 'autoTQFT PBS receipt unavailable: '
+        receipt = json.loads(next(line[len(marker):] for line in result.stderr.splitlines()
+                                 if line.startswith(marker)))
+        self.assertEqual(receipt['job_id'], '42.server.example.invalid')
+        self.assertEqual(receipt['exit_code'], 125)
+        self.assertIsNone(receipt['started_at'])
+        self.assertFalse(job.exists())  # No shadow original is manufactured.
+        self.assertFalse((self.root/'science').exists())
+        hidden.rename(job)
+        self.assertEqual(self.submit(code=code), str(job))
+        self.assertEqual({name: (job/name).read_bytes() for name in original}, original)
+        # Native stdout is positive external evidence, not a forged shared
+        # receipt. Without that observation the ordinary reader stays unknown.
+        self.assertEqual(pbs.inspect(self.cluster, str(job))['status'], 'unknown')
+        self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+        (self.root/'defer-command').unlink()
+        independent = self.submit(name='next-command')
+        self.assertEqual(pbs.inspect(self.cluster, independent)['status'], 'completed')
+        self.assertFalse((self.root/'science').exists())
+
+    def test_failed_receipt_write_preserves_command_result_in_native_diagnostic(self):
+        # Failure after a real payload exit must not turn into a pre-start
+        # failure or imply permission to repeat the completed command.
+        (self.root/'defer-command').touch()
+        code = ('from pathlib import Path; '
+                'Path("jobs/probe/exit.json.tmp").mkdir(); raise SystemExit(7)')
+        job = self.submit(code=code)
+        result = subprocess.run(['sh', str(Path(job)/'run.sh')], capture_output=True, text=True,
+            env={'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'}, timeout=5)
+        self.assertEqual(result.returncode, 7)
+        marker = 'autoTQFT PBS receipt unavailable: '
+        receipt = json.loads(next(line[len(marker):] for line in result.stderr.splitlines()
+                                 if line.startswith(marker)))
+        self.assertEqual(receipt['exit_code'], 7)
+        self.assertIsInstance(receipt['started_at'], int)
+        self.assertFalse(Path(job, 'exit.json').exists())
+        self.assertEqual(pbs.inspect(self.cluster, job)['status'], 'unknown')
+
     def test_termination_is_failed_without_scheduler_history(self):
         (self.root/'defer-command').touch()
         shells=[['sh']]

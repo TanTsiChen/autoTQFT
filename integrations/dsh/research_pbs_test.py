@@ -18,7 +18,7 @@ from unittest.mock import patch
 from research_files import Files, remote_call
 from research_files_test import linux_arguments_fixture
 from autotqft.execution import pbs
-from autotqft.execution.placement_test_support import profile as placement_profile, native_code
+from autotqft.execution.placement_test_support import profile as placement_profile, native_code, collecting_observer
 
 
 def fixture(root):
@@ -733,6 +733,27 @@ print(os.environ['OMP_NUM_THREADS'])
 
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
+    def test_custom_collector_startup_through_hosted_owner(self):
+        self.config['pbs']['destinations']['default']['observer'] = [collecting_observer(self.root)]
+        self.config['pbs']['launcher_python'] = sys.executable
+        self.config['pbs']['memory_reservation_bytes'] = 128*1024**3
+        self.files = Files(self.config)
+        self.files.write('work.py', 'import os\nfrom pathlib import Path\n'
+            'assert "_AUTOTQFT_OBSERVER_STARTUP" not in os.environ\nPath("payload").touch()\n')
+        self.files.run('custom', 'work.py', 64*1024**2, 1, sharing='exclusive')
+        result = self.wait('custom')
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertTrue((self.workspace/'payload').exists())
+        (self.workspace/'payload').unlink()
+        (self.root/'collector-case').write_text('research-ancestor')
+        self.files.run('adverse', 'work.py', 64*1024**2, 1, sharing='exclusive')
+        result = self.wait('adverse')
+        self.assertEqual(result['status'], 'failed', result)
+        self.assertEqual(result['command_exit']['exit_code'], 125)
+        self.assertIsNone(result['command_exit']['started_at'])
+        self.assertFalse((self.workspace/'payload').exists())
+        self.assertEqual(len(self.submissions()), 2)
+
     def test_host_uses_common_reservation_and_retains_original_requirements(self):
         self.config['pbs']['memory_reservation_bytes'] = 1024**3
         files = Files(self.config)
@@ -1074,6 +1095,25 @@ class PBSRecoveryTest(unittest.TestCase):
                 return result
             time.sleep(.04)
         self.fail('Disposable original command did not finish.')
+
+    def test_slow_valid_busy_peer_does_not_block_hosted_submission(self):
+        self.config['pbs']['observation']['max_age_seconds'] = .5
+        (self.root/'observations.json').write_text(json.dumps({
+            'unavailable': {'delay': .8, 'busy_cpu_cores': 64}}))
+        self.files = Files(self.config)
+        self.run_job()
+        result = self.wait()
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(result['destination'], 'alternate')
+        probes = (self.root/'probes.jsonl').read_bytes()
+        rows = [json.loads(line) for line in probes.splitlines()]
+        self.assertEqual(sum(row['host'] == 'unavailable' for row in rows), 1)
+        request = self.root/'pbs-jobs/original/request.json'
+        original = request.read_bytes()
+        self.assertEqual(self.run_job()['status'], 'completed')
+        self.assertEqual(request.read_bytes(), original)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), probes)
+        self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_diagnosis_preserves_queue_defaults_and_individual_vnodes(self):
         (self.root/'default-ineligible').touch()

@@ -260,7 +260,7 @@ def _probe(cluster, node):
 
 
 def observe(cluster, *, destinations=None, native_constraints=None, queue=None):
-    """One fresh native snapshot plus parallel compute-origin observations.
+    """Parallel compute-origin observations followed by fresh native capacity.
 
     Site diagnostics and new submissions use this same owner. No observations
     are cached across commands, and a failed node does not hide healthy peers.
@@ -268,17 +268,19 @@ def observe(cluster, *, destinations=None, native_constraints=None, queue=None):
     selected = cluster.destinations if destinations is None else {
         key: cluster.destinations[key] for key in destinations}
     result = {'started_at': time.time(), 'destinations': {}}
+    if cluster.observation is None:
+        result['destinations'] = {key: dict(status='unavailable',
+            reason='Configure a qualified compute-origin observation route and policy.') for key in selected}
+    elif selected:
+        with ThreadPoolExecutor(max_workers=min(len(selected), cluster.observation['parallel_probes'])) as pool:
+            rows = pool.map(lambda node: _probe(cluster, node), selected.values())
+            result['destinations'] = dict(zip(selected, rows))
+    # A successful slow collector must not age the common capacity snapshot
+    # before it can be used. Physical freshness is checked independently below.
     try:
         result['native'] = _native_site(cluster, native_constraints, queue=queue)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError) as error:
         result['native_error'] = control_error(error)
-    if cluster.observation is None:
-        result['destinations'] = {key: dict(status='unavailable',
-            reason='Configure a qualified compute-origin observation route and policy.') for key in selected}
-    else:
-        with ThreadPoolExecutor(max_workers=min(len(selected), cluster.observation['parallel_probes'])) as pool:
-            rows = pool.map(lambda node: _probe(cluster, node), selected.values())
-            result['destinations'] = dict(zip(selected, rows))
     result['observed_at'] = time.time()
     return result
 
@@ -302,15 +304,18 @@ def _select(cluster, intent, *, native_constraints=None, queue=None):
              if node['compute_host'] in intent['compute_hosts']
              and (intent['destination'] is None or key == intent['destination'])]
     observed = observe(cluster, destinations=names, native_constraints=native_constraints, queue=queue)
-    if ('native' in observed and cluster.observation is not None
-            and time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
-        # A slow failed peer must not permanently starve responsive nodes by
-        # aging their common native snapshot. Refresh responders once; never
-        # keep retrying a failed node or accept an expired allocation snapshot.
-        responsive = [key for key, row in observed['destinations'].items() if 'observation' in row]
-        if responsive:
-            renewed = observe(cluster, destinations=responsive, native_constraints=native_constraints, queue=queue)
-            observed = {**renewed, 'destinations': {**observed['destinations'], **renewed['destinations']}}
+    if cluster.observation is not None:
+        now, lifetime = time.time(), cluster.observation['max_age_seconds']
+        expired = [key for key, row in observed['destinations'].items()
+                   if 'observation' in row and now-row['observation']['observed_at'] > lifetime]
+        if expired or ('native' in observed and now-observed['native']['observed_at'] > lifetime):
+            # Refresh only expired, previously valid physical observations,
+            # then native capacity, once. A slow valid peer is already fresh;
+            # repeating it would age the fast peers again. An empty selection
+            # refreshes native capacity alone. Never retry malformed/failed peers.
+            renewed = observe(cluster, destinations=expired, native_constraints=native_constraints, queue=queue)
+            observed = {**renewed, 'started_at': observed['started_at'],
+                        'destinations': {**observed['destinations'], **renewed['destinations']}}
         if ('native' in observed and
                 time.time()-observed['native']['observed_at'] > cluster.observation['max_age_seconds']):
             observed.pop('native')

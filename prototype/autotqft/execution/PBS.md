@@ -213,8 +213,8 @@ Owners submit only to their assigned hosts.
 For each new command, `submit` first checks for an unchanged original request.
 Only a genuinely new request proceeds to placement. It intersects the profile's
 authorized hosts with the command's input/runtime locality and any explicit
-`destination`, reads one native site snapshot, and obtains compute-origin
-observations through bounded parallel probes. Each candidate must satisfy both
+`destination`, obtains compute-origin observations through bounded parallel
+probes, then reads native site capacity. Each candidate must satisfy both
 native and physical checks. Eligible ties are distributed without a persistent
 preferred node. Every later new command observes again.
 
@@ -224,10 +224,13 @@ and reservation are unchanged. Renaming that destination does not change the
 physical subject. Re-entry does not observe nodes, rewrite the request or submit
 again; a changed host or newly explicit sharing requirement needs a new command.
 
-If a slow or failed peer outlasts the native snapshot's validity, selection
-refreshes the responsive destinations and native snapshot once. Failed peers
-are not retried in that attempt. An expired refresh still refuses placement;
-there is no unbounded polling loop or observation reuse across new commands.
+If waiting for peers or native queries expires a previously valid physical
+observation, selection refreshes only those expired destinations once, then
+reads native capacity again. Slow valid peers whose facts are still fresh are
+not repeated; failed peers are not retried. Expired native capacity alone needs
+only a native refresh. Every selected node still needs fresh physical and native
+facts after this bounded refresh; there is no unbounded polling loop or
+observation reuse across new commands.
 
 The adapter sends one ordinary `select=...:host=...` request for the chosen host.
 Two callers can still observe the same available node; PBS reservations own
@@ -290,9 +293,11 @@ Observation and job control belong at the common execution boundary.
 
 `pbs.observe` and `pbs.submit` share the same observation implementation.
 Responses are validated on arrival, before waiting for other destinations.
-When a slow peer expires the native snapshot, the one bounded refresh includes
-only independently valid responders. Invalid identity, coverage or clocks do
-not qualify a peer for another probe in that selection attempt.
+Native capacity is obtained after collection, so a slow valid peer cannot
+expire that shared snapshot during collection. Only independently valid
+physical responses which expired while waiting qualify for the one bounded
+refresh. Invalid identity, coverage or clocks do not qualify a peer for another
+probe in that selection attempt.
 
 Additional queue/default-chunk and retained native constraints use existing
 resource types read with `qmgr -c 'list resource ...'` on the selected server.
@@ -355,8 +360,17 @@ produce the same structured facts; a text assertion of idleness is insufficient.
 This is a qualified site adapter, not an agent-supplied command. Standard
 collection needs no site-specific installed script: source travels through the
 existing control transport, and the startup script retains its own exact copy.
-An executable script with an operator-owned shebang/runtime is supported;
-generic `[python, script, ...]`, shell commands and configured extra arguments
+An executable script with an operator-owned shebang/runtime is supported.
+When it calls the supplied `collect()` directly, the startup owner passes private
+invocation context through that observer's environment. The collector matches
+its immediate parent by PID, complete generated invocation, executable identity,
+account and bounded age, then qualifies the identified generated shell by the
+same dedicated-child rule. This context is confined to the observer subprocess;
+it is absent from the scientific payload. Extra wrappers or research ancestors
+gain no exception. Missing or mismatched context leaves those processes visible.
+The one JSON settings argument and structured observation interface are unchanged.
+
+Generic `[python, script, ...]`, shell commands and configured extra arguments
 are refused at the shared boundary, including startup. Site parameters and
 dependencies belong to the trusted adapter, outside the research workspace;
 the executor does not parse arbitrary interpreter grammars or authorize programs

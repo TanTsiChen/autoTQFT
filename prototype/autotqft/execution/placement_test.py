@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from autotqft.execution import pbs, placement
 from autotqft.execution import pbs_test
-from autotqft.execution.placement_test_support import profile
+from autotqft.execution.placement_test_support import profile, collecting_observer
 
 
 class PlacementTest(unittest.TestCase):
@@ -105,6 +105,7 @@ class PlacementTest(unittest.TestCase):
         observed['destinations']['second'] = {'status': 'unavailable', 'reason': 'timed out'}
         expired = json.loads(json.dumps(observed))
         expired['native']['observed_at'] -= 60
+        expired['destinations']['default']['observation']['observed_at'] -= 60
         refreshed = dict(observed, destinations={'default': observed['destinations']['default']})
         with patch.object(pbs, 'observe', side_effect=[expired, refreshed]) as probe:
             job = self.submit()
@@ -140,6 +141,40 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(sum(row['host'] == 'compute-b' for row in probes), 3)
         self.assertEqual(sum(row['host'] == self.hostname for row in probes), 6)
         self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 3)
+
+    def test_slow_valid_peers_preserve_usable_destinations_and_bounded_refresh(self):
+        self.two_nodes()
+        self.cluster.observation['max_age_seconds'] = .5
+        for index, occupancy in enumerate(({}, {'busy_cpu_cores': 64})):
+            with self.subTest(occupancy=occupancy):
+                self.observations({'compute-b': {'delay': .8, **occupancy}})
+                job = self.submit(name='valid'+str(index))
+                facts = json.loads(Path(job, 'placement.json').read_text())
+                fast = facts['destinations']['default']
+                self.assertEqual(fast['physical']['status'], 'available')
+                self.assertEqual(fast['native']['status'], 'available')
+                if occupancy:
+                    self.assertEqual(facts['selected'], 'default')
+        probes = [json.loads(line) for line in (self.root/'probes.jsonl').read_text().splitlines()]
+        self.assertEqual(sum(row['host'] == 'compute-b' for row in probes), 2)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 2)
+        original_calls = (self.root/'calls.jsonl').read_bytes()
+        original_probes = (self.root/'probes.jsonl').read_bytes()
+        self.submit(name='valid1')
+        self.assertEqual((self.root/'calls.jsonl').read_bytes(), original_calls)
+        self.assertEqual((self.root/'probes.jsonl').read_bytes(), original_probes)
+
+    def test_expired_native_capacity_refreshes_without_repeating_fresh_collectors(self):
+        self.two_nodes()
+        observed = pbs.observe(self.cluster)
+        expired = json.loads(json.dumps(observed))
+        expired['native']['observed_at'] -= 60
+        refreshed = dict(observed, destinations={})
+        with patch.object(pbs, 'observe', side_effect=[expired, refreshed]) as probe:
+            self.submit()
+        self.assertEqual(probe.call_count, 2)
+        self.assertEqual(probe.call_args.kwargs['destinations'], [])
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
 
     def test_queued_move_preserves_retained_target_minimum_and_native_allocation(self):
         self.two_nodes()
@@ -323,6 +358,42 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(placement.startup(self.root, specification), 125)
         self.assertFalse(marker.exists())
         self.assertEqual(json.loads((self.root/'startup.json').read_text())['status'], 'unavailable')
+
+    def test_custom_collector_qualifies_only_its_generated_startup_controls(self):
+        self.cluster.destinations['default']['observer'] = [collecting_observer(self.root)]
+        self.cluster.launcher_python = sys.executable
+        self.cluster.memory_reservation_bytes = 128*1024**3
+        code = ('import os\nfrom pathlib import Path\nassert '+repr(placement.STARTUP_CONTEXT)+
+                ' not in os.environ\nPath("payload").write_text("started")')
+        job = self.submit(name='custom', sharing='exclusive', code=code)
+        self.assertEqual(pbs.inspect(self.cluster, job)['status'], 'completed')
+        self.assertTrue((self.root/'payload').exists())
+        self.assertEqual(json.loads(Path(job, 'startup.json').read_text())['observation']['other_process_count'], 0)
+        (self.root/'payload').unlink()
+        # Native PBS may run a spooled copy under a different script operand.
+        (self.root/'defer-command').touch()
+        spooled = self.submit(name='spooled', sharing='exclusive', code=code)
+        script = self.root/'pbs-spool.SC'
+        script.write_bytes(Path(spooled, 'run.sh').read_bytes())
+        result = subprocess.run(['sh', str(script)], env={'PATH': os.defpath,
+            'PBS_JOBID': '42.server.example.invalid'}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root/'payload').exists())
+        (self.root/'payload').unlink(); (self.root/'defer-command').unlink()
+        for index, mode in enumerate(('research-parent', 'research-ancestor', 'sibling', 'shell-sibling',
+                                      'descendant', 'wrong-executable', 'wrong-shell', 'wrong-user',
+                                      'old-controller', 'missing-context', 'malformed-context',
+                                      'wrong-parent', 'changed-script')):
+            with self.subTest(mode=mode):
+                (self.root/'collector-case').write_text(mode)
+                job = self.submit(name='adverse'+str(index), sharing='exclusive', code=code)
+                facts = pbs.inspect(self.cluster, job)
+                self.assertEqual(facts['status'], 'failed', facts)
+                self.assertEqual(facts['command_exit']['exit_code'], 125)
+                self.assertIsNone(facts['command_exit']['started_at'])
+                self.assertEqual(facts['startup']['status'], 'busy')
+                self.assertGreater(facts['startup']['observation']['other_process_count'], 0)
+                self.assertFalse((self.root/'payload').exists())
 
     def test_concurrent_observer_transports_do_not_hide_sibling_or_descendant_work(self):
         proc = self.root/'proc'; (proc/'self').mkdir(parents=True); (proc/'pressure').mkdir()

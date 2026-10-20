@@ -52,3 +52,78 @@ if name == 'pbsnodes':
     path=root/'vnodes.json'
     print(json.dumps({'nodes':json.loads(path.read_text()) if path.exists() else nodes})); sys.exit()
 '''
+
+
+def collecting_observer(root):
+    """Executable adapter using the real collector with synthetic idle procfs.
+
+    The actual submit/run.sh path supplies its startup context. Only process
+    and host facts are fixtures; the collector, parent checks and payload
+    startup/refusal are exercised unchanged.
+    """
+    from autotqft.execution import placement
+    path = Path(root)/'collecting-observer'
+    path.write_text('#!'+sys.executable+'\nSOURCE='+repr(placement.__file__)+r'''
+import importlib.util,json,os,shlex,sys,tempfile
+from pathlib import Path
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location("collector",SOURCE)
+module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+root=Path(__file__).parent
+settings=json.loads(sys.argv[1])
+startup=bool(os.environ.get("PBS_JOBID"))
+mode=(root/"collector-case").read_text() if startup and (root/"collector-case").exists() else ""
+with tempfile.TemporaryDirectory(dir=root) as temporary:
+    proc=Path(temporary); (proc/"self").mkdir(); (proc/"pressure").mkdir()
+    (proc/"self/status").write_text("NSpid:\t1\n")
+    (proc/"self/exe").symlink_to(sys.executable)
+    (proc/"mounts").write_text("proc /proc proc rw 0 0\n")
+    (proc/"meminfo").write_text("MemTotal: 1048576 kB\nMemAvailable: 524288 kB\n")
+    (proc/"pressure/memory").write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n")
+    (proc/"uptime").write_text("10 0\n")
+    own,parent,shell,work=os.getpid(),os.getppid(),os.getpid()+10000000,os.getpid()+10000001
+    own_argv=[sys.executable,*sys.argv]
+    entries=[(own,parent if startup else shell,sys.executable,own_argv)]
+    if startup:
+        context=json.loads(os.environ.get(getattr(module,"STARTUP_CONTEXT",""),"null"))
+        run=(Path(context["script"]) if context else
+             max(root.rglob("run.sh"),key=lambda path:path.stat().st_mtime_ns))
+        words=shlex.split(run.read_text()); offset=words.index(Path(SOURCE).read_text())
+        invocation=words[offset-4:offset+5]; invocation[-1]=str(run)
+        if mode=="research-parent": invocation=[sys.executable,"research-driver.py"]
+        entries.append((parent,shell,"/bin/sh" if mode=="wrong-executable" else sys.executable,invocation))
+        shell_argv=["sh",str(run)]
+    else:
+        shell_argv=["sh","-c",shlex.join(own_argv)]
+    if mode=="wrong-shell": shell_argv=["sh","research.sh"]
+    entries.append((shell,work if mode=="research-ancestor" else 0,"/bin/sh",shell_argv))
+    for case,ancestor in (("sibling",parent),("shell-sibling",shell),
+                          ("descendant",own),("research-ancestor",0)):
+        if mode==case: entries.append((work,ancestor,sys.executable,[sys.executable,"science.py"]))
+    rows={}
+    for pid,ancestor,executable,argv in entries:
+        entry=proc/str(pid); entry.mkdir()
+        (entry/"exe").symlink_to(executable)
+        (entry/"cmdline").write_bytes(b"\0".join(arg.encode() for arg in argv)+b"\0")
+        rows[pid]=dict(parent=ancestor,start=0,ticks=0,rss=1024,uid=os.getuid(),cgroups=["/control"])
+    if mode=="old-controller": rows[parent]["start"]=-10000
+    if mode=="wrong-user": rows[parent]["uid"]+=1
+    if mode=="missing-context": os.environ.pop(module.STARTUP_CONTEXT,None)
+    if mode=="malformed-context": os.environ[module.STARTUP_CONTEXT]="[]"
+    if mode in ("wrong-parent","changed-script"):
+        context=json.loads(os.environ[module.STARTUP_CONTEXT])
+        if mode=="wrong-parent": context["pid"]+=1
+        else: context["script"]="research.sh"
+        os.environ[module.STARTUP_CONTEXT]=json.dumps(context)
+    with patch.object(module.sys,"platform","linux"), \
+         patch.object(module.os,"sched_getaffinity",return_value={0,1,2,3},create=True), \
+         patch.object(module,"_processes",return_value=(rows,False)), \
+         patch.object(module,"_cpu",side_effect=[
+             {n:(100,100) for n in range(4)},{n:(200,200) for n in range(4)}]):
+        observed=module.collect(settings,proc=proc)
+with (root/"collector-facts.jsonl").open("a") as stream:
+    stream.write(json.dumps(dict(startup=startup,other_process_count=observed["other_process_count"]))+"\n")
+print(json.dumps(observed))
+''')
+    path.chmod(0o700)
+    return str(path)

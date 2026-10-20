@@ -19,6 +19,8 @@ import time
 
 # A private control invocation, not a workload-name or scientific classifier.
 OBSERVER_MARKER = '--autotqft-node-observation-v1'
+# Passed only to the selected startup observer, never to a scientific payload.
+STARTUP_CONTEXT = '_AUTOTQFT_OBSERVER_STARTUP'
 
 
 def host(value):
@@ -192,6 +194,35 @@ def _observer_transport(proc, pid, child, after, *, startup_script=None):
     return False
 
 
+def _startup_parent(proc, after, own):
+    """Match the exact controller which delegated this one observation.
+
+    This private invocation context identifies our immediate parent; it is not
+    a general Python-parent exception or adversarial process attestation.
+    """
+    try:
+        context = json.loads(os.environ.get(STARTUP_CONTEXT, 'null'))
+        if not isinstance(context, dict):
+            return None
+        pid, expected, script = context['pid'], context['argv'], context['script']
+        if (type(pid) is not int or after.get(own, {}).get('parent') != pid
+                or not isinstance(expected, list) or len(expected) != 9
+                or not all(isinstance(arg, str) for arg in expected)
+                or expected[1:4] != ['-I', '-S', '-c'] or expected[5] != 'startup'
+                or not isinstance(script, str) or not script or expected[8] != script):
+            return None
+        row = after[pid]
+        age = float((proc/'uptime').read_text().split()[0]) - row['start']/os.sysconf('SC_CLK_TCK')
+        actual = (proc/str(pid)/'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+        executable, declared = (proc/str(pid)/'exe').stat(), Path(context['executable']).stat()
+        if (row['uid'] == os.getuid() and 0 <= age <= 30 and actual == expected
+                and (executable.st_dev, executable.st_ino) == (declared.st_dev, declared.st_ino)):
+            return pid, script
+    except (OSError, ValueError, TypeError, KeyError, IndexError):
+        pass
+    return None
+
+
 def _observer_controls(proc, after, *, startup_script=None):
     """Exclude short collectors and their dedicated, qualified SSH transport.
 
@@ -201,6 +232,7 @@ def _observer_controls(proc, after, *, startup_script=None):
     CPU and memory totals are never filtered by these process-count exceptions.
     """
     own = os.getpid()
+    controller = _startup_parent(proc, after, own) if startup_script is None else None
     peers = {pid for pid, row in after.items() if _observer_process(proc, pid, row)}
     controls = {own} | peers
     children = {}
@@ -210,9 +242,12 @@ def _observer_controls(proc, after, *, startup_script=None):
         child, current, visited = peer, after.get(peer, {}).get('parent', 0), {peer}
         while current in after and current not in controls and current not in visited:
             visited.add(current)
+            delegated = controller is not None and child == own and current == controller[0]
+            script = startup_script if child == own else (
+                controller[1] if controller is not None and peer == own and child == controller[0] else None)
             if (children.get(current) != {child}
-                    or not _observer_transport(proc, current, child, after,
-                        startup_script=startup_script if child == own else None)):
+                    or not (delegated or _observer_transport(proc, current, child, after,
+                                                            startup_script=script))):
                 break
             controls.add(current)
             child, current = current, after[current]['parent']
@@ -489,8 +524,23 @@ def startup(directory, specification, *, startup_script=None):
         settings = specification['observation']
         began = time.time()
         if node.get('observer'):
+            environment = dict(os.environ)
+            environment.pop(STARTUP_CONTEXT, None)
+            invocation = getattr(sys, 'orig_argv', None)
+            if invocation is None:
+                # Older bootstrap interpreters on Linux expose the same exact
+                # invocation through procfs. An adapter supplying its own facts
+                # need not use this optional collector context on other hosts.
+                try:
+                    invocation = Path('/proc/self/cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
+                except OSError:
+                    pass
+            if startup_script is not None and invocation is not None:
+                environment[STARTUP_CONTEXT] = json.dumps(dict(
+                    pid=os.getpid(), executable=sys.executable, argv=invocation,
+                    script=startup_script))
             response = subprocess.run(collector_command(node, settings, sys.executable), capture_output=True,
-                                      text=True, timeout=30, check=True)
+                                      text=True, timeout=30, check=True, env=environment)
             observed = json.loads(response.stdout)
         else:
             observed = collect(settings, startup_script=startup_script)

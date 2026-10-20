@@ -316,3 +316,53 @@ waiting, with no startup or exit evidence. No duplicate command, live profile
 migration or scientific restart was made. Final-controller native startup,
 completion/release, distribution/sharing and actual three-side caller receiving
 remain open alongside whole-payload accounting and scientific checkpoint work.
+
+Slow valid peers and custom startup collection
+----------------------------------------------
+
+Independent reviews of f38fb92ec found two further P2 cases, both reproduced
+before repair with executable command fixtures:
+https://github.com/TanTsiChen/autoTQFT/pull/391#discussion_r4322098890
+https://github.com/TanTsiChen/autoTQFT/pull/391#discussion_r4322300818
+
+A slow valid node was included in both collection rounds, expiring the common
+native snapshot each time. Selection now obtains native capacity after physical
+collection and refreshes only expired, previously valid physical observations
+once. A still-fresh slow peer is not repeated, including when it reports busy;
+failed or malformed peers remain excluded. An expired native snapshot alone
+needs no additional physical probes. The whole selection retains its original
+start time, so a still-fresh observation from the first collection remains
+usable. Every candidate still needs current native and physical eligibility.
+This finite refresh is shared by direct/hosted submission and explicit original
+retargeting; it adds no scheduler, placement lease or automatic resubmission.
+
+An operator executable calling the supplied collector previously counted its
+parent startup Python controller and generated shell as competing research.
+The common startup owner now passes private invocation context only to that
+observer subprocess. The collector checks the immediate parent's PID, complete
+invocation, executable identity, account and age, then qualifies the generated
+shell's actual script operand, including a native spool path. Both parents
+must have only the qualified control child. Scientific parents, further
+ancestors, siblings, descendants, changed scripts/executables and missing or
+mismatched context remain occupied. Physical CPU and memory totals remain
+unfiltered. The context does not enter the scientific payload, alter the
+observer's one-argument interface or become an operator configuration setting.
+Older Linux bootstrap interpreters can obtain their exact invocation from
+procfs without requiring a new interpreter attribute.
+
+New controls exercise both fixes through direct and hosted entry points.
+The startup control executes the retained shell and an operator executable
+using the real collector over synthetic procfs, including a spooled shell,
+successful payload, thirteen adverse ancestry/context cases, and absence of
+the private context from the payload environment. Slow-peer controls cover
+valid idle and busy observations, bounded refresh, fresh native-only refresh
+and unchanged original re-entry. These are portable/control-layer checks,
+not new live PBS allocation or scientific qualification.
+
+All 208 affected Python tests pass without skips in 254.858 seconds; all 34 DSH
+tests pass in 115.72 seconds, and TypeScript compilation passes. This selection
+includes the earlier original-reuse, queue/server, resident-ancestor and remote
+timeout controls. The final diff and shared-owner/caller review found no further
+actionable defect. These are repair-author checks; independent review of the
+published correction and the remaining native lifecycle/caller receiving are
+still required. No production profile or accepted live job was changed.

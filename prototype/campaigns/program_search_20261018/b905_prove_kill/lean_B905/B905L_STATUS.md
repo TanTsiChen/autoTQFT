@@ -2300,3 +2300,28 @@ Port edits: `R28.no_exceptional` in place of the slim project's `h83_target hE8`
 `attribute [-instance]` line in place of the `run_cmd` guard, and `try` on one no-progress
 `simp only`.  `lattice_core_L` (general even unimodular lattices) remains the only `sorry`; the
 docstring of `LHoldsOnBlocks8` in `B905L_R9` predates this round.
+
+## Rounds 31–34: Statement L at every charge `c < 24` (2026-10-21)
+
+Aristotle (tasks through e731a38e) proved, on Lean v4.28 in the slim project:
+
+* `R31_Route`/`R31_Analysis`/`R31_Split`: the route-block reduction is equivalent to L; the
+  affine strengthening `L⁺` is additive over orthogonal splittings; `LHoldsAt_lt_sixteen`.
+* `R32_*`: `D16⁺` as `GramData`, every isometry an even signed frame permutation
+  (`d16_isometry_monomial`), and the reduction of rank 16 to `D16⁺` and `E8 ⊕ E8`.
+* `R33_*`: `LOnD16_holds` (`r ≤ 10` on `D16⁺`) by the 32-dimensional vector representation, type
+  zero as `16 ∣ χ_V`, and a doubly-even code bound.
+* `R34_*`: `rootSublattice16` (Blichfeldt gives a 16-root frame; its doubly-even self-dual frame
+  code is the star code (`D16⁺`) or the Fano code (`E8 ⊕ E8`)), hence `R32.LHoldsAt_sixteen` and
+  `R34.LHoldsAt_lt_twentyfour`.
+
+Local Lean v4.35 verification (`B905L_R31_*` … `B905L_R34_*`, `B905L_R32_Sixteen`): all modules
+build; `#print axioms` for `R33.LOnD16_holds`, `R34.rootSublattice16`, `R32.LHoldsAt_sixteen` and
+`R34.LHoldsAt_lt_twentyfour` lists only `propext`, `Classical.choice`, `Quot.sound`.  Port edits:
+the plain `attribute [-instance]` line, `ZMod 2` case splits by `decide`, explicit
+`noncommProd` distribution, typed `D16plus` phase lemmas, `try` on no-progress `simp only`, and
+the shim `B905L_R29_BlockPres` (`R29.blockPresL_all` from `R30.blockPresL_all`).
+`B905L_R31_Route_local` keeps the local three-block reduction.  **A minimal lattice counterexample
+to Statement L needs `c ≥ 24`.**  Round 35 (in progress) proves L on `D24⁺` and `E8³` and reduces
+`LHoldsAt 24` to the remaining Niemeier lattices and Leech; `lattice_core_L` remains the only
+`sorry`.

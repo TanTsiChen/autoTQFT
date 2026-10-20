@@ -24,6 +24,26 @@ class PlacementTest(unittest.TestCase):
     submit = pbs_test.PBSCommandTest.submit
     calls = pbs_test.PBSCommandTest.calls
 
+    def test_custom_observer_executes_literal_installation_paths(self):
+        settings = placement.policy({})
+        original = os.environ.get(placement.OBSERVER_COMMAND)
+        for name in ('plain', 'release=1', 'release = 1; echo unused'):
+            with self.subTest(name=name):
+                directory = self.root/name
+                directory.mkdir()
+                observer = directory/'observer'
+                observer.write_text('#!'+sys.executable+'\n'
+                    'import json, os, sys\n'
+                    'print(json.dumps({"argv": sys.argv, "context": json.loads(os.environ['+
+                    repr(placement.OBSERVER_COMMAND)+'])}))\n')
+                observer.chmod(0o700)
+                command = placement.collector_command({'observer': [str(observer)]}, settings, sys.executable)
+                result = subprocess.run(command, text=True, capture_output=True, check=True)
+                record = json.loads(result.stdout)
+                self.assertEqual(record['argv'], [str(observer), json.dumps(settings)])
+                self.assertEqual(record['context'], record['argv'])
+        self.assertEqual(os.environ.get(placement.OBSERVER_COMMAND), original)
+
     def two_nodes(self):
         settings = profile(self.root, {'default': self.hostname, 'second': 'compute-b'})
         self.cluster = pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),

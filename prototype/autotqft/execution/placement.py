@@ -87,7 +87,9 @@ def collector_command(node, settings, python):
 
 def _custom_command(program, settings):
     command = [program, settings]
-    return ['/usr/bin/env', OBSERVER_COMMAND+'='+json.dumps(command), *command]
+    # Literal argv survives '=' in executable paths; the export is child-local.
+    return ['/bin/sh', '-c', 'export '+OBSERVER_COMMAND+'="$1"; shift; exec "$@"',
+            'autotqft-observer', json.dumps(command), *command]
 
 
 def _custom_observer(proc):

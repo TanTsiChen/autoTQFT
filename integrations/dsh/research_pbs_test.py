@@ -1646,7 +1646,10 @@ class PBSRecoveryTest(unittest.TestCase):
         with patch.object(pbs.Cluster, 'run', at_control_site):
             result = files.site('alternate')
         self.assertTrue(result['physical_occupancy']['observation']['coverage']['cpu'])
-        self.assertIn(str(self.root/'node-observer-alternate'), [args[0] for args in controls])
+        # The selected program remains on the common transport; its private
+        # control declaration can precede it without becoming a second route.
+        self.assertIn(str(self.root/'node-observer-alternate'),
+                      [args[-2] for args in controls if len(args) >= 2])
 
     def test_server_defaults_remain_visible_with_explicit_or_default_queue(self):
         original = pbs.Cluster.run

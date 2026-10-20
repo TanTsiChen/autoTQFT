@@ -271,6 +271,81 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_confined_selected_hexagons_and_frozen_reuse(self):
+        source = '''from autotqft_method_kit import hexagon
+def construct(p):
+    tools = hexagon()
+    labels = [0,1]
+    N = {(a,b,(a+b)%2):1 for a in labels for b in labels}
+    coordinates = list(tools.hexagon_coordinates(
+        labels, N, inputs=(1,1,1), outputs=(1,)))
+    return {"coordinates":coordinates,
+            "forward":[list(tools.hexagon_terms(labels,N,c)) for c in coordinates],
+            "inverse":[list(tools.hexagon_terms(labels,N,c,inverse=True)) for c in coordinates]}
+'''
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp)/"receiver", PROGRAM)
+            self.addCleanup(producer.close)
+            self.addCleanup(receiver.close)
+            _propose(producer, source, name="selected-hexagon", statement=statement)
+            first = _call(producer, "run_method", {"name":"selected-hexagon",
+                "slots":1, "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(first["classification"], "research_report")
+            original = json.loads((producer.run_root/first["path"]/"report.json").read_text())
+            self.assertEqual(len(original["coordinates"]),1)
+            self.assertEqual(original["inverse"][0][0][1][0][0],"R_inverse")
+            producer.checkpoint()
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS":str(producer.run_root)}), \
+                    patch.object(VERBS, "_python_kit_source", side_effect=AssertionError("live helper")), \
+                    patch.object(VERBS, "resource_files", side_effect=AssertionError("live checkout")):
+                reused = _call(receiver, "apply_method", {"method_root":"producer",
+                    "name":"selected-hexagon", "version":1, "slots":1,
+                    "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(reused["classification"], "research_report")
+            self.assertEqual(json.loads((receiver.run_root/reused["path"]/"report.json").read_text()), original)
+            self.assertFalse(producer.ledger["validations"])
+            self.assertFalse(receiver.ledger["candidates"])
+
+    def test_confined_selected_pentagons_and_frozen_reuse(self):
+        source = '''from autotqft_method_kit import pentagon
+def construct(p):
+    tools = pentagon()
+    labels = [0,1]
+    N = {(a,b,(a+b)%2):1 for a in labels for b in labels}
+    coordinates = list(tools.pentagon_coordinates(
+        labels, N, inputs=(1,1,1,1), outputs=(0,)))
+    return {"coordinates":coordinates,
+            "terms":[list(tools.pentagon_terms(labels,N,c)) for c in coordinates]}
+'''
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp)/"receiver", PROGRAM)
+            self.addCleanup(producer.close)
+            self.addCleanup(receiver.close)
+            _propose(producer, source, name="selected-pentagon", statement=statement)
+            first = _call(producer, "run_method", {"name":"selected-pentagon",
+                "slots":1, "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(first["classification"], "research_report")
+            original = json.loads((producer.run_root/first["path"]/"report.json").read_text())
+            self.assertEqual(len(original["coordinates"]), 1)
+            self.assertEqual([len(keys) for _,keys in original["terms"][0]], [2,3])
+            producer.checkpoint()
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS":str(producer.run_root)}), \
+                    patch.object(VERBS, "_python_kit_source", side_effect=AssertionError("live helper")), \
+                    patch.object(VERBS, "resource_files", side_effect=AssertionError("live checkout")):
+                reused = _call(receiver, "apply_method", {"method_root":"producer",
+                    "name":"selected-pentagon", "version":1, "slots":1,
+                    "parameters":[{"n":2}]})["experiments"][0]
+            self.assertEqual(reused["classification"], "research_report")
+            self.assertEqual(json.loads((receiver.run_root/reused["path"]/"report.json").read_text()), original)
+            self.assertFalse(producer.ledger["validations"])
+            self.assertFalse(receiver.ledger["candidates"])
+
     def test_field_context_is_preserved_by_frozen_helpers(self):
         import sympy as S
         namespace = {}
@@ -2275,6 +2350,121 @@ def construct(p):
                     patch.object(CONFINED, "isolated_python", side_effect=AssertionError("absent modules executed")):
                 _refused(self, worker, "apply_method", request, "invalid_request")
             self.assertEqual(len(worker.ledger["method_development"]["experiments"]), 1)
+
+    def test_ordinary_mathematical_inputs_reach_confined_method_and_reuse(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        source = '''import json
+def construct(p):
+    with open("partial.json", encoding="utf-8") as f: value = json.load(f)
+    return {"coefficient": value["coefficient"], "label": value["label"],
+            "count": len(value["partial"]), "estimate": value["estimate"]}
+'''
+        value = {"coefficient": 2**120, "label": "e\u0301", "estimate": 0.25,
+                 "partial": [{"unknown": True}] * 300}
+        raw = json.dumps(value, ensure_ascii=False, indent=1).encode("utf-8")
+        self.assertGreater(len(raw), VERBS.MAX_INPUT_BYTES)
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp)/"receiver", PROGRAM)
+            _propose(producer, source, name="consume-input", statement=statement)
+            path = producer.run_root/"partial.json"
+            path.write_bytes(raw)
+            selected = {"partial.json": {"input_path": "partial.json"}}
+            # Ordinary input has no fabricated METHOD/FINDING/category record.
+            with patch.object(VERBS, "retained_roots", side_effect=AssertionError("input became a category")), \
+                    patch.object(VERBS, "read_selected_report", side_effect=AssertionError("input became a finding")), \
+                    patch.object(VERBS.EVIDENCE_FILES, "read_regular", wraps=VERBS.EVIDENCE_FILES.read_regular) as reads:
+                attempt = _call(producer, "run_method", {
+                    "name": "consume-input", "slots": 2, "parameters": [{"n": 2}, {"n": 2}],
+                    "input_files": selected})
+            self.assertEqual(sum(Path(call.args[0]) == path.resolve() for call in reads.call_args_list), 1)
+            expected = {"coefficient": 2**120, "label": "e\u0301", "count": 300, "estimate": 0.25}
+            self.assertEqual(attempt["candidates"], [])
+            for row in attempt["experiments"]:
+                self.assertEqual(row["classification"], "research_report", row)
+                self.assertEqual(row["input_files"], selected)
+                self.assertEqual(VERBS.read_report(producer.run_root, row)[1], expected)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                selected = {"partial.json": {"method_root": "producer", "input_path": "partial.json"}}
+                reused = _call(receiver, "apply_method", {"method_root": "producer",
+                    "name": "consume-input", "version": 1, "slots": 1, "parameters": [{"n": 2}],
+                    "input_files": selected})
+                self.assertEqual(reused["candidates"], [])
+                report, = reused["experiments"]
+                feedback = _call(receiver, "feedback", {"method_root": "producer",
+                    "name": "consume-input", "version": 1, "report_reference": report["reference"]})
+                self.assertEqual(feedback["experiments"][0]["report"]["data"], expected)
+                self.assertEqual(VERBS._input_files(receiver, selected)["partial.json"], raw)
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(producer.ledger["validations"], [])
+            self.assertEqual(receiver.ledger["validations"], [])
+
+    def test_ordinary_input_refusals_precede_execution_and_reuse_mutation(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp)/"receiver", PROGRAM)
+            _propose(producer, "def construct(p): return p", name="reader", statement=statement)
+            path = producer.run_root/"partial.json"
+            path.write_bytes(b'{"x":1}')
+            outside = Path(tmp)/"outside.json"
+            outside.write_bytes(b'{"private":true}')
+            (producer.run_root/"linked.json").symlink_to(outside)
+            (producer.run_root/"alias.json").symlink_to(path)
+            source_bytes = {p: p.read_bytes() for p in receiver.run_root.rglob("*") if p.is_file()}
+            request = {"method_root": "producer", "name": "reader", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}]}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(CONFINED, "isolated_python", side_effect=AssertionError("invalid input ran")):
+                selection = {"method_root": "producer", "input_path": "partial.json"}
+                for bad in (
+                        dict(selection, method_root="ungranted"),
+                        dict(selection, method_root=str(producer.run_root)),
+                        dict(selection, input_path="../outside.json"),
+                        dict(selection, input_path=str(path)),
+                        dict(selection, input_path="linked.json"),
+                        dict(selection, input_path="alias.json"),
+                        dict(selection, input_path="missing.json"),
+                        dict(selection, input_path=True),
+                        dict(selection, extra="ignored"),
+                        dict(selection, report_path="conflicting"),
+                        dict(selection, method_root="")):
+                    _refused(self, receiver, "apply_method",
+                             dict(request, input_files={"partial.json": bad}), "invalid_request")
+                for raw in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":1e999}',
+                            b'\xff', b'{', json.dumps({"path": str(Path.home())}).encode()):
+                    path.write_bytes(raw)
+                    _refused(self, receiver, "apply_method",
+                             dict(request, input_files={"partial.json": selection}), "invalid_request")
+            self.assertEqual(receiver.ledger["method_development"]["reuses"], [])
+            self.assertFalse((receiver.run_root/"method-experiments/reused").exists())
+            self.assertEqual(source_bytes, {p: p.read_bytes() for p in receiver.run_root.rglob("*") if p.is_file()})
+
+    def test_ordinary_inputs_are_frozen_before_any_slot_executes(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp)/"run", PROGRAM)
+            _propose(worker, "def construct(p): return p", statement=statement)
+            path = worker.run_root/"partial.json"
+            original = b'{"partial":[1, 2, 3]}'
+            path.write_bytes(original)
+            received = []
+
+            def execute(code, inputs, outputs, **kwargs):
+                received.append(inputs["partial.json"])
+                path.write_bytes(b'{"changed_after_intake":true}')
+                return {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"untrusted":true}'}
+
+            with patch.object(CONFINED, "isolated_python", execute):
+                result = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 2,
+                    "parameters": [{"n": 2}, {"n": 2}],
+                    "input_files": {"partial.json": {"input_path": "partial.json"}}})
+            self.assertEqual(received, [original, original])
+            self.assertEqual([r["classification"] for r in result["experiments"]], ["research_report"] * 2)
+            self.assertEqual(result["candidates"], [])
 
     def test_selected_large_parent_and_report_inputs_reach_confined_methods(self):
         statement = dict(STATEMENT, max_rank=8, input_domain={

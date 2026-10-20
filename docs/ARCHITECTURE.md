@@ -286,6 +286,12 @@ that happened to produce it:
 | Maintained mathematical tool | Git holds the qualified implementation at its scientific owner, affected tests and instructions. A new useful function need not become a constructor family or host program. Adopt a replacement through the existing scientific qualification boundary, not a new registry. |
 | Explanatory report | A concise repository report identifies the question, attribution, applicability, evidence location and recoverable source/environment. It does not replace original data, program bytes or mathematical proof. |
 
+Ordinary mathematical input need not be a completed category or a finding.
+The method adapter accepts explicitly selected JSON files within the current
+run or an authorized research root, using its existing `input_files` and
+relative-file boundary. This is data access, not a new product protocol or
+scientific authority; needed original inputs remain creator-owned.
+
 The [method-research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 owns experimental authority and trusted adoption. A study can yield a category,
 a partial result or reusable source without any change to the maintained core.
@@ -492,6 +498,15 @@ complete-spec assembly stay with their caller. The independent exact verifier
 does not use this candidate-generation kernel. This selected vector-space
 realization is not arbitrary-N completion or a method for every nonintegral
 fusion category.
+
+`completion.pentagon` owns coefficient-independent matrix-pentagon path
+coordinates and signed F products. Direct research and the existing frozen
+method kit can select a whole quadruple/output domain without building the full
+polynomial ideal, gauge problem or solver. The older full polynomial
+reconstruction reuses these equations; the native complete verifier remains
+independent. Coefficient arithmetic, missing-value treatment, unit conventions
+and solving stay with the experimental method. A selected-equation solution is
+not a category proof. This is an optional tool, not a required completion route.
 
 The same confined helper freezes `backends.exact_algebraic` for exact literal
 decoding/encoding and common-field arithmetic. It is pure mathematics with no

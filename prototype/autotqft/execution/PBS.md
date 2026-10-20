@@ -370,7 +370,9 @@ manager's init scope, never the research user's slice or scientific job groups.
 This accommodates ordinary login services without hiding sibling computations.
 The collector itself and qualified control transport are excluded from the count.
 Concurrent standard collectors from the same account are recognized by their
-interpreter identity, exact control invocation and bounded process age. They
+interpreter identity, exact control invocation and bounded process age. A
+configured observer calling the supplied collector also recognizes concurrent
+invocations of that same selected program, as described below. They
 do not count as competing research processes; their CPU use remains visible.
 Their short dedicated transport is checked independently of whether the current
 collector started through SSH or PBS. A shell must use the account's login-shell
@@ -410,6 +412,17 @@ same dedicated-child rule. This context is confined to the observer subprocess;
 it is absent from the scientific payload. Extra wrappers or research ancestors
 gain no exception. Missing or mismatched context leaves those processes visible.
 The one JSON settings argument and structured observation interface are unchanged.
+Both preflight and startup declare the selected program and settings privately
+to that observer subprocess. The collector checks this declaration against its
+actual procfs command, including the shebang invocation. Peers must have the
+same executable/interpreter, account and program invocation prefix, one valid
+observation-settings argument, and a process age within the control lifetime.
+Their settings may differ between callers. Dedicated shells may invoke the
+declared program through its private environment or execute its observed argv;
+the existing sole-child and shell-identity checks still apply. Different
+programs, extra operands, malformed policies, unrelated descendants and missing
+or mismatched declarations remain visible. The program declaration does not
+reach the scientific payload and does not establish adversarial attestation.
 
 Generic `[python, script, ...]`, shell commands and configured extra arguments
 are refused at the shared boundary, including startup. Site parameters and

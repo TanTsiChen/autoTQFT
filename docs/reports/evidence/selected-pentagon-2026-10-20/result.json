@@ -1,0 +1,600 @@
+{
+  "scope": "Known Rep(H27) local block completion and tool qualification; not novelty, UMTC or general completion",
+  "original_record": "category-record-0fcb382a36df7c71c9e3f65040cff997068593a9fcea51fd3b443dcadd95d22d",
+  "rank": 11,
+  "max_multiplicity": 3,
+  "withheld_block": [
+    "X1",
+    "X1",
+    "X2",
+    "X1"
+  ],
+  "positive": {
+    "unknowns": 81,
+    "equations": 729,
+    "field_degree": 2,
+    "rank": 81,
+    "seconds": 0.10969875007867813,
+    "status": "unique_selected_solution",
+    "substituted_equations": 729,
+    "recovered": {
+      "X1|X1|X2|X1|X2|L00|1|1|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|2|3|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|3|2|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L00|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|1|1|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|2|3|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L01|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L01|3|2|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L01|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|1|1|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|2|3|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L02|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L02|3|2|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L02|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|1|3|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|2|2|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|3|1|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L10|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|1|3|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L11|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|2|2|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|3|1|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L11|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L11|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|1|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|1|3|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L12|2|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|2|2|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|3|1|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L12|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L12|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|1|2|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|2|1|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L20|3|3|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|1|2|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L21|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|2|1|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L21|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L21|3|3|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|1|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|1|2|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      },
+      "X1|X1|X2|X1|X2|L22|1|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|2|1|1|1": {
+        "coeffs": [
+          1,
+          3,
+          9
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 1
+      },
+      "X1|X1|X2|X1|X2|L22|2|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|2|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|3|1|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|3|2|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "X1|X1|X2|X1|X2|L22|3|3|1|1": {
+        "rat": [
+          1,
+          3
+        ]
+      }
+    }
+  },
+  "underdetermined_control": {
+    "unknowns": 81,
+    "equations": 81,
+    "field_degree": 2,
+    "rank": 0,
+    "seconds": 0.03783979220315814,
+    "status": "underdetermined"
+  },
+  "inconsistent_control": {
+    "unknowns": 81,
+    "equations": 729,
+    "field_degree": 2,
+    "rank": 82,
+    "seconds": 0.10028683301061392,
+    "status": "inconsistent_selected_equations"
+  },
+  "nonlinear_control": {
+    "unknowns": 1,
+    "equations": 1,
+    "field_degree": 1,
+    "status": "nonlinear_not_solved"
+  },
+  "other_missing_coordinate": "KeyError, not zero",
+  "confined_completion_seconds": 0.4184057079255581,
+  "full_verification_seconds": 14.83193658431992,
+  "full_checks": [
+    {
+      "detail": "complete exact coordinates, bases and embeddings supplied",
+      "outcome": "PROVED",
+      "stage": "intake"
+    },
+    {
+      "detail": "all pentagon equations hold (multiplicity lane)",
+      "outcome": "PROVED",
+      "stage": "fusion"
+    }
+  ],
+  "adverse_full_checks": [
+    {
+      "stage": "intake",
+      "outcome": "PROVED",
+      "detail": "complete exact coordinates, bases and embeddings supplied"
+    },
+    {
+      "stage": "fusion",
+      "outcome": "DISPROVED",
+      "detail": "pentagon (L10,X2,X2,X1,X2,X2 | X1,X2,L00) idx (1,1,1;1,1,1)"
+    }
+  ],
+  "cold_consumer": "exact original N/F, original gauge; no subprocess",
+  "original_files_unchanged": 2,
+  "temporary_material": "masked input, experiments and duplicate proof disposed",
+  "total_seconds": 29.619876000098884,
+  "max_rss_bytes": 111673344,
+  "model_invocations": 0
+}

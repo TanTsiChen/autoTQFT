@@ -72,7 +72,8 @@ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 root=Path(__file__).parent
 settings=json.loads(sys.argv[1])
 startup=bool(os.environ.get("PBS_JOBID"))
-mode=(root/"collector-case").read_text() if startup and (root/"collector-case").exists() else ""
+mode=((root/"collector-case").read_text() if (startup or (root/"peer-preflight").exists())
+      and (root/"collector-case").exists() else "")
 with tempfile.TemporaryDirectory(dir=root) as temporary:
     proc=Path(temporary); (proc/"self").mkdir(); (proc/"pressure").mkdir()
     (proc/"self/status").write_text("NSpid:\t1\n")
@@ -94,9 +95,26 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
         entries.append((parent,shell,"/bin/sh" if mode=="wrong-executable" else sys.executable,invocation))
         shell_argv=["sh",str(run)]
     else:
-        shell_argv=["sh","-c",shlex.join(own_argv)]
+        shell_argv=["sh","-c",shlex.join(module.collector_command(
+            dict(observer=[sys.argv[0]]),settings,sys.executable))]
     if mode=="wrong-shell": shell_argv=["sh","research.sh"]
     entries.append((shell,work if mode=="research-ancestor" else 0,"/bin/sh",shell_argv))
+    peer,peer_shell=own+10000002,own+10000003
+    if mode.startswith("peer-"):
+        peer_argv=list(own_argv)
+        if mode=="peer-standard":
+            peer_argv=[sys.executable,"-I","-S","-","collect",sys.argv[1],module.OBSERVER_MARKER]
+        if mode=="peer-policy": peer_argv[-1]=json.dumps(dict(settings,sample_seconds=.02))
+        if mode=="peer-research": peer_argv=[sys.executable,"science.py",sys.argv[1]]
+        if mode=="peer-operand": peer_argv.append("science.py")
+        if mode=="peer-malformed-policy": peer_argv[-1]="[]"
+        peer_launch=(peer_argv if mode=="peer-standard" else
+                     module.collector_command(dict(observer=[sys.argv[0]]),
+                                              json.loads(peer_argv[-1]) if mode=="peer-policy" else settings,
+                                              sys.executable))
+        entries.append((peer,peer_shell,"/bin/sh" if mode=="peer-executable" else sys.executable,peer_argv))
+        entries.append((peer_shell,0,"/bin/sh",["sh","-c",shlex.join(peer_launch)]))
+        if mode=="peer-child": entries.append((work,peer,sys.executable,[sys.executable,"science.py"]))
     for case,ancestor in (("sibling",parent),("shell-sibling",shell),
                           ("descendant",own),("research-ancestor",0)):
         if mode==case: entries.append((work,ancestor,sys.executable,[sys.executable,"science.py"]))
@@ -106,6 +124,12 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
         (entry/"exe").symlink_to(executable)
         (entry/"cmdline").write_bytes(b"\0".join(arg.encode() for arg in argv)+b"\0")
         rows[pid]=dict(parent=ancestor,start=0,ticks=0,rss=1024,uid=os.getuid(),cgroups=["/control"])
+    (proc/"self/cmdline").symlink_to(proc/str(own)/"cmdline")
+    if mode=="peer-old": rows[peer]["start"]=-10000
+    if mode=="peer-user": rows[peer]["uid"]+=1
+    if mode=="peer-missing-context": os.environ.pop(module.OBSERVER_COMMAND,None)
+    if mode=="peer-changed-program":
+        os.environ[module.OBSERVER_COMMAND]=json.dumps([str(root/"science.py"),sys.argv[1]])
     if mode=="old-controller": rows[parent]["start"]=-10000
     if mode=="old-shell": rows[shell]["start"]=-10000
     if mode=="wrong-user": rows[parent]["uid"]+=1

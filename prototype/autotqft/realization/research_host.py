@@ -290,12 +290,20 @@ class Host:
             config = {**self.runtime, 'workspace': str(workspace),
                       'review_interval_seconds': self.review_seconds,
                       'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
-            grants = root / (run.name + '-grants.json')
-            if grants.exists():
-                if json.loads(grants.read_bytes()) != config:
+            while True:
+                grants = root / (run.name + '-grants.json')
+                if not grants.exists():
+                    store(grants, config)
+                    break
+                prepared = json.loads(grants.read_bytes())
+                if not continuing_grants(prepared, config):
                     raise ValueError('Continue with the host original file grants.')
-            else:
-                store(grants, config)
+                if prepared == config:
+                    break
+                # A failed preflight can retain grants without a host directory.
+                # Keep that preparation immutable; an authorized transport handoff
+                # gets a fresh record, but still resumes the same native context.
+                run = hosts / (role + '-%04d' % (int(run.name.rsplit('-', 1)[1]) + 1))
             if config.get('remote') is not None:
                 unavailable = self.remote_access(grants)
                 if unavailable is not None:

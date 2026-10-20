@@ -3207,12 +3207,16 @@ This optional transport adds no scheduling or scientific decision layer.
 An operator-qualified transport handoff may resume the same native context.
 In the new grants, set `remote.command` to the qualified new argument list and
 `remote.previous_commands` to the exact earlier argument lists being replaced.
-The common `execution.grants` check is used by both the episode caller and the
-native launcher. It permits only this explicit transport change; local and
-remote workspace, read paths, runtime, execution and every other grant must
+The common `execution.grants` check is used by the episode caller, invocation
+preparation and the native launcher. It permits only this explicit transport
+change; local and remote workspace, read paths, runtime, execution and every other grant must
 remain equal. An unrelated permission change still requires a separate context.
 Prior episode/runtime files and invocation grants are immutable; create the
-next invocation with the new operator configuration.
+next invocation with the new operator configuration. If access failed before
+an invocation started, retain its prepared grants and use a fresh preparation
+record for the authorized new transport. Repeated access failures with unchanged
+grants reuse that preparation. Preparation alone creates neither a new native
+conversation nor a scientific job; any earlier native context is still resumed.
 
 Changing a route is not evidence that files or accepted jobs are present there.
 Qualify the same original file owner and execution backend first. A move to a

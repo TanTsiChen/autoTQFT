@@ -2196,3 +2196,24 @@ These depend only on `propext`, `Classical.choice` and `Quot.sound`:
   `LHoldsOnBlocks8_two_of_selfPair` and `LHoldsOnBlocks8_two_of_no_exceptional`.
 
 `lattice_core_L` remains the only `sorry`.
+
+## Rounds 21 and 23: the exceptional `(8, 3)` case reduced to `NoP53` (2026-10-20)
+
+Aristotle (slim project without the certificate files; `E8RankBound` passed as a hypothesis)
+returned two new sorry-free modules, both ported to Lean v4.35 / current Mathlib and checked
+locally with axioms `[propext, Classical.choice, Quot.sound]`:
+
+* `B905L_R21_Reduce`: positivity of the twisted averages gives `ε̂(l) ≥ −8` (`l ≠ 0`) and
+  `ε̂(0) ≥ 56`; inversion over the annihilator of a 3-dimensional anomaly radical `W` shows that
+  anomalous elements are closed under addition modulo `W` (`anomalous_add`).  Restricting to
+  `W ⊕ ⟨a, b⟩` for two anomalous elements in distinct cosets yields `h83_of_noP53`:
+  the `(8, 3)` configuration on `E8` is excluded once `NoP53` holds.
+* `NoP53`: no rank-5 lifted action on `E8` has type-zero set exactly `{x | x 3 = x 4 = 0}`.
+* `B905L_R23_ToralRadical`: `noP53_of_toralU` proves `NoP53` when the type-zero subgroup acts
+  trivially on the lattice (the action is then toral and a Gauss-sum count of the `E8/2E8`
+  quadratic form gives `16 ≠ −16`); consequently `h83_of_toral_radical`.
+
+Open: `NoP53` when some type-zero element acts nontrivially (`S_u ≠ 1`).  Heuristic only (not a
+proof): in the Griess classification of elementary abelian 2-subgroups of `E8(ℂ)`, non-toral
+rank-5 subgroups are 2B-pure, and type zero matches the 2B class in the toral case, which would
+make every element type zero.  `NoP53` then gives `LHoldsOnBlocks8 2` through Round 20.

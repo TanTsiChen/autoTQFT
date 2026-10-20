@@ -1,4 +1,4 @@
-% STATUS: OPEN. The saved rank-21 boundary and non-elementary-six rank 22 are excluded; weighted higher-glue cases remain open.
+% WEIGHTED TUPLES CLOSED; no KILL; tuples_closed=15/15. Unrestricted all-charge problem remains open.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
@@ -21,13 +21,82 @@
 \newtheorem{remark}[theorem]{Remark}
 \title{K12: uniform transport and frame routes for B905}
 \author{Lattice and orbifold investigation}
-\date{19 October 2026}
+\date{20 October 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-\textbf{STATUS: OPEN. The saved rank-21 configuration and the
-non-elementary-$d=6$ rank-22 boundary are excluded. Higher glue and
-the weighted count points remain unresolved. No KILL is claimed.}
+\textbf{WEIGHTED TUPLES CLOSED; no KILL; tuples closed: 15/15. Round twelve
+closes $(21,9,12)$, $(22,10,12)$, and $(21,10,11)$.
+It excludes index-eight and index-four cuts by exact refinement tables
+and the complete phase bounds, then excludes the last index-two family
+by a rank-one map-space and even-determinant argument. At defect five,
+rank-ten sign-code rigidity gives two independent rank-16 actions.
+Separately affine mixed phases, two small local lattice classifications,
+and a rank-16 product anomaly bound exclude every distinguished cut.
+The general cut normal form is not needed or proved. The unrestricted
+all-charge problem remains open.}
+Round eleven
+excludes every unimodular half-cut at toral defect four, in both
+parities and for every projected norm form. It classifies 1,536 norm
+forms and independently verifies all 14,414 elementary matrix groups
+in their sixteen orbits. Its former index-two, index-four, and
+defect-five stopping points are resolved in round twelve below.
+No complete phase solution or KILL is claimed.
+Round ten continues $(21,9,12)$ without claiming its closure. Every odd index-two
+cut transports to an even projected splitting, with its exact toral
+fibre product retained. A common three-, four-, and five-factor cut
+theorem gives $b\le4+\delta$ under an explicit local transvection
+hypothesis. A separate theorem excludes all defect-four unimodular
+half-cuts with zero projected norm modulo four, including the saved
+rank-six alternating-matrix relaxation. Round eleven supersedes its
+unimodular-cut stopping point below.
+Round nine closes $(21,8,13)$ and both later $k=13$ tuples. The negative
+rank-eight odd boundary is excluded by its complete negation-coset
+anomaly; the odd index-four boundary is excluded by a three-factor
+cut and phase argument. The three tuples left open at that stage are
+closed in round twelve.
+The odd index-two unimodular-side obstruction is independent of
+the other side's determinant and can be reused at larger toral
+defect. Independent finite checks accompany the written universal
+proofs; no new Lean formalization or KILL is claimed.
+Round eight excluded all unimodular half-cuts, all nontrivial even
+half-cuts, and odd index-two cuts with determinant-four factors on
+both sides.
+The new norm-mod-four restriction, using the supplied van der Blij
+congruence, removes the odd matrix family left by round seven.
+Complete phase boundaries and the determinant-four parity method
+give the subcase exclusions. An exact odd local lattice shows why
+the even-input determinant-four lemma does not extend automatically.
+Round seven proves
+that a weighted charge-32 action with toral rank 14 has image rank at
+most six, including nonintegral character envelopes. Together with
+round six this excludes nine unrestricted tuples.
+The new determinant-16 argument separates cuts of index at most two
+from unimodular cuts of index four. The former have an integral
+character envelope; for the latter a binary matrix quotient has rank
+at most two. Exact phase compression and weighted overlaps exclude
+the two odd unimodular boundary shapes. These are written universal
+lattice proofs, with independent finite checks, not a new Lean build.
+Starting with $(21,6,15)$, we use the auxiliary lattice of determinant
+four, a parity obstruction to different half-projection enlargements,
+and the exact odd-component phase functions. The proof makes no
+assumption on the original character discriminants or glue. For the
+round-six stopping point, an integral full character-projection lattice
+would force $b\le6$; an explicit auxiliary lattice shows why this
+integrality cannot be inferred from weighted polar data alone. Round six does
+not investigate higher glue ranks. Round five had closed the entire
+elementary alternating-discriminant weighted branch at charge 32.
+We prove an all-charge bound for independent character signs with
+alternating elementary discriminants, with no restriction on glue
+rank or two-block glue. For dependent weighted signs, an exact
+classification of all $2{,}097{,}152$ odd-degree eight-vertex graphs
+gives 21 $D_4^8$ glue classes and 2,100 image instances. A new mixed
+phase compression bound excludes 2,064; exact semispin identifications
+exclude the other 36. A separate argument covers the remaining
+$D_4^6$ plus rank-eight character shape. We incorporate the supplied
+Lean results at charge eight, uniqueness and block permutation of
+$E_8$, the locally anomaly-free product theorem, anomaly additivity,
+and the shifted mod-four law, with their hypotheses retained.
 Round four constructs an even unimodular lattice with the saved
 rank-21 character representation, but proves that it has no elementary
 lift section. An all-glue phase-space exclusion closes elementary six
@@ -2124,6 +2193,630 @@ proof and the partial-sign semispin lemma explain the universal scope
 of the corresponding finite checks. The remaining genus-wide claim
 is explicitly outside their scope.
 
+\section{Round five: a uniform alternating branch and its boundary}
+\label{roundfive}
+
+This section closes the elementary alternating-discriminant sector of
+the weighted problem for every glue rank. It does not close any of
+the fifteen unrestricted tuples. The two residual rank-21
+six-generator branches retain their previous scopes. New finite
+records are in \path{results/round5/}; no surviving count is described
+as a feasible complete action.
+
+\subsection{The newly supplied Lean facts}
+We inspected the declarations in the supplied
+\path{b905-lean/rf15/} snapshot. Statement L now holds at charge eight
+unconditionally; every positive even unimodular rank-eight lattice is
+$E_8$; isometries permute the rank-eight blocks; block-preserving actions
+on $E_8^t$ satisfy L when every block projection is anomaly-free; and
+the exact anomaly quantity is additive on preserved orthogonal blocks.
+Declaration names, hypotheses and source hashes are in
+\path{lean_inputs.json}. The machine-check status is supplied by the
+user: this round inspected the source but did not rerun Lean. The new
+proofs below are not claimed to be Lean-compiled.
+
+The local hypothesis in \texttt{R14.rank\_le\_of\_locallyTypeZero}
+cannot be removed by additivity. For roots $\alpha,\beta$ in two
+$E_8$ factors, the toral shift $(\alpha/2,\beta/2)$ has local twisted
+weights $1/4,1/4$ and total twisted weight $1/2$. Its two type
+quantities are $4,4$ and their sum is $8$: the local anomalies cancel.
+The older full $E_8^t$ theorem used here retains K11's additional
+anomaly-classification input; it is stronger than the newly supplied
+local product theorem.
+
+The mod-four law also retains its shift. With the integral matrix
+$A_\sigma=2H_\sigma^{-1}$ it says
+\[
+ c-d_\sigma+b_\sigma^t A_\sigma b_\sigma\in4\Z,
+ \qquad
+ a(g_\sigma)=\frac{c-d_\sigma+b_\sigma^t A_\sigma b_\sigma}{4}\pmod2.
+\]
+It does not make the negative rank, or each simultaneous character
+rank, divisible by four. Type zero is the vanishing of the displayed
+shifted bit.
+
+\subsection{Two uniform phase lemmas}
+For elementary character glue put
+\[
+ J=\bigoplus_{i=1}^h L_i,\quad D_i=L_i^*/L_i,\quad
+ \dim D_i=a_i,\quad \sum_i a_i=2d.
+\]
+Assume in this subsection that every $D_i$ is alternating, meaning
+that all dual norms are integral; allow $a_i=0$. Then $p=0$,
+$n_i=4m_i$, and
+\[
+ F_0=J/2L,\quad R=2J^*/2L,\quad \dim R=d,\quad
+ F_0/R=\bigoplus_i W_i,\quad W_i=L_i/2L_i^*.
+\]
+The quadratic form vanishes on $R$. On $W_i$ the nonsingular form
+$Q_i$ has dimension $n_i-a_i$ and Arf invariant $m_i\pmod2$, by
+K11's signature Gauss-sum calculation. The sign labels $x_i\in B^*$
+are distinct, but need not be independent.
+
+\begin{lemma}[No phase line, including dependent signs]\label{r5phaseline}
+For elementary alternating discriminants and saturated character
+lattices, the radical phase span $Z$ has dimension zero or at least two.
+\end{lemma}
+\begin{proof}
+The square equations give $q_b=(1+X_b)t_b\in H^\circ$, with $t_b$
+linear in $b$. If $q_b=\phi(b)w$ spans a nonzero line, saturation
+makes $w$ supported on at least two blocks. Evaluating a coordinate
+nonzero on each $w_i$ gives
+$\phi(b)=(1+x_i(b))\ell_i(b)$ with $\ell_i$ linear.
+A nonzero such function determines $x_i$: for $x_i=0$ its support
+spans all of $B$, whereas for $x_i\ne0$ its support is
+$\{x_i=0,\ell_i=1\}$ and spans exactly $\ker x_i$.
+Thus it cannot occur at two distinct labels. The independent finite
+check compares coefficients of all 120 nonzero such functions on four
+variables; any proposed equality involves at most four linear forms.
+\end{proof}
+
+\begin{lemma}[Mixed phase compression]\label{r5mixedcompression}
+Let $T\le F_0$ contain $R$, with quotient $\bigoplus U_i$, each
+$U_i\le W_i$ isotropic for its block polar form. Suppose
+$K_0\le K\cap T$ has dimension $a$. Let $I$ be the blocks on which
+$Q_i|_{U_i}\ne0$, and $b_I$ the rank of their labels. Then
+\[
+                         b_I\le2(\dim T-a).
+\]
+For $J=D_4^8$, if the projection of $K\cap F_0$ is blockwise
+isotropic and $\tau=\dim H_B$, this gives
+\[
+                         b\le2(16-k+\tau).
+\]
+\end{lemma}
+\begin{proof}
+Normalize section phases on $J$ to signs as in K11. For $i\in I$
+choose $v_i\in L_i$ representing a vector of $U_i$ with $Q_i(v_i)=1$.
+Its section character is a linear bit $\ell_i(b)$. The exact
+fixed-shift formula gives
+\[
+ f_b(v_i)=(1+x_i(b))(1+\ell_i(b)),\qquad f_0(v_i)=1.
+\]
+Every $f_b|_T$ is linear, because all its block polar forms vanish.
+It vanishes on $K_0$, since both $g_b$ and $g_bt_v$, $v\in K_0$,
+have type zero. These functionals span dimension at most $\dim T-a$.
+Equality of row and column rank therefore bounds the span of
+\[
+ 1+f_b(v_i)=x_i(b)+\ell_i(b)+x_i(b)\ell_i(b)
+\]
+by the same number. Choose a basis from these functions. The common
+kernel of their at most $2(\dim T-a)$ defining linear forms makes
+every function zero and hence every selected $x_i$ zero. This proves
+the bound without discarding radical phases.
+For $D_4^8$ every $W_i$ is an anisotropic plane. Enlarge the projected
+subspaces to lines and take their inverse image $T$, of dimension
+$8+8=16$. All eight blocks lie in $I$. Finally
+$\dim(F/F_0)=\tau$ gives $a=\dim(K\cap F_0)\ge k-\tau$.
+\end{proof}
+
+\begin{theorem}[Independent alternating signs at every glue rank]
+\label{r5independent}
+If all occurring character signs are independent and every character
+discriminant is elementary and alternating, then $8r\le5c$.
+There is no restriction on $d$, discriminant lengths, or two-block glue.
+\end{theorem}
+\begin{proof}
+Independence gives $H_B=0$, hence $F=F_0$. Individual sign generators
+and the mixed polar conditions make every block projection $U_i$ of
+$K$ isotropic. Put
+\[
+ A_i=(n_i-a_i)/2,\quad u_i=\dim U_i,\quad e_i=A_i-u_i\ge0,
+ \quad p=|\{i:Q_i|_{U_i}\ne0\}|.
+\]
+The inverse image $T$ of $\bigoplus U_i$ has dimension $d+\sum u_i$.
+Independence and Lemma~\ref{r5mixedcompression} give
+$\delta=c/2-k\ge p/2+\sum e_i$.
+If $m_i$ is odd and $Q_i|_{U_i}=0$, its Arf invariant forces $e_i\ge1$.
+Thus, if $o$ counts odd $m_i$, then $o\le p+\sum e_i$ and
+$\delta\ge o/2$. Each odd block costs at least four dimensions,
+and each even block at least eight. Consequently
+\[
+ b=h\le c/8+o/2\le c/8+\delta,\qquad
+ r=c/2-\delta+b\le5c/8.
+\]
+High glue rank alone does not imply this theorem's hypotheses.
+\end{proof}
+
+\subsection{Every weighted image on every \texorpdfstring{$D_4^8$}{D4\^{}8} gluing}
+\begin{lemma}[The polar condition at violating rank]\label{r5polar}
+If $J=D_4^8$, the sign weights are triply even, and $r\ge21$,
+then $\tau\le1$ is impossible.
+\end{lemma}
+\begin{proof}
+The sign image is an even code on eight block coordinates. Since
+$k\le15$, it has rank six or seven. Rank seven gives the even
+hyperplane. At rank six its checks are $\langle\mathbf1,s\rangle$;
+distinct labels exclude weights two and six, so up to complement
+$s$ has weight one, three or four.
+Let $X$ be the image of $K\cap F_0$ in $\bigoplus W_i$. Then
+\[
+ q|_X=0,\qquad \dim X\ge k-\tau-8.
+\]
+The vector of block pairings of two vectors in $X$ lies in
+$B^\perp\cap\mathbf1^\perp$. For $b=7$, or $b=6$ with odd
+$\wt(s)$, all eight pulled-back forms coincide. If nonzero, every
+plane projection is surjective with the same kernel; their combined
+map is injective, so $\dim X=2$. The lower bound is at least five.
+
+For $\wt(s)=4$, pairings coincide separately on two groups of four
+planes. A nonzero form on one group makes its combined projection
+have rank two. Its kernel injects into the other group. If that
+group's form is nonzero on the kernel, the kernel has dimension at
+most two. Otherwise the kernel is blockwise isotropic and singular,
+of dimension at most three: four anisotropic lines have a nonzero
+parity quadratic. Hence $\dim X\le5$. But $b=6,k\ge15,\tau\le1$
+give $\dim X\ge6$. Every block pairing therefore vanishes in all cases.
+Lemma~\ref{r5mixedcompression} gives $b\le2(16-k+\tau)$, at most
+four when $b=6$ and at most six when $b=7$, a contradiction.
+\end{proof}
+
+The other fixed-glue cases are classified exactly. Each $D_4$
+discriminant is an anisotropic binary plane. Every maximal singular
+eight-space has, after local plane isometries, the graph presentation
+\[
+ H_\Gamma=\{(\Gamma y,y):y\in\F^8\},\qquad
+ \Gamma=\Gamma^t,\quad\Gamma_{ii}=0,\quad \deg_\Gamma(i)\text{ odd}.
+\]
+For coverage, projection of a Lagrangian onto any $s$ planes has
+rank at least $s$, since its kernel is isotropic on the other planes.
+The linear independent-transversal lemma selects one independent
+column from each coordinate pair. This lemma follows inductively by
+splitting at a proper tight subset, if one exists; otherwise quotient
+by a chosen nonzero column. Local plane isometries put these columns
+in the second coordinates. Row reduction gives $(\Gamma,I)$;
+isotropy makes $\Gamma$ symmetric, local shears remove its diagonal,
+and singularity says its degrees are odd. All local $S_3$ isometries
+are realized by $D_4$ triality.
+
+The 21 edges among vertices $0,\ldots,6$ determine the edges to vertex 7.
+We exhaust all $2^{21}$ graphs modulo local complementation and
+permutation. Local complementation is induced by a plane shear at
+the vertex and opposite shears at its neighbours, so is an actual
+discriminant isometry. Scalar signs commute with local triality.
+There are 21 graph classes. On each we test one rank-seven image and
+99 rank-six images: eight checks of weight one, 56 of weight three,
+and 35 unordered four--four partitions. This covers all lattice-image
+pairs even if some different graph classes give isometric lattices.
+
+The complete fixed glue is computed by
+$H_B=\{h\in H_\Gamma:X_bh\in H_\Gamma\ (b\in B)\}$.
+Of the 2,100 instances, 2,064 have $\tau\le1$. Exactly 36 have
+$\tau=2$: 35 lie on the star graph, lattice $D_{32}^+$, and the last
+on two four-vertex stars, lattice $(D_{16}^+)^2$. The latter image
+is even separately on each set of four blocks and has partial signs
+on both factors. The semispin theorem and Lemma~\ref{r4semispin}
+exclude these cases for all phases.
+The identifications are integral: on each leaf apply the triality
+matrix
+\[
+ \frac12\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\
+ 1&-1&1&-1\\1&-1&-1&1\end{pmatrix}.
+\]
+Star glue becomes all even pairs of vector residues plus the
+all-spin vector, exactly $D_{4h}^+$. Saved unimodular basis changes
+and independent root-and-spin membership checks verify both splittings.
+
+\subsection{Completing the alternating weighted branch}
+Two small lattice facts suffice. An even rank-four lattice with
+alternating elementary discriminant is $D_4$, with length two.
+The length is even and at most four. Length zero is impossible;
+length four would make its Gram matrix twice a unimodular matrix
+whose inverse is even, producing an even unimodular rank-four lattice.
+At length two its theta series has weight two, level two and trivial
+character. The one-dimensional space $M_2(\Gamma_0(2))$, generated
+by $2E_2(2\tau)-E_2(\tau)$, gives 24 roots. The simply-laced root
+systems of rank at most four force $D_4$, with the same determinant.
+
+An even rank-eight lattice with alternating elementary discriminant
+of length two is $D_8$. Its hyperbolic discriminant plane gives an
+index-two even unimodular overlattice, hence $E_8$ by the new Lean
+uniqueness result. The sublattice is the kernel of pairing with a
+nonzero $v\in E_8/2E_8$; integral dual norms make $v$ singular.
+The 240 root reflections act transitively on the 135 nonzero singular
+residues. A saved reflection tree covers every residue and is checked
+independently against the entire quadratic space. Take $v=2e_1$
+in the Euclidean model; its kernel is $D_8$.
+
+\begin{theorem}[All alternating elementary weighted cases at charge 32]
+\label{r5weightedalt}
+Suppose $c=32$, the character glue is elementary, every character
+discriminant has integral dual norms, and all sign weights are
+divisible by eight. Then $r\le20$, for every glue rank.
+\end{theorem}
+\begin{proof}
+Suppose $r\ge21$. Lower-charge exclusions and strict peeling remove
+unimodular character summands. Thus $h\le8$, every rank is a positive
+multiple of four, and $b\ge6$. If $h\le6$, necessarily $h=b=6$;
+individual flips and triply-evenness make every rank at least eight,
+exceeding 32. If $h=8$, all components are $D_4$, already excluded.
+
+For $h=7$, the ranks are $4^6,8$. Write $N$ for the last component
+and $a$ for its discriminant length, so $d=6+a/2$. The image is the
+full rank-six code which is even on the six $D_4$ coordinates and
+free on $N$, and $k=15$.
+If $H_B=0$, the radical phase bound gives $z\le1$, hence $Z=0$
+by Lemma~\ref{r5phaseline}. The equations $(1+x_i)t_i=0$ force
+$t_i=x_i u_i$. Torus conjugation trivializing one negative section
+on each block makes all these restrictions zero. The remaining
+characters on $J$ annihilate $2J^*$, and toral translations from
+$F_0$ remove them. This gives an elementary section trivial on $J$;
+it need not itself be anomaly-free. On the enlarged elementary group
+the exact anomaly is
+\[
+ a(e,v)=\sum_i[m_i e_i+(1+e_i)Q_i(v_i)],
+\]
+independent of the $d$ radical coordinates. Indeed the fixed-character
+vector is $2y$ for $y$ in the dual of the fixed character sum. Its
+correction and its mixed pairing with $J$ are even. The original
+phases are thus retained through a change of coordinates.
+
+Set the sign on $N$ to zero, costing at most one dimension. Absorb
+its hyperbolic quotient of dimension $8-a$ at cost $(8-a)/2$.
+Use six radical bits for the six anisotropic-plane models. Each has
+the injective linear code map
+\[
+ (e,x,y,z)\longmapsto15e\mathbin\oplus51x\mathbin\oplus85y
+                          \mathbin\oplus255z,
+\]
+with anomaly $e+(1+e)(x+y+xy)=\wt/4\pmod2$.
+Quotient the other $a/2$ free radical bits. Hyperbolic absorption
+and Liu's bound for the resulting length-48 code give
+$r\le1+(8-a)/2+a/2+15=20$.
+
+If $H_B\ne0$, the independent sign on $N$ and saturation force
+fixed glue to vanish on $N$. Every nonzero such vector has full
+support on the other six blocks: an even mask isolates a coordinate
+of any proper support. Two independent fixed vectors would differ
+at every block; pair masks overlapping at one block would then pair
+to one, contradicting isotropy. Hence $\dim H_B=1$.
+Its even pair masks generate a five-dimensional glue subspace,
+joining the six $D_4$ blocks into $D_{24}$ after triality. The
+remaining glue on $D_{24}\perp N$ has dimension $(2+a)/2$ and
+injects into the length-two $D_{24}$ discriminant, since $N$ is a
+saturated character lattice. Thus $a\le2$, so $a=2$ and $N=D_8$.
+The two discriminant planes are hyperbolic; their unique nonsingular
+classes are their vector classes. Their graph glue joins these vector
+classes, extending the roots to $D_{32}$. The even unimodular
+overlattice is $D_{32}^+$, excluded by the semispin theorem.
+\end{proof}
+
+The only potentially violating alternating shapes in this proof have
+$d=8$, or $7\le d\le10$ for the rank-eight-component shape; the latter
+is a necessary length list, not an existence assertion for every entry.
+The alternating portions of $(r,b,k)=(21,6,15),(21,7,14),(22,7,15)$
+are now excluded. The other twelve weighted tuples already fail the
+alternating rank/sign counts. None of the fifteen is excluded without
+the alternating-discriminant hypothesis.
+
+\subsection{The obstruction to an unrestricted component count}
+High generator rank does not force a comparable number of characters.
+The swap on $E_8^2\perp E_8^2$ has $c=32,d=16$ and just two
+rank-16 character spaces. Moreover K11's exact sharp family has
+$(c,r,d)=(32,20,28)$ and 32 rank-one character spaces, with full
+phases and type zero. These are not KILLs, but show why a further
+strict-violation hypothesis is needed for the proposed count.
+
+Milgram gives the rank-four constraint for integral dual norms or
+even projections of the common $D$; neither property has been forced
+on the remaining nonalternating or higher-exponent components.
+Odd character ranks can already satisfy the required projected-evenness
+failure. At radical saturation anisotropy remains the equality
+$N=t=\ell=z$ proved in round three. The mod-four law fixes the
+shifted type bit and gives no additional sign divisibility. These
+facts do not extend Theorem~\ref{r5weightedalt} to the remaining branches.
+
+Reproduction uses
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round5_graphs.py
+python scripts/round5_d4_screen.py
+python scripts/round5_d4_finish.py
+python scripts/round5_certify.py
+python scripts/verify_round5.py
+python scripts/compile_report.py
+\end{verbatim}
+The independent verifier imports no producer. It rebuilds graph
+orbits using packed 28-edge graphs, checks all lattices and fixed-glue
+calculations, checks the exceptional splittings by root-and-spin
+membership, compares phase polynomial coefficients instead of truth
+tables, and verifies the $E_8$ reflection tree.
+The fixed-radical screen in \path{d4_fixed_glue.json} failed to exclude
+its 23 instances and is retained only as exploratory data. The mixed
+phase argument subsequently handles 22 of them; the last is the
+explicitly split semispin instance.
+
+\section{Round six: the ordered unrestricted weighted tuples}
+\label{roundsix}
+
+Only the fifteen weighted tuples at charge 32 are considered in this
+round. The active investigations proceed from $(21,6,15)$ to
+$(21,7,14)$, and stop at the latter's unresolved nonintegral-projection
+case. Four further exclusions follow immediately from the first
+tuple's theorem; no separate later-rank or higher-glue investigation
+is used to obtain them.
+
+\input{results/round6/defect_one_certificate.tex}
+\input{results/round6/tuple_02_boundary.tex}
+
+\subsection{The historical round-six tuple status table}
+Tuples are $(r,b,k,\delta)$ and are ordered by increasing $r$, then $b$.
+All certificate paths in the table are relative to
+\path{results/round6/}. ``None'' means no new certificate for that
+unresolved row. ``Consequence'' uses the first tuple's full theorem;
+the boundary certificate for tuple 2 is explicitly only a subcase.
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.18\textwidth}p{0.29\textwidth}p{0.32\textwidth}p{0.13\textwidth}@{}}
+\toprule
+Tuple & Method & Certificate path & Verdict\\\midrule\endhead
+$(21,6,15,1)$ & Determinant four; phases & \path{defect_one_certificate.tex} & Excluded\\
+$(21,7,14,2)$ & Integral-envelope subcase only & \path{tuple_02_boundary.tex} & Open\\
+$(21,8,13,3)$ & Not reached & None & Open\\
+$(21,9,12,4)$ & Not reached & None & Open\\
+$(21,10,11,5)$ & Not reached & None & Open\\
+$(22,7,15,1)$ & Consequence of tuple 1 & \path{defect_one_certificate.tex} & Excluded\\
+$(22,8,14,2)$ & Not reached & None & Open\\
+$(22,9,13,3)$ & Not reached & None & Open\\
+$(22,10,12,4)$ & Not reached & None & Open\\
+$(23,8,15,1)$ & Consequence of tuple 1 & \path{defect_one_certificate.tex} & Excluded\\
+$(23,9,14,2)$ & Not reached & None & Open\\
+$(23,10,13,3)$ & Not reached & None & Open\\
+$(24,9,15,1)$ & Consequence of tuple 1 & \path{defect_one_certificate.tex} & Excluded\\
+$(24,10,14,2)$ & Not reached & None & Open\\
+$(25,10,15,1)$ & Consequence of tuple 1 & \path{defect_one_certificate.tex} & Excluded\\
+\bottomrule
+\end{longtable}\endgroup
+
+The machine-readable paths \path{results/round6/tuple_status.csv}
+and \path{results/round6/tuple_status.json} now carry the current ledger;
+the table above records the status at the end of round six.
+The independent verifier checks all 4,096 products of the six-variable
+phase linear forms, 45 weighted joint-eigenspace dimension patterns,
+64 odd-component rank patterns, and the binary-plane Gauss sums. It
+also reconstructs the auxiliary determinant-16 lattice from its Gram
+matrix, verifies its involutions and half-projections, and finds an
+exact $1/2$ pairing in each full character projection. It imports no
+producer. No KILL, genus enumeration, or new Lean build is claimed.
+
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round6_defect_one.py
+python scripts/verify_round6.py
+python scripts/round6_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round seven: determinant sixteen and the next ordered tuple}
+\label{roundseven}
+
+\input{results/round7/defect_two_certificate.tex}
+\input{results/round7/tuple_03_boundary.tex}
+
+\subsection{Historical round-seven tuple status}
+At the end of round seven the active tuple was $(21,8,13)$, with $\det N=64$.
+Its integral character envelopes and even unimodular half-cuts are
+excluded; its other nonintegral envelopes remain open.
+The later $k=14$ rows are immediate consequences of
+Theorem~\ref{r7defecttwotheorem}; they required no separate investigation.
+\input{results/round7/tuple_table.tex}
+The historical CSV and JSON are saved in \path{results/round7/}.
+The requested round-six ledger paths now contain the current round-ten
+status below.
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round7_defect_two.py
+python scripts/round7_defect_three.py
+python scripts/verify_round7.py
+python scripts/round7_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round eight: norm congruences and the odd-cut boundary}
+\label{roundeight}
+
+\input{results/round8/odd_cut_certificate.tex}
+\input{results/round8/even_cut_certificate.tex}
+\input{results/round8/odd_small_cut_boundary.tex}
+
+\clearpage
+\subsection{Historical round-eight tuple status and verification}
+The sole round-eight investigation is $(21,8,13)$, which remains
+open with the two odd-cut configurations specified above. No later
+unresolved tuple was started and no additional unrestricted row was
+closed. The historical ledger is in \path{results/round8/}; the
+requested round-six ledger paths now contain the round-ten status.
+\input{results/round8/tuple_table.tex}
+The independent verifier imports no producer. It checks all 32
+norm-refined matrix cases and all 216 subgroups, including 108
+characteristic-avoiding subgroups and their twelve order-four
+transvection cases. It exhausts all 32,768 rank-four weight profiles,
+729 triangular multiplicity choices, 187 phase columns, and 4,216
+phase evaluations at cut elements; verifies
+the smaller matrix calculations, the triple-overlap identity, and
+the exact odd local lattice. These finite lemmas accompany the
+written universal lattice proofs; neither is a new Lean build or
+a classification of positive lattices. Reproduction uses:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round8_odd_cut.py
+python scripts/verify_round8.py
+python scripts/round8_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round nine: closing the defect-three odd boundaries}
+\label{roundnine}
+The eight retained and newly supplied Lean declarations, including
+their source hashes and exact hypotheses, are recorded in
+\path{results/round9/lean_inputs.json}. We inspected the declarations
+but did not rerun their Lean builds.
+\input{results/round9/defect_three_certificate.tex}
+\input{results/round9/tuple_04_boundary.tex}
+
+\subsection{Historical round-nine tuple status}
+At the end of round nine the active investigation was $(21,9,12)$, at determinant 256.
+Its integral envelopes and index-two cuts with determinants $(1,64)$
+are excluded; the other partitions in the frontier table remain open.
+The two other $k=13$ exclusions are direct consequences of
+Theorem~\ref{r9defectthree}; no separate later-tuple search is used.
+The historical CSV and JSON are in \path{results/round9/}; the
+requested round-six paths now contain the round-eleven status below.
+\input{results/round9/tuple_table.tex}
+The independent verifier imports no producer. It reconstructs all
+21 three-factor kernel pairs, exhausts 512 local matrix triples,
+checks 45 phase-support configurations, 128 distinct-label subsets
+and 262,144 repeated-label assignments, and checks all 32 values
+of the local rank-five anomaly. These finite lemmas do not replace
+the transport, lattice and full-phase arguments in the proof.
+The second verifier separately checks the general even phase-line
+argument, 55 integral-envelope budgets, the five-column polar ranks,
+and all products in the determinant-256 binary relaxation. It keeps
+the latter tuple's verdict open.
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round9_defect_three.py
+python scripts/verify_round9.py
+python scripts/round9_defect_four.py
+python scripts/verify_round9_boundary.py
+python scripts/round9_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round ten: extending the cut obstructions}
+\label{roundten}
+\input{results/round10/cut_certificate.tex}
+
+\subsection{Historical round-ten status and verification}
+The active tuple at the end of round ten is $(21,9,12)$; it remains open. The conditional
+balanced-cut theorem applies at both remaining defects, but no later
+tuple was investigated separately. The historical CSV and JSON are in
+\path{results/round10/}. The twelve previously
+closed rows retain their original certificates.
+\input{results/round10/tuple_table.tex}
+
+The independent verifier imports no producer. It reconstructs all
+2,450 self-dual codes through length ten using matchings and coordinate
+permutations, and proves coverage by the symplectic Lagrangian count.
+It separately checks all 2,825 subspaces of the six-dimensional
+alternating-matrix space, the character weight profiles, 256 signed
+rank-four centralizer instances, product-code annihilators, and eleven
+rank boundaries. These checks establish the stated finite lemmas;
+they are not a classification of positive lattices, an exhaustive
+solution of the full phase equations, or a new Lean build.
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round10_cuts.py
+python scripts/verify_round10.py
+python scripts/round10_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round eleven: every defect-four unimodular half-cut}
+\label{roundeleven}
+\input{results/round11/unimodular_certificate.tex}
+
+\subsection{Historical round-eleven ledger and reproducibility}
+The round-eleven ledger is retained in \path{results/round11/}.
+The requested \path{results/round6/tuple_status.csv} and JSON now
+carry the current round-twelve status below. Rows four
+and nine now exclude every unimodular half-cut; their nonunimodular
+cuts remain open. The defect-five row retains its round-ten certificate.
+No tuple was promoted from open to excluded on the strength of
+a subcase theorem. The prior \path{final_message.md} is retained as
+the round-eleven handoff; the round-twelve section and ledger supersede it.
+\input{results/round11/tuple_table.tex}
+
+The producer and independent verifier import no code from each other.
+The latter reconstructs reductions as transformations of an
+eight-dimensional quadratic space, tests subgroup closure and coverage,
+and checks every norm-form orbit using all 20,160 changes of basis
+(1,344 fixing the odd characteristic coefficient). It verifies block
+indecomposability through all 800 proper idempotent projections, a
+different representation from the producer's 400 complementary pairs.
+The supporting code and weight identities are checked independently.
+These checks do not constitute a second lattice VOA realization: no
+candidate realization or KILL is present.
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round11_unimodular.py
+python scripts/verify_round11.py
+python scripts/round11_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
+\section{Round twelve: closing all fifteen weighted tuples}
+\label{roundtwelve}
+The arguments are recorded in their order of completion. The frontier
+paragraph at the end of the index-eight certificate is an intermediate
+status; the subsequent two certificates resolve it. The final ledger
+below is the current status. The existing \path{final_message.md}
+is the historical round-eleven handoff, not the round-twelve verdict.
+\input{results/round12/index_eight_certificate.tex}
+\input{results/round12/index_four_certificate.tex}
+\input{results/round12/defect_five_certificate.tex}
+
+\subsection{Current tuple ledger and verification}
+\input{results/round12/tuple_table.tex}
+The twelve previously closed tuples retain their complete certificates.
+The new defect-four theorem closes two more rows, and the defect-five
+argument closes the last row, giving \textbf{tuples\_closed=15/15}.
+The producer and
+independent verifier run in the required environment and import no
+code from one another. No new Lean build is claimed.
+The final independent verifier covers all $4{,}194{,}304$ quadratic
+Boolean functions on six variables by polar ranks, all 2,604 minimum
+affine supports, twelve local norm forms and 21 elementary groups,
+16,511 constraint lines and 8,255 even constraint planes, 262,144
+scalar phase identities, 122 semispin parameter budgets, and all
+twelve distinguished determinant partitions. These are finite inputs
+to the written universal proof, not a second VOA realization.
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round12_index_eight.py --characteristic 1
+python scripts/round12_index_eight.py --characteristic 2
+python scripts/verify_round12.py
+python scripts/round12_plane.py
+ROUND12_A=4 python scripts/round12_plane.py
+python scripts/round12_four.py
+ROUND12_FOUR_A=4 python scripts/round12_four.py
+ROUND12_FOUR_A=12 python scripts/round12_four.py
+python scripts/round12_chain.py
+python scripts/verify_round12_refinements.py
+python scripts/round12_defect_five.py
+python scripts/verify_round12_defect_five.py
+python scripts/round12_ledger.py
+python scripts/compile_report.py
+\end{verbatim}
+
 \section{Remaining obstruction}
 
 The new transport obstruction is a complete, reproducible example showing
@@ -2154,7 +2847,26 @@ Round four excludes elementary $d=6$ with $H_B=0$ at every violating
 rank, and excludes non-elementary $d=6$ at rank 22. Thus $r\ge22$
 requires $d\ge7$. Elementary six with nonzero fixed glue at rank 21,
 non-elementary six at rank 21, and higher glue remain unresolved.
-The weighted branch and half-weight constraints retain the precise
+Round five closes the elementary alternating-discriminant weighted
+cases and proves the all-charge independent alternating-sign theorem.
+Round six excludes all five weighted tuples with $k=15$ without a
+character-glue hypothesis. Round seven excludes all four with $k=14$,
+including nonintegral full character-projection lattices. Round eight
+removes every unimodular half-cut and every nontrivial even half-cut
+for $(21,8,13)$, and its odd index-two determinant partition $(4,4)$.
+Round nine excludes the odd $(1,16)$ and $(1,4)$ configurations,
+closing all three $k=13$ rows. The
+round-ten cut theorem covers a common three-, four-, and five-factor
+form. Round eleven excludes all defect-four unimodular half-cuts,
+including the nonzero-norm indecomposable rank-six family, through
+support, full-phase, and weighted-overlap arguments. It does not
+prove the general cut normal form. Round twelve excludes every remaining
+defect-four cut family, closing $(21,9,12)$ and $(22,10,12)$.
+Round twelve also closes $(21,10,11)$: the sign code is two copies of
+$\operatorname{RM}(1,4)$, and the distinguished cut is excluded using
+separate phase affinity and the local and product bounds. Thus all
+fifteen weighted tuples are closed without a general cut normal form.
+The unweighted branch and half-weight constraints retain the precise
 scopes recorded above. There is no justified improvement to the
 first unresolved charge $c=32$, and no completed general induction.
 
@@ -2172,5 +2884,9 @@ convention and sharp rank-20 benchmark.
 \bibitem{Lean} Supplied \path{inputs/B905L_v435.lean}; weighted triply-even
 and master bounds are proved there, whereas \path{lattice_core_L}
 contains \texttt{sorry}. We have not represented that theorem as proved.
+\bibitem{LeanNew} Supplied \path{b905-lean/rf15/} source snapshot,
+with exact declaration names, hypotheses and hashes in
+\path{results/round5/lean_inputs.json}. These newly supplied results
+do not assert the unconditional all-charge lattice theorem.
 \end{thebibliography}
 \end{document}

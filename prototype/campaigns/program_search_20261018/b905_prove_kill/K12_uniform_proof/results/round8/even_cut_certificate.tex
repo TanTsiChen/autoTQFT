@@ -1,0 +1,179 @@
+\subsection{Even nonunimodular half-cuts}
+\label{r8evencut}
+
+The determinant-four argument has the following useful weaker
+hypothesis, independent of the phase calculation.
+\begin{lemma}\label{r8detfourpolar}
+Let $P$ be even integral with determinant four, $2P^*\subset P$,
+and integral dual norms. Let an elementary sign group $G$ satisfy
+$\pi_tP\subset P^*$ for every $t\in G$. Suppose every joint
+negative rank for two elements of $G$ is even. Then the full
+$G$-character envelope of $P$ is integral. Either all half-projectors
+preserve $P$, or some unimodular half-cut $R$ contains $P$ and all
+half-projectors preserve $R$.
+\end{lemma}
+\begin{proof}
+Every half-cut has index one or two. If all have index one, take
+products of their projectors. Otherwise choose a unimodular half-cut
+$R=R_+\perp R_-$. Write $P=\ker(v,\cdot)$ modulo two in $R$.
+The two components of $v$ are nonzero. The argument (R6.1) gives a
+common rank-one transvection, or the identity, on both sides.
+For a nontrivial transvection the eigensublattices are even: this is
+immediate when $R$ is even, and when $R$ is odd, $P$ is its even
+sublattice and $v$ is characteristic. Their determinant is two,
+so the relevant joint negative rank is odd. This contradicts the
+stated even-overlap hypothesis. Thus every half-projector preserves
+$R$. Only parity of the overlap, not divisibility by four, was used.
+\end{proof}
+
+\begin{lemma}\label{r8detfourphase}
+Suppose a half-projector-stable integral character lattice $T$ contains
+$N$ with $[T:N]=4$ and $\det T=4$. For the restricted weighted
+action at charge 32, its image rank is at most five.
+\end{lemma}
+\begin{proof}
+All dual norms are integral. Among even character factors there is
+at most one whose rank is four modulo eight; call its label $y$
+if it occurs. Every other even factor has rank a positive multiple
+of eight. The odd phase columns span at most two dimensions, so
+their label rank $t_o$ is at most four. If $y$ occurs it lies in
+the span of the odd labels: an element fixing all odd factors
+cannot flip this unique even exceptional factor, since its weight
+would be four modulo eight. Hence $b_0\le h+t_o$, where $h$ counts
+the even factors of rank divisible by eight.
+
+The odd sign code is doubly even, since all even factors have ranks
+divisible by four. If $t_o=4$, the two phase columns have independent
+two-dimensional support annihilators. Each rank-two odd group has
+three nonzero words of weight at least four and length at least six.
+Thus the odd length is at least twelve. The total length $n$ of
+odd and exceptional even factors is divisible by eight. If $n=16$,
+the exceptional factor must occur: without it the two independent
+odd groups are triply even and need length at least 24. Equality
+then forces odd length twelve, exceptional rank four, and three
+labels of multiplicity two in each odd group. Their weight divided
+by four modulo two is the sum of the two rank-two nonzero-word
+indicators. Its polar rank is four, so it cannot equal the linear
+exceptional label $y$. Hence $n\ge24$, $h\le1$, and $b_0\le5$.
+If $t_o=3$, $n\le8$ is impossible: without an exceptional factor
+the triply-even first moment needs length at least fourteen; with
+one, the doubly-even first moment needs odd length at least seven,
+and the exceptional rank costs at least four more. Thus $h\le2$
+and again $b_0\le5$. The cases $t_o\le2$ give at most five directly;
+if $n=0$, there are at most four factors.
+\end{proof}
+
+\begin{theorem}\label{r8eventheorem}
+For complete weighted data at $c=32$, $k=13$, if any nontrivial
+half-cut $J_s\supsetneq N$ is even, then $b\le7$.
+\end{theorem}
+\begin{proof}
+The unimodular case is Proposition~\ref{r7thirdeven}. Put
+$J_s=P\perp Q$ and $[J_s:N]=2^j$, with $j=1$ or $2$.
+Each factor has elementary alternating discriminant, so its
+determinant is a power of four. Both factors are nonzero and have
+ranks divisible by eight.
+
+The matrix reduction (R7.1)--(R7.2) remains valid on
+\[
+ V_P=P/2P^*,\quad V_Q=Q/2Q^*,\qquad
+ C=2N^*/2J_s^*\subset J_s/2J_s^*.
+ \tag{R8.8}\label{r8nonunimquotient}
+\]
+These quotient pairings are nonsingular; $C$ is isotropic and has
+dimension $j$. Surjectivity of $N$ onto $P,Q$ makes its two projected
+maps injective, exactly as in the unimodular derivation. Indeed
+$N/2J_s^*=C^\perp$, since $2J_s^*\subset N$, and its codimension
+in $J_s/2J_s^*$ is $j$. Norm modulo four is well defined on each
+quotient: replacing $x$ by $x+2y$, $y\in P^*$ or $Q^*$, changes
+the norm by $4(x,y)+4y^2$, a multiple of four. Integral dual norms
+are essential here.
+
+First let $j=2$. The determinants are one and four; take $P$
+unimodular. For its even eigensublattices the reduced rank
+$\rank A_t$ has the parity of its negative rank, which is divisible
+by four. Thus a nonzero two-by-two $A_t$ has rank two. If $H\ne0$,
+$A_tHA_t=0$ forbids such a matrix. If $H=0$, the norm-mod-four
+restriction leaves at most one nonzero rank-two matrix in any
+subgroup. Explicitly, write the norm on $C_P$ as $2d\cdot v$;
+then $\operatorname{diag}A_t=A_td$. Of the three-dimensional space
+of symmetric two-by-two matrices, its solution space contains at
+most one invertible matrix for each $d\in\F^2$. This is also
+checked in the finite certificate. Hence $q:=\dim(B/B_0)\le1$,
+where $B_0$ is the kernel on (R8.8).
+
+All $B_0$-half-projectors preserve $P$ and map $Q$ into $Q^*$.
+Apply Lemma~\ref{r8detfourpolar} to $Q$. Its joint negative ranks
+are even: they are triple intersections of signs in the original
+triply-even representation, or their complements in double
+intersections. Inclusion--exclusion gives
+\[
+ 4n_{---}(s,t,u)=n_-(s)+n_-(t)+n_-(u)
+ -n_-(st)-n_-(su)-n_-(tu)+n_-(stu)\in8\Z.
+ \tag{R8.9}\label{r8triple}
+\]
+If no enlargement of $Q$ is needed, $P\perp Q$ splits into even
+$B_0$-character factors with total determinant four. At most one
+factor can have rank four modulo eight; total rank 32 excludes
+exactly one. Thus every factor has rank at least eight and $b_0\le4$.
+Otherwise use the unimodular enlargement $R_Q$ supplied by the lemma.
+Then $T=P\perp R_Q$ is half-projector-stable, unimodular, and
+$[T:N]=8$. Its even case gives $b_0\le4$; its odd case gives
+$b_0\le6$ by the three-column phase bound from round seven.
+Therefore $b\le b_0+1\le7$.
+
+Now let $j=1$ and both factor determinants be four. The one-dimensional
+matrix quotient in (R8.8) has rank at most one. Apply
+Lemma~\ref{r8detfourpolar} separately to $P$ and $Q$ for its kernel
+$B_0$, using (R8.9). This gives a half-projector-stable integral
+enlargement $T$ of $J_s$, of determinant sixteen, four, or one.
+If its determinant is sixteen, it is even; there are at most two
+rank-four-mod-eight factors. Their ranks cost at least four each,
+and all other factors cost at least eight, so there are at most
+five factors. If its determinant is four, $[T:N]=4$ and
+Lemma~\ref{r8detfourphase} gives $b_0\le6$. If it is unimodular,
+$[T:N]=8$ and the same three-column phase bound gives $b_0\le6$.
+Again $b\le7$.
+
+Finally let $j=1$ and the determinants be one and sixteen, with
+$P$ unimodular. The common rank-one transvection on $P$ is impossible:
+its even eigensublattices would have determinant two and odd negative
+rank, contradicting the weighted double overlap. Thus every
+half-projector preserves $P$ and maps $Q$ into $Q^*$.
+Split $P$ into its even unimodular character factors. Every sign
+weight on $Q$ is consequently divisible by eight, because both the
+total weight and the contribution of $P$ are divisible by eight.
+
+Apply the structural determinant-sixteen analysis of round seven to
+the even lattice $Q$. If every cut has index at most two, its full
+character envelope is integral: the index-two unimodular-side and
+mutual-orthogonality argument is independent of ambient rank and
+uses only these weighted overlaps. Then the full character envelope
+of $N$ is integral, contradicting $b\ge8$ by
+Proposition~\ref{r7thirdintegral}. Otherwise choose a unimodular
+cut $R_Q$ of $Q$ and use $T=P\perp R_Q$, with $[T:N]=8$.
+Its binary matrix quotient has rank at most two, by (R7.3).
+If $T$ is even, its kernel has rank at most four. If $T$ is odd,
+the three-column phase bound gives kernel rank at most six.
+Only quotient rank two and kernel rank six could allow $b\ge8$.
+But the rank-two quotient has an invertible matrix, as in (R7.4).
+Its total reduced rank on $T$ is four, and its image contains the
+characteristic vector of every odd character factor (all such factors
+lie in $R_Q$). The characteristic-image contradiction in the proof
+of Theorem~\ref{r8oddtheorem} excludes this possibility. This proves
+the theorem in all determinant partitions.
+\end{proof}
+
+Before the next refinement, the remaining part of tuple 3 is as follows:
+its full character
+envelope is nonintegral; all nontrivial half-cuts are odd of index
+two or four; and some half-cut is nontrivial. If all indices were
+one, the supplied integral-half-projector theorem would give
+$8r\le5c-4\delta=148$, excluding $r=21$.
+For an odd cut, evenness of $N$ forces both projected factors to
+be odd, since the characteristic class is a nonzero vector of $C$
+and both projections of $C$ are injective. The determinant partitions
+left to analyze are $(1,16)$ and $(4,4)$ at index two, and $(1,4)$
+at index four. The determinant-four envelope lemma requires an
+\emph{even} input lattice and does not cover those odd factors.
+Tuple 3 remains \textbf{OPEN}; no later tuple has been investigated.

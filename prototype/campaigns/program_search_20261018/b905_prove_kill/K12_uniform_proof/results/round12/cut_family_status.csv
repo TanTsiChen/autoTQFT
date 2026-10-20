@@ -1,0 +1,9 @@
+family,verdict,certificate,verification
+defect-four unimodular half-cut,EXCLUDED,../round11/unimodular_certificate.tex,../round11/verification.json
+"defect-four index-eight (1,4)",EXCLUDED,index_eight_certificate.tex,verification.json
+"defect-four index-four (1,16)/(4,4)",EXCLUDED,index_four_certificate.tex,refinement_verification.json
+defect-four all indices at most two,EXCLUDED,index_four_certificate.tex,written rank-one and determinant proof
+defect-five distinguished 16+16 cut: unimodular side,EXCLUDED,defect_five_certificate.tex,defect_five_verification.json
+defect-five distinguished 16+16 cut: determinant-four side,EXCLUDED,defect_five_certificate.tex,defect_five_verification.json
+defect-five distinguished 16+16 cut: even determinant-sixteen side at index two,EXCLUDED,defect_five_certificate.tex,defect_five_verification.json
+defect-five distinguished 16+16 cut: split or odd index two,EXCLUDED,defect_five_certificate.tex,defect_five_verification.json

@@ -1,0 +1,279 @@
+{
+  "round": 11,
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 12,
+  "tuples_total": 15,
+  "status_line": "tuples_closed=12/15",
+  "active_tuple": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "stopped_at": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "active_investigation_order": [
+    [
+      21,
+      9,
+      12,
+      4
+    ]
+  ],
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "remaining_tuples": [
+    [
+      21,
+      9,
+      12,
+      4
+    ],
+    [
+      21,
+      10,
+      11,
+      5
+    ],
+    [
+      22,
+      10,
+      12,
+      4
+    ]
+  ],
+  "remaining_active_cases": [
+    "index-two (4,16)",
+    "index-four (1,16) or (4,4), outside proved refinements",
+    "index-eight (1,4)"
+  ],
+  "remaining_active_parities": "both even and odd",
+  "new_full_subcase_exclusions": [
+    "all defect-four unimodular half-cuts, both parities and every projected norm form"
+  ],
+  "conditional_subcase_exclusions": [
+    "balanced m-factor cut form, m=delta=3,4,5, as explicitly defined in Theorem R10"
+  ],
+  "transport_only": "every odd index-two cut; toral parity fibre product retained, general absorption unresolved",
+  "normal_form_proved": false,
+  "nonplane_matrix_relaxation": "explicit nonzero-norm rank-six family; excluded at violating rank by unimodular half-cut theorem",
+  "genuine_phase_solution_constructed": false,
+  "new_Lean_formalization": false,
+  "rows": [
+    {
+      "number": 1,
+      "tuple_r_b_k_delta": "(21,6,15,1)",
+      "c": 32,
+      "r": 21,
+      "b": 6,
+      "k": 15,
+      "delta": 1,
+      "method": "determinant-four and exact phase contradiction",
+      "certificate_path": "results/round6/defect_one_certificate.tex",
+      "finite_certificate_path": "results/round6/defect_one.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 6 theorem; retained"
+    },
+    {
+      "number": 2,
+      "tuple_r_b_k_delta": "(21,7,14,2)",
+      "c": 32,
+      "r": 21,
+      "b": 7,
+      "k": 14,
+      "delta": 2,
+      "method": "determinant-16 cut analysis and odd unimodular phase boundary; b<=6",
+      "certificate_path": "results/round7/defect_two_certificate.tex",
+      "finite_certificate_path": "results/round7/defect_two.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 7 first investigation"
+    },
+    {
+      "number": 3,
+      "tuple_r_b_k_delta": "(21,8,13,3)",
+      "c": 32,
+      "r": 21,
+      "b": 8,
+      "k": 13,
+      "delta": 3,
+      "method": "all determinant-64 cuts; odd index-two negation absorption and odd index-four three-factor phase argument; b<=7",
+      "certificate_path": "results/round9/defect_three_certificate.tex",
+      "finite_certificate_path": "results/round9/defect_three.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 9 first investigation; closed"
+    },
+    {
+      "number": 4,
+      "tuple_r_b_k_delta": "(21,9,12,4)",
+      "c": 32,
+      "r": 21,
+      "b": 9,
+      "k": 12,
+      "delta": 4,
+      "method": "integral envelopes, index-two (1,64), and all unimodular half-cuts excluded; nonunimodular cuts OPEN",
+      "certificate_path": "results/round11/unimodular_certificate.tex",
+      "finite_certificate_path": "results/round11/unimodular_certificate.json",
+      "verdict": "OPEN",
+      "investigation": "round 11 active; every norm form at a unimodular half-cut excluded; index-two (4,16), index-four/eight cuts and general normal form OPEN"
+    },
+    {
+      "number": 5,
+      "tuple_r_b_k_delta": "(21,10,11,5)",
+      "c": 32,
+      "r": 21,
+      "b": 10,
+      "k": 11,
+      "delta": 5,
+      "method": "integral envelopes and index-two unimodular-side cuts excluded; conditional balanced five-factor theorem; unrestricted cuts OPEN",
+      "certificate_path": "results/round10/cut_certificate.tex",
+      "finite_certificate_path": "results/round10/cut_certificate.json",
+      "verdict": "OPEN",
+      "investigation": "general consequence only; no separate ordered investigation; OPEN"
+    },
+    {
+      "number": 6,
+      "tuple_r_b_k_delta": "(22,7,15,1)",
+      "c": 32,
+      "r": 22,
+      "b": 7,
+      "k": 15,
+      "delta": 1,
+      "method": "determinant-four and exact phase contradiction",
+      "certificate_path": "results/round6/defect_one_certificate.tex",
+      "finite_certificate_path": "results/round6/defect_one.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 6 theorem; retained"
+    },
+    {
+      "number": 7,
+      "tuple_r_b_k_delta": "(22,8,14,2)",
+      "c": 32,
+      "r": 22,
+      "b": 8,
+      "k": 14,
+      "delta": 2,
+      "method": "determinant-16 cut analysis and odd unimodular phase boundary; b<=6",
+      "certificate_path": "results/round7/defect_two_certificate.tex",
+      "finite_certificate_path": "results/round7/defect_two.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "immediate consequence of tuple 2; no separate investigation"
+    },
+    {
+      "number": 8,
+      "tuple_r_b_k_delta": "(22,9,13,3)",
+      "c": 32,
+      "r": 22,
+      "b": 9,
+      "k": 13,
+      "delta": 3,
+      "method": "all determinant-64 cuts; odd index-two negation absorption and odd index-four three-factor phase argument; b<=7",
+      "certificate_path": "results/round9/defect_three_certificate.tex",
+      "finite_certificate_path": "results/round9/defect_three.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "immediate consequence of tuple 3; no separate investigation"
+    },
+    {
+      "number": 9,
+      "tuple_r_b_k_delta": "(22,10,12,4)",
+      "c": 32,
+      "r": 22,
+      "b": 10,
+      "k": 12,
+      "delta": 4,
+      "method": "integral envelopes, index-two unimodular-side and all unimodular half-cuts excluded; nonunimodular cuts OPEN",
+      "certificate_path": "results/round11/unimodular_certificate.tex",
+      "finite_certificate_path": "results/round11/unimodular_certificate.json",
+      "verdict": "OPEN",
+      "investigation": "general consequence only; no separate ordered investigation; OPEN"
+    },
+    {
+      "number": 10,
+      "tuple_r_b_k_delta": "(23,8,15,1)",
+      "c": 32,
+      "r": 23,
+      "b": 8,
+      "k": 15,
+      "delta": 1,
+      "method": "determinant-four and exact phase contradiction",
+      "certificate_path": "results/round6/defect_one_certificate.tex",
+      "finite_certificate_path": "results/round6/defect_one.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 6 theorem; retained"
+    },
+    {
+      "number": 11,
+      "tuple_r_b_k_delta": "(23,9,14,2)",
+      "c": 32,
+      "r": 23,
+      "b": 9,
+      "k": 14,
+      "delta": 2,
+      "method": "determinant-16 cut analysis and odd unimodular phase boundary; b<=6",
+      "certificate_path": "results/round7/defect_two_certificate.tex",
+      "finite_certificate_path": "results/round7/defect_two.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "immediate consequence of tuple 2; no separate investigation"
+    },
+    {
+      "number": 12,
+      "tuple_r_b_k_delta": "(23,10,13,3)",
+      "c": 32,
+      "r": 23,
+      "b": 10,
+      "k": 13,
+      "delta": 3,
+      "method": "all determinant-64 cuts; odd index-two negation absorption and odd index-four three-factor phase argument; b<=7",
+      "certificate_path": "results/round9/defect_three_certificate.tex",
+      "finite_certificate_path": "results/round9/defect_three.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "immediate consequence of tuple 3; no separate investigation"
+    },
+    {
+      "number": 13,
+      "tuple_r_b_k_delta": "(24,9,15,1)",
+      "c": 32,
+      "r": 24,
+      "b": 9,
+      "k": 15,
+      "delta": 1,
+      "method": "determinant-four and exact phase contradiction",
+      "certificate_path": "results/round6/defect_one_certificate.tex",
+      "finite_certificate_path": "results/round6/defect_one.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 6 theorem; retained"
+    },
+    {
+      "number": 14,
+      "tuple_r_b_k_delta": "(24,10,14,2)",
+      "c": 32,
+      "r": 24,
+      "b": 10,
+      "k": 14,
+      "delta": 2,
+      "method": "determinant-16 cut analysis and odd unimodular phase boundary; b<=6",
+      "certificate_path": "results/round7/defect_two_certificate.tex",
+      "finite_certificate_path": "results/round7/defect_two.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "immediate consequence of tuple 2; no separate investigation"
+    },
+    {
+      "number": 15,
+      "tuple_r_b_k_delta": "(25,10,15,1)",
+      "c": 32,
+      "r": 25,
+      "b": 10,
+      "k": 15,
+      "delta": 1,
+      "method": "determinant-four and exact phase contradiction",
+      "certificate_path": "results/round6/defect_one_certificate.tex",
+      "finite_certificate_path": "results/round6/defect_one.json",
+      "verdict": "INFEASIBLE",
+      "investigation": "round 6 theorem; retained"
+    }
+  ]
+}

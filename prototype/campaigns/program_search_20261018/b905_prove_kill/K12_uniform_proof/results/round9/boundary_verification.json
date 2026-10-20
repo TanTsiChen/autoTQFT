@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "conda_environment": "instrMCPdev",
+  "proof_sha256": "a27532f94a45d529dfa91659ff845449c41afe0c967949811cb3437e3c7842fb",
+  "certificate_sha256": "7d6f982af4279960e0d42f93648aadab16cb37dfa7a7aa567e308fb1d8a17986",
+  "verifier_sha256": "0d0eed3be8801e4d408613a27f1bb7c61c0c50cea2dc9d94c9e6cff4f9f401fe",
+  "tuple_verdict": "OPEN",
+  "full_exclusion": false,
+  "counts": {
+    "phase_line_values": 4096,
+    "integral_budget_rows": 55,
+    "odd_sums_of_five_columns": 16,
+    "determinant_partitions": 6,
+    "binary_matrices": 64,
+    "binary_products": 4096
+  },
+  "scope": "Partial cut exclusions and a necessary-condition relaxation; no realized action."
+}

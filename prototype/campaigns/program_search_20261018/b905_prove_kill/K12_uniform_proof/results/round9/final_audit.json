@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "tuples_closed": 12,
+  "tuples_total": 15,
+  "open_rows": [
+    4,
+    5,
+    9
+  ],
+  "active_tuple": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "newly_closed_rows": [
+    3,
+    8,
+    12
+  ],
+  "csv_json_mirrors_match": true,
+  "certificate_hashes_match": true,
+  "PDF_pages": 62,
+  "KILL": false,
+  "new_Lean_formalization": false,
+  "conda_environment": "instrMCPdev"
+}

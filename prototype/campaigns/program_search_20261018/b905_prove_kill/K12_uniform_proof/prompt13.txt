@@ -1,0 +1,5 @@
+CONTINUATION, round 13. Read K12_REPORT.tex, final_message.md, TODO.md and results/round12/.
+
+All fifteen weighted tuples are closed. TODO says the c = 32 lattice case still has open branches outside that result: (i) the unweighted elementary glue-rank-six case with nonzero fixed glue at rank 21, (ii) the non-elementary glue-rank-six case at rank 21, (iii) the higher-glue branches (glue rank d >= 7). Close them to finish the c = 32 lattice case: r <= 20 for every anomaly-free elementary abelian 2-group of every even unimodular lattice VOA of rank 32.
+
+Work continuously; do NOT stop after one lemma. Reuse the tuple machinery, the full-phase absorption and multi-factor cut theorems, and the Lean-verified facts in prompt9.txt (now also: Statement L holds on E8 ⊥ E8 unconditionally, i.e. r <= 10 at c = 16, and the self-pairing bound r + dim W <= 10 on rank-8 lattices). For d >= 7 try a reduction to a smaller glue rank or to Barnes–Wall-type codes. Any genuine violation must be constructed explicitly and verified twice (KILL). Update the TODO and ledger. Status line: "c32_lattice_branches_open=<k>" plus the old tuples_closed line.

@@ -1,0 +1,144 @@
+{
+  "round": 12,
+  "passed": true,
+  "producer_imported": false,
+  "conda_environment": "instrMCPdev",
+  "proof_sha256": "553db7a503c23c21a82bfe43b0746c028f07f836948f53c608eff0cbb00d2f7a",
+  "verifier_sha256": "165e2527d36ef73b9dce71ae847739b58283a4d48bd795958e507e99d322bfc7",
+  "refinements": [
+    {
+      "family": "plane",
+      "characteristic": 1,
+      "kernel_configurations": 573,
+      "kernel_orbits": 36,
+      "norm_assignments": 3369,
+      "elementary_groups": 7086,
+      "support_histogram": {
+        "(1, 2, 4, False)": 1049,
+        "(0, 0, 0, False)": 3369,
+        "(1, 1, 2, False)": 2086,
+        "(2, 2, 4, False)": 407,
+        "(2, 3, 6, False)": 40,
+        "(1, 2, 4, True)": 52,
+        "(2, 2, 4, True)": 26,
+        "(3, 3, 5, False)": 6,
+        "(2, 2, 3, False)": 6,
+        "(2, 3, 5, False)": 30,
+        "(2, 3, 6, True)": 6,
+        "(2, 4, 6, True)": 7,
+        "(3, 4, 6, True)": 2
+      },
+      "sha256": "e253ec28d85a263992f98acf69e371840387fca05586dc8eddf1ea3b56e25497"
+    },
+    {
+      "family": "plane",
+      "characteristic": 4,
+      "kernel_configurations": 573,
+      "kernel_orbits": 13,
+      "norm_assignments": 4770,
+      "elementary_groups": 10909,
+      "support_histogram": {
+        "(1, 2, 4, True)": 2426,
+        "(0, 0, 0, False)": 4770,
+        "(1, 1, 2, False)": 2426,
+        "(2, 2, 4, True)": 1213,
+        "(1, 2, 4, False)": 62,
+        "(2, 3, 5, False)": 8,
+        "(2, 4, 6, True)": 3,
+        "(3, 4, 6, True)": 1
+      },
+      "sha256": "e6127b14c0f2c59765be1a9914c2e2e6a30e9248edd02bb198d61cc26f3838f6"
+    },
+    {
+      "family": "four",
+      "characteristic": 1,
+      "kernel_configurations": 5625,
+      "kernel_orbits": 157,
+      "norm_assignments": 9242,
+      "elementary_groups": 13626,
+      "support_histogram": {
+        "(0, 0, 0, False)": 9242,
+        "(1, 1, 2, False)": 3510,
+        "(1, 2, 4, False)": 419,
+        "(2, 2, 4, False)": 378,
+        "(2, 3, 6, False)": 7,
+        "(2, 2, 3, False)": 16,
+        "(2, 3, 5, False)": 7,
+        "(3, 3, 5, False)": 2,
+        "(1, 2, 4, True)": 24,
+        "(2, 2, 4, True)": 12,
+        "(2, 3, 6, True)": 4,
+        "(2, 3, 4, False)": 3,
+        "(3, 3, 4, False)": 1,
+        "(1, 3, 4, False)": 1
+      },
+      "sha256": "9a48cde672c78943ecc99d71dc6ef5c7fb4b8dc9e4f07827c4306a73f6f8a357"
+    },
+    {
+      "family": "four",
+      "characteristic": 4,
+      "kernel_configurations": 5625,
+      "kernel_orbits": 52,
+      "norm_assignments": 24572,
+      "elementary_groups": 24596,
+      "support_histogram": {
+        "(0, 0, 0, False)": 24572,
+        "(1, 2, 4, False)": 24
+      },
+      "sha256": "2e16a9254cf9157de0ab136c7c4179450ebb174de2f96fe4d230ce3f9c6b9bf5"
+    },
+    {
+      "family": "four",
+      "characteristic": 12,
+      "kernel_configurations": 5625,
+      "kernel_orbits": 31,
+      "norm_assignments": 10395,
+      "elementary_groups": 10536,
+      "support_histogram": {
+        "(0, 0, 0, False)": 10395,
+        "(1, 1, 2, False)": 121,
+        "(1, 2, 4, False)": 12,
+        "(2, 2, 4, False)": 8
+      },
+      "sha256": "03640758f68383b32277eb295203d9dccad0abb57c31395d2ae7afa49f1dc6ee"
+    },
+    {
+      "family": "chain",
+      "characteristic": 1,
+      "kernel_configurations": 22465,
+      "kernel_orbits": 1085,
+      "norm_assignments": 333665,
+      "elementary_groups": 451865,
+      "support_histogram": {
+        "(0, 0, 0, False)": 333665,
+        "(1, 1, 2, False)": 108893,
+        "(1, 2, 4, False)": 3890,
+        "(2, 2, 4, False)": 3616,
+        "(2, 3, 6, False)": 83,
+        "(1, 2, 4, True)": 269,
+        "(2, 2, 4, True)": 158,
+        "(2, 3, 6, True)": 127,
+        "(2, 2, 3, False)": 861,
+        "(2, 3, 5, False)": 170,
+        "(3, 3, 5, False)": 52,
+        "(3, 3, 4, False)": 5,
+        "(2, 3, 4, False)": 16,
+        "(1, 3, 4, False)": 6,
+        "(1, 4, 6, True)": 2,
+        "(2, 4, 6, True)": 14,
+        "(3, 4, 6, True)": 11,
+        "(4, 4, 6, True)": 1,
+        "(2, 3, 5, True)": 26
+      },
+      "sha256": "764fb84422f2b3ab62a52d2ca0cf9fd2b70d61108a7b5bfefa1ff5d319dc8965"
+    }
+  ],
+  "short_codes": {
+    "pair_codes": 10395,
+    "h8_plus_repetition": 14850,
+    "total": 25245,
+    "coverage": "minus-type orthogonal ten-space maximal singular count"
+  },
+  "KILL": false,
+  "scope": "Complete independent finite recomputation; the universal phase and lattice arguments are written proofs."
+}

@@ -1,0 +1,58 @@
+{
+  "machine_checked_as_supplied_by_user": true,
+  "source_declarations_inspected_here": true,
+  "Lean_build_rerun_here": false,
+  "declarations": [
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L.lean",
+      "sha256": "295d9df4c2e7fd6e60693bf5f0fa27b8582edecd300e5a9bde3d1afd413a7337",
+      "declaration": "B905.LatticeL.lattice_core_L_of_halfProj_defect",
+      "scope": "All half-projectors preserve M; 8r <= 3c+4k = 5c-4delta."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R10_Mod8.lean",
+      "sha256": "3fce4daca0e733c7b39a0233f180876d7d93318f44dd6a4a5f5456f41dff351d",
+      "declaration": "B905.LatticeL.R10.charRankMod8_of_even",
+      "scope": "All character projections of D are even; ranks are 0 or 4 modulo 8."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R11_Quarter.lean",
+      "sha256": "a1ed082d5942d5094b00a7421c9796f930810dcb52b6df8a2224e5b34b521c29",
+      "declaration": "B905.LatticeL.R11.typeZero_quantity_mod_four",
+      "scope": "Every order-two lift; the full shifted type quantity is divisible by 4."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R11_Quarter.lean",
+      "sha256": "a1ed082d5942d5094b00a7421c9796f930810dcb52b6df8a2224e5b34b521c29",
+      "declaration": "B905.LatticeL.R11.charNorm_mod_four",
+      "scope": "Integral positive A, even H=2A^-1, and an A-characteristic vector."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf22/B905L_R19_Main.lean",
+      "sha256": "9f691fe4ec47d089c80593c06b2f7e08379ce5dc04a9ae60362fd1294b8ddf43",
+      "declaration": "B905.LatticeL.R19.e8RankBound",
+      "scope": "Every faithful lifted elementary action on a rank-eight even unimodular lattice has rank at most nine; no type-zero assumption."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf83a/B905L_R15_Assembly.lean",
+      "sha256": "532e0ffea67fb81af7c65b14e57fff238c6bce3479bdf19555059f203347ce2c",
+      "declaration": "B905.LatticeL.R15.LHoldsOnBlocks8_of_rankBound",
+      "scope": "Requires E8RankBound and the block-preserving result for every f<=t; does not prove those remaining block-preserving cases."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf83a/B905L_R21_Reduce.lean",
+      "sha256": "187c1124559e7d16a61a218531d1b1e2d0cba793d295dd330826c01377d39d2d",
+      "declaration": "B905.LatticeL.R21.h83_of_noP53",
+      "scope": "Reduces the exceptional rank-eight anomaly radical to exclusion of a rank-five action with a codimension-two type-zero subgroup."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf83a/B905L_R23_ToralRadical.lean",
+      "sha256": "53d6fad65471a0fae86b08ee44d076a67f59bc36e3daa1a061322b2f1bceee60",
+      "declaration": "B905.LatticeL.R23.noP53_of_toralU",
+      "scope": "Requires that the codimension-two type-zero subgroup has identity lattice isometry; this does not say its toral VOA action is trivial."
+    }
+  ],
+  "round": 9,
+  "supplied_fact_date": "2026-10-20",
+  "scope_note": "The new E8 rank and reduction results retain their stated hypotheses; no unconditional new block-product theorem is inferred."
+}

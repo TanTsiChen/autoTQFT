@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/private/tmp/b905-tectonic-arm/tectonic",
+    "-X",
+    "compile",
+    "--bundle",
+    "<work>/b905-kill/K2/tools/tex-bundle",
+    "--outdir",
+    "<work>/b905-kill/K12/results",
+    "--keep-logs",
+    "K12_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "rendered_pages": 62,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "tex_sha256": "13a61c7468c6b5db89f25edc576a7dfc1f175a53e08cbfbbdc8cafd0f74df9cd",
+  "pdf_sha256": "82dfe0daa683f5c3e26bb9ed4638dcbbecf5f5b2d5a5d9e66e5e2427e1e996c7",
+  "visual_inspection": "passed: all 62 pages in eleven contact sheets; pages 1 and 54-62 at full render size; final table rechecked after last rebuild",
+  "full_size_pages": [
+    1,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "contact_sheets_inspected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "overflow_or_unresolved_references": false,
+  "underfull_notice": "one inherited, visually harmless",
+  "final_rebuild_changed_pages": [
+    60
+  ]
+}

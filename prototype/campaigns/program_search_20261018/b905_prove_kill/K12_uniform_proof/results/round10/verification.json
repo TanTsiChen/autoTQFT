@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "conda_environment": "instrMCPdev",
+  "producer_imported": false,
+  "proof_sha256": "4edbd7016cca6a3dc75f546650a2cde49ee0592d88b1213dae30d237069fae13",
+  "certificate_sha256": "7a898b2505533329fff59dabff16099193907b7cd1e205133a8a9c1411f5a413",
+  "verifier_sha256": "f1fcc2668a3c55d3e64238433c0e0c01df454fa84e6f64a701a3ad1f0879f4d8",
+  "self_dual_codes": 2450,
+  "mask_dimension_distributions": {
+    "0": {
+      "0": 1
+    },
+    "2": {
+      "1": 1
+    },
+    "4": {
+      "2": 3
+    },
+    "6": {
+      "3": 15
+    },
+    "8": {
+      "4": 105,
+      "1": 30
+    },
+    "10": {
+      "5": 945,
+      "2": 1350
+    }
+  },
+  "signed_rank_four_cases": 256,
+  "rank_boundaries": 11,
+  "alternating_matrix_subspaces": 2825,
+  "alternating_common_image_histogram": {
+    "0,0": 1,
+    "1,2": 35,
+    "1,4": 28,
+    "2,3": 105,
+    "2,4": 546,
+    "3,4": 1380,
+    "3,3": 15,
+    "4,4": 651,
+    "5,4": 63,
+    "6,4": 1
+  },
+  "scope": "Finite lemmas only; universal transport/lattice arguments remain written proofs.",
+  "full_exclusion": false,
+  "KILL": false,
+  "status_line": "tuples_closed=12/15"
+}

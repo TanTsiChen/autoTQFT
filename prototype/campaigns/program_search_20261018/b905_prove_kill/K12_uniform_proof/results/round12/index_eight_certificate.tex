@@ -1,0 +1,259 @@
+% Written proof, with an independently checked finite matrix lemma.
+\subsection{A refined cut can force a different unimodular half-cut}
+\label{r12maxcut}
+
+All pairings below are rescaled. We retain the complete phases and
+the weighted sign hypothesis. At defect four, round eleven permits
+us to assume that \emph{no} half-cut is unimodular when testing
+$b\ge9$. This restricts refinements of a cut as well as the original cut.
+
+\begin{lemma}[The full-image test]\label{r12fullimage}
+Let $N\subset T\subset N^*$ be integral unimodular, stable under $B$,
+with $[T:N]=2^\delta$. Set $C=2N^*/2T$. If for some $t\in B$
+the map $\bar t-I$ takes $N/2T=C^\perp$ onto $C$, then $J_t$
+is unimodular. More generally its image rank is at most
+$\log_2[J_t:N]$.
+\end{lemma}
+\begin{proof}
+Modulo $T$, the image of $(t-1)N/2$ has that rank. This image is
+$(J_t+T)/T$, since $J_t=N+(t-1)N/2$. Hence
+$[J_t:N]\ge[J_t:J_t\cap T]=|(J_t+T)/T|$.
+Integrality of $J_t$ and $\det N=2^{2\delta}$ give the opposite
+upper bound $[J_t:N]\le2^\delta$. Equality forces determinant one.
+The new half-cut need not equal $T$.
+\end{proof}
+
+\subsection{The three-leaf calculation, with coverage}
+\label{r12matrix}
+
+Suppose $J_s=P\perp Q$ has index eight and determinants $(1,4)$.
+Let $B_0$ be the kernel on $J_s/2J_s^*$. The three-dimensional
+norm calculation on the unimodular side $P$ gives
+$\dim(B/B_0)\le3$. In the odd case this is the round-eight matrix
+lemma, including its characteristic-image parity test. In the even
+case impose even rank on every matrix; the same bound follows
+by the even three-dimensional calculation.
+
+If $u\in B_0$ has a nontrivial half-cut of $Q$, put
+\[
+ T=P\perp R_+\perp R_-,\qquad R_+\perp R_-=J_u(Q),
+ \qquad C=2N^*/2T\simeq\F^4.
+ \tag{R12.1}\label{r12tree}
+\]
+The factors are unimodular, $[T:N]=16$, and all are $B$-stable.
+Their ranks are multiples of four: the last two ranks are double
+sign intersections, and $P$ has rank divisible by eight.
+Write $C_i$ for the three projected maps. The constraint defining
+$Q\subset R_+\perp R_-$ is $Cc$, with $c=e_2$ and
+$\ker C_P=\langle c\rangle$.
+Surjectivity of $N$ onto each leaf gives
+\[
+ c\notin K_+,K_-,\qquad K_+\cap K_-=0,
+ \quad K_\pm=\ker C_\pm.
+ \tag{R12.2}\label{r12kernels}
+\]
+In particular $C$ has no vector supported on just one leaf.
+If $T$ is odd, write $Ca=p_T$. For odd $J_s$ the vectors $a,c$
+are independent, and we take $a=e_1$. For even $J_s$ and odd $T$,
+$Q$ is the even sublattice of $R_+\perp R_-$, so $a=c=e_2$.
+
+Take $C_i$ to be the quotient map with rows any basis of $K_i^\perp$.
+Write $H_i=C_i^*C_i$ in these projected coordinates, and $Q_i$
+for its norm modulo four. For every $t\in B$,
+\[
+ \bar t_i=I+C_i A_i C_i^*,\quad A_i=A_i^t,\quad A_iH_iA_i=0,
+ \quad Q_i(A_i y)=2y^tA_i y\pmod4.
+ \tag{R12.3}\label{r12operators}
+\]
+To justify the displayed form, a vector in $C_i^\perp$ on one leaf
+belongs to $C^\perp$; its image under $\bar t-I$ lies both in $C$
+and on that leaf, and must vanish. Self-adjointness then gives the form.
+Put
+\[
+ Y=\{(y_i):\sum_i C_i^t y_i=0\}.
+\]
+The remaining mixed condition is
+$\left.\bigoplus_i A_i\right|_{Y\times Y}=0$.
+The norm data satisfy
+\[
+ Q_i(C_i a)=0,\quad \operatorname{diag}H_i=H_i C_i a,
+ \qquad\sum_i Q_i(C_i z)=0\quad(z\in\F^4).
+ \tag{R12.4}\label{r12norms}
+\]
+An $A_i$ of odd rank is forbidden whenever $C_i a\in\operatorname{im}A_i$,
+including $C_i a=0$. In that event the integral eigensublattices
+are even, their determinant exponent is $\rank A_i$, and their
+negative rank is even by the triple-overlap identity.
+Finally exclude each tuple $(A_i)$ whose map
+$Y\longrightarrow\bigoplus_i\operatorname{im}C_i$,
+$(y_i)\mapsto(A_i y_i)$, has rank four, by
+Lemma~\ref{r12fullimage}.
+
+For an elementary subgroup of these tuples define
+\[
+ \begin{aligned}
+ q&=\dim(B/\ker\bar B_T),\quad W_i=\sum_t\operatorname{im}A_i,
+ \quad h=\sum_i\dim W_i,\\
+ D&=\{z:C_i z\in W_i\text{ for all }i\},\quad d=\dim D.
+ \end{aligned}
+ \tag{R12.5}\label{r12support}
+\]
+
+\begin{lemma}[Finite three-leaf bound]\label{r12finite}
+For both choices $a=e_1,e_2$, always $q\le3$. Moreover:
+\begin{enumerate}
+\item If $a\in D$, then $q=2$ implies $h\le9$, and $q=3$ implies $h\le7$.
+\item If $a\notin D$ and $q=2$, either $d\ge2,h\le4$, or $d\ge3,h\le6$.
+\item If $a\notin D$ and $q=3$, then $d\ge3,h\le6$.
+\end{enumerate}
+\end{lemma}
+
+There are 1,347 ordered pairs in \eqref{r12kernels}. The group fixing
+$a,c$ has 96 elements when they are independent and 1,344 when they
+coincide, giving respectively 64 and 16 kernel-pair orbits. The producer
+enumerates every norm refinement in \eqref{r12norms}, every symmetric
+matrix tuple, and every elementary subgroup using the actual product
+$A_i\star A_i'=A_i+A_i'+A_iH_iA_i'$.
+The two cases have 27,470 and 38,004 norm assignments.
+The independent verifier reconstructs the linear constraint using
+quadratic and bilinear evaluations on $Y$, checks all allowable norms,
+and checks subgroup coverage by every possible one-generator extension.
+This is a finite lemma about necessary reductions, not an enumeration
+of positive lattices or phase solutions.
+
+\subsection{Using the support table with the full phases}
+\label{r12phase}
+
+Split the three leaves into unimodular character pieces for
+$B_1=\ker\bar B_T$, and write $b_1=\dim B_1$. The four-column
+phase bound of round eleven applies, so $b_1\le7$.
+Let $n_o,t_o$ be the total odd rank and odd label rank; then
+\[
+ 8\mid n_o,\qquad b_1\le t_o+(32-n_o)/8.
+ \tag{R12.6}\label{r12budget}
+\]
+The common images are stable under the piece projectors. Thus at most
+$h$ pieces have nonzero common image.
+
+If $a\in D$, every odd characteristic lies in its common image.
+Its rank is even. An odd piece of rank two modulo four costs at least
+one common-image dimension; one of rank zero modulo four costs at
+least two, since a one-dimensional active image is a norm-two
+transvection. Halving sign weights and polarizing gives the same
+self-orthogonal slot code as in round eleven. Consequently
+$t_o\le\lfloor h/2\rfloor$.
+For $q=2$, this gives $t_o\le4$ and $b_1\le6$; for $q=3$,
+it gives $t_o\le3$ and $b_1\le5$. The first-moment bound on
+triply-even weights is used at odd ranks eight and sixteen.
+
+Suppose $a\notin D$. Restrict evaluations of the exact phase vectors
+$f_z\in C$ to the annihilator of the common images. Their column span
+has dimension at most $4-d$. Every odd piece whose characteristic
+is outside its common image supplies a column
+$F=(1+x)(1+\ell)$ in this space. Let $U$ span their labels.
+For $d\ge3$, $\dim U\le2$ and there are at most three nonzero
+such labels; for $d\ge2$, the respective bounds are four and six.
+Odd labels outside $U$ have their characteristics in the common image.
+The preceding slot argument on $\ker U$ gives
+\[
+                 t_o\le\dim U+\lfloor h/2\rfloor.
+ \tag{R12.7}\label{r12quotientlabels}
+\]
+There are at most $h+3$, or $h+6$, distinct nonzero odd labels.
+For $q=2$ the finite lemma therefore gives $t_o\le6$ and at most
+ten such labels. The sparse-label lemma of round eleven makes all
+full odd multiplicities even; at lengths sixteen and twenty-four
+their ranks are at most four and five. Equation~\eqref{r12budget}
+then gives $b_1\le6$.
+
+For $q=3$, the same argument gives $t_o\le5$ and at most nine
+nonzero odd labels, hence $b_1\le6$. Equality has just two possibilities.
+At $n_o=16,t_o=4$, the eight affine $H_8$ labels all have multiplicity
+two. At most two lie in $U$. The other six each use a rank-two odd
+piece and one common-image dimension; thus all six available dimensions
+are used. Triple overlap makes the determinant parities on the eight
+full characters constant, since $(H_8*H_8)^\perp=\langle\mathbf1\rangle$.
+The six nonzero transvection bits consequently agree. All reductions
+are supported there, giving $q\le1$, a contradiction. Determinant
+parities on the two other characters are allowed to be arbitrary
+before imposing this equation.
+
+At $n_o=24,t_o=5$, equality in \eqref{r12quotientlabels} requires
+$\dim U=2$ and all six common-image dimensions. The self-dual slot
+code on at most six rank-two-modulo-four pieces is a pair code.
+Together with any rank-zero-modulo-four pieces, this leaves three
+independent nonzero labels on $\ker U$. Each needs odd length at
+least eight, already consuming 24. Since $a\notin D$, an additional
+odd piece has its characteristic outside the common image and its
+label in $U$. This contradicts $n_o=24$.
+Thus $b_1\le5$ also for $q=3$. The case $q\le1$ uses $b_1\le7$.
+We have proved $b\le8$ for every odd unimodular refinement
+\eqref{r12tree}. If $T$ is even, $b_1\le4$ and the original
+three-dimensional even calculation, with the even determinant-four
+envelope lemma, gives $q\le3$ directly.
+
+\subsection{The case without a further half-cut}
+\label{r12norefine}
+
+It remains that all $B_0$ half-projectors preserve $Q$. They then split
+$J_s$ into integral character factors. Precisely one, say $Q_*$, has
+determinant four; all others are unimodular. If $J_s$ is even, all
+factors are even. The rank of $Q_*$ is a multiple of eight after
+subtracting the other ranks from 32, so $b_0\le4$ and $b\le7$.
+
+Suppose $J_s$ is odd. The elementary group $B$ fixes a line of the
+alternating discriminant plane of $Q_*$: its image in $\mathrm{GL}_2(\F)$
+has order one or two and therefore has a fixed nonzero vector. The
+corresponding index-two integral unimodular extension $R_*$ is
+$B$-stable. Replace $Q_*$ by $R_*$ to obtain $T$ with $[T:N]=16$.
+The subgroup $B_0$ is exactly the reduction kernel on $T$: it acts
+scalarly on every factor, and identity reduction on $T$ implies identity
+on $J_s/2J_s^*$. Thus again $b_0\le7$.
+Also $\rank R_*\ge4$. In rank at most three an integral unimodular
+lattice is $\Z^n$; its index-two sublattice has integral dual norms
+only if its nonzero constraint has weight divisible by four, which
+is impossible for $n\le3$.
+
+Put $q=\dim(B/B_0)\le3$, and use the original three-dimensional
+matrix space on $P$ to define $W=\sum\operatorname{im}A_t$.
+If its characteristic coefficient $a$ belongs to $W$, all odd pieces
+apart from the possible exception $R_*$ have characteristics in
+common images whose total dimension is at most $2\dim W\le6$.
+The slot bound gives $t_o\le3+1=4$. Hence $b_0\le6$.
+At $q=3$ one always has $a\in W$ by the round-eight finite lemma.
+The only $b_0=6$ boundary is $n_o=16,t_o=4$. All odd multiplicities
+are even: the nonexceptional ranks are even, and so is the remaining
+rank because $8\mid n_o$. Their rank-four length-sixteen code has
+eight labels of multiplicity two. If $R_*$ is odd its rank at least
+four contradicts this profile; if it is even, the label bound improves
+to three. Thus $b_0\le5$ when $q=3$.
+
+If $q=2$ and $a\notin W$, the round-eight lemma gives two norm-two
+transvection generators and $\dim W=2$. In the four-dimensional
+phase space for $T$, add the single constraint supported on $R_*$
+to the lifts of $W$. Evaluations annihilating this three-space give
+one phase column, with labels spanning $U$ of dimension at most two.
+Outside $R_*$, the active common-image budget is at most four. Therefore
+$t_o\le2+2+1=5$. There are at most four supported nonexceptional
+labels, three unsupported labels, and the exceptional label: at most
+eight. The sparse-label lemma and \eqref{r12budget} give $b_0\le6$.
+The cases $q\le1$ already give $b\le8$.
+
+\begin{theorem}[All defect-four index-eight cuts]\label{r12indexeight}
+For complete weighted charge-32 data with $k=12$, an index-eight
+half-cut of determinant partition $(1,4)$, in either parity, implies
+$b\le8$. This closes that cut family for both defect-four tuples.
+\end{theorem}
+\begin{proof}
+Assume $b\ge9$. Round eleven excludes every unimodular half-cut,
+so Lemma~\ref{r12fullimage} applies throughout the finite calculation.
+If $Q$ has a further $B_0$ half-cut, the three-leaf calculation and
+the complete phase argument give $b\le8$. Otherwise the preceding
+integral-envelope argument gives the same bound. These alternatives
+exhaust the determinant-four side. No plane normal form was assumed.
+\end{proof}
+
+The remaining defect-four frontier is index two $(4,16)$ and index
+four $(1,16)$ or $(4,4)$. This theorem alone closes no unrestricted
+tuple. The defect-five tuple and the general cut normal form remain
+open, and no genuine phase solution or KILL is asserted.

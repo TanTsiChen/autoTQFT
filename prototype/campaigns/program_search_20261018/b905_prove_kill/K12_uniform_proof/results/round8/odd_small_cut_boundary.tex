@@ -1,0 +1,181 @@
+\subsection{Further reduction of odd cuts and the precise stopping point}
+\label{r8oddboundary}
+
+We can also exclude one of the two determinant partitions at an
+odd index-two cut. First, for any odd half-cut $J_s=P\perp Q$,
+the characteristic class of $J_s/2J_s^*$ is $Ca\ne0$, and its
+two projected classes are nonzero. The norm-mod-four van der Blij
+law applies to each factor: its Gram matrix $G$ is integral and
+$2G^{-1}$ is integral with even diagonal. Since both factor ranks
+are divisible by eight, their characteristic norms are zero modulo
+four. This supplies $Q(a)=0$ in (R8.2) without unimodularity.
+
+For an index-two cut, $C$ is a line. Its nonzero vector is the
+characteristic class, with norm zero modulo four. Equation (R8.3)
+forbids the only nonzero one-by-one matrix: it would say $0=2$
+modulo four. Consequently every element of $B$ acts trivially on
+$J_s/2J_s^*$, and
+\[
+                     \pi_tP\subset P^*,\qquad \pi_tQ\subset Q^*.
+ \tag{R8.10}\label{r8oddindexone}
+\]
+
+\begin{proposition}\label{r8oddfourfour}
+An odd index-two cut with $\det P=\det Q=4$ also gives $b\le7$.
+\end{proposition}
+\begin{proof}
+For either odd determinant-four factor, (R8.10) makes every cut
+integral of index at most two. If all its indices are one, all
+half-projectors preserve that factor. Otherwise choose a unimodular
+cut $R$. The rank-one reduction (R6.1) still applies, but we no
+longer exclude its nonzero bit. Thus the quotient of $B$ by the
+kernel on $R/2R$ has rank at most one; its kernel preserves every
+half-projector on $R$. No evenness assertion about the original
+factor is being made.
+
+If neither factor needs enlargement, the full envelope is integral.
+If just one does, $T$ has determinant four and $[T:N]=4$. Its
+reduction kernel has codimension at most one, and
+Lemma~\ref{r8detfourphase} gives total image rank at most six.
+If both do, take $T=R_P\perp R_Q$ unimodular, $[T:N]=8$.
+Its reduction quotient has rank at most two, and its kernel has
+rank at most six by the three-column phase bound. A putative
+$b\ge8$ forces quotient rank two and kernel rank six.
+
+Let $c_P,c_Q$ be the two index-two characteristic constraint vectors
+defining $P\subset R_P$, $Q\subset R_Q$; here ``constraint'' does
+not assert they are the characteristic vectors of $R_P,R_Q$.
+They are supported on the respective summands, and
+$2N^*/2T=\langle p,c_P,c_Q\rangle$, where $p$ is the actual
+characteristic vector of $T$. These three vectors are independent:
+otherwise one of the odd original factors would be the even
+sublattice of its unimodular enlargement. Choose quotient generators
+with reduction bit one on just one of $R_P,R_Q$ each. On that
+summand each acts by rank-one transvections on the two sides of
+its chosen cut. The vector $c_P$, respectively $c_Q$, is therefore
+supported on at most two kernel-character factors.
+
+This is exactly the support-and-phase argument (R8.7). In the
+eight-factor boundary at least four odd labels have the same column,
+which is impossible. In the six-factor boundary exactly two are
+unaffected; the other four constraint components must equal their
+local characteristic vectors. A rank-one transvection then has
+odd negative rank on an even determinant-two eigensublattice,
+contradicting the pair-overlap condition, which makes every local
+negative rank even. Thus this boundary is impossible too.
+\end{proof}
+
+For an odd index-four cut the determinants are one and four.
+The two-by-two norm calculation gives reduction quotient rank at
+most two. Its only order-four case, after choosing $a=(1,0)$, is
+\[
+ H=0,\quad Q(u)=2u_2,\qquad
+ \left\{0,
+ \begin{pmatrix}0&0\\0&1\end{pmatrix},
+ \begin{pmatrix}1&1\\1&1\end{pmatrix},
+ \begin{pmatrix}1&1\\1&0\end{pmatrix}\right\}.
+ \tag{R8.11}\label{r8oddsmallrelaxation}
+\]
+If every half-projector of its reduction kernel preserves the odd
+determinant-four factor, $J_s$ is an integral character lattice for
+that kernel. Lemma~\ref{r8detfourphase} gives kernel rank at most
+five, hence $b\le7$. Thus an unresolved index-four cut must have
+a nontrivial half-cut of that odd determinant-four factor under
+the reduction kernel. The matrices (R8.11) satisfy the necessary
+norm law; they are a matrix relaxation, not a lattice action.
+
+\begin{proposition}\label{r8oddonesixteen}
+Retain the inherited lattice exclusions below charge 32 and the
+strict-slack transport lemma. At a charge-32 violation, an odd
+index-two cut of determinant partition $(1,16)$ must have its
+unimodular side of rank eight, with exactly two odd unimodular
+character factors and independent nonzero labels. The cut involution
+negates that side. Its other side has rank 24.
+\end{proposition}
+\begin{proof}
+Write $J_s=P\perp Q$, with $P$ unimodular. By (R8.10) every
+half-projector preserves $P$ and maps $Q$ into $Q^*$. Thus $P$
+splits into unimodular character factors for the full image $B$.
+All toral elements from $J_s$ commute with $B$, since
+$(t-1)J_s\subset2J_s^*\subset2L$. Their exact mixed anomaly
+functions $f_t$ are linear on $J_s$: their polar forms are
+$(\pi_t x,\pi_t y)_L=2\langle\pi_t x,y\rangle\in2\Z$.
+As $N$ is the even sublattice of $J_s$, these functions have the
+form $f_t=\mu(t)p_J$, where $p_J$ is its parity functional.
+For every odd factor of $P$, the same scalar column is therefore
+$\mu(t)=(1+x_i(t))(1+a_i(t))$. Its support annihilator has dimension
+at most two, and contains every odd label of $P$.
+
+Moreover $\mu(s)=0$: the negative side of the cut is odd and has
+zero mixed anomaly there, whereas its parity functional is nonzero.
+If $P$ is the positive side, all its odd labels vanish on $s$;
+intersecting the support annihilator with $s^\perp$ leaves dimension
+at most one. If $P$ is the negative side, its odd labels all take
+value one on $s$; at most two distinct labels can occur, with span
+at most two. This distinction is necessary; one cannot replace
+$s$ by $-s$ without proving that $-s$ belongs to $B$.
+
+Write $N^*=J_s^*+\Z\gamma/2$, with $\gamma\in J_s$ characteristic.
+Its projection on $P$ is $P+\Z\gamma_P/2$. In the original pairing,
+twice the rescaled pairing, this projection is even integral: the
+only new norm to check is $\gamma_P^2/2$, which is even by the
+mod-four van der Blij congruence, since $\rank P\in8\Z$.
+For an even unimodular character factor $P_i$ of $P$, the
+characteristic component lies in $2P_i$, so the projection of $D=N^*$
+onto this factor is just $P_i$, also even in the original pairing.
+Lemma~\ref{projectedcut} and the inherited lower-charge exclusions
+would peel such a factor: its image has rank at most one and its
+rank is at least eight. Hence no even character factor can occur
+in $P$ at a violation.
+
+All factors of $P$ are now odd. Its full image rank is at most two,
+or at most one when it is the positive side. Its projection of $D$
+is even and its rank is a positive multiple of eight. The same
+transport-and-peeling lemma excludes rank at least sixteen, and
+excludes rank eight with image at most one. Thus the only surviving
+case has rank eight, image rank two, and is the negative side.
+There are exactly two odd character factors with independent labels
+$x_1,x_2$, and $\mu=(1+x_1)(1+x_2)$. This is a necessary boundary,
+not a completion of its phase system.
+\end{proof}
+
+The even-input hypothesis of Lemma~\ref{r8detfourpolar} cannot simply
+be dropped. Here is an exact local example, used only to check that
+limitation. In $R=\Z^{16}$ with its ordinary Euclidean form set
+\[
+ v=e_1+e_2+e_3+e_4,\qquad
+ P=\{x\in R:x_1+x_2+x_3+x_4\equiv0\pmod2\}.
+\]
+Then $P$ is odd of determinant four and $P^*=R+\Z v/2$ has integral
+norms. Let $s$ negate coordinates $1,2,5,6$, and let $t$ swap
+$1\leftrightarrow2$, $3\leftrightarrow4$ and negate coordinates
+$5,7$. They are commuting integral involutions preserving $P$.
+All three nonidentity elements have negative rank four, and each
+pair has joint negative rank two. Their half-projectors map $P$
+into $P^*$: modulo $2R$, $(t-1)x$ is either zero or $v$ for
+$x\in P$, and diagonal signs contribute elements of $2R$.
+Nevertheless, for $x=e_1+e_3\in P$,
+\[
+              (1-\pi_s)\pi_t x=(e_1+e_2)/2,
+              \qquad ((1-\pi_s)\pi_t x)^2=1/2.
+\]
+The full envelope is nonintegral. Exact Gram matrices, dual matrices,
+isometries, and this projected vector are independently verified in
+\path{results/round8/odd_local_boundary.json}. This is a rank-16
+auxiliary polar example; it supplies neither the missing phases nor
+a rank-21 action, and is not a KILL.
+
+\paragraph{Current status.}
+Only odd index-two cuts with determinant partition $(1,16)$ and odd
+index-four cuts with partition $(1,4)$ remain possible for tuple 3.
+In the former, the negative unimodular side has rank eight and two
+independent odd character factors; all half-projectors map the odd
+rank-24 determinant-sixteen side into its dual. In the latter the
+additional odd determinant-four cut described above is necessary.
+The full phase analysis in those cases has not been completed.
+The integral-half-projector theorem excludes the all-index-one case;
+projected evenness has not been established for the surviving cuts,
+so the supplied (Mod8) implication does not remove them. The
+automatic mod-four type law does not remove their remaining mod-eight
+anomaly bit either. We retain \textbf{tuples\_closed=9/15}, and have
+not started a later tuple.

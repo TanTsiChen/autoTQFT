@@ -1,0 +1,7 @@
+CONTINUATION, round 10. Read K12_REPORT.tex, final_message.md, TODO.md and results/round6/tuple_status.csv.
+
+Twelve of fifteen tuples are closed. Remaining: (21,9,12) — integral envelopes and index-two (1,64) cuts excluded; larger cuts and index-two (4,16) cuts open — then (21,10,11) and (22,10,12).
+
+Finish (21,9,12) first. Try to generalise the full-phase absorption and three-factor cut theorem that closed (21,8,13), (22,9,13) and (23,10,13) into a statement covering all three remaining tuples at once (defect delta = 4, 5, 4). If a cut admits a genuine phase solution, construct it explicitly (Gram matrix, isometries, phases) and test whether it is realised by an actual lattice VOA symmetry with r > 5c/8 — a KILL, to be verified twice independently.
+
+You may use the Lean-verified facts listed in prompt9.txt. Keep updating tuple_status.csv; status line "tuples_closed=<k>/15".

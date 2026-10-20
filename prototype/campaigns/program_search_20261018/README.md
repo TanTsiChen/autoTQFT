@@ -209,7 +209,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     triply-even sign branch, have k > b. At c = 32, elementary d = 6 gives r ≤ 21. **Open: c = 32
     rank 21, non-elementary d = 6 rank 22, and d ≥ 7.** Round 4 realized and excluded the surviving
     rank-21 configuration (3,360 verified contradictions) and excluded non-elementary d = 6
-    rank 22; open: fifteen weighted tuples (ranks 21–25) and d ≥ 7.
+    rank 22; rounds 6–12 exclude all fifteen weighted tuples (ranks 21–25) with independent finite
+    checks. Open at c = 32: unweighted elementary d = 6 with nonzero fixed glue (rank 21),
+    non-elementary d = 6 (rank 21) and d ≥ 7.
   - **K13 (kill search).** Best ranks all equal 5c/8: 20, 25, 30, 35 and 40 at c = 32–64, including
     an indecomposable Petersen-glue D4^10 at c = 40. All 112 unresolved c = 32 code and neighbour
     trials are excluded. P48p/q/n give at most 26/25/27. The moonshine-square swap orbifold has

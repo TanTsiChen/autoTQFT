@@ -1,0 +1,207 @@
+% Exact proof certificate for the first round-six tuple.
+% This file is included by K12_REPORT.tex; it is not a standalone document.
+\subsection{Tuple 1: an unrestricted determinant-four obstruction}
+\label{r6defectone}
+
+The first tuple is $(r,b,k,\delta)=(21,6,15,1)$.
+The following proof uses no hypothesis on the original character glue.
+In particular it does not extrapolate the alternating-discriminant
+result of round five to other discriminants.
+
+\begin{theorem}[The weighted defect-one exclusion at charge 32]
+\label{r6defectonetheorem}
+For complete data of Statement L at $c=32$, suppose $k=15$ and
+$8\mid n_-(\sigma)$ for every $\sigma\in B$. Then $b\le4$.
+Consequently the first tuple is infeasible. The same certificate also
+excludes the four later tuples with $k=15$.
+\end{theorem}
+
+\begin{proof}
+We give all steps, including the phases in the odd-lattice case.
+Use the original rational vector space, and put
+\[
+ M=\{x\in L:\bar x\in K\},\qquad
+ N=(M,\langle\ ,\ \rangle),\qquad
+ \langle x,y\rangle=(x,y)_L/2.
+\]
+Thus $N$ denotes a lattice with the rescaled pairing, not a change
+in its underlying vectors. Singularity of $K$ makes $N$ even integral,
+and
+\[
+ \det N=2^{-32}[L:M]^2=2^{-32}2^{34}=4.
+\]
+Its dual, in the rescaled pairing, is the underlying lattice
+\[
+ N^*=D=\{y:(y,M)_L\subset2\Z\}\subset L.
+\]
+Here $D\subset L$ follows from $2L\subset M$ and unimodularity of $L$.
+Moreover $2N^*\subset M$, and every $y\in N^*$ has
+$\langle y,y\rangle=(y,y)_L/2\in\Z$.
+The discriminant is therefore an alternating binary plane. Its Gauss
+sum is $\exp(2\pi i\,32/8)=1$, so the plane is hyperbolic.
+
+For every $\sigma\in B$, the exact mixed polar conditions give
+\[
+ \pi_\sigma M\subset D=N^*,\qquad
+ \pi_\sigma=(1+\sigma)/2.
+\]
+The lattice
+\[
+ J_\sigma=\pi_\sigma M\perp(1-\pi_\sigma)M
+\]
+is integral in the rescaled pairing: for example
+$\langle\pi_\sigma x,\pi_\sigma y\rangle
+=\langle\pi_\sigma x,y\rangle\in\Z$ for $x,y\in M$.
+It contains $M$, and
+$\det J_\sigma=4/[J_\sigma:M]^2$ is a positive integer.
+Hence either $J_\sigma=M$ or $[J_\sigma:M]=2$ and
+$J_\sigma$ is integral unimodular, possibly odd.
+
+First suppose $J_\sigma=M$ for every $\sigma$. All half-projectors
+preserve $M$, so their commuting products split $N$ into its integral
+character lattices. Their discriminants have integral dual norms,
+are elementary, and have lengths adding to two. A nonsingular
+alternating binary space has even dimension, so exactly one
+nonunimodular factor has length two. Its discriminant is the same
+hyperbolic plane as that of $N$; the other factors are even unimodular.
+Milgram's formula makes every factor's rank a positive multiple of
+eight. There are at most four factors, giving $b\le4$.
+
+Otherwise choose $\sigma$ with $U=J_\sigma$ unimodular. Write
+$U=U_+\perp U_-$ for its two projected lattices. Both are integral
+unimodular. Every $\tau\in B$ preserves this decomposition and $U$,
+because it commutes with $\sigma$ and preserves $M$.
+Since $[U:M]=2$, there is a nonzero
+$v=(v_+,v_-)\in U/2U$ such that
+\[
+ M=\{u\in U:\langle v,u\rangle\equiv0\pmod2\},\qquad
+ 2N^*=2U+\Z v.
+\]
+Both $v_+$ and $v_-$ are nonzero modulo $2U_\pm$.
+Indeed $M$ projects onto both $U_\pm$ by their definition; if one
+$v_\pm$ were zero, its other projection would have index two.
+
+We now show $\tau\equiv1\pmod{2U}$ for every $\tau\in B$.
+The condition $(\tau-1)M\subset2N^*$ first says that on
+$v_\pm^\perp\subset U_\pm/2U_\pm$, $\tau_\pm$ is the identity:
+a vector supported on one block cannot be a nonzero multiple of
+$(v_+,v_-)$ modulo $2U$. Taking a vector of odd pairing with $v_+$
+and another of odd pairing with $v_-$, whose sum belongs to $M$,
+then gives one common bit $\lambda\in\F$ with
+\[
+ \overline{\tau_\pm}(x)
+   =x+\lambda\langle v_\pm,x\rangle v_\pm.
+ \tag{R6.1}\label{r6transvection}
+\]
+If $\lambda=1$, each $\tau_\pm-1$ has rank one modulo two.
+For any involution $t$ of an integral unimodular lattice $P$, its
+two eigensublattices have determinant $2^a$, where
+\[
+ a=\rank_{\F}(t-1\text{ on }P/2P).
+ \tag{R6.2}\label{r6indexrank}
+\]
+To see the rank identity, the kernel modulo two consists precisely
+of $(P^+\perp P^-)/2P$: $(t-1)x\in2P$ is equivalent to both
+half-projections of $x$ belonging to $P$. The two primitive
+eigensublattices have isomorphic discriminant groups, by unimodularity,
+whose common order is $[P:P^+\perp P^-]=2^a$.
+
+The eigensublattices of each $\tau_\pm$ are also \emph{even}.
+This is immediate if $U$ is even. If $U$ is odd, its even sublattice
+has index two and is exactly $M$, since $M$ is even. Thus $v$ is the
+characteristic vector of $U$ modulo two. Every integral eigenvector
+of $\tau_\pm$ is fixed modulo two, so (R6.1), with $\lambda=1$,
+makes its pairing with $v_\pm$ zero; its norm is consequently even.
+An even lattice of determinant two has odd rank: its Gram matrix
+has alternating reduction modulo two, of rank one less than its size.
+It follows that the negative rank of $\tau_-$ is odd.
+But the weighted condition gives the exact integer identity
+\[
+ n_-(\tau_-)
+ =\dim(V_-(\sigma)\cap V_-(\tau))
+ =\frac{n_-(\sigma)+n_-(\tau)-n_-(\sigma\tau)}2
+ \in4\Z.
+ \tag{R6.3}\label{r6overlap}
+\]
+This contradiction excludes $\lambda=1$.
+
+Thus all half-projectors preserve $U$. Their products split it as
+an orthogonal sum $U=\mathop{\perp}_i U_i$ of integral unimodular
+character lattices, with distinct labels $x_i\in B^*$.
+If $U$ is even, every $U_i$ has rank at least eight and $b\le4$.
+It remains to treat an odd $U$, retaining the original phases.
+
+Let $I$ be its odd character factors and put
+\[
+ p_i(u_i)=\langle u_i,u_i\rangle\pmod2,\qquad
+ p=\sum_{i\in I}p_i,\qquad M=\ker(p:U\longrightarrow\F).
+\]
+Each $p_i$, $i\in I$, is a nonzero linear functional.
+In the original pairing, the lattice $U\subset D\subset L$ has
+Gram matrix twice an integral matrix. On each character factor the
+image acts scalarly. Choose a complement to $K$ in the given
+elementary group. After torus conjugation its restriction to $U_i$
+has sign phases $(-1)^{\ell_i(s)(u_i)}$, with $\ell_i$ linear in
+$s\in B$. Here is the normalization justification. The restricted
+lattice cocycle may be written using the block Gram matrix $2G_U$;
+scalar block signs preserve that cocycle. On a block having a
+negative sign, conjugate one negative lift to have trivial character.
+Commutation makes all other characters sign-valued there. On a
+fixed block the square law already makes them sign-valued. The group
+law then makes their bits linear on the complement. Changing the
+cocycle by a coboundary does not change phases on fixed vectors.
+This argument allows arbitrary original phase denominators.
+
+For $u\in U$, the toral element $t_u$ commutes with the group,
+because $(s-1)u\in2U\subset2L$. The exact mixed anomaly difference is
+the linear functional
+\[
+ f_s(u)=a(g_s t_u)-a(g_s)
+   =\sum_i(1+x_i(s))\bigl(p_i(u_i)+\ell_i(s)(u_i)\bigr),
+ \tag{R6.4}\label{r6phase}
+\]
+where $p_i=0$ for the even factors. It vanishes on $M$, because
+$M/2L=K$ and both elements then belong to the original type-zero
+group. Therefore $f_s=\mu(s)p$ for some bit $\mu(s)$, and
+$\mu(0)=1$.
+Choose $u_i$ with $p_i(u_i)=1$ in each odd factor, and write
+$a_i(s)=\ell_i(s)(u_i)$. Equation (R6.4) gives
+\[
+ \mu(s)=(1+x_i(s))(1+a_i(s))\quad(i\in I).
+ \tag{R6.5}\label{r6phasefactor}
+\]
+Consequently the support of $\mu$ is the linear space
+$\ker x_i\cap\ker a_i$, of codimension at most two. A negative odd
+block forces $\mu(s)=0$, so this support is contained in
+$\bigcap_{j\in I}\ker x_j$. Hence
+\[
+ t:=\dim\Span\{x_i:i\in I\}\le2.
+ \tag{R6.6}\label{r6oddlabelrank}
+\]
+This is a full-phase contradiction to three independent odd labels,
+not an unshifted oscillator calculation.
+
+Finally let $n_o$ be the total rank of the odd factors and $h_e$ the
+number of even factors. Each even factor has rank a positive multiple
+of eight, so $n_o$ is a positive multiple of eight and
+$8h_e\le32-n_o$. Faithfulness gives $b\le h_e+t$.
+The sign representation on the odd factors has rank $t$, and all
+its weights are divisible by eight, since the even factors contribute
+multiples of eight. If $t=1$ its nonzero word has weight at least
+eight, so $n_o\ge8$. If $t=2$, its three nonzero words each have
+weight at least eight. Every nonzero character contributes to exactly
+two of them, so $2n_o\ge24$; divisibility of $n_o$ by eight gives
+$n_o\ge16$. Thus $n_o\ge8t$ also when $t=0$, and
+\[
+ b\le h_e+t\le(32-n_o)/8+t\le4.
+\]
+This completes the exact obstruction.
+\end{proof}
+
+The certificate combines determinant and discriminant arithmetic,
+the mixed polar constraints, and the phase contradiction (R6.5).
+Its finite checks are in \path{results/round6/defect_one.json}; the
+independent verifier imports no producer. These finite checks audit
+the binary identities and integer ledgers in the proof. The universal
+lattice argument is the proof above, not a finite genus classification
+or a claim of a new Lean formalization.

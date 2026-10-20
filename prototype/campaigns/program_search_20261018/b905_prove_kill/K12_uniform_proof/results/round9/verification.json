@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "conda_environment": "instrMCPdev",
+  "proof_sha256": "c90e69df9461e664838e175d155cf7908b26082a916a4f41f75a3602c8106637",
+  "certificate_sha256": "81356b54ac14d628ff914c323a497f1d022eb09667ed4747463bd7c819d9d089",
+  "verifier_sha256": "77d2f475cb4cb4583cbeb235290282d0c443f06329bc524db72e813e778a38a9",
+  "counts": {
+    "kernel_pairs": 21,
+    "canonical_matrix_triples_tested": 512,
+    "canonical_quotient_order": 8,
+    "outer_subsets_tested": 128,
+    "support_two_cases": 45,
+    "repeated_label_six_slot_assignments_tested": 262144,
+    "zero_outer_six_slot_assignments": 5888,
+    "local_anomaly_values": 32
+  },
+  "scope": "Independent finite checks; the universal proof is written, not Lean-compiled.",
+  "KILL": false,
+  "new_Lean_formalization": false
+}

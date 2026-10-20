@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "conda_environment": "instrMCPdev",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "phase_pairs": 4096,
+  "overlap_patterns": 45,
+  "odd_component_patterns": 64,
+  "theorem_b_bound": 4,
+  "proof_kind": "exact written lattice proof plus independently checked finite identities",
+  "genus_enumeration_claimed": false,
+  "Lean_formalized": false,
+  "certificate_sha256": "0185e9266908802e990f42b71fa2db157ca8b611fd2dc61e18913fe2bfd59c61",
+  "proof_sha256": "a9d503fee89e2f6a0d5356006c3824ecd450b2e93d565dbc011b34465bfe0e44",
+  "tuple_02_boundary_sha256": "dd6baf057d7ae9483fa38bac323aca01befe958040cae55a24ac6852df5d535e",
+  "tuple_02_status": "OPEN",
+  "nonintegral_projection_entries": [
+    [
+      14,
+      15,
+      "1/2"
+    ],
+    [
+      14,
+      15,
+      "1/2"
+    ],
+    [
+      14,
+      15,
+      "1/2"
+    ],
+    [
+      14,
+      15,
+      "1/2"
+    ]
+  ],
+  "KILL": false
+}

@@ -1,0 +1,9 @@
+CONTINUATION, round 9. Read K12_REPORT.tex, final_message.md, TODO.md and results/round6/tuple_status.csv.
+
+Nine of the fifteen tuples are closed. Tuple (21, 8, 13) is narrowed: integral envelopes, all unimodular and nontrivial even half-cuts, and odd index-two (4,4) cuts are excluded. Finish it first: the negative rank-eight odd (1,16) boundary and the odd index-four (1,4) cuts. If either is a genuine phase solution, construct it explicitly (Gram matrix, isometries, phases) and check whether it is realised by an actual lattice VOA symmetry with r > 5c/8 — that would be a KILL and must be verified twice independently.
+
+New Lean-verified facts (2026-10-20) you may use for E8 blocks: every lifted action on a rank-8 even unimodular lattice has r ≤ 9 (E8RankBound); Statement L on E8^t reduces to the block-preserving case; on E8 ⊥ E8 it reduces to excluding a rank-5 action on E8 whose type-zero set is a codimension-2 subgroup, which is proved when that subgroup acts trivially. Also the earlier facts: L holds under integral half-projectors with toral defect (8r ≤ 5c − 4δ); (Mod8) follows from projected evenness; the type-zero quantity is ≡ 0 mod 4; mod-4 van der Blij congruence.
+
+Then continue ONE AT A TIME with (21,9,12), (21,10,11), (22,9,13), (22,10,12), (23,10,13). Reuse the cut machinery: try to prove a general odd-cut lemma covering all remaining tuples at once before treating them separately.
+
+Keep updating tuple_status.csv. Same status-line convention: "tuples_closed=<k>/15".

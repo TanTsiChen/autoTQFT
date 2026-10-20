@@ -1,0 +1,53 @@
+characteristic 4 quadruples 5625 orbits 52
+{"kernels": [[8], [8], [4], [4]], "orbit_size": 1, "matrix_space_dim": 2, "norm_cases": 16384, "histogram": {"(0, 0, 0, False)": 16384}}
+{"kernels": [[8], [8], [4], [4, 1]], "orbit_size": 12, "matrix_space_dim": 2, "norm_cases": 2048, "histogram": {"(0, 0, 0, False)": 2048}}
+{"kernels": [[8], [8], [4], [4, 2, 1]], "orbit_size": 8, "matrix_space_dim": 2, "norm_cases": 512, "histogram": {"(0, 0, 0, False)": 512}}
+{"kernels": [[8], [8], [4, 1], [4, 2]], "orbit_size": 24, "matrix_space_dim": 2, "norm_cases": 256, "histogram": {"(0, 0, 0, False)": 256}}
+{"kernels": [[8], [8], [4, 1], [9, 4]], "orbit_size": 6, "matrix_space_dim": 2, "norm_cases": 512, "histogram": {"(0, 0, 0, False)": 512}}
+{"kernels": [[8], [8], [4, 1], [9, 4, 2]], "orbit_size": 24, "matrix_space_dim": 2, "norm_cases": 128, "histogram": {"(0, 0, 0, False)": 128}}
+{"kernels": [[8], [8, 1], [4], [4]], "orbit_size": 12, "matrix_space_dim": 2, "norm_cases": 2048, "histogram": {"(0, 0, 0, False)": 2048}}
+{"kernels": [[8], [8, 1], [4], [4, 1]], "orbit_size": 48, "matrix_space_dim": 3, "norm_cases": 256, "histogram": {"(0, 0, 0, False)": 256}}
+{"kernels": [[8], [8, 1], [4], [4, 2]], "orbit_size": 96, "matrix_space_dim": 2, "norm_cases": 256, "histogram": {"(0, 0, 0, False)": 256}}
+{"kernels": [[8], [8, 1], [4], [4, 2, 1]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8], [8, 1], [4, 1], [4, 2]], "orbit_size": 192, "matrix_space_dim": 3, "norm_cases": 32, "histogram": {"(0, 0, 0, False)": 32}}
+{"kernels": [[8], [8, 1], [4, 1], [9, 4]], "orbit_size": 24, "matrix_space_dim": 3, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8], [8, 1], [4, 1], [9, 4, 2]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8], [8, 1], [4, 2], [4, 3]], "orbit_size": 96, "matrix_space_dim": 2, "norm_cases": 32, "histogram": {"(0, 0, 0, False)": 32}}
+{"kernels": [[8], [8, 1], [4, 2], [9, 4, 3]], "orbit_size": 192, "matrix_space_dim": 3, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8], [8, 1], [4, 2], [10, 4]], "orbit_size": 48, "matrix_space_dim": 2, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8], [8, 2, 1], [4], [4]], "orbit_size": 8, "matrix_space_dim": 2, "norm_cases": 512, "histogram": {"(0, 0, 0, False)": 512}}
+{"kernels": [[8], [8, 2, 1], [4], [4, 1]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8], [8, 2, 1], [4], [4, 2, 1]], "orbit_size": 64, "matrix_space_dim": 5, "norm_cases": 16, "histogram": {"(1, 2, 4, False)": 8, "(0, 0, 0, False)": 16}}
+{"kernels": [[8], [8, 2, 1], [4, 1], [4, 2]], "orbit_size": 192, "matrix_space_dim": 4, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8], [8, 2, 1], [4, 1], [9, 4]], "orbit_size": 48, "matrix_space_dim": 4, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8], [8, 2, 1], [4, 1], [9, 4, 2]], "orbit_size": 192, "matrix_space_dim": 5, "norm_cases": 4, "histogram": {"(1, 2, 4, False)": 4, "(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 2], [4], [4]], "orbit_size": 24, "matrix_space_dim": 2, "norm_cases": 256, "histogram": {"(0, 0, 0, False)": 256}}
+{"kernels": [[8, 1], [8, 2], [4], [4, 1]], "orbit_size": 192, "matrix_space_dim": 3, "norm_cases": 32, "histogram": {"(0, 0, 0, False)": 32}}
+{"kernels": [[8, 1], [8, 2], [4], [4, 2, 1]], "orbit_size": 192, "matrix_space_dim": 4, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8, "(1, 2, 4, False)": 2}}
+{"kernels": [[8, 1], [8, 2], [4], [4, 3]], "orbit_size": 96, "matrix_space_dim": 2, "norm_cases": 32, "histogram": {"(0, 0, 0, False)": 32}}
+{"kernels": [[8, 1], [8, 2], [4, 1], [4, 2]], "orbit_size": 192, "matrix_space_dim": 4, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 2], [4, 1], [4, 3]], "orbit_size": 384, "matrix_space_dim": 3, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 2], [4, 1], [9, 4]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 2], [4, 1], [9, 4, 2]], "orbit_size": 384, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4, "(1, 2, 4, False)": 1}}
+{"kernels": [[8, 1], [8, 2], [4, 2, 1], [11, 4]], "orbit_size": 192, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4, "(1, 2, 4, False)": 1}}
+{"kernels": [[8, 1], [8, 2], [4, 3], [11, 4]], "orbit_size": 48, "matrix_space_dim": 3, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 5], [4], [4]], "orbit_size": 6, "matrix_space_dim": 2, "norm_cases": 512, "histogram": {"(0, 0, 0, False)": 512}}
+{"kernels": [[8, 1], [8, 5], [4], [4, 1]], "orbit_size": 24, "matrix_space_dim": 3, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8, 1], [8, 5], [4], [4, 2]], "orbit_size": 48, "matrix_space_dim": 2, "norm_cases": 64, "histogram": {"(0, 0, 0, False)": 64}}
+{"kernels": [[8, 1], [8, 5], [4], [4, 2, 1]], "orbit_size": 48, "matrix_space_dim": 4, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8, 1], [8, 5], [4, 1], [4, 2]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 5], [4, 1], [9, 4]], "orbit_size": 12, "matrix_space_dim": 4, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8, 1], [8, 5], [4, 1], [9, 4, 2]], "orbit_size": 48, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5], [4, 2], [4, 3]], "orbit_size": 48, "matrix_space_dim": 3, "norm_cases": 8, "histogram": {"(0, 0, 0, False)": 8}}
+{"kernels": [[8, 1], [8, 5], [4, 2], [9, 4, 3]], "orbit_size": 96, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5], [4, 2], [10, 4]], "orbit_size": 24, "matrix_space_dim": 3, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8, 1], [8, 5, 2], [4], [4]], "orbit_size": 24, "matrix_space_dim": 2, "norm_cases": 128, "histogram": {"(0, 0, 0, False)": 128}}
+{"kernels": [[8, 1], [8, 5, 2], [4], [4, 1]], "orbit_size": 96, "matrix_space_dim": 3, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8, 1], [8, 5, 2], [4], [4, 2]], "orbit_size": 192, "matrix_space_dim": 3, "norm_cases": 16, "histogram": {"(0, 0, 0, False)": 16}}
+{"kernels": [[8, 1], [8, 5, 2], [4], [4, 2, 1]], "orbit_size": 192, "matrix_space_dim": 5, "norm_cases": 4, "histogram": {"(1, 2, 4, False)": 4, "(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 1], [4, 2]], "orbit_size": 384, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 1], [9, 4]], "orbit_size": 48, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 1], [9, 4, 2]], "orbit_size": 192, "matrix_space_dim": 5, "norm_cases": 2, "histogram": {"(1, 2, 4, False)": 2, "(0, 0, 0, False)": 2}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 2], [4, 3]], "orbit_size": 192, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 2], [9, 4, 3]], "orbit_size": 384, "matrix_space_dim": 5, "norm_cases": 2, "histogram": {"(1, 2, 4, False)": 2, "(0, 0, 0, False)": 2}}
+{"kernels": [[8, 1], [8, 5, 2], [4, 2], [10, 4]], "orbit_size": 96, "matrix_space_dim": 4, "norm_cases": 4, "histogram": {"(0, 0, 0, False)": 4}}

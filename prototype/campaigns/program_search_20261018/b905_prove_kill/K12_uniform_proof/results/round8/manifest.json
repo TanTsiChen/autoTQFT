@@ -1,0 +1,62 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 9,
+  "tuples_total": 15,
+  "status_line": "tuples_closed=9/15",
+  "active_investigation_order": [
+    [
+      21,
+      8,
+      13,
+      3
+    ]
+  ],
+  "active_tuple": [
+    21,
+    8,
+    13,
+    3
+  ],
+  "stopped_at": [
+    21,
+    8,
+    13,
+    3
+  ],
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "remaining_active_cases": [
+    "odd index-two half-cut (1,16): negative unimodular side of rank 8 with two independent odd character factors; odd determinant-16 side of rank 24",
+    "odd index-four half-cut with determinants (1,4), with a nontrivial cut of the odd determinant-four factor under the reduction kernel"
+  ],
+  "proof_paths": [
+    "results/round8/odd_cut_certificate.tex",
+    "results/round8/even_cut_certificate.tex",
+    "results/round8/odd_small_cut_boundary.tex"
+  ],
+  "conda_environment": "instrMCPdev",
+  "sha256": {
+    "results/round8/delivery_check.json": "2933e093f61f188987577ce9b209b8cb27e04ac4b9868c02dc11fe0d0c25a230",
+    "results/round8/tuple_status.csv": "f08c5a90c9be6b34e260f41fe470b3b4fcf1b50fa1a50901f09fea1cfd13ddf3",
+    "results/round8/lean_inputs.json": "17feb8f4e4809230ddafdd131218a123073aacfee26afaa1525ff5bb52c76cbd",
+    "results/round8/even_cut_certificate.tex": "4a90bf025c270c397e4431335a3cd9dfdb97fa748ec0c8b7e873904664450d59",
+    "results/round8/tuple_table.tex": "20f9724bcb8ef43dd6b16cd95c7ffba24f66c255a66756de37c76c08fbdfae11",
+    "results/round8/odd_cut.json": "e417ec6f5dac5b3527468f2041a8477dafe0979e2de57da9fc0fa9f1d9191fe1",
+    "results/round8/tuple_status.json": "f88363bd4e303a41e57ef81847a7b4d3fe012859fb0224704edf65ce4bc77f98",
+    "results/round8/odd_small_cut_boundary.tex": "bcffcc0a14aefc60fdbfa3853f3cabb2132e1a55a59b8598271bf766099071a1",
+    "results/round8/verification.json": "8998c49d9285f5d76827393acbb83fc6b4964a195d67a029037307c97a4509ec",
+    "results/round8/odd_local_boundary.json": "6b189a409037137b7c1ebc3ae33d975b38fc088a49b0a33cd34a4c73a54be7b6",
+    "results/round8/odd_cut_certificate.tex": "4bf3453353298f6775d8eb94e61c1938bb4e21200733efcc13bb739f8cf7f6b1",
+    "scripts/round8_odd_cut.py": "60522a031467617586a7c04311e99c01a6b946d4acccd818255c2212e96401d9",
+    "scripts/verify_round8.py": "3d936f1f9fd9a7b6d14a6d99fec4842cafad5fca388cea330bea51af46807626",
+    "scripts/round8_ledger.py": "cbf59b113c63ddd71bcabd8bf8f2717a8a53bb9822628aaa3348980e282d9e87",
+    "K12_REPORT.tex": "0b1dba8f40ee65e8d707d27c7b28cbd374235fced3503734b98fce8f4a076d11",
+    "TODO.md": "9a32d3b0a53eef70fcc70b578399690949cae2df8642f1364123c8d8965e9780",
+    "ARISTOTLE_TARGETS.txt": "ac28edadbbada4ad02674c48b3c3767d15f5f95c8e1165f6878595305ed520ba",
+    "final_message.md": "4cd353e58c86800481354b01ee4a6b53a19cee8f72bf27d515fd52e6d4a3932b",
+    "results/K12_REPORT.pdf": "ff70a3938651894f5f3a40e7e0da3ec29e849bff07063503e8d8938de499219f",
+    "results/round6/tuple_status.csv": "f08c5a90c9be6b34e260f41fe470b3b4fcf1b50fa1a50901f09fea1cfd13ddf3",
+    "results/round6/tuple_status.json": "f88363bd4e303a41e57ef81847a7b4d3fe012859fb0224704edf65ce4bc77f98"
+  }
+}

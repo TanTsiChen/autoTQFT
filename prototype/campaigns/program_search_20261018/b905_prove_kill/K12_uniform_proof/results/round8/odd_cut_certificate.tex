@@ -1,0 +1,213 @@
+% Universal subcase proof for tuple 3, not a closure of tuple 3.
+\subsection{Odd unimodular half-cuts at defect three}
+\label{r8oddcut}
+
+We continue only tuple 3, $(r,b,k)=(21,8,13)$. The auxiliary even
+lattice $N$ has determinant $64$. We retain the four supplied Lean
+facts with their hypotheses, as recorded in round seven. In particular,
+the mod-four van der Blij law supplies a new restriction below; the
+automatic mod-four type law does not set the remaining anomaly bit to
+zero. No new Lean formalization is claimed.
+
+\begin{theorem}\label{r8oddtheorem}
+For complete weighted Statement L data at $c=32$, $k=13$, if some
+half-projection enlargement $U=J_s$ is odd unimodular, then $b\le7$.
+\end{theorem}
+\begin{proof}
+Use $U=U_+\perp U_-$ and the three-dimensional binary space
+$C=2N^*/2U$ from Proposition~\ref{r7thirdeven}. The projected column
+maps $C_\pm$ are injective, $N/2U=C^\perp$, and every $t\in B$ has
+\[
+ \bar t_\pm=I+C_\pm A_t C_\pm^*,\qquad A_t=A_t^t,
+ \quad A_tHA_t=0,\quad
+ A_{t+u}=A_t+A_u+A_tHA_u,
+ \tag{R8.1}\label{r8law}
+\]
+where $H=C_+^*C_+=C_-^*C_-$. The matrices of commuting elements
+satisfy $A_tHA_u=A_uHA_t$. Let $B_0$ be the kernel of reduction
+on $U/2U$, put $b_0=\dim B_0$, and put $q=b-b_0$.
+The characteristic vector $p$ of $U$ belongs to $C$, because $N$
+is even. Choose the basis of $C$ so that $p=Ca$ with $a=(1,0,0)$.
+Injectivity makes both $U_\pm$ odd. Their ranks are divisible by
+eight, by the weighted condition on $s$.
+
+There is a norm restriction in addition to (R8.1). For any integral
+lattice $P$, the function $x\mapsto x^2\bmod4$ is well defined on
+$P/2P$ and is preserved by every integral isometry. On $C_+$ write
+this function as $Q:\F^3\to\Z/4\Z$. Its polar form is $2H$.
+Since $C_+a$ is characteristic, the supplied mod-four van der Blij
+congruence gives
+\[
+ \operatorname{diag}H=Ha,\qquad Q(a)=\rank U_+=0\pmod4.
+ \tag{R8.2}\label{r8norm}
+\]
+Thus $H_{11}=0$. There are eight possible $H$, and for each, four
+quadratic refinements $Q$ with $Q(a)=0$. In coordinates,
+\[
+ Q(v)=\sum_i q_i v_i+2\sum_{i<j}H_{ij}v_iv_j\pmod4,
+ \quad q_1=0,\quad q_i\equiv H_{ii}\pmod2.
+\]
+Since $C_+^*$ is onto, norm preservation gives the further necessary
+condition, for every $u\in\F^3$,
+\[
+                       Q(A_tu)=2u^tA_tu\pmod4.
+ \tag{R8.3}\label{r8normaction}
+\]
+Indeed the norm change under $x\mapsto x+C_+A_tC_+^*x$ is
+$Q(A_tu)+2u^tA_tu$, where $u=C_+^*x$.
+
+If $a\in\operatorname{im}A_t$, the characteristic vector of each
+$U_\pm$ lies in $\operatorname{im}(\bar t_\pm-I)$. Every integral
+eigenvector is therefore even, by self-adjointness. The eigensublattice
+determinant identity (R6.2) and alternating reduction of its even
+Gram matrix give
+\[
+             \rank A_t\equiv n_-(t|_{U_\pm})=0\pmod2.
+ \tag{R8.4}\label{r8rankparity}
+\]
+The last equality is the weighted joint-overlap condition. In
+particular rank one with image $\langle a\rangle$ and rank three
+are forbidden.
+
+The finite matrix lemma used here is the following fully specified
+calculation. For the 32 pairs $(H,Q)$ in (R8.2), take all 64 symmetric
+three-by-three matrices satisfying (R8.1), (R8.3), and (R8.4), and
+enumerate their elementary commuting subgroups under (R8.1). Then:
+\begin{enumerate}
+\item every subgroup has order at most eight;
+\item if every matrix image avoids $a$, the order is at most four;
+\item an order-four subgroup whose images all avoid $a$ has $H=0$
+and is exactly
+\[
+           \{0,vv^t,ww^t,vv^t+ww^t\},
+ \quad \dim\langle v,w\rangle=2,\quad
+ a\notin\langle v,w\rangle.
+ \tag{R8.5}\label{r8twotransvections}
+\]
+\end{enumerate}
+The producer lists every subgroup, and an independent verifier checks
+coverage by adjoining every admissible commuting generator. Thus this
+is a finite lemma, not a classification of positive lattices. Notice
+why the old three-dimensional example fails: it contains rank-one
+transvections on $v,w,v+w$ in a totally isotropic plane. Norm preservation
+requires $Q(v)=Q(w)=Q(v+w)=2$, whereas $Q(v+w)=Q(v)+Q(w)=0$.
+
+Split $U$ into its unimodular $B_0$-character factors $U_i$, with
+distinct labels $x_i$. Let $h_e$ count the even factors, $n_o$ be
+the total rank of the odd factors, and $t_o$ their label rank. The
+phase normalization (R6.4) applies to $B_0$: all its exact mixed
+anomaly functionals $f_z$ vanish on $N$ and hence, using the unimodular
+pairing of $U$, are vectors in $C$. For any odd vector in factor $i$
+their column is
+\[
+                 F_i(z)=(1+x_i(z))(1+a_i(z)),\qquad F_i(0)=1.
+ \tag{R8.6}\label{r8phase}
+\]
+The columns span at most three dimensions. A single column has at
+most three distinct nonzero labels: all of them lie in the
+annihilator of its support, of dimension at most two.
+The argument of Proposition~\ref{r7thirdintegral} gives $t_o\le5$
+and $b_0\le6$. We make its equality case precise below.
+
+Suppose $b\ge8$. The matrix lemma first gives $q\le3$ and hence
+$b_0\ge5$. No $A_t$ can now have $a$ in its image. Such a nonzero
+matrix would have rank two, so the total reduced rank on $U$ would
+be four and the characteristic vector of every odd $U_i$ would lie
+in its local image. More than four odd factors already contradict
+this rank. If there are at most four, the weighted first-moment
+bound and $b_0\le h_e+t_o$, $8h_e+n_o\le32$ leave only four odd
+rank-four factors with the even sign code on four coordinates, plus
+two even rank-eight factors. Indeed $t_o\le2$ gives $b_0\le4$;
+four independent odd labels need at least 32 dimensions; and rank
+three at length 16 with at most four labels is the four-label code
+just stated. The even labels are independent modulo the odd ones.
+Every pair of odd factors can therefore be flipped with the even
+factors fixed. For $m_i=n_-(t|_{U_i})$, weighted overlap gives
+$m_i+m_j\in4\Z$ for every pair, so every $m_i$ is even. Local
+characteristic containment makes both eigensublattices even, whence
+their positive reduced ranks are even and at least two. The total
+reduced rank is at least eight, another contradiction.
+
+The refined matrix lemma now gives $q\le2$. Thus $q=2$, $b_0=6$
+are necessary. There are exactly two phase boundary shapes:
+\begin{enumerate}
+\item $n_o=16$, $t_o=4$, $h_e=2$: eight odd rank-two factors with
+labels the affine hyperplane of eight nonzero characters in $\F^4$;
+\item $n_o=24$, $t_o=5$, $h_e=1$: six odd rank-four factors whose
+labels have the unique relation $x_1+\cdots+x_6=0$.
+\end{enumerate}
+Here the even labels are independent modulo the odd label span.
+For completeness, the second shape needs the three-dimensional phase
+bound, not only a weight count. Choose three independent columns and
+let $P_1,P_2,P_3$ be their support annihilators, of dimension at most
+two. Their sum has dimension at least five. A fourth column would
+be the sum of all three. If all three planes have dimension two
+and their sum has dimension $d\ge5$, the polar rank of that sum is
+at least $2d-6\ge4$, whereas a column has polar rank at most two.
+This rank bound follows by restricting the nonsingular direct sum
+of the three alternating planes to a $d$-dimensional subspace of
+their six-dimensional direct sum. If one annihilator is a line,
+the other two planes are independent and the polar rank is four.
+Thus only three columns occur.
+
+If the three annihilators are independent, their label groups of
+total rank five need length at least $12+12+8=32$. If two planes
+meet in a line, their rank-three union is independent of the third
+plane, needing length at least $14+12=26$. The remaining possibility
+is three planes with pairwise zero intersection and a single relation:
+write them as $\langle u_i,v_i\rangle$, where
+$u_1+u_2+u_3=0$ and the $v_i$ are independent modulo the $u_i$.
+Let the three multiplicities in plane $i$ be $a_i,b_i,c_i$ on
+$u_i,v_i,u_i+v_i$. Varying $v_i$ alone requires $b_i+c_i\ge8$.
+Length 24 therefore gives $a_i=0$ and $b_i+c_i=8$ for all $i$.
+Varying two of the $u_i$ gives $c_i+c_j\in8\Z$. Either all
+$c_i\in\{0,8\}$, which has label rank only three, or all $c_i=4$.
+This proves the second shape. For the first shape, Walsh inversion
+at length 16 gives either fifteen nonzero labels of multiplicity one,
+or eight affine labels of multiplicity two. The former exceeds the
+phase bound of twelve labels.
+
+Take $v,w$ from (R8.5) and write
+\[
+ c_v=Cv,\quad c_w=Cw,\qquad C=\langle p,c_v,c_w\rangle.
+\]
+Each of $C_+v,C_-v$ is supported on a single $B_0$-character
+factor. Indeed the rank-one operator $C_\pm vv^t C_\pm^*$ preserves
+every orthogonal character factor; a vector with nonzero components
+on two factors would give a nonzero off-diagonal block. The same
+holds for $w$. Thus at most four character factors meet $c_v$ or
+$c_w$. Write the vector of the exact functional $f_z$ as
+\[
+                    \mu(z)p+\nu(z)c_v+\xi(z)c_w.
+ \tag{R8.7}\label{r8phasevector}
+\]
+On every unaffected odd factor its column is the same function
+$\mu$. In the first boundary shape there are at least four such
+distinct nonzero labels, contradicting the maximum of three for
+one column.
+
+In the second shape, any three odd labels are independent. Hence
+at most two can be unaffected. Exactly four odd factors must be
+affected, each by precisely one of $c_v,c_w$, and the remaining two
+labels, say $x_5,x_6$, span the support annihilator of $\mu$.
+An affected label $x_i$ is outside this plane. If its nonzero
+component $(c_v)_i$ (or $(c_w)_i$) were independent of the local
+characteristic vector $p_i$, vanishing of $f_z$ whenever $x_i(z)=1$
+would force $\mu(z)=0$ there. This would put $x_i$ in that same
+plane, a contradiction. Therefore the affected component equals
+$p_i$. On that factor the corresponding rank-one transvection has
+its characteristic vector in its image. Its integral eigensublattices
+are even of determinant two, so its negative rank is odd.
+But the even code on six odd coordinates permits every pair of
+flips with the even factor fixed; weighted overlap again gives
+$m_i+m_j\in4\Z$ for every pair and forces all $m_i$ even. This
+last contradiction proves the theorem.
+\end{proof}
+
+Together with round seven, every unimodular half-cut of tuple 3 is
+now excluded, of either parity. This does not exclude nonintegral
+character envelopes whose individual half-cut indices are all at most
+four. In particular an index-two cut can have determinant-four
+factors on both sides, and an index-four cut has determinants one
+and four. Theorem~\ref{r8oddtheorem} must not be applied to these
+nonunimodular cuts.

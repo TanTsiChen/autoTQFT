@@ -1,0 +1,46 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 5,
+  "tuples_total": 15,
+  "independent_finite_verification_passed": true,
+  "written_universal_proof": "results/round6/defect_one_certificate.tex",
+  "stopped_at": [
+    21,
+    7,
+    14,
+    2
+  ],
+  "higher_glue_ranks_investigated": false,
+  "csv_json_report_statuses_agree": true,
+  "pdf_pages": 41,
+  "visual_inspection": "passed: all 41 pages inspected in contact sheets; pages 1 and 36-41 inspected at full render size; final table rerender inspected",
+  "tex_overflow": false,
+  "unresolved_references": false,
+  "all_fifteen_closed": false,
+  "manifest_sha256": "84087655c6f751c9c38a42c7b9a17018d43e66408695882a4fa899b1bce0e344",
+  "report_build": {
+    "command": [
+      "/private/tmp/b905-tectonic-arm/tectonic",
+      "-X",
+      "compile",
+      "--bundle",
+      "<work>/b905-kill/K2/tools/tex-bundle",
+      "--outdir",
+      "<work>/b905-kill/K12/results",
+      "--keep-logs",
+      "K12_REPORT.tex"
+    ],
+    "exit_code": 0,
+    "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+    "rendered_pages": 41,
+    "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+    "tex_sha256": "608b4e7ce2a23c013b3b3a51b60377eec95913d65e69eed63cfd7fd1f8ba8432",
+    "pdf_sha256": "1df1b6a4fa40c64b4f777619cf99d54f33ed7a90831f175f2368acea339648d3",
+    "visual_inspection": "passed: all 41 pages inspected in contact sheets; pages 1 and 36-41 inspected at full render size; final table rerender inspected",
+    "included_proof_sha256": {
+      "defect_one_certificate.tex": "a9d503fee89e2f6a0d5356006c3824ecd450b2e93d565dbc011b34465bfe0e44",
+      "tuple_02_boundary.tex": "3ba483f5661fe36db59644c931d65bcbe7063ad195b8b9357dc0e18628746704"
+    }
+  }
+}

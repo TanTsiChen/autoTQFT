@@ -1,0 +1,90 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 12,
+  "tuples_total": 15,
+  "status_line": "tuples_closed=12/15",
+  "active_tuple": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "stopped_at": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "active_investigation_order": [
+    [
+      21,
+      8,
+      13,
+      3
+    ],
+    [
+      21,
+      9,
+      12,
+      4
+    ]
+  ],
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "remaining_tuples": [
+    [
+      21,
+      9,
+      12,
+      4
+    ],
+    [
+      21,
+      10,
+      11,
+      5
+    ],
+    [
+      22,
+      10,
+      12,
+      4
+    ]
+  ],
+  "remaining_active_cases": [
+    "index-two (4,16)",
+    "index-four (1,16) or (4,4)",
+    "index-eight (1,4)",
+    "index-sixteen (1,1)"
+  ],
+  "remaining_active_parities": "both even and odd",
+  "new_Lean_formalization": false,
+  "conda_environment": "instrMCPdev",
+  "sha256": {
+    "results/round9/tuple_status.csv": "0028d317d86a32d8bb15198199982f91215e0a1b49e57d8699ecdaab01e4cdb1",
+    "results/round9/lean_inputs.json": "cbb78e63e7ba8bd7f7caab063691bf05d9dd423a210b4ed6e1dcd71abe52b857",
+    "results/round9/tuple_table.tex": "9f80cb787ecbdcc4fbcfb08f62ffe2dec40cbee954b6eb765a79305feb21ec67",
+    "results/round9/report_verification.json": "d3b4d308c43c42deb326de2428c752b236c6a9c52f217441286a0bc468953fc3",
+    "results/round9/tuple_status.json": "c244d658d2a3a386f438ae7665973ecc353448bf5144cf392f310541f258b696",
+    "results/round9/tuple_04_boundary.json": "7d6f982af4279960e0d42f93648aadab16cb37dfa7a7aa567e308fb1d8a17986",
+    "results/round9/defect_three_certificate.tex": "c90e69df9461e664838e175d155cf7908b26082a916a4f41f75a3602c8106637",
+    "results/round9/verification.json": "6888c10654032722727216d97439de2799d43e42b81c04f5fef625edea2bd533",
+    "results/round9/defect_three.json": "81356b54ac14d628ff914c323a497f1d022eb09667ed4747463bd7c819d9d089",
+    "results/round9/final_audit.json": "e7640d5c8c78866169c58236cf0cc31f5aea7f2bcb24105445b55df3d281eddc",
+    "results/round9/boundary_verification.json": "e6779b672176b98870e271061421d106f214376a8c7cdb7a1652641104bfe23e",
+    "results/round9/tuple_04_boundary.tex": "a27532f94a45d529dfa91659ff845449c41afe0c967949811cb3437e3c7842fb",
+    "scripts/round9_defect_three.py": "6f9c72d5cab1074001ede0222a03bfd6ac076aa697a5bc12a7f0ae0c0e8d0479",
+    "scripts/verify_round9.py": "77d2f475cb4cb4583cbeb235290282d0c443f06329bc524db72e813e778a38a9",
+    "scripts/round9_ledger.py": "7c2fe933b9cb78d7b8931b283c92b9a98ae91373e8de16c41511be380b5f6ef2",
+    "scripts/round9_defect_four.py": "cece7fac64d9ee671792123f54ad21b55bcec68a6e4b401234de398e713d2360",
+    "scripts/verify_round9_boundary.py": "0d0eed3be8801e4d408613a27f1bb7c61c0c50cea2dc9d94c9e6cff4f9f401fe",
+    "K12_REPORT.tex": "13a61c7468c6b5db89f25edc576a7dfc1f175a53e08cbfbbdc8cafd0f74df9cd",
+    "TODO.md": "c75b2e8ea37704e19b01d4778597e52bf8f5bbdf9c76cd06f18082bc3743fa62",
+    "ARISTOTLE_TARGETS.txt": "038e637a22ff4c68dfc69c6c2361f96e92422327e85c6cac0639bf131f6164c6",
+    "final_message.md": "a77d32e71268c2590314a5302e9bcc6cd10a0e1ab1e4b23d4c7fbdf595205098",
+    "results/K12_REPORT.pdf": "82dfe0daa683f5c3e26bb9ed4638dcbbecf5f5b2d5a5d9e66e5e2427e1e996c7",
+    "results/round6/tuple_status.csv": "0028d317d86a32d8bb15198199982f91215e0a1b49e57d8699ecdaab01e4cdb1",
+    "results/round6/tuple_status.json": "c244d658d2a3a386f438ae7665973ecc353448bf5144cf392f310541f258b696"
+  }
+}

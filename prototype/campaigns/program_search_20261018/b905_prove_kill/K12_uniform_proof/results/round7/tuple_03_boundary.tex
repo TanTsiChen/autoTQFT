@@ -1,0 +1,96 @@
+% Partial certificate: tuple 3 remains OPEN.
+\subsection{Tuple 3: the determinant-64 boundary}
+\label{r7third}
+The next ordered tuple is $(r,b,k,\delta)=(21,8,13,3)$.
+Here the auxiliary lattice $N$ has determinant $64$.
+The following two subcase exclusions do not close this tuple.
+
+\begin{proposition}\label{r7thirdintegral}
+If the full character envelope $J=\mathop{\perp}_\chi e_\chi N$ is
+integral, then $b\le7$.
+\end{proposition}
+\begin{proof}
+Write $[J:N]=2^j$, where $0\le j\le3$. As in
+Proposition~\ref{r6integralenvelope}, the number of even character
+factors of rank $4$ modulo eight is at most $3-j$, and the label
+rank of odd factors is at most $2j$. Collect both kinds of factor.
+Their label rank is at most $j+3$, their total rank is a multiple
+of eight, and their sign code is triply even. The same weight
+average therefore gives $b\le5,6,7$ for $j=0,1,2$, respectively.
+These bounds are sufficient here; no sharpness is asserted.
+
+For $j=3$, $J$ is unimodular. In the odd case the column functions
+$F_i=(1+x_i)(1+a_i)$ span at most three dimensions. There are at
+most four distinct such columns, since each takes value one at zero.
+Thus there are at most twelve nonzero odd labels, spanning rank
+$t_o\le6$. If $t_o=6$, choose three columns forming a basis.
+Their six defining linear forms must be independent: every odd
+label annihilates their common kernel. Each basis column then has
+polar rank two on a separate two-dimensional variable space.
+The only additional column taking value one at zero is the sum of
+all three, whose polar rank is six, whereas a product of two affine
+linear forms has polar rank at most two. It cannot occur.
+The labels therefore divide into three independent rank-two groups.
+Each has triply-even length at least twelve, requiring at least
+36 dimensions, impossible.
+
+If $t_o=5$ and $n_o=16$, all 31 nonzero codewords have weight eight
+or sixteen, with at most one of weight sixteen. No weight-sixteen
+word would give $n_{\rm nonzero}=31/2$, impossible. With one, Fourier
+inversion gives sixteen distinct nonzero characters of multiplicity
+one, exceeding twelve. Thus $t_o=5$ forces $n_o\ge24$, and
+$b\le5+(32-24)/8=6$. For $t_o\le4$, the first-moment bounds give
+$b\le6$ directly. Even $J$ gives $b\le4$. This proves the proposition.
+\end{proof}
+
+\begin{proposition}\label{r7thirdeven}
+If some half-projection enlargement $J_s$ is even unimodular,
+then $b\le7$.
+\end{proposition}
+\begin{proof}
+Use $U=J_s=U_+\perp U_-$ and $C=2N^*/2U$, now of dimension three.
+Both projections $C_\pm$ are injective. Equations (R7.1)--(R7.2)
+hold with symmetric three-by-three matrices $A_t$ and common Gram
+matrix $H$. Since $U$ is even, $H$ is alternating.
+The eigensublattices of $t$ on either $U_\pm$ are even and have
+discriminant length $\rank A_t$. Their negative ranks are divisible
+by four by weighted overlap. Consequently $\rank A_t$ is even.
+
+There are eight alternating matrices $H$ and 64 symmetric matrices
+$A$. The finite certificate exhausts the subgroups of the law
+$A\star B=A+B+AHB$ satisfying
+\[
+ AHA=0,\quad AHB=BHA,\quad \rank A\text{ even}.
+\]
+For $H=0$, the maximum subgroup order is eight; for each of the
+seven nonzero alternating $H$, it is four.
+The independent verifier checks every group operation and coverage
+under adjoining each admissible commuting generator, starting from
+the trivial group. Thus $\dim(B/B_0)\le3$.
+The half-projectors of $B_0$ split the even unimodular $U$ into at
+most four character factors, giving $b\le4+3=7$.
+\end{proof}
+
+The remaining nonintegral-envelope cases have no even unimodular
+half-projection cut. They include odd unimodular cuts and cuts of
+indices at most four. For an odd unimodular cut the analogous
+phase estimate gives $b_0\le6$, while the binary quotient can have
+rank three. For example, with characteristic coefficient
+$a=(1,0,0)$ and $H=0$, all matrices
+\[
+ A=\begin{pmatrix}0&0&0\\0&u&v\\0&v&w\end{pmatrix},
+ \qquad u,v,w\in\F,
+\]
+are allowed by the rank-parity screen: their images avoid $a$.
+This is only a finite matrix relaxation, not a lattice action or a
+KILL. The determinant-four proof does not eliminate this family
+without further lattice and phase information. Likewise the
+index-two argument of Lemma~\ref{r7indexone} no longer automatically
+has a unimodular side: an index-two enlargement at determinant 64
+may have determinants four and four on its two sides.
+
+These are the unresolved steps, not numerical search failures or
+an assertion that such complete actions exist. Tuple 3 stays open,
+and the next unresolved tuple is not started. The certified subcase
+data, including the explicitly labelled odd matrix relaxation, are in
+\path{tuple_03_boundary.json}.

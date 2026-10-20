@@ -1,0 +1,423 @@
+% Conditional universal theorem. This does NOT close an unrestricted tuple.
+\subsection{Every odd index-two cut has an even projected cut}
+\label{r10indextwo}
+
+The active tuple is still $(21,9,12)$. We first remove a restriction
+from the transport step, but not from the subsequent absorption step.
+Pairings below are rescaled pairings on $N$, unless specified otherwise.
+
+\begin{proposition}[Transport and the exact toral fibre product]
+\label{r10transport}
+Let $J_s=P\perp Q$ be an odd index-two half-cut of complete weighted
+charge-32 data, with $\det P=4^a$, $\det Q=4^d$ and
+$\delta=a+d+1$. Both projections of $D=N^*$ are even integral in
+the original pairing. There is an actual toral-transport vertex
+$L'=U\perp R$ on these two rational spaces. Write $n=\rank P$.
+The projections of its toral kernel are
+\[
+ A_P=P/2U,\quad A_Q=Q/2R,\qquad
+ \dim A_P=n/2-a,\quad \dim A_Q=(32-n)/2-d.
+\]
+Their quadratic functions are nonzero linear parity functions
+$p_P,p_Q$, and the full toral kernel is exactly
+\[
+ K=\{(v,w)\in A_P\oplus A_Q:p_P(v)=p_Q(w)\}.
+ \tag{R10.1}\label{r10fiber}
+\]
+These assertions do not require a unimodular side.
+\end{proposition}
+\begin{proof}
+Write $N=\ker(p_J:J_s\to\F)$ and
+$N^*=J_s^*+\Z\gamma/2$. As in round eight, $\gamma\in N$ is
+characteristic, and both projected characteristic classes are nonzero.
+The supplied mod-four characteristic-norm law, applied to each
+factor, gives $\gamma_P^2=\gamma_Q^2=0\pmod4$, because both
+factor ranks are multiples of eight. Thus
+\[
+ D_P=P^*+\Z\gamma_P/2,\qquad D_Q=Q^*+\Z\gamma_Q/2
+\]
+are even integral in the original pairing: a dual vector has original
+norm $2y^2\in2\Z$, the extra generator has norm $\gamma_P^2/2$
+in $2\Z$, and its pairing with $P^*$ is integral. The corresponding
+claims for $Q$ are identical. Lemma~\ref{projectedcut} supplies the
+transport, retaining the actual group and all phases.
+
+Since $P^*\subset U$, duality in the original pairing gives
+$2U\subset P$. Also $P\subset U$ and
+$[U:P]=2^{n/2+a}$, by determinants. Consequently
+$[P:2U]=2^{n/2-a}$. Norm divided by two on $U/2U$, restricted
+to $P/2U$, is precisely rescaled parity on $P$; its polar form is
+zero. Parity is nonzero since $P$ is odd. The same holds on $Q$.
+Transport preserves $M=N$, and $N$ is exactly the parity kernel in
+$P\perp Q$. Quotienting by $2L'=2U\perp2R$ proves
+\eqref{r10fiber}, whose dimension is $16-\delta$.
+\end{proof}
+
+The one-dimensional norm calculation still makes every half-projector
+map $J_s$ into $J_s^*$. Hence its toral elements commute with the
+action, and the exact mixed anomaly functions are
+\[
+ f_t=\mu(t)(p_P+p_Q),\qquad \mu(0)=1,\quad \mu(s)=0.
+ \tag{R10.2}\label{r10fullline}
+\]
+The last equality follows by evaluating on the odd negative side,
+where the fixed projection vanishes. Equation~\eqref{r10fiber}
+identifies the pure local singular toral subgroups as
+$\ker p_P$ and $\ker p_Q$; it does not make either entire local
+projection anomaly-free. In particular, for the open $(4,16)$ cut,
+the projected toral dimensions are $n/2-1$ and $(32-n)/2-2$.
+The rank-eight unimodular-side calculation (R9.3) cannot be reused
+without determining the additional local isometries and phases.
+
+\subsection{A common three-, four-, and five-factor cut theorem}
+\label{r10balanced}
+
+Here is a precise extension of the three-factor argument. It covers
+the three remaining tuples whenever the indicated cut form is obtained.
+Establishing this form for every remaining cut is a separate, unresolved
+step. In particular it is not asserted for an arbitrary index-sixteen
+half-cut with four-dimensional projected constraint spaces.
+
+\begin{theorem}[Balanced cut obstruction]\label{r10balancedtheorem}
+Let $m\in\{3,4,5\}$, $c=32$, $k=16-m$, and suppose complete
+weighted data admit a $B$-invariant integral unimodular lattice
+\[
+ N\subset T=T_1\perp\cdots\perp T_m\subset N^*,\qquad [T:N]=2^m.
+\]
+In $T/2T$ put $C=2N^*/2T$, and let $C_i$ be its projection on
+$T_i/2T_i$. Assume each $C_i$ is a plane with basis $v_i,w_i$
+satisfying
+\[
+ C_i\cdot C_i=0,\qquad v_i^2=w_i^2=2\pmod4,
+ \qquad p_{T_i}=v_i+w_i.
+ \tag{R10.3}\label{r10normal}
+\]
+Assume also that the reduced image on each $T_i$ is exactly
+\[
+ \{I,\ I+v_iv_i^*,\ I+w_iw_i^*,\ I+v_iv_i^*+w_iw_i^*\}.
+ \tag{R10.4}\label{r10localgroup}
+\]
+Here $v_i^*(x)=(v_i,x)\bmod2$; the four elements must be actual
+reductions of elements of $B$. Then
+\[
+                         b\le m+4,\qquad r\le20.
+\]
+Repeated labels between the factors $T_i$ are allowed. Neither the
+original character discriminants nor the phases are restricted further.
+\end{theorem}
+
+\begin{proof}
+We give the binary reduction and the small positive-lattice inputs
+explicitly. Set $B_0=\ker(B\to O(T/2T))$, $b_0=\dim B_0$, and
+$q=b-b_0$. All its half-projectors preserve $T$, so each $T_i$
+splits into unimodular $B_0$-character pieces. The rank-one operator
+$v_iv_i^*$ preserves each piece and therefore $v_i$ is supported
+on one piece. The same holds for $w_i$. Their sum is characteristic.
+Thus there is either one odd piece of rank $0\pmod4$, or two
+odd pieces each of rank $2\pmod4$. All other pieces are even
+unimodular, of rank a positive multiple of eight. The mod-four
+characteristic-norm input is used here with its original hypotheses.
+
+Identify the sum of the $m$ planes with $\F^{2m}$ using their
+displayed bases, and denote the coefficient image of $C$ by $\mathcal C$.
+It has dimension $m$, contains $\mathbf1$, and is an even code:
+the norm of a coefficient vector is twice its weight modulo four,
+and $N^*$ has integral norms. For an element of $B$, let $e\in\F^{2m}$
+record its two transvection bits on each factor. The flag code $E$
+has dimension $q$, and projects onto both bits at every factor.
+
+Put $Y=\mathcal C^\perp$ for the ordinary binary dot product.
+The pairing maps on each $T_i/2T_i$ are onto the dual of $C_i$.
+Thus the mixed polar condition $(t-1)N\subset2N^*$ gives
+\[
+ e\,Y\subset\mathcal C,\qquad
+ E\subset\mathcal M(\mathcal C):=(Y*Y)^\perp\subset\mathcal C.
+ \tag{R10.5}\label{r10flag}
+\]
+Products in this formula are coordinatewise, and $Y*Y$ means their
+linear span. The final inclusion follows by taking the same vector
+twice: $y*y=y$. In particular $q\le m$.
+
+If $q=m$, then $E=\mathcal M(\mathcal C)=\mathcal C$.
+Since $\mathbf1\in\mathcal C$, (R10.5) makes $Y\subset\mathcal C$;
+equal dimensions give $Y=\mathcal C$. Moreover $\mathcal C$ is a
+unital subalgebra of $\F^{2m}$ under coordinatewise multiplication.
+Any such algebra consists of all functions constant on the classes
+of a partition of the coordinates: products of coordinate-separating
+functions and their complements isolate each class. Its dimension is
+the number of classes. Self-orthogonality makes every class size even.
+There are $m$ classes in $2m$ coordinates, so every class is a pair.
+Consequently, in this equality case,
+\[
+                  E=\mathcal C=\text{a disjoint-pair code}.
+ \tag{R10.6}\label{r10pairs}
+\]
+No pair can be the two slots of a single $T_i$, because the local
+projection in (R10.4) has dimension two.
+
+Let $S$ of the factors have two odd pieces. The labels on their
+$2S$ pieces, counted with multiplicity, satisfy
+\[
+                         \sum x_j\otimes x_j=0.
+ \tag{R10.7}\label{r10outer}
+\]
+Indeed divide all multiplicities by two and polarize their
+doubly-even weight function. The unsplit odd pieces contribute even
+multiplicities, and even pieces contribute multiples of four.
+Their evaluation code $X$ on the $2S$ slots is therefore self-orthogonal.
+It has rank at most $S$; the other $m-S$ odd labels add at most
+$m-S$. If $t_o$ is the total odd label rank and $n_o$ the odd rank,
+\[
+ t_o\le m,\qquad n_o\ge4m,\quad 8\mid n_o,\qquad
+ b_0\le t_o+(32-n_o)/8.
+ \tag{R10.8}\label{r10budget}
+\]
+When $t_o=m$, $X$ is self-dual and all unsplit labels are independent
+of it and of each other. Binary self-dual codes of lengths at most
+ten are pair codes, or $H_8\perp I_2^{S-4}$ for $S=4,5$, where
+$H_8=\operatorname{RM}(1,3)$ and $I_2=\langle11\rangle$.
+The complete finite check below proves precisely this small statement.
+
+Two further facts will be used to retain the integral isometry
+conditions in this binary argument.
+
+First, on any split odd piece, the parity of the negative rank of
+$t\in B$ is its transvection bit. To prove this, restrict to the
+kernel of the local reduction, whose half-projectors split the piece
+unimodularly. A generator of its nontrivial reduced image has rank
+one, with the entire characteristic vector in its image. Therefore
+only one of these kernel-character pieces is odd; its characteristic
+norm is two modulo four, so its rank is even. All the other pieces
+are even of rank divisible by eight. The determinant character is
+therefore trivial on the local kernel. On the nontrivial coset both
+eigensublattices are even of determinant two, so the negative rank is
+odd. This proves the assertion for every split-piece rank, not only two.
+
+For an unsplit odd piece of rank four the corresponding parity is
+the sum of its two transvection bits. An integral unimodular lattice
+of rank at most four is $\Z^n$: Minkowski's ball bound produces a
+norm-one vector, and induction splits it off. In $\Z^4$ the two
+rank-one reductions are disjoint coordinate transpositions, since
+their two image vectors sum to the characteristic vector $1111$.
+Commutation forces signs to occur in pairs, proving the parity claim.
+
+Second, a split odd piece cannot have rank six, and an unsplit odd
+piece cannot have rank eight. In the first case a characteristic
+transvection would split it into two nonzero even determinant-two
+eigensublattices. Milgram's sum on a discriminant line makes each
+rank $1$ or $7\pmod8$; no two positive such ranks sum to six.
+For the second, every positive odd unimodular rank-eight lattice is
+$\Z^8$. Here is a derivation from retained inputs: its even sublattice
+has determinant four and integral dual norms by the mod-four
+characteristic-norm law. Its hyperbolic discriminant has an even
+unimodular neighbour, hence $E_8$. The previously verified transitivity
+on the 135 nonzero singular residues identifies the common sublattice
+as $D_8$, whose odd unimodular neighbour is $\Z^8$. In $\Z^8$ a
+rank-one reduction is a single transposition. Two such image vectors
+have total support at most four and cannot sum to $11111111$.
+
+Whenever the split label code has an $H_8$ component independent of
+the other odd labels, (R8.9) and the first parity fact give
+\[
+                  e|_{H_8}\in(H_8*H_8)^\perp=\langle\mathbf1_8\rangle.
+ \tag{R10.9}\label{r10hamming}
+\]
+Indeed restrict $B_0$ to that component and apply the triple-overlap
+identity to $t$ and two such elements. Every even piece has zero
+reduced image, splits evenly for the full $B$, and contributes an even
+negative rank. The product-code identity is checked independently.
+If $E$ is a pair code, its weight-two generators violate (R10.9) on
+any nonempty $H_8$ component. If all odd pieces constitute $H_8$,
+(R10.9) directly gives $q\le1$.
+
+For $m=3$, (R10.8) gives $b_0\le5$. A violation of $b\le7$
+requires $q=3,b_0=5,n_o=16,t_o=3$. Equality forces the split label
+code to be a pair code of length at most six. There are at most three
+distinct nonzero odd labels, which must be independent. Each then
+has triply-even multiplicity at least eight, contradicting $n_o=16$.
+
+For $m=4$, (R10.8) gives $b_0\le6$. If $b_0=6$, then
+$n_o=16,t_o=4$. At this minimum odd rank, halving the multiplicities
+gives the length-eight doubly-even rank-four code $H_8$. All eight
+pieces are split of rank two. Thus (R10.9) gives $q\le1$, excluding
+$b\ge9$.
+The only remaining way to have $b\ge9$ is $q=4,b_0=5$.
+If $n_o=24$, then $t_o=4$ and its split code is self-dual.
+The pair alternative gives at most four independent odd labels, needing
+rank at least 32. The other alternative is $S=4$, with $H_8$ on all
+split pieces, again giving $q\le1$. Thus $n_o=16,t_o=3$.
+
+The exact weight inversion at length 16 and rank three has two
+possibilities when all multiplicities are even: seven nonzero labels
+of multiplicity two and the zero label of multiplicity two, or four
+labels of multiplicity four with their sole relation the sum of all
+four. In the first case all eight pieces are split of rank two.
+Their evaluation code is the subcode of $\operatorname{RM}(1,3)$
+consisting of homogeneous linear functions, with a zero coordinate. Its product annihilator
+has no weight-two word, so a generator of the pair code $E$ is
+impossible by triple overlap.
+
+In the four-label case the products of the even code on four labels
+span $\F^4$. Triple overlap forces the negative rank on every full
+odd $B_0$-character factor to be even. At this minimum rank each
+factor is either one unsplit rank-four piece or two split rank-two
+pieces. By the preceding determinant-parity facts, each pair of flag
+slots in (R10.6) must belong to the same full character. A lone
+unsplit piece would make its two local flags equal, which is forbidden.
+Hence each character consists of two split rank-two pieces in different
+$T_i$, paired by $E$.
+
+For any nonzero quotient element, some such pair is switched, giving
+negative rank two on its rank-four full character. The $B_0$ sign
+code permits every pair of the four characters, with the two even
+rank-eight factors fixed. Weighted double overlap gives
+$m_i+m_j\in4\Z$ for every pair, with $0\le m_i\le4$. Once one
+$m_i=2$, all four equal two. Choose a linear complement of $B_0$
+in $B$. Its rank-four quotient would act on each rank-four character
+with negative rank two for all fifteen nonzero elements. The weight
+sum is $30$, whereas it must be eight times an integer character
+multiplicity. This is impossible.
+
+For $m=5$, the minimum odd rank is 20. Odd rank 24 would increase
+exactly one minimum piece by four, producing either a split rank-six
+piece or an unsplit rank-eight piece. Both were excluded above.
+Thus $n_o=32$ and $b_0\le5$. Only $q=5,b_0=t_o=5$ could give
+$b\ge10$. Now $E$ is a pair code and the split label code is
+self-dual. Its $H_8$ alternative contradicts (R10.9); its pair
+alternative leaves at most five distinct independent nonzero odd
+labels, requiring rank at least 40. This finishes all three cases.
+\end{proof}
+
+This theorem strengthens the earlier six-slot outer-product argument:
+at eight and ten slots the $H_8$ configuration really exists, so the
+old assertion about at most six distinct labels cannot be reused.
+The determinant characters and triple overlaps supply the missing
+restriction. The proof uses genuine integral isometries and necessary
+mixed polar conditions; it discards no phases to manufacture a solution.
+
+\subsection{Closing the saved alternating-matrix boundary at defect four}
+\label{r10zeronorm}
+
+\begin{theorem}[A totally singular unimodular half-cut]
+\label{r10zeronormtheorem}
+For complete weighted charge-32 data with $k=12$, suppose
+$T=J_s=T_+\perp T_-$ is unimodular and the norm-mod-four function
+on the projected four-space $C_+$ is identically zero. Then $b\le8$.
+The assertion holds for both parities of $T$. In particular the
+rank-six alternating-matrix example in round nine has no realization
+by these complete lattice data at any of the open defect-four tuples.
+\end{theorem}
+\begin{proof}
+The norm on $C_-$ is zero too, since their sum on $C$ is zero.
+Thus $H=0$, and (R8.3) makes every $A_t$ alternating. The reduced
+image is a linear space $\mathcal A\subset\operatorname{Alt}_4(\F)$,
+of dimension $q\le6$. Write
+\[
+ W=\sum_{A\in\mathcal A}\operatorname{im}A\subset\F^4,
+ \qquad w=\dim W,\qquad B_0=\ker(B\to O(T/2T)).
+\]
+The cases are $w=0,2,3,4$, and $q\le\binom w2$.
+
+Split each $T_\pm$ into unimodular $B_0$-character pieces. Because
+every reduced operator is block diagonal on these pieces, its common
+image $C_\pm W$ is stable under their projectors. It is consequently
+an orthogonal direct sum of subspaces supported on the pieces.
+In these coordinates all $A$ are block diagonal alternating matrices.
+No nonzero supported subspace has dimension one: all the matrices
+would vanish on that block, contrary to its inclusion in the common
+image. If $w=2$ or $3$, there is just one supported piece on each
+side. If $w=4$, there are at most two, and a two-piece split allows
+matrix dimension at most $1+1=2$.
+
+Suppose first $q\ge4$. Then $w=4$, and all of $C_\pm$ lies in
+one piece $V_\pm$ on each side. All other pieces are even: in the odd
+case their characteristic components vanish because $p_T\in C$,
+and in the even case this is automatic. Their full $B$ reductions
+are zero, so all full half-projectors preserve them and their negative
+ranks are multiples of eight. The negative ranks on $V_\pm$ are
+therefore divisible by four, using weighted double overlap on $T_\pm$.
+Also $\rank V_\pm$ is a positive multiple of eight, since the whole
+side and its even complement have ranks divisible by eight.
+
+An elementary integral action on a rank-eight lattice with doubly-even
+sign weights has reduced-image rank at most three. Its faithful sign
+code has dimension at most four by self-orthogonality; at dimension
+four it is self-dual and contains the all-one word. The corresponding
+negation is in the kernel modulo two, so the quotient still has rank
+at most three. Since the common matrix quotient acts faithfully on
+each $V_\pm$, here both pieces have rank at least sixteen. They
+exhaust rank 32, and $B_0$ has at most their two scalar labels. Hence
+$b\le q+2\le8$.
+
+For $w=4$, $q\le3$, there are at most four supported pieces in total.
+All odd pieces occur among them, since $p_T\in C$. Their characteristic
+vectors lie individually in the zero-norm space, so their ranks are
+$0\pmod4$. There are at most four distinct nonzero odd labels. If
+their rank is four, all four are independent and each needs triply-even
+length at least eight. If their rank is three, the total odd rank is
+at least sixteen by the first moment; ranks two and one need at least
+sixteen and eight, respectively. Counting the even pieces gives
+$b_0\le5$ in every case, and $b\le8$.
+
+For $w=3$, $q\le3$, the common image is supported on just two
+$B_0$-character pieces in total, each of rank at least six. On the
+unaffected odd pieces the exact phase columns have span at most one:
+their evaluations annihilate the three-dimensional global subspace
+$CW\subset C$. Thus their label rank is at most two. Adding the
+two supported labels gives odd label rank at most four. The usual
+rank budget allows $b_0\ge6$ only at odd rank sixteen, odd label
+rank four, and two even rank-eight factors. Walsh inversion gives
+either sixteen rank-one odd pieces (including the zero label), or
+eight rank-two odd pieces. Neither supported piece can then be odd,
+because its rank is at least six. Both would be even, leaving every
+odd label unaffected and of total rank at most two, a contradiction.
+Thus $b_0\le5$ and again $b\le8$.
+
+For $w=2$, $q=1$. The unaffected odd phase columns now span at most
+two dimensions, so their label rank is at most four. Adding the two
+supported labels gives $t_o\le6$. Weighted Liu and the rank budget
+give, at odd ranks $0,8,16,24,32$, respectively,
+\[
+ b_0\le (32-n_o)/8+\min\{6,\lfloor5n_o/16\rfloor\}
+                  \le4,5,7,7,6.
+\]
+Hence $b\le8$. Finally $w=0$ means $B=B_0$ and the full character
+envelope is integral, already excluded at $b\ge9$.
+
+The column bounds used in the last two cases are the full-phase
+formula $(1+x)(1+a)$ of round six, evaluated away from $CW$.
+The argument does not replace those functions by oscillator weights.
+\end{proof}
+
+\subsection{What is still required for tuple 4}
+\label{r10remaining}
+The balanced theorem is an exclusion for a specified cut form, not
+a proof that all determinant-256 cuts have that form. The remaining
+unrestricted families are still
+\[
+\begin{array}{c|c|l}
+ [J_s:N]&(\det P,\det Q)&\text{additional round-ten information}\\\hline
+ 2&(4,16)&\text{odd cuts transport with the exact fibre product (R10.1)}\\
+ 4&(1,16),(4,4)&\text{balanced four-factor refinements are excluded}\\
+ 8&(1,4)&\text{no exhaustive refinement theorem obtained}\\
+ 16&(1,1)&\text{the zero-norm projected four-space is excluded}
+\end{array}
+\]
+The refinement exclusion applies only when every hypothesis
+(R10.3)--(R10.4) is established; it is not attached to every cut in
+the second row. Both parities remain unresolved; at index sixteen the
+other projected norm functions have not been excluded. The rank-six
+alternating-matrix relaxation saved in round nine is now excluded by
+Theorem~\ref{r10zeronormtheorem}, independently of the balanced form.
+The balanced theorem supplies
+the same conditional exclusion at $\delta=5$, without starting a
+separate investigation of tuple 5 or tuple 9.
+
+No surviving cut has been completed to Gram matrices, integral
+isometries and full lift phases for a violating action. In particular
+no genuine phase solution, realized KILL, or two independent KILL
+verifications are claimed. The finite checks in
+\path{results/round10/cut_certificate.json} verify the small binary
+lemmas and rank arithmetic; the positive-lattice and transport steps
+are the written proofs above. The status remains
+\textbf{tuples\_closed=12/15}.

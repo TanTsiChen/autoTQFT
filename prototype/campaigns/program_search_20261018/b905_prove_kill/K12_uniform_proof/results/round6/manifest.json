@@ -1,0 +1,50 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 5,
+  "tuples_total": 15,
+  "status_line": "STATUS: OPEN; no KILL; tuples_closed=5/15",
+  "active_investigation_order": [
+    [
+      21,
+      6,
+      15,
+      1
+    ],
+    [
+      21,
+      7,
+      14,
+      2
+    ]
+  ],
+  "stopped_at": [
+    21,
+    7,
+    14,
+    2
+  ],
+  "later_exclusions_are_immediate_theorem_consequences": true,
+  "higher_glue_ranks_investigated": false,
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "conda_environment": "instrMCPdev",
+  "exact_proof_kind": "written universal proof; finite identities independently verified; no new Lean build",
+  "sha256": {
+    "results/round6/defect_one_certificate.tex": "a9d503fee89e2f6a0d5356006c3824ecd450b2e93d565dbc011b34465bfe0e44",
+    "results/round6/defect_one.json": "0185e9266908802e990f42b71fa2db157ca8b611fd2dc61e18913fe2bfd59c61",
+    "results/round6/tuple_02_boundary.tex": "3ba483f5661fe36db59644c931d65bcbe7063ad195b8b9357dc0e18628746704",
+    "results/round6/tuple_02_boundary.json": "dd6baf057d7ae9483fa38bac323aca01befe958040cae55a24ac6852df5d535e",
+    "results/round6/verification.json": "0e8b1049938a0e13c406eeda266e174397a249218703a7c9ebb86ac123fe71ef",
+    "results/round6/tuple_status.json": "2221b307e8ebcaf4fce8dbdfe6a11d129b6388b4b0e5ff71f69d61922c9725cd",
+    "results/round6/tuple_status.csv": "6d1b0d4a95bca14ebb4b7f20566878efb75452891e1b748cd7fdedde4ed09f05",
+    "scripts/round6_defect_one.py": "52354d64e081e95c87e032d57e9dc381c2ba4ec871e5bfa5fc65fd52a9ad7667",
+    "scripts/verify_round6.py": "f142d00159f369cd83518d761c072f302814eceab916034e939debaf17b3268e",
+    "scripts/round6_ledger.py": "b4e8fcf7dc4dd8110c49d17e0b87e56c7b4a8f595da447fe10f3a280e3e19e11",
+    "K12_REPORT.tex": "608b4e7ce2a23c013b3b3a51b60377eec95913d65e69eed63cfd7fd1f8ba8432",
+    "TODO.md": "069e6c27081459de8c186e41ee131d5eb0988e5e4cf8818602cce1567b4632b8",
+    "final_message.md": "7faf6c173d6abe1a057fe742a70cf9f6a22151ae2e86d4b9f798325655a8b4d5",
+    "ARISTOTLE_TARGETS.txt": "72fc5df64ebc575cf0193fff6360323e86a503d98b1220474d2f08dca03ebb83",
+    "results/K12_REPORT.pdf": "1df1b6a4fa40c64b4f777619cf99d54f33ed7a90831f175f2368acea339648d3"
+  }
+}

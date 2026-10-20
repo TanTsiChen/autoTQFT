@@ -1,0 +1,316 @@
+% Written universal proof; finite checks are in defect_three.json.
+\subsection{The last index-two boundary: retain the negation coset}
+\label{r9indexone}
+
+We use the notation and the exact phase normalization of rounds six
+through eight. All pairings on auxiliary lattices in this section are
+the rescaled pairings, unless explicitly called original pairings.
+The supplied new Lean facts retain their stated scopes: the rank-nine
+bound does not assert type zero on each $E_8$ block, and the
+block-preserving reduction does not assert that the remaining product
+case is proved. No additional Lean compilation is claimed here.
+
+\begin{lemma}[Odd index-two cuts with a unimodular side]
+\label{r9oddindexone}
+Retain the inherited lattice bounds below charge 32 and the actual
+toral-transport theorem. A complete weighted charge-32 action of rank
+greater than twenty has no odd index-two half-cut with a unimodular
+side. The determinant of its other side is unrestricted.
+\end{lemma}
+\begin{proof}
+Write $J_s=P\perp Q$, with $P$ unimodular, $[J_s:N]=2$.
+Evenness of $N$ makes it the even sublattice of $J_s$. Both sides
+are odd. The one-dimensional norm argument (R8.10) is independent
+of $\det Q$: every half-projector preserves $P$ and maps $Q$ into
+$Q^*$. In particular every mixed anomaly functional on $J_s$ is
+linear and is $\mu(t)p_{J_s}$, where $p_{J_s}$ is parity.
+
+The proof of Proposition~\ref{r8oddonesixteen} likewise does not
+use $\det Q$. Projecting $D=N^*$ to $P$ gives
+$P+\Z\gamma_P/2$, even integral in the original pairing, since
+$\gamma_P^2=0\pmod4$. Its even character factors can be peeled.
+The support of $\mu$ has codimension at most two. If $P$ is the
+positive side its odd label rank is at most one; if negative it
+has at most two distinct odd labels. Strict peeling therefore
+leaves only a negative rank-eight $P$ with two independent odd
+labels $x,y$, and
+\[
+                         \mu=(1+x)(1+y).
+\tag{R9.1}\label{r9mu}
+\]
+For a larger original rank the strict-slack inequality can only
+strengthen this reduction. Weighted overlap also makes both
+character ranks four, although that refinement is unnecessary below.
+
+Transport the even projected cut to $L'=U\perp R$, with $U=E_8$
+on the rational space of $P$. The common lattices $D$ and $M=N$
+and the full elementary action are retained. In original pairings
+\[
+ P+\Z\gamma_P/2\ \subset U,\qquad 2U\subset P,\qquad
+ A=P/2U\simeq\F^4.
+\tag{R9.2}\label{r9toralplane}
+\]
+Here $[U:P]=16$ follows from $\det(2G_P)=2^8$.
+The toral anomaly on $A$ is the nonzero linear function
+$q_A(v)=\langle v,v\rangle\bmod2=p_P(v)$; its polar form is zero.
+Projection of $M$ onto $P$ is onto, so the transported toral kernel
+projects onto all of $A$.
+
+Let $G$ be the actual projection of the action onto $V_U$.
+An element with $x=y=0$ has $\mu=1$. The exact phase formula on
+$P$ then says its phase is trivial on $P$: on a fixed character,
+$p_P+\ell=p_P$. Such a toral element lies in $P/2U$, since the
+dual of $P$ in the original pairing is $P/2$. Conversely $A$ is
+already present. Thus the toral kernel of $G$ is exactly $A$,
+and its lattice image has rank two.
+
+Restrict the full action to the preimage of the line $x=y$,
+losing just one dimension. Its local projection is
+$H=A\oplus\langle\theta\rangle$ of rank five, where $\theta$
+is any lift of full negation on $U$. Every element in
+$\theta A$ has anomaly zero: its fixed lattice has rank zero,
+and its twisted weight is $8/16=1/2$. Writing $z=p_P(v)$ gives
+the \emph{complete} local anomaly
+\[
+                    a_H(t,v)=(1+t)z.
+\tag{R9.3}\label{r9hyperbolic}
+\]
+This is a hyperbolic plane plus a three-dimensional zero radical:
+replace $t$ by $t+z$ to obtain the product $(t+z)z$.
+Quotienting that zero radical loses at most three dimensions, and
+the inherited hyperbolic absorption lemma loses at most one more.
+It produces a type-zero subgroup on $V_R$ of rank at least $r-5$.
+The rank-24 lattice bound gives $r-5\le15$, the contradiction.
+
+One must retain the negation coset in this argument. A nonzero
+linear toral anomaly by itself does \emph{not} give a saving of
+one: a nonzero linear anomaly on the other factor can cancel it.
+Equation~\eqref{r9hyperbolic} supplies the valid hyperbolic
+absorption instead.
+\end{proof}
+
+\subsection{Odd index-four cuts at determinant 64}
+\label{r9indexfour}
+
+Suppose $J_s=P\perp Q$ is odd, $[J_s:N]=4$, with determinants
+one and four. Let $B_0$ be the kernel on $J_s/2J_s^*$ and put
+$q_0=\dim(B/B_0)\le2$, as in (R8.11).
+If all $B_0$ half-projectors preserve $Q$, the determinant-four
+phase bound already gives $b\le5+2=7$.
+Otherwise choose $u\in B_0$ with unimodular half-cut
+\[
+ R=\pi_u Q\perp(1-\pi_u)Q=R_+\perp R_-,\qquad
+ T=P\perp R_+\perp R_-.
+\]
+Every element of $B$ preserves $T$, since it commutes with $s,u$.
+The lattice $T$ is odd unimodular and $[T:N]=8$.
+Set $B_1=\ker(B\longrightarrow O(T/2T))$, $b_1=\dim B_1$.
+The determinant-four cut calculation gives
+\[
+ B_1\subset B_0,\quad \epsilon:=\dim(B_0/B_1)\le1,
+ \qquad b=b_1+q_0+\epsilon.
+\tag{R9.4}\label{r9quotients}
+\]
+Indeed each $t\in B_0$ is identity on $P/2P$ and acts on $R_\pm$
+by $I+\lambda(t)c_\pm c_\pm^*$, with a common bit $\lambda$.
+Here $c=(0,c_+,c_-)$ defines the index-two sublattice
+$Q\subset R$. Both $c_\pm$ are nonzero.
+
+All $B_1$ half-projectors preserve $T$. The three-column phase
+bound of round eight applies without requiring $T$ to be a single
+half-cut. Thus $b_1\le6$. At $b_1=6$ its two boundary shapes are:
+\begin{enumerate}
+\item eight odd rank-two character factors with affine-hyperplane
+labels of rank four, and two even rank-eight factors;
+\item six odd rank-four character factors with the unique relation
+equal to their total sum, and one even rank-eight factor.
+\end{enumerate}
+Any three odd labels are independent in both shapes; in the second,
+any five are independent. These statements concern the full
+$B_1$ character factors, not a refinement by $P,R_+,R_-$.
+
+\begin{lemma}[A transvection supported on two factors]
+\label{r9supporttwo}
+If $\epsilon=1$, then $b_1\ne6$.
+\end{lemma}
+\begin{proof}
+The vector $c$ is supported on at most two full $B_1$ character
+factors, one for each rank-one operator on $R_\pm$.
+Let $C=2N^*/2T$, a three-space containing the characteristic
+vector $p$ of $T$. The exact mixed functionals $f_z$ for $z\in B_1$
+are vectors of $C$, with $f_0=p$. Evaluating on vectors annihilating
+$c$ gives a function space of dimension at most two. Its functions
+taking value one at zero number at most two. For either such phase
+column $F=(1+x)(1+a)$, all associated labels annihilate its support,
+which has codimension at most two. Therefore at most two odd labels
+from either boundary shape can share a column.
+
+In the eight-factor shape at least six odd factors miss $c$,
+which is impossible. In the six-factor shape exactly four must
+miss $c$. Their four independent labels divide into two pairs,
+and the two column support annihilators are exactly the planes
+spanned by those pairs. Each of the remaining two labels lies
+outside their four-dimensional sum.
+If on an affected factor $c_i$ and $p_i$ were independent, choose
+a linear evaluation with value zero on $c_i$ and one on $p_i$.
+It would put that factor's column in the preceding two-dimensional
+function space, forcing its label into one of the two planes.
+Thus $c_i=p_i$ on each affected factor. The two affected factors
+are distinct, so $c_i$ is precisely one of $c_+,c_-$.
+Norm preservation for the nonzero transvection says $c_i^2=2$
+modulo four. But the mod-four characteristic norm on a rank-four
+unimodular factor is zero. This contradiction proves the lemma.
+\end{proof}
+
+If $q_0\le1$, (R9.4), $b_1\le6$, and
+Lemma~\ref{r9supporttwo} already give $b\le7$.
+Suppose $q_0=2$. The norm lemma (R8.11) makes the reduced image
+on $P$ the four matrices
+\[
+ 0,\quad vv^t,\quad ww^t,\quad vv^t+ww^t,
+ \qquad v+w=p_P,\quad v^2=w^2=2\pmod4,\quad (v,w)=0\pmod2.
+\tag{R9.5}\label{r9localfour}
+\]
+The vectors $v,w$ are each supported on a single $B_1$ character
+piece of $P$. If these pieces coincide, its only odd piece has
+rank zero modulo four. If they differ, its two odd pieces each
+have rank two modulo four. All other pieces are even unimodular.
+If $\epsilon=0$, $b\ge8$ forces $b_1=6$. In either of its two
+boundary shapes, the total rank of the odd pieces of $P$ is exactly
+four: in the rank-two shape the same-piece alternative is impossible;
+in the rank-four shape the alternatives are one rank-four or two
+rank-two pieces. The even pieces contribute multiples of eight.
+This contradicts $8\mid\rank P$.
+
+It remains to treat $q_0=2$, $\epsilon=1$; here $b\ge8$ would
+require $b_1\ge5$. The following small linear-algebra calculation
+is included explicitly to cover this case.
+
+\begin{lemma}[The three-factor binary calculation]
+\label{r9tree}
+In this last case, each of $P,R_+,R_-$ has reduced image of the
+form (R9.5), with its own characteristic vector.
+\end{lemma}
+\begin{proof}
+Choose $a,c\in\F^3$ so that $Ca=p$ and $Cc=(0,c_+,c_-)$.
+They are independent: $Q$ is odd, whereas its even sublattice
+would have constraint equal to its characteristic vector.
+Take $a=e_1,c=e_3$. Let $C_i$ be the three projections of $C$,
+and $K_i=\ker C_i$. Then $K_P=\langle c\rangle$.
+Surjectivity of $N$ onto every factor gives $K_+\cap K_-=0$.
+
+The nonzero kernel transvection implies $c_\pm^2=2\pmod4$.
+Neither $R_\pm$ is even and its characteristic vector cannot equal
+$c_\pm$: otherwise the transvection has even eigensublattices of
+determinant two and odd negative rank. That negative rank is a
+triple sign intersection (or its complement), hence even by (R8.9).
+Consequently $K_\pm$ avoids all three nonzero vectors of
+$\langle a,c\rangle$. It is zero or one of the four lines outside
+that plane; there are 21 ordered pairs after excluding equal
+nonzero lines.
+
+Here is an entirely binary specification of the remaining calculation.
+Put $W_i=K_i^\perp\subset(\F^3)^*$ and
+\[
+ Y=\{(y_P,y_+,y_-):y_i\in W_i,\ y_P+y_++y_-=0\}.
+\]
+Write a reduced involution on a factor as $I+C_i A_i C_i^*$,
+where $A_i$ is symmetric on $W_i$. The mixed polar condition
+implies
+\[
+               \left.(A_P\perp A_+\perp A_-)\right|_{Y\times Y}=0.
+\tag{R9.6}\label{r9treeeq}
+\]
+This follows from $(t-1)C^\perp\subset C$; vectors supported on
+$C_i^\perp$ are killed, since $C$ contains no vector supported on
+a single factor. For the 21 pairs, solving (R9.6) gives:
+if one kernel is zero, the space of $A_P$ has dimension at most
+one. If both are nonzero, they must be distinct lines, with
+generators $k_+,k_-$. The two-dimensional $P$ image in (R9.5)
+excludes $k_++k_-=c$. The alternative $k_++k_-=a$ is also
+impossible: all three local characteristic norms are zero modulo
+four, so $Q_P(k_+)=0$, whereas (R9.5) requires value two.
+Here $Q_P+Q_++Q_-=0$ on $C$, since every vector of $N^*$ has
+integral norm. Thus
+\[
+             K_+=\langle e_2\rangle,\qquad
+             K_-=\langle e_1+e_2+e_3\rangle
+\]
+after changing $e_2$ while fixing $a,c$.
+
+Use projected coordinates $(a,b)$ on $P$, $(a,c)$ on $R_+$,
+and $(a+b,b+c)$ on $R_-$. Their Gram forms on these planes
+are zero: the characteristic coordinate has norm zero modulo four,
+the other has norm two, and pairing with the characteristic equals
+norm modulo two. Each norm function is $2z_2$.
+Encoding a symmetric matrix by $(A_{11},A_{12},A_{22})$ as a
+three-bit integer, norm preservation permits $0,3,4,7$ on each
+factor. Equation (R9.6) gives precisely
+\[
+\begin{gathered}
+ (0,0,0),\ (0,4,4),\ (3,3,3),\ (3,7,7),\\
+ (4,0,7),\ (4,4,3),\ (7,3,4),\ (7,7,0).
+\end{gathered}
+\tag{R9.7}\label{r9eight}
+\]
+There are eight elements in the actual quotient, so its projections
+onto all three factors are the full four-element images.
+The independent finite check solves (R9.6) for all 21 kernel pairs
+and reconstructs this table; it is not a lattice-genus search.
+\end{proof}
+
+Split each of the three factors into its $B_1$ character pieces.
+Lemma~\ref{r9tree} gives, in each factor, either one odd piece of
+rank zero modulo four or two odd pieces of rank two modulo four.
+There are no other odd pieces, and every even piece has rank a
+multiple of eight. Labels can repeat between the three factors;
+we do not assume otherwise.
+
+If $S$ of the factors use the two-piece alternative, the $2S\le6$
+labels of those pieces, counted with multiplicity, satisfy
+\[
+                         \sum_j x_j\otimes x_j=0.
+\tag{R9.8}\label{r9sevenslots}
+\]
+Indeed divide all character multiplicities by two and polarize
+the resulting doubly-even weight function. After cancelling repeated
+labels, a nonempty set of at most six distinct nonzero labels
+cannot satisfy this equation. For a proof, its evaluation code is
+self-orthogonal, so its rank is at most three. Ranks one and two
+are checked on their at most three nonzero columns; in rank three
+at least six columns would be needed, whereas the sum of any six
+of the seven nonzero outer products is the nonzero missing one.
+Thus every nonzero split-piece label occurs an even number of times.
+
+The nonzero odd labels therefore number at most
+$(3-S)+S=3$, including the unsplit pieces. Their total rank is at
+least twelve and is a multiple of eight after subtracting the even
+full character factors from 32. Hence it is at least sixteen,
+leaving at most two even full character factors. This gives
+$b_1\le5$. Equality would require three independent nonzero odd
+labels and odd total rank sixteen. Independent labels in a
+triply-even representation each have multiplicity at least eight,
+requiring rank at least 24. Thus $b_1\le4$, contrary to $b_1\ge5$.
+This finishes the index-four case.
+
+\begin{theorem}[Weighted defect three at charge 32]
+\label{r9defectthree}
+Under the inherited charge-at-most-24 lattice and toral-transport
+inputs, complete weighted data with $c=32$, $k=13$ have $b\le7$.
+\end{theorem}
+\begin{proof}
+Rounds seven and eight exclude integral envelopes, unimodular
+half-cuts, all nontrivial even half-cuts, and odd index-two $(4,4)$
+cuts at $b\ge8$. Lemma~\ref{r9oddindexone} excludes their last
+index-two $(1,16)$ case. The preceding argument excludes the odd
+index-four $(1,4)$ case. If there is no nontrivial half-cut, the
+supplied integral-half-projector theorem applies. These exhaust
+the determinant-64 partitions.
+\end{proof}
+
+This closes $(21,8,13)$ and, as direct consequences of the same
+theorem, $(22,9,13)$ and $(23,10,13)$. There is no surviving phase
+solution in either boundary, so there is no candidate VOA action
+to label a KILL. The argument uses the full mixed phases in
+(R9.1)--(R9.3) and in Lemma~\ref{r9supporttwo}; oscillator weights
+or the necessary binary tables alone do not establish it.

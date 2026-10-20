@@ -1,0 +1,9 @@
+CONTINUATION, round 6. Read K12_REPORT.tex, final_message.md, TODO.md and results/round5.
+
+Focus ONLY on the fifteen unrestricted weighted tuples at c = 32, ranks 21–25. Take them ONE AT A TIME, in order of increasing rank. For each tuple, either:
+- construct an explicit lattice realization (Gram matrix, image, lifts, phases) with all nonzero elements type zero, i.e. a KILL, verified by two independent methods; or
+- prove infeasibility with an exact certificate (phase-system contradiction, Milgram/discriminant obstruction, anisotropy count, or exhaustive enumeration of the finitely many character/glue patterns).
+
+Record every tuple's status in a table: tuple, method, certificate path, verdict. Work through as many as possible before stopping. Do not spend this round on higher glue ranks.
+
+Same status-line convention in final_message.md, adding "tuples_closed=<k>/15".

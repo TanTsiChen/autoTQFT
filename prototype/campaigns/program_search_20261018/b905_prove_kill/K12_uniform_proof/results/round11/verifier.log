@@ -1,0 +1,17 @@
+verified norm orbit 1/16
+verified norm orbit 2/16
+verified norm orbit 3/16
+verified norm orbit 4/16
+verified norm orbit 5/16
+verified norm orbit 6/16
+verified norm orbit 7/16
+verified norm orbit 8/16
+verified norm orbit 9/16
+verified norm orbit 10/16
+verified norm orbit 11/16
+verified norm orbit 12/16
+verified norm orbit 13/16
+verified norm orbit 14/16
+verified norm orbit 15/16
+verified norm orbit 16/16
+{"passed": true, "round": 11, "producer_imported": false, "conda_environment": "instrMCPdev", "proof_sha256": "8b98e5016635e9b82e2901bfe2a512ba3b033bab19cc58b8de43e08d6e0a00bc", "certificate_sha256": "a5f0f613682a7e52fb6d5ed361e7b11e703f9c473e7d018fa66af9e806010364", "verifier_sha256": "65c0fe10f2b6742880667867f99a840b7734206560025257c4457f32af967981", "norm_forms": 1536, "norm_orbits": 16, "elementary_subgroups": 14414, "ordered_projection_decompositions": 800, "full_exclusion": false, "KILL": false, "normal_form_proved": false, "new_subcase_theorem": "c=32, k=12, weighted, any unimodular half-cut implies b<=8", "scope": "Finite lemmas independently verified; universal lattice and phase proof is written, not Lean-compiled.", "status_line": "tuples_closed=12/15"}

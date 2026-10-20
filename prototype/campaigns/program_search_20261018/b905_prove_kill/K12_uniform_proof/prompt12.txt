@@ -1,0 +1,5 @@
+CONTINUATION, round 12. Read K12_REPORT.tex, final_message.md, TODO.md, results/round10/, results/round11/ (if present) and results/round6/tuple_status.csv.
+
+Twelve of fifteen tuples are closed. Round 11 proved every defect-four unimodular half-cut satisfies b <= 8. Remaining for (21,9,12): index-two (4,16), index-four/eight cuts; for the other two tuples (21,10,11), (22,10,12) also unrestricted defect-five cuts. The general cut normal form (local transvection-plane hypotheses, giving b <= 4 + delta) is unproved.
+
+Work continuously: do NOT stop after one lemma. Close (21,9,12), then (21,10,11) and (22,10,12), updating the ledger after each closed cut family, until all three are closed, or a genuine phase solution is found. A genuine phase solution must be constructed explicitly and tested as a lattice VOA symmetry with r > 5c/8 (a KILL, verified twice independently). Status line "tuples_closed=<k>/15".

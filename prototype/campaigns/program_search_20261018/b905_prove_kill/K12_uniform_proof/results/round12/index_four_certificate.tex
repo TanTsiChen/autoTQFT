@@ -1,0 +1,333 @@
+\subsection{Two short integral-envelope bounds}
+\label{r12integralshort}
+
+The following bounds apply to a restricted image, with the same original
+$N$ and its complete phases. They do not require the integral character
+envelope itself to be a half-cut.
+
+\begin{lemma}\label{r12smallenvelope}
+If $T$ is a half-projector-stable integral lattice containing $N$, then
+the image rank on it is at most six in either of these cases:
+\[
+ [T:N]=4,\ \det T=16;\qquad [T:N]=8,\ \det T=4.
+ \tag{R12.8}\label{r12smallpairs}
+\]
+All dual norms are assumed integral, as they are for the refinements used here.
+\end{lemma}
+\begin{proof}
+Collect the odd character pieces and the even pieces of rank four modulo
+eight. Write $n$ for their total rank and $t$ for their label rank. All
+other pieces have positive rank divisible by eight, so
+$8\mid n$ and $b_0\le t+(32-n)/8$.
+There are at most two exceptional even pieces in the first case and
+at most one in the second, by the discriminant-length budget.
+Their labels modulo the odd label span sum to zero: restrict signs to
+the kernel of all odd labels and use weights modulo eight.
+
+In the first case, two phase columns give at most six distinct nonzero
+odd labels and odd label rank at most four. Thus $t\le5$, and the
+collected code has at most eight distinct nonzero labels.
+In the second, three phase columns give at most twelve such odd labels
+and rank at most six. Its possible single exceptional label belongs
+to the odd label span, so $t\le6$, with at most thirteen nonzero labels.
+
+The collected sign code is triply even. The sparse-label lemma makes
+all its multiplicities even. After halving, it is doubly even and
+self-orthogonal. At $n=16$ its rank is at most four; at $n=24$ it
+is at most five, because a doubly-even self-dual code cannot have
+length twelve. At $n=8$ the rank is at most one, since every nonzero
+original word would have weight eight. At $n=32$, use $t\le5$ or six.
+These bounds give $b_0\le6$ in both cases.
+\end{proof}
+
+\begin{lemma}[Two active constraint components]\label{r12twosupport}
+In the determinant-four case of \eqref{r12smallpairs}, suppose a
+nonzero functional $c$ vanishing on $N$ is supported on at most two
+distinct full character pieces, and each nonzero component has norm
+two modulo four in its nonsingular quotient by twice the dual.
+Then $b_0\le5$.
+\end{lemma}
+\begin{proof}
+Assume $b_0=6$. Evaluations annihilating $c$ have phase-column span
+at most two. There are at most two columns taking value one at zero;
+each support annihilator is a plane. Denote the span of their labels
+by $U$, so $\dim U\le4$.
+
+Equality in the previous proof has three possible collected ranks.
+At $n=16,t=4$, the halved length-eight code is $H_8$: eight labels
+of original multiplicity two. The exceptional even rank-four piece
+cannot occur. At least six odd labels miss $c$, whereas each of the
+two support planes meets this affine label hyperplane in at most two
+points. This is impossible.
+
+At $n=24,t=5$, a doubly-even length-twelve rank-five code has either
+six labels of multiplicity two, or eight labels of multiplicity one
+and an independent label of multiplicity four. These are respectively
+the even code on six duplicated slots and $H_8\perp\langle1111\rangle$.
+For completeness their labeled counts are $10{,}395$ and $14{,}850$.
+Every such code contains the all-one vector. The even subspace modulo
+that vector is the minus-type orthogonal ten-space; the number of its
+maximal singular four-spaces is
+$5\cdot9\cdot17\cdot33=25{,}245$, exactly the sum of those counts.
+The two constructed families are disjoint by their column multiplicities,
+which proves coverage. The finite verifier reconstructs these codes.
+
+In the $H_8$ alternative, after restoring the original multiplicities,
+the eight affine labels again have multiplicity two. They are odd
+pieces; an exceptional even rank-four piece could only occupy the
+independent last label, which would violate its membership in the odd
+label span. As before at least six affine labels miss $c$, impossible.
+In the six-label alternative all original multiplicities are four and
+any five labels are independent. At least five labels are odd.
+Every affected odd piece has characteristic norm zero modulo four,
+so its characteristic cannot equal its norm-two $c$ component.
+An evaluation annihilating that component but not the characteristic
+therefore supplies its column in the two-dimensional restricted space.
+All odd labels would belong to $U$, contradicting their rank five.
+Here ``full character pieces'' is essential: the components supporting
+$c$ are not separately counted pieces with the same label.
+
+Finally, $n=32,t=6$ forces odd label rank six. Three independent phase
+columns have six independent defining forms. Every further column
+would be an odd sum of them; the sum of three has polar rank six and
+is not a column. There are exactly three independent label planes.
+At least one column is absent after annihilating $c$. Every odd piece
+of its rank-two label group must consequently be supported on $c$,
+with its characteristic proportional to that component. There are
+at most two such pieces, and their labels are independent. The odd
+code alone is doubly even, and the three label groups can be varied
+independently. Each of these two multiplicities is therefore divisible
+by four. Its characteristic norm is zero modulo four, contradicting
+the required norm two. This removes the final equality case.
+\end{proof}
+
+The norm of a characteristic component used here is the retained
+mod-four van der Blij congruence. It applies also to the sole
+nonunimodular piece, since its dual norms are integral.
+
+\subsection{The remaining unimodular refinements at index four}
+\label{r12fourfinite}
+
+For each refinement below put $C=2N^*/2T\simeq\F^4$ and use the
+matrix, norm, and mixed equations \eqref{r12operators}--\eqref{r12norms}.
+The index-eight and unimodular theorems now exclude any matrix whose
+image on $C^\perp$ has rank at least three. Put $h,d,q$ as in
+\eqref{r12support}, summing over all leaves.
+
+The precise kernel configurations for the finite calculation are as follows;
+$I=\langle e_3,e_4\rangle$, $c=e_3$, and $d_0=e_4$.
+\begin{enumerate}
+\item A root cut $(1,16)$ followed by an index-four cut on its second
+side has three leaves. Its kernels are $I,K_+,K_-$ with
+$K_\pm\cap I=0$ and $K_+\cap K_-=0$. For odd $T$, the characteristic
+coefficient is either outside $I$ or a nonzero member of $I$; take
+$a=e_1$ or $e_3$. All leaf ranks are multiples of four.
+\item A root cut $(4,4)$ with a further index-two cut on both sides
+has four leaves. The first kernel pair has intersection
+$\langle d_0\rangle$, each contains $d_0$ and avoids $c$; the second
+pair has intersection $\langle c\rangle$, each contains $c$ and avoids
+$d_0$. For odd $T$ take $a=e_1,e_3$, or $e_3+e_4$, according as
+the root is odd, only one even root side enlarges oddly, or both do.
+All leaf ranks are multiples of four.
+\item The chain $(1,16)$, then $(1,4)$ on its second side, then
+$(1,1)$ on the last side has four leaves. Their kernels are
+$I,K,L,M$, where
+\[
+ K\cap I=\langle d_0\rangle,\quad d_0\notin L,M,\quad
+ (L\cap M)\cap I=(L\cap M)\cap K=0.
+\]
+Only an odd root needs this chain, so take $a=e_1$.
+The first two leaf ranks are multiples of four; the last two are
+even and have equal residues modulo four. Thus their characteristic
+norms are both zero or both two. Their negative ranks need not be
+even. The verifier imposes the even-rank test only on the first two
+leaves; on the last two it imposes equality of rank parities only
+when both local eigensublattices are forced even. No fourth-overlap
+parity is assumed.
+\end{enumerate}
+
+\begin{lemma}[Refinement support table]\label{r12fourtable}
+In the first two configurations, $q\le3$ and the support bounds in
+Lemma~\ref{r12finite} hold. They also hold in the chain except for
+one orbit with $q=4,d=4,h=6,a\in D$. In that exception the four
+local common-image dimensions are $(2,2,1,1)$, and the last two
+characteristic norms are two modulo four.
+\end{lemma}
+
+The kernel-orbit and norm-assignment counts are respectively
+\[
+\begin{array}{c|rr}
+\text{configuration}&\text{orbits}&\text{norm assignments}\\\hline
+\text{three leaves},\ a=e_1&36&3369\\
+\text{three leaves},\ a=e_3&13&4770\\
+\text{two cuts},\ a=e_1&157&9242\\
+\text{two cuts},\ a=e_3&52&24572\\
+\text{two cuts},\ a=e_3+e_4&31&10395\\
+\text{chain}&1085&333665
+\end{array}
+\]
+All allowable symmetric tuples and elementary subgroups are enumerated.
+The independent implementation reconstructs the quotient maps and
+linear constraint space, then recomputes every norm assignment and
+all subgroups; the asserted support inequalities are checked on each.
+
+The phase proof following Lemma~\ref{r12finite} depends only on that
+support table and four phase columns, so it gives $b\le8$ for every
+ordinary row. In the chain exception, $t_o\le3$, hence $b_1\le5$.
+Equality requires $n_o=16,t_o=3$ and two even rank-eight pieces.
+The even-multiplicity length-sixteen profiles have either eight
+labels of multiplicity two or four of multiplicity four. The former
+needs eight active odd pieces, exceeding $h=6$.
+In the latter, every full odd character has rank four. The three
+successive cut involutions belong to $B_1$: on already separated
+unimodular leaves they reduce to the identity, and on their new leaves
+they act by scalar signs. Their signs distinguish the four leaves.
+Thus no full character crosses leaves, and every leaf rank is
+divisible by four. The two characteristic norms equal to two are
+impossible. This excludes the exceptional $q=4$ case as well.
+
+\subsection{Closing both determinant partitions}
+\label{r12fourclosure}
+
+\begin{theorem}[All defect-four index-four cuts]\label{r12indexfour}
+For complete weighted charge-32 data with $k=12$, any index-four
+half-cut, with determinants $(4,4)$ or $(1,16)$ and either parity,
+implies $b\le8$.
+\end{theorem}
+\begin{proof}
+Suppose $b\ge9$, so cuts of index eight and sixteen are already
+excluded. At the root the norm-refined two-dimensional matrix quotient
+has rank $q_0\le2$, even without a unimodular side. For $H\ne0$ this
+follows from the rank-one argument of round seven. For $H=0$, norm
+preservation gives $\operatorname{diag}A=Ae$ for the norm functional
+$2e$, a space of dimension at most two. Let $B_0$ be its kernel.
+
+First consider $(4,4)$. Every $B_0$ half-projector maps either side
+into its dual. If neither side needs a further half-cut, their full
+character envelope is integral and Lemma~\ref{r12smallenvelope} gives
+$b_0\le6$. If both need one, use the four-leaf table. For even $T$,
+the even determinant-four lemma makes the internal quotients trivial,
+so $q\le2$ and $b_1\le4$; odd $T$ is covered by the displayed table.
+
+If just one side enlarges, let $B_1\subset B_0$ be the kernel of its
+reduction on the unimodular enlargement. Then
+$\epsilon=\dim(B_0/B_1)\le1$. The resulting integral character
+envelope has determinant four and index eight over $N$, so $b_1\le6$.
+Only $q_0=2,\epsilon=1,b_1=6$ could violate $b\le8$.
+The internal constraint has two norm-two components, each supported
+on a single $B_1$ character piece. These pieces have distinct full
+labels: the internal cut involution belongs to $B_1$ and has opposite
+signs on its two sides; the root involution distinguishes the other
+root side. Lemma~\ref{r12twosupport} excludes this equality.
+
+Now consider $(1,16)$. The unimodular side is split by $B_0$.
+If the second side has an index-four $B_0$ half-cut, use the three-leaf
+table; even $T$ has kernel rank at most four and quotient at most four,
+which already suffices. If all its half-cuts have index one, apply
+Lemma~\ref{r12smallenvelope} directly.
+If the root is even, the rank-parity test on its unimodular side
+improves the norm-refined two-dimensional quotient bound to $q_0\le1$,
+as in round eight. If all cuts of the even determinant-sixteen side
+have index at most two, the unimodular-side and mutual-orthogonality
+argument of round seven makes its full envelope integral. That argument
+uses only even local overlaps, supplied here by triple overlap.
+The resulting full envelope has determinant sixteen, four, or one.
+The first two cases give $b_0\le6$ by Lemma~\ref{r12smallenvelope};
+the last gives $b_0\le7$ by four phase columns. Adding $q_0\le1$
+excludes every such even root.
+
+It remains to take an index-two cut on the odd determinant-sixteen side.
+Its factors have determinants one and four. Pass to the kernel of
+its one-dimensional reduction quotient, losing at most one dimension.
+If this kernel preserves every half-projector on the determinant-four
+factor, the resulting integral character envelope has determinant four
+and index eight over $N$. Lemma~\ref{r12smallenvelope} gives kernel
+rank at most six. The only violating boundary again has both preceding
+quotients maximal and kernel rank six. Its index-two constraint has
+two norm-two components supported on distinct full characters, one
+on each new side, so Lemma~\ref{r12twosupport} excludes it.
+This argument allows the second component to lie in the
+nonunimodular character piece.
+Otherwise refine that last determinant-four factor and use the chain
+table, including its exceptional row just excluded. These alternatives
+exhaust both determinant partitions.
+\end{proof}
+
+\subsection{The last cut index: a rank-one map space}
+\label{r12lastindex}
+
+\begin{lemma}\label{r12rankone}
+At defect four, a complete weighted charge-32 action for which every
+half-cut has index at most two has $b\le8$.
+\end{lemma}
+\begin{proof}
+Set $A=N^*/N$. First every $s\in B$ acts trivially on $A$.
+If $J_s=N$, the integral eigensplitting and $2N^*\subset N$ give
+this immediately. Otherwise write $J_s=P\perp Q$ and
+\[
+ N=\{x\in J_s:(v,x)=0\pmod2\},\qquad
+ N^*=J_s^*+\Z v/2,
+\]
+where $v\in N$, and let $Q$ be the negative side.
+The action is trivial on $J_s^*$ modulo $N$, because
+$2J_s^*\subset N$. Also $(s-1)v/2=-v_Q$ belongs to $N$:
+if $J_s$ is even, $v_Q^2$ is even; if it is odd, $v$ is
+characteristic and $v_Q^2\equiv\rank Q=0\pmod4$.
+
+Define $f_s:N/2N\to A$ by
+$f_s(x)=(s-1)x/2\pmod N$. Its rank is exactly
+$\log_2[J_s:N]\le1$. Triviality of the action on $A$ gives
+$f_{st}=f_s+f_t$. A linear space of maps of rank at most one
+has either a common image line or a common kernel hyperplane:
+the sum of $u\lambda$ and $v\mu$ has rank two if both pairs
+$u,v$ and $\lambda,\mu$ are independent. Choosing two independent
+images therefore forces the same functional for every nonzero map.
+
+If all images lie on one line, every half-cut is either $N$ or one
+fixed integral lattice $J$. Every half-projector preserves $J$.
+Indeed, when $J_t=J$ this is its defining eigensplitting; when
+$J_t=N$, commute its projector with a fixed projector producing $J$.
+Thus the full character envelope is integral, excluded at $b\ge9$
+by round nine. The zero map-space case is included.
+
+Otherwise $f_s=u_s\lambda$ for one nonzero functional $\lambda$,
+and the $u_s$ span at least two dimensions. Let
+$N_0=\ker(\lambda:N\to\F)$, an even index-two sublattice of $N$.
+For $x\in N_0$, every $\pi_sx$ lies in $N$. Commutation gives
+\[
+ u_t\lambda(\pi_sx)=u_s\lambda(\pi_tx).
+\]
+For nonzero $u_s$, choose an independent $u_t$; for zero $u_s$,
+choose any nonzero $u_t$. Thus $\lambda(\pi_sx)=0$ always, and
+every half-projector preserves $N_0$. It splits into its even
+integral full character lattices, with $\det N_0=4\det N=2^{10}$.
+
+A triply-even length-32 representation of rank at least nine must
+have an odd character multiplicity: otherwise halving all multiplicities
+gives a doubly-even length-16 code of rank at least nine, violating
+self-orthogonality. The sparse-label moment argument then requires
+at least fifteen distinct nonzero labels of odd multiplicity.
+An even integral lattice of odd rank has even determinant, since
+its Gram matrix modulo two is alternating of odd size. The character
+splitting of $N_0$ would therefore make $2^{15}$ divide its determinant,
+contradicting $\det N_0=2^{10}$.
+No assertion that $N_0$ contains $2L$ is needed or made; it is an
+auxiliary even lattice, not a newly chosen toral kernel.
+\end{proof}
+
+The same argument excludes the all-index-at-most-two case at defect
+five and $b\ge10$: its auxiliary determinant is $2^{12}$ and the
+common-image case is covered by the retained defect-five integral
+envelope theorem. It does not exclude the larger defect-five cuts.
+
+\begin{theorem}[Defect four at charge 32]\label{r12defectfour}
+Complete weighted charge-32 data with $k=12$ satisfy $b\le8$.
+Thus $(21,9,12)$ and its later consequence $(22,10,12)$ are infeasible.
+\end{theorem}
+\begin{proof}
+If $b\ge9$, round eleven excludes index sixteen, the first round-twelve
+theorem excludes index eight, and Theorem~\ref{r12indexfour} excludes
+index four. The remaining indices are at most two, contradicting
+Lemma~\ref{r12rankone}. These are all possible indices because
+$\det N=256$ and every half-cut is integral.
+\end{proof}

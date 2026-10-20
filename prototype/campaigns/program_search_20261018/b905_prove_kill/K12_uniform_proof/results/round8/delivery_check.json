@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "status_line": "tuples_closed=9/15",
+  "tuple_03_verdict": "OPEN",
+  "only_active_tuple": [
+    21,
+    8,
+    13
+  ],
+  "later_rows_unchanged": true,
+  "rendered_pages": 55,
+  "visual_inspection": "passed",
+  "full_size_pages": [
+    1,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55
+  ],
+  "pdf_sha256": "ff70a3938651894f5f3a40e7e0da3ec29e849bff07063503e8d8938de499219f",
+  "verification_sha256": "8998c49d9285f5d76827393acbb83fc6b4964a195d67a029037307c97a4509ec",
+  "new_Lean_formalization": false,
+  "KILL": false,
+  "remaining": [
+    "odd index-two (1,16), negative rank-eight unimodular side with two odd character factors",
+    "odd index-four (1,4), additional odd determinant-four cut under reduction kernel"
+  ]
+}

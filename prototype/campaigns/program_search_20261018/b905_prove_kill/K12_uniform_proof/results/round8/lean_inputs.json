@@ -1,0 +1,32 @@
+{
+  "machine_checked_as_supplied_by_user": true,
+  "source_declarations_inspected_here": true,
+  "Lean_build_rerun_here": false,
+  "declarations": [
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L.lean",
+      "sha256": "295d9df4c2e7fd6e60693bf5f0fa27b8582edecd300e5a9bde3d1afd413a7337",
+      "declaration": "B905.LatticeL.lattice_core_L_of_halfProj_defect",
+      "scope": "All half-projectors preserve M; 8r <= 3c+4k = 5c-4delta."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R10_Mod8.lean",
+      "sha256": "3fce4daca0e733c7b39a0233f180876d7d93318f44dd6a4a5f5456f41dff351d",
+      "declaration": "B905.LatticeL.R10.charRankMod8_of_even",
+      "scope": "All character projections of D are even; ranks are 0 or 4 modulo 8."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R11_Quarter.lean",
+      "sha256": "a1ed082d5942d5094b00a7421c9796f930810dcb52b6df8a2224e5b34b521c29",
+      "declaration": "B905.LatticeL.R11.typeZero_quantity_mod_four",
+      "scope": "Every order-two lift; the full shifted type quantity is divisible by 4."
+    },
+    {
+      "source_path": "<work>/b905-lean/rf15/B905L_R11_Quarter.lean",
+      "sha256": "a1ed082d5942d5094b00a7421c9796f930810dcb52b6df8a2224e5b34b521c29",
+      "declaration": "B905.LatticeL.R11.charNorm_mod_four",
+      "scope": "Integral positive A, even H=2A^-1, and an A-characteristic vector."
+    }
+  ],
+  "round": 8
+}

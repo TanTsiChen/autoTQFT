@@ -1,0 +1,88 @@
+{
+  "round": 10,
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 12,
+  "tuples_total": 15,
+  "status_line": "tuples_closed=12/15",
+  "active_tuple": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "stopped_at": [
+    21,
+    9,
+    12,
+    4
+  ],
+  "active_investigation_order": [
+    [
+      21,
+      9,
+      12,
+      4
+    ]
+  ],
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "remaining_tuples": [
+    [
+      21,
+      9,
+      12,
+      4
+    ],
+    [
+      21,
+      10,
+      11,
+      5
+    ],
+    [
+      22,
+      10,
+      12,
+      4
+    ]
+  ],
+  "remaining_active_cases": [
+    "index-two (4,16)",
+    "index-four (1,16) or (4,4), outside proved refinements",
+    "index-eight (1,4)",
+    "index-sixteen (1,1) with nonzero projected norm function"
+  ],
+  "remaining_active_parities": "both even and odd",
+  "new_full_subcase_exclusions": [
+    "defect-four unimodular half-cuts with projected norm identically zero mod4"
+  ],
+  "conditional_subcase_exclusions": [
+    "balanced m-factor cut form, m=delta=3,4,5, as explicitly defined in Theorem R10"
+  ],
+  "transport_only": "every odd index-two cut; toral parity fibre product retained, general absorption unresolved",
+  "saved_rank_six_matrix_relaxation": "excluded as a violating realization by zero-norm half-cut theorem",
+  "genuine_phase_solution_constructed": false,
+  "new_Lean_formalization": false,
+  "conda_environment": "instrMCPdev",
+  "sha256": {
+    "results/round10/tuple_status.csv": "bbefc7c6c89e347df40b1797771bdf3c7ee44bd7f086f791f2171abd287a7d10",
+    "results/round10/tuple_table.tex": "85025ed0a746a56f42d61c93426efeb042519c377c0499b20b6d284417c543f1",
+    "results/round10/cut_certificate.json": "7a898b2505533329fff59dabff16099193907b7cd1e205133a8a9c1411f5a413",
+    "results/round10/tuple_status.json": "aadfeae115a9b874a16f305d2e217e5a9bc41db7f8b2c8d6fd739ed2dd627242",
+    "results/round10/report_visual_verification.json": "36d8f1563e0b996c21617e2acab7f9bccee77fa326bb667ee66dc1e64e1760ca",
+    "results/round10/verification.json": "ab16935c11c64f7970d4278e57528178ae2ff76b759d510dd1c9ebb5296e805f",
+    "results/round10/cut_certificate.tex": "4edbd7016cca6a3dc75f546650a2cde49ee0592d88b1213dae30d237069fae13",
+    "scripts/round10_cuts.py": "6648719144625f1142da0eaa09636fa0756aa81f6af74ae23ee7d5c2bd00dacb",
+    "scripts/verify_round10.py": "f1fcc2668a3c55d3e64238433c0e0c01df454fa84e6f64a701a3ad1f0879f4d8",
+    "scripts/round10_ledger.py": "e37e1d2f2c97df02325f34a88bfc3ff7cd714c98d4f720513ff8353ea5f351f3",
+    "K12_REPORT.tex": "11997465b0de6073a3c906ab920270ef0debc78f1b2a9d75d9e2074827b8c663",
+    "TODO.md": "ead855cb14c5d1c99b6a360122ba1a6d729826569a78f602dc19c899ca643aa7",
+    "ARISTOTLE_TARGETS.txt": "b21925d0f7872074e98ec0b2cddf5e190c1fcb8349705cafa83668971fb35c73",
+    "final_message.md": "6a2c4f6347f7127166c22c30279863cb64bb11b1650ab8e8f8f8a2a5c36b35d7",
+    "results/K12_REPORT.pdf": "312b11607e61264ec3d5c76e49819ac0e13f18f60702e67a8aad6de19d1efe48",
+    "results/report_build.json": "ea8f5ecba51c0adce9fea699d202aaf8b9a419072e4177faa79b8f6bc2e4666d",
+    "results/round6/tuple_status.csv": "bbefc7c6c89e347df40b1797771bdf3c7ee44bd7f086f791f2171abd287a7d10",
+    "results/round6/tuple_status.json": "aadfeae115a9b874a16f305d2e217e5a9bc41db7f8b2c8d6fd739ed2dd627242"
+  }
+}

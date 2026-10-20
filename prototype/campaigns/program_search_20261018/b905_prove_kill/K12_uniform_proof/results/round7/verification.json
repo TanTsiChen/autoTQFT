@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "imports_producer": false,
+  "conda_environment": "instrMCPdev",
+  "matrix_cases": 32,
+  "matrix_subgroups": 85,
+  "phase_functions": 51,
+  "multiplicity_compositions": 6435,
+  "tuple_03_boundary": {
+    "verdict": "OPEN",
+    "even_cut_cases": 8,
+    "even_cut_groups": 240,
+    "rank_five_length_16_profiles": 32,
+    "proof_sha256": "1d1e00edb5fd9dc8f54651f971c63275329f26ac8729875876389eb8ae6d76e2",
+    "certificate_sha256": "24eff6b22ba27a923eefa82143c0f572b3514a5d107555b9d8b480e0ea2c9b26"
+  },
+  "proof_sha256": "4086833d8d35a03717f91917c1c89ea5fbc60cc2453c892e730959754ac291a5",
+  "certificate_sha256": "81af4ae2e1a59a627b039350279451d6354e622fbc3c5b35d238e0224d6a8d0a",
+  "lean_inputs_sha256": "9a25fcf64669ceaa3605b0917616a38256c67e5b8f1b51ab9d3c54d28bda03c8",
+  "scope": "Finite checks of identities and boundaries; universal lattice proof is the TeX certificate."
+}

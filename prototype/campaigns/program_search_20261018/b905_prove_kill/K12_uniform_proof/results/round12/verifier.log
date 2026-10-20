@@ -1,0 +1,65 @@
+{
+  "round": 12,
+  "passed": true,
+  "producer_imported": false,
+  "conda_environment": "instrMCPdev",
+  "proof_sha256": "4f8cf4438c50d380dca7072c51224f92b750ca61dc8b9db3d1079b5aad3d0ac9",
+  "verifier_sha256": "a8b9e191bad4617e41c6c24b8992480aec530ebb8a87b5663057db2f0fd9953b",
+  "cases": [
+    {
+      "characteristic": 1,
+      "kernel_pairs": 1347,
+      "kernel_orbits": 64,
+      "norm_assignments": 27470,
+      "elementary_groups": 39171,
+      "admissible_matrix_tuples": 37131,
+      "support_histogram": {
+        "(0, 0, 0, False)": 27470,
+        "(1, 1, 2, False)": 6769,
+        "(1, 2, 4, False)": 1145,
+        "(2, 2, 4, False)": 635,
+        "(1, 2, 4, True)": 688,
+        "(2, 2, 4, True)": 344,
+        "(1, 3, 6, False)": 73,
+        "(2, 3, 6, False)": 230,
+        "(3, 3, 6, False)": 31,
+        "(2, 3, 6, True)": 412,
+        "(3, 3, 6, True)": 73,
+        "(1, 3, 6, True)": 986,
+        "(2, 4, 9, True)": 132,
+        "(2, 4, 8, True)": 90,
+        "(2, 2, 3, False)": 41,
+        "(3, 3, 5, False)": 6,
+        "(2, 3, 5, False)": 22,
+        "(2, 4, 7, True)": 23,
+        "(3, 4, 7, True)": 1
+      },
+      "sha256": "69dbee0d7ee3cccd12853275ac073acfcb867099c2d3ee371c1235eef611a713"
+    },
+    {
+      "characteristic": 2,
+      "kernel_pairs": 1347,
+      "kernel_orbits": 16,
+      "norm_assignments": 38004,
+      "elementary_groups": 39757,
+      "admissible_matrix_tuples": 39388,
+      "support_histogram": {
+        "(0, 0, 0, False)": 38004,
+        "(1, 2, 4, False)": 932,
+        "(2, 3, 6, False)": 242,
+        "(3, 3, 6, False)": 24,
+        "(1, 3, 6, True)": 452,
+        "(2, 4, 9, True)": 64,
+        "(2, 4, 8, True)": 32,
+        "(2, 4, 7, True)": 6,
+        "(3, 4, 7, True)": 1
+      },
+      "sha256": "7873c712496d08e7ab6ed1fbe6d21e82370dbee94e2709c9aba022cfb195dbfe"
+    }
+  ],
+  "scope": "Independent finite coverage and support lemma; universal lattice/phase argument is the written proof.",
+  "new_closed_cut_family": "defect-four index-eight (1,4), both parities",
+  "KILL": false,
+  "full_tuple_exclusion": false,
+  "status_line": "tuples_closed=12/15"
+}

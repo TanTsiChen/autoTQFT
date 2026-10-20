@@ -1,0 +1,95 @@
+% Scope audit for the second tuple. This is not a full exclusion certificate.
+\subsection{Tuple 2: the exact remaining integrality boundary}
+\label{r6second}
+The next tuple is $(r,b,k,\delta)=(21,7,14,2)$. We stop at this
+tuple rather than starting another investigation at larger rank.
+It remains open. The following partial obstruction identifies the
+missing condition precisely.
+
+Define $N=(M,(\ ,\ )_L/2)$ as above, now with $\det N=16$, and let
+\[
+ J=\mathop{\perp}_\chi e_\chi M
+\]
+be its full rational character-projection lattice. The individual
+half-projection enlargements are integral, but this does not prove
+that their iterated character projections are integral.
+
+\begin{proposition}[An integral character envelope excludes tuple 2]
+\label{r6integralenvelope}
+If $J$ is integral in the rescaled pairing, complete weighted data
+with $c=32,k=14$ have $b\le6$.
+\end{proposition}
+\begin{proof}
+Integrality and $M\subset J$ imply $J\subset N^*\subset L$.
+Write $[J:M]=2^j$. The determinant formula gives
+$0\le j\le2$, $\det J=2^{4-2j}$, and $2J^*\subset M\subset J$.
+All dual norms of $J$ are integral, since $J^*\subset N^*$.
+Each even character factor consequently has rank $0$ or $4$ modulo
+eight. The number $a$ of factors of rank $4$ modulo eight is at most
+$2-j$: each has an anisotropic alternating discriminant of length
+at least two, and the total discriminant length is $4-2j$.
+
+On $J$, normalize the scalar character phases as in
+Theorem~\ref{r6defectonetheorem}. All mixed anomaly functionals vanish
+on $M$, so their span has dimension at most $j$. For each odd factor
+choose an odd vector. The corresponding function of the sign element
+is $F_i(s)=(1+x_i(s))(1+a_i(s))$, with $F_i(0)=1$.
+The span of these functions has dimension at most $j$, by equality
+of row and column rank. Choose a basis of at most $j$ of them.
+On the common kernel of their at most $2j$ defining linear forms,
+every basis function is one. Every other $F_i$ is a sum of an odd
+number of basis functions, because $F_i(0)=1$, and is therefore
+also one. Thus all odd labels vanish on that common kernel, proving
+that their rank is at most $2j$. For $j=0$ no odd factor can occur.
+
+Collect the odd factors and the $a$ exceptional even factors.
+Their label rank $t$ is at most $2j+a\le j+2$, and their total rank
+$n$ is divisible by eight, since every remaining character factor
+has rank a positive multiple of eight. Their induced faithful sign
+code is still weighted triply even. If $t>0$, summing its $2^t-1$
+nonzero weights gives
+\[
+ 2^{t-1}n\ \ge\ 8(2^t-1).
+\]
+For $t=1,2,3,4$, the lower bounds on $n$, rounded up to a multiple
+of eight, are $8,16,16,16$, respectively. The other factors contribute
+at most $(32-n)/8$ to the image rank. Thus the possible upper bounds
+are
+\[
+\begin{array}{c|c|c}
+j&t\text{ at most}&b\text{ at most}\\\hline
+0&2&4\\
+1&3&5\\
+2&4&6
+\end{array}
+\]
+(For $t=0$, simply use $b\le(32-n)/8\le4$.) None permits $b=7$.
+\end{proof}
+
+The missing integrality is a substantive condition. Already take four
+$D_4$ blocks with discriminant planes $A_i\simeq\F^2$, each having
+quadratic value one on its three nonzero elements. Glue by
+\[
+ H=\{(h,h,h,h):h\in\F^2\},
+ \qquad N_0=(D_4^4)_H.
+\]
+This even rank-16 lattice has determinant $4^4/4^2=16$ and integral
+dual norms. Give the four blocks the distinct labels
+$0,x,y,x+y$. Every nonidentity sign has negative rank eight, and
+each half-projection maps $N_0$ into $N_0^*$: its two retained glue
+coordinates have sum zero, which is the equation for $H^\perp$.
+Nevertheless every full character projection is $D_4^*$, which is
+nonintegral because its distinct nonzero discriminant classes pair
+to $1/2$ modulo integers. Adjoining two even unimodular rank-eight
+summands preserves determinant sixteen and gives rank 32.
+This is an auxiliary polar-data example, \emph{not} a realization
+of tuple 2, nor any claimed compatible phase action. It shows why
+the determinant and weighted-overlap argument alone cannot silently
+assert that $J$ is integral. The finite discriminant check is saved
+in \path{results/round6/tuple_02_boundary.json}.
+
+There is no exhaustive classification of the nonintegral envelopes
+with $b=7$, and no contradiction for their full phase systems in this
+round. This is why tuple 2 is marked open, not excluded. No other
+unresolved tuple was investigated after this stopping point; the
+later $k=15$ exclusions are direct consequences of tuple 1's proof.

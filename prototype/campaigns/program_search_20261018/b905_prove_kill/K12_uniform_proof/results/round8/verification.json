@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "conda_environment": "instrMCPdev",
+  "certificate_sha256": "e417ec6f5dac5b3527468f2041a8477dafe0979e2de57da9fc0fa9f1d9191fe1",
+  "proof_sha256": "4bf3453353298f6775d8eb94e61c1938bb4e21200733efcc13bb739f8cf7f6b1",
+  "even_cut_proof_sha256": "4a90bf025c270c397e4431335a3cd9dfdb97fa748ec0c8b7e873904664450d59",
+  "odd_small_cut_proof_sha256": "bcffcc0a14aefc60fdbfa3853f3cabb2132e1a55a59b8598271bf766099071a1",
+  "odd_local_boundary_sha256": "6b189a409037137b7c1ebc3ae33d975b38fc088a49b0a33cd34a4c73a54be7b6",
+  "verifier_sha256": "3d936f1f9fd9a7b6d14a6d99fec4842cafad5fca388cea330bea51af46807626",
+  "counts": {
+    "matrix_cases": 32,
+    "groups": 216,
+    "avoiding_groups": 108,
+    "order_four_transvection_groups": 12,
+    "weight_profiles_tested": 32768,
+    "valid_rank_four_profiles": 16,
+    "triangle_multiplicities_tested": 729,
+    "phase_columns": 187,
+    "triple_overlap_atoms": 8,
+    "phase_cut_evaluations": 4216
+  },
+  "scope": "Finite lemmas checked independently; universal lattice arguments are written proofs.",
+  "tuple_verdict": "OPEN",
+  "tuples_closed": 9,
+  "new_Lean_formalization": false
+}

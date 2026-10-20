@@ -1,0 +1,1 @@
+Files over 2 MB (results/round12/index_eight_a1.json, index_eight_a2.json, chain.json) are kept in the local campaign work directory; their verification summaries are included.

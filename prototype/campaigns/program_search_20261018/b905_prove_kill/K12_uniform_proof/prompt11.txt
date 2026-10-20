@@ -1,0 +1,7 @@
+CONTINUATION, round 11. Read K12_REPORT.tex, final_message.md, TODO.md, results/round10/ and results/round6/tuple_status.csv.
+
+Twelve of fifteen tuples are closed. Round 10 extended the three-factor theorem to four and five factors under local transvection-plane hypotheses (b <= 4 + delta, r <= 20), which would close all three remaining tuples if those hypotheses hold in general. So the highest-value step is: PROVE THE GENERAL CUT NORMAL FORM, i.e. that every cut arising in (21,9,12), (21,10,11), (22,10,12) satisfies the local transvection-plane hypotheses, or find the exact cut where it fails.
+
+If it fails at a specific cut, attack that cut directly ((21,9,12): index-two (4,16), index-four/eight cuts, unimodular cuts with nonzero projected norm). A genuine phase solution must be constructed explicitly and tested as a lattice VOA symmetry with r > 5c/8 — a KILL, verified twice independently.
+
+Keep updating tuple_status.csv; status line "tuples_closed=<k>/15".

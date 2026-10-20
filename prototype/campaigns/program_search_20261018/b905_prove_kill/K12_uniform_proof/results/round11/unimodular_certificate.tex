@@ -1,0 +1,410 @@
+% Universal half-cut subcase theorem, not a closure of any open tuple.
+\subsection{What is, and is not, a general cut normal form}
+\label{r11scope}
+
+The requested normal-form implication is not assumed. In particular,
+neither a four-dimensional projected constraint space nor a large
+matrix group is a plane. We instead resolve every unimodular half-cut
+at defect four, including nonzero projected norm. The remaining
+nonunimodular cuts are listed at the end of this section. No complete
+high-rank action violating the proposed normal form, and no KILL,
+is asserted.
+
+All lattices in this section use the rescaled pairing. Retain the
+complete phases and weighted sign hypothesis of Statement L. Let
+\[
+ T=J_s=T_+\perp T_-,\quad [T:N]=16,\quad
+ C=2N^*/2T,\quad \dim C=4.
+\]
+The two projected maps $C_\pm$ are injective. As in (R8.1), write
+\[
+ \bar t_\pm=I+C_\pm A_tC_\pm^*,\qquad
+ A_t=A_t^t,\quad A_tHA_t=0,\quad
+ A_{tu}=A_t+A_u+A_tHA_u.
+ \tag{R11.1}\label{r11law}
+\]
+Here $H=C_\pm^*C_\pm$. The norm refinement $Q$ on either projected
+space has polarization $2H$ and satisfies
+\[
+ Q(A_tu)=2u^tA_tu\pmod4.
+ \tag{R11.2}\label{r11norm}
+\]
+The opposite side has refinement $-Q$; this gives the same test in
+\eqref{r11norm}. For even $T$, $H$ is alternating and every $A_t$
+has even rank. For odd $T$, choose $a=e_1$ with $Ca=p_T$.
+Then $\operatorname{diag}H=Ha$, $Q(a)=0$, and $\rank A_t$ is even
+whenever $a\in\operatorname{im}A_t$. These are necessary integral
+isometry conditions, not a prescription of lift phases.
+
+Put $B_0=\ker(B\to O(T/2T))$, $q=\dim(B/B_0)$,
+$b_0=\dim B_0$, and
+\[
+ W=\sum_{t\in B}\operatorname{im}A_t,\qquad w=\dim W.
+ \tag{R11.3}\label{r11support}
+\]
+Each side splits unimodularly into its $B_0$-character pieces.
+Their labels may repeat between the two sides. The spaces $C_\pm W$
+split along these pieces: all the operators in (R11.1) are block
+diagonal, so their common image is stable under each piece projector.
+We call a piece supported if this projected common image is nonzero
+on it. There are at most $2w$ supported pieces in total.
+
+\subsection{The complete four-dimensional norm calculation}
+\label{r11finite}
+
+The following finite lemma is exhausted in
+\path{results/round11/unimodular_certificate.json}. There are 1,024
+even forms and 512 odd forms before change of basis, with seven and
+nine orbits respectively. The odd changes of basis fix $a$.
+For each representative all 1,024 symmetric matrices are tested,
+then every elementary commuting subgroup is enumerated under (R11.1).
+
+\begin{lemma}\label{r11matrixlemma}
+The following assertions hold for these groups.
+\begin{enumerate}
+\item Always $q\le6$. If $H\ne0$, then $q\le3$.
+In the odd case with $H\ne0$ and $q=3$, one has $a\in W$.
+\item If $q\ge5$, then $H=0$, $w=4$, and the matrix group has
+no nontrivial symmetric block decomposition of its four-space.
+\item If $q=4$, then $H=0$ and $w=4$, except for eight odd groups
+with $w=3$ and $a\notin W$ in the nonzero-linear-norm representative.
+In this exception the action on $W$ has no nontrivial symmetric
+block decomposition.
+\end{enumerate}
+A symmetric block decomposition means $W=U\oplus V$, both nonzero,
+with every matrix in $\operatorname{Sym}(U)\oplus\operatorname{Sym}(V)$,
+viewed as maps from the dual space. It does not mean simultaneous
+diagonalization of arbitrary endomorphisms.
+\end{lemma}
+
+The certificate explicitly enumerates all 400 unordered complementary
+proper subspace pairs in dimension four. The independent verifier
+reconstructs the norm tests using eight-dimensional isometries,
+checks all changes of basis, and proves subgroup coverage by checking
+every possible one-generator extension. Thus the list has a coverage
+certificate, not only a collection of examples.
+
+There really are non-plane groups before imposing the positive-lattice
+and phase constraints. With $H=0$, $Q(v)=2v_4$, the matrices
+\[
+ A(B)=\begin{pmatrix}B&\operatorname{diag}B\\
+                  (\operatorname{diag}B)^t&0\end{pmatrix},
+ \qquad B=B^t\in M_3(\F),
+ \tag{R11.4}\label{r11nonplane}
+\]
+form a rank-six elementary group. They have even rank, satisfy
+(R11.2), and admit no nontrivial symmetric block decomposition.
+Taking $a=e_1$ also meets the odd characteristic tests. This is an
+exact obstruction to deriving the proposed plane normal form from
+the binary equations alone. It is not an integral lattice action;
+the theorem below excludes its realization at a violating rank.
+
+\subsection{Three phase and weight facts}
+\label{r11phase}
+
+Let $n_o$ denote the sum of the ranks of odd refined character pieces,
+$t_o$ their label rank, and $h_e$ the number of even pieces. Always
+\[
+ 8\mid n_o,\qquad b_0\le t_o+h_e,\qquad
+ h_e\le(32-n_o)/8.
+ \tag{R11.5}\label{r11budget}
+\]
+The sign weights on the odd pieces alone are divisible by eight.
+
+\begin{lemma}[Few distinct labels]\label{r11few}
+In a triply-even weighted sign representation with at most fourteen
+distinct nonzero labels, every nonzero label has even multiplicity.
+If the total length is even, the zero-label multiplicity is even too.
+Consequently, at lengths sixteen and twenty-four such a representation
+has label rank at most four and five, respectively.
+\end{lemma}
+\begin{proof}
+Weighted single, double and triple overlaps make the odd-multiplicity
+label set $S$ orthogonal to every nonconstant square-free monomial
+of degree at most three. Add the zero label if $|S|$ is odd. The
+indicator of the resulting set is orthogonal also to the constant
+monomial. Binary Reed--Muller duality, obtained by summing monomials
+on the Boolean cube, puts it in degree at most $t-4$, where $t$ is
+the label-space dimension. The Boolean minimum-weight induction used
+earlier in this report gives weight at least sixteen unless the set
+is empty. For $t<4$ all functions are already tested and the same
+conclusion holds. Thus a nonempty $S$ has size at least fifteen.
+
+Divide the even multiplicities by two. The resulting binary sign
+code is doubly even, hence self-orthogonal. Its length is eight or
+twelve. Length eight gives rank at most four. Rank six at length
+twelve would be a doubly-even self-dual code, whose length must be
+divisible by eight. For completeness, Poisson summation on the
+binary cube, or the MacWilliams identity at $(1,i)$, gives the factor
+$\exp(\pi i n/4)=1$ for a doubly-even self-dual length-$n$ code.
+It is $-1$ at $n=12$. Thus the second rank bound is five.
+\end{proof}
+
+\begin{lemma}[Four phase columns]\label{r11fourphase}
+For the reduction kernel of an integral unimodular $T$ with
+$[T:N]=16$, one has $b_0\le7$.
+\end{lemma}
+\begin{proof}
+The exact scalar phase normalization (R6.4) supplies columns
+$F_i=(1+x_i)(1+\ell_i)$, taking value one at zero, whose span
+has dimension at most four. Their support annihilators have dimension
+at most two and contain their labels. Thus $t_o\le8$.
+
+We claim $t_o\ge7$ requires $n_o\ge32$, and $t_o=8$ requires
+$n_o\ge48$. Choose four independent columns; fewer cannot span
+seven label dimensions. The sum of their annihilators has dimension
+at least seven. A further column would be an odd sum of basis columns,
+hence a sum of three. Any three of the annihilators span dimension
+at least five; the alternating polar form of their sum has rank
+at least four. If one is a line, the other two independent planes
+already give rank four. Such a sum cannot be a phase column.
+Only the four selected columns therefore occur.
+
+For eight label dimensions their four rank-two label groups are
+independent and each needs triply-even length at least twelve.
+For seven label dimensions either the groups are independent of
+dimensions $2,2,2,1$, needing length at least $44$, or they are four
+planes with a unique relation. A relation meeting two planes gives
+an independent rank-three union of length at least fourteen, plus
+two rank-two groups of length at least twelve, totaling $38$.
+If it meets three or four planes, write it as $\sum u_i=0$,
+and complete each participating plane with $v_i$. The $v_i$ are
+independent of the $u_i$ and of each other. Varying $v_i$ alone
+forces at least eight coordinates in its group. The respective
+lower bounds are $24+12=36$ and $32$. This proves the claim.
+
+The weighted Liu bound gives $t_o\le\lfloor5n_o/16\rfloor$.
+At odd lengths $0,8,16,24,32$, (R11.5) and the claim give
+$b_0\le4,5,7,7,7$, respectively. Even $T$ gives $b_0\le4$.
+No phase equation has been replaced by an oscillator-only condition.
+\end{proof}
+
+\begin{lemma}[Supported characteristic vectors]\label{r11supportbudget}
+Suppose $T$ is odd.
+If $a\in W$, then $t_o\le w$ and $b_0\le6$; for $w\le3$,
+$b_0\le5$.
+If $a\notin W$ and $w=3$, then $t_o\le5$.
+If $a\notin W$, $w=2$ and $q=2$, then $t_o\le6$ and there
+are at most ten distinct nonzero odd labels.
+\end{lemma}
+\begin{proof}
+Every image of $A_t$ is $H$-isotropic, by $A_tHA_t=0$.
+Their span $W$ consequently consists of even-norm vectors, although
+its bilinear form need not be zero. A one-dimensional supported
+block acts by a nonzero rank-one transvection; norm preservation
+forces its generator to have norm two modulo four.
+
+If $a\in W$, every odd piece has its characteristic vector in its
+supported space, and hence has even rank. A rank-$2$-modulo-$4$
+odd piece costs at least one supported dimension, and a
+rank-$0$-modulo-$4$ odd piece costs at least two. Write their
+numbers as $h_2,h_0$. Then $h_2+2h_0\le2w$. Dividing sign weights
+by two and polarizing gives
+\[
+             \sum_{\text{rank }2\bmod4}x_i\otimes x_i=0.
+ \tag{R11.6}\label{r11outer}
+\]
+The evaluation code on these $h_2$ slots is self-orthogonal. Thus
+$t_o\le h_2/2+h_0\le w$. First moments and (R11.5) give the
+stated bounds for $b_0$.
+
+In general, restrict the full phase functionals to evaluations
+annihilating $CW\subset C$. Their column space has dimension at
+most $4-w$. If an odd piece's characteristic component is outside
+its supported space, an evaluation annihilating that space and
+taking value one on the characteristic gives such a column.
+Let $U$ be the span of all labels supplied this way. For $w=3$
+there is just one column with value one at zero, so $\dim U\le2$.
+For $w=2$ there are at most two such columns, so $\dim U\le4$,
+with at most six distinct nonzero labels on wholly unsupported pieces.
+
+Every odd piece with label outside $U$ has its characteristic in
+the supported space and has even rank. Restrict the sign action
+to $\ker U$ and apply (R11.6) to these pieces. It gives label rank
+at most $w$ modulo $U$, proving $t_o\le2+3$ or $4+2$.
+When $w=2,q=2$, the two supported dimensions on each side
+allow at most four supported pieces. At most four odd labels
+are supported, in addition to the at most six unsupported labels.
+\end{proof}
+
+\subsection{Excluding all unimodular half-cuts at defect four}
+\label{r11main}
+
+\begin{theorem}\label{r11unimodular}
+For complete weighted charge-32 data with $k=12$, if any half-cut
+$J_s$ is integral unimodular, of either parity and with any projected
+norm refinement, then $b\le8$ and $r\le20$.
+\end{theorem}
+\begin{proof}
+For $q\ge5$, Lemma~\ref{r11matrixlemma} makes $C_\pm W$ supported
+on a single character piece $V_\pm$ on each side. All other pieces
+are even, since $a\in W$ in the odd case. Their full reductions
+are zero, so they split unimodularly for the full $B$, contributing
+negative ranks divisible by eight. Each $V_\pm$ has rank divisible
+by eight and all its sign weights are divisible by four, using
+weighted double overlap with $s$.
+
+A doubly-even sign action on a rank-eight lattice has image rank
+at most four by self-orthogonality. At rank four its code is self-dual
+and contains the all-one word; negation reduces to the identity
+modulo two. Thus its reduced image has rank at most three.
+Here each $V_\pm$ carries the faithful quotient of rank $q\ge5$,
+so both have rank at least sixteen. They exhaust rank 32, giving
+$b_0\le2$ and $b\le q+2\le8$. For even $T$ this finishes the proof,
+because otherwise $q\le4$ and $b_0\le4$.
+
+Assume now $T$ odd. If $q\le1$, Lemma~\ref{r11fourphase} suffices.
+If $a\in W$ and $w\le3$, Lemma~\ref{r11supportbudget} gives
+$b_0\le5$, and the matrix lemma gives $q\le3$.
+We next treat $w=4$, so necessarily $a\in W$.
+Only $q\le4$ remains, and $b_0\le6$.
+
+If $b_0=6$, (R11.5) forces $n_o=16,t_o=4$. The even-multiplicity
+length-sixteen inversion gives eight distinct affine-hyperplane
+labels, each of multiplicity two: their code is $H_8$. Each is a
+single odd rank-two piece. They use all eight supported dimensions;
+the even pieces have zero full reduction. Let $e$ be the eight
+transvection bits. The determinant character on each odd rank-two
+piece is its bit. Triple overlap with two elements of $B_0$ gives
+\[
+                      e\in(H_8*H_8)^\perp=\langle\mathbf1\rangle.
+ \tag{R11.7}\label{r11hamming}
+\]
+Hence $q\le1$, a contradiction to $b\ge9$.
+
+The only further boundary with $w=4$ is $q=4,b_0=5$.
+The same argument removes $n_o=16,t_o=4$. At $n_o=24,t_o=4$,
+equality in (R11.6) uses all eight supported dimensions. The
+self-dual code on the $h_2\le8$ slots is a pair code or $H_8$.
+The pair case has at most four independent nonzero odd labels,
+each requiring length at least eight, exceeding 24. The $H_8$ case
+again satisfies (R11.7): on any characteristic rank-one transvection
+piece the determinant character equals its bit, by the integral
+eigensublattice argument in round ten. Thus it too has $q\le1$.
+
+It remains that $n_o=16,t_o=3$. The even-multiplicity inversion
+has exactly two shapes: seven nonzero labels and the zero label,
+each of multiplicity two; or four labels of multiplicity four,
+with their unique relation equal to the sum of all four.
+In the first shape all eight pieces are odd rank two. In the second,
+each full odd character is one rank-four piece or two rank-two
+pieces. Their minimum supported dimensions use all eight available
+dimensions. An odd unimodular rank-four piece is $\Z^4$; its
+isotropic supported plane contains the characteristic vector and
+is generated by two disjoint weight-two vectors. The rank-two
+pieces are $\Z^2$. Thus both shapes have eight norm-two
+transvection slots, regardless of whether a local group realizes
+its two bits separately.
+
+Let $\mathcal C\subset\F^8$ be the coefficient image of $C$ in
+these slots, and $E$ the flag code. The code $\mathcal C$ has
+dimension four and contains the all-one word; $\dim E=q=4$.
+The same mixed polar calculation as (R10.5) gives
+\[
+ E\subset ((\mathcal C^\perp)* (\mathcal C^\perp))^\perp
+ \subset\mathcal C.
+\]
+Since $\dim E=4$, the unital-algebra argument in round ten makes
+$E=\mathcal C$ a disjoint-pair code. In the seven-label shape the
+label-product annihilator has no weight-two word, contradicting a
+generator of $E$.
+
+In the four-label shape, the products of the even four-coordinate
+code span $\F^4$. Triple overlap forces even negative rank on
+each full odd character. Therefore each flag pair belongs to a
+single full character. A switched pair gives negative rank exactly
+two on that rank-four character, including when it is a single
+unsplit $\Z^4$ piece. The two even labels are independent modulo
+the odd label rank, since $b_0=5$. Weighted double overlap with
+every pair of odd-character flips, fixing the even pieces, gives
+$m_i+m_j\in4\Z$. Once one $m_i=2$, all four equal two.
+A rank-four complement to $B_0$ would then have weight two on
+each rank-four character at all fifteen nonzero elements. Its
+weight sum is $30$, which cannot be eight times an integer
+character multiplicity. This excludes the final $w=4$ boundary.
+
+Now suppose $a\notin W$. For $w=2,q=2$, the support lemma gives
+$t_o\le6$ and at most ten odd labels. Lemma~\ref{r11few} and
+(R11.5), at $n_o=0,8,16,24,32$, give $b_0\le4,4,6,6,6$.
+Thus $b\le8$. The cases $w\le1$ already have $q\le1$.
+
+For $w=3$ there are at most six supported odd labels and three
+unsupported ones. Lemma~\ref{r11few} makes the full odd
+multiplicities even. The support lemma gives $t_o\le5$, hence
+$b_0\le6$. If $q\le2$ this suffices.
+At $q=3,b_0=6$, the boundaries are $n_o=16,t_o=4$ and
+$n_o=24,t_o=5$.
+In the first, the eight affine $H_8$ labels have multiplicity two.
+At most two belong to the plane $U$. The other six have their
+characteristic vectors in the supported space, are single odd
+rank-two pieces, and use all six supported dimensions. Triple
+overlap on the eight full characters again gives their determinant
+parities in $\langle\mathbf1\rangle$. In particular the six
+nonzero reduced bits must all agree, forcing $q\le1$.
+This conclusion allows arbitrary determinant parities on the other
+two characters; it does not incorrectly set them to zero.
+
+In the second boundary, $\dim U=2$ and the label rank modulo $U$
+is three. Equality in the supported-dimension budget uses all six
+dimensions on odd pieces whose labels are outside $U$. The
+self-dual code on at most six rank-$2$-modulo-$4$ slots is a pair
+code. There are therefore at most three nonzero quotient labels;
+they are independent and each requires odd length at least eight
+on restriction to $\ker U$. But $a\notin W$ forces at least one
+additional odd piece whose characteristic is outside the supported
+space and whose label lies in $U$. Thus $n_o>24$, a contradiction.
+
+Finally let $w=3,q=4$. The matrix lemma makes the supported space
+indecomposable, with just one supported piece $V_\pm$ on each side.
+Each has rank at least six, since its supported three-space is
+totally isotropic ($H=0$). There are at most five distinct odd labels
+and $t_o\le4$: at most two supported labels in addition to $U$.
+At $n_o=16$ the possible rank-three or rank-four even-multiplicity
+profiles have all multiplicities at most four. Neither $V_\pm$
+could then be odd, leaving all odd labels in $U$ and rank at most two.
+At $n_o=24$, a boundary $b_0\ge5$ requires $t_o=4$, so both
+$V_\pm$ are odd with labels independent modulo the two-dimensional
+$U$. Each consequently has rank divisible by eight. The remaining
+odd pieces must carry a rank-two triply-even representation and need
+length at least twelve, giving $n_o\ge8+8+12=28$. At $n_o=32$,
+$t_o\le4$ gives $b_0\le4$ directly. Hence always $b_0\le4$
+and $b\le8$. This exhausts the matrix lemma and proves the theorem.
+\end{proof}
+
+The proof is stronger than applying the balanced-plane theorem to
+a presumed refinement. In particular it covers even cuts and the
+indecomposable rank-six matrix family (R11.4), and in its four-label
+boundary it explicitly allows an unsplit piece whose two local flags
+are always equal.
+
+\subsection{Exact remaining frontier and verification scope}
+\label{r11frontier}
+
+For $(21,9,12)$ and, as an immediate consequence, $(22,10,12)$,
+the nontrivial cut frontier is now
+\[
+\begin{array}{c|c|l}
+[J_s:N]&(\det T_+,\det T_-)&\text{current conclusion}\\\hline
+2&(1,64)&\text{excluded in both parities, round nine}\\
+2&(4,16)&\text{open in both parities}\\
+4&(1,16),(4,4)&\text{open outside proved refinements}\\
+8&(1,4)&\text{open outside proved refinements}\\
+16&(1,1)&\text{excluded in both parities, every norm form}
+\end{array}
+\]
+The full character envelope is nonintegral, and the all-index-one
+case is excluded as before. The unresolved general normal form is
+therefore now a problem about the three displayed nonunimodular cut
+indices at defect four, as well as the unrestricted defect-five cuts.
+We have not constructed a cut from complete data at any remaining
+tuple that violates the normal form. The explicit non-plane object
+(R11.4) is only a matrix relaxation, and has just been excluded as
+a violating realization.
+
+The independent checks cover the finite matrix lemma, support-space
+decompositions, short weight profiles, small self-dual codes, phase
+length bounds, and product-code identities used above. They do not
+classify all positive lattices or solve the remaining phase systems.
+The universal lattice and phase arguments are the written proof;
+no new Lean formalization is claimed. All three unrestricted tuples
+remain \textbf{OPEN}, and \textbf{tuples\_closed=12/15}.

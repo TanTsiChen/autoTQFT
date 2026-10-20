@@ -1,0 +1,57 @@
+{
+  "round": 12,
+  "passed": true,
+  "producer_imported": false,
+  "conda_environment": "instrMCPdev",
+  "proof_sha256": "6315e763f4f55f26c4fd7dc61864a1d804d1c966deb595d19bacdfd05a9b0006",
+  "producer_certificate_sha256": "25490f2b744cb21f35558a225300e0363aad0d45ea5381f335a4f088ee900442",
+  "verifier_sha256": "31321d30260d9df28854c8c56cf2cdee2e59e4e9b8d5f70850a76d89516ffe8d",
+  "checks": {
+    "quadratics": {
+      "polar_forms": 32768,
+      "polar_rank_histogram": {
+        "0": 1,
+        "2": 651,
+        "4": 18228,
+        "6": 13888
+      },
+      "affine_four_flats": 2604,
+      "quadratic_functions_covered": 4194304
+    },
+    "codes": {
+      "fourier_profiles": 31,
+      "affine_support_checks": {
+        "4": 1820,
+        "12": 1820
+      },
+      "rank6_codewords": 64,
+      "rank10_codewords": 1024
+    },
+    "local_matrices": {
+      "norm_forms": 12,
+      "elementary_groups": 21,
+      "coverage": "all norm tables and all subsets of each legal matrix set"
+    },
+    "phases": {
+      "doubly_even_constraint_lines": 16511,
+      "even_constraint_planes": 8255,
+      "scalar_phase_identity_checks": 262144
+    },
+    "semispin": {
+      "parameter_budgets": 122,
+      "quadratic_anisotropic_checks": 1072,
+      "even_weight_quotient_polar_rank": 14
+    }
+  },
+  "central_cut_partitions": 12,
+  "scope": "Independent finite inputs and coverage; the universal lattice/phase/VOA argument is the written proof.",
+  "full_tuple_exclusion": true,
+  "excluded_tuple": [
+    21,
+    10,
+    11,
+    5
+  ],
+  "KILL": false,
+  "status_line": "tuples_closed=15/15"
+}

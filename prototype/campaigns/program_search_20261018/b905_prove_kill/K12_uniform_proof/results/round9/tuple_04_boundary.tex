@@ -1,0 +1,131 @@
+\subsection{A general index-two lemma, in both parities}
+\label{r9generalcut}
+
+The odd-cut absorption argument has a useful even counterpart. Together
+they apply to every remaining tuple, without treating those tuples in
+parallel or assuming a classification of their lattices.
+
+\begin{theorem}\label{r9indexoneboth}
+Under the same inherited lower-charge and transport inputs, a weighted
+charge-32 violation has no index-two half-cut with a unimodular side,
+of either parity and at any toral defect.
+\end{theorem}
+\begin{proof}
+The odd case is Lemma~\ref{r9oddindexone}. Suppose $J_s=P\perp Q$
+is even, with $P$ unimodular, and $[J_s:N]=2$. In the rank-one
+matrix reduction, a nonzero bit on $P$ would give even eigensublattices
+of determinant two and odd negative rank. Weighted double overlap
+makes that rank divisible by four, a contradiction. Consequently all
+half-projectors preserve $P$ and map $J_s$ into $J_s^*$.
+
+All toral elements from $J_s$ commute with the original group. Their
+exact mixed anomaly functions are linear on $J_s$, vanish on $N$,
+and therefore have the form $f_t=\mu(t)v$, where $v$ is the nonzero
+functional defining $N\subset J_s$. Now $\mu(0)=0$, since $J_s$
+is even. Its restriction to $P$ is nonzero as a functional $v_P$,
+because $N$ projects onto both sides. Split $P$ into its even
+unimodular character factors, and choose a vector in one of them
+with $v_P$ value one. Phase normalization gives
+\[
+                         \mu(t)=(1+x(t))\ell(t)
+\tag{R9.9}\label{r9evenline}
+\]
+for linear $x,\ell$. Restrict the image to $\ker\ell$, losing
+at most one dimension. All $f_t$ now vanish on $J_s$.
+
+Adjoin its toral involutions. They are singular, commute with the
+restricted action, and preserve every type-zero condition. This
+increases the toral rank by one and produces a faithful complete
+action of total rank at least the original rank. Its common lattice
+is $M'=J_s$ and its dual is $D'=J_s^*$ in the rescaled pairing.
+For any character factor $P_i$ of $P$, the projection of $D'$ is
+exactly $P_i$, even in the original pairing. Transport and strict
+peeling now remove this proper rank-at-least-eight piece, whose
+image rank is at most one. This contradicts the lower-charge bounds.
+No phase extension is inferred from a polar condition: (R9.9) is
+what validates the added toral involution.
+\end{proof}
+
+\subsection{Integral envelopes at the remaining toral defects}
+\label{r9integralremaining}
+
+\begin{proposition}\label{r9integral45}
+If the full character envelope is integral, complete weighted data
+at charge 32 satisfy $b\le8$ when $k=12$, and $b\le9$ when $k=11$.
+Thus integral envelopes cannot realize any of the three remaining
+weighted tuples.
+\end{proposition}
+\begin{proof}
+Put $\delta=16-k$, $[J:N]=2^j$, $0\le j\le\delta$.
+There are at most $\delta-j$ even factors of rank four modulo
+eight, and the odd labels span at most $2j$ dimensions by the
+exact phase-column bound. Collect these two sorts of factors.
+Their label rank is at most $\delta+j$, and their total rank $n$
+is a multiple of eight. The other factors contribute at most
+$(32-n)/8$ labels. The collected sign code is triply even, so the
+supplied weighted Liu theorem gives
+\[
+ b\le(32-n)/8+\min\{\delta+j,\lfloor5n/16\rfloor\}.
+\tag{R9.10}\label{r9integralledger}
+\]
+For $\delta=4$ and $n=0,8,16,24,32$, the respective bounds are
+$4,5,7,8,8$. This excludes $b\ge9$.
+
+For $\delta=5$, the same bounds exclude $b\ge10$ unless
+$j=5$, $n=32$, and the odd label rank is ten. The lattice $J$
+is then odd unimodular and its phase columns span at most five
+dimensions. Equality in $t_o\le2j$ forces five basis columns with
+ten independent defining linear forms. Any other column is a sum
+of an odd number of them. A sum of at least three has polar rank
+at least six, so cannot be a product of two affine linear forms.
+There are exactly five independent rank-two label groups. Each
+can be varied with the others zero and needs triply-even length
+at least twelve. Their total length is at least sixty, contradicting
+the available 32. Thus $b\le9$ also in this last case.
+\end{proof}
+
+\subsection{Tuple 4: the determinant-256 frontier}
+\label{r9fourth}
+We next investigate only $(r,b,k)=(21,9,12)$. The general lemmas
+above have immediate subcase consequences for later rows, but do
+not close them. Here $\det N=256$ and the possible nontrivial cut
+partitions are
+\[
+\begin{array}{c|c|l}
+[J_s:N]& (\det P,\det Q)&\text{round-nine conclusion}\\\hline
+2&(1,64)&\text{excluded in both parities}\\
+2&(4,16)&\text{open in both parities}\\
+4&(1,16),(4,4)&\text{open in both parities}\\
+8&(1,4)&\text{open in both parities}\\
+16&(1,1)&\text{open in both parities}
+\end{array}
+\]
+The table is exhaustive because each factor has elementary alternating
+discriminant, hence determinant a power of four. Integral full
+envelopes are excluded by Proposition~\ref{r9integral45}; the
+all-index-one case is also covered by the supplied half-projector
+theorem. A nonintegral envelope and at least one of the open cut
+partitions are therefore necessary.
+
+There is a concrete reason not to reuse the previous quotient bound
+without a new argument. For an odd unimodular half-cut, take the
+four-dimensional constraint space with characteristic coefficient
+$a=e_1$, $H=0$, and norm refinement $Q=0$. All 64 alternating
+four-by-four binary matrices satisfy
+\[
+ AHA=0,\quad A\star B=A+B,\quad Q(Au)=2u^tAu=0\pmod4.
+\]
+Their ranks are even, including whenever $a$ belongs to their image.
+They form an elementary group of rank six; the rank distribution is
+$1,35,28$ at ranks $0,2,4$. This meets the binary norm and
+characteristic-image parity tests used at defect three. It does
+\emph{not} specify an integral isometry lift, a positive lattice,
+or the complete phase functions. In particular it is not a genuine
+phase solution and supplies no KILL. The remaining work must impose
+those additional data, or prove a stronger universal odd-cut lemma.
+
+The finite checks in \path{tuple_04_boundary.json} cover (R9.9),
+the integer bounds (R9.10), the polar-rank equality argument, the
+determinant partitions, and all 4,096 products in this binary
+relaxation. Tuple 4 remains \textbf{OPEN}. We have not started the
+separate $(21,10,11)$ or $(22,10,12)$ investigations.

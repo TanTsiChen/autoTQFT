@@ -1,0 +1,10 @@
+CONTINUATION, round 7. Read K12_REPORT.tex, final_message.md, TODO.md and results/round6/tuple_status.csv.
+
+Five of the fifteen tuples are closed. Continue with the remaining ten, ONE AT A TIME, starting with (r, b, k) = (21, 7, 14), which is open at the nonintegral-projection case. For the nonintegral-projection case use the Lean-verified facts:
+- Statement L holds under integral half-projectors with a toral defect (8r ≤ 5c − 4δ);
+- (Mod8) follows from projected evenness;
+- the type-zero quantity is automatically ≡ 0 mod 4;
+- the mod-4 van der Blij congruence holds.
+Also use your determinant-four method.
+
+Keep updating tuple_status.csv. Same status-line convention: "tuples_closed=<k>/15".

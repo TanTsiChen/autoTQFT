@@ -1,0 +1,17 @@
+{"odd": 0, "H_code": 0, "orbit_size": 1, "quotient_rank_histogram": {"0": 1, "1": 63, "2": 651, "3": 1395, "4": 651, "5": 63, "6": 1}}
+{"odd": 0, "H_code": 256, "orbit_size": 105, "quotient_rank_histogram": {"0": 1, "1": 19, "2": 33, "3": 6}}
+{"odd": 0, "H_code": 0, "orbit_size": 15, "quotient_rank_histogram": {"0": 1, "1": 63, "2": 651, "3": 1395, "4": 651, "5": 63, "6": 1}}
+{"odd": 0, "H_code": 352, "orbit_size": 420, "quotient_rank_histogram": {"0": 1, "1": 19, "2": 25, "3": 4}}
+{"odd": 0, "H_code": 40, "orbit_size": 280, "quotient_rank_histogram": {"0": 1, "1": 15, "2": 9}}
+{"odd": 0, "H_code": 256, "orbit_size": 35, "quotient_rank_histogram": {"0": 1, "1": 19, "2": 33, "3": 6}}
+{"odd": 0, "H_code": 366, "orbit_size": 168, "quotient_rank_histogram": {"0": 1, "1": 15, "2": 5}}
+{"odd": 1, "H_code": 0, "orbit_size": 1, "quotient_rank_histogram": {"0": 1, "1": 63, "2": 651, "3": 1395, "4": 651, "5": 63, "6": 1}}
+{"odd": 1, "H_code": 256, "orbit_size": 21, "quotient_rank_histogram": {"0": 1, "1": 23, "2": 39, "3": 6}}
+{"odd": 1, "H_code": 520, "orbit_size": 56, "quotient_rank_histogram": {"0": 1, "1": 7, "2": 7, "3": 1}}
+{"odd": 1, "H_code": 0, "orbit_size": 7, "quotient_rank_histogram": {"0": 1, "1": 103, "2": 1431, "3": 2923, "4": 903, "5": 69, "6": 1}}
+{"odd": 1, "H_code": 352, "orbit_size": 28, "quotient_rank_histogram": {"0": 1, "1": 27, "2": 41, "3": 4}}
+{"odd": 1, "H_code": 552, "orbit_size": 168, "quotient_rank_histogram": {"0": 1, "1": 5, "2": 2}}
+{"odd": 1, "H_code": 652, "orbit_size": 168, "quotient_rank_histogram": {"0": 1, "1": 11, "2": 13, "3": 1}}
+{"odd": 1, "H_code": 256, "orbit_size": 7, "quotient_rank_histogram": {"0": 1, "1": 31, "2": 51, "3": 6}}
+{"odd": 1, "H_code": 670, "orbit_size": 56, "quotient_rank_histogram": {"0": 1, "1": 9, "2": 4}}
+{"orbits": 16, "subgroups": 14414, "status_line": "tuples_closed=12/15"}

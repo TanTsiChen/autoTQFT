@@ -1,0 +1,425 @@
+\subsection{Rigidity of the rank-ten sign representation}
+\label{r12rigidity}
+
+\begin{lemma}\label{r12code24}
+A triply-even binary code of length at most 24 has dimension at most
+six. At dimension six, after padding with zero coordinates to length
+24, it is $\operatorname{RM}(1,4)\perp\langle1^8\rangle$.
+\end{lemma}
+\begin{proof}
+First take dimension six and let $S\subset\F^6$ be the labels of
+odd column multiplicity, including the zero label. The single, double,
+and triple overlap identities, together with even total length, make
+its indicator orthogonal to every monomial of degree at most three.
+Reed--Muller duality puts this indicator in degree at most two.
+The possible quadratic weights at most 24 are $0,16,24$.
+These facts follow either by splitting off hyperbolic pairs in the
+polar form, or from the exhaustive quadratic truth-table check below.
+
+At weight zero all multiplicities are even. Halving gives a doubly-even
+length-12 rank-six code, impossible by the length obstruction for a
+doubly-even self-dual code. At weight 24 all columns are distinct.
+Let $e\in\{0,1\}$ indicate the zero column and let $z=A_{24}$.
+There is at most one word of weight 24. First moments give
+\[
+ A_{16}=33-4e-2z,\qquad A_8=30+4e+z.
+\]
+The second moment, divided by 64, is then $162-12e+2z$.
+Distinct nonzero columns instead give $150-12e$, a contradiction.
+At weight 16 the minimum quadratic support is an affine four-flat.
+Its sixteen columns themselves form a triply-even representation.
+Subtract them. A triply-even representation on the remaining eight
+coordinates has rank at most one and, if nonzero, is repetition on
+all eight coordinates. Rank six forces the flat to span five
+dimensions and the remaining label to be independent. This proves
+the claimed form.
+
+It has no triply-even extension: triple overlap with the first
+summand puts an additional word's first restriction in
+\[
+ (\operatorname{RM}(1,4)*\operatorname{RM}(1,4))^\perp
+ =\operatorname{RM}(1,4),
+\]
+and its last restriction must have weight zero or eight. A code of
+dimension greater than six would extend a six-dimensional subcode,
+so this also proves the dimension bound.
+\end{proof}
+
+\begin{proposition}\label{r12code32}
+Every triply-even binary length-32 code of dimension ten is
+$\operatorname{RM}(1,4)\perp\operatorname{RM}(1,4)$.
+\end{proposition}
+\begin{proof}
+The binary Griesmer sum for dimension ten and minimum distance 16 is
+36. Thus there is a word of weight eight. Restriction to its support
+is doubly even and has dimension at most four. Shortening on that
+support has dimension at least six on the other 24 coordinates.
+Lemma~\ref{r12code24} identifies it and shows its dimension is exactly
+six. Triple overlap with its $\operatorname{RM}(1,4)$ summand forces
+every word to restrict to that same code on its sixteen coordinates.
+Since that whole summand is already present, it splits off.
+
+The remaining code has length 16 and dimension five. If $n$ is its
+effective length, first moments give $A_{16}=2n-31$, so $n=16$,
+$A_{16}=1$, and $A_8=30$. Fourier inversion of these weights gives
+each label once on an affine hyperplane of $\F^5$. This is precisely
+$\operatorname{RM}(1,4)$.
+\end{proof}
+
+Thus the last tuple has two rational rank-16 blocks, with independent
+image groups $U,V\simeq\F^5$. Each has sixteen distinct rank-one
+characters, the points of an affine hyperplane. Write $e_U,e_V$ for
+their full negations. This conclusion concerns the rational image;
+it does not yet assert an integral splitting of the lattice.
+
+\subsection{Independent blocks force separately affine mixed phases}
+\label{r12biaffine}
+
+Take the distinguished half-cut for $e_U$,
+\[
+ J=P\perp Q,\qquad [J:N]=2^j,\qquad
+ \det P=4^a,\quad\det Q=4^d,\quad a+d+j=5.
+ \tag{R12.9}\label{r12centralcut}
+\]
+Both projections of $N$ are onto. The dual norms of both factors are
+integral and their discriminants are alternating binary spaces.
+Let $C=\operatorname{Ann}(N\subset J)$, a space of linear functionals
+of dimension $j$. Its restrictions to either factor are injective.
+
+\begin{lemma}\label{r12biaffinelemma}
+Every half-projector from $U$ maps $P$ into $P^*$, and likewise for
+$V$ on $Q$. All toral elements from $J$ commute with the full action.
+Their exact mixed anomaly functionals $f_{u,v}\in C$ are separately
+affine in $u,v$. Moreover
+\[
+ f_{0,0}=p_J,\qquad f_{e_U,v}=f_{u,e_V}=0.
+ \tag{R12.10}\label{r12affinezeros}
+\]
+\end{lemma}
+\begin{proof}
+For $u\in U$ and $(x,y)\in N$, the negative half-projection is
+$(\pi^-_u x,0)\in N^*$. Its first component belongs to $P^*$,
+because $N$ projects onto $P$. Surjectivity supplies the assertion
+for every $x\in P$. The same argument works on $Q$. Thus
+$(t-1)J\subset2J^*\subset2L$, proving commutation of the toral
+elements. The mixed polar forms vanish on $J$, so $f_t$ is linear
+there and vanishes on $N$, as in the earlier exact phase arguments.
+
+Fix $v$. On the second rational block, varying $u$ changes the lift
+by torus characters. The commuting elementary group law makes their
+bits additive on the fixed projection relevant to $v$. The exact
+fixed-shift anomaly formula therefore makes $f_{u,v}|_Q$ affine in
+$u$. Injectivity $C\longrightarrow\operatorname{Hom}(Q,\F)$ gives
+the assertion in $C$.
+Interchange the blocks for affinity in $v$. Finally full negation
+has zero fixed projection on its block, so the corresponding
+restriction of $f$ is zero. The same injectivity makes $f$ itself
+zero. At the identity the function is lattice parity.
+\end{proof}
+
+We will use the following scalar consequence only on actual integral
+orthogonal unit-coordinate sublattices $S\subset J^*\subset L$.
+Normalize the full-negation lift on $S$ by torus conjugation. The
+scalar phase law of (R6.4) reads
+\[
+ f_u|_S=(1+x_i(u))(1+\ell_i(u))\quad\hbox{in coordinate }i,
+ \qquad \ell_i(e_U)=0.
+ \tag{R12.11}\label{r12scalarlocal}
+\]
+All $\ell_i$ are linear in $u$. If $P_0=P\cap S$, separate affinity
+and \eqref{r12affinezeros} give
+\[
+ \ell(u)|_{P_0}=0,
+ \qquad
+ x(u)\ell(v)+x(v)\ell(u)\in\operatorname{Ann}(P_0\subset S).
+ \tag{R12.12}\label{r12phasepolar}
+\]
+Indeed adding (R12.11) at $u$ and $u+e_U$ gives $p_S+\ell(u)$;
+the affine identity on $P_0$ gives $p_S$. Polarizing gives the second
+equation. This does not assume scalar action on all of $P^*$.
+
+\subsection{Two small local lattice classifications}
+\label{r12localclass}
+
+Here a local lattice has rank 16, integral dual norms, alternating
+binary discriminant, the faithful $\operatorname{RM}(1,4)$ rational
+sign action, and $\pi_tP\subset P^*$ for every image element.
+
+\begin{lemma}\label{r12localfour}
+If $\det P=4$, either its full character envelope is $\Z^{16}$,
+or there is an invariant unimodular $T=\Z^{16}$ containing $P$
+with index two whose reduced image consists of two simultaneous
+coordinate transpositions. In the latter case the constraint is
+the all-one vector on their four coordinates. The other twelve
+coordinates are scalar characters, and $P$ contains their whole
+$\Z^{12}$ summand.
+\end{lemma}
+\begin{proof}
+Every half-cut is integral of index at most two. Some is nontrivial:
+otherwise $P$ splits into rank-one integral lattices with integral
+dual norms, hence is unimodular. Choose its unimodular enlargement
+$T=T_+\perp T_-$. Both sides have rank eight. Its index-two
+constraint $c$ has norm zero modulo four. The one-dimensional mixed
+reduction has at most one bit, the simultaneous transvections in
+$c_+,c_-$. If it is zero the full envelope is integral.
+
+Otherwise its kernel has rank four and contains full negation.
+Restriction of the affine sixteen-label set gives eight characters
+of multiplicity two. Each unimodular rank-two character lattice is
+$\Z^2$. Each nonzero rank-one reduction is supported on one such
+piece and has norm-two image, hence swaps its two unit coordinates.
+The two root sides give distinct pieces. Thus $c$ is supported on
+exactly those four coordinates. This also proves the assertion about
+the twelve scalar coordinates. In the integral-envelope case its
+rank-one factors are again unimodular, since their dual norms are
+integral.
+\end{proof}
+
+\begin{lemma}\label{r12localsixteen}
+Suppose in addition that $P$ is even and $\det P=16$. Either its
+full character envelope is $\Z^{16}$, with constraint space
+$\langle\mathbf1,w\rangle$ of dimension two, or it is the even
+sublattice of the second lattice in Lemma~\ref{r12localfour}.
+In particular its intersection with the twelve scalar coordinates
+in the latter case is $D_{12}$.
+\end{lemma}
+\begin{proof}
+If all half-cuts have index at most two, the rank-one map-space
+argument of Lemma~\ref{r12rankone} applies to $P$. The common-image
+alternative gives an integral full envelope. The common-functional
+alternative gives an even index-two sublattice split into all sixteen
+rank-one character lattices. Its determinant is $64$, whereas the
+sixteen even rank-one factors make it divisible by $2^{16}$.
+This is impossible. The argument only uses negative ranks divisible
+by eight, so its local application is valid.
+
+Otherwise choose a unimodular half-cut $T$ of index four. The
+two-dimensional norm-refined reduction has rank $q\le2$. Its kernel
+has rank $5-q$, contains full negation, and has character multiplicity
+$2^q$. An even $T$ would give at most two characters and kernel rank
+at most two, a contradiction. For odd $T$ its characteristic vector
+belongs to the two-dimensional constraint space.
+
+If $q=2$, the two-dimensional norm calculation gives on each root
+side the two orthogonal norm-two transvections whose sum is
+characteristic. The kernel has four rank-four odd unimodular pieces.
+Their characteristics all lie in the common images. Each needs at
+least two image dimensions, whereas the total available is four.
+Thus $q\ne2$. If $q=0$, the envelope is integral. For $q=1$, the
+kernel has eight rank-two odd pieces. A rank-two matrix, or a
+rank-one matrix whose image contains the characteristic coefficient,
+would support all eight characteristics in at most four dimensions.
+The remaining possibility is a rank-one matrix with characteristic
+outside its image. As in the preceding lemma it swaps two disjoint
+coordinate pairs. The constraint space is
+$\langle\mathbf1,c\rangle$, where $c$ is supported on these four
+coordinates. This is exactly the claimed even sublattice.
+
+The two-dimensional matrix assertions here are independently
+enumerated with both projected norms, the characteristic condition,
+and the even negative-rank test. Rank-two and rank-four unimodular
+pieces are $\Z^2,\Z^4$ by the retained small-rank argument.
+\end{proof}
+
+\subsection{What those classifications cost in mixed phase dimensions}
+\label{r12localphasecost}
+
+\begin{lemma}\label{r12localcost}
+In \eqref{r12centralcut}, a unimodular side forces $j\ge5$; a
+determinant-four side forces $j\ge4$; an even determinant-sixteen
+side forces $j\ge3$.
+\end{lemma}
+\begin{proof}
+For a unimodular side all half-projectors preserve it, so it is the
+integral rank-one envelope $S=\Z^{16}$. Equation
+\eqref{r12phasepolar} makes $\ell=0$. The functions $1+x_i$ span
+five dimensions, proving the first assertion.
+
+For an integral envelope $S=\Z^{16}$ put
+$A=\operatorname{Ann}(P\subset S)$. It is doubly even because the
+dual norms of $P$ are integral. At determinant four, $A=\langle c\rangle$,
+where $c\ne0$ has weight at least four. Equation
+\eqref{r12phasepolar} says $\ell(u)=\lambda(u)c$.
+If $\lambda\ne0$, every $u\in\ker\lambda$ is constant on the
+support of $c$. Four distinct affine labels have affine span at
+least two, so their constant-evaluation space in $U$ has dimension
+at most three. It cannot contain the four-dimensional
+$\ker\lambda$. Thus $\ell=0$. The five-dimensional span of
+$1+x_i$ loses at most one dimension on restriction to $P$, giving
+$j\ge4$.
+
+At even determinant sixteen, $A=\langle\mathbf1,w\rangle$;
+both $w$ and $\mathbf1+w$ have weight at least four. If the image of
+$\ell:U\to A$ has dimension two, its kernel has dimension three.
+Equation \eqref{r12phasepolar} makes every vector in that kernel
+constant separately on the support of $w$ and its complement.
+Faithfulness embeds this space in the two-dimensional space of
+block-constant evaluations, a contradiction. If the image has
+dimension one with generator $\mathbf1$, its four-dimensional kernel
+would evaluate into $A$, of dimension two. For either other generator,
+the only words of $A$ supported there are zero and that generator;
+its support has at least four points, and the preceding
+four-dimensional-kernel argument applies.
+Thus again $\ell=0$, and restriction loses at most two dimensions:
+$j\ge3$.
+
+For the nonintegral determinant-four alternative use just its twelve
+scalar unit coordinates $S$. They lie in $P$, so (R12.12) gives
+$\ell=0$ there. Twelve affine labels span the full five-space,
+and $j\ge5$. For the nonintegral even determinant-sixteen alternative
+$P\cap S=D_{12}$, so $\ell_i(u)=\lambda(u)$ on those coordinates.
+If $\lambda\ne0$, polarization makes every $u\in\ker\lambda$
+constant on twelve affine labels. Their affine span is four, so
+the constant-evaluation space has dimension one, a contradiction.
+Thus $\ell=0$ there too. Restricting their five-dimensional affine
+evaluation span to $D_{12}$ loses at most one dimension, giving
+$j\ge4$. These stronger bounds finish both alternatives.
+\end{proof}
+
+\subsection{A product bound for two rank-16 lattice VOAs}
+\label{r12product}
+
+For a function $a:G\to\F$ with $a(0)=0$, write
+\[
+ R(a)=\{z\in G:a(x+z)=a(x)\text{ for every }x\in G\}.
+\]
+This is its linear space of zero-anomaly translations.
+
+\begin{lemma}\label{r12semispinradical}
+For every elementary subgroup $G\le\operatorname{HSpin}(32)$,
+with its actual cyclic anomaly $a$, one has
+$\dim G+\dim R(a)\le20$.
+\end{lemma}
+\begin{proof}
+Use the orthogonal representatives and the quadratic square function
+$\mu$ of K10's semispin theorem. Put $\rank b=2s$,
+$\epsilon=\dim\mu(\operatorname{rad}b)$, $d=2^{s+\epsilon}$,
+and $k=\dim\ker(\mu|_{\operatorname{rad}b})$ in the projective
+image. Its commuting sign preimage is a code $D$ of length $32/d$,
+dimension $k+1$, containing $\mathbf1$. These are the same real
+representation divisibilities used in K10, without imposing type
+zero on all of $G$. The surviving semispin center is denoted $z$.
+
+If $\mu=0$, adjoin $z$ if necessary. This can only increase both
+$\dim G$ and $\dim R(a)$, since $z$ is an anomaly translation.
+Replacing $z$ by the scalar sign gives a doubly-even length-32
+code $D$ with anomaly $\mathrm{wt}/4\pmod2$ and the same function.
+The binary length-64 code
+\[
+ \{(x,x+r):x\in D,\ r\in R(a)\}
+\]
+is triply even and has dimension $\dim G+\dim R(a)$.
+Liu's length-64 bound proves the assertion.
+
+Suppose $\mu\ne0$. If $z\in G$, differentiating the translation
+identity by $z$, using $\Delta_z a=\mu$, shows that every member
+of $R(a)$ projects into the above $k$-dimensional kernel. Also
+$z\notin R(a)$, so this projection is injective.
+For $d\ge4$ this gives
+\[
+ \dim G+\dim R(a)\le2s+\epsilon+1+2k
+ \le2s+\epsilon+1+2(32/d-1)\le20.
+\]
+If $z\notin G$ and $d\ge8$, the crude bound
+$\dim G\le2s+\epsilon+32/d-1\le10$ suffices.
+At $d=4,\epsilon=1$ it also suffices.
+
+For $d=2,\epsilon=1$ the projective representatives commute and
+admit a common complex structure. They are simultaneously unitary
+diagonalizable, so $G$ is toral. Its anomaly is the restriction of
+the nonsingular quadratic form on the 16-dimensional torus
+two-torsion. Orthogonality gives $\dim G+\dim R(a)\le16$.
+
+At $d=2,\epsilon=0,s=1$, the radical sign code is even of length
+16, and its anomaly descends to $\mathrm{wt}/2$ on
+$\mathbf1^\perp/\langle\mathbf1\rangle$. This is a nonsingular
+quadratic space of dimension 14. The intersection of the translation
+space with the projective radical therefore has dimension at most
+$14-k$. With $z\in G$ the resulting bound is $3+k+14-k=17$;
+without $z$, allow two further translation dimensions, giving 18.
+
+Finally let $d=4,s=2,\epsilon=0,z\notin G$. Unless $k=7$,
+$\dim G\le10$. At $k=7$, $D=\F^8$ and the anomaly on the
+projective radical is the nonzero linear function
+$\lambda=\mathrm{wt}\pmod2$. A translation whose nonzero projection
+to the four-dimensional symplectic quotient has $\mu=0$ is
+impossible: its orthogonal representative, and each of its products
+with a radical representative, has trace zero and square $I$.
+Their negative rank is 16, so all have anomaly zero. Translation
+would then force $\lambda=0$ on the entire radical.
+Thus the projected translation space is anisotropic for $\mu$,
+and has dimension at most two. Its radical intersection has
+dimension at most six. Hence the required sum is at most $11+8=19$.
+The trace assertion follows from the irreducible Pauli algebra:
+a noncentral operator anticommutes with an invertible operator, so
+has trace zero, on every radical character component.
+This exhausts $d\mid32$.
+\end{proof}
+
+\begin{theorem}\label{r12productbound}
+An anomaly-free elementary action preserving two even unimodular
+rank-16 lattice VOA factors has rank at most twenty.
+\end{theorem}
+\begin{proof}
+Each lattice is $E_8^2$ or $D_{16}^+$. First suppose the action
+preserves every simple VOA factor. For its projections $G_1,G_2$
+on the two rank-16 factors, a pure-factor kernel consists of anomaly
+translations on that projection: multiply any global element by
+the kernel element and compare its zero anomaly. The two-factor
+bound follows by adding
+$r\le\dim G_1+\dim R(a_2)$ and its reverse.
+If both factors are $D_{16}^+$, Lemma~\ref{r12semispinradical}
+therefore gives $2r\le40$.
+
+For the mixed case $E_8^2\times D_{16}^+$, first combine the two
+$E_8$ factors: their product has
+$\dim G+\dim R(a)\le20$ as well. To see this without assuming
+surjectivity on a product, let $G\le G_1\times G_2$ be any subgroup,
+$R=R(a_1+a_2)|_G$. The doubled subgroup
+$\{(g,g+r):g\in G,r\in R\}$ is anomaly-free on four $E_8$ factors.
+The retained $E_8$ tensor-power theorem bounds its rank by twenty.
+Now use the two-factor inequality. The case of four $E_8$ factors
+is already that same retained theorem.
+
+If the two $E_8$ factors in a rank-16 block are swapped, pass to
+the permutation kernel, losing at most one dimension. Its two
+$E_8$ projections on that orbit are conjugate, so their anomalies
+cancel. The kernel of projection onto the remaining rank-16 factor
+embeds in a single $E_8$, of elementary rank at most nine. The
+remaining projection is anomaly-free, of rank at most ten by the
+rank-16 theorem. Adding the lost dimension gives twenty. This is
+the only new permutation case beyond $E_8^4$.
+\end{proof}
+
+\subsection{Closing the last tuple}
+\label{r12fiveclosure}
+
+\begin{theorem}\label{r12defectfive}
+The weighted tuple $(r,b,k)=(21,10,11)$ is infeasible.
+\end{theorem}
+\begin{proof}
+Use \eqref{r12centralcut}. If $a=0$, Lemma~\ref{r12localcost}
+forces $j=5,d=0$. Both sides are unimodular and all their
+half-projectors preserve them. The full character envelope is
+integral, excluded by Proposition~\ref{r9integral45}. The case
+$d=0$ is identical. If $a=1$, the same lemma gives $j\ge4$,
+forcing $d=0$, already excluded; likewise for $d=1$.
+Consequently $a,d\ge2$, and $j\le1$.
+
+If $j=0$, $N=P\perp Q$ is even, so $D=N^*=P^*\perp Q^*$
+has even integral projections in the original pairing. The actual
+toral-transport theorem gives two rank-16 even unimodular factors,
+contradicting Theorem~\ref{r12productbound}.
+
+If $j=1$ and $J$ is odd, the general odd index-two transport
+Proposition~\ref{r10transport} gives the same factorization and
+contradiction, retaining all phases. Finally if $j=1$ and $J$ is
+even, both factors are even, and $a=d=2$. The even determinant-sixteen
+case of Lemma~\ref{r12localcost} requires $j\ge3$, a contradiction.
+These alternatives exhaust the distinguished cut, so no general
+cut normal form is needed.
+\end{proof}
+
+Together with the defect-four theorem and the earlier rounds this
+closes all fifteen weighted tuples. It does not prove the unrelated
+unweighted branch or the all-charge inequality. No KILL is asserted.

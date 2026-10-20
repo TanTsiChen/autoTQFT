@@ -1,0 +1,245 @@
+% Universal proof; the finite arithmetic checks do not replace its lattice arguments.
+\subsection{Tuple 2: closing the nonintegral-projection case}
+\label{r7defecttwo}
+
+We now resume $(r,b,k)=(21,7,14)$. The four supplied Lean inputs
+retain their hypotheses. In particular,
+\texttt{lattice\_core\_L\_of\_halfProj\_defect} requires
+$\pi_s M\subset M$, and gives $8r\le5c-4\delta$.
+\texttt{charRankMod8\_of\_even} requires even projections of $D$;
+it does not make a nonintegral character envelope integral.
+The automatic quarter-type and mod-four van der Blij results retain
+the fixed-character shift. The following argument supplies the missing
+integrality analysis instead of assuming either condition.
+
+\begin{theorem}[Weighted defect two at charge 32]\label{r7defecttwotheorem}
+For complete Statement L data at $c=32$, $k=14$, and
+$8\mid n_-(s)$ for all $s\in B$, one has $b\le6$.
+Thus tuple 2 is infeasible, without any assumption on the original
+character discriminants.
+\end{theorem}
+
+Use $N=(M,(\ ,\ )_L/2)$ throughout this proof. As in round six,
+\[
+ \det N=16,\quad N^*=D\subset L,\quad 2N^*\subset N,
+ \quad (y,y)_N\in\Z\ (y\in N^*),\quad \pi_sN\subset N^*.
+\]
+The discriminant pairing $\beta(\bar y,\bar z)=2(y,z)_N\bmod2$
+is nonsingular alternating on the four-dimensional space $N^*/N$.
+Each $J_s=\pi_sN\perp(1-\pi_s)N$ is integral, and
+$[J_s:N]\in\{1,2,4\}$.
+If every index is one, the supplied half-projector theorem gives
+$8r\le152$ directly. If the full character envelope is integral,
+Proposition~\ref{r6integralenvelope} gives $b\le6$.
+It remains to justify the other cases.
+
+\begin{lemma}[An index-two cut has an integral unimodular side]
+\label{r7indexone}
+If $[J_s:N]=2$, one of its two orthogonal factors, say $P$, is
+unimodular. Every half-projector $\pi_t$, $t\in B$, preserves $P$.
+Moreover, the line $J_s/N$ is represented by vectors in $P$.
+\end{lemma}
+\begin{proof}
+Write $J_s=P\perp Q$. Since $J_s^*\subset N^*$ and
+$2J_s^*\subset N\subset J_s$, each factor discriminant is elementary
+with integral dual norms. Its alternating discriminant pairing has
+even dimension. Since $\det J_s=4$, the two determinants are one
+and four, after relabelling. Neither rational eigenspace is zero,
+because then $J_s=N$.
+
+An index-two kernel has the form
+\[
+ N=\{u\in J_s:(v,u)_N\equiv0\pmod2\},\qquad
+ N^*=J_s^*+\Z v/2.
+\]
+Initially $v\in J_s^*$, but $2N^*\subset N$ implies $v\in N$.
+Both $v_P\bmod2P$ and $v_Q\bmod2Q^*$ are nonzero: $N$ projects
+onto both factors of $J_s$ by definition. A vector $(p,0)$ with
+$(v_P,p)_N$ odd therefore generates $J_s/N$.
+
+Every $t$ preserves $P,Q,J_s$, since it commutes with $s$.
+For a vector supported on either factor and perpendicular to its
+$v$-component modulo two, the mixed condition
+$(t-1)N\subset2N^*=2J_s^*+\Z v$ forces its image to vanish
+modulo $2J_s^*$. A nonzero multiple of $v$ cannot be supported on
+only one factor. Applying the same condition to a pair with both
+pairings odd then gives one common bit $\lambda$ and
+\[
+ \bar t_P(x)=x+\lambda(v_P,x)_N v_P\quad(x\in P/2P).
+\]
+If $\lambda=1$, both integral eigensublattices in $P$ are even.
+For even $J_s$ this is immediate. For odd $J_s$, its even sublattice
+is exactly $N$, so $v$ is characteristic, and every eigenvector in
+$P$ pairs evenly with $v_P$. The mod-two rank of $t_P-1$ is one;
+unimodularity therefore makes each eigensublattice have determinant
+two, by (R6.2). An even determinant-two lattice has odd rank.
+But the negative rank of $t_P$ is a joint-sign overlap or its
+complement in $n_-(t)$, and is divisible by four. This is impossible.
+Thus $\lambda=0$, and $\pi_tP\subset P$.
+\end{proof}
+
+If every index is at most two, let $P_s$ be the side from the lemma
+for every nontrivial enlargement and set
+\[
+                         U=N+\sum_s P_s.
+\]
+Modulo $N$ this is the sum of the lines $J_s/N$.
+These lines are mutually orthogonal for $\beta$: a representative
+$p\in P_s$ pairs integrally with $\pi_t x$, $x\in N$, since
+$\pi_t p\in P_s\subset J_s\subset N^*$.
+Thus $U$ is integral. Also $\pi_tN\subset J_t\subset U$ and
+$\pi_tP_s\subset P_s$, so every half-projector preserves $U$.
+Their products show that the full character envelope of $N$ lies in
+$U$ and is integral. This closes the entire index-at-most-two case.
+
+\subsubsection*{An index-four cut and its binary reduction}
+Suppose instead that $U=J_s$ is unimodular, with
+$U=U_+\perp U_-$. Both factors are integral unimodular.
+There is a two-dimensional totally isotropic subspace
+$C\subset U/2U$ such that
+\[
+ N/2U=C^\perp,\qquad 2N^*/2U=C.
+\]
+Choose a basis of $C$ and write its two projected column matrices
+as $C_+,C_-$. Both have rank two: surjectivity of the projections
+of $N$ onto $U_\pm$ forbids a nonzero element of $C$ supported on
+one side. All pairings in the following binary calculation use the
+unimodular forms of $U_\pm$; they need not be alternating.
+
+For every $t\in B$, the mixed condition on vectors of $C^\perp$
+gives
+\[
+ \bar t_\pm=I+C_\pm A_t C_\pm^*,\qquad A_t\in M_2(\F).
+ \tag{R7.1}\label{r7matrix}
+\]
+Indeed $\bar t_\pm-I$ vanishes on $C_\pm^\perp$; vectors on the
+two sides with the same two pairings then give the same matrix $A_t$.
+Here $C_\pm^*$ is the pairing map, which is surjective.
+Self-adjointness of an involution makes $A_t$ symmetric. Put
+$H=C_+^*C_+=C_-^*C_-$, the equality following from isotropy of $C$.
+Involution and commutation give
+\[
+ A_tHA_t=0,\qquad A_tHA_u=A_uHA_t,
+ \qquad A_{t+u}=A_t+A_u+A_tHA_u.
+ \tag{R7.2}\label{r7matrixlaw}
+\]
+Let $B_0$ be the kernel of reduction on $U/2U$.
+The map $t\mapsto A_t$ has exactly this kernel.
+
+If $H\ne0$, no $A_t$ is invertible. Each nonzero symmetric
+rank-one matrix is $vv^t$. Two different such matrices, together
+with (R7.2), would force $v^tHv=w^tHw=v^tHw=0$ for independent
+$v,w$, contradicting $H\ne0$. Thus $\dim(B/B_0)\le1$.
+If $H=0$, the matrices form a linear subspace of
+$\operatorname{Sym}_2(\F)$, of dimension three.
+For even $U$, any rank-one $A_t$ would make the even eigensublattices
+of $t$ on each $U_\pm$ have determinant two, contradicting the
+joint negative rank divisible by four.
+For odd $U$, let $p\ne0$ be its characteristic vector modulo two.
+Evenness of $N$ gives $p=Ca$ for some $0\ne a\in\F^2$.
+The particular matrix $aa^t$ is forbidden by the same argument:
+an integral eigenvector on either side then pairs evenly with its
+characteristic vector $C_\pm a$.
+In either parity a specified nonzero symmetric matrix is missing,
+so the matrix subspace is proper. We have proved
+\[
+                         q:=\dim(B/B_0)\le2.
+ \tag{R7.3}\label{r7quotient}
+\]
+If $q=2$, some $A_t$ is invertible: the sum of two distinct
+symmetric rank-one matrices of size two is invertible.
+For this $t$, (R7.1) gives
+\[
+ \rank(\bar t-I)=4,\qquad
+ p\in\operatorname{im}(\bar t-I)\quad\hbox{if }U\hbox{ is odd}.
+ \tag{R7.4}\label{r7characteristicimage}
+\]
+
+\subsubsection*{The odd unimodular boundary, with all phases}
+All half-projectors of $B_0$ preserve $U$. Split it into its integral
+unimodular $B_0$-character lattices $U_i$, with distinct labels $x_i$.
+If $U$ is even, there are at most four such factors, giving
+$b\le4+q\le6$. Suppose $U$ is odd.
+Let $h_e$ count its even factors, let $n_o$ be the total rank of
+the odd factors, and let $t_o$ be the rank of their labels.
+Then $b_0\le h_e+t_o$ and $8h_e+n_o\le32$, with $8\mid n_o$.
+
+The phase normalization and exact mixed anomaly calculation (R6.4)
+apply to the restricted action on $B_0$ and $U\subset L$.
+Every mixed linear functional on $U$ vanishes on $N$, so their span
+has dimension at most $\log_2[U:N]=2$.
+For an odd vector in factor $i$, its column is
+\[
+             F_i(z)=(1+x_i(z))(1+a_i(z)),\qquad F_i(0)=1,
+ \tag{R7.5}\label{r7oddfunctions}
+\]
+where $a_i$ is linear. A two-dimensional function space contains
+at most two functions taking value one at zero. For either function,
+all associated labels belong to the annihilator of its support,
+a space of dimension at most two. Thus $t_o\le4$ and there are at
+most six distinct nonzero odd labels.
+
+The odd sign code is triply even, because every even factor has
+rank divisible by eight. For $t_o=1,2,3$, averaging its nonzero
+weights gives $n_o\ge8,16,16$, respectively, after rounding to a
+multiple of eight. For $t_o=4$, the two label planes are independent
+and each has rank two. Each group can be varied with the other group
+zero; its three nonzero words have weight at least eight, so its
+length is at least twelve. Thus $n_o\ge24$.
+Consequently
+\[
+                              b_0\le5.
+ \tag{R7.6}\label{r7oddsubrank}
+\]
+If $q\le1$ this already proves the theorem. For $q=2$, a putative
+$b\ge7$ forces $b_0=5$ and exactly one of the following boundaries.
+
+If $t_o=4$, there is one even rank-eight factor and $n_o=24$.
+Each of the two odd groups has length twelve, with all three nonzero
+weights eight. Each of its three character multiplicities is therefore
+four. There are six odd character factors.
+
+If $t_o=3$, there are two even rank-eight factors and $n_o=16$.
+The seven nonzero words of the odd code have weight eight or sixteen,
+with at most one word of weight sixteen. If there is none, Fourier
+inversion makes all seven nonzero character multiplicities two,
+contradicting the bound of six labels. Otherwise the four characters
+on the affine plane dual to the weight-sixteen word each have
+multiplicity four, and all other multiplicities, including the zero
+character, vanish. Thus there are four odd rank-four factors; their
+sign image is the even code on four coordinates. The two even labels
+are independent modulo the odd label span, since $b_0=5$.
+
+Choose $t$ from (R7.4). It preserves each $U_i$, because it commutes
+with $B_0$. Write $a_i=\rank(\bar t_i-I)$ and $m_i=n_-(t_i)$.
+On every odd factor its nonzero characteristic vector is in
+$\operatorname{im}(\bar t_i-I)$, so $a_i\ge1$ and both integral
+eigensublattices are even. Indeed a fixed vector modulo two is
+perpendicular to that image by self-adjointness.
+The determinant identity (R6.2), followed by alternating reduction
+of an even Gram matrix, gives
+\[
+                              a_i\equiv m_i\pmod2.
+\]
+Six odd factors already give $\sum a_i\ge6$, contrary to (R7.4).
+In the four-factor case every pair of odd coordinates can be flipped
+while both even factors are fixed. Weighted overlap with $t$ gives
+$m_i+m_j\in4\Z$ for all distinct $i,j$. Hence every $m_i$ is even,
+so every positive $a_i$ is at least two. This gives
+$\sum a_i\ge8$, again contradicting (R7.4).
+This excludes $b=7$ as well as larger $b$, completing the theorem.
+
+For comparison with the supplied congruences, the mod-four van der
+Blij theorem applies to each unimodular $U_i$ with $H_i=2G_i^{-1}$.
+Its characteristic norm is congruent to $\rank U_i$ modulo four,
+and is therefore zero modulo four on both boundary shapes above.
+The automatic quarter-type theorem likewise leaves one mod-eight
+anomaly bit. Neither congruence removes the phase functions (R7.5);
+their vanishing on $N$ is the additional input used here.
+
+This argument uses the full phases only in (R7.5). It does not infer
+even projected cuts from the automatic mod-four type congruence.
+The determinant-four parity argument is used twice: on the unimodular
+side of an index-two cut and in the binary reduction of an index-four
+cut. Source declarations and exact finite checks are recorded in
+\path{results/round7/}; no new Lean build is asserted.

@@ -1,0 +1,59 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "tuples_closed": 9,
+  "tuples_total": 15,
+  "status_line": "tuples_closed=9/15",
+  "active_investigation_order": [
+    [
+      21,
+      7,
+      14,
+      2
+    ],
+    [
+      21,
+      8,
+      13,
+      3
+    ]
+  ],
+  "active_tuple": [
+    21,
+    8,
+    13,
+    3
+  ],
+  "stopped_at": [
+    21,
+    8,
+    13,
+    3
+  ],
+  "later_exclusions_are_immediate_theorem_consequences": true,
+  "all_fifteen_closed": false,
+  "c32_closed": false,
+  "conda_environment": "instrMCPdev",
+  "sha256": {
+    "results/round7/tuple_status.csv": "d5673553490bcc0d489549826054e38ae741e82433a1147675fc8bd13ccf6ade",
+    "results/round7/lean_inputs.json": "9a25fcf64669ceaa3605b0917616a38256c67e5b8f1b51ab9d3c54d28bda03c8",
+    "results/round7/defect_two_certificate.tex": "4086833d8d35a03717f91917c1c89ea5fbc60cc2453c892e730959754ac291a5",
+    "results/round7/tuple_table.tex": "62d61128403390cb7f33dffda9e95af3a500565318508589d5fd1444c472723f",
+    "results/round7/tuple_status.json": "1c728c7f884e5b254b414a8487415d9ae883e54d6063f8cd8c29a5a490baf5ec",
+    "results/round7/tuple_03_boundary.json": "24eff6b22ba27a923eefa82143c0f572b3514a5d107555b9d8b480e0ea2c9b26",
+    "results/round7/verification.json": "7351075210200844177d606b091e5e340c5c4867c08792f2303fd454fc6b5820",
+    "results/round7/defect_two.json": "81af4ae2e1a59a627b039350279451d6354e622fbc3c5b35d238e0224d6a8d0a",
+    "results/round7/tuple_03_boundary.tex": "1d1e00edb5fd9dc8f54651f971c63275329f26ac8729875876389eb8ae6d76e2",
+    "scripts/round7_defect_two.py": "873545414fcc8899e88f3118ea200e70e6a57910198c4e0049c99f7b016dafd8",
+    "scripts/verify_round7.py": "feae39fbdf9ea74479588a743356c2157f5fb264f67c6bf11083b7f2c3e50e74",
+    "scripts/round7_defect_three.py": "06acf5025fae439cba38d29fa99bc741f469df393a52ce460943c983abbbc50b",
+    "scripts/round7_ledger.py": "70d0493224102104571f4d5cd1531358f290fcfc9cbe69bf28126725d88da59a",
+    "K12_REPORT.tex": "274f35fd68d7093f61c59b2ca981de5a89ebf63a83d08d2311eb6dea6fa3f645",
+    "TODO.md": "7856a452fe5c124d3d8545a53b6da7b732590cc111d29678de01ba6ea470892f",
+    "ARISTOTLE_TARGETS.txt": "2ccd9b47283e3b131d8fdcb2cda5ec2e06abb083486cb4ca51b9808015d83388",
+    "final_message.md": "033e00da7cf37cbd70bebcbb1c23673ec8ec8bb5d101054371d40c712e369721",
+    "results/K12_REPORT.pdf": "0221a7bd0e86aabd2de69de9b802bd2c47dfed55b326e85faba4d26238eb28b1",
+    "results/round6/tuple_status.csv": "d5673553490bcc0d489549826054e38ae741e82433a1147675fc8bd13ccf6ade",
+    "results/round6/tuple_status.json": "1c728c7f884e5b254b414a8487415d9ae883e54d6063f8cd8c29a5a490baf5ec"
+  }
+}

@@ -303,6 +303,21 @@ def _reservation(cluster, node, memory_bytes, sharing):
                node.get('whole_host_memory_bytes', 0) if sharing == 'exclusive' else 0)
 
 
+def _new_allocation(intent):
+    """Do not let a copied isolation minimum inflate new shared commands.
+
+    Retained requests are matched before this check: their original allocation
+    is still authoritative for inspection, reconnection and host-only recovery.
+    """
+    if intent['sharing'] == 'shared' and any(
+            _memory_kib(value) > _memory_kib(intent['memory_bytes'])
+            for value in intent['reservations'].values()):
+        raise ValueError('Shared commands reserve their declared memory demand, rounded to KiB. '
+                         'Remove the larger memory_reservation_bytes from the operator profile '
+                         'or destination before new submission; keep the scientific estimate '
+                         'and accepted original jobs unchanged.')
+
+
 def _select(cluster, intent, *, native_constraints=None, queue=None):
     names = [key for key, node in cluster.destinations.items()
              if _host(node['compute_host']) in intent['compute_hosts']
@@ -499,7 +514,8 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     name; an incomplete submission is never overwritten or resubmitted.
     Scientific outputs belong outside this small operational directory.
     memory_bytes is the caller's complete requirement/allowance. The selected
-    profile may reserve more memory for admission isolation; the retained request
+    profile may reserve more memory for explicitly selected admission isolation;
+    a new shared command refuses an inflating profile minimum. The retained request
     keeps those amounts separate. This is a native PBS reservation, not an
     estimate of consumption or proof of OS enforcement. No role is inferred.
     compute_hosts narrows the profile's authorized destinations to those with
@@ -523,8 +539,9 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             raise ValueError('Use a new name for a changed PBS command or requirement.')
         return directory
     try:
+        _new_allocation(intent)
         node, observation = _select(cluster, intent)
-    except PlacementUnavailable:
+    except (PlacementUnavailable, ValueError):
         # A concurrent same-name caller may have claimed the original while
         # we observed capacity. Absence must be re-established before refusal;
         # an unreadable/incomplete original remains a control uncertainty.

@@ -759,7 +759,13 @@ print(os.environ['OMP_NUM_THREADS'])
         self.config['pbs']['memory_reservation_bytes'] = 1024**3
         files = Files(self.config)
         files.write('work.py', 'import os\nprint(os.environ["OMP_NUM_THREADS"])\n')
-        files.run('reserved', 'work.py', 64*1024**2, 1)
+        with self.assertRaisesRegex(ValueError, 'Shared commands reserve'):
+            files.run('new-shared', 'work.py', 64*1024**2, 1)
+        self.assertFalse((files.pool/'new-shared').exists())
+        self.assertFalse((self.root/'calls.jsonl').exists())
+        # Reconnect to an original accepted under the earlier allocation policy.
+        with patch.object(pbs, '_new_allocation'):
+            files.run('reserved', 'work.py', 64*1024**2, 1)
         result = self.wait('reserved')
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['requirements']['memory_bytes'], 64*1024**2)
@@ -768,6 +774,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(result['output_tail'].strip(), '1')
         self.assertIn('select=1:ncpus=1:mpiprocs=1:ompthreads=1:mem=1048576kb:host='+self.config['pbs']['compute_host'],
                       self.submissions()[0])
+        self.assertEqual(files.run('reserved', 'work.py', 64*1024**2, 1)['name'], 'reserved')
         # A new profile cannot change the meaning of an accepted command.
         self.config['pbs']['memory_reservation_bytes'] = 2*1024**3
         changed = Files(self.config)

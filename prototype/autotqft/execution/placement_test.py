@@ -79,9 +79,13 @@ class PlacementTest(unittest.TestCase):
             ({}, '1536b', None, False, None),
             ({'resources_min': {'mem': '5kb'}}, None, 4097, True, 5),
         ]
-        for index, (limits, available, reservation, accepted, kib) in enumerate(cases):
-            with self.subTest(limits=limits, available=available, reservation=reservation):
-                self.cluster.memory_reservation_bytes = reservation
+        for index, (limits, available, demand, accepted, kib) in enumerate(cases):
+            with self.subTest(limits=limits, available=available, demand=demand):
+                demand = demand or 1025
+                def submit():
+                    return pbs.submit(self.cluster, 'rounded'+str(index),
+                        [sys.executable, '-c', 'print("done")'], cwd=str(self.root),
+                        memory_bytes=demand, threads=3)
                 def native(args, **options):
                     result = original_run(args, **options)
                     if '-Qf' in args:
@@ -96,17 +100,17 @@ class PlacementTest(unittest.TestCase):
                 submissions = sum(row[0] == 'qsub' for row in self.calls()) if (self.root/'calls.jsonl').exists() else 0
                 with patch.object(self.cluster, 'run', side_effect=native):
                     if accepted:
-                        directory = self.submit(name='rounded'+str(index))
+                        directory = submit()
                     else:
                         with self.assertRaises(pbs.PlacementUnavailable) as raised:
-                            self.submit(name='rounded'+str(index))
+                            submit()
                         self.assertEqual(raised.exception.facts['destinations']['default']['physical']['status'],
                                          'available')
                 self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), submissions+int(accepted))
                 if accepted:
                     request = json.loads(Path(directory, 'request.json').read_text())
-                    self.assertEqual(request['memory_bytes'], 1025)
-                    self.assertEqual(request['memory_reservation_bytes'], reservation or 1025)
+                    self.assertEqual(request['memory_bytes'], demand)
+                    self.assertEqual(request['memory_reservation_bytes'], demand)
                     selection = next(value for value in [row for row in self.calls() if row[0] == 'qsub'][-1]
                                      if value.startswith('select='))
                     self.assertIn(f':mem={kib}kb:', selection)
@@ -376,7 +380,9 @@ class PlacementTest(unittest.TestCase):
     def test_queued_move_preserves_retained_target_minimum_and_native_allocation(self):
         self.two_nodes()
         self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3
-        directory = self.submit(destination='default', sharing='shared')
+        # This original was accepted before shared minima were refused.
+        with patch.object(pbs, '_new_allocation'):
+            directory = self.submit(destination='default', sharing='shared')
         original = Path(directory, 'request.json').read_bytes()
         # A later profile edit cannot erase the accepted target requirement.
         self.cluster.destinations['second']['memory_reservation_bytes'] = 1024

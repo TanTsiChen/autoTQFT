@@ -1,0 +1,106 @@
+{
+  "scope": "Known Rep(A4) partial-R tool qualification; not novelty, UMTC or general completion",
+  "rank": 4,
+  "max_multiplicity": 2,
+  "partial_R_coordinates": [
+    "3|3|3|1|1",
+    "3|3|3|2|1",
+    "3|3|3|2|2"
+  ],
+  "positive": {
+    "unknowns": 3,
+    "forward_equations": 178,
+    "linear_equations": 164,
+    "augmented_rank": 3,
+    "status": "unique_linear_solution",
+    "checked_orientations": [
+      178,
+      178
+    ],
+    "recovered": {
+      "3|3|3|1|1": {
+        "rat": [
+          0,
+          1
+        ]
+      },
+      "3|3|3|2|1": {
+        "rat": [
+          1,
+          2
+        ]
+      },
+      "3|3|3|2|2": {
+        "rat": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "unit_only": {
+    "unknowns": 3,
+    "forward_equations": 7,
+    "linear_equations": 7,
+    "augmented_rank": 0,
+    "status": "underdetermined"
+  },
+  "whole_block_linear_only": {
+    "unknowns": 4,
+    "forward_equations": 178,
+    "linear_equations": 158,
+    "augmented_rank": 3,
+    "status": "underdetermined"
+  },
+  "changed_fixed_R": {
+    "unknowns": 3,
+    "forward_equations": 178,
+    "linear_equations": 164,
+    "augmented_rank": 4,
+    "status": "inconsistent_selected_equations"
+  },
+  "missing_table": "input error, not zero",
+  "full_checks": [
+    {
+      "detail": "complete exact coordinates, bases and embeddings supplied",
+      "outcome": "PROVED",
+      "stage": "intake"
+    },
+    {
+      "detail": "all pentagon equations hold (multiplicity lane)",
+      "outcome": "PROVED",
+      "stage": "fusion"
+    },
+    {
+      "detail": "both matrix hexagon equations hold on 94 path-space blocks",
+      "outcome": "PROVED",
+      "stage": "braiding"
+    }
+  ],
+  "adverse_full_checks": [
+    {
+      "stage": "intake",
+      "outcome": "PROVED",
+      "detail": "complete exact coordinates, bases and embeddings supplied"
+    },
+    {
+      "stage": "fusion",
+      "outcome": "PROVED",
+      "detail": "all pentagon equations hold (multiplicity lane)"
+    },
+    {
+      "stage": "braiding",
+      "outcome": "DISPROVED",
+      "detail": "matrix hexR (3,3,3,1) entry (1,1)"
+    }
+  ],
+  "confined_completion_seconds": 0.37855987483635545,
+  "verification_and_cold_read_seconds": 16.975744375027716,
+  "original_fixture_unchanged": true,
+  "cold_consumer": "complete N/F/R in the supplied changed gauge, no subprocess",
+  "reuse": "same complete result without another verification",
+  "temporary_material": "partial staging, method/reuse histories and duplicate proof disposed",
+  "model_invocations": 0,
+  "total_seconds": 35.2183125000447,
+  "max_rss_bytes": 102170624
+}

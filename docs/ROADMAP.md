@@ -156,7 +156,8 @@ resource preparation may proceed alongside bounded receiving:
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
    readback. Shared owners qualify physical separation/capacity (#246) and
-   remote research-host access (#247/#259). Prepare bounded inputs and checks
+   per-command placement (#346), reusing the closed #247/#259 hosted-access
+   capability. Prepare bounded inputs and checks
    independently, but do not claim deployment readiness before actual site
    evidence. Predicted demand, allocated capacity and observed peak stay distinct;
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,

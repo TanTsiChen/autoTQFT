@@ -719,9 +719,10 @@ scientific qualification. Before use, qualify shared paths and confinement on
 the actual allocation and apply the placement/observation requirements above.
 Theory and numerical owners supply separate runtime grants and receiving tasks;
 a successful local scheduler fixture or login-side sandbox probe is not a
-complete-category or numerical remote receiving test. Issue #247 retains those
-obligations. Issue #246 owns actual physical assignments and placement
-qualification. Optional whole-host exclusivity in #251 is a separate capability,
+complete-category or numerical remote receiving test. Issue #247 is closed at
+its received hosted-capability scope; it does not qualify every deployment.
+Issues #346/#246 retain per-command placement, actual physical assignments and
+site qualification. Optional whole-host exclusivity in #251 is a deferred capability,
 not a prerequisite for every numerical deployment; qualify the selected site's
 actual reservation and isolation behavior. Local use requires no PBS profile,
 SSH access or bubblewrap installation on macOS.

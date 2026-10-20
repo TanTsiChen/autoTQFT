@@ -3132,9 +3132,10 @@ qualifies actual capacity, occupancy, placement and confinement; subsequent
 research reviews the relevant current observations without repeating setup.
 Scheduler requests and recorded usage are not proof of physical capacity or
 enforcement. Inspect the original job after a control interruption; do not
-rename and resubmit an uncertain calculation. Native remote agent receiving
-and site isolation remain open under #247 and #246. Optional whole-host
-exclusivity in #251 is qualified separately; do not make that mechanism a
+rename and resubmit an uncertain calculation. Bounded native remote agent
+receiving closed #247; per-command placement and site-capacity/accounting
+receiving remain under #346/#246. Optional whole-host exclusivity in #251
+is deferred; do not make that mechanism a
 universal prerequisite for an otherwise qualified numerical allocation.
 
 For local inference with a remote scientific workspace, select an optional

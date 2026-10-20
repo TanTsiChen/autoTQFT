@@ -57,6 +57,15 @@ and publication is separate from receiving and release #136.
 | Optional pointed fermionic interpretation | #158 is independently reviewed and merged at `8ae22bbf`. Complete pointed unitary super-modular inputs supply local-fermion orbits, reduced S and squared twists. Independent mathematical/consumer checks and scoped full-chain real-agent receiving pass; spin TQFT, modular extension, GSD, TEE and phase identification remain unclaimed. [Evidence and limits](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08). |
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 
+The [selected-pentagon tool qualification](docs/reports/theory-selected-pentagon-2026-10-20.md)
+addresses [#404](https://github.com/TanTsiChen/autoTQFT/issues/404): direct and
+confined methods can obtain complete selected matrix equations without a full
+ideal/gauge build. A masked 9-by-9 F block in known rank-11/multiplicity-three
+Rep(H27) is recovered from 729 exact equations and passes independent complete
+N/F verification and cold downstream reading. Inconsistent, underdetermined
+and nonlinear controls remain distinct. This is local tool qualification, not
+a new category, general completion algorithm, remote receiving or release.
+
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
 [bounded scientific receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)

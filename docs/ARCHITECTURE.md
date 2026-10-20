@@ -493,6 +493,15 @@ does not use this candidate-generation kernel. This selected vector-space
 realization is not arbitrary-N completion or a method for every nonintegral
 fusion category.
 
+`completion.pentagon` owns coefficient-independent matrix-pentagon path
+coordinates and signed F products. Direct research and the existing frozen
+method kit can select a whole quadruple/output domain without building the full
+polynomial ideal, gauge problem or solver. The older full polynomial
+reconstruction reuses these equations; the native complete verifier remains
+independent. Coefficient arithmetic, missing-value treatment, unit conventions
+and solving stay with the experimental method. A selected-equation solution is
+not a category proof. This is an optional tool, not a required completion route.
+
 The same confined helper freezes `backends.exact_algebraic` for exact literal
 decoding/encoding and common-field arithmetic. It is pure mathematics with no
 repository import or category authority. `backends.scalar_alphabets` owns the

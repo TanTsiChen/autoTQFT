@@ -42,6 +42,54 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_cross_sector_moment_counts_entangled_right_environments(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian, mps_moments
+        from autotqft.numerical.hamiltonian_test import chain
+        from autotqft.numerical.mps_moments_test import native_ray
+        prefix, suffix = 12, 10
+        length = prefix+suffix
+        model, terms = hamiltonian.mpo(interpret(chain('hardcore_boson', length)),
+                                     charges=[[0, 1]]*length, return_terms=True)
+        ray = np.random.default_rng(417).normal(size=2**suffix)
+        ray[np.array([i.bit_count() for i in range(len(ray))]) != suffix//2] = 0
+        ray /= np.linalg.norm(ray)
+        tail = native_ray(ray, model.H_MPO.sites[-suffix:], [suffix//2])
+        tensors = [tail.get_B(i, form='B').transpose(['p', 'vL', 'vR']).to_ndarray()
+                   for i in range(suffix)]
+        states = [MPS.from_Bflat(model.H_MPO.sites,
+            [np.eye(2)[digit].reshape(2, 1, 1)]*prefix+tensors,
+            permute=False, unit_cell_width=1) for digit in (0, 1)]
+        gauged = states[1].copy()
+        tensor_charges = np.zeros((length, 1), dtype=int)
+        tensor_charges[:2, 0] = [1, -1]
+        gauged.gauge_total_charge(tensor_charges)
+        for bra, ket in (states, states[::-1], (states[0], states[0]),
+                         (states[0], gauged), (gauged, states[0])):
+            with self.subTest(bra=bra.get_total_charge(only_physical_legs=True).tolist(),
+                              ket=ket.get_total_charge(only_physical_legs=True).tolist()):
+                with patch.object(npc, 'tensordot', side_effect=AssertionError('No planning contraction')):
+                    planned = r.local_second_moment_requirements(bra, model.H_MPO, ket, terms,
+                                                                 runtime_bytes=0)
+                native_insert, native_contract = mps_moments._insert, npc.tensordot
+                cached, contractions = [], []
+                def contract(a, b, *args, **kwargs):
+                    result = native_contract(a, b, *args, **kwargs)
+                    contractions.append(sum(payload(v) for v in (a, b, result)))
+                    return result
+                def inspect(environment, factors):
+                    result = native_insert(environment, factors)
+                    arrays = {id(a): a for a in [*environment.cache.values(),
+                        *environment.cache.short_term_cache.values()] if isinstance(a, npc.Array)}
+                    cached.append(sum(payload(a) for a in arrays.values()))
+                    return result
+                with patch.object(mps_moments, '_insert', inspect), patch.object(npc, 'tensordot', contract):
+                    measured = mps_moments.second_moment(bra, model.H_MPO, ket, terms, shift=-2.)
+                self.assertLessEqual(max(cached), planned['environment_bytes'])
+                self.assertLessEqual(max(contractions), planned['stage_workspace_bytes']['local_products'])
+                if bra is not ket:
+                    self.assertEqual(measured['second_moment'], 0.)
+
     def test_cross_moment_different_bonds_and_native_live_allocations(self):
         from autotqft.lattice import interpret
         from autotqft.numerical import hamiltonian, mps_moments
@@ -93,7 +141,7 @@ class Requirements(unittest.TestCase):
         model, terms = hamiltonian.mpo(interpret(chain('hardcore_boson', length)),
                                      charges=[[0, 1]]*length, return_terms=True)
         states = [dicke(length, length//2),
-                  MPS.from_product_state(model.H_MPO.sites, ['0', '1']*(length//2),
+                  MPS.from_product_state(model.H_MPO.sites, ['1', '1']+['0', '1']*(length//2-1),
                                          dtype=np.float64, unit_cell_width=1)]
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory)/f'state-{i}.h5' for i in range(2)]

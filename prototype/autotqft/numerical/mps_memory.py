@@ -928,11 +928,16 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
             kernel[opposite] = max(kernel.get(opposite,0),n)
         kernels.append(kernel)
 
-    def count(i, j, kernel, shift):
+    total_difference = _add(next(iter(other['blocks'][-1])), next(iter(blocks[-1])), mod, -1)
+
+    def count(i, j, kernel, shift, *, offset=zero, reverse=False):
         # Kernels cover conjugate channels; insertion conventions can reverse
         # the partial product's charge, independently of the physical leg.
-        return item*max(_outer(blocks[i],other['blocks'][j],bonds[i],other['bonds'][j],
-            {_add(q,shift,mod,sign):n for q,n in kernel.items()},mod)
+        # The right environment instead matches suffix charges. In these
+        # prefix coordinates its offset is Q_ket-Q_bra, not an insertion.
+        a, b = (other, layout) if reverse else (layout, other)
+        return item*max(_outer(a['blocks'][i],b['blocks'][j],a['bonds'][i],b['bonds'][j],
+            {_add(_add(q,offset,mod),shift,mod,sign):n for q,n in kernel.items()},mod)
             for sign in (-1,1))
 
     @lru_cache(maxsize=None)
@@ -952,19 +957,24 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
         w = mpo.get_W(i)
         extra = (2*w.get_leg('wL').ind_len+2*w.get_leg('wR').ind_len+4)*layout['dimensions'][i]**2
         centered.append(int((w.size+extra)*np.dtype(mpo.dtype).itemsize))
-    env = [environment(i) for i in range(length+1)]
-    # A left update contracts the ket first; a right update contracts the bra
-    # first. Unequal Schmidt ranks require both intermediate orientations.
-    reverse = [_outer(other['blocks'][i],blocks[i+1],other['bonds'][i],bonds[i+1],
-               _product(layout['physical'][i],kernels[i+1],mod),mod)*item
-               for i in range(length)]
-    updates = [_environment_workspace(env[i],env[i+1],site_bytes[i],
-               max(middle(i,i),reverse[i]),max(middle(i,i+1),reverse[i]),centered[i])
-               for i in range(length)]
+    left = [environment(i) for i in range(length+1)]
+    right = [count(i,i,kernels[i],zero,offset=total_difference) for i in range(length+1)]
+    # Both native updates contract the ket first. A right update retains the
+    # bra's right bond and ket's left bond, reversing the intermediate layout
+    # and the sign of the suffix-charge offset.
+    reverse_offset = _add(zero,total_difference,mod,-1)
+    def right_middle(site, cut):
+        return count(site,site+1,_product(layout['physical'][site],kernels[cut],mod),
+                     zero,offset=reverse_offset,reverse=True)
+    left_updates = [_environment_workspace(left[i],left[i+1],site_bytes[i],
+                    middle(i,i),middle(i,i+1),centered[i]) for i in range(length)]
+    right_updates = [_environment_workspace(right[i],right[i+1],site_bytes[i],
+                     right_middle(i,i),right_middle(i,i+1),centered[i]) for i in range(length)]
     suffix_update = [0]*(length+1)
     for i in range(length-1,-1,-1):
-        suffix_update[i] = max(updates[i],suffix_update[i+1])
-    work, last_lp, first_rp, supports = max(updates,default=0), 0, length, 0
+        suffix_update[i] = max(right_updates[i],suffix_update[i+1])
+    update_peak = max((*left_updates,*right_updates),default=0)
+    work, last_lp, first_rp, supports = update_peak, 0, length, 0
     for term, coefficient in terms:
         indices = [i for _,i in term]
         if indices != sorted(set(indices)) or any(i < 0 or i >= length for i in indices):
@@ -995,14 +1005,15 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
             supports += 1
         # Retain the insertion while obtaining an uncached right environment;
         # subsequent Schmidt scaling / inner-product packing are separate.
-        work = max(work,out+suffix_update[last+1],2*out+env[last+1])
-    cache = sum(env[:last_lp+1])+sum(env[first_rp:])
+        work = max(work,out+suffix_update[last+1],2*out+right[last+1])
+    cache = sum(left[:last_lp+1])+sum(right[first_rp:])
     # The final scalar insertion uses a native full contraction without storing
     # its intermediate environments; the completed energy stage is released.
-    work = max(work,max(env,default=0)+max(updates,default=0),3*max(env,default=0))
+    environment_peak = max((*left,*right),default=0)
+    work = max(work,environment_peak+update_peak,3*environment_peak)
     stages = {'center_mpo':2*sum(centered), 'local_products':work}
     if energy:
-        stages['energy'] = 2*max(env,default=0)+max(updates,default=0)
+        stages['energy'] = 2*environment_peak+update_peak
     resident = layout['payload_bytes']+(0 if shared else other['payload_bytes'])
     return _finish(resident+mpo_bytes,stages,runtime_bytes=runtime_bytes,
         load_workspace_bytes=max(layout['load_workspace_bytes'],other['load_workspace_bytes']),

@@ -3251,9 +3251,13 @@ submissions through the old owner before resuming. Preserve the original
 conversation, physical inputs and scope; path spelling alone proves no locality.
 The handoff neither copies data nor retries a scientific command automatically.
 
-Remote-access waiting does not require inference. Before starting or resuming
-an ordinary-file role, the persistent research caller reads one directory entry
-through the original file-owner interface. If no complete owner reply arrives,
+Before starting or resuming an ordinary-file role, the persistent research caller
+reads one directory entry through the original local or remote file-owner
+interface. Invalid local grants, such as a missing `pool` or `pbs` selection,
+fail before inference. This read does not allocate resources or qualify command
+execution; existing-file research does not require a command allocation.
+
+Remote-access waiting does not require inference. If no complete owner reply arrives,
 the existing caller retains an operational wait and probes again after 30 seconds,
 without creating another model invocation. This fixed access cadence does not
 grow with failures or use the agent's scientific review interval. During a model

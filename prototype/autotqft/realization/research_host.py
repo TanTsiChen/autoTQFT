@@ -224,7 +224,7 @@ class Host:
         store(root / 'runtime.json', self.runtime)
         return root
 
-    def remote_access(self, grants):
+    def file_access(self, grants):
         """Observe the original file owner before spending an inference turn.
 
         This is not a retry of a scientific request or a scheduler observation.
@@ -304,15 +304,14 @@ class Host:
                 # Keep that preparation immutable; an authorized transport handoff
                 # gets a fresh record, but still resumes the same native context.
                 run = hosts / (role + '-%04d' % (int(run.name.rsplit('-', 1)[1]) + 1))
-            if config.get('remote') is not None:
-                unavailable = self.remote_access(grants)
-                if unavailable is not None:
-                    # No new invocation, conversation or scientific request.
-                    # Retain the original pause/context; the same caller probes
-                    # again at its operational interval without invoking a model.
-                    return {**research_invocation.access_wait(unavailable),
-                            'stage': role, 'inference_attempted': False,
-                            **({'host': str(context)} if context is not None else {})}
+            unavailable = self.file_access(grants)
+            if unavailable is not None:
+                # No new invocation, conversation or scientific request.
+                # Retain the original pause/context; the same caller probes
+                # again at its operational interval without invoking a model.
+                return {**research_invocation.access_wait(unavailable),
+                        'stage': role, 'inference_attempted': False,
+                        **({'host': str(context)} if context is not None else {})}
             if pending is not None:
                 # Same-role notes, not scientific authority or another role's
                 # target-aware context. Original jobs/output remain the source.

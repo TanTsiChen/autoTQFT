@@ -1705,6 +1705,13 @@ role and reconnection receiving. This does not close #346/#246 placement and
 physical-capacity qualification.
 The earlier evidence does not establish site exclusivity or unrestricted host access.
 
+The [local file-owner preparation correction](docs/reports/local-file-owner-preflight-2026-10-21.txt)
+for #421 applies the existing access probe to local ordinary-file roles before
+inference. Invalid local grants fail without spending a model turn; committed
+deliveries remain readable without an execution environment. All 91 affected
+host/invocation tests and the full-chain development selection pass. Independent
+review and merge remain separate from this implementation qualification.
+
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator

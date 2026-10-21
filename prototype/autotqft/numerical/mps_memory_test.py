@@ -42,6 +42,48 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_cross_moment_right_update_with_unequal_mpo_cuts(self):
+        from tenpy.networks.site import Site
+        from tenpy.networks.mpo import MPOGraph
+        from tenpy.networks.terms import TermList
+        from autotqft.numerical import mps_moments
+        from autotqft.numerical.mps_moments_test import native_ray
+        # H swaps the first two sites. Its large middle MPO bond contracts
+        # unequal bra/ket bonds; the right update uses both neighbouring cuts.
+        d = 12
+        sites = [Site(npc.LegCharge.from_trivial(d), sort_charge=False) for _ in range(3)]
+        products = []
+        for i in range(d):
+            for j in range(d):
+                operator = np.zeros((d, d))
+                operator[i, j] = 1.
+                for site in sites[:2]:
+                    site.add_op(f'E{i}_{j}', operator, hc=False)
+                products.append([(f'E{i}_{j}', 0), (f'E{j}_{i}', 1)])
+        terms = TermList(products, np.ones(len(products), dtype=np.float64))
+        mpo = MPOGraph.from_term_list(terms, sites, 'finite', unit_cell_width=1).build_MPO()
+        a = np.zeros((d, d, d))
+        b = np.zeros_like(a)
+        a[0, :, :] = np.eye(d)/np.sqrt(d)
+        b[:, :, 0] = np.eye(d)/np.sqrt(d)
+        states = [native_ray(ray.reshape(-1), sites, []) for ray in (a, b)]
+        for bra, ket in (states, states[::-1]):
+            with self.subTest(bra_bonds=bra.chi, ket_bonds=ket.chi):
+                with patch.object(npc, 'tensordot', side_effect=AssertionError('No planning contraction')):
+                    planned = r.local_second_moment_requirements(bra, mpo, ket, terms,
+                                                                 runtime_bytes=0)
+                native_contract = npc.tensordot
+                contractions = []
+                def contract(a, b, *args, **kwargs):
+                    result = native_contract(a, b, *args, **kwargs)
+                    contractions.append(sum(payload(v) for v in (a, b, result)))
+                    return result
+                with patch.object(npc, 'tensordot', contract):
+                    result = mps_moments.second_moment(bra, mpo, ket, terms, shift=.3)
+                self.assertLessEqual(max(contractions), planned['stage_workspace_bytes']['local_products'])
+                # H**2=I, H|ket>=|ket> in one ordering, and overlap=1/d.
+                self.assertAlmostEqual(result['second_moment'], .49/d, delta=2e-12)
+
     def test_cross_sector_moment_counts_entangled_right_environments(self):
         from autotqft.lattice import interpret
         from autotqft.numerical import hamiltonian, mps_moments

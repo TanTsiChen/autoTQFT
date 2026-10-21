@@ -148,7 +148,7 @@ class RemoteFileControlTest(unittest.TestCase):
         source, target = self.remote/'report.md', self.receive/'report.md'
         run = subprocess.run
         def no_read(*args, **kwargs):
-            self.assertNotEqual(json.loads(kwargs['input'])['operation'], 'read')
+            self.assertNotIn(json.loads(kwargs['input'])['operation'], {'read', 'read_pages'})
             return run(*args, **kwargs)
         for invalid in ('Final scoped assessment.'.encode('utf-16'), b'a'*64000+b'\xe2\x82'):
             for cached in (False, True):
@@ -172,7 +172,7 @@ class RemoteFileControlTest(unittest.TestCase):
         originals = {
             'report.md': ('Partial exact result; no complete category claim. αβ\n'*1800).encode(),
             'observations.json': (json.dumps({'exact_integer': 2**70+1,
-                'complete_category': False, 'coordinates': list(range(20000))})+'\n').encode(),
+                'complete_category': False, 'coordinates': list(range(300000))})+'\n').encode(),
         }
         for name, raw in originals.items():
             (self.remote/name).write_bytes(raw)
@@ -181,10 +181,10 @@ class RemoteFileControlTest(unittest.TestCase):
         reads = []
         def interrupted(*args, **kwargs):
             request = json.loads(kwargs['input'])
-            if request['operation'] == 'read':
-                selected = request['arguments']
-                reads.append((Path(selected['path']).name, selected['offset']))
-                if reads[-1] == ('observations.json', 64000):
+            if request['operation'] == 'read_pages':
+                selected = request['arguments']['pages']
+                reads.extend((Path(page['path']).name, page['offset']) for page in selected)
+                if selected[0]['offset'] > 0:
                     return subprocess.CompletedProcess(args[0], 255, '', 'Controlled connection loss')
             return run(*args, **kwargs)
 
@@ -198,9 +198,9 @@ class RemoteFileControlTest(unittest.TestCase):
         reads.clear()
         def observed(*args, **kwargs):
             request = json.loads(kwargs['input'])
-            if request['operation'] == 'read':
-                selected = request['arguments']
-                reads.append((Path(selected['path']).name, selected['offset']))
+            if request['operation'] == 'read_pages':
+                reads.extend((Path(page['path']).name, page['offset'])
+                             for page in request['arguments']['pages'])
             return run(*args, **kwargs)
         with patch('research_files.subprocess.run', side_effect=observed):
             result = self.call('finish', report='report.md', files=['report.md', 'observations.json'])
@@ -222,7 +222,7 @@ class RemoteFileControlTest(unittest.TestCase):
         target = self.receive/'report.md'
         run = subprocess.run
         def no_read(*args, **kwargs):
-            self.assertNotEqual(json.loads(kwargs['input'])['operation'], 'read')
+            self.assertNotIn(json.loads(kwargs['input'])['operation'], {'read', 'read_pages'})
             return run(*args, **kwargs)
         for old in (b'altered!', b'short'):
             with self.subTest(original=old):
@@ -264,9 +264,9 @@ class RemoteFileControlTest(unittest.TestCase):
                 run = subprocess.run
                 def changed(*args, **kwargs):
                     result = run(*args, **kwargs)
-                    if boundary == 'corrupt' and json.loads(kwargs['input'])['operation'] == 'read':
+                    if boundary == 'corrupt' and json.loads(kwargs['input'])['operation'] == 'read_pages':
                         body = json.loads(result.stdout)
-                        body['result']['text'] = 'corrupted'
+                        body['result']['pages'][0]['text'] = 'corrupted'
                         result.stdout = json.dumps(body)
                     return result
                 with patch.object(Path, 'unlink', side_effect=OSError(errno.EIO, 'Cleanup failed')), \
@@ -280,6 +280,8 @@ class RemoteFileControlTest(unittest.TestCase):
         outside = self.root/'target.json'; outside.write_text('UNEXPOSED')
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             self.call('read', path=str(outside))
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            self.call('read_pages', pages=[{'path': str(outside), 'offset': 0}])
         self.assertFalse(any(self.receive.iterdir()))
 
     def test_remote_configuration_cannot_be_owned_by_the_research_workspace(self):
@@ -289,6 +291,7 @@ class RemoteFileControlTest(unittest.TestCase):
         self.config['remote']['command'][-1] = str(exposed)
         operations = {
             'read': {'path': 'owner-grants.json'},
+            'read_pages': {'pages': [{'path': 'owner-grants.json', 'offset': 0}]},
             'write': {'path': 'new.txt', 'text': 'must not be written'},
             'run': {'name': 'must-not-submit', 'script': 'new.py', 'memory_bytes': 1, 'threads': 1},
             'job': {},
@@ -298,6 +301,82 @@ class RemoteFileControlTest(unittest.TestCase):
             with self.subTest(operation=operation), self.assertRaisesRegex(RuntimeError, 'configuration.*separate'):
                 self.call(operation, **arguments)
         self.assertEqual(list(self.remote.iterdir()), [exposed])
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_many_completed_records_use_bounded_transport_batches(self):
+        # A real JSON owner process receives a shape like a numerical delivery:
+        # small scripts/reports and several multi-page optimizer observations.
+        originals = {'report.md': b'Finite assessment.\n' * 900}
+        for index in range(43):
+            text = ('Observation αβγ\n' * (22000 if index < 8 else 500)).encode()
+            originals[f'observation-{index}.txt'] = text
+        for name, raw in originals.items():
+            (self.remote/name).write_bytes(raw)
+        run, requests = subprocess.run, []
+
+        def observed(*args, **kwargs):
+            requests.append(json.loads(kwargs['input']))
+            return run(*args, **kwargs)
+
+        with patch('research_files.subprocess.run', side_effect=observed):
+            result = self.call('finish', report='report.md', files=list(originals))
+        self.assertEqual(requests[0]['operation'], 'finish')
+        batches = [r for r in requests if r['operation'] == 'read_pages']
+        total = sum(map(len, originals.values()))
+        self.assertEqual(len(batches), (total + 1024**2 - 1) // 1024**2)
+        self.assertNotIn('read', [r['operation'] for r in requests])
+        self.assertEqual(len(result['files']), len(originals))
+        for name, raw in originals.items():
+            self.assertEqual((self.receive/name).read_bytes(), raw)
+            self.assertEqual((self.remote/name).read_bytes(), raw)
+        self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_machine_batch_keeps_interactive_limits_and_utf8_boundaries(self):
+        raw = b'a' * (1024**2 - 1) + '🧪 tail'.encode()
+        (self.remote/'report.md').write_bytes(raw)
+        (self.remote/'next.txt').write_text('next')
+        with self.assertRaisesRegex(RuntimeError, '64000'):
+            self.call('read', path='report.md', length=1024**2)
+        batch = self.call('read_pages', pages=[{'path': 'report.md', 'offset': 0},
+                                              {'path': 'next.txt', 'offset': 0}])
+        self.assertEqual(len(batch['pages']), 1)
+        page = batch['pages'][0]
+        prefix = page['text'].encode()
+        self.assertEqual(len(prefix), 1024**2 + 3)
+        self.assertEqual(prefix, raw[:len(prefix)])
+        self.assertEqual(page['next_offset'], len(prefix))
+        result = self.call('finish', report='report.md', files=['next.txt'])
+        self.assertEqual(Path(result['file']).read_bytes(), raw)
+        self.assertEqual((self.receive/'next.txt').read_text(), 'next')
+
+    def test_more_than_one_file_batch_and_empty_text_complete(self):
+        names = [f'item-{i}.txt' for i in range(66)]
+        for i, name in enumerate(names):
+            (self.remote/name).write_text('' if i % 2 else str(i))
+        run, batches = subprocess.run, []
+
+        def observed(*args, **kwargs):
+            request = json.loads(kwargs['input'])
+            if request['operation'] == 'read_pages':
+                batches.append(request['arguments']['pages'])
+            return run(*args, **kwargs)
+
+        with patch('research_files.subprocess.run', side_effect=observed):
+            self.call('finish', report=names[0], files=names)
+        self.assertEqual([len(batch) for batch in batches], [64, 2])
+        self.assertEqual({p.name for p in self.receive.iterdir()}, set(names))
+        for name in names:
+            self.assertEqual((self.receive/name).read_bytes(), (self.remote/name).read_bytes())
+
+    def test_malformed_machine_pages_do_not_expand_read_authority(self):
+        (self.remote/'report.md').write_text('original')
+        for pages in ([], [{'path': 'report.md', 'offset': 0}] * 65,
+                      [{'path': 'report.md', 'offset': -1}],
+                      [{'path': 'report.md', 'offset': True}],
+                      [{'path': 'report.md', 'offset': 0, 'length': 10}],
+                      [{'path': '.', 'offset': 0}]):
+            with self.subTest(pages=pages[:1]), self.assertRaises(RuntimeError):
+                self.call('read_pages', pages=pages)
         self.assertFalse(any(self.receive.iterdir()))
 
     def test_configuration_aliases_cannot_pass_through_writable_research_paths(self):

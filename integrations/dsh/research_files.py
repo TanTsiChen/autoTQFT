@@ -118,6 +118,36 @@ class Files:
             stream.write(text)
         return {'file': str(target), 'bytes': target.stat().st_size}
 
+    def read_pages(self, pages):
+        """Bounded machine transfer; interactive reads keep their own page limit.
+
+        Return at most one MiB of text (plus a final UTF-8 code point), across
+        up to 64 requested files. No archive, persistent cursor or new grant is
+        created. The receiver checks the completed files against their original
+        delivery bindings; an interrupted call can be repeated as an ordinary
+        read without repeating any scientific work.
+        """
+        if not isinstance(pages, list) or not 1 <= len(pages) <= 64:
+            raise ValueError('Request 1..64 text pages per transfer.')
+        remaining, result = 1024**2, []
+        for request in pages:
+            if not isinstance(request, dict) or set(request) != {'path', 'offset'}:
+                raise ValueError('A transfer page requires its path and byte offset.')
+            offset, parts = request['offset'], []
+            while remaining > 0:
+                page = self.read(request['path'], offset=offset, length=min(64000, remaining))
+                if 'text' not in page:
+                    raise ValueError('Transfer selected text files, not directories.')
+                parts.append(page['text'])
+                remaining -= len(page['text'].encode('utf-8'))
+                offset = page['next_offset']
+                if offset is None:
+                    break
+            result.append({**request, 'text': ''.join(parts), 'next_offset': offset})
+            if remaining <= 0:
+                break
+        return {'pages': result}
+
     def profile(self):
         """Read confinement is a host responsibility, independent of C and ED.
 
@@ -519,7 +549,7 @@ def remote_call(config, operation, arguments):
     # must not reinterpret the operator's remote spelling.
     remote_workspace = PurePosixPath(result['workspace'])
 
-    def receive(reference):
+    def prepare(reference):
         # Resolve the source identity before deriving a local relative path.
         relative = PurePosixPath(reference['file']).relative_to(remote_workspace)
         if not relative.parts or '..' in relative.parts:
@@ -527,24 +557,62 @@ def remote_call(config, operation, arguments):
         target = (workspace / str(relative)).resolve()
         if not target.is_relative_to(workspace):
             raise ValueError('Received text must stay in its local receiving directory.')
-        target.parent.mkdir(parents=True, exist_ok=True)
         expected_size = reference.get('byte_count', reference.get('bytes'))
         received = {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
-        def already_received():
-            # The owner's fresh binding and actual local bytes suffice. Do not
-            # transfer an already received prefix again after a later failure.
-            try:
-                with target.open('rb') as saved:
-                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
-                    actual_size = os.fstat(saved.fileno()).st_size
-            except FileNotFoundError:
-                return False
-            if current != reference['sha256'] or actual_size != expected_size:
-                raise ValueError('Preserve the earlier received scientific text; use a new destination.')
-            return True
+        return target, received
 
-        if already_received():
-            return received
+    def already_received(target, reference):
+        # The owner's fresh binding and actual local bytes suffice. Do not
+        # transfer an already received prefix again after a later failure.
+        try:
+            with target.open('rb') as saved:
+                current = hashlib.file_digest(saved, 'sha256').hexdigest()
+                actual_size = os.fstat(saved.fileno()).st_size
+        except FileNotFoundError:
+            return False
+        if current != reference['sha256'] or actual_size != reference['byte_count']:
+            raise ValueError('Preserve the earlier received scientific text; use a new destination.')
+        return True
+
+    # Validate destinations and completed local prefixes before transferring
+    # anything. Duplicate references to the report remain one original file.
+    originals, ready = {}, {}
+    for reference in [result, *result.get('files', {}).values()]:
+        source = reference['file']
+        prepared = prepare(reference)
+        if source in originals and originals[source] != prepared:
+            raise ValueError('One delivered file has conflicting original bindings.')
+        if source not in originals:
+            originals[source] = prepared
+            if already_received(*prepared):
+                ready[source] = prepared[1]
+    pending = [source for source in originals if source not in ready]
+    positions = {source: index for index, source in enumerate(pending)}
+    buffered = {}
+
+    def read_page(source, offset):
+        key = (source, offset)
+        if key not in buffered:
+            selected = pending[positions[source]:positions[source]+64]
+            requests = [{'path': path, 'offset': offset if path == source else 0}
+                        for path in selected]
+            expected = {(page['path'], page['offset']) for page in requests}
+            for page in call('read_pages', {'pages': requests})['pages']:
+                identity = (page['path'], page['offset'])
+                if identity not in expected or identity in buffered:
+                    raise ValueError('Remote transfer returned an unexpected text page.')
+                buffered[identity] = page
+            if key not in buffered:
+                raise ValueError('Remote transfer omitted its requested text page.')
+        return buffered.pop(key)
+
+    def receive(reference):
+        source = reference['file']
+        if source in ready:
+            return ready[source]
+        target, received = originals[source]
+        expected_size = received['byte_count']
+        target.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
@@ -552,7 +620,7 @@ def remote_call(config, operation, arguments):
                 digest = hashlib.sha256()
                 offset = 0
                 while True:
-                    page = call('read', {'path': reference['file'], 'offset': offset, 'length': 64000})
+                    page = read_page(source, offset)
                     raw = page['text'].encode('utf-8')
                     output.write(raw); digest.update(raw)
                     offset += len(raw)
@@ -567,8 +635,9 @@ def remote_call(config, operation, arguments):
             try:
                 os.link(temporary, target)
             except FileExistsError:
-                if not already_received():
+                if not already_received(target, received):
                     raise
+            ready[source] = received
             return received
         finally:
             if temporary is not None:
@@ -623,7 +692,7 @@ def main():
     request = json.load(sys.stdin)
     config = read_config(sys.argv[1])
     operation = request['operation']
-    if operation not in {'read', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
+    if operation not in {'read', 'read_pages', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
     if config.get('remote') is not None:
         return remote_call(config, operation, request['arguments'])

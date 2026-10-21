@@ -27,6 +27,7 @@ docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method.py,claim-scope
 docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method_consumer.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/retained_value_probe.jl,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-scoped
+harness/benchmarks/numerical/nonbinary_action_comparison.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
 integrations/codex/inference_wait.py,live-core
@@ -210,6 +211,8 @@ prototype/autotqft/numerical/observable_comparison_test.py,claim-scoped
 prototype/autotqft/numerical/physical_conditions_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
+prototype/autotqft/numerical/product_rows.py,live-core
+prototype/autotqft/numerical/product_rows_test.py,claim-scoped
 prototype/autotqft/numerical/records.py,live-core
 prototype/autotqft/numerical/records_test.py,claim-scoped
 prototype/autotqft/numerical/schmidt.py,live-core

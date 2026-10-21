@@ -1,0 +1,171 @@
+"""Nonbinary rows against physical matrix elements and unchanged NumPy action."""
+
+import importlib.util
+import math
+import sys
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from autotqft.lattice import interpret
+from autotqft.numerical import product_rows
+from autotqft.numerical.hamiltonian import Hamiltonian
+from autotqft.numerical.hamiltonian_test import chain, reference
+from autotqft.numerical.local_products import row_products
+from autotqft.numerical.translations_test import periodic
+
+
+def strides(dimensions):
+    return [math.prod(dimensions[i+1:]) for i in range(len(dimensions))]
+
+
+@unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+class CompiledProducts(unittest.TestCase):
+    def test_small_physical_matrices_charges_grading_and_complex_inputs(self):
+        cases = [
+            (chain('boson', 3, cutoff=2), [[0, 1, 2]]*3, [3], None),
+            (chain('boson', 3, cutoff=3), [[0, 1, 2, 3]]*3, [4], None),
+            (chain('spin_one', 3), [[-2, 0, 2]]*3, [0], None),
+            (chain('spin_three_half', 3), [[-3, -1, 1, 3]]*3, [1], None),
+            (chain('boson', 3, cutoff=2), [[0, 1, 2]]*3, [0], [2]),
+        ]
+        joint = chain('spinful_fermion', 3)
+        joint['instance']['periodic'] = [True]
+        joint['terms'].append({'id': 'down', 'domain': 'bonds',
+            'coefficient': {'complex': [-1, {'rational': [1, 7]}]},
+            'operators': [['q', 'dd', 'a'], ['q', 'd', 'b']], 'hc': True})
+        cases.append((joint, [[[0, 0], [1, 0], [0, 1], [1, 1]]]*3, [1, 1], None))
+        rng = np.random.default_rng(938)
+        for document, charges, target, moduli in cases:
+            h = Hamiltonian(interpret(document))
+            _, rows = h.sector(charges, target, moduli=moduli)
+            matrix = reference(h.model)[np.ix_(rows, rows)]
+            action = product_rows.compile_action(row_products(h.products), rows,
+                strides(h.basis.dimensions), h._product_dtype)
+            self.assertIsNotNone(action)
+            np.testing.assert_allclose(action(np.eye(len(rows), dtype=h.dtype)),
+                                       matrix, atol=2e-13, rtol=0)
+            for dtype in (np.float64, np.complex128):
+                values = rng.normal(size=(len(rows), 6)).astype(dtype, order='F')
+                if dtype == np.complex128:
+                    values += 1j*rng.normal(size=values.shape)
+                before = values.copy()
+                np.testing.assert_allclose(action(values[:, ::2]), matrix@values[:, ::2],
+                                           atol=4e-13, rtol=0)
+                self.assertEqual(action(values).dtype, np.result_type(dtype, h._product_dtype))
+                np.testing.assert_array_equal(values, before)
+
+    def test_mixed_dimensions_dense_factors_zero_rows_and_identity_terms(self):
+        rng = np.random.default_rng(39)
+        dimensions = [2, 3, 4]
+        products = [(0.35, ())]
+        expected = 0.35*np.eye(24, dtype=np.complex128)
+        for coefficient, axes in [(0.3j, [0, 2]), (-1.2, [1]), (0.5, [0, 1, 2])]:
+            local = []
+            exact = np.array([[coefficient]])
+            for i, d in enumerate(dimensions):
+                if i in axes:
+                    a = rng.normal(size=(d, d))+1j*rng.normal(size=(d, d))
+                    a[0] = 0
+                    local.append((i, a))
+                else:
+                    a = np.eye(d)
+                exact = np.kron(exact, a)
+            products.append((coefficient, tuple(local)))
+            expected += exact
+        action = product_rows.compile_action(row_products(products), np.arange(24),
+                                             strides(dimensions), np.complex128)
+        values = rng.normal(size=(24, 3))+1j*rng.normal(size=(24, 3))
+        np.testing.assert_allclose(action(values), expected@values, atol=8e-14, rtol=0)
+
+    def test_momentum_coordinates_against_complete_physical_projection(self):
+        for family, options, charges, target in [
+                ('boson', {'cutoff': 2}, [[0, 1, 2]]*4, [4]),
+                ('spinful_fermion', {}, [[0, 1, 1, 2]]*4, [3])]:
+            for complex_hopping in (False, True):
+                h = Hamiltonian(interpret(periodic(family, 4, complex_hopping=complex_hopping, **options)))
+                space = h.translations([0], charges=charges, target=target)
+                physical = reference(h.model)[np.ix_(space.indices, space.indices)]
+                for k in range(4):
+                    operator, q = space.sector([k])
+                    eye = np.eye(operator.shape[0], dtype=operator.dtype)
+                    frame = q.expand(eye)
+                    action = product_rows.compile_action(space._terms, space.indices,
+                        space._strides, np.result_type(space._product_dtype, operator.dtype), coordinates=q)
+                    np.testing.assert_allclose(action(eye), frame.conj().T@physical@frame,
+                                               atol=4e-13, rtol=0)
+
+    def test_public_larger_charge_and_momentum_actions_with_thread_scaling(self):
+        from numba import config, get_num_threads, set_num_threads
+        rng = np.random.default_rng(173)
+        h = Hamiltonian(interpret(periodic('boson', 11, cutoff=2, complex_hopping=True)))
+        selection = {'charges': [[0, 1, 2]]*11, 'target': [11]}
+        action, rows = h.sector(**selection)
+        space = h.translations([0], **selection)
+        pairs = [(action, None)] + [space.sector([k]) for k in (0, 1)]
+        original = get_num_threads()
+        try:
+            for action, coordinates in pairs:
+                self.assertGreaterEqual(action.shape[0], 1024)
+                with patch.object(product_rows, 'compile_action', return_value=None):
+                    if coordinates is None:
+                        fallback, other = h.sector(**selection)
+                        np.testing.assert_array_equal(other, rows)
+                    else:
+                        fallback, other = space.sector(coordinates.momenta)
+                        np.testing.assert_array_equal(other.columns, coordinates.columns)
+                values = rng.normal(size=(action.shape[0], 4))+1j*rng.normal(size=(action.shape[0], 4))
+                before = values.copy()
+                expected = fallback@values
+                set_num_threads(1)
+                serial = action@values
+                np.testing.assert_allclose(serial, expected, atol=3e-13, rtol=0)
+                for threads in sorted({1, min(4, config.NUMBA_NUM_THREADS)}):
+                    set_num_threads(threads)
+                    np.testing.assert_array_equal(action@values, serial)
+                np.testing.assert_allclose(action@values[:, 0], expected[:, 0], atol=3e-13, rtol=0)
+                np.testing.assert_allclose(action@values[:, ::2], expected[:, ::2], atol=3e-13, rtol=0)
+                np.testing.assert_array_equal(values, before)
+        finally:
+            set_num_threads(original)
+
+    def test_optional_runtime_and_wide_coordinates_preserve_fallback(self):
+        h = Hamiltonian(interpret(chain('boson', 8, cutoff=2)))
+        selection = {'charges': [[0, 1, 2]]*8, 'target': [8]}
+        action, rows = h.sector(**selection)
+        with patch.object(product_rows, '_compiled', None), patch.dict(sys.modules, {'numba': None}):
+            fallback, other = h.sector(**selection)
+        np.testing.assert_array_equal(rows, other)
+        values = np.random.default_rng(14).normal(size=(len(rows), 2))
+        np.testing.assert_allclose(action@values, fallback@values, atol=1e-13, rtol=0)
+        self.assertIsNone(product_rows.compile_action([], rows, [1], np.float64))
+        self.assertIsNone(product_rows.compile_action([(1., ())],
+            np.array([3**50], dtype=object), [3**49], np.float64))
+
+    def test_proved_real_action_with_complex_local_factors(self):
+        doc = chain('spin_one', 7)
+        doc['terms'] = [{'id': 'yy', 'domain': 'bonds', 'coefficient': 1,
+                         'operators': [['q', 'y', 'a'], ['q', 'y', 'b']]}]
+        h = Hamiltonian(interpret(doc))
+        action, rows = h.sector([[0, 0, 0]]*7, [0])
+        self.assertEqual(action.dtype, np.dtype('float64'))
+        values = np.random.default_rng(182).normal(size=(len(rows), 3))
+        self.assertEqual((action@values).dtype, np.dtype('float64'))
+        np.testing.assert_allclose(action@values, h.action()@values, atol=1e-13, rtol=0)
+
+    def test_charge_changing_products_cancel_before_compilation(self):
+        doc = chain('spin_one', 9)
+        doc['terms'] = [{'id': op, 'domain': 'bonds', 'coefficient': 1,
+                         'operators': [['q', op, 'a'], ['q', op, 'b']]}
+                        for op in ('x', 'y')]
+        h = Hamiltonian(interpret(doc))
+        action, rows = h.sector([[-1, 0, 1]]*9, [0])
+        self.assertGreaterEqual(len(rows), 1024)
+        values = np.random.default_rng(281).normal(size=(len(rows), 2))
+        full = np.zeros((h.basis.dimension, 2)); full[rows] = values
+        np.testing.assert_allclose(action@values, (h.action()@full)[rows], atol=2e-13, rtol=0)
+
+
+if __name__ == '__main__':
+    unittest.main()

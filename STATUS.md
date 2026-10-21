@@ -9,10 +9,11 @@ remains in the [checkpoint](tasks/checkpoint.json),
 
 The [command process sampling increment](docs/reports/command-process-sampling-2026-10-21.txt)
 adds optional Linux descendant CPU/RSS observations to the common local/PBS
-cost reader. Portable controls and the full-chain development gate pass;
-actual Linux/cluster receiving is pending. Samples remain distinct from complete
-payload accounting, so #246 stays open and no scientific allocation or stopping
-policy is changed.
+cost reader. Linux CI, the full-chain development gate and four bounded native
+PBS originals pass, including actual confined callers and affected stop controls.
+Independent review is pending. Samples remain distinct from complete payload
+accounting, so #246 stays open and no scientific allocation or stopping policy
+is changed.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):

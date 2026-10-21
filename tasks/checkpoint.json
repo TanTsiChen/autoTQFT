@@ -5,10 +5,11 @@
   "done": [
     "Implemented common optional Linux process sampling for local/PBS and direct/hosted observations. Sampled CPU and non-atomic concurrent-RSS sums remain separate from complete accounting.",
     "Portable controls and qualified full-chain development selection pass. Original command records survive missing, invalid or mismatched optional telemetry.",
-    "Received current merged status of416,422,424; the424 integration did not alter its reviewed numerical implementation."
+    "Received current merged status of416,422,424; the424 integration did not alter its reviewed numerical implementation.",
+    "Implementation head64793734e passes113 Linux CI controls (one optional Numba skip), four native PBS originals, actual confined/direct/hosted receiving, a bounded observation-cost comparison and six affected Linux stop/lifetime controls."
   ],
   "remaining": [
-    "Qualify actual Linux launcher, confined payload denominator and overhead; native compute receiving is pending after SSH connection failures.",
+    "Receive independent review of PR427 before merging; native producer receiving is complete at its finite sampled-observation scope.",
     "Retain246 for complete payload CPU and exact concurrent-memory coverage, beyond these useful but incomplete observations.",
     "Scientific owners continue015/006/set1-004/018 identification and original line04 work. Receive their next meaningful outputs without duplicating originals.",
     "Next general throughput work uses actual costs and meaningful scientific checkpoints, not reduced budgets or a second scheduler."
@@ -16,7 +17,7 @@
   "scientific_focus_review": {
     "selected_outcome": "Provide bounded, truthful actual-payload observations for resource planning across all scientific callers.",
     "alternative": "Line04 completion and history333 receiving remain important, but proceed at original owners while this shared implementation advances.",
-    "ending_condition": "Shared reader/launcher controls and real Linux confined consumer qualification, with measured limits explicit; publish as a draft while native receiving remains incomplete.",
+    "ending_condition": "Finite implementation, affected actual callers and observation-cost controls are received; hand the concrete PR to independent review without claiming complete CPU/exact peak memory or scientific release.",
     "next_decision": "Evaluate whether the received observations resolve a real command-estimation uncertainty before extending accounting machinery."
   }
 }

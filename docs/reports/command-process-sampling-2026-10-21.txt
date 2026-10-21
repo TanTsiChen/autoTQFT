@@ -66,3 +66,60 @@ sampling controls pass. Numerical correctness, historical proposal dispositions
 and actual lattice feedback continue independently of this measurement work.
 
 Platform reference: https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html
+
+Actual receiving after access recovery
+
+The final implementation head 64793734e passes Linux CI: 113 controls, with
+one optional Numba skip, including both new actual-launcher controls. Privacy
+and the normal final-tip publication gate pass. Ten focused final reader
+controls also pass; oversized integer counters and deeply nested optional
+records retain healthy original status and elapsed/slot-time.
+
+Four small native PBS originals then completed with exit0, each requesting
+two CPUs and 512 MiB through fresh shared physical/native placement. They
+exercise actual confined Files.run, the actual local/file-host route inside
+an existing PBS allocation, a matched command observation-cost comparison,
+and six affected local lifetime/stop controls. Several earlier connection and
+staging failures remain in the local record. They did not justify different
+scientific inputs, replacement jobs or new site settings.
+
+The confined payload is unchanged from the earlier accounting control: a
+parent and two waited children each retain 32 MiB and consume about two CPU
+seconds. Its own self-plus-waited-child usage is a closed-control reference,
+not a coverage guarantee for arbitrary commands.
+
+Route                  Sampled CPU       Payload reference       RSS sweep max
+Actual PBS/file host     6.31 s             6.528674 s               152215552 B
+Actual local/file host   5.83 s             6.279555 s               152088576 B
+
+The local outer waited-child counter was only 0.151867 s. Both samplers saw
+five processes (the confined controls plus the three-process payload), with
+no read errors. Largest sweeps took 2.34 ms and 1.19 ms respectively. The
+sampled RSS sums exceed the simultaneously touched 96 MiB and remain distinct
+from the roughly 48 MiB largest-child high-water mark. The CPU differences
+are actual sampling omissions; do not promote either value to complete CPU.
+
+A paired control used the same allocation, command bytes and runtime with
+separate output directories. Baseline then sampled elapsed times were
+4.272274 s and 4.244066 s. The controlling process used 0.000870 CPU seconds
+without the inner observer and 0.024629 with it; this includes observer
+setup/sampling/writing, not payload CPU. The enclosing PBS observer was present
+in both modes. This is one small-process-tree comparison, not a speedup claim,
+a throughput distribution or qualification for arbitrarily many workers.
+
+Ten process/native-launcher controls passed inside the actual allocation,
+including locale, literal argv/path lookup and signal defaults. Six additional
+local controls passed with Linux sampling active: waiting/running stop,
+driver-loss recovery, monotone force-stop, lock-independent forced stop,
+compute-child termination and stop-before-native-exec. No numerical solve,
+scientific job, grant or completed research artifact was changed.
+
+The completed originals were reopened through their actual owner. Reentry of
+the original confined submission with qsub forbidden returned its existing
+cost; 37 retained operational/payload files remained unchanged. The staged
+11-file implementation/control closure matches the published source bytes.
+
+This closes the finite producer receiving needed for independent PR review.
+The draft still awaits that review; complete payload CPU and exact concurrent
+peak-memory accounting remain open under #246. The source, original operational
+records and bounded-control outputs are retained outside the checkout.

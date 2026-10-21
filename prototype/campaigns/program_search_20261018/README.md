@@ -290,7 +290,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     `LHoldsAt 24` to the remaining Niemeier lattices with roots and Leech; Round 38 shows frame
     representations alone cannot bound the sign kernel (verified on v4.35).
     On N(A1^24), Rounds 39–40 prove the diagonal (sign-only) case r ≤ 15 in a Lean model with the
-    trio of octads attaining 15; five M24 permutation-image types remain open there.
+    trio of octads attaining 15; exact searches bound the five remaining M24 types by 15 (Round 41,
+    not formalized). At c = 32, three explicit lattices with roots D20 D12, D18 E7², D16 D8² carry
+    anomaly-free actions with exactly r = 20 = 5c/8 (Round 42); r = 21 on them is open.
     `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at

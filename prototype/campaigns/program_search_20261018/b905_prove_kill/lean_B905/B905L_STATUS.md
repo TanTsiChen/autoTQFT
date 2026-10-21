@@ -2366,10 +2366,33 @@ counterexample has been found.
   2-subgroup; Python, not Lean) leaves five permutation-image types — one 2B involution, one 2A
   involution, a fixed-point-free `2²` of 2A involutions, the `2³` with orbits `2⁸4²`, the `2⁴`
   with orbits `2⁸8` — where the coarse bound gives 16–17; these are the remaining places for a
-  counterexample on `N(A1^24)` (Round 41 in progress).
+  counterexample on `N(A1^24)`.
 
 Local Lean v4.35 verification: all five modules build; `#print axioms` for the ten theorems named
 above lists only `propext`, `Classical.choice`, `Quot.sound`.  Port edits: the Golay
 minimum-weight `decide +kernel` (4096 messages, > 14 GB) and `signE_z` split into 16 and 24
 lemmas; `try` on a no-progress `simp only`.
+
+## Rounds 41–42: the five `N(A1^24)` types; three charge-32 lattices at `r = 20` (2026-10-21)
+
+* Round 41 (`B905L_R41`): `B905.R41.typeZero_toral_iff_typ` (the project's `TypeZero` for toral
+  elements on `A1_24` equals the model type), `golayCode_wt_four` (the Golay code is doubly
+  even), and the model linear-algebra step `central_bound` / `model_central_bound`.  Aristotle's
+  exact searches (Python, not Lean) bound all five open M24 permutation-image types by
+  `r ≤ 14, 15, 15, 14, 15`, so no `N(A1^24)` action with `r ≥ 16` exists in the model; the
+  model link for non-toral elements, the group-theoretic reduction and the search certificates
+  are not formalized.
+* Round 42 (`B905L_R42_Data`): the three rank-32 even unimodular lattices `R42.L1`, `R42.L2`,
+  `R42.L3` with root systems `D20 D12`, `D18 E7²`, `D16 D8²` (`c32_targets.json`, from codex
+  thread K12's charge-32 reduction), with symmetric even Gram matrices, determinant 1,
+  positive definiteness and an orthogonal frame of 32 norm-2 vectors.  Aristotle found (Python,
+  independently re-checked on all `2²⁰ − 1` elements) an anomaly-free action with `r = 20 = 5c/8`
+  on each lattice (four disjoint frame octads plus 16 toral generators).  Whether `r ≥ 21`
+  occurs on these lattices is open (Round 43 in progress); `r = 21` would refute B905.
+
+Local Lean v4.35 verification: both modules build; `#print axioms` for the four Round 41
+theorems and for `l{1,2,3}G_det`, `l{1,2,3}G_posDef`, `l3_frame` lists only `propext`,
+`Classical.choice`, `Quot.sound`.  Port edits: the doubly-even Golay `decide +kernel` split into
+16 lemmas; triangularity decided on the defining row lists (a two-index `Decidable` instance on
+matrix entries is not synthesized on v4.35).
 

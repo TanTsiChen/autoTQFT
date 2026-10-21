@@ -210,6 +210,8 @@ prototype/autotqft/numerical/observable_comparison_test.py,claim-scoped
 prototype/autotqft/numerical/physical_conditions_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
+prototype/autotqft/numerical/product_rows.py,live-core
+prototype/autotqft/numerical/product_rows_test.py,claim-scoped
 prototype/autotqft/numerical/records.py,live-core
 prototype/autotqft/numerical/records_test.py,claim-scoped
 prototype/autotqft/numerical/schmidt.py,live-core

@@ -110,6 +110,11 @@ class TranslationSpace:
                 coordinates.representatives, coordinates.sizes, columns, amplitudes,
                 sites=len(self.basis.factors),
                 dtype=np.result_type(self._product_dtype, dtype))
+        if (compiled is None and len(coordinates.sizes) >= 1024
+                and any(d != 2 for d in self.basis.dimensions)):
+            from autotqft.numerical.product_rows import compile_action
+            compiled = compile_action(self._terms, self.indices, self._strides,
+                np.result_type(self._product_dtype, dtype), coordinates=coordinates)
 
         def apply(states):
             states = double_array(states, 'Momentum Hamiltonian input')

@@ -27,12 +27,15 @@ Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check
 that code against suitable references. Inherit the job's numerical thread
 settings; change them only for an explicit allocation or measured reason.
-The optional compiled fixed-population binary ED action parallelizes independent
-output rows in shared memory, including momentum blocks. It uses
+Optional compiled ED actions parallelize independent output rows in shared
+memory, including momentum blocks. Binary fixed-population supports use direct
+ranking; nonbinary charge supports use the existing local products and selected
+physical indices, without an ambient-space lookup. They use
 `NUMBA_NUM_THREADS` from the caller's environment, set before importing Numba;
 the eigensolver remains SLEPc. Direct numerical calls require no execution backend.
-Other representations retain their existing NumPy actions. A thread allocation
-alone does not make every operation parallel or guarantee a speedup.
+Unsupported representations and absent Numba retain their existing NumPy
+actions. A thread allocation alone does not make every operation parallel or
+guarantee a speedup.
 Begin with practical small ED, or reuse qualified data that already supplies
 that baseline. Choose the next geometry, size, state count or permitted method
 from what it can resolve. Keep useful states for subsequent operations. Consult

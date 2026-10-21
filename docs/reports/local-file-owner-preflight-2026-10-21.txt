@@ -1,0 +1,51 @@
+Local file-owner preparation — 21 October 2026
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/421
+Owner: full-chain. Base: e6abf8ac5a813c5e78a8536d3e67fd1b758e9b55.
+
+A separate lattice comparison repeatedly entered inference although its local
+runtime omitted the required pool selection. Every evidence read then failed
+at file-owner construction. The completed numerical and independent-check
+products were available; this was not scientific uncertainty or a PBS failure.
+
+The shared host already probed remote file owners before inference, but skipped
+that boundary for local roles. A bounded launcher sentinel confirms that the
+invalid local grants reach launch, while the existing owner read probe rejects
+those same grants. The fresh and retained-context regression fails on the base.
+
+The correction applies that same directory-entry probe to both local and remote
+file roles. Deterministic local configuration errors propagate before a model
+invocation. Only an absent remote reply uses the existing operational wait.
+Prepared grants, original context and scientific pauses remain immutable.
+Committed reports are received before any access probe, so their readers still
+work without an available execution environment or remote connection.
+
+This is an owner-entry check, not command admission. A declared local pool need
+not have an allocation for ordinary file reads; actual command execution keeps
+its existing allocation, environment and confinement requirements. The host
+does not provision resources, invent missing grants or retry scientific jobs.
+The owning method is now named file_access; there is no second probe or wrapper.
+
+Validation: all 91 host/invocation tests pass, including missing local pool on
+first entry and continuation, repeated failed preparation, valid local reads
+without a command allocation, explicit PBS grants, remote access waiting and
+approved transport handoff, original context preservation and committed-delivery
+reuse. The full-chain development selection also passes. The initial native
+launcher control failed because the fresh checkout lacked built output and
+required launcher environment settings; after supplying the unchanged qualified
+build/environment, the complete affected selection passes. No native inference
+or cluster command was run for these tests.
+
+The real inquiry uses its explicitly prepared corrected comparison context on
+the original frozen controller. Its 54 selected inputs and prompt derivation
+are unchanged; the earlier failed conversation, grants and completed science
+are retained. Actual reads succeed. Its optional command found no local command
+allocation; that failure is retained and does not qualify a calculation. This
+operational recovery is separate from scientific comparison/proposer receiving
+under #336 and does not establish release identification under #136.
+
+Concurrent theory receiving is at f1d327c6f on merged main e6abf8ac5, with a clean
+owner worktree. Its unpublished mathematical studies and frozen researcher stay
+separate. This correction changes no mathematical input, theory acceptance,
+numerical method, PBS placement policy or scientific stopping rule. Remaining
+theory runtime/authority receiving is tracked under #346.

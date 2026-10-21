@@ -1,31 +1,26 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-LOCAL-CPU-COVERAGE-246",
-  "base_commit": "15c9eb5199a61dc254bdcf289aed118f321b4520",
+  "task": "T-LOCAL-FILE-PREFLIGHT-421",
+  "base_commit": "e6abf8ac5a813c5e78a8536d3e67fd1b758e9b55",
   "done": [
-    "Three bounded native originals completed through current common execution. Actual local direct/hosted observations mislabelled launcher CPU as measured payload CPU.",
-    "Preserve local raw CPU as executor_cpu_seconds, keep whole-command measurement unknown, and retain elapsed/slot-time and original records.",
-    "The new consumer regression fails on the base. All99 file-host/PBS tests and four selected direct-executor tests pass.",
-    "The corrected public cost reader and aggregate reinterpret the exact retained native observation without changing raw CPU or elapsed/slot-time.",
-    "The full-chain gate passes in the qualified environment; one initial category-identity expectation failure in the numerical environment is independently reproduced on the unchanged base.",
-    "After three SSH connection timeouts, the original owner recovered: corrected local direct/hosted/aggregate costs agree, all three original PBS views agree, and31retained files remain unchanged. No computation repeated."
+    "Reproduced deterministic missing-pool local grants reaching inference on first entry and retained-context continuation; the existing owner read probe rejects the same grants.",
+    "Use one file-owner probe for both local and remote roles, preserving immutable preparations/context and delivered-report reuse.",
+    "All91 affected host/invocation tests and full-chain development selection pass in the qualified environment; no scientific computation for these checks."
   ],
   "latest_receiving": {
-    "report": "docs/reports/execution-cpu-coverage-2026-10-21.txt",
-    "scientific_receiving": "The signed-trimer follow-on completes independent checking, separate comparison and public complete_episode;102file bindings and32check resources reopened. Its finite geometry/order conclusions do not identify the target phase. See issue336.",
-    "concurrent_theory": "Theory has received current main in e3a4ee551 and launched independent research. Shared-only profile, allowed-host/runtime visibility and whole-host policy receiving remain specifically under346; no grant or runtime was broadened here.",
-    "prior_startup": "Issue400 finite native startup/failure-output/reentry scope and issue236 checkpoint/feedback scope are closed. Their former pending steps are historical, not gates on this work."
+    "report": "docs/reports/local-file-owner-preflight-2026-10-21.txt",
+    "concurrent_theory": "Clean theory owner f1d327c6f receives merged main e6abf8ac5. Mathematical studies and frozen researcher preserved; shared runtime receiving remains346.",
+    "real_consumer": "Original comparison is being received through explicitly corrected local grants and a distinct comparison role. The same54selected inputs and prompt are retained; actual reads work, scientific receiving remains separate."
   },
   "remaining": [
-    "Publish the tested finite interpretation correction for independent review; all original native controls and corrected-owner receiving are complete.",
-    "Issue246 complete payload CPU/RSS remains unqualified. Do not substitute outer wait4, shared service cgroup counters or largest-child RSS.",
-    "Issue346 theory-caller/site/concurrency receiving and issue248 applicable scaling remain independent.",
-    "Numerical testset1/testset2 identification, active scientific deliveries, historical proposal coverage333 and consequential independent method reuse298 retain priority."
+    "Publish focused correction for independent review under421; no merge or release is claimed.",
+    "Receive actual recovered comparison and consequential proposer action under336. Completed finite line01/06 decisions have been independently reopened, with199/167selected sources.",
+    "Continue numerical testset1/testset2 identification and active015/line04 receiving, shared-theory runtime346, meaningful cost/scaling246/248, historical coverage333 and independent method reuse298."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Correct the independently observed local CPU interpretation defect through the existing common owner.",
-    "alternative": "All-history coverage333 and numerical identification remain valuable; current autonomous numerical state refinement already has its own owner. Avoid invalid cost feedback while those calculations continue.",
-    "ending_condition": "Native reproduction, corrected original-owner receiving, focused checks and qualified full-chain gate pass. Publish for independent review; whole-payload measurement remains open under246.",
-    "next_decision": "Receive pending scientific reports and their actual comparison/proposer decisions; select a separately qualified measurement approach only if it adds useful coverage without weakening execution boundaries."
+    "selected_outcome": "Remove a reproduced deterministic configuration fault from repeated inference and receive already completed scientific evidence through the actual comparison/proposer path.",
+    "alternative": "Whole-payload measurement and historical coverage remain valuable, but do not unblock this available numerical/check evidence.",
+    "ending_condition": "Base regression, corrected affected consumers and normal publication gate pass; recovered comparison reaches a supported proposer action without replacing original computations.",
+    "next_decision": "Return to active scientific receiving and first useful shared theory runtime; do not expand preparation into a new scheduler or scientific approval mechanism."
   }
 }

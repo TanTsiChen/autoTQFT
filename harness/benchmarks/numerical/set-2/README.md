@@ -92,7 +92,9 @@ information; prepared inputs do not establish a successful autonomous study.
 [square_inputs.py](square_inputs.py) reproducibly builds these three ordinary
 contracts, using the existing finite-boson local-space constructor. The lattice
 vectors are (2,0), (0,1), with sites at (0,0), (1,0): each magnetic cell contains
-two physical sites and one flux quantum. For H[r,r+delta], Landau gauge gives
+two physical sites and one flux quantum. The coefficient H[r,r+delta]
+multiplies b_dagger(r) b(r+delta). Reversing these operator endpoints requires
+the complex-conjugate coefficient. For this directed matrix element, Landau gauge gives
 the phase exp[-i*pi*(2*x+dx)*dy/2], multiplying
 (-1)^(dx+dy+dx*dy) exp[-pi*(dx^2+dy^2)/4]. Both orientations are included once
 through the contract's Hermitian-conjugate operation. Ordinary periodicity in
@@ -162,6 +164,12 @@ these three spin models. The particle cases start with 8, 12, 8 and 20 sites
 for cases 002, 010, 011 and 016 respectively. These are ordinary starting
 instances, not a compulsory size schedule. Particle counts scale with the
 number of cells through `physical_conditions.json`.
+
+For case 005, the prepared clockwise K=1, J2=0 point matches Zhang et al.'s
+orientation. Yang et al. uses counterclockwise triangles and different
+parameters for its S example. The explicit [reference mapping](literature.md#directed-hamiltonian-conventions)
+is required before comparing handedness or modular phases; matching energies
+alone cannot establish that mapping.
 
 Preparation checks cover public contract round trips and charge scaling,
 selected exact columns against matrix-free action, independent spin exchange

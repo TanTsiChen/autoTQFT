@@ -37,8 +37,8 @@ TEE, and a MES entropy difference is not automatically a disk subtraction.
 
 The two square-spin articles are distinct references, not two names for one
 calculation. The catalog DOI identifies Yang et al.; Zhang et al. supplies
-additional evidence near the prepared J2=0, Jchi=1 point. Triangle orientation
-and chirality sign must be matched before comparing modular phases. Finite ED
+additional evidence near the prepared J2=0, Jchi=1 point. Their opposite
+triangle orientations are reconciled below. Finite ED
 S and finite-DMRG TEE/ES are documented for this Hamiltonian family, so case
 005 remains here; the supplementary iDMRG pump is labeled separately and is
 not a finite-DMRG qualification claim.
@@ -47,3 +47,44 @@ For case 017, the catalog's J'=0.6 matches the ED modular example. The quoted
 TEE and pump at J'=0.5 are nearby same-family evidence, not measurements at
 the exact catalog point. None of these literature results upgrades this
 project's pending scientific qualification.
+
+## Directed Hamiltonian conventions
+
+For case 005, write the chirality as `chi(i,j,k) = S_i dot (S_j cross S_k)`
+with physical axes fixed. Cyclically permuting the three distinct sites
+preserves chi; reversing their orientation changes its sign.
+
+| Definition | Triangle order | Parameter mapping to the prepared clockwise template |
+| --- | --- | --- |
+| Prepared case 005 | Clockwise, four triangles per square | J1=1, J2=0, K=1. |
+| [Zhang et al., Eq. (1) and Fig. 1](https://arxiv.org/pdf/2401.07461) | Clockwise | K=Jchi; its J2=0, Jchi=1 point has the prepared coupling convention. |
+| [Yang et al., Eq. (1)](https://arxiv.org/pdf/2401.03434) | Counterclockwise | K=-Jchi at fixed coordinates. Its Eq. (7) S example uses J1=1, J2=0.5, so K=-0.5. |
+
+A spatial reflection can instead relate the orientations, but the evaluator
+must record that map and transform physical cycles and observables with it.
+Neither a same-parameter comparison nor an unrecorded reflection reproduces
+Yang's directed Hamiltonian. In the spin-z basis, H(-K)=H(K)*: these matrices
+have identical spectra. Energy agreement and a real semion S cannot determine
+handedness. Compare sign-sensitive matrix elements or appropriately mapped
+observables before making a chirality claim. The prepared physical input and
+completed studies keep their original definitions.
+
+For cases 003/015/018, the Gaussian coefficient in the
+[input definition](README.md#square-magnetic-input-qualification) is
+`H[r,r+delta]`, multiplying `b_dagger(r) b(r+delta)`. This follows the directed
+creation/annihilation convention of [Kapit and Mueller, Eqs. (1)-(2)](https://arxiv.org/pdf/1005.3282),
+with the stated gauge transformation. The reverse operator takes its complex
+conjugate, even at half flux: diagonal hops on an open sample can be imaginary.
+Equal spectra or a real hopping matrix on a thin periodic sample do not
+qualify the directed phase convention.
+
+`autotqft.lattice.square_benchmark_test` retains independent permutation
+controls for both spin-reference signs and magnetic-image controls for all
+three Gaussian inputs, including reversed-direction adverse controls. These
+small evaluator checks establish Hamiltonian conventions, not literature-size
+topological reproduction or an autonomous research result. They and the
+reference mappings stay outside the scientific agent's input. The separate
+case-011 signed-reference mapping and case-003 printed-gap discrepancy remain
+unresolved ([#442](https://github.com/TanTsiChen/autoTQFT/issues/442),
+[#443](https://github.com/TanTsiChen/autoTQFT/issues/443)); these controls do not
+settle either question.

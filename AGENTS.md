@@ -293,6 +293,9 @@ repair the shared responsibility and its consumers for a clear, maintainable
 whole chain; do not accumulate local exceptions or compatibility wrappers. Check
 the affected whole path and analogous cases, without turning the repair into
 an unrelated all-repository audit or another permanent review mechanism.
+For research-run gaps, follow the [E2E capability-repair procedure](PROJECT_CONTINUITY.md#repair-capabilities-exposed-by-e2e)
+from observed behavior through causal diagnosis, owned repair and scoped
+autonomous validation. Test activity alone is not capability improvement.
 
 Track every identified issue in the remote repository under the
 [remote issue rule](docs/REPOSITORY_GOVERNANCE.md#remote-issue-tracking).

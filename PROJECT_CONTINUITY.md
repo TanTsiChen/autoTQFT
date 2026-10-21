@@ -183,42 +183,11 @@ proposed unit with at least one concrete open alternative using existing evidenc
   question; success need not mean a new category or a model advantage.
 
 Choose validation from the capability or failure that motivated the work,
-not by habit from an earlier campaign. In the existing issue or handoff, name
-the original scientific inputs and conditions, affected operation or agent
-decision, and evidence needed to resolve the gap. When new cases expose new
-requirements, reassess that coverage. A benchmark catalog groups examples; it
-does not define every repair's acceptance scope. Mature regression controls
-remain useful without substituting for the newly failing cases.
-
-Focused tests isolate the cause, including faithful smaller reproductions.
-Acceptance then exercises the repaired responsibility in the original affected
-scenario and its consequential consumers. Reuse valid states and completed
-work when that preserves the tested question; require a fresh start when
-fresh autonomous planning or preparation is the claim. Distinct cases check
-transfer, and integrated E2E checks the affected research composition. These
-are different evidence scopes, not a compulsory four-stage campaign for every
-edit. Passing unrelated cases, adding test counts, or changing the question
-does not close the original gap. If that validation cannot run, retain the
-unqualified scope and continue independent work. Neither an expected scientific
-answer nor a developer-supplied method recipe may substitute for testing the
-agent's judgment; targeted diagnostic instructions qualify only their stated
-scope. Long E2E runs do not suspend focused development.
-
-Cases expose general research limitations; they are not implementation keys.
-Repair the responsible mathematical, numerical, interface or research-decision
-capability. Do not add benchmark-name branches or case-specific solver/parameter
-recipes to common tools or role instructions. Keep benchmark answers, expected
-ranks/phases and other answer-bearing hints outside target-blind research
-context. Independent diagnostic references remain evaluator-owned. Legitimate
-role inputs retain their existing boundaries: the lattice proposer receives
-its category target, numerical research receives the physical model and
-conditions, and target comparison separately receives the theory predictions.
-The agent may infer structure and choose
-case-specific experiments from the supplied physical input and its own
-evidence. Such autonomous research is distinct from a developer programming
-the desired benchmark trajectory. Qualify a claimed reusable improvement on
-the original failure and an appropriate distinct control; passing the fixed
-catalog does not establish unrestricted generality.
+not by habit from an earlier campaign. Follow the
+[E2E capability-repair procedure](#repair-capabilities-exposed-by-e2e)
+for observed gaps. A benchmark catalog groups examples; it does not define
+every repair's acceptance scope. Mature regression controls remain useful
+without substituting for the newly failing cases.
 
 The existing checkpoint needs only the selected outcome, choice over the
 alternative, ending/reconsideration condition and next decision. Do not add a
@@ -303,6 +272,100 @@ records, not a new all-tests gate, review daemon or framework. Reuse adequate
 evidence and test changed propositions/consumers. Add ledger events for changed
 decisions or material outcomes, not unchanged clock ticks. Completing one review
 does not complete future research or the whole release.
+
+#### Repair capabilities exposed by E2E
+
+Use an E2E trajectory to improve transferable tools and autonomous research,
+with scientific correctness and accuracy first. Completing a particular model
+is evidence of capability, not a reason to encode its solution. This procedure
+uses existing issues, work records and tests; it adds no runtime controller,
+mandatory per-step approval or new tracking format.
+
+1. **State the consequential gap.** Record the original question, physical or
+   mathematical input and conditions, producing source, decisive calls/results,
+   observed decision and its scientific consequence. Describe the capability
+   needed, not a preferred sequence of calls. A justified unresolved result is
+   not automatically a defect, but may leave an agreed benchmark capability
+   unqualified. Check intervening changes; when they could have repaired the
+   behavior, test the current head before claiming the defect persists. Keep
+   the old trajectory as evidence and potential regression coverage.
+2. **Locate the cause with a discriminating test.** Separate incorrect or
+   missing computation, inaccessible/misleading information, interface meaning,
+   research reasoning/instructions, execution failure and an artificially
+   restricted test question. Check what the agent actually saw and could do.
+   Use retained data, a faithful smaller reproduction or a targeted agent test
+   to distinguish plausible causes. Developer-supplied methods can diagnose a
+   tool, but do not qualify autonomous method selection. Do not default to a
+   prompt patch because a study failed, or to another long run without a
+   question that its result can resolve.
+3. **Repair the responsible capability.** Inspect supported native operations
+   before adding numerical or mathematical code. Correct the shared owner and
+   affected consumers for a simpler complete path. Add a missing reusable
+   operation, clarify an actual interface ambiguity or supply discoverable
+   general guidance where the evidence calls for it. Keep reliable algorithmic
+   defaults separate from physical interpretation; do not force a target result
+   through thresholds, benchmark-name branches or prescribed parameter ladders.
+   A test-scope correction repairs evaluation, not production capability. If no
+   implementation gap is established, record that finding and select the next
+   open capability question rather than manufacture a patch or indefinitely
+   extend the same model investigation.
+4. **Verify the effect at the required scope.** A bug regression should fail
+   before repair and pass afterward where reproducible; new capabilities need
+   independent mathematical or physical controls. Exercise the original affected
+   input and consequential consumers, plus an appropriate distinct case for a
+   reusable-improvement claim. For agent decisions, return to the general task
+   without prescribing the remedy and inspect actual calculations, interpretation
+   and continuation/stopping. Accept valid alternative methods; compare scientific
+   effects rather than literal trajectories, and use further matched trials when
+   one stochastic result cannot distinguish improvement from variation. Reuse
+   valid states for a measurement/continuation claim; start from the Hamiltonian
+   when fresh autonomous planning or preparation, rather than retained-state
+   refinement, is the claim. Focused, composed,
+   autonomous and full E2E checks have different scopes, not a compulsory large
+   campaign for every edit. Passing familiar models cannot replace the new
+   failing cases, and weakening the question cannot close their gap.
+5. **Close the development unit with an explicit disposition.** In the existing
+   issue, connect observed failure, causal evidence, changed owner, validation
+   and remaining limits. Distinguish implementation, qualification, research
+   findings and receiving. End the unit with a validated repair/capability,
+   evidence that no change is needed, or a specific unresolved cause and the
+   next discriminating check. A test pass, solver completion or detailed report
+   alone does not establish autonomous scientific improvement. Keep unmet
+   release obligations visible. If a required long test is pending, continue
+   independent focused development on separate source/output roots without
+   invalidating its evidence; repeat E2E for the affected behavior or release
+   claim, not for every local edit.
+
+Numerical development follows the dependencies of the extracted data: adequate
+states and an identified low-energy span, applicable cuts and reliable MES,
+then the justified overlap/action route to S. Investigate the earliest unresolved
+dependency before attributing a downstream failure to its extractor; downstream
+measurements may themselves expose an upstream quality problem. T additionally
+requires a qualified physical action or other justified extraction route. TEE
+is an independent supporting measurement, not a required stage before MES/S.
+These dependencies guide development and evaluation, not deterministic physical
+acceptance gates or a compulsory runtime tool sequence.
+
+Advance downstream implementation, focused checks and agent-use tests while an
+upstream E2E is running, using independently qualified retained states/subspaces
+and explicit physical conventions. Do not wait merely because a new upstream
+result is pending. Reuse supported numerical data without inheriting an old
+session protocol. When that result arrives, compose the actual upstream output
+with the downstream operations and inspect autonomous choices and conclusions.
+A successful measurement test on supplied good states does not qualify the
+agent's ability to obtain those states. Progress from operation-level controls
+to autonomous partial-chain tests and the affected complete general question
+as the path becomes usable; one long run need not finish before the next
+development stage begins. Preserve separate test scopes, valid prior evidence
+and the fresh whole-study obligations of the selected release.
+
+Benchmark answers, expected ranks/phases and developer diagnosis stay outside
+target-blind research context. Independent references remain evaluator-owned.
+The lattice proposer retains its legitimate category target; numerical research
+receives the physical model and conditions; target comparison separately receives
+theory predictions. The agent may infer structure and design model-specific
+experiments from its own evidence. Passing the fixed catalog does not establish
+unrestricted generality.
 
 ### Track concurrent theory development
 

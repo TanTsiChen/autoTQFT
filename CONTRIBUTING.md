@@ -92,6 +92,9 @@ background processes.
 
 ## Validation
 
+For gaps found in scientific runs, use the
+[E2E capability-repair procedure](PROJECT_CONTINUITY.md#repair-capabilities-exposed-by-e2e),
+including numerical dependency-based progression and autonomous receiving.
 Run focused tests for the changed proposition. The structural checks are:
 
 ```sh

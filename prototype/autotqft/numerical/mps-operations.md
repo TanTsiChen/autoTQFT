@@ -184,7 +184,10 @@ tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
 For several candidate rays, `mps_moments.second_moment(bra, mpo, ket, terms,
 shift=energy_shift)` measures the raw bilinear element of `(H-energy_shift)**2`
 between the original MPS. It includes both stored norms, unlike normalized-ray
-`variance`. Use one common real shift near the energies of interest. The method
+`variance`. Native `MPS.norm` is real; encode complex phases in the tensors
+(public `mps_mes.combine` does this), not in complex norm metadata. This keeps
+the overlap, Hamiltonian and second-moment matrices in the same convention.
+Use one common real shift near the energies of interest. The method
 reuses the same local-product contraction, without forming a coherent sum,
 applying H to an MPS or truncating. Native `MPO.variance` remains an alternative
 for an individual state; this pairwise route is not an automatic replacement.

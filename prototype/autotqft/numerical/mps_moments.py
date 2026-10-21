@@ -76,7 +76,9 @@ def second_moment(bra, mpo, ket, terms, *, shift=0., observer=None):
     matching ordered native TermList, as for :func:`variance`. A common real
     energy shift near the candidate energies reduces extensive cancellation.
     Unlike normalized-ray variance, this bilinear element includes both stored
-    MPS norms/phases, consistently with MPS.overlap and coefficient-space sums.
+    MPS norms and tensor phases, consistently with native MPS.overlap. Native
+    MPS.norm is real: put complex phases in tensors, as mps_mes.combine does,
+    rather than assigning a complex value to norm metadata.
     Distinct Schmidt ranks and nonorthogonal rays are allowed. No coherent MPS
     sum, truncation, H|psi> or H**2 MPO is constructed; inputs are unchanged.
 

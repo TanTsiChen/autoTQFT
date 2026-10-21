@@ -338,13 +338,35 @@ mandatory per-step approval or new tracking format.
 
 Numerical development follows the dependencies of the extracted data: adequate
 states and an identified low-energy span, applicable cuts and reliable MES,
-then the justified overlap/action route to S. Investigate the earliest unresolved
-dependency before attributing a downstream failure to its extractor; downstream
-measurements may themselves expose an upstream quality problem. T additionally
-requires a qualified physical action or other justified extraction route. TEE
-is an independent supporting measurement, not a required stage before MES/S.
-These dependencies guide development and evaluation, not deterministic physical
-acceptance gates or a compulsory runtime tool sequence.
+then the justified overlap/action route to S. Once numerical accuracy and finite
+low-space evidence make an extraction informative, let the general-role inquiry
+attempt it using the retained states; do not keep it in state refinement until
+an unrelated precision target or thermodynamic proof is reached. Agreement with
+the reference manifold is useful evaluator evidence, not a state-accuracy
+certificate or a rank supplied to the blind researcher. The extraction itself
+can reveal which upstream accuracy matters.
+
+Diagnose an unsuccessful extraction by discriminating changes: hold the states
+and cut fixed to test entropy contraction and MES optimization; hold the
+measurement definition fixed to assess state/span refinement; check physical
+cycles, action and conventions before attributing a matrix discrepancy to
+either algorithm. Incomplete coverage, inaccurate states, inadequate MES
+sampling, finite-cut effects and an unsuitable physical route require different
+responses. A nonunitary raw S alone does not select among them or justify
+another larger solve. These are research comparisons, not an exhaustive
+runtime checklist or new numerical gates.
+
+Review T applicability explicitly for each relevant benchmark: what the paper
+actually extracted, with which geometry, state method, operation and conventions,
+and whether that route applies to the current inquiry. Use the
+[benchmark receiving rule](harness/benchmarks/numerical/README.md#modular-extraction-review)
+to distinguish unreported T, an inapplicable tested route, unresolved numerical
+evidence and a missing implementation. Where reproducing a demonstrated finite
+T result is part of the claim, an omitted result needs an explicit explanation.
+This does not require every model to yield T. TEE remains independent support,
+not a required stage before MES/S. These dependencies guide evaluation and
+research, not deterministic physical acceptance gates or a compulsory runtime
+tool sequence.
 
 Advance downstream implementation, focused checks and agent-use tests while an
 upstream E2E is running, using independently qualified retained states/subspaces

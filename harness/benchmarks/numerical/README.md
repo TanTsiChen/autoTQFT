@@ -149,6 +149,58 @@ Scientific qualification is documented under each set and in the
 Original studies keep their recorded identities, evidence and limitations;
 reorganizing the catalog neither reruns nor upgrades them.
 
+### Modular extraction review
+
+Once a candidate's numerical state quality and finite low-space evidence support
+a useful modular attempt, evaluate autonomous extraction on those states rather
+than requiring further state refinement by default. Matching the reference's
+degeneracy is corroborating evidence, not sufficient by itself. A downstream
+attempt can distinguish a state/coverage problem from MES optimization, physical
+cuts or a missing extraction method. Preserve that causal question in the
+existing receiving record; no extra runtime controller or target is needed.
+
+Every relevant T comparison names the paper's actual observable and route,
+including geometry, boundary/gauge conventions and ED, finite-DMRG or iDMRG
+origin. The current catalogs give these concrete distinctions:
+
+| Reference example | T-related evidence and receiving consequence |
+| --- | --- |
+| Set 1, case 002: honeycomb HCB | Zhu et al. use the 32-site, rotation-compatible torus and a pi/3 MES rotation overlap representing `U S^-1`. This is a positive finite S/U reference; read the paper's U and common-phase convention. A different rectangle need not support that rotation. |
+| Set 2, case 014: constrained kagome ring exchange | The 48-site, 2pi/3-rotation-compatible torus yields `U S` and separates S and diagonal topological spins in Eqs. (7)-(8). Preserve the local constraints; the paper's separate finite-DMRG Hamiltonian does not supply this result. |
+| Set 1, cases 003/004; set 2, cases 011/015/018 | The cataloged ED calculations report S but no separate T. Missing T is not failure to reproduce a reported measurement. Review any proposed additional route on its own premises. |
+| Other set-2 references | No T is reported in the inspected reference calculations. In particular, case 006's finite-DMRG paper reports sectors, spectra and gaps, not S/T. This does not establish that another finite-system extraction is impossible. |
+| Toric and conventional Ising controls | Analytic toric twists provide a development reference, not qualification of a general interacting path. A justified conventional Ising conclusion needs no artificial modular extraction. |
+
+See [set 1](set-1/literature.md) and [set 2](set-2/literature.md) for primary
+sources and exact parameter/method scope. Papers that start from an infinite
+MPS retain that method attribution even if they later close a finite torus.
+
+T applicability belongs to the proposed **method on the selected physical
+instance**, not a permanent yes/no label on a model. For a direct rotation
+overlap, check the actual physical symmetry (including any gauge action),
+marked-cycle word and its action on the low space; a rotation implementing
+only S supplies no T. A covariant path to a rotated Hamiltonian can instead
+work without that starting symmetry, but needs justified continuation and
+endpoint action, as in the [retained interacting control](../../../docs/reports/numerical-covariant-action-2026-10-15.md).
+For Dehn transport, establish the physical deformation, relevant low-space
+continuation and endpoint identification; a gap at the starting Hamiltonian
+does not establish these along the path. Separate universal relative twists
+from common geometric/framing phases, and retain fermionic boundary/spin
+structure. Three-cut phase constraints can leave Abelian-attachment/vacuum
+branches; they are not automatically a unique full T. These method distinctions
+follow [entanglement interferometry](https://arxiv.org/abs/1412.0677) and
+[lattice shearing](https://arxiv.org/abs/1502.03192), not target matching.
+
+Record whether a missing result is unreported in the reference, unavailable on
+the tested route/geometry, numerically unresolved, or lacks an implemented
+method. These descriptions may coexist and are ordinary scientific prose, not
+new output tags. Do not promote one failed path to proof that T is impossible,
+or call an unimplemented applicable route physically inapplicable. Review
+existing justified rotation/conditional routes before making a new Dehn path
+a prerequisite for progress on every model. Missing T does not erase useful S
+or supported intrinsic order. All case-specific reference information above
+remains evaluator-only.
+
 Complete campaigns test integrated research planning on a clean reviewed
 candidate. Focused numerical and real-agent tests qualify local changes; a
 long campaign must not suspend independent development. Existing qualification

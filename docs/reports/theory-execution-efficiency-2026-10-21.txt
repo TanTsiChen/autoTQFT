@@ -103,6 +103,27 @@ batching control and guidance are progress, not completion of those broader
 acceptance conditions. #352 retains copy/storage disposition; #233 retains
 native-goal recovery; #344 P&D remains with its assigned owner.
 
+Publication qualification, later on 21 October
+
+The later authorized inference-inclusive pair does not demonstrate an
+efficiency gain: ordinary receiving took 184.370 s and completed-work guidance
+193.072 s, with five tool groups in both. Both reran the same 100-case work
+and preserved all scientific fields; input/output usage also did not decrease.
+One fixed-order pair is not a general cost estimate. #426 remains open; neither
+the operating guidance nor the earlier process-only comparison closes it.
+The full bounded comparison and limitations are retained on that issue:
+https://github.com/TanTsiChen/autoTQFT/issues/426#issuecomment-6309053812
+
+The independent study has ended. Its open terminal did not mean continuing
+research, and its native completed goal did not establish a new discovery.
+An earlier complete Rprime(4) parent had already been retained and readable;
+the current valid N/F and different raw F coordinates alone do not establish
+inequivalence or a new method. The owner correction was sent to #344:
+https://github.com/TanTsiChen/autoTQFT/issues/344#issuecomment-6317738956
+Scientific receiving stays separate from this execution-environment fix.
+No new model session, stopped-pool restart, controller, call/time quota or
+change to the mathematical acceptance boundary is part of this publication.
+
 The common development gate, ledger validation, shell syntax and diff checks
 pass. No production mathematical source changed, and no full theory/native or
 release qualification was rerun. Temporary test data are retired; original

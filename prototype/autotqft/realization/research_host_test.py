@@ -375,7 +375,7 @@ class ResearchHostTest(unittest.TestCase):
                     preparation = root/(f'{role}-{ordinal:04d}-grants.json')
                     def unavailable(grants):
                         return 'Connection unavailable' if grants.name.startswith(role) else None
-                    with patch.object(self.host, 'remote_access', side_effect=unavailable):
+                    with patch.object(self.host, 'file_access', side_effect=unavailable):
                         for _ in range(2):
                             result = self.host.episode(root, follow=False)
                             self.assertEqual(result['status'], 'research_pending')
@@ -387,7 +387,7 @@ class ResearchHostTest(unittest.TestCase):
                     self.host.runtime['remote'] = {**self.host.runtime['remote'],
                         'command': ['/operator/recovered-control'], 'previous_commands': [route]}
                     # A failed access on the new route also consumes no model turn.
-                    with patch.object(self.host, 'remote_access', side_effect=unavailable):
+                    with patch.object(self.host, 'file_access', side_effect=unavailable):
                         for _ in range(2):
                             self.assertFalse(self.host.episode(root, follow=False)['inference_attempted'])
                     self.assertEqual(len(list(root.glob(role+'-*-grants.json'))), 2)
@@ -398,12 +398,12 @@ class ResearchHostTest(unittest.TestCase):
                             self.assertEqual(json.loads(grants.read_bytes())['remote'], self.host.runtime['remote'])
                         return self.launch(program, grants, run, **options)
                     self.host.launch = launch
-                    with patch.object(self.host, 'remote_access', return_value=None):
+                    with patch.object(self.host, 'file_access', return_value=None):
                         self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
                     self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
                     self.assertTrue(all(p.read_bytes() == raw for p, raw in before.items()))
                     # Reentry receives the retained reports without another access or invocation.
-                    with patch.object(self.host, 'remote_access', side_effect=AssertionError('Already delivered')):
+                    with patch.object(self.host, 'file_access', side_effect=AssertionError('Already delivered')):
                         self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
                     self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
@@ -748,6 +748,38 @@ os._exit(19)
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
 
+    def test_invalid_local_owner_is_rejected_before_inference_and_preserves_context(self):
+        for resumed in (False, True):
+            with self.subTest(resumed=resumed):
+                self.host = research_host.Host(
+                    {k: v for k, v in self.runtime.items() if k != 'pool'}, launch=self.launch)
+                root = self.prepare('local-invalid-' + str(resumed))
+                original = root/'hosts/numerical-0001'
+                saved = {}
+                if resumed:
+                    research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+                    research_host.store(original/'pending.json', {'reason': 'Inspect original work.',
+                                                                  'review_at': 1})
+                    saved = {p: p.read_bytes() for p in original.iterdir()}
+                for _ in range(2):
+                    with self.assertRaisesRegex(RuntimeError, 'pool'):
+                        self.host.episode(root, follow=False)
+                self.assertEqual(self.calls, [])
+                self.assertEqual(research_host.attempts(root/'hosts', 'numerical'),
+                                 [original] if resumed else [])
+                self.assertEqual({p: p.read_bytes() for p in saved}, saved)
+                prepared = list(root.glob('numerical-*-grants.json'))
+                self.assertEqual(len(prepared), 1)
+                self.assertNotIn('pool', json.loads(prepared[0].read_bytes()))
+                self.assertFalse((root/'numerical-report.json').exists())
+
+    def test_local_file_access_does_not_require_a_command_allocation(self):
+        root = self.prepare()
+        self.assertFalse(Path(self.runtime['pool']).exists())
+        self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        self.assertFalse(Path(self.runtime['pool']).exists())
+
     def test_unreachable_owner_waits_without_inference_or_new_attempts(self):
         self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
                                       'command': ['/operator/remote-control']}
@@ -757,7 +789,7 @@ os._exit(19)
         research_host.store(original/'pending.json', {'reason': 'Inspect the original solve after access returns.',
                                                     'review_at': 1})
         before = (original/'pending.json').read_bytes()
-        with patch.object(self.host, 'remote_access', return_value='Connection timed out') as probe:
+        with patch.object(self.host, 'file_access', return_value='Connection timed out') as probe:
             for _ in range(4):
                 result = self.host.episode(root, follow=False)
                 self.assertEqual(result['status'], 'research_pending')
@@ -775,7 +807,7 @@ os._exit(19)
                 self.assertIn('Inspect the original solve', options['prompt'])
             return self.launch(program, task, run, **options)
         self.host.launch = launch
-        with patch.object(self.host, 'remote_access', return_value=None):
+        with patch.object(self.host, 'file_access', return_value=None):
             self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
@@ -783,7 +815,7 @@ os._exit(19)
         self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
                                       'command': ['/operator/remote-control']}
         root = self.prepare()
-        with patch.object(self.host, 'remote_access', return_value='Connection refused'):
+        with patch.object(self.host, 'file_access', return_value='Connection refused'):
             result = self.host.episode(root, follow=False)
         self.assertEqual(result['status'], 'research_pending')
         self.assertNotIn('host', result)
@@ -808,7 +840,7 @@ os._exit(19)
             pauses.append(seconds)
             clock[0] += seconds
         invocation = research_host.research_invocation
-        with patch.object(self.host, 'remote_access', side_effect=probe), \
+        with patch.object(self.host, 'file_access', side_effect=probe), \
                 patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
                 patch.object(invocation.time, 'sleep', side_effect=sleep):
             self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
@@ -820,7 +852,7 @@ os._exit(19)
         root = self.prepare()
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.host.runtime['remote'] = {'workspace': '/shared/example/science'}
-        with patch.object(self.host, 'remote_access', side_effect=AssertionError('Delivery needs no remote login')):
+        with patch.object(self.host, 'file_access', side_effect=AssertionError('Delivery needs no remote login')):
             self.assertEqual(self.host._files_role(root, 'numerical', [], '')['status'], 'delivered')
 
     def test_pause_note_representation_does_not_block_resumed_report_delivery(self):

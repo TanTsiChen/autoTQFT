@@ -615,6 +615,16 @@ whole-command coverage (#246). Command completion, scheduler release and cost
 completeness are distinct. A cost observation can remain usable while scheduler
 access is unavailable, without claiming that PBS released the allocation.
 
+The existing Linux launcher also records optional process-tree samples in
+`process-usage.json`, outside the payload's confinement. Both direct and hosted
+cost readers expose the same sampled CPU and RSS, coverage and errors described
+in the [common cost contract](README.md). This observes the actual compute-side
+descendants without granting research access to additional paths. It does not
+establish complete CPU accounting or exact peak RSS; #246 remains open. Damaged
+or absent sampling data affect only this optional observation, not the original
+request, command exit, elapsed/slot-time or other jobs. Sampling neither retries
+nor stops scientific work and does not consult its numerical estimates.
+
 `inspect_many(cluster, directories)` reads the supplied original records and
 queries native IDs in groups of at most 128, preserving the full input order and
 denominator. Each group uses one small-record control call, one live query and

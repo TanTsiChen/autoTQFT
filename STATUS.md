@@ -7,6 +7,20 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The [command process sampling increment](docs/reports/command-process-sampling-2026-10-21.txt)
+adds optional Linux descendant CPU/RSS observations to the common local/PBS
+cost reader. The initial Linux CI and four bounded native PBS originals cover
+actual confined callers and selected stop controls. Independent review then
+identified three regressions (#435/#438, #436, #437). The repair preserves
+child-only SIGKILL status, rejects non-finite optional records and restores
+mandatory-request isolation; 241 affected tests pass with five platform/optional
+skips. Linux CI includes the newly exposed failures. Fresh site receiving was
+blocked during SSH staging, before submission; the corrected head still needs
+independent review. The broader full-chain gate exposes the unchanged baseline
+assertion tracked in #432. Samples remain distinct from complete payload
+accounting, so #246 stays open and no scientific allocation or stopping policy
+is changed.
+
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
 an extensible agent-facing high-rank/genuine-multiplicity research framework,

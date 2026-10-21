@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 from research_files import Files, remote_call
-from research_files_test import linux_arguments_fixture
+from research_files_test import linux_arguments_fixture, check_optional_telemetry_replies
 from autotqft.execution import pbs
 from autotqft.execution.placement_test_support import profile as placement_profile, native_code, collecting_observer
 
@@ -555,6 +555,11 @@ class PBSFilesTest(unittest.TestCase):
                     self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
                 finally:
                     path.write_bytes(saved) if saved is not None else path.unlink()
+
+    def test_optional_telemetry_preserves_strict_hosted_job_and_usage(self):
+        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:04'})])
+        check_optional_telemetry_replies(self, self.files.pool/'original', '42.server.example.invalid')
 
     def test_binary_metadata_is_isolated_before_workspace_authorization(self):
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},

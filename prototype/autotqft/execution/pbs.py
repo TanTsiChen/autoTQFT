@@ -15,7 +15,7 @@ import shlex
 import subprocess
 import time
 
-from . import command_cost, placement
+from . import command_cost, placement, process_usage
 
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
@@ -384,7 +384,25 @@ def _select(cluster, intent, *, native_constraints=None, queue=None):
 
 def _script(directory, command, cwd, env, compute_hosts, launcher_python='python3', startup=None):
     q = shlex.quote
-    launch = shlex.join([launcher_python, '-I', '-S', '-c', _EXEC_COMMAND,
+    # Keep the existing literal exec in the child, with the same environment,
+    # signals and process group. A parent in the original namespace observes
+    # the confined descendants; the scientific process receives no new grants.
+    observed_exec = Path(process_usage.__file__).read_text()+'''\nimport signal, sys
+if sys.platform == 'linux':
+    pid = os.fork()
+    if pid:
+        for signum in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+            signal.signal(signum, lambda *_: None)
+        with ObserveProcess(pid, sys.argv[4], job_id=os.environ.get('PBS_JOBID')):
+            _, status = os.waitpid(pid, 0)
+        if os.WIFSIGNALED(status):
+            signum = os.WTERMSIG(status)
+            if signum not in (signal.SIGKILL, signal.SIGSTOP):
+                signal.signal(signum, signal.SIG_DFL)
+            os.kill(os.getpid(), signum)
+        os._exit(os.waitstatus_to_exitcode(status))
+'''+_EXEC_COMMAND
+    launch = shlex.join([launcher_python, '-I', '-S', '-c', observed_exec,
                          json.dumps([list(command), env])])
     # A completion receipt is needed on sites without PBS job history. It says
     # only that the foreground command exited, never that the science converged.
@@ -427,9 +445,9 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
         # Dated foreground-command timing survives sites without job history.
         # This is second-resolution elapsed time, not CPU use or a deadline.
         'command_started_at=$(date +%s) || exit',
-        # The launcher replaces this child; it owns no queue, waiter or retry.
-        # The parent retains receipt writing in its original control environment.
-        '(exec 3>&-; exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',
+        # Observe one foreground command; no queue or retry is introduced.
+        # The shell retains receipt writing in its original control environment.
+        '(exec 3>&-; exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}" '+q(directory+'/process-usage.json')+')', '',
     ])
 
 
@@ -739,11 +757,12 @@ def requests(cluster, directories=None):
 
 def _retained(cluster, directories, *, include_output):
     names = ('request.json', 'job_id', 'exit.json', 'stop.json', 'execution.json',
-             'startup.json',
+             'startup.json', 'process-usage.json',
              'submission.err') + (('output.log',) if include_output else ())
     records = []
     for directory, (record, errors) in zip(directories, _record_files(cluster, directories, names)):
         output_error = errors.pop('output.log', None)
+        usage_error = errors.pop('process-usage.json', None)
         try:
             if errors:
                 raise next(iter(errors.values()))
@@ -763,6 +782,14 @@ def _retained(cluster, directories, *, include_output):
             row['output_tail'] = record['output.log']
         if output_error is not None:
             row['output_error'] = control_error(output_error)
+        try:
+            if usage_error:
+                raise usage_error
+            if record.get('process-usage.json'):
+                row['process_usage'] = process_usage.decode(
+                    record['process-usage.json'], job_id=row.get('job_id'))
+        except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
+            row['process_usage_error'] = control_error(error)
         records.append(row)
     return records
 

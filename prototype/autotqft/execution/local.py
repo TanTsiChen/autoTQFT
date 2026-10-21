@@ -7,7 +7,7 @@ Runtime configuration supplies the shared allocation. Detached POSIX processes
 outlive the submitting client; there is no automatic recovery after reboot.
 """
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import fcntl
 import json
 import os
@@ -261,6 +261,12 @@ def inspect(job):
     from . import command_cost
     result = dict(state, request=request, allocation=allocation, occupied=occupied,
                   job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
+    from . import process_usage
+    try:
+        if observed := process_usage.read(job/'process-usage.json'):
+            result['process_usage'] = observed
+    except (OSError, ValueError, RecursionError) as error:
+        result['process_usage_error'] = str(error)
     result['cost'] = command_cost(result, backend='local')
     return result
 
@@ -349,12 +355,19 @@ def _drive(job):
                 state = dict(state, status='running', pid=process.pid, started_at=time.time())
                 _write(job/'state.json', state)
             sent = None
-            while process.poll() is None:
-                requested = _stop_signal(job)
-                if requested is not None and sent != requested:
-                    _send_stop(job, state['driver'], requested)
-                    sent = requested
-                time.sleep(.1)
+            observer = nullcontext()
+            if sys.platform == 'linux':
+                # This driver is executed directly from its operator-owned
+                # source directory; no scientific import path is involved.
+                from process_usage import ObserveProcess
+                observer = ObserveProcess(process.pid, job/'process-usage.json')
+            with observer:
+                while process.poll() is None:
+                    requested = _stop_signal(job)
+                    if requested is not None and sent != requested:
+                        _send_stop(job, state['driver'], requested)
+                        sent = requested
+                    time.sleep(.1)
             status = ('stopped' if _stop_signal(job)
                       else 'completed' if process.returncode == 0 else 'failed')
             usage = resource.getrusage(resource.RUSAGE_CHILDREN)

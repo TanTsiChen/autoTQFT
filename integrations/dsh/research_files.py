@@ -415,7 +415,7 @@ class Files:
         for key in ('comment', 'queued_at', 'hold_types', 'queue', 'execution_host',
                     'execution_vnode', 'started_at', 'adjustment_error',
                     'control_operation', 'control_error', 'submission_diagnostic', 'message',
-                    'output_tail', 'output_error', 'startup'):
+                    'output_tail', 'output_error', 'startup', 'process_usage_error'):
             if facts.get(key) is not None:
                 result[key] = facts[key]
         for key in ('resources', 'usage'):

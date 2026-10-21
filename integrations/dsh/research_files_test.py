@@ -178,7 +178,8 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(record['name'], 'observed')
         self.assertGreater(record['elapsed_seconds'], .1)
         self.assertEqual(record['cpu_slot_seconds'], record['elapsed_seconds']*2)
-        self.assertGreaterEqual(record['measured_cpu_seconds'], 0)
+        self.assertIsNone(record['measured_cpu_seconds'])
+        self.assertGreaterEqual(record['executor_cpu_seconds'], 0)
         self.assertEqual(record, local.inspect(self.pool/'jobs'/'observed')['cost'])
         # Another workspace's execution does not become this inquiry's cost.
         other = self.root/'other'; other.mkdir()
@@ -188,6 +189,33 @@ class FileResearchTest(unittest.TestCase):
         while local.inspect(command)['status'] not in {'completed', 'failed'} and time.monotonic()<deadline:
             time.sleep(.05)
         self.assertEqual(self.files.usage(), first)
+
+    def test_local_waited_child_cpu_does_not_claim_whole_payload_coverage(self):
+        # The native confined control used about 6.3 CPU seconds, but its
+        # outside wait4 observed only .003328. Zero/nonzero launcher accounting
+        # and complete slot-time do not establish payload coverage.
+        for index, (user, system, expected) in enumerate([
+                (0, 0, 0), (.003328, 0, .003328), (1, .5, 1.5),
+                (None, .5, None), (float('nan'), 0, None),
+                (True, 0, None), (-1, 1, None), (1e308, 1e308, None)]):
+            with self.subTest(user=user, system=system):
+                job = self.pool/'jobs'/('child-accounting-%d' % index); job.mkdir()
+                request = dict(cwd=str(self.workspace), command=[sys.executable, 'work.py'],
+                               memory_bytes=64*1024**2, threads=2)
+                (job/'request.json').write_text(json.dumps(request))
+                (job/'state.json').write_text(json.dumps(dict(status='completed', usage={
+                    'elapsed_seconds': 4, 'user_cpu_seconds': user, 'system_cpu_seconds': system})))
+                direct = local.inspect(job)['cost']
+                self.assertEqual(self.files.job(job.name)['cost'], direct)
+                self.assertIsNone(direct['measured_cpu_seconds'])
+                self.assertEqual(direct['executor_cpu_seconds'], expected)
+                self.assertIn('unqualified', direct['cpu_measurement_scope'])
+                self.assertEqual(direct['cpu_slot_seconds'], 8)
+                self.assertTrue(direct['elapsed_complete'])
+        result = self.files.usage()
+        self.assertEqual(result['status'], 'complete')
+        self.assertEqual(result['known_cpu_slot_seconds'], 64)
+        self.assertTrue(all(row['measured_cpu_seconds'] is None for row in result['jobs']))
 
     def test_usage_keeps_unfinished_missing_and_invalid_costs_partial(self):
         rows = [dict(name='queued', status='waiting', requirements={'threads': 2}, usage={}),

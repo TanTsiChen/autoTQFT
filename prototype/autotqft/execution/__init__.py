@@ -25,7 +25,7 @@ def command_cost(observation, *, backend):
     measured = observation.get('usage', {})
     receipt = observation.get('command_exit', {})
     terminal = bool(receipt) or observation.get('status') in {'completed', 'failed', 'stopped'}
-    elapsed, complete, cpu, scheduler_cpu = None, False, None, None
+    elapsed, complete, executor_cpu, scheduler_cpu = None, False, None, None
     scope, cpu_scope = 'Execution cost unavailable.', 'CPU accounting unavailable.'
     if backend == 'local':
         elapsed = _nonnegative(measured.get('elapsed_seconds'))
@@ -33,8 +33,10 @@ def command_cost(observation, *, backend):
         scope = 'Local foreground-command monotonic elapsed time.'
         parts = [_nonnegative(measured.get(k)) for k in ('user_cpu_seconds', 'system_cpu_seconds')]
         if all(value is not None for value in parts):
-            cpu = sum(parts)
-        cpu_scope = 'Local executor user and system CPU accounting.'
+            executor_cpu = _nonnegative(sum(parts))
+        cpu_scope = ('Local waited-child accounting is unqualified for whole-command CPU coverage; '
+                     'executor_cpu_seconds may omit confined payloads or descendants not waited for '
+                     'and must not calibrate their cost.')
     elif backend == 'pbs':
         elapsed = _duration(measured.get('walltime'))
         complete = observation.get('native_state') in {'F', 'X'}
@@ -54,7 +56,8 @@ def command_cost(observation, *, backend):
             'elapsed_seconds': elapsed, 'elapsed_complete': complete and elapsed is not None, 'elapsed_scope': scope,
             'declared_threads': threads,
             'cpu_slot_seconds': None if elapsed is None or threads is None else elapsed*threads,
-            'measured_cpu_seconds': cpu, 'scheduler_cpu_seconds': scheduler_cpu,
+            'measured_cpu_seconds': None, 'executor_cpu_seconds': executor_cpu,
+            'scheduler_cpu_seconds': scheduler_cpu,
             'cpu_measurement_scope': cpu_scope}
 
 

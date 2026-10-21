@@ -3624,6 +3624,54 @@ Roughly thirty minutes is an escalation reference, not a timeout. Inspect prior
 logs and the transitive backend before launch; a renamed wrapper does not make
 the same heavy stage new or cheap.
 
+### Direct theory research execution
+
+For an authorized external researcher, qualify the environment at the actual
+command boundary, not only in the parent agent terminal. Keep the selected
+interpreter, package path where needed, exact-runtime paths and thread settings
+in one private shell environment file. Reuse it from the agent's existing local
+launcher and mathematical commands; do not reconstruct these settings for each
+experiment. Use absolute paths when changing working directories. An installed
+package may need no `PYTHONPATH`. Do not export credentials into this file or
+apply a controller's local paths to remote jobs.
+
+For example, with `THEORY_ENV` naming that already-qualified local file:
+
+```sh
+. "$THEORY_ENV"
+"$AUTOTQFT_PYTHON" -B path/to/selected_experiment.py
+```
+
+A detached child must source the same file **inside its command shell**; a
+running tmux server need not inherit the caller's environment. Qualify a new
+or changed setup with a bounded actual public mathematical call through that
+child, including an adverse input, before expensive work. Missing packages or
+paths are startup failures, not mathematical rejection. Do not reinstall,
+requalify or hash-lock an unchanged environment for each probe. Preserve actual
+experiment source and use independent output locations.
+
+After the agent selects a bounded deterministic procedure, run its decided
+stages in an ordinary program/loop. Short computations do not each need a
+detached session and separate model turns for preparation, launch and readback.
+New scientific choices, independent checks and unexpected failures remain
+decision points; this is not a compulsory batch or research route. Known-long
+work retains the existing durable execution and internal-progress rules.
+
+Keep complete evidence in files. Return scope, result/nonresult, changed
+diagnostics and precise artifact references first; read details when needed.
+Avoid concatenating whole instructions, growing history and source into a
+truncated tool result. Context recovery must restore current instructions,
+decisions and accepted jobs without automatically dumping all prior material.
+Use existing wait/control facilities for unchanged running work; distinguish
+human-visible monitoring from a model invocation. Neither less output nor a
+cached-token counter by itself proves improved scientific efficiency.
+
+This is the native/direct theory caller's operating boundary, not a new
+launcher, memory service or scheduler. It does not widen a confined host's
+tools/grants or presume a DSH/Worker defect. Qualify those consumers separately
+before changing a shared adapter. See #425/#426 for the original failures and
+the still-required actual-research efficiency comparison.
+
 ### Remote execution handoff for theory research
 
 An external theory researcher may call the mathematical tools directly and

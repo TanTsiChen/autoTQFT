@@ -398,6 +398,12 @@ source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
 
+For external theory research, follow the [direct-execution boundary](docs/INSTALL_AND_OPERATE.md#direct-theory-research-execution):
+reuse the selected private environment in the actual child, execute decided
+deterministic stages together, and return useful results with original evidence
+available on demand. Do not add a second launcher or infer shared-host defects
+from a native/direct caller failure.
+
 When creating or changing a numerical environment, follow
 [numerical environment setup](docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
 The setup agent verifies the actual compute host's math-library linkage and

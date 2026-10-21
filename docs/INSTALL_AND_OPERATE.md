@@ -3222,6 +3222,13 @@ interface. On `finish`, only the explicitly selected completed UTF-8 report and
 records are received locally, checked against their remote byte bindings. The
 file owner validates UTF-8 for both the main report and selected records before
 returning those bindings; local delivery and remote reuse follow the same rule.
+Machine receiving batches at most 64 original files and one MiB of UTF-8 text
+(plus a final code point) per remote call. This internal transfer requires the
+matching file adapter at the receiving host and remote owner; qualify both when
+deploying it. Interactive reads keep their existing page limit. Each complete
+file is checked against its original binding before exclusive publication;
+after interruption, already received files are checked and reused. This does
+not introduce an archive, persistent transfer session or scientific replay.
 The delivery retains their remote originals. State arrays and mutable progress stay
 remote. Authentication stays with the local inference host; the remote control
 command receives no model credentials. Reconnection uses the same remote grants,

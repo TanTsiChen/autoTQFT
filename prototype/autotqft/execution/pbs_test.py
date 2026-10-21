@@ -83,6 +83,59 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(second.ssh_hops,())
         self.assertIsNone(second.walltime_seconds)
 
+    def test_optional_process_observation_preserves_original_completion(self):
+        directory = Path(self.submit())
+        before = pbs.inspect(self.cluster, str(directory))
+        for raw in ('broken', json.dumps({'job_id': '99.other'})):
+            (directory/'process-usage.json').write_text(raw)
+            observed = pbs.inspect(self.cluster, str(directory))
+            self.assertEqual(observed['command_exit'], before['command_exit'])
+            self.assertEqual(observed['status'], before['status'])
+            self.assertEqual(observed['cost']['cpu_slot_seconds'], before['cost']['cpu_slot_seconds'])
+            self.assertIn('process_usage_error', observed)
+            self.assertIsNone(observed['cost']['sampled_cpu_seconds'])
+        (directory/'process-usage.json').write_text(json.dumps(dict(
+            job_id='42.server.example.invalid', sampled_cpu_seconds=2.5,
+            sampled_peak_rss_bytes=1234, command_finished=True, scope='sampled')))
+        observed = pbs.inspect(self.cluster, str(directory))
+        self.assertEqual(observed['cost']['sampled_cpu_seconds'], 2.5)
+        self.assertEqual(observed['cost']['sampled_peak_rss_bytes'], 1234)
+        self.assertIsNone(observed['cost']['measured_cpu_seconds'])
+        self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Linux procfs observation.')
+    def test_generated_launcher_observes_payload_and_waited_children(self):
+        code = '''import subprocess,sys,time
+buffer=bytearray(8*1024**2)
+child="import time; buffer=bytearray(8*1024**2); start=time.process_time();\\nwhile time.process_time()-start<1: pass\\ntime.sleep(.4)"
+children=[subprocess.Popen([sys.executable,'-c',child]) for _ in range(2)]
+start=time.process_time()
+while time.process_time()-start<1: pass
+for process in children: assert process.wait()==0
+'''
+        directory = self.submit(code=code)
+        result = pbs.inspect(self.cluster, directory)
+        self.assertEqual(result['command_exit']['exit_code'], 0)
+        self.assertGreater(result['cost']['sampled_cpu_seconds'], 2)
+        self.assertGreaterEqual(result['cost']['sampled_peak_rss_bytes'], 24*1024**2)
+        self.assertIsNone(result['cost']['measured_cpu_seconds'])
+        self.assertEqual(result['process_usage']['observed_processes'], 3)
+        self.assertEqual(result['process_usage']['read_errors'], 0)
+        self.assertTrue(result['process_usage']['command_finished'])
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Linux procfs observation.')
+    def test_observation_write_failure_does_not_fail_payload(self):
+        (self.root/'defer-command').touch()
+        directory = Path(self.submit(code='print("scientific output")'))
+        (directory/'process-usage.json.tmp').mkdir()
+        value = subprocess.run(['sh', str(directory/'run.sh')],
+            env=dict(os.environ, PBS_JOBID='42.server.example.invalid'))
+        self.assertEqual(value.returncode, 0)
+        result = pbs.inspect(self.cluster, str(directory))
+        self.assertEqual(result['command_exit']['exit_code'], 0)
+        self.assertIn('scientific output', (directory/'output.log').read_text())
+        self.assertIsNone(result['cost']['sampled_cpu_seconds'])
+
     def test_nested_ssh_preserves_argument_boundaries_and_known_hosts(self):
         self.cluster.ssh_hops=('user@gateway.example.invalid','user@login.example.invalid')
         args=['sh','-c','printf %s "$HOME is not a local substitution"']

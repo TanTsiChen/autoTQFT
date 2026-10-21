@@ -145,6 +145,8 @@ prototype/autotqft/execution/pbs_test.py,claim-scoped
 prototype/autotqft/execution/placement.py,live-core
 prototype/autotqft/execution/placement_test.py,claim-scoped
 prototype/autotqft/execution/placement_test_support.py,claim-scoped
+prototype/autotqft/execution/process_usage.py,live-core
+prototype/autotqft/execution/process_usage_test.py,claim-scoped
 prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped

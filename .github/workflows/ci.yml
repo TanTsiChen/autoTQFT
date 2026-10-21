@@ -69,4 +69,5 @@ jobs:
           PYTHONPATH: prototype:integrations/dsh
         run: >-
           python3 -m unittest autotqft.execution.pbs_test autotqft.execution.placement_test
+          autotqft.execution.process_usage_test
           remote_file_control_test.RemoteFileControlTest.test_remote_owner_can_finish_scheduler_timeouts_and_composed_observations

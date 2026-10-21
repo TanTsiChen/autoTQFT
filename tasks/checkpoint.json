@@ -1,26 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-LOCAL-FILE-PREFLIGHT-421",
-  "base_commit": "e6abf8ac5a813c5e78a8536d3e67fd1b758e9b55",
+  "task": "T-PROCESS-USAGE-246",
+  "base_commit": "4789b6925ebec1911529ff99fdc88a6536f03f01",
   "done": [
-    "Reproduced deterministic missing-pool local grants reaching inference on first entry and retained-context continuation; the existing owner read probe rejects the same grants.",
-    "Use one file-owner probe for both local and remote roles, preserving immutable preparations/context and delivered-report reuse.",
-    "All91 affected host/invocation tests and full-chain development selection pass in the qualified environment; no scientific computation for these checks."
+    "Implemented common optional Linux process sampling for local/PBS and direct/hosted observations. Sampled CPU and non-atomic concurrent-RSS sums remain separate from complete accounting.",
+    "Portable controls and qualified full-chain development selection pass. Original command records survive missing, invalid or mismatched optional telemetry.",
+    "Received current merged status of416,422,424; the424 integration did not alter its reviewed numerical implementation."
   ],
-  "latest_receiving": {
-    "report": "docs/reports/local-file-owner-preflight-2026-10-21.txt",
-    "concurrent_theory": "Clean theory owner f1d327c6f receives merged main e6abf8ac5. Mathematical studies and frozen researcher preserved; shared runtime receiving remains346.",
-    "real_consumer": "Original comparison is being received through explicitly corrected local grants and a distinct comparison role. The same54selected inputs and prompt are retained; actual reads work, scientific receiving remains separate."
-  },
   "remaining": [
-    "Publish focused correction for independent review under421; no merge or release is claimed.",
-    "Receive actual recovered comparison and consequential proposer action under336. Completed finite line01/06 decisions have been independently reopened, with199/167selected sources.",
-    "Continue numerical testset1/testset2 identification and active015/line04 receiving, shared-theory runtime346, meaningful cost/scaling246/248, historical coverage333 and independent method reuse298."
+    "Qualify actual Linux launcher, confined payload denominator and overhead; native compute receiving is pending after SSH connection failures.",
+    "Retain246 for complete payload CPU and exact concurrent-memory coverage, beyond these useful but incomplete observations.",
+    "Scientific owners continue015/006/set1-004/018 identification and original line04 work. Receive their next meaningful outputs without duplicating originals.",
+    "Next general throughput work uses actual costs and meaningful scientific checkpoints, not reduced budgets or a second scheduler."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove a reproduced deterministic configuration fault from repeated inference and receive already completed scientific evidence through the actual comparison/proposer path.",
-    "alternative": "Whole-payload measurement and historical coverage remain valuable, but do not unblock this available numerical/check evidence.",
-    "ending_condition": "Base regression, corrected affected consumers and normal publication gate pass; recovered comparison reaches a supported proposer action without replacing original computations.",
-    "next_decision": "Return to active scientific receiving and first useful shared theory runtime; do not expand preparation into a new scheduler or scientific approval mechanism."
+    "selected_outcome": "Provide bounded, truthful actual-payload observations for resource planning across all scientific callers.",
+    "alternative": "Line04 completion and history333 receiving remain important, but proceed at original owners while this shared implementation advances.",
+    "ending_condition": "Shared reader/launcher controls and real Linux confined consumer qualification, with measured limits explicit; publish as a draft while native receiving remains incomplete.",
+    "next_decision": "Evaluate whether the received observations resolve a real command-estimation uncertainty before extending accounting machinery."
   }
 }

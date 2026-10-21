@@ -114,6 +114,25 @@ Complete elapsed/CPU-slot observations do not qualify either payload measure.
 This interpretation also applies when rereading completed originals; it changes
 neither their retained bytes nor command execution, confinement or lifetime.
 
+New Linux commands also retain optional `process-usage.json` observations.
+The existing execution owner follows the foreground command and observed
+descendants using procfs, including children created by threads and observed
+children that later change parent/session. `sampled_cpu_seconds` sums each
+process's own observed CPU counter once; it is a lower bound that can miss
+short-lived work. `sampled_peak_rss_bytes` is the largest RSS sum in one sweep,
+not the sum of individual historical maxima. Sweeps are non-atomic, shared
+pages count in each process, and between-sample peaks can be missed. Neither
+field replaces `measured_cpu_seconds` or establishes an exact memory peak.
+The attached `process_observation` reports interval, largest sweep duration,
+observed process count and read errors. Unavailable/too-short observations stay
+unknown, not complete zero. The observer excludes itself and unrelated work;
+its own small execution cost is outside these payload samples. Missing or
+malformed telemetry does not invalidate a healthy original execution record.
+No site changes, new service, scientific resource limits or stopping policy
+are involved. Use these observations alongside declared requirements and
+scientific progress; cold runtime preparation is part of the command being
+observed, not a reusable warm-call allocation default.
+
 Costs inform checkpoint decisions alongside scientific evidence. Research owns
 whether a further computation can resolve an important uncertainty and whether
 to continue, change method or subject, or deliver a scoped assessment. Explicit

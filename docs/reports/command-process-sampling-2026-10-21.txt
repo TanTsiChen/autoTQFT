@@ -1,0 +1,67 @@
+Command process observations — 21 October 2026
+
+Scope and reason
+
+The retained native controls in execution-cpu-coverage-2026-10-21.txt show that
+outer local/PBS counters can miss almost all confined payload CPU. A recent
+cold mathematical caller also spent substantial CPU and memory preparing its
+runtime. Warm-call measurements are not universal allocation defaults. Issue
+#246 still owns complete payload accounting; this increment provides useful
+process samples without claiming that larger responsibility is closed.
+
+The common execution owner reads Linux procfs for its foreground command and
+observed descendants. It follows children created by any thread, retains a
+previously observed child's identity after reparenting, and rejects PID reuse.
+CPU sums each process's own counter once, without adding waited-child counters
+again. Memory sums RSS within each sweep, instead of adding per-process or
+sequential-stage high-water marks. Unrelated work and the observer are excluded.
+
+These are samples. Short-lived children, inaccessible processes and peaks
+between samples can be missed. RSS sweeps are non-atomic and include shared
+pages in each process. sampled_cpu_seconds is a lower bound; sampled_peak_rss_bytes
+is a sweep maximum, not exact simultaneous residency. measured_cpu_seconds
+remains unknown. Sample interval, sweep duration, count and read errors accompany
+the values; absence never becomes complete zero. The observer's own small cost
+is outside the reported payload samples and needs actual-path qualification.
+
+Integration and boundaries
+
+Local execution observes in its existing driver. The retained PBS launcher
+forks its existing literal exec and observes from the original host namespace,
+outside the command's confinement. No additional research grants, subprocess
+permission, site configuration or daemon is added. The existing native process
+group and scientific command environment remain the execution boundary. The
+sampler neither signals processes nor reads scientific results or estimates.
+No scientific resource restriction or checkpoint decision follows from a sample.
+
+The optional original process-usage.json is written atomically during execution
+and at foreground completion. Direct readers and file-host readers use the
+same cost interpretation. Missing, unreadable, malformed or mismatched sampling
+records do not invalidate healthy requests, command exits, elapsed/slot-time or
+other jobs. Previously completed originals are not rewritten or resubmitted.
+
+Validation at the initial development checkpoint
+
+The 70-case PBS control run and 157-case local/file-host runs pass, each with
+one optional Numba test skipped in this environment. Seven added process and
+retained-reader controls pass. They cover thread-created children, reparenting,
+PID reuse, unrelated processes, sequential versus concurrent RSS, unavailable
+observations, malformed optional telemetry and direct/hosted agreement. The
+qualified full-chain development selection, lifecycle inventory and diff check
+pass. These checks do not rerun scientific testset or research campaigns.
+
+Two additional Linux launcher controls exercise a parent with two waited CPU/
+memory children and an unwritable observation output. Linux execution and actual
+cluster/confinement qualification are pending at this checkpoint. Several SSH
+connection/staging attempts failed or timed out before any new PBS submission.
+Their outcomes are retained locally. No native result or observation overhead
+is inferred from the portable passes. Keep this delivery in draft until those
+boundaries are received and reviewed.
+
+Remaining work is the actual confined caller, native failure/stop behavior and
+observation cost, followed by independent review. Complete CPU accounting and
+exact peak-memory coverage remain separately open under #246 even if these
+sampling controls pass. Numerical correctness, historical proposal dispositions
+and actual lattice feedback continue independently of this measurement work.
+
+Platform reference: https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html

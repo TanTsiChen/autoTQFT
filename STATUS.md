@@ -7,6 +7,13 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The [command process sampling increment](docs/reports/command-process-sampling-2026-10-21.txt)
+adds optional Linux descendant CPU/RSS observations to the common local/PBS
+cost reader. Portable controls and the full-chain development gate pass;
+actual Linux/cluster receiving is pending. Samples remain distinct from complete
+payload accounting, so #246 stays open and no scientific allocation or stopping
+policy is changed.
+
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
 an extensible agent-facing high-rank/genuine-multiplicity research framework,

@@ -51,6 +51,9 @@ def command_cost(observation, *, backend):
         cpu_scope = ('Native PBS accounting is unqualified for whole-command CPU coverage; '
                      'scheduler_cpu_seconds may omit the confined payload and must not calibrate its cost.')
     threads = _nonnegative(observation.get('request', {}).get('threads'))
+    sampled = observation.get('process_usage', {})
+    if not isinstance(sampled, dict):
+        sampled = {}
     return {'name': observation.get('name', PurePath(observation.get('directory', observation.get('job', ''))).name),
             'status': observation.get('status'), 'command_finished': terminal,
             'elapsed_seconds': elapsed, 'elapsed_complete': complete and elapsed is not None, 'elapsed_scope': scope,
@@ -58,7 +61,10 @@ def command_cost(observation, *, backend):
             'cpu_slot_seconds': None if elapsed is None or threads is None else elapsed*threads,
             'measured_cpu_seconds': None, 'executor_cpu_seconds': executor_cpu,
             'scheduler_cpu_seconds': scheduler_cpu,
-            'cpu_measurement_scope': cpu_scope}
+            'cpu_measurement_scope': cpu_scope,
+            'sampled_cpu_seconds': _nonnegative(sampled.get('sampled_cpu_seconds')),
+            'sampled_peak_rss_bytes': _nonnegative(sampled.get('sampled_peak_rss_bytes')),
+            'process_observation': sampled or None}
 
 
 def usage(observations):

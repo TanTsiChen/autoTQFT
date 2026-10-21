@@ -104,7 +104,7 @@ class SubspaceParallelTransport(unittest.TestCase):
     def test_three_interacting_contract_loops_against_kato_transport(self):
         # These physical onsite-potential loops test transport on actual
         # interacting models. They are NOT shears or modular-T controls.
-        for case, shape, q in [(2, [3, 2], 2), (3, [2, 4], 4), (4, [3, 2], 3)]:
+        for case, shape, q in [(102, [3, 2], 2), (104, [2, 4], 4), (103, [3, 2], 3)]:
             with self.subTest(case=case):
                 h, op, indices = interacting_case(case, shape)
                 dense = op @ np.eye(len(indices), dtype=h.dtype)
@@ -141,7 +141,7 @@ class SubspaceParallelTransport(unittest.TestCase):
                 self.assertLess(errors[-1], errors[0]/10)
 
     def test_small_honeycomb_sample_does_not_supply_an_isolated_pair(self):
-        _, op, indices = interacting_case(2, [2, 2])
+        _, op, indices = interacting_case(102, [2, 2])
         energy = linalg.eigh(op @ np.eye(len(indices), dtype=op.dtype), eigvals_only=True)
         # A reference multiplicity is not a substitute for the actual spectrum.
         self.assertLess(abs(energy[2]-energy[1]), 1e-12)

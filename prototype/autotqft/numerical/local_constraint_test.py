@@ -23,7 +23,7 @@ from autotqft.numerical import ed, mes, vectors
 
 
 ROOT = Path(__file__).resolve().parents[3]
-INPUT = ROOT/'harness/benchmarks/numerical/set-2/case-014'
+INPUT = ROOT/'harness/benchmarks/numerical/set-2/case-210'
 
 
 def source(shape=(2, 2)):

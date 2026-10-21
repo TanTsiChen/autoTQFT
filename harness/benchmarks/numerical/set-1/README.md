@@ -7,12 +7,12 @@ under `set-1/` does not change their Hamiltonians, study scope or evidence.
 
 | Case | Developer identity | Physical scope | Input preparation |
 | --- | --- | --- | --- |
-| case-001 | Toric code | Unrestricted | Prepared |
-| case-002 | Honeycomb hard-core boson | Particle number = unit-cell count / 2 | Prepared |
-| case-003 | Checkerboard hard-core boson | Particle number = unit-cell count / 4 | Prepared |
-| case-004 | Honeycomb spinless fermion | Particle number = unit-cell count / 3 | Prepared |
-| case-005 | Ordered gapped square Ising | Unrestricted | Prepared |
-| case-006 | Disordered gapped square Ising | Unrestricted | Prepared |
+| case-101 | Toric code | Unrestricted | Prepared |
+| case-102 | Honeycomb hard-core boson | Particle number = unit-cell count / 2 | Prepared |
+| case-103 | Honeycomb spinless fermion | Particle number = unit-cell count / 3 | Prepared |
+| case-104 | Checkerboard hard-core boson | Particle number = unit-cell count / 4 | Prepared |
+| case-105 | Ordered gapped square Ising | Unrestricted | Prepared |
+| case-106 | Disordered gapped square Ising | Unrestricted | Prepared |
 
 The model names and benchmark expectations are evaluator information. New
 autonomous studies use the [shared physical-input boundary](../README.md#physical-inputs)
@@ -28,7 +28,7 @@ See the [receiving scope](../../../../docs/reports/numerical-contract-benchmarks
 The three formerly duplicated literature models now belong only to this set;
 the [shared catalog](../README.md) maps their historical set-2 identifiers.
 The finite kagome exchange/chirality candidate previously called
-the seventh model is [set-4/case-004](../set-4/README.md#kagome-input-and-existing-study)
+the seventh model is [set-4/case-401](../set-4/README.md#kagome-input-and-existing-study)
 and remains outside this six-model set.
 
 The [published-calculation table](literature.md) separates ED evidence from

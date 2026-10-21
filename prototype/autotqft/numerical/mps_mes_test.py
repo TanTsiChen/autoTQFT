@@ -106,7 +106,9 @@ class NativeMPSMES(unittest.TestCase):
     def test_three_interacting_contract_spans_match_independent_ed_entropies(self):
         from autotqft.numerical import vectors
         from autotqft.numerical.transport_test import interacting_case
-        for case, shape, q in [(2, [3, 2], 2), (3, [2, 4], 4), (4, [3, 2], 3)]:
+        for case, shape, q, seed in [(102, [3, 2], 2, 202),
+                                     (104, [2, 4], 4, 203),
+                                     (103, [3, 2], 3, 204)]:
             with self.subTest(case=case):
                 h, op, indices = interacting_case(case, shape)
                 _, selected = linalg.eigh(op @ np.eye(len(indices), dtype=op.dtype))
@@ -116,7 +118,7 @@ class NativeMPSMES(unittest.TestCase):
                     fermion=any(-1 in parity for parity in h.basis.parities))
                 # The native tensors exactly represent ED columns. This
                 # qualifies measurements, not variational state preparation.
-                rng = np.random.default_rng(200+case)
+                rng = np.random.default_rng(seed)
                 initial = rng.normal(size=(q, 6))+1j*rng.normal(size=(q, 6))
                 for axis in (0, 1):
                     region = [i for i, (cell, _) in enumerate(h.basis.factors)

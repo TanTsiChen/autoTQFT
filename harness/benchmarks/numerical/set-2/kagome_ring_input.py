@@ -12,7 +12,7 @@ from pathlib import Path
 
 def physical_input():
     root = Path(__file__).resolve().parent
-    original = json.loads((root/'case-017/model.json').read_text())
+    original = json.loads((root/'case-211-B/model.json').read_text())
     model = {key: deepcopy(original[key]) for key in
              ('format', 'units', 'lattice', 'assignment', 'reference_order')}
     spin = deepcopy(original['local_spaces']['spin'])
@@ -49,12 +49,12 @@ def physical_input():
 
 
 if __name__ == '__main__':
-    destination = Path(__file__).resolve().parent/'case-014'
+    destination = Path(__file__).resolve().parent/'case-210'
     destination.mkdir(exist_ok=True)
     for name, value in zip(('model.json', 'physical_conditions.json'), physical_input()):
         (destination/name).write_text(json.dumps(value, indent=2)+'\n')
     catalog = destination.parent/'cases.json'
     entries = json.loads(catalog.read_text())
-    entry = next(row for row in entries if row['case'] == 'case-014')
-    entry.update(model='case-014/model.json', physical_conditions='case-014/physical_conditions.json')
+    entry = next(row for row in entries if row['case'] == 'case-210')
+    entry.update(model='case-210/model.json', physical_conditions='case-210/physical_conditions.json')
     catalog.write_text(json.dumps(entries, indent=2)+'\n')

@@ -1,0 +1,109 @@
+Native theory execution: environment repair and bounded efficiency control
+
+Scope and ownership
+
+Issues #425/#426 arise from one external native Codex researcher calling
+mathematical programs directly, with frozen tool source e3a4ee551. DSH/Worker
+did not own that path. Theory owns this local caller correction; no shared
+PBS, numerical, verifier or research-program implementation is changed.
+The earlier DSH same-role continuation #302 is not shown to have regressed.
+
+The fixed audit window, 21 October 00:26:56--04:33:06 UTC, contains 602 tool-call
+groups, 614 response-usage records, 25 explicit result truncations and ten
+compactions. Among 131 completed logged batches, 87 lasted under five seconds.
+These observations motivate execution/receiving qualification; they do not
+establish that all other elapsed time or model usage was wasted. No periodic
+reminder injection was found. The 26 standalone status reads and six waits
+had nonempty outputs; their associated usage is not a pure polling-cost metric.
+The issues retain the fuller accounting and its limitations.
+
+Environment correction (#425)
+
+The original generated character-duality launch omitted the package path and
+failed with ModuleNotFoundError before mathematics. A numbered retry supplied
+it and ran. The parent researcher already had the correct environment; the
+defect was reconstructing/inheriting it at a different command boundary.
+
+The existing private launcher now sources one owner-selected scientific
+environment file. Subsequent local command shells, including detached children,
+can source that same file. It contains the unchanged selected interpreter,
+package/runtime paths and thread settings, not credentials, scientific policy
+or command dispatch. Research instructions point to it instead of asking the
+agent to reproduce setup. Existing frozen tools, original evidence and running
+calculations were not changed or restarted. No package install, generic runner,
+new scheduler, global environment change or external-host modification was made.
+
+Four bounded caller controls pass:
+  - A clean child without the package path fails before mathematics.
+  - A direct child using the selected profile imports the public pentagon tool.
+  - A detached child on an isolated disposable tmux server returns the same
+    result, without inheriting the parent research terminal's environment.
+  - The original failing character-duality program now runs through this
+    profile from an unrelated working directory. All 100 selected cases and
+    every result field except elapsed time match the retained successful
+    original. Its mathematical stage takes 1.653 s.
+The two working children check one selected equation with zero residual, a
+changed coefficient with residual -4, and a missing value remaining unknown.
+This is an execution/selected-equation control, not full category verification.
+The test server and temporary outputs were removed. This original-program
+replay preserves its scoped diagnostic, not a whole-ring or category claim.
+Actual researcher uptake is separate from these scripted checks.
+
+Fixed-work interaction control (#426)
+
+The original nine-point balanced-boundary calculation already provides an
+ordinary loop over decided exact stages. It was compared with nine separate
+process calls, using the same original source, inputs and per-point operations.
+Both arms reuse the original zero-phase linear input, exactly as the retained
+loop does. No coefficient, equation or scientific decision is omitted.
+
+  Order    Mode       Process calls    Complete caller elapsed
+  1        separate   9                11.011 s
+  2        batch      1                 9.734 s
+  3        batch      1                 9.968 s
+  4        separate   9                11.163 s
+
+Each arm reopens and matches all mathematical fields in 17 original result
+files. Only elapsed time and the binding to newly timed linear bytes differ;
+source/input bindings, exact certificate coefficients, scope and coverage
+remain compared. A changed witness fails that comparison. Original methods
+still perform their own exact identity checks. The comparison does not supply
+an independent proof of the original categorical reduction.
+
+The table includes child execution and complete result comparison. It measures
+only this small same-host workload, not an inference-inclusive improvement.
+No model calls were made for the control, and no token-saving percentage is
+claimed. Log sizes remain about 4.3 KB in both arms: batching alone does not
+solve oversized context recovery. All comparison outputs were temporary;
+the small driver/receipts remain with the audit, referencing original programs
+without copying their checkout, inputs or scientific results.
+
+Receiving and remaining work
+
+The operating guide and current research instructions now distinguish the
+agent's scientific decisions from already-decided deterministic work, and
+compact model-facing results from complete on-disk evidence. Original evidence,
+necessary detailed reads, independent checks and operational nonresults remain
+available. There is no fixed read/token quota or mandatory research method.
+
+One noninterrupting follow-up was queued to the original researcher for its
+next normal boundary. After context recovery, actual calls at 05:29--05:32 UTC
+source the shared environment before selected Python work. Its subsequently
+chosen gauge-witness program returns normally, and a separate audit result
+is read. These are observed mathematical calls, not merely the queued message
+or a live process. Their mathematical claims have not been independently
+received by this operational review. The goal, model, account, fast-off setting,
+grants and trusted mathematical source are unchanged.
+
+The local #425 correction has both original-caller replay and actual researcher
+uptake; its reusable operating note/report still need publication review. Keep
+#426 open for a representative inference-inclusive comparison and useful continuation,
+including long-work observation and failure/stop boundaries. The measured
+batching control and guidance are progress, not completion of those broader
+acceptance conditions. #352 retains copy/storage disposition; #233 retains
+native-goal recovery; #344 P&D remains with its assigned owner.
+
+The common development gate, ledger validation, shell syntax and diff checks
+pass. No production mathematical source changed, and no full theory/native or
+release qualification was rerun. Temporary test data are retired; original
+research and the small qualification programs/receipts remain readable.

@@ -289,9 +289,13 @@ the returned frame, not the original input MPS. Optional starting `initial`
 coefficients, however, refer to the original inputs including their stored norms.
 
 Explicit `n=1` selects von Neumann minimization instead. It uses the same
-prepared physical span, but evaluates each ray through native MPS addition,
-Schmidt data and cross-environment derivatives; it constructs no purity cache.
-The addition can enlarge bonds and is usually the dominant per-evaluation cost.
+prepared physical span. Native cross environments give the Gram matrices of
+its left/right Schmidt bases; their positive-semidefinite square roots construct
+charge-resolved coefficient blocks once. Each evaluation combines these blocks
+and uses SciPy SVD for entropy and its analytic derivative, without rebuilding
+a whole-chain MPS. There is no inverse transformation of an ill-conditioned
+cache or additional Schmidt truncation. Native addition still prepares the
+stable working frame and can enlarge its bonds.
 Use `mps_memory.mes_requirements(..., n=1)` for this selected path. Numerical
 addition and swap truncation remain separate from entropy order and optimizer
 tolerance. Measuring `mps.entropy(..., n=1)` after an S2 search does not optimize S1.

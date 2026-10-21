@@ -17,6 +17,46 @@ def _singular_values(matrix):
         return linalg.svd(matrix, compute_uv=False, check_finite=False, lapack_driver='gesvd')
 
 
+def _von_neumann_objective(blocks):
+    """S1 and its real-coordinate derivative on actual coefficient blocks.
+
+    Contract [-log(rho_A)-S] |psi> through the native Schmidt decomposition.
+    Exactly zero Schmidt weights contribute zero; no probability floor,
+    inverse Gram transformation or finite-difference gradient is used.
+    """
+    q = blocks[0].shape[2]
+    flat = [b.reshape(-1, q) for b in blocks]
+
+    def evaluate(x):
+        c = x[:q]+1j*x[q:]
+        matrices = [b @ c for b in blocks]
+        norm = sum(float(np.vdot(a, a).real) for a in matrices)
+        if not math.isfinite(norm) or norm <= 0:
+            raise ValueError('Entropy requires a finite nonzero physical ray.')
+        entropy = 0.
+        action = np.zeros(q, np.complex128)
+        metric = np.zeros_like(action)
+        for matrix, coefficients in zip(matrices, flat):
+            try:
+                u, singular, vh = linalg.svd(matrix, full_matrices=False,
+                                             lapack_driver='gesdd')
+            except linalg.LinAlgError:
+                u, singular, vh = linalg.svd(matrix, full_matrices=False,
+                                             lapack_driver='gesvd')
+            probabilities = singular**2/norm
+            weight = np.zeros_like(probabilities)
+            positive = probabilities > 0
+            weight[positive] = -np.log(probabilities[positive])
+            entropy += float(np.dot(probabilities, weight))
+            action += coefficients.conj().T @ ((u*(singular*weight)) @ vh).ravel()
+            metric += coefficients.conj().T @ matrix.ravel()
+            del u, singular, vh, probabilities, weight, positive
+        gradient = 2*(action-entropy*metric)/norm
+        return entropy, np.r_[gradient.real, gradient.imag]
+
+    return evaluate
+
+
 def schmidt_data(column, *, tolerance):
     """Double-precision Schmidt probabilities and entropies of one pure state."""
     column = double_array(column, 'Schmidt coefficient matrix')

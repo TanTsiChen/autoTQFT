@@ -131,9 +131,10 @@ Decide whether more starts, another cut, better states or a targeted S1
 comparison can resolve the remaining question. If current evidence already
 supports the scoped physical conclusion, or the uncertainty lies elsewhere,
 further entropy-order comparison may be uninformative. Greater physical value
-can justify greater computation. S1 MPS searches rebuild native sums at each
-evaluation, while S2 can reuse a purity cache: compare complete preparation
-and search cost, amortizing preparation only when actually reused. These
+can justify greater computation. S1 MPS searches prepare charge-resolved Schmidt
+coefficient blocks once and perform SVDs at each evaluation; S2 reuses a smaller
+quartic purity cache. Compare complete preparation and search cost, amortizing
+preparation only when actually reused. These
 observations supply research choices, not a time limit, physical threshold
 or automatic method selector.
 

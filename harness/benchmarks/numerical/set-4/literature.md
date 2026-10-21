@@ -1,6 +1,6 @@
 # Published calculations for testset 4
 
-## Case 004: kagome exchange and scalar chirality
+## Case 401: kagome exchange and scalar chirality
 
 [Bauer et al., arXiv:1401.3017](https://arxiv.org/pdf/1401.3017),
 main Figs. 3-4/Eq. (5), Methods and Appendix B, separates these paths:

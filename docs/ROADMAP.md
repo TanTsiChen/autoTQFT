@@ -1087,8 +1087,11 @@ See the [merged receiving boundary](reports/numerical-local-constraint-receiving
 square magnetic inputs/catalog are independently reviewed and merged at
 `8d821c60b`. Suitable MES/S normally leads characterization of a supported
 candidate; independent TEE is useful support or a cross-check, and T is
-qualified separately. The four catalogs have 20 distinct candidates and 18
-prepared input pairs, including all 11 set-2 entries and unchanged case-014.
+qualified separately. That receiving covered 20 catalog entries and 18
+prepared input pairs, including the then-current 11 set-2 entries and original
+case-014 (now 210). The [current catalog](../harness/benchmarks/numerical/README.md)
+also distinguishes newly prepared A parameter points; those are not retroactive
+qualifications of this earlier receiving.
 The [receiving records](reports/numerical-square-inputs-receiving-2026-10-12.md)
 retain the bounded checks; neither new input files nor focused retained-state
 decisions qualify a complete autonomous phase study.
@@ -1335,8 +1338,10 @@ Release requires three kinds of actual evidence:
 
 **Full E2E acceptance requires every distinct model in testsets 1 and 2:**
 currently six entries in [set 1](../harness/benchmarks/numerical/set-1/cases.json)
-and eleven in [set 2](../harness/benchmarks/numerical/set-2/cases.json), seventeen
-physical inputs in total. This user-selected scope replaces the earlier
+and thirteen parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
+nineteen physical inputs in total. This includes both 208-A/B and 211-A/B;
+preparing the new A inputs does not qualify their autonomous studies, and a
+result at B does not discharge A. This user-selected scope replaces the earlier
 six-model and selected-nine-input release scopes. The manifests identify the
 inputs; neither those historical subsets nor passing a majority discharges
 the complete scope. Testsets 3 and 4 remain outside this acceptance definition.
@@ -1366,7 +1371,7 @@ and condition with an assessed physical subject or explicit pending input/
 research obligation. Numerical owns accuracy, coverage, physical interpretation
 and checkpoint judgment; full-chain owns input repair, dispatch, comparison and
 actual proposer follow-through. Adequate retained evidence may be reused at its
-producing scope. The historical denominator is separate from these 17 inputs,
+producing scope. The historical denominator is separate from these 19 inputs,
 whose missing identification capabilities have first numerical priority.
 
 At every research checkpoint assess remaining uncertainty, observed progress,

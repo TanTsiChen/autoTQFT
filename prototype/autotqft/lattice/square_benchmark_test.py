@@ -87,7 +87,7 @@ def many_body_reference(one_body, indices, dimensions):
 
 class SquareMagneticInputs(unittest.TestCase):
     def test_directed_hopping_requires_conjugation_when_reversed(self):
-        for case in ('case-003', 'case-015', 'case-018'):
+        for case in ('case-204', 'case-207', 'case-206'):
             with self.subTest(case=case):
                 source = load(ROOT / case / 'model.json')
                 source['instance'].update(shape=[2, 3], periodic=[False, False])
@@ -149,7 +149,7 @@ class SquareMagneticInputs(unittest.TestCase):
         self.assertAlmostEqual((product / abs(product)).real, -1)
 
     def test_joint_contract_finite_ladders_and_many_body_action(self):
-        for case, cutoff in [('case-003', 1), ('case-015', 3), ('case-018', 2)]:
+        for case, cutoff in [('case-204', 1), ('case-207', 3), ('case-206', 2)]:
             with self.subTest(case=case):
                 source = load(ROOT / case / 'model.json')
                 scope = load(ROOT / case / 'physical_conditions.json')
@@ -201,9 +201,9 @@ class SquareMagneticInputs(unittest.TestCase):
 
 class SquareSpinInputs(unittest.TestCase):
     def test_clockwise_chirality_and_counterclockwise_reference_mapping(self):
-        source = load(ROOT / 'case-005/model.json')
+        source = load(ROOT / 'case-208-B/model.json')
         source['instance'].update(shape=[2, 2], periodic=[False, False])
-        scope = load(ROOT / 'case-005/physical_conditions.json')
+        scope = load(ROOT / 'case-208-B/physical_conditions.json')
         model = interpret(source)
         points = np.array([model.geometry.position(*factor)
                            for factor in model.geometry.factors], dtype=float)
@@ -228,8 +228,8 @@ class SquareSpinInputs(unittest.TestCase):
             ab, bc = swap(a, b), swap(b, c)
             chirality += .25j*(ab @ bc - bc @ ab)
 
-        def contract_matrix(j2, k):
-            document = deepcopy(source)
+        def contract_matrix(j2, k, template=None):
+            document = deepcopy(source if template is None else template)
             document['instance']['parameters'].update(J2=j2, K=k)
             prepared = prepare_numerical_study(document, scope)
             m = interpret(prepared['model'])
@@ -238,6 +238,15 @@ class SquareSpinInputs(unittest.TestCase):
                 for bra, value in m.column(ket).items():
                     matrix[basis.index(bra), column] = complex(value)
             return matrix
+
+        # The new A file uses the paper's actual counterclockwise convention.
+        # Compare it with the independently qualified clockwise-template map.
+        yang = load(ROOT / 'case-208-A/model.json')
+        self.assertEqual(yang['instance']['parameters'], {'J1': 1, 'J2': .5, 'K': .5})
+        self.assertEqual(load(ROOT / 'case-208-A/physical_conditions.json'), scope)
+        yang['instance'].update(shape=[2, 2], periodic=[False, False])
+        np.testing.assert_allclose(contract_matrix(.5, .5, yang),
+                                   contract_matrix(.5, -.5), atol=1e-15, rtol=0)
 
         # Prepared/Zhang point; Yang's J2=Jchi=0.5 in this clockwise template.
         for j2, k in ((0, 1), (.5, -.5)):

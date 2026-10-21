@@ -29,7 +29,7 @@ def measured_case(shape):
     from tenpy.networks.mps import MPS
 
     source = Path(__file__).resolve().parents[3]
-    path = source/'harness/benchmarks/numerical/set-1/case-002/model.json'
+    path = source/'harness/benchmarks/numerical/set-1/case-102/model.json'
     document = json.loads(path.read_text())
     document['instance']['shape'] = list(shape)
     model = interpret(document)

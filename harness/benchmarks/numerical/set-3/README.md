@@ -1,8 +1,8 @@
 # Numerical testset 3: flat-band-projected models
 
 This evaluator catalog contains the two fermionic filling-1/3 cases moved
-from set 2. Their original case IDs are retained; their current identities
-are set-3/case-008 and set-3/case-009. See [all four sets](../README.md)
+from set 2. Their current identities are set-3/case-301 and set-3/case-302;
+the shared catalog maps the original 008/009 identifiers. See [all four sets](../README.md)
 for the shared input and qualification boundary.
 
 These are **lowest-flat-band-projected interacting models**, with the
@@ -12,8 +12,8 @@ hopping with density interactions defines a different calculation.
 
 | Case | Candidate | Scientific input | Reference | Input preparation |
 | --- | --- | --- | --- | --- |
-| case-008 | Kagome fermion, filling 1/3 | Interaction projected into the lowest flattened band. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
-| case-009 | Honeycomb fermion, filling 1/3 | Interaction projected into the lowest flattened band; distinct from unprojected set-1/case-004. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
+| case-301 | Kagome fermion, filling 1/3 | Interaction projected into the lowest flattened band. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
+| case-302 | Honeycomb fermion, filling 1/3 | Interaction projected into the lowest flattened band; distinct from unprojected set-1/case-103. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
 
 The reference is [Zoology of fractional Chern insulators](https://arxiv.org/abs/1111.1172).
 Filling is particle number divided by the number of retained one-particle

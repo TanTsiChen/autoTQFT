@@ -1,0 +1,687 @@
+{
+  "format": "lattice-model@v2",
+  "units": {
+    "energy": "J1",
+    "length": "a"
+  },
+  "lattice": {
+    "vectors": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "basis": [
+      {
+        "id": "s",
+        "position": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "local_spaces": {
+    "spin": {
+      "basis": {
+        "states": [
+          0,
+          1
+        ]
+      },
+      "parity": [
+        1,
+        1
+      ],
+      "operators": {
+        "plus": {
+          "matrix": [
+            [
+              0,
+              {
+                "sqrt": 1
+              }
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "minus": {
+          "expression": {
+            "adjoint": {
+              "operator": "plus"
+            }
+          }
+        },
+        "z": {
+          "matrix": [
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              0
+            ],
+            [
+              0,
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ]
+          ]
+        },
+        "x": {
+          "expression": {
+            "scale": [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "sum": [
+                  {
+                    "operator": "plus"
+                  },
+                  {
+                    "operator": "minus"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "y": {
+          "expression": {
+            "scale": [
+              {
+                "complex": [
+                  0,
+                  {
+                    "rational": [
+                      -1,
+                      2
+                    ]
+                  }
+                ]
+              },
+              {
+                "sum": [
+                  {
+                    "operator": "plus"
+                  },
+                  {
+                    "scale": [
+                      -1,
+                      {
+                        "operator": "minus"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "rz": {
+          "matrix": [
+            [
+              {
+                "complex": [
+                  0,
+                  1
+                ]
+              },
+              0
+            ],
+            [
+              0,
+              {
+                "complex": [
+                  0,
+                  -1
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "assignment": {
+    "s": "spin"
+  },
+  "domains": {
+    "J1": {
+      "members": [
+        "a",
+        "b"
+      ],
+      "patterns": [
+        {
+          "id": "p0",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "p1",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "J2": {
+      "members": [
+        "a",
+        "b"
+      ],
+      "patterns": [
+        {
+          "id": "p0",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "p1",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                -1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "K": {
+      "members": [
+        "a",
+        "b",
+        "c"
+      ],
+      "patterns": [
+        {
+          "id": "p0",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "c": {
+              "basis": "s",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "p1",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "c": {
+              "basis": "s",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "p2",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "c": {
+              "basis": "s",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3",
+          "members": {
+            "a": {
+              "basis": "s",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "c": {
+              "basis": "s",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "terms": [
+    {
+      "id": "J1_x",
+      "domain": "J1",
+      "coefficient": {
+        "parameter": "J1"
+      },
+      "operators": [
+        [
+          "spin",
+          "x",
+          "a"
+        ],
+        [
+          "spin",
+          "x",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "J1_y",
+      "domain": "J1",
+      "coefficient": {
+        "parameter": "J1"
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "y",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "J1_z",
+      "domain": "J1",
+      "coefficient": {
+        "parameter": "J1"
+      },
+      "operators": [
+        [
+          "spin",
+          "z",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "J2_x",
+      "domain": "J2",
+      "coefficient": {
+        "parameter": "J2"
+      },
+      "operators": [
+        [
+          "spin",
+          "x",
+          "a"
+        ],
+        [
+          "spin",
+          "x",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "J2_y",
+      "domain": "J2",
+      "coefficient": {
+        "parameter": "J2"
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "y",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "J2_z",
+      "domain": "J2",
+      "coefficient": {
+        "parameter": "J2"
+      },
+      "operators": [
+        [
+          "spin",
+          "z",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "K0",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "x",
+          "a"
+        ],
+        [
+          "spin",
+          "y",
+          "b"
+        ],
+        [
+          "spin",
+          "z",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K1",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ],
+        [
+          "spin",
+          "x",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K2",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "z",
+          "a"
+        ],
+        [
+          "spin",
+          "x",
+          "b"
+        ],
+        [
+          "spin",
+          "y",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K3",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "x",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ],
+        [
+          "spin",
+          "y",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K4",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "z",
+          "a"
+        ],
+        [
+          "spin",
+          "y",
+          "b"
+        ],
+        [
+          "spin",
+          "x",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K5",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "x",
+          "b"
+        ],
+        [
+          "spin",
+          "z",
+          "c"
+        ]
+      ]
+    }
+  ],
+  "instance": {
+    "shape": [
+      3,
+      4
+    ],
+    "periodic": [
+      true,
+      true
+    ],
+    "parameters": {
+      "J1": 1,
+      "J2": 0.5,
+      "K": 0.5
+    }
+  },
+  "reference_order": {
+    "axes": [
+      1,
+      0
+    ],
+    "basis": [
+      "s"
+    ]
+  }
+}

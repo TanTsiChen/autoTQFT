@@ -655,8 +655,12 @@ TEE/T nor incomplete category identification becomes negative phase evidence.
 The [priority qualification](docs/reports/numerical-modular-priority-qualification-2026-10-12.md)
 retains its focused general-role scope. The [input receiving](docs/reports/numerical-square-inputs-receiving-2026-10-12.md)
 preserves case-014 and supplies the three square magnetic boson inputs. The
-four catalogs contain 20 distinct candidates and 18 prepared input pairs;
-all 11 set-2 entries are prepared. Input preparation is not phase qualification.
+[current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
+contain 22 parameter entries in 20 model families and 20 prepared input pairs;
+all 13 set-2 entries are prepared. The 18 original pairs retain their exact
+bytes; new square-spin 208-A and kagome-Heisenberg 211-A parameter points
+have input checks, not completed autonomous studies. Historical results keep
+their original IDs. Input preparation is not phase qualification.
 
 PRs #272, #274, #277 and #278 are independently reviewed and merged, in order,
 at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the

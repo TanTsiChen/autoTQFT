@@ -1,0 +1,2163 @@
+{
+  "source": "82c8afbc2",
+  "benchmark_script_sha256": "f52825354591d12f1394debccf2b6a7b1811bfec4753b378c5d95ba80c8fa551",
+  "workloads": [
+    {
+      "case": "case-015",
+      "shape": [
+        2,
+        3
+      ],
+      "mode": "compiled",
+      "kind": "action",
+      "momentum": null,
+      "dimension": 116336,
+      "physical_support_dimension": 116336,
+      "ambient_dimension": 16777216,
+      "scalar_dtype": "complex128",
+      "product_count": 144,
+      "construction_seconds": 0.6602078415453434,
+      "action_construction_seconds": 1.752109432592988,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 2.2482063081115484,
+      "timings": {
+        "1": [
+          0.1902430783957243,
+          0.19474057108163834,
+          0.21163646131753922
+        ],
+        "4": [
+          1.0570174772292376,
+          0.208694975823164,
+          0.20581866428256035
+        ]
+      },
+      "action_absolute_difference": 1.1535968030053209e-12,
+      "action_relative_difference": 3.259237099377202e-16,
+      "total_seconds": 9.468460779637098,
+      "peak_rss_bytes": 301735936
+    },
+    {
+      "case": "case-015",
+      "shape": [
+        2,
+        2
+      ],
+      "mode": "compiled",
+      "kind": "solve",
+      "momentum": null,
+      "dimension": 1428,
+      "physical_support_dimension": 1428,
+      "ambient_dimension": 65536,
+      "scalar_dtype": "float64",
+      "product_count": 48,
+      "construction_seconds": 0.5236653480678797,
+      "action_construction_seconds": 0.58342270180583,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "solve_seconds": 9.48457227833569,
+      "energies": [
+        -6.000000000000026,
+        -6.000000000000016,
+        -6.000000000000013,
+        -6.000000000000013,
+        -6.000000000000008,
+        -6.000000000000006,
+        -5.9999999999999964,
+        -5.999999999999979,
+        -5.99999999999997,
+        -5.999999999999968,
+        -5.999861818275858,
+        -5.999861818275833
+      ],
+      "diagnostics": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "float64",
+          "basis_storage": "mat",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 12,
+          "returned_count": 12,
+          "block_size": 12,
+          "basis_limit": 192,
+          "restart_size": 12,
+          "native_converged_count": 12,
+          "max_iterations": 800,
+          "iterations": 570,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 6164,
+          "residual_estimates": [
+            8.520760045496056e-09,
+            8.536509803510824e-09,
+            8.472658721275257e-09,
+            8.938516006979872e-09,
+            9.037118937828261e-09,
+            9.164252218775517e-09,
+            9.972744110998392e-09,
+            7.2971901071288974e-09,
+            8.641132598031251e-09,
+            9.564195732897967e-09,
+            7.216227031825676e-09,
+            3.580610034479198e-10
+          ],
+          "native_rng_seed": 1141416568,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.520759650297751e-09,
+          8.536509431063517e-09,
+          8.472659332352764e-09,
+          8.938515569812195e-09,
+          9.037120001041267e-09,
+          9.164252111737406e-09,
+          9.972744008542053e-09,
+          7.297189768328625e-09,
+          8.641132344906663e-09,
+          9.564195727053322e-09,
+          7.216227059061747e-09,
+          3.580614169387025e-10
+        ],
+        "residual_tolerance_met": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "orthonormality_frobenius_error": 6.84453080568906e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "independent_residuals": [
+        8.520759650297753e-09,
+        8.53650943106352e-09,
+        8.472659332352767e-09,
+        8.938515569812202e-09,
+        9.037120001041273e-09,
+        9.164252111737406e-09,
+        9.972744008542055e-09,
+        7.297189768328614e-09,
+        8.64113234490666e-09,
+        9.564195727053327e-09,
+        7.216227059061742e-09,
+        3.580614169387025e-10
+      ],
+      "receiving_seconds": 0.008139792829751968,
+      "total_seconds": 10.681752540171146,
+      "peak_rss_bytes": 288817152
+    },
+    {
+      "case": "case-015",
+      "shape": [
+        2,
+        3
+      ],
+      "mode": "numpy",
+      "kind": "action",
+      "momentum": null,
+      "dimension": 116336,
+      "physical_support_dimension": 116336,
+      "ambient_dimension": 16777216,
+      "scalar_dtype": "complex128",
+      "product_count": 144,
+      "construction_seconds": 0.7061232253909111,
+      "action_construction_seconds": 0.9508594274520874,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 1.293311720713973,
+      "timings": {
+        "1": [
+          1.3022148665040731,
+          1.2941203135997057,
+          1.2908104471862316
+        ],
+        "4": [
+          1.684855891391635,
+          1.6912524458020926,
+          1.6816626489162445
+        ]
+      },
+      "action_absolute_difference": 0.0,
+      "action_relative_difference": 0.0,
+      "total_seconds": 14.626622563228011,
+      "peak_rss_bytes": 161984512
+    },
+    {
+      "case": "case-015",
+      "shape": [
+        2,
+        2
+      ],
+      "mode": "numpy",
+      "kind": "solve",
+      "momentum": null,
+      "dimension": 1428,
+      "physical_support_dimension": 1428,
+      "ambient_dimension": 65536,
+      "scalar_dtype": "float64",
+      "product_count": 48,
+      "construction_seconds": 0.5243669506162405,
+      "action_construction_seconds": 0.03939787298440933,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "solve_seconds": 40.38996597379446,
+      "energies": [
+        -6.000000000000026,
+        -6.000000000000016,
+        -6.000000000000013,
+        -6.000000000000013,
+        -6.000000000000008,
+        -6.000000000000006,
+        -5.9999999999999964,
+        -5.999999999999979,
+        -5.99999999999997,
+        -5.999999999999968,
+        -5.999861818275858,
+        -5.999861818275833
+      ],
+      "diagnostics": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "float64",
+          "basis_storage": "mat",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 12,
+          "returned_count": 12,
+          "block_size": 12,
+          "basis_limit": 192,
+          "restart_size": 12,
+          "native_converged_count": 12,
+          "max_iterations": 800,
+          "iterations": 570,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 6164,
+          "residual_estimates": [
+            8.520760045496056e-09,
+            8.536509803510824e-09,
+            8.472658721275257e-09,
+            8.938516006979872e-09,
+            9.037118937828261e-09,
+            9.164252218775517e-09,
+            9.972744110998392e-09,
+            7.2971901071288974e-09,
+            8.641132598031251e-09,
+            9.564195732897967e-09,
+            7.216227031825676e-09,
+            3.580610034479198e-10
+          ],
+          "native_rng_seed": 1141416568,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.520759650297751e-09,
+          8.536509431063517e-09,
+          8.472659332352764e-09,
+          8.938515569812195e-09,
+          9.037120001041267e-09,
+          9.164252111737406e-09,
+          9.972744008542053e-09,
+          7.297189768328625e-09,
+          8.641132344906663e-09,
+          9.564195727053322e-09,
+          7.216227059061747e-09,
+          3.580614169387025e-10
+        ],
+        "residual_tolerance_met": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "orthonormality_frobenius_error": 6.84453080568906e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "independent_residuals": [
+        8.520759650297753e-09,
+        8.53650943106352e-09,
+        8.472659332352767e-09,
+        8.938515569812202e-09,
+        9.037120001041273e-09,
+        9.164252111737406e-09,
+        9.972744008542055e-09,
+        7.297189768328614e-09,
+        8.64113234490666e-09,
+        9.564195727053327e-09,
+        7.216227059061742e-09,
+        3.580614169387025e-10
+      ],
+      "receiving_seconds": 0.00974305346608162,
+      "total_seconds": 41.04182057455182,
+      "peak_rss_bytes": 159186944
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        4
+      ],
+      "mode": "compiled",
+      "kind": "action",
+      "momentum": [
+        0,
+        0
+      ],
+      "dimension": 32426,
+      "physical_support_dimension": 258570,
+      "ambient_dimension": 43046721,
+      "scalar_dtype": "complex128",
+      "product_count": 256,
+      "construction_seconds": 0.7208871934562922,
+      "action_construction_seconds": 3.2090851794928312,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 2.2565324269235134,
+      "timings": {
+        "1": [
+          0.1012679673731327,
+          0.09973128885030746,
+          0.09962652251124382
+        ],
+        "4": [
+          1.0243869442492723,
+          0.09620532765984535,
+          0.0963041353970766
+        ]
+      },
+      "action_absolute_difference": 2.2431090802440462e-13,
+      "action_relative_difference": 1.4165560329590932e-16,
+      "total_seconds": 8.448720159009099,
+      "peak_rss_bytes": 293158912
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        4
+      ],
+      "mode": "compiled",
+      "kind": "action",
+      "momentum": null,
+      "dimension": 258570,
+      "physical_support_dimension": 258570,
+      "ambient_dimension": 43046721,
+      "scalar_dtype": "complex128",
+      "product_count": 256,
+      "construction_seconds": 0.7200161013752222,
+      "action_construction_seconds": 2.552592944353819,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 1.169457633048296,
+      "timings": {
+        "1": [
+          0.723818751052022,
+          0.717861769720912,
+          0.7164178527891636
+        ],
+        "4": [
+          0.7291238643229008,
+          0.7009959127753973,
+          0.7111253030598164
+        ]
+      },
+      "action_absolute_difference": 1.7477940000576206e-12,
+      "action_relative_difference": 3.911358016890018e-16,
+      "total_seconds": 16.972577553242445,
+      "peak_rss_bytes": 314707968
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        3
+      ],
+      "mode": "compiled",
+      "kind": "solve",
+      "momentum": null,
+      "dimension": 8074,
+      "physical_support_dimension": 8074,
+      "ambient_dimension": 531441,
+      "scalar_dtype": "complex128",
+      "product_count": 144,
+      "construction_seconds": 0.6170957013964653,
+      "action_construction_seconds": 0.8466901779174805,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "solve_seconds": 20.648457484319806,
+      "energies": [
+        -6.000000000000007,
+        -6.000000000000005,
+        -5.999999999999988,
+        -5.953309016010826
+      ],
+      "diagnostics": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 4,
+          "returned_count": 4,
+          "block_size": 4,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 4,
+          "max_iterations": 800,
+          "iterations": 338,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 1234,
+          "residual_estimates": [
+            9.216102026458703e-09,
+            8.092107317434033e-09,
+            8.518582550784116e-09,
+            9.134494320580363e-09
+          ],
+          "native_rng_seed": 2594633569,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.216101891496021e-09,
+          8.09210728458559e-09,
+          8.518582562140029e-09,
+          9.134494258974908e-09
+        ],
+        "residual_tolerance_met": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "orthonormality_frobenius_error": 4.940339841397874e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "independent_residuals": [
+        9.216101894837485e-09,
+        8.092107284053558e-09,
+        8.518582559992893e-09,
+        9.134494258283824e-09
+      ],
+      "receiving_seconds": 0.1086849644780159,
+      "total_seconds": 22.382481334730983,
+      "peak_rss_bytes": 309354496
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        4
+      ],
+      "mode": "numpy",
+      "kind": "action",
+      "momentum": [
+        0,
+        0
+      ],
+      "dimension": 32426,
+      "physical_support_dimension": 258570,
+      "ambient_dimension": 43046721,
+      "scalar_dtype": "complex128",
+      "product_count": 256,
+      "construction_seconds": 0.7223870120942593,
+      "action_construction_seconds": 2.6303279791027308,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 0.510891929268837,
+      "timings": {
+        "1": [
+          0.5031719859689474,
+          0.5024903323501348,
+          0.522822791710496
+        ],
+        "4": [
+          0.6876559555530548,
+          0.6778711155056953,
+          0.6817948967218399
+        ]
+      },
+      "action_absolute_difference": 0.0,
+      "action_relative_difference": 0.0,
+      "total_seconds": 8.18765608407557,
+      "peak_rss_bytes": 157868032
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        4
+      ],
+      "mode": "numpy",
+      "kind": "action",
+      "momentum": null,
+      "dimension": 258570,
+      "physical_support_dimension": 258570,
+      "ambient_dimension": 43046721,
+      "scalar_dtype": "complex128",
+      "product_count": 256,
+      "construction_seconds": 0.7335800789296627,
+      "action_construction_seconds": 2.0594874024391174,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "first_matvec_seconds": 4.943002983927727,
+      "timings": {
+        "1": [
+          4.9246757831424475,
+          4.927095390856266,
+          4.923501269891858
+        ],
+        "4": [
+          6.126657428219914,
+          6.1608201283961535,
+          6.141307778656483
+        ]
+      },
+      "action_absolute_difference": 0.0,
+      "action_relative_difference": 0.0,
+      "total_seconds": 49.23781455308199,
+      "peak_rss_bytes": 208568320
+    },
+    {
+      "case": "case-018",
+      "shape": [
+        2,
+        3
+      ],
+      "mode": "numpy",
+      "kind": "solve",
+      "momentum": null,
+      "dimension": 8074,
+      "physical_support_dimension": 8074,
+      "ambient_dimension": 531441,
+      "scalar_dtype": "complex128",
+      "product_count": 144,
+      "construction_seconds": 0.6154698394238949,
+      "action_construction_seconds": 0.11695346236228943,
+      "libraries": [
+        {
+          "internal_api": "mkl",
+          "user_api": "blas",
+          "num_threads": 8,
+          "version": "2025.0-Product"
+        },
+        {
+          "internal_api": "openmp",
+          "user_api": "openmp",
+          "num_threads": 8,
+          "version": null
+        }
+      ],
+      "solve_seconds": 110.42858909443021,
+      "energies": [
+        -6.000000000000013,
+        -6.000000000000006,
+        -5.999999999999987,
+        -5.953309016010814
+      ],
+      "diagnostics": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 4,
+          "returned_count": 4,
+          "block_size": 4,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 4,
+          "max_iterations": 800,
+          "iterations": 337,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 1230,
+          "residual_estimates": [
+            8.167360412469563e-09,
+            9.214359067126426e-09,
+            8.45512873239503e-09,
+            9.755843894217671e-09
+          ],
+          "native_rng_seed": 2594633569,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.167360442693581e-09,
+          9.214359139128668e-09,
+          8.45512860872002e-09,
+          9.75584386243269e-09
+        ],
+        "residual_tolerance_met": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "orthonormality_frobenius_error": 2.843878117072918e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "independent_residuals": [
+        8.16736044269362e-09,
+        9.21435913912869e-09,
+        8.455128608720039e-09,
+        9.755843862432727e-09
+      ],
+      "receiving_seconds": 0.10962078720331192,
+      "total_seconds": 111.42801670730114,
+      "peak_rss_bytes": 179875840
+    }
+  ],
+  "ground_column_comparison": [
+    {
+      "case": "case-015",
+      "compared_ground_columns": 10,
+      "energy_max_difference": 0.0,
+      "overlap_singular_values": [
+        1.0000000000000024,
+        1.000000000000002,
+        1.0000000000000016,
+        1.0000000000000016,
+        1.0000000000000013,
+        1.000000000000001,
+        1.0000000000000009,
+        1.0000000000000007,
+        1.0000000000000004,
+        1.0000000000000004
+      ],
+      "direct_outside_span_frobenius": 6.543509214298704e-15
+    },
+    {
+      "case": "case-018",
+      "compared_ground_columns": 3,
+      "energy_max_difference": 1.2434497875801753e-14,
+      "overlap_singular_values": [
+        1.0000000000000018,
+        1.000000000000001,
+        1.000000000000001
+      ],
+      "direct_outside_span_frobenius": 9.994532478495378e-09
+    }
+  ],
+  "limits": [
+    "Single paired complete solve per input; timings are not distribution estimates.",
+    "The ordinary Numba disk cache is retained between the sequential workloads. First use in each fresh process includes compilation or cache loading as applicable.",
+    "Scheduler CPU counters are not used; peak RSS is measured by each numerical process itself.",
+    "This comparison is not a thermodynamic or modular-identification result."
+  ],
+  "finite_consumer": {
+    "scientific_source": "c4bb86be1b33e025c74ae2d7a03baf2695d6b2c8",
+    "scope": "Fresh general-role finite-sample consumer; not a full cross-size or testset release study.",
+    "case": "set-2/case-018",
+    "magnetic_cell_shape": [
+      2,
+      3
+    ],
+    "physical_periods": [
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "sites": 12,
+    "particles": 6,
+    "local_dimension": 3,
+    "physical_dimension": 8074,
+    "input_sha256": {
+      "model.json": "2ed2342a765374c5dc540c536f14adfab63bf3efaec4c24fbd716b659307dcc9",
+      "physical_conditions.json": "04b96b4267f6d0b470350e9ab52f395a3f991b5a314920b229f635dfe37b7f62"
+    },
+    "initial_return": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_LOBPCG",
+        "scalar_dtype": "complex128",
+        "basis_storage": "mat",
+        "status": "native_partial_return",
+        "reason": -1,
+        "failure": null,
+        "requested_count": 8,
+        "returned_count": 5,
+        "block_size": 8,
+        "basis_limit": 40,
+        "restart_size": null,
+        "native_converged_count": 5,
+        "max_iterations": 800,
+        "iterations": 800,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 17080,
+        "residual_estimates": [
+          9.511757191257209e-09,
+          9.415863481429756e-09,
+          3.4943106905309425e-09,
+          9.4049752650609e-09,
+          9.63330376544203e-09
+        ],
+        "native_rng_seed": 4068485740,
+        "block_actions": 1601,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        1.2442266477714977e-08,
+        1.9987313184230805e-09,
+        3.038839094405162e-09,
+        2.7683933787248378e-09,
+        2.0344937013237144e-09
+      ],
+      "residual_tolerance_met": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 4.443048579769887e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "sector_coverage": {
+      "sectors": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "dimension": 1358,
+          "energies": [
+            -5.999999999999998,
+            -5.9999999999999964,
+            -5.953309016010807
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 136,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 383,
+              "residual_estimates": [
+                7.996284170787862e-09,
+                9.239140902341088e-09,
+                8.733625704562082e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              7.996283974639781e-09,
+              9.239140852125765e-09,
+              8.7336256453806e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 1.4348968425437754e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "dimension": 1352,
+          "energies": [
+            -5.9403085174550085,
+            -5.938503376187507,
+            -5.9375149857767875
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 147,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 414,
+              "residual_estimates": [
+                8.750187924881918e-09,
+                8.451303461250387e-09,
+                7.31584214674741e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              8.750188014358889e-09,
+              8.451303510899979e-09,
+              7.31584201772099e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 3.7767181206055706e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        },
+        {
+          "momentum": [
+            0,
+            2
+          ],
+          "dimension": 1352,
+          "energies": [
+            -5.9403085174550245,
+            -5.93850337618751,
+            -5.937514985776781
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 138,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 390,
+              "residual_estimates": [
+                7.475825522883663e-09,
+                9.648758821262132e-09,
+                9.695675042917547e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              7.475825569440258e-09,
+              9.648758781799668e-09,
+              9.695674944203629e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 1.2634434886491252e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "dimension": 1340,
+          "energies": [
+            -6.000000000000003,
+            -5.9145531906176085,
+            -5.907783230056119
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 122,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 345,
+              "residual_estimates": [
+                9.639499467606748e-09,
+                9.322727184662995e-09,
+                9.252454685170283e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              9.639499600023687e-09,
+              9.322727339417816e-09,
+              9.252454883424335e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 1.372772054028859e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "dimension": 1336,
+          "energies": [
+            -5.940756398552464,
+            -5.916201271175436,
+            -5.880905825650544
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 161,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 455,
+              "residual_estimates": [
+                8.904647851046619e-09,
+                9.295096498115473e-09,
+                7.2254297498641015e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              8.90464782117979e-09,
+              9.295096424791654e-09,
+              7.225429675235169e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 1.1435137416912117e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        },
+        {
+          "momentum": [
+            1,
+            2
+          ],
+          "dimension": 1336,
+          "energies": [
+            -5.9407563985524625,
+            -5.916201271175442,
+            -5.880905825650542
+          ],
+          "diagnostics": {
+            "native": {
+              "library": "slepc",
+              "version": "3.25.1",
+              "petsc_version": "3.25.4",
+              "algorithm": "block_generalized_Davidson",
+              "scalar_dtype": "complex128",
+              "basis_storage": "vecs",
+              "status": "returned",
+              "reason": 1,
+              "failure": null,
+              "requested_count": 3,
+              "returned_count": 3,
+              "block_size": 3,
+              "basis_limit": 64,
+              "restart_size": 6,
+              "native_converged_count": 3,
+              "max_iterations": 800,
+              "iterations": 155,
+              "native_tolerance": 1e-08,
+              "numMatvecs": 437,
+              "residual_estimates": [
+                8.789237357726663e-09,
+                8.760967561911254e-09,
+                9.634349717725636e-09
+              ],
+              "native_rng_seed": 2262593378,
+              "block_actions": 0,
+              "observation_failures": 0,
+              "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+            },
+            "retained_initial_columns": 0,
+            "absolute_residual_norms": [
+              8.789237397277156e-09,
+              8.760967633105195e-09,
+              9.634349592261028e-09
+            ],
+            "residual_tolerance_met": [
+              true,
+              true,
+              true
+            ],
+            "orthonormality_frobenius_error": 1.5870384155221495e-15,
+            "orthonormality_tolerance_met": true,
+            "residual_tolerance": 1e-08,
+            "orthonormality_tolerance": 1e-08,
+            "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+          }
+        }
+      ],
+      "global_energies": [
+        -6.000000000000003,
+        -5.999999999999998,
+        -5.9999999999999964,
+        -5.953309016010807,
+        -5.940756398552464,
+        -5.9407563985524625,
+        -5.9403085174550245,
+        -5.9403085174550085,
+        -5.93850337618751,
+        -5.938503376187507,
+        -5.9375149857767875,
+        -5.937514985776781,
+        -5.916201271175442,
+        -5.916201271175436,
+        -5.9145531906176085,
+        -5.907783230056119,
+        -5.880905825650544,
+        -5.880905825650542
+      ],
+      "global_momenta": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "gram_error": 1.5000453780132077e-14,
+      "q3_width": 6.217248937900877e-15,
+      "q3_separation": 0.04669098398918958,
+      "initial_subspace_singular_values": [
+        1.0000000000000004,
+        0.9999999999999999,
+        0.9999999999999994
+      ],
+      "elapsed_seconds": 4.003608040977269
+    },
+    "axial_modular_observations": {
+      "renyi2": {
+        "raw_overlap": [
+          [
+            {
+              "real": 0.26806423803793156,
+              "imag": -0.37037960261072944
+            },
+            {
+              "real": 0.4866025714960154,
+              "imag": -0.07299822747089038
+            },
+            {
+              "real": 0.6190616137354712,
+              "imag": 0.34583177165212964
+            }
+          ],
+          [
+            {
+              "real": -0.1965854642823843,
+              "imag": -0.4127876474586326
+            },
+            {
+              "real": 0.16915651424859615,
+              "imag": -0.4620572245122023
+            },
+            {
+              "real": -0.6002316807830783,
+              "imag": 0.377569601420837
+            }
+          ],
+          [
+            {
+              "real": -0.6553968923496571,
+              "imag": -0.34110776471113213
+            },
+            {
+              "real": 0.21536711161627956,
+              "imag": 0.7074428362177876
+            },
+            {
+              "real": 5.579070695831538e-09,
+              "imag": -8.912987877054137e-09
+            }
+          ]
+        ],
+        "phase_fixed": {
+          "matrix": [
+            [
+              {
+                "real": 0.4572083614118826,
+                "imag": 0.0
+              },
+              {
+                "real": 0.4920475625388532,
+                "imag": -1.7261974560220748e-17
+              },
+              {
+                "real": 0.7091099321577836,
+                "imag": -5.746997619920296e-17
+              }
+            ],
+            [
+              {
+                "real": 0.4572083624142858,
+                "imag": 3.084542901942407e-17
+              },
+              {
+                "real": 0.4920475637950616,
+                "imag": -7.065055800438796e-11
+              },
+              {
+                "real": -0.7091099171022563,
+                "imag": -2.2691575196351023e-09
+              }
+            ],
+            [
+              {
+                "real": 0.7388501834931173,
+                "imag": -3.1049136498167298e-18
+              },
+              {
+                "real": -0.7394987216228344,
+                "imag": -9.703232458449284e-09
+              },
+              {
+                "real": 1.0312871518021963e-08,
+                "imag": 2.052331303267475e-09
+              }
+            ]
+          ],
+          "left_phases": [
+            {
+              "real": 1.0,
+              "imag": -4.614007220538045e-17
+            },
+            {
+              "real": 0.47929027168935023,
+              "imag": 0.877656445007925
+            },
+            {
+              "real": -0.14608606026461768,
+              "imag": 0.9892718852754092
+            }
+          ],
+          "right_phases": [
+            {
+              "real": 0.5863065085033343,
+              "imag": 0.8100893025380779
+            },
+            {
+              "real": 0.9889340148038883,
+              "imag": 0.1483560391890495
+            },
+            {
+              "real": 0.8730121884651929,
+              "imag": -0.4876983891620049
+            }
+          ],
+          "minimum_anchor_magnitude": 0.45720836141188265
+        },
+        "x_gram": [
+          [
+            {
+              "real": 0.999999999999998,
+              "imag": 0.0
+            },
+            {
+              "real": -0.06493060142402673,
+              "imag": -0.06624245472624371
+            },
+            {
+              "real": 1.1801116600652012e-09,
+              "imag": 1.4285921747758511e-08
+            }
+          ],
+          [
+            {
+              "real": -0.06493060142402673,
+              "imag": 0.06624245472624371
+            },
+            {
+              "real": 0.9999999999999996,
+              "imag": 0.0
+            },
+            {
+              "real": 7.351781205206987e-10,
+              "imag": -2.69256508641126e-09
+            }
+          ],
+          [
+            {
+              "real": 1.1801116600652012e-09,
+              "imag": -1.4285921747758511e-08
+            },
+            {
+              "real": 7.351781205206987e-10,
+              "imag": 2.69256508641126e-09
+            },
+            {
+              "real": 0.9999999999999929,
+              "imag": 0.0
+            }
+          ]
+        ],
+        "y_gram": [
+          [
+            {
+              "real": 0.9999999999999996,
+              "imag": 0.0
+            },
+            {
+              "real": -0.002719382992889964,
+              "imag": -0.004979621159235254
+            },
+            {
+              "real": 0.003492269579571005,
+              "imag": -0.0236491102955663
+            }
+          ],
+          [
+            {
+              "real": -0.002719382992889964,
+              "imag": 0.004979621159235254
+            },
+            {
+              "real": 0.9999999999999951,
+              "imag": 0.0
+            },
+            {
+              "real": -0.01908198326945853,
+              "imag": -0.014399801421314206
+            }
+          ],
+          [
+            {
+              "real": 0.003492269579571005,
+              "imag": 0.0236491102955663
+            },
+            {
+              "real": -0.01908198326945853,
+              "imag": 0.014399801421314206
+            },
+            {
+              "real": 0.9999999999999987,
+              "imag": 0.0
+            }
+          ]
+        ],
+        "x_gram_defect": 0.13117961586652466,
+        "y_gram_defect": 0.048479777264524584,
+        "unitarity_defect": 0.14456110549300455,
+        "symmetry_defect": 0.07773971771235638,
+        "conditional_anchor_branches": [
+          {
+            "row": 0,
+            "column": 0,
+            "D_conditional": 2.187186596745408,
+            "d_row_order_vacuum_other_third": [
+              1,
+              1.0761998337462273,
+              1.5509557392345497
+            ]
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "D_conditional": 2.0323238567430923,
+            "d_row_order_vacuum_other_third": [
+              1,
+              0.9291954603997871,
+              1.4411410321777396
+            ]
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "D_conditional": 2.187186591950126,
+            "d_row_order_vacuum_other_third": [
+              1,
+              1.076199834134283,
+              1.5509557029049206
+            ]
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "D_conditional": 2.032323851554524,
+            "d_row_order_vacuum_other_third": [
+              1,
+              0.9291954600647381,
+              1.4411409979007668
+            ]
+          }
+        ],
+        "difference_from_Ising_fusion_S_reference": 0.0765090690443002,
+        "scope": "Direct overlap with ray phase changes only; no orthogonalization, unitarization or fit. Ising matrix is a comparison, not substituted data."
+      },
+      "von_neumann": {
+        "raw_overlap": [
+          [
+            {
+              "real": -0.1566963677517615,
+              "imag": -0.464643234831656
+            },
+            {
+              "real": 0.4798880795371132,
+              "imag": -0.111522763722438
+            },
+            {
+              "real": -0.07976282577614838,
+              "imag": -0.7063799959997246
+            }
+          ],
+          [
+            {
+              "real": 0.036978336152625836,
+              "imag": 0.48895775908802885
+            },
+            {
+              "real": -0.49256303851747807,
+              "imag": -0.010561768159449474
+            },
+            {
+              "real": 0.09732269259788032,
+              "imag": -0.7041754586782767
+            }
+          ],
+          [
+            {
+              "real": -0.7138972568201951,
+              "imag": -0.12909574084507489
+            },
+            {
+              "real": -0.19197362017260566,
+              "imag": 0.6782665788703808
+            },
+            {
+              "real": -8.918066322609576e-09,
+              "imag": -5.903300474161996e-09
+            }
+          ]
+        ],
+        "phase_fixed": {
+          "matrix": [
+            [
+              {
+                "real": 0.49035404285212203,
+                "imag": 0.0
+              },
+              {
+                "real": 0.4926762585208561,
+                "imag": 1.5854827458843192e-17
+              },
+              {
+                "real": 0.710869050616474,
+                "imag": -7.919587544257582e-18
+              }
+            ],
+            [
+              {
+                "real": 0.4903540430311588,
+                "imag": 1.5886655589320212e-17
+              },
+              {
+                "real": 0.4926762607029332,
+                "imag": -2.67111284393511e-09
+              },
+              {
+                "real": -0.7108690337180703,
+                "imag": -4.1480105145887605e-09
+              }
+            ],
+            [
+              {
+                "real": 0.7254757084835703,
+                "imag": 8.601859267145094e-17
+              },
+              {
+                "real": -0.7049109325685808,
+                "imag": 1.8432285249903854e-10
+              },
+              {
+                "real": 1.0496311190555773e-08,
+                "imag": 2.0514177569958747e-09
+              }
+            ]
+          ],
+          "left_phases": [
+            {
+              "real": 1.0,
+              "imag": 3.6676097373439587e-17
+            },
+            {
+              "real": -0.9689669703647816,
+              "imag": 0.24719023108144153
+            },
+            {
+              "real": 0.483073580409454,
+              "imag": 0.8755797598793561
+            }
+          ],
+          "right_phases": [
+            {
+              "real": -0.31955761359760426,
+              "imag": 0.9475668480860885
+            },
+            {
+              "real": 0.9740434438181853,
+              "imag": 0.2263611485100961
+            },
+            {
+              "real": -0.1122046679440849,
+              "imag": 0.9936851173744918
+            }
+          ],
+          "minimum_anchor_magnitude": 0.490354042852122
+        },
+        "x_gram": [
+          [
+            {
+              "real": 0.9999999999999999,
+              "imag": 0.0
+            },
+            {
+              "real": 0.002247449656161032,
+              "imag": -0.023115482415919746
+            },
+            {
+              "real": 1.6032293293241614e-08,
+              "imag": 3.909791720030803e-09
+            }
+          ],
+          [
+            {
+              "real": 0.002247449656161032,
+              "imag": 0.023115482415919746
+            },
+            {
+              "real": 0.9999999999999994,
+              "imag": 0.0
+            },
+            {
+              "real": -4.217857462067107e-09,
+              "imag": 8.471551260406345e-10
+            }
+          ],
+          [
+            {
+              "real": 1.6032293293241614e-08,
+              "imag": -3.909791720030803e-09
+            },
+            {
+              "real": -4.217857462067107e-09,
+              "imag": -8.471551260406345e-10
+            },
+            {
+              "real": 0.9999999999999932,
+              "imag": 0.0
+            }
+          ]
+        ],
+        "y_gram": [
+          [
+            {
+              "real": 0.9999999999999953,
+              "imag": 0.0
+            },
+            {
+              "real": 0.010338480100549469,
+              "imag": -0.0026374200937308054
+            },
+            {
+              "real": 0.004214861867850576,
+              "imag": 0.00763951497907342
+            }
+          ],
+          [
+            {
+              "real": 0.010338480100549469,
+              "imag": 0.0026374200937308054
+            },
+            {
+              "real": 0.9999999999999973,
+              "imag": 0.0
+            },
+            {
+              "real": -0.002195648573347291,
+              "imag": -0.0084443120317991
+            }
+          ],
+          [
+            {
+              "real": 0.004214861867850576,
+              "imag": -0.00763951497907342
+            },
+            {
+              "real": -0.002195648573347291,
+              "imag": 0.0084443120317991
+            },
+            {
+              "real": 1.0000000000000007,
+              "imag": 0.0
+            }
+          ]
+        ],
+        "x_gram_defect": 0.03284437721370172,
+        "y_gram_defect": 0.02306922987742978,
+        "unitarity_defect": 0.045499635453642925,
+        "symmetry_defect": 0.02254977197820699,
+        "conditional_anchor_branches": [
+          {
+            "row": 0,
+            "column": 0,
+            "D_conditional": 2.039342827038899,
+            "d_row_order_vacuum_other_third": [
+              1,
+              1.0047357938668702,
+              1.4497056993386583
+            ]
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "D_conditional": 2.0297304420599915,
+            "d_row_order_vacuum_other_third": [
+              1,
+              0.9952865281641418,
+              1.4428725523545423
+            ]
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "D_conditional": 2.0393428262942996,
+            "d_row_order_vacuum_other_third": [
+              1,
+              1.0047357979500269,
+              1.449705664347707
+            ]
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "D_conditional": 2.0297304330702586,
+            "d_row_order_vacuum_other_third": [
+              1,
+              0.995286524119386,
+              1.4428725116648147
+            ]
+          }
+        ],
+        "difference_from_Ising_fusion_S_reference": 0.025766485562818787,
+        "scope": "Direct overlap with ray phase changes only; no orthogonalization, unitarization or fit. Ising matrix is a comparison, not substituted data."
+      },
+      "physical_cuts": {
+        "period_basis": [
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "orientation": "positive x,y",
+        "x_boundary_cycle": [
+          1,
+          0
+        ],
+        "x_region": "y=0, four sites",
+        "y_boundary_cycle": [
+          0,
+          1
+        ],
+        "y_region": "x in {0,1}, six sites",
+        "intersection": 1,
+        "overlap_convention": "<MES_y|MES_x>"
+      },
+      "matched_S1_S2_fidelities": {
+        "x": [
+          [
+            0.9986145002738429,
+            0.0036506548507636285,
+            2.054802232163945e-16
+          ],
+          [
+            0.0030949073224724832,
+            0.9989484007704362,
+            7.790393627959894e-18
+          ],
+          [
+            2.723209002557573e-16,
+            1.850799338700373e-17,
+            0.9999999999999862
+          ]
+        ],
+        "y": [
+          [
+            0.9995847134674892,
+            7.016155820768756e-05,
+            0.00013234931441368893
+          ],
+          [
+            7.01615923335561e-05,
+            0.9995847134101159,
+            0.00013234931502387572
+          ],
+          [
+            1.3313665340362484e-05,
+            1.3313653633810877e-05,
+            0.999690491433065
+          ]
+        ]
+      },
+      "phase_fixed_difference_between_objectives": 0.05982845128027065,
+      "S_reference": [
+        [
+          0.5,
+          0.5,
+          0.7071067811865476
+        ],
+        [
+          0.5,
+          0.5,
+          -0.7071067811865476
+        ],
+        [
+          0.7071067811865476,
+          -0.7071067811865476,
+          0.0
+        ]
+      ],
+      "third_ray_recovery": "S1 random starts missed a shallow third x minimum; 9 targeted full-span starts recovered it. CP^2 Hessian at step 0.001 has four positive eigenvalues, minimum 0.0187993. See mes_curvature.json and targeted_xcycle_third_S2_ray.json."
+    },
+    "limits": [
+      "One finite sample; no thermodynamic conclusion.",
+      "Three-cut T remains incomplete, not a no-go result.",
+      "Microscopic entropy subtraction is not asymptotic TEE.",
+      "Evidence preparation/operator setup failures are recorded separately."
+    ],
+    "terminal_report": {
+      "sha256": "4eb0223a9715080aa8f8406076b769824787b843949f73fcadf03eefa22bd39e",
+      "byte_count": 17725,
+      "name": "finite_sample_assessment.md"
+    },
+    "receiving": {
+      "checks": [
+        {
+          "quantity": "returned energies",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ground width",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "exterior separation",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "orthonormality",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "constraint singular values",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle Gram",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 0 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 0 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 1 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 1 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 2 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "xcycle ray 2 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle Gram",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 0 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 0 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 1 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 1 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 2 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "ycycle ray 2 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "diagonal Gram",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "diagonal ray 0 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "diagonal ray 0 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "diagonal ray 1 entropy_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "diagonal ray 1 renyi2_nats",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "raw two-cut overlap",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "overlap absolute values",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "overlap unitarity defect",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "renyi2 raw overlap",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "renyi2 phase representative",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "renyi2 unitarity defect",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "renyi2 reference comparison",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "von_neumann raw overlap",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "von_neumann phase representative",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "von_neumann unitarity defect",
+          "max_absolute_difference": 0.0
+        },
+        {
+          "quantity": "von_neumann reference comparison",
+          "max_absolute_difference": 0.0
+        }
+      ],
+      "original_action_residuals": [
+        9.639499601720261e-09,
+        7.996283970464412e-09,
+        9.2391408723755e-09,
+        8.733625640617138e-09,
+        8.90464781651935e-09,
+        8.789237352464117e-09,
+        7.475825589539462e-09,
+        8.750187966792665e-09,
+        9.648758807414007e-09,
+        8.451303509040425e-09,
+        7.315842075467558e-09,
+        9.695674971876908e-09,
+        8.760967585292038e-09,
+        9.2950964228577e-09,
+        9.322727301013425e-09,
+        9.252454868232867e-09,
+        7.225429624946827e-09,
+        9.634349604220811e-09
+      ],
+      "checked_artifacts": 72,
+      "checked_delivery_bindings": 30
+    },
+    "conclusion": "Substantial finite-sample support for a correlated Moore-Read/Ising-type interpretation. Appreciable local distinctions and finite cut effects remain; no unique braided theory, T, universal TEE or thermodynamic phase is established.",
+    "jobs": [
+      {
+        "name": "baseline_ed",
+        "elapsed_seconds": 8.48736249981448,
+        "peak_rss_bytes": 272580608
+      },
+      {
+        "name": "coverage_ed",
+        "elapsed_seconds": 4.491519416216761,
+        "peak_rss_bytes": 278495232
+      },
+      {
+        "name": "entanglement_checks",
+        "elapsed_seconds": 2.5111313331872225,
+        "peak_rss_bytes": 84901888
+      },
+      {
+        "name": "final_modular_summary",
+        "elapsed_seconds": 0.21185058308765292,
+        "peak_rss_bytes": 53772288
+      },
+      {
+        "name": "manifold_diagnostics",
+        "elapsed_seconds": 0.6288388334214687,
+        "peak_rss_bytes": 84361216
+      },
+      {
+        "name": "mes_stability",
+        "elapsed_seconds": 1.0500275418162346,
+        "peak_rss_bytes": 82493440
+      }
+    ]
+  }
+}

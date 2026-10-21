@@ -2419,3 +2419,27 @@ No action with `r ≥ 21` has been found on `L1`, `L2` or `L3`; `r ≤ 20` on th
 Local Lean v4.35 verification: all three modules build; `#print axioms` for the theorems named
 above lists only `propext`, `Classical.choice`, `Quot.sound`.
 
+## Rounds 46–48: diagonal charge-32 bound reduced to one residual class (2026-10-22)
+
+* Round 46 (`B905L_R46`): `critical_pair_ext` and companions (vanishing patterns extend from a
+  hyperplane to a critical configuration).  Computed: the critical diagonal problem on `L1`,
+  `L2`, `L3` is one finite atom problem; Claim U (`8e ≤ |supp X|`) holds on all tested ranges
+  (two independent checkers, > 3·10⁸ cases); the earlier conjecture S′ is false.
+* Round 47 (`B905L_R47`): the strengthened excess `e'` with `e ≤ e'`, `claimU_of_claimUs`
+  (U* `8e' ≤ |supp|` implies Claim U), `bound_of_criticalS` (reduction to critical*
+  configurations) and their structure (`criticalS_coord_ext`, `criticalS_coord_surj`,
+  `criticalS_pair_ext`).  Computed: no U* violation for `k ≤ 6` (7.8·10⁸ configurations); the
+  conjecture S″ is false (hexacode example); excess `e ≥ 5` needs `k ≥ 7`.
+* Round 48 (`B905L_R48`): `criticalS_transversal` (critical* = unions of disjoint line atoms),
+  `ustar_of_remaining` / `ustar_of_remaining2` (U* reduces to `RemainingClass2`), the type-zero
+  package `TZ` with `TZ_mono`, and `diag_bound_32_of_ustar`: U* on `RemainingClass2` for
+  type-zero data implies `dim X + dim A₀ ≤ 36`, i.e. `r ≤ 20` for diagonal actions at `n = 32`.
+  No configuration of `RemainingClass2` was found in exhaustive (`k ≤ 6`) and random (`k ≤ 8`)
+  searches.
+
+The diagonal bound `r ≤ 20` on `L1`, `L2`, `L3` therefore rests on one open combinatorial
+statement (U* on `RemainingClass2`) and the `TZ` hypotheses for the actual groups; the
+non-diagonal case is open.  Local Lean v4.35 verification: all three modules build;
+`#print axioms` for the theorems named above lists only `propext`, `Classical.choice`,
+`Quot.sound`.
+

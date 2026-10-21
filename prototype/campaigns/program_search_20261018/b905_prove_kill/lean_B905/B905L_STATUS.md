@@ -2388,11 +2388,34 @@ lemmas; `try` on a no-progress `simp only`.
   positive definiteness and an orthogonal frame of 32 norm-2 vectors.  Aristotle found (Python,
   independently re-checked on all `2²⁰ − 1` elements) an anomaly-free action with `r = 20 = 5c/8`
   on each lattice (four disjoint frame octads plus 16 toral generators).  Whether `r ≥ 21`
-  occurs on these lattices is open (Round 43 in progress); `r = 21` would refute B905.
+  occurs on these lattices is open; `r = 21` would refute B905.
 
 Local Lean v4.35 verification: both modules build; `#print axioms` for the four Round 41
 theorems and for `l{1,2,3}G_det`, `l{1,2,3}G_posDef`, `l3_frame` lists only `propext`,
 `Classical.choice`, `Quot.sound`.  Port edits: the doubly-even Golay `decide +kernel` split into
 16 lemmas; triangularity decided on the defining row lists (a two-index `Decidable` instance on
 matrix entries is not synthesized on v4.35).
+
+## Rounds 43–45: charge-32 lattices — frame reduction, cubic type zero, critical configurations (2026-10-21)
+
+* Round 43 (`B905L_R43`): `B905.R43.model_diag_finrank_le` (general diagonal support/central
+  bound `dim X + dim A₀ ≤ n + n/w₀`; for the length-32 weight-4 frame codes the crude bound
+  `r ≤ 24`), `eight_dvd_of_complementary`, and `type_not_quadratic` (type zero is not a
+  quadratic function of the group coordinates).  Computed (Python): the numbers of orthogonal
+  32-root frames of `L1`, `L2`, `L3` are odd, so every 2-group of isometries fixes a frame
+  (component swaps included).
+* Round 44 (`B905L_R44`): `alt4_TM` (fourth alternating sum of the type) and the three-generator
+  reduction `TM_eq_zero_of_le_three` / `typN_eq_zero_of_le_three`: under orthogonal polar
+  vectors, type zero on products of at most three generators implies type zero everywhere.
+  Computer-assisted (two independent checkers, not Lean): `r ≤ 20` for diagonal configurations
+  whose support span contains all unions of its atoms.
+* Round 45 (`B905L_R45`): `bound_of_critical` / `eX_hyperplane_of_critical` (the diagonal bound
+  reduces to critical configurations) and `orth_Mσ_le` (in rank one the coarse bound is exactly
+  21).  Computed: among the 877,951 octad-preserving involutions of the `L1` frame code exactly
+  three reach coarse bound 21, and no sign twist or commuting involutive lift of them extends
+  the explicit `r = 20` action to type-zero `r = 21`.
+
+No action with `r ≥ 21` has been found on `L1`, `L2` or `L3`; `r ≤ 20` on them is not proved.
+Local Lean v4.35 verification: all three modules build; `#print axioms` for the theorems named
+above lists only `propext`, `Classical.choice`, `Quot.sound`.
 

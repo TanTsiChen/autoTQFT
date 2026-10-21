@@ -206,6 +206,36 @@ area, available exact backends, resources, applicable deterministic baseline
 and expected evidence. Open literature-informed research is valid; a blind or
 comparative claim needs its separately declared information boundary.
 
+For an authorized **discovery** objective, novelty assessment must affect the
+next investment, not just the final label. At target selection, before a
+substantial increase in computation, and when new literature or a known
+construction changes the premise, state the unresolved question, relevant
+comparison and what the proposed calculation can settle. Missing local files
+or unpublished F/R tables do not make a known category new. Conversely, a
+known fusion ring, family or matching invariants do not identify every possible
+categorification; uncertain equivalence remains uncertain. An old open-case
+statement or one unsuccessful literature search is not exhaustive novelty
+evidence. Respect the study's information boundary when choosing comparisons.
+
+Once the concrete target is established as known, stop completing its tables
+as a discovery objective. Preserve the result; a separately justified control,
+parent or method question may still warrant work. Name its distinct purpose
+and observable endpoint, reuse adequate existing evidence, and end it there.
+A failed control warrants diagnosis of the demonstrated gap, not an automatic
+phase/gauge census or optional R/unitarity calculation. Calling the same replay
+"method development" does not justify it: a new-method claim needs a transferable
+unknown and comparison with existing methods. Explicit reproduction, coverage
+and data-delivery tasks retain their own objectives.
+
+Record the short continue/change/stop decision in existing research progress
+or rationale. The agent chooses it without a new registry, novelty score,
+per-job approval, fixed time quota or compulsory route. Unavailable execution
+is an operational gap, not evidence for a scientific direction: pursue a
+justified feasible alternative or report the prerequisite rather than silently
+substituting unlimited known-case reconstruction. This is research guidance,
+not a validity predicate; complete supplied data still reaches exact
+verification regardless of its novelty.
+
 A candidate with a suitable affordable method needs no compulsory optimization
 study. Related candidates should reuse qualified mathematics. Full tables,
 compact programs, mathematical reductions and revised ansatze are alternatives

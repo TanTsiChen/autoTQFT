@@ -138,7 +138,13 @@ CONVENTIONS = {
         "Full transparency means symmetric, not necessarily Tannakian. "
         "Complete N/F or N/F/R validity does not alone supply the spherical, ribbon or unitary structure needed by a selected physical interpretation. "
         "Numerical recognition proposes exact coordinates; the ordinary exact verifier must still check the complete presentation. "
-        "Failure of one presentation is not nonexistence for its ring; a known construction remains useful evidence, not a new discovery. "
+        "Failure of one presentation is not nonexistence for its ring; a reproduced known object remains useful evidence, not a new discovery. "
+        "For a discovery objective, compare relevant known constructions at target selection, before major investment and when new evidence changes the premise. "
+        "Missing F/R files do not make a known category new; a known fusion ring does not identify all its categorifications. "
+        "When the concrete target is established as known, stop its table completion as discovery. "
+        "A separately justified control, parent or method question needs a distinct purpose and observable endpoint; reuse adequate evidence and close it there. "
+        "Record the continue/change/stop decision in existing rationale or progress, without a new approval or novelty certificate. "
+        "Explicit reproduction/data delivery keeps its own objective, and novelty never gates exact verification. "
         "State theorem hypotheses and the exact scope of every asserted obstruction. "
         "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
     "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Selected findings retain their own inputs and report independently of campaign history; method source, helpers and explicit withdrawal are likewise retained per method. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",

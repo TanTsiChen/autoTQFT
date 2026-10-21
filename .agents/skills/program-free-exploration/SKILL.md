@@ -13,6 +13,12 @@ scientific question, then read their corresponding skills and `describe`
 before using their tools. The served tool catalogue is the capability source;
 this skill does not maintain another constructor list. Unsupported operations
 remain unsupported. The validation budget is shared across the served programs.
+For discovery, successful verification or a constructor call does not establish
+novelty. Compare relevant known constructions before expanding known-case work;
+a control or parent needs a distinct purpose and ending condition. Record the
+continuation decision in existing rationale/progress. This does not exclude
+an entire known family or impose a method-development route on ordinary
+construction/reproduction tasks.
 `program-method-development` executes generated category methods inside the
 confined worker backend and sends every emitted presentation through the same
 exact owners.

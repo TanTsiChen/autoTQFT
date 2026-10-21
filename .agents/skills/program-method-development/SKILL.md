@@ -11,6 +11,15 @@ and evidence. Generated code cannot change trusted acceptance, repository
 source, completed data or permissions. Validity, identity, novelty and physical
 qualification are separate claims; never self-approve them.
 
+For discovery, use `describe.conventions.research_scope` when choosing or
+expanding a calculation, not only when reporting results. Compare relevant
+known constructions before major investment. A known-object control needs a
+distinct question and observable endpoint; close it when answered instead of
+extending tables or variants by default. A known ring alone does not identify
+its categorifications. Record the decision in existing rationale/progress;
+no new approval or novelty certificate is required to use the tools. Explicit
+reproduction and data-delivery objectives are not discovery failures.
+
 ## Research loop
 
 1. Call `autotqft_method_development_describe` before writing code. Its

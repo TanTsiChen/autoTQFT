@@ -1576,6 +1576,12 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             self.assertIn("coefficient_coordinates", described["conventions"])
             self.assertIn("research_scope", described["conventions"])
             self.assertIn("specified generator", described["conventions"]["research_scope"])
+            guidance = described["conventions"]["research_scope"]
+            self.assertIn("before major investment", guidance)
+            self.assertIn("known fusion ring does not identify all", guidance)
+            self.assertIn("distinct purpose and observable endpoint", guidance)
+            self.assertIn("without a new approval or novelty certificate", guidance)
+            self.assertIn("novelty never gates exact verification", guidance)
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
             self.assertEqual(set(described["limits"]["output_profiles"]), {
                 "complete-exact-nf-presentation@v1",

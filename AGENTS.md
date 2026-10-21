@@ -121,6 +121,10 @@ Complete supplied data require
 verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.
+For discovery studies, follow the
+[novelty-informed continuation rule](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research):
+known-object controls need a distinct purpose and endpoint, not indefinite
+completion. This does not blacklist fusion rings or gate exact verification.
 
 This acceptance path is not the whole research loop. The
 [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves

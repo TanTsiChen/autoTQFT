@@ -141,8 +141,12 @@ Execute the remaining theory work in this order. Independent research and
 resource preparation may proceed alongside bounded receiving:
 
 1. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
-   The authorized independent discovery goal has resumed after inference failure;
-   the exited rank-24 proof remains unresolved, with no automatic heavy restart.
+   The selected-pentagon #405, ordinary partial-input #408 and selected-hexagon
+   #412 deliveries are merged. The current [independent research entry](reports/theory-autonomous-entry-2026-10-20.txt)
+   can use or bypass these tools. Its discovery objective does not make a new
+   category a software-release requirement. Closed known-object controls do not
+   automatically expand into another reconstruction campaign; the exited
+   rank-24 proof remains unresolved, with no automatic heavy restart.
    Agents may
    revise or bypass construction/completion tools; no mandatory family or route
    is introduced. Distinguish missing mathematics, representation/implementation
@@ -151,7 +155,7 @@ resource preparation may proceed alongside bounded receiving:
    optimizations; otherwise do not invent a core implementation task. Receive
    complete outputs and assess novelty separately. Adopt methods for demonstrated
    reusable value, not simply because a campaign produced them. C12 stays stopped.
-2. **Receive #250's completed finite qualification, then reuse it.**
+2. **Reuse #250's received finite qualification for actual research.**
    Reuse the merged block-parallel verifier and existing command backend.
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
@@ -179,8 +183,8 @@ resource preparation may proceed alongside bounded receiving:
    are complete; do not repeat that access check or the unchanged environment
    qualification. The subsequent [bounded current native control](reports/theory-cluster-receiving-2026-10-11.md#bounded-native-progress-and-memory-qualification--2026-10-14)
    passes complete multiplicity-two N/F/R, internal progress, process-tree RSS,
-   fresh original-proof reading and release under this allocation. Finish
-   independent receiving/publication review of that evidence; do not reopen a
+   fresh original-proof reading and release under this allocation. Independent
+   receiving/publication is complete through #285; do not reopen a
    placement wait, repeat the control or automatically launch a larger campaign.
    The observed cgroup/address-space settings have no finite per-job cap;
    over-limit termination is untested. Future heavy commands assess actual
@@ -336,6 +340,14 @@ complete exact F/R are different questions. State the framework benefit,
 necessary dependencies, strongest applicable deterministic method and ending
 or reconsideration condition in the existing checkpoint. This is developer
 allocation, not a new registry, approval step or runtime search quota.
+
+Current theory continuation pairs independent research with the
+[novelty-informed investment rule](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research):
+close sufficient known-object controls instead of automatically enlarging
+them. In parallel, receive whole-host grants, allowed destinations and the
+actual exact runtime through the shared execution owner under #346; do not
+build another submitter or take over #344 P&D. Local light research need not
+wait for that receiving, and closed theory reconstruction remains closed.
 
 The user-requested [modular-data and R-symbol inquiry](reports/modular-data-r-symbol-study-2026-10-04.md)
 is complete at its reading/convention scope. Its primary project use is

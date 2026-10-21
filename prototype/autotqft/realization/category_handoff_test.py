@@ -296,7 +296,8 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(json.loads("".join(pieces))["complete_presentation"],
                          selected["complete_presentation"])
         self.assertIsNone(selected["source_candidate"])
-        self.assertEqual(prepared["category_feedback"]["validation"]["outcome"], category_handoff.POSITIVE)
+        self.assertEqual(prepared["category_feedback"]["validation"]["outcome"],
+                         self.results[0]["outcome"])
 
 
     def test_independent_product_reads_without_research_or_constructor_imports(self):
@@ -501,13 +502,34 @@ print(json.dumps(view))
             self.assertFalse(output.exists())
 
     def test_unavailable_interpretation_preserves_verified_category_status(self):
-        output = self.output("unsupported-profile")
-        result = category_handoff.prepare_category_run_task(
-            output, run_root=self.category_run, validation=1, brief=self.brief, profile="unimplemented-profile")
-        self.assertEqual(result["status"], "interpretation_unavailable")
-        self.assertEqual(result["interpretation"]["status"], "unsupported")
-        self.assertEqual(result["category_feedback"]["validation"]["outcome"], category_handoff.POSITIVE)
-        self.assertFalse(output.exists())
+        # Verification without identification is an independently usable result.
+        ordinary = Worker(self.output("ordinary-producer"), "finite-symmetry")
+        self.addCleanup(ordinary.close)
+        proposed = ordinary.dispatch("finite-symmetry.propose", {"slots": 1, "matrix_codes": ["0010"]})
+        verified = ordinary.dispatch("finite-symmetry.validate", {
+            "candidate_record_id": proposed["candidates"][0]["candidate_record_id"]})
+        self.assertEqual(verified["outcome"], "verifier_positive")
+        ordinary.checkpoint()
+        # The shared fixture attempts optional identification. Preserve its real
+        # receipt, including an ordinary positive if that separate step failed.
+        for name, producer in (("ordinary", ordinary), ("optional-identity", self.worker)):
+            with self.subTest(name=name):
+                original = producer.ledger["validations"][0]
+                self.assertIn(original["outcome"], {"verifier_positive", category_handoff.POSITIVE})
+                output = self.output(name + "-unsupported-profile")
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("No recomputation during receiving.")):
+                    result = category_handoff.prepare_category_run_task(
+                        output, run_root=producer.run_root, validation=1, brief=self.brief,
+                        profile="unimplemented-profile")
+                self.assertEqual(result["status"], "interpretation_unavailable")
+                self.assertEqual(result["interpretation"]["status"], "unsupported")
+                feedback = result["category_feedback"]["validation"]
+                self.assertTrue(feedback["verification_proved"])
+                self.assertTrue(feedback["complete_category_input_ready"])
+                self.assertEqual(feedback["outcome"], original["outcome"])
+                self.assertEqual(feedback["identity"], original.get("identity"))
+                self.assertFalse(result["task_created"])
+                self.assertFalse(output.exists())
 
     def test_source_substitution_and_changed_positive_evidence_are_rejected(self):
         for case in ("candidate", "result", "ordinal", "escape"):

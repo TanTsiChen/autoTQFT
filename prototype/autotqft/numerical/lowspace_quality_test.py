@@ -140,6 +140,31 @@ class LowSpaceQuality(unittest.TestCase):
         self.assertLess(abs(measured['variance']-expected), 1e-11)
         self.assertLess(abs(native_variance-expected), 1e-11)
 
+    def test_full_ritz_residuals_from_original_nonorthogonal_rays(self):
+        # This mirrors the retained-span consumer: an internally exact Ritz
+        # solve cannot measure leakage outside its supplied approximate span.
+        columns = np.column_stack((self.columns[:, 0]+.09j*self.columns[:, -1],
+            .2*self.columns[:, 0]+self.columns[:, 1]+.12*self.columns[:, -2]))
+        columns *= np.array([1.3, .7j])
+        block = self.full[np.ix_(self.rows, self.rows)]
+        with tempfile.TemporaryDirectory() as temporary:
+            states = self.retained(columns, Path(temporary))
+            gram, compressed = self.matrices(states)
+            ritz, coefficients = eigh(compressed, gram)
+            shift = float(ritz[0])
+            moments = np.array([[mps_moments.second_moment(
+                a, self.model.H_MPO, b, self.terms, shift=shift)['second_moment']
+                for b in states] for a in states])
+        centered = compressed-shift*gram
+        for energy, c in zip(ritz, coefficients.T):
+            delta = energy-shift
+            residual2 = np.vdot(c, (moments-2*delta*centered+delta**2*gram) @ c)
+            ray = columns @ c
+            residual = block @ ray-energy*ray
+            self.assertLess(np.linalg.norm(compressed @ c-energy*gram @ c), 1e-12)
+            self.assertGreater(residual2.real, .01)
+            self.assertLess(abs(residual2-np.vdot(residual, residual)), 2e-11)
+
     def test_nearly_repeated_low_energy_ray_can_add_only_a_high_direction(self):
         theta = .02
         columns = np.column_stack((self.columns[:, 0], self.columns[:, 1],

@@ -42,6 +42,78 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_cross_moment_different_bonds_and_native_live_allocations(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian, mps_moments
+        from autotqft.numerical.hamiltonian_test import chain
+        from autotqft.numerical.mps_moments_test import native_ray
+        rng = np.random.default_rng(512)
+        for conserved in (False, True):
+            document = chain('spinless_fermion', 8)
+            document['instance']['periodic'] = [True]
+            document['terms'][0]['coefficient'] = {'complex': [-1, .3]}
+            charges = [[0, 1]]*8 if conserved else None
+            model, terms = hamiltonian.mpo(interpret(document), charges=charges, return_terms=True)
+            ray = rng.normal(size=256)+1j*rng.normal(size=256)
+            if conserved:
+                ray[np.indices([2]*8).reshape(8, -1).sum(axis=0) != 4] = 0
+            rich = native_ray(ray/np.linalg.norm(ray), model.H_MPO.sites, [4] if conserved else [])
+            simple = MPS.from_product_state(model.H_MPO.sites, ['1', '0']*4,
+                                           dtype=np.float64, unit_cell_width=1)
+            for bra, ket in ((simple, rich), (rich, simple), (rich, rich)):
+                with self.subTest(conserved=conserved, bra=max(bra.chi), ket=max(ket.chi)):
+                    with patch.object(npc, 'tensordot', side_effect=AssertionError('No planning contraction')):
+                        planned = r.local_second_moment_requirements(bra, model.H_MPO, ket, terms)
+                    native_insert, native_contract = mps_moments._insert, npc.tensordot
+                    cached, contractions = [], []
+                    def contract(a, b, *args, **kwargs):
+                        result = native_contract(a, b, *args, **kwargs)
+                        contractions.append(sum(payload(v) for v in (a, b, result)))
+                        return result
+                    def inspect(environment, factors):
+                        value = native_insert(environment, factors)
+                        tensors = {id(v): v for v in [*environment.cache.values(),
+                            *environment.cache.short_term_cache.values()] if isinstance(v, npc.Array)}
+                        cached.append(sum(payload(v) for v in tensors.values()))
+                        return value
+                    with patch.object(mps_moments, '_insert', inspect), patch.object(npc, 'tensordot', contract):
+                        result = mps_moments.second_moment(bra, model.H_MPO, ket, terms, shift=-2.)
+                    self.assertLessEqual(max(cached), planned['environment_bytes'])
+                    self.assertLessEqual(max(contractions), max(planned['stage_workspace_bytes'].values()))
+                    self.assertEqual(planned['contracted_sites'], result['contracted_sites'])
+                    self.assertNotIn('energy', planned['stage_workspace_bytes'])
+                    self.assertNotIn('local_solve', planned['stage_workspace_bytes'])
+
+    def test_cross_moment_paths_plan_metadata_and_both_residents(self):
+        import h5py
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.hamiltonian_test import chain
+        length = 20
+        model, terms = hamiltonian.mpo(interpret(chain('hardcore_boson', length)),
+                                     charges=[[0, 1]]*length, return_terms=True)
+        states = [dicke(length, length//2),
+                  MPS.from_product_state(model.H_MPO.sites, ['0', '1']*(length//2),
+                                         dtype=np.float64, unit_cell_width=1)]
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory)/f'state-{i}.h5' for i in range(2)]
+            for path, state in zip(paths, states):
+                mps.save(path, state, basis_for([2]*length, [(1, -1)]*length))
+            read = h5py.Dataset.__getitem__
+            def metadata(dataset, key):
+                if '/tensors/' in dataset.name and '/data/' in dataset.name:
+                    raise AssertionError('Amplitude read')
+                return read(dataset, key)
+            with patch.object(h5py.Dataset, '__getitem__', metadata):
+                stored = r.local_second_moment_requirements(paths[0], model.H_MPO, paths[1], terms)
+                diagonal = r.local_second_moment_requirements(paths[0], model.H_MPO, paths[0], terms)
+            resident = r.local_second_moment_requirements(states[0], model.H_MPO, states[1], terms)
+            for key in ('environment_bytes', 'centered_mpo_bytes', 'contracted_sites', 'dtype'):
+                self.assertEqual(stored[key], resident[key])
+            self.assertGreater(stored['resident_bytes'], diagonal['resident_bytes'])
+            self.assertGreater(stored['stage_workspace_bytes']['load_preparation'], 0)
+            self.assertNotIn('load_preparation', resident['stage_workspace_bytes'])
+
     def test_real_variance_with_complex_insertions_matches_matrix_and_live_allocations(self):
         from tenpy.networks.site import SpinHalfSite
         from tenpy.networks.terms import TermList

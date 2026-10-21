@@ -33,6 +33,103 @@ def signature(state):
 
 
 class LocalVariance(unittest.TestCase):
+    def test_cross_moments_match_full_residual_inner_products(self):
+        rng = np.random.default_rng(1606)
+        for family, conserved, complex_ in (
+            ('spin_half', False, False), ('spin_half', True, True),
+            ('hardcore_boson', True, True), ('spinless_fermion', True, True)):
+            with self.subTest(family=family, conserved=conserved, complex=complex_):
+                document = chain(family, 5)
+                document['instance']['periodic'] = [True]
+                if complex_:
+                    document['terms'][0]['coefficient'] = {'complex': [-1, .3]}
+                physical = interpret(document)
+                full = reference(physical)
+                charges = [[0, 1]]*5 if conserved else None
+                model, terms = hamiltonian.mpo(physical, charges=charges, return_terms=True)
+                rows = (hamiltonian.Hamiltonian(physical).sector(charges, [2])[1]
+                        if conserved else np.arange(len(full)))
+                a = np.zeros(len(full), dtype=full.dtype)
+                b = np.zeros_like(a)
+                # Different ranks, norms, phases and nonorthogonality exercise
+                # bra and ket separately; a diagonal-only probe cannot do so.
+                a[rows[0]] = 1.7j if complex_ else 1.7
+                b[rows] = rng.normal(size=len(rows))
+                if complex_:
+                    b[rows] += 1j*rng.normal(size=len(rows))
+                states = [native_ray(ray, model.H_MPO.sites, [2] if conserved else [])
+                          for ray in (a, b)]
+                before = [signature(state) for state in states]
+                for shift in (0., -2.13):
+                    residuals = [full @ ray-shift*ray for ray in (a, b)]
+                    matrix = np.empty((2, 2), complex)
+                    for i in range(2):
+                        for j in range(2):
+                            measured = mps_moments.second_moment(
+                                states[i], model.H_MPO, states[j], terms, shift=shift)
+                            matrix[i, j] = measured['second_moment']
+                    expected = np.array([[np.vdot(x, y) for y in residuals]
+                                         for x in residuals])
+                    np.testing.assert_allclose(matrix, expected, atol=2e-10, rtol=1e-13)
+                    np.testing.assert_allclose(matrix, matrix.conj().T, atol=2e-11, rtol=0)
+                self.assertEqual([signature(state) for state in states], before)
+
+    def test_cross_moment_reopen_and_no_coherent_state_construction(self):
+        from unittest.mock import patch
+        document = chain('hardcore_boson', 4)
+        model, terms = hamiltonian.mpo(interpret(document), return_terms=True)
+        full = reference(interpret(document))
+        _, columns = eigh(full)
+        rays = [2.3*columns[:, 0], columns[:, 0]+.1j*columns[:, -1]]
+        basis = ProductBasis.from_model(interpret(document))
+        with tempfile.TemporaryDirectory() as root:
+            paths = [Path(root)/f'state-{i}.h5' for i in range(2)]
+            for path, ray in zip(paths, rays):
+                mps.save(path, native_ray(ray, model.H_MPO.sites, []), basis)
+            originals = [path.read_bytes() for path in paths]
+            states = [mps.load(path)[0] for path in paths]
+            def broken_observer(event):
+                raise RuntimeError('Observer unavailable')
+            with patch.object(MPS, 'add', side_effect=AssertionError('No coherent sum')), \
+                 patch.object(MPS, 'canonical_form', side_effect=AssertionError('Already prepared')):
+                result = mps_moments.second_moment(states[0], model.H_MPO, states[1], terms,
+                    shift=-1.1, observer=broken_observer)
+            residuals = [full @ ray+1.1*ray for ray in rays]
+            self.assertLess(abs(result['second_moment']-np.vdot(*residuals)), 2e-11)
+            self.assertGreater(result['observer_failures'], 0)
+            self.assertEqual([path.read_bytes() for path in paths], originals)
+        for shift in (np.nan, np.inf, 1j, [1.]):
+            with self.subTest(shift=shift), self.assertRaisesRegex(ValueError, 'finite real'):
+                mps_moments.second_moment(states[0], model.H_MPO, states[1], terms, shift=shift)
+
+    def test_cross_moment_parity_multiple_charges_and_distinct_sectors(self):
+        rng = np.random.default_rng(387)
+        pairing = chain('spinless_fermion', 4)
+        pairing['terms'].append(dict(id='pair', domain='bonds', hc=True,
+            coefficient={'complex': [.3, .2]},
+            operators=[['q', 'ad', 'a'], ['q', 'ad', 'b']]))
+        spinful = chain('spinful_fermion', 3)
+        spinful['terms'].append(dict(id='down', domain='bonds', hc=True,
+            coefficient={'complex': [-.9, .2]},
+            operators=[['q', 'dd', 'a'], ['q', 'd', 'b']]))
+        for document, charges, moduli, targets in (
+            (pairing, [[0, 1]]*4, [2], ([0], [0])),
+            (spinful, [[[0, 0], [1, 0], [0, 1], [1, 1]]]*3, [1, 1], ([1, 1], [1, 1])),
+            (chain('hardcore_boson', 4), [[0, 1]]*4, [1], ([1], [2]))):
+            physical = interpret(document)
+            full = reference(physical)
+            model, terms = hamiltonian.mpo(physical, charges=charges, moduli=moduli, return_terms=True)
+            states, residuals = [], []
+            for target in targets:
+                _, rows = hamiltonian.Hamiltonian(physical).sector(charges, target, moduli=moduli)
+                ray = np.zeros(len(full), complex)
+                ray[rows] = rng.normal(size=len(rows))+1j*rng.normal(size=len(rows))
+                ray /= np.linalg.norm(ray)
+                states.append(native_ray(ray, model.H_MPO.sites, target))
+                residuals.append(full @ ray+.51*ray)
+            measured = mps_moments.second_moment(states[0], model.H_MPO, states[1], terms, shift=-.51)
+            self.assertLess(abs(measured['second_moment']-np.vdot(*residuals)), 2e-11)
+
     def receive(self, document, charges=None, moduli=None, target=None):
         physical = interpret(document)
         full = reference(physical)

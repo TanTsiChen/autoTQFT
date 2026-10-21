@@ -876,16 +876,42 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     existing runtime/allocator allowances remain explicit estimates, not bounds
     on OS RSS, admission decisions, or evidence that the state is accurate.
     """
-    layout = _source(state)
+    return _local_moment_requirements(state, mpo, state, terms,
+                                      runtime_bytes=runtime_bytes, energy=True)
+
+
+def local_second_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes=320*2**20):
+    """Estimate one selected ``mps_moments.second_moment`` matrix element.
+
+    Supply prepared native states or saved paths with the matching complete
+    MPO/TermList. Plan the actual two charge layouts, single-MPO environments
+    and insertion intermediates, without tensor contractions or a coherent MPS
+    sum. This includes both resident states and sequential load preparation;
+    it does not include a preceding solve or other matrix elements. A matrix
+    evaluated serially reuses this pairwise workspace; concurrently evaluated
+    pairs require their actual combined occupation.
+    """
+    return _local_moment_requirements(bra, mpo, ket, terms,
+                                      runtime_bytes=runtime_bytes, energy=False)
+
+
+def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
+    layout = _source(bra)
+    shared = bra is ket or (isinstance(bra, (str, Path)) and isinstance(ket, (str, Path))
+                            and Path(bra).resolve() == Path(ket).resolve())
+    other = layout if shared else _source(ket)
     length = len(layout['dimensions'])
     if mpo.bc != 'finite' or mpo.L != length or mpo.explicit_plus_hc:
         raise ValueError('Estimate a matching complete finite MPO.')
     if tuple(s.dim for s in mpo.sites) != tuple(layout['dimensions']):
         raise ValueError('Match the native MPS and MPO physical dimensions.')
+    if (tuple(other['dimensions']) != tuple(layout['dimensions'])
+            or tuple(other['mod']) != tuple(layout['mod'])):
+        raise ValueError('Match bra/ket physical dimensions and charge conventions.')
     require_double_dtype(mpo.dtype, 'Hamiltonian MPO estimate')
     mod, blocks, bonds = layout['mod'], layout['blocks'], layout['bonds']
     zero = (0,)*len(mod)
-    base_dtype = np.result_type(layout['dtype'], mpo.dtype)
+    base_dtype = np.result_type(layout['dtype'], other['dtype'], mpo.dtype)
     dtype, item = base_dtype, base_dtype.itemsize
     kernels = []
     for cut in range(length+1):
@@ -905,7 +931,7 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     def count(i, j, kernel, shift):
         # Kernels cover conjugate channels; insertion conventions can reverse
         # the partial product's charge, independently of the physical leg.
-        return item*max(_outer(blocks[i],blocks[j],bonds[i],bonds[j],
+        return item*max(_outer(blocks[i],other['blocks'][j],bonds[i],other['bonds'][j],
             {_add(q,shift,mod,sign):n for q,n in kernel.items()},mod)
             for sign in (-1,1))
 
@@ -917,7 +943,7 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     def middle(site, cut, shift=zero):
         return count(site,site+1,_product(layout['physical'][site],kernels[cut],mod),shift)
 
-    site_bytes = [item*_entries(layout,i) for i in range(length)]
+    site_bytes = [item*max(_entries(layout,i),_entries(other,i)) for i in range(length)]
     arrays = [mpo.get_W(i) for i in range(length)]
     arrays += [s.get_op(name) for s in {id(s):s for s in mpo.sites}.values() for name in s.opnames]
     mpo_bytes = sum(a.size*np.dtype(a.dtype).itemsize for a in {id(a):a for a in arrays}.values())
@@ -927,8 +953,14 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
         extra = (2*w.get_leg('wL').ind_len+2*w.get_leg('wR').ind_len+4)*layout['dimensions'][i]**2
         centered.append(int((w.size+extra)*np.dtype(mpo.dtype).itemsize))
     env = [environment(i) for i in range(length+1)]
+    # A left update contracts the ket first; a right update contracts the bra
+    # first. Unequal Schmidt ranks require both intermediate orientations.
+    reverse = [_outer(other['blocks'][i],blocks[i+1],other['bonds'][i],bonds[i+1],
+               _product(layout['physical'][i],kernels[i+1],mod),mod)*item
+               for i in range(length)]
     updates = [_environment_workspace(env[i],env[i+1],site_bytes[i],
-               middle(i,i),middle(i,i+1),centered[i]) for i in range(length)]
+               max(middle(i,i),reverse[i]),max(middle(i,i+1),reverse[i]),centered[i])
+               for i in range(length)]
     suffix_update = [0]*(length+1)
     for i in range(length-1,-1,-1):
         suffix_update[i] = max(updates[i],suffix_update[i+1])
@@ -968,10 +1000,12 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     # The final scalar insertion uses a native full contraction without storing
     # its intermediate environments; the completed energy stage is released.
     work = max(work,max(env,default=0)+max(updates,default=0),3*max(env,default=0))
-    stages = {'energy':2*max(env,default=0)+max(updates,default=0),
-              'center_mpo':2*sum(centered), 'local_products':work}
-    return _finish(layout['payload_bytes']+mpo_bytes,stages,runtime_bytes=runtime_bytes,
-        load_workspace_bytes=layout['load_workspace_bytes'],
+    stages = {'center_mpo':2*sum(centered), 'local_products':work}
+    if energy:
+        stages['energy'] = 2*max(env,default=0)+max(updates,default=0)
+    resident = layout['payload_bytes']+(0 if shared else other['payload_bytes'])
+    return _finish(resident+mpo_bytes,stages,runtime_bytes=runtime_bytes,
+        load_workspace_bytes=max(layout['load_workspace_bytes'],other['load_workspace_bytes']),
         stage_resident_bytes={'local_products':sum(centered)+cache},
         method='native_environment_local_products',environment_bytes=cache,
         centered_mpo_bytes=sum(centered),contracted_sites=supports,

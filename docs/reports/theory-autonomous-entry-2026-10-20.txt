@@ -1,0 +1,120 @@
+Independent theory research entry — 20 October 2026
+
+Received main15c9eb519 at theory merge e3a4ee551, retaining unpublished
+generator/seed research. Production mathematics and shared adapters equal
+main. Conflicts were limited to task records: the local ledger prefix remains
+unchanged and18remote events were replayed through its committed writer.
+
+Validation:114 focused placement/PBS/grant/pentagon/hexagon tests pass in
+173.042s, with one optional Numba test skipped because that runtime is absent.
+Two retained-context/prepared-access-failure host controls pass in0.707s.
+The common development gate, lifecycle and83registered-reference checks pass.
+An initial separately guessed reference-check filename did not exist; the
+actual registered-reference check subsequently passed inside the common gate.
+No full release gate, new native scientific qualification or remote scientific
+job is claimed by these checks.
+
+At the user's request, one independent native research agent starts from a
+fixed snapshot of e3a4ee551, using the existing qualified local dependencies.
+The original account launcher is reused; authentication/configuration, native
+thread identifier and operational paths remain in the private launch receipt.
+Actual native UI/thread records show gpt-6-astra, max reasoning and fast mode;
+the native goal is active with no assigned token budget. The researcher has
+begun reading its instructions and querying literature. This is actual
+inference, not merely a staged prompt, and is not a scientific success claim.
+
+The objective is a genuinely new complete category or a genuinely new reusable
+construction/completion method with a nontrivial completely checked category
+realization. Routes are not prescribed. Prior rank11 work, selected equations,
+constructors and Lean are optional tools, not prerequisites or required paths.
+Known-category reproduction, a local equation pass or a wrapper cannot alone
+complete the objective. Exact verification, physical applicability, identity,
+novelty and method assurance remain separately scoped. Trusted source and
+historical evidence are read-only; experiments stay in the research workspace.
+No nested researchers, old-pool restart, new scheduler or issue344 P&D is added.
+
+The current full-chain shared configuration supplies four pools/22candidate
+nodes. Fresh read-only common observation obtains native status for all four
+and physical observations for18nodes; four SSH failures remain unavailable,
+not idle. The original shared profile is referenced, not cloned. Its shared-only
+grants do not implement theory's retained whole-host isolation requirement for
+growing completion/search. Full allowed-node coverage and exact-theory runtime
+visibility also require operator receiving; numerical runtime qualification is
+not silently transferred. These specific gaps are handed to the common owner.
+The agent can continue bounded local research and appropriately qualified
+fixed-work remote verification; it cannot silently relax the theory policy.
+
+One source snapshot and independent output root are retained for the active
+researcher; environments, original proofs/DBs and authentication are not copied.
+After the run closes, retain necessary scientific evidence and recoverable
+source, then retire redundant staging under the existing lifecycle policy.
+Owner review follows meaningful scientific results, route changes and blockers,
+not frequent liveness messages or a new monitoring framework. Discovery,
+downstream acceptance and project release remain unclaimed.
+
+Continuation correction — owner-assisted checkpoint, not a new campaign
+
+The user identified that novelty warnings at the final label do not prevent
+unproductive known-category completion. Existing research guidance, the
+method-development describe response and both relevant skills now connect
+known-construction comparison to the decision to continue/change/stop. Known
+controls need a distinct question and endpoint. Reproduction tasks remain
+valid; no novelty classifier, quota, schema, approval service or verification
+condition is added. The running agent received the same instruction at a safe
+boundary without modifying its frozen mathematical source or accepted jobs.
+
+The concrete control is rank-six/multiplicity-two Rprime(2), with non-self-dual
+X/Y. Meng--Yu, arXiv:2608.06064v1, Corollary5.8, establishes a categorification
+by de-equivariantizing a C2 x C4 + 8 near-group category:
+https://arxiv.org/html/2608.06064v1#S5
+That is not a classification of every associator or a proof that the current
+output is equivalent to the published one. Missing executable F tables alone
+are no discovery. The paper's final open cases are literature leads, not an
+exhaustive present-day novelty assessment.
+
+The agent retained complete NF with1,881 explicit nonunit F entries over
+Q(zeta24); the native log accounts for400 invertible associator blocks and
+84,096 pentagon predicates. Owner cold receiving checks the original input
+binding and PROVED record without a subprocess. Removing an explicit zero
+gives INPUT_INCOMPLETE; changing a core entry gives DISPROVED. Both original
+adverse records also reopen without algebra. No R, unitarity, spherical,
+modular, equivalence or novelty conclusion follows from this NF proof.
+
+After reading the follow-up, the researcher recorded the control's distinct
+purpose: non-self-dual orbit transport and mixed-to-core reconstruction not
+exercised by its earlier A4/C2 controls. It CLOSED that control after positive
+and adverse results, with no further phase census or optional R/unitarity
+work scheduled. It compared the next multiplicity-four construction question
+with a possible no-go investigation and checked newer primary literature
+before increasing the calculation. This is observed owner-assisted behavior,
+not a controlled estimate of saved time or a guarantee against future drift.
+The research objective remains active; its new partial systems are not new
+complete categories or general obstruction theorems.
+
+Retained originals stay in the active run's research/results:
+  rprime2-exact-control-001/{complete.spec,complete.record,recognition}.json
+  rprime4-phase6-first/adverse-controls/{missing-zero,changed-core}.record.json
+No duplicate result bundle, proof, checkout or environment was created for
+this review. Private launch/owner-review/progress records retain the actual
+account, native thread, timestamps and local paths, outside publication.
+
+Three focused checks pass: actual Worker description, non-category research
+report execution, and method history with successful/failed/revised outcomes.
+These preserve known-case usability and the absence of a novelty admission
+gate. The three retained scientific records pass cold receiving. The full
+native/release suite and a fresh autonomous comparison were not rerun; trusted
+verification and execution code are unchanged.
+The common development gate also passes, including lifecycle, privacy,
+83 registered references and shared mathematical/outcome consumers. This does
+not establish an autonomous novelty decision or full release qualification.
+
+Shared execution remains a receiving obligation under #346. All four current
+profiles still grant only shared mode. The existing exclusive/reservation
+mechanism is not missing; current grants, the full permitted node denominator
+and exact-runtime visibility need receiving. The private handoff now requests
+one useful qualified pool first, with the existing public matrix-field
+positive/adverse consumer and only any missing admission/reconnection evidence.
+Other sites proceed in parallel. Predicted demand and full-host scheduling
+reservation remain distinct, and numerical runtime qualification is not a
+theory qualification. Theory did not edit common grants or submit a remote
+job. No #344 P&D responsibility or new shared scheduler is assumed.

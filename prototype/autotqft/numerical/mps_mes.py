@@ -1,9 +1,10 @@
 """Finite-MPS entropy candidates using native contractions and SciPy search.
 
-The cached quantity is Tr(rho_ij rho_kl), not a physical reduced density matrix.
-TeNPy supplies overlaps, coherent sums and charge-block contractions. SciPy
-supplies small-matrix factorization and constrained optimization. All attempts
-remain observations; no MES-basis selection or topological verdict is made.
+Renyi-2 caches Tr(rho_ij rho_kl); von Neumann entropy caches charge-resolved
+Schmidt coefficient blocks. Neither constructs a physical reduced density
+matrix. TeNPy supplies overlaps, coherent sums and charge-block contractions;
+SciPy supplies factorizations and constrained optimization. All attempts remain
+observations; no MES-basis selection or topological verdict is made.
 """
 
 from copy import copy
@@ -14,7 +15,7 @@ import time
 import numpy as np
 from scipy import linalg, optimize
 
-from autotqft.numerical import mps
+from autotqft.numerical import mps, schmidt
 from autotqft.numerical.basis import _factor_indices
 from autotqft.numerical.precision import double_array, require_double_dtype
 
@@ -143,46 +144,99 @@ def _objective(tensor):
     return evaluate
 
 
-def _von_neumann_objective(states, bond, transform, cutoff):
-    """Native S1 derivative, pulled back to normalized working coordinates.
+def _schmidt_coefficients(states, bond):
+    """Coefficient blocks on the union of native left/right Schmidt bases.
 
-    Each evaluation constructs one coherent native MPS. Schmidt weights and
-    cross environments contract <phi_i|[-log(rho_A)-S]|psi>/<psi|psi>.
-    Native addition's cutoff remains a numerical approximation, independent
-    of the selected physical cut and the optimizer tolerance.
+    The caller supplies the already materialized stable physical frame. Native
+    cross environments are Gram matrices of its Schmidt vectors. PSD square
+    roots embed their union without an inverse or a singular-value cutoff.
+    Roundoff-negative Gram eigenvalues contribute zero; every positive value
+    is retained. The original tensors, norms and charge metadata are unchanged.
+    This changes neither the physical span nor the selected cut.
     """
-    from tenpy.linalg import np_conserved as npc
     from tenpy.networks.mps import MPSEnvironment
     q = len(states)
+    dtype = np.result_type(*[s.dtype for s in states], *[np.asarray(s.norm).dtype for s in states])
+    first = states[0]
+    left = first.get_B(0, form=None).get_leg('vL')
+    right = first.get_B(first.L-1, form=None).get_leg('vR')
+    aligned = []
+    for state in states:
+        prepared = copy(state)
+        prepared._B = prepared._B[:]
+        prepared.gauge_total_charge(None, left, right)
+        aligned.append(prepared)
+    legs = [state.get_B(bond, form=None).get_leg('vL') for state in aligned]
+    charges = sorted({tuple(charge) for leg in legs for charge in leg.charges})
+    groups = []
+    for charge in charges:
+        parts = [[i for i, row in enumerate(leg.charges) if tuple(row) == charge] for leg in legs]
+        indices = [np.concatenate([np.arange(leg.slices[i], leg.slices[i+1]) for i in chosen])
+                   if chosen else np.empty(0, np.int64) for leg, chosen in zip(legs, parts)]
+        offsets = np.r_[0, np.cumsum([len(row) for row in indices])]
+        size = int(offsets[-1])
+        groups.append(dict(parts=parts, indices=indices, offsets=offsets,
+                           left=np.zeros((size, size), dtype), right=np.zeros((size, size), dtype)))
+    for i, bra in enumerate(aligned):
+        for j in range(i, q):
+            env = MPSEnvironment(bra, aligned[j])
+            pair = [env.get_LP(bond, store=False).transpose(['vR*', 'vR']),
+                    env.get_RP(bond-1, store=False).transpose(['vL*', 'vL'])]
+            for group in groups:
+                for key, native in zip(('left', 'right'), pair):
+                    a0 = int(group['offsets'][i])
+                    for a in group['parts'][i]:
+                        na = int(legs[i].slices[a+1]-legs[i].slices[a])
+                        b0 = int(group['offsets'][j])
+                        for b in group['parts'][j]:
+                            nb = int(legs[j].slices[b+1]-legs[j].slices[b])
+                            value = native.get_block([a, b])
+                            if value is not None:
+                                group[key][a0:a0+na, b0:b0+nb] = value
+                                if i != j:
+                                    group[key][b0:b0+nb, a0:a0+na] = value.conj().T
+                            del value
+                            b0 += nb
+                        a0 += na
+            del pair, env, native
+    blocks = []
+    for group in groups:
+        roots = []
+        for key in ('left', 'right'):
+            gram = group.pop(key)
+            values, vectors = linalg.eigh(gram, driver='evd')
+            roots.append(np.sqrt(np.maximum(values, 0.))[:, None]*vectors.conj().T)
+            del gram, values, vectors
+        size = roots[0].shape[0]
+        block = np.empty((size, size, q), dtype)
+        for i, state in enumerate(aligned):
+            selected = slice(group['offsets'][i], group['offsets'][i+1])
+            weights = state.get_SL(bond)[group['indices'][i]]*state.norm
+            block[:, :, i] = (roots[0][:, selected]*weights) @ roots[1][:, selected].T
+        blocks.append(block)
+        del roots, block
+    return blocks
+
+
+def _von_neumann_objective(states, bond, transform):
+    """S1 in a fixed stable native span, without per-iteration MPS addition."""
+    q = len(states)
+    if q == 1:
+        # The native Schmidt spectrum already represents this only ray.
+        entropy = float(states[0].entanglement_entropy(n=1, bonds=[bond])[0])
+
+        def single(x):
+            if not np.all(np.isfinite(x)) or np.linalg.norm(x) == 0:
+                raise ValueError('Entropy requires finite nonzero coefficient coordinates.')
+            return entropy, np.zeros_like(x)
+
+        return single
+    objective = schmidt._von_neumann_objective(_schmidt_coefficients(states, bond))
 
     def evaluate(x):
-        raw = x[:q]+1j*x[q:]
-        length = np.linalg.norm(raw)
-        if not math.isfinite(length) or length == 0:
-            raise ValueError('Entropy requires finite nonzero coefficient coordinates.')
-        point = raw/length
-        state = combine(states, transform @ point, cutoff=cutoff)
-        norm = abs(state.norm)**2
-        if not math.isfinite(norm) or norm <= 0:
-            raise ValueError('Entropy requires a finite nonzero physical ray.')
-        singular = state.get_SL(bond)
-        probabilities = singular**2
-        entropy = float(state.entanglement_entropy(n=1, bonds=[bond])[0])
-        weights = np.zeros_like(probabilities)
-        positive = probabilities > 0
-        weights[positive] = -np.log(probabilities[positive])-entropy
-        gradient = np.empty(q, np.complex128)
-        for i, source in enumerate(states):
-            env = MPSEnvironment(source, state)
-            left = env.get_LP(bond, store=False).transpose(['vR*', 'vR'])
-            right = env.get_RP(bond-1, store=False).transpose(['vL', 'vL*'])
-            right = (right.scale_axis(singular*weights, 0)
-                     .scale_axis(source.get_SL(bond), 1))
-            value = npc.inner(left, right, axes=([0, 1], [1, 0]), do_conj=False)
-            gradient[i] = value*state.norm*np.conj(source.norm)/norm
-            del env, left, right
-        gradient = transform.conj().T @ gradient
-        gradient = 2*(gradient-point*np.vdot(point, gradient).real)/length
+        point = transform @ (x[:q]+1j*x[q:])
+        entropy, gradient = objective(np.r_[point.real, point.imag])
+        gradient = transform.conj().T @ (gradient[:q]+1j*gradient[q:])
         return entropy, np.r_[gradient.real, gradient.imag]
 
     return evaluate
@@ -194,8 +248,8 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     """Search complex rays in a supplied finite native-MPS span and graded cut.
 
     n=2 preserves the cached Renyi-2 search. n=1 explicitly minimizes von
-    Neumann entropy through native coherent sums, Schmidt data and an analytic
-    cross-environment derivative. S1 can cost much more per evaluation; it is
+    Neumann entropy through native Schmidt coefficient blocks and their analytic
+    derivative. S1 requires an SVD at each evaluation; it is
     a different objective, not an automatic refinement of S2 or a physical
     acceptance test. Both searches use the whole supplied span.
 
@@ -204,7 +258,7 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     preparation; refinement starts from the original inputs. Its truncation
     can change the span and is reported separately from optimizer convergence.
 
-    Native sums construct an orthonormal working frame before purity caching,
+    Native sums construct an orthonormal working frame before objective caching,
     avoiding cancellation from whitening a nearly dependent quartic tensor.
     SciPy Cholesky/triangular solves own that coordinate change. Numerically
     dependent inputs are rejected rather than silently dropping a state.
@@ -216,9 +270,11 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     ``initial`` columns, when supplied, refer to the original input states
     including their stored norms, and replace seeded random starts.
     ``addition_cutoff`` is native MPS.add's numerical SVD cutoff, distinct from
-    swap trunc_params and the SciPy gradient tolerance. Reliable defaults need
-    not be selected anew per call. S2 uses cached native contractions; S1
-    reconstructs one native ray per objective/gradient evaluation. A selected
+    swap trunc_params and the SciPy gradient tolerance. It applies to physical
+    frame preparation; S1 evaluations introduce no further MPS-addition cutoff.
+    Reliable defaults need not be selected anew per call. S2 uses cached native
+    purity contractions; S1 caches charge-resolved Schmidt coefficient blocks
+    after the same stable physical frame preparation. A selected
     ray can independently be reconstructed with
     combine(frame, coordinates[:, column]) and measured with mps.entropy on the
     returned prefix/basis. Search does not reconstruct a whole MPS per return.
@@ -307,8 +363,7 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
                            metric_inverse, metric_inverse.conj(), tensor, optimize=True)
         objective = _objective(tensor)
     else:
-        objective = _von_neumann_objective(frame, movements[0]['bond'],
-                                          metric_inverse, addition_cutoff)
+        objective = _von_neumann_objective(frame, movements[0]['bond'], metric_inverse)
     evaluation_seconds = 0.
 
     def evaluate(x):

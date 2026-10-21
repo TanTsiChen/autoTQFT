@@ -1202,25 +1202,40 @@ class EntropyOrderRequirements(unittest.TestCase):
                     forecast = r.mes_requirements(states, region=[0, 2, 4],
                         trunc_params=NO_DISCARD, n=1, runtime_bytes=0)
                     self.assertNotIn('purity_cache', forecast['stage_workspace_bytes'])
+                    self.assertIn('schmidt_construction', forecast['stage_workspace_bytes'])
+                    self.assertIn('schmidt_entropy_gradient', forecast['stage_workspace_bytes'])
                     seen = []
+                    caches = []
                     original = mps_mes.combine
+                    coefficients = mps_mes._schmidt_coefficients
                     def observe(inputs, c, **kwargs):
                         result = original(inputs, c, **kwargs)
                         seen.append(r._state_layout(result)['copy_bytes']+
                                     sum(r._state_layout(s)['copy_bytes'] for s in inputs))
                         return result
-                    with patch.object(mps_mes, 'combine', observe):
+                    def cached(*args):
+                        blocks = coefficients(*args)
+                        caches.append(sum(b.nbytes for b in blocks))
+                        return blocks
+                    with patch.object(mps_mes, 'combine', observe), \
+                            patch.object(mps_mes, '_schmidt_coefficients', cached):
                         mps_mes.minimize_entropy(states, basis, region=[0, 2, 4],
                             trunc_params=NO_DISCARD, n=1, starts=1, max_iterations=1)
                     self.assertTrue(seen)
                     self.assertLessEqual(max(seen), forecast['estimated_peak_bytes'])
+                    self.assertEqual(len(caches), 1)
+                    self.assertLessEqual(caches[0], forecast['schmidt_cache_bytes_upper'])
                     default = r.mes_requirements(states, region=[0, 2, 4],
                         trunc_params=NO_DISCARD, runtime_bytes=0)
                     explicit = r.mes_requirements(states, region=[0, 2, 4],
                         trunc_params=NO_DISCARD, runtime_bytes=0, n=2)
                     self.assertEqual(default, explicit)
                     self.assertIn('purity_cache', default['stage_workspace_bytes'])
-                    self.assertNotIn('native_entropy_gradient', default['stage_workspace_bytes'])
+                    self.assertNotIn('schmidt_entropy_gradient', default['stage_workspace_bytes'])
+                    single = r.mes_requirements(states[:1], region=[0, 2, 4],
+                        trunc_params=NO_DISCARD, n=1, runtime_bytes=0)
+                    self.assertEqual(single['schmidt_cache_bytes_upper'], 0)
+                    self.assertNotIn('schmidt_construction', single['stage_workspace_bytes'])
         with self.assertRaisesRegex(ValueError, 'Select n'):
             r.mes_requirements(states, region=[0], n=3)
 

@@ -1057,9 +1057,9 @@ def mes_requirements(states, *, region, trunc_params=None, n=2, runtime_bytes=32
     Bound uncompressed native sums; addition cutoffs can reduce the actual
     result. Input and output working frames are distinct. Prepared source copies
     coexist during frame construction and are released before purity caching.
-    n=2 estimates the default quartic purity cache. n=1 instead estimates a
-    complex coherent sum and cross environments at each entropy/gradient
-    evaluation. Iterations reuse that workspace: do not sum their peaks or
+    n=2 estimates the default quartic purity cache. n=1 estimates native
+    Schmidt-Gram construction, coefficient blocks and their repeated SVDs.
+    Iterations reuse that workspace: do not sum their peaks or
     reserve both alternative objectives. No solver or future search is included.
     """
     if isinstance(n, bool) or n not in (1, 2):
@@ -1104,31 +1104,52 @@ def mes_requirements(states, *, region, trunc_params=None, n=2, runtime_bytes=32
         frame_bytes += frame['copy_bytes']
     pair_workspace = max(_overlap_workspace(a, b) for a in frames for b in frames)
     stages = {'cut_preparation': preparation, 'frame_addition': addition}
+    bond, mod, zero = len(region), first['mod'], (0,)*len(first['mod'])
+    detail = {}
     if n == 2:
-        bond, mod, zero = len(region), first['mod'], (0,)*len(first['mod'])
         matrices = [16*_outer(a['blocks'][bond], b['blocks'][bond], a['bonds'][bond], b['bonds'][bond],
                               {zero: 1}, mod) for a in frames for b in frames]
         cache = 2*sum(matrices)+2*q*max(matrices)+16*8*q**4
         stages['purity_cache'] = frame_bytes+cache+pair_workspace
+    elif q == 1:
+        # No optimization or coefficient cache: native Schmidt probabilities.
+        stages['schmidt_entropy_gradient'] = frame_bytes+pair_workspace+32*frames[0]['bonds'][bond]
+        detail['schmidt_cache_bytes_upper'] = 0
     else:
-        # Complex search coefficients promote even a wholly real source frame.
-        # Native add retains its previous intermediate until the new sum returns.
-        complex_frames = [{**r, 'dtype': 'complex128'} for r in frames]
-        previous = None
-        addition_work = 0
-        for j in range(q):
-            combined, raw_bytes, raw_workspace = _sum_frame(complex_frames[:j+1])
-            operand = previous['copy_bytes'] if previous is not None else 0
-            assembled = operand+frames[j]['copy_bytes']
-            work = (combined['copy_bytes'] if j == 0 else
-                    (operand if j > 1 else 0)+assembled+raw_bytes+raw_workspace)
-            addition_work = max(addition_work, work)
-            previous = combined
-        gradient = combined['copy_bytes']+max(_overlap_workspace(r, combined) for r in frames)
-        stages['native_entropy_gradient'] = frame_bytes+max(pair_workspace, addition_work, gradient)
+        populations = {}
+        for frame in frames:
+            for charge, count in frame['blocks'][bond].items():
+                populations[charge] = populations.get(charge, 0)+count
+        total = sum(frame['bonds'][bond] for frame in frames)
+        entries = _outer(populations, populations, total, total, {zero: 1}, mod)
+        size = min(total, max(populations.values()))
+        square = size*size
+        dtype = np.result_type(*(frame['dtype'] for frame in frames))
+        item = dtype.itemsize
+        cache = q*item*entries
+        # Native pair contraction first retains two Gram matrices per charge.
+        # Processing a charge replaces those matrices by its q coefficient
+        # planes. Completed planes and remaining Grams share a q*entries
+        # bound (q >= 2); they are not two fully coexisting caches.
+        factor = max(_eigh_workspace(size, dtype.name), 3*item*square+8*size)
+        construction = max(2*item*entries+pair_workspace,
+                           cache+max(factor, 4*item*square))
+        # The evaluated complex matrices coexist, while each block's SVD and
+        # derivative buffers are released before processing the next block.
+        # A failed gesdd can retain its A/U/V in the exception traceback while
+        # the ordinary gesvd fallback runs; include that one fallback lifetime.
+        decomposition = max(_svd_workspace(size, size, 'complex128'),
+            _svd_workspace(size, size, 'complex128', 'gesvd')+48*square+8*size)
+        # NumPy promotes a real coefficient block for complex matmul; count
+        # that temporary too, rather than assuming a real cache stays real
+        # throughout a complex-ray evaluation.
+        gradient = max(decomposition, (16*q+64)*square+8*size)
+        stages['schmidt_construction'] = frame_bytes+construction
+        stages['schmidt_entropy_gradient'] = frame_bytes+cache+16*entries+gradient
+        detail['schmidt_cache_bytes_upper'] = cache
     return _finish(sum(r['payload_bytes'] for r in layouts),
         stages,
         runtime_bytes=runtime_bytes,
         load_workspace_bytes=max(r['load_workspace_bytes'] for r in layouts),
-        frame_bytes_upper=frame_bytes, n=int(n),
+        frame_bytes_upper=frame_bytes, n=int(n), **detail,
         scope='One cut and native finite-MPS MES search; no ground-state solve or additional cut.')

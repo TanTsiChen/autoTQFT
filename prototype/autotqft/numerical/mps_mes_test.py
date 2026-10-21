@@ -495,6 +495,7 @@ class AdversarialMPSMES(unittest.TestCase):
         from tenpy.linalg import np_conserved as npc
         from tenpy.networks.mps import MPS
         from tenpy.networks.site import BosonSite, SpinSite, SpinHalfFermionSite
+        from autotqft.numerical.states_test import independent_schmidt
         rng = np.random.default_rng(9140)
         cases = ([SpinSite(S=1)]*4, [SpinSite(S=1.5)]*4,
                  [BosonSite(Nmax=3)]*4, [SpinHalfFermionSite()]*4,
@@ -518,15 +519,16 @@ class AdversarialMPSMES(unittest.TestCase):
                 cutoff=0., unit_cell_width=len(sites)) for v in columns.T]
             seeds = rng.normal(size=(3, 4))+1j*rng.normal(size=(3, 4))
             for region in ([0, 1], list(range(0, len(sites), 2))):
-                with self.subTest(dimensions=dimensions, target=target, region=region):
-                    result = mps_mes.minimize_entropy(states, basis, region=region,
-                        initial=seeds, max_iterations=1, trunc_params=NO_DISCARD)
-                    for c, attempt in zip(seeds.T, result['attempts']):
-                        ray = columns@c; ray /= np.linalg.norm(ray)
-                        self.assertAlmostEqual(attempt['renyi2_nats'],
-                                               density_entropy(ray, basis, region), places=10)
-                    for state in result['frame']:
-                        np.testing.assert_array_equal(state.get_total_charge(only_physical_legs=True), target)
+                for n, reference in ((1, independent_schmidt), (2, density_entropy)):
+                    with self.subTest(dimensions=dimensions, target=target, region=region, n=n):
+                        result = mps_mes.minimize_entropy(states, basis, region=region, n=n,
+                            initial=seeds, max_iterations=1, trunc_params=NO_DISCARD)
+                        for c, attempt in zip(seeds.T, result['attempts']):
+                            ray = columns@c; ray /= np.linalg.norm(ray)
+                            self.assertAlmostEqual(attempt['entropy_nats'],
+                                                   reference(ray, basis, region), places=10)
+                        for state in result['frame']:
+                            np.testing.assert_array_equal(state.get_total_charge(only_physical_legs=True), target)
 
     def test_saved_cut_is_an_independent_input_for_mes_and_another_cut(self):
         rng = np.random.default_rng(777)
@@ -701,6 +703,12 @@ class NativeVonNeumannMES(unittest.TestCase):
                     columns[[i for i in range(16) if i.bit_count() != 2]] = 0
                 columns /= np.linalg.norm(columns, axis=0)
                 states = charged(columns, 4) if conserve else [native(v, basis) for v in columns.T]
+                if conserve:
+                    for i, state in enumerate(states):
+                        totals = np.zeros((4, 1), int)
+                        totals[0] = i+1
+                        totals[-1] = state.get_total_charge()-totals[0]
+                        state.gauge_total_charge(totals)
                 for state, scale in zip(states, (1.7, .6)):
                     state.norm *= scale
                 columns *= [1.7, .6]
@@ -709,7 +717,7 @@ class NativeVonNeumannMES(unittest.TestCase):
                         prepared = [mps.prepare_cut(s, basis, region=region,
                                     trunc_params=NO_DISCARD)[0] for s in states]
                         evaluate = mps_mes._von_neumann_objective(
-                            prepared, len(region), np.eye(2), 0.)
+                            prepared, len(region), np.eye(2))
                         x = rng.normal(size=4)
                         value, gradient = evaluate(x)
                         def reference(y):
@@ -731,14 +739,17 @@ class NativeVonNeumannMES(unittest.TestCase):
         columns[[i for i in range(16) if i.bit_count() != 2]] = 0
         states = charged(columns, 4)
         events = []
-        with patch.object(mps_mes, '_purity_tensor', side_effect=AssertionError('S2-only cache')):
+        with patch.object(mps_mes, '_purity_tensor', side_effect=AssertionError('S2-only cache')), \
+                patch.object(mps_mes, 'combine', wraps=mps_mes.combine) as combined:
             result = mps_mes.minimize_entropy(states, basis, region=[0, 2], n=1,
                 trunc_params=NO_DISCARD, starts=2, max_iterations=1, observer=events.append)
+        self.assertEqual(combined.call_count, len(states))  # Only the stable frame.
         self.assertEqual(result['n'], 1)
         self.assertTrue(all(not a['optimizer_success'] for a in result['attempts']))
         self.assertTrue(all('renyi2_nats' not in e for e in events))
         # Save/load ordinary frame MPS and coefficients; there is no optimizer session.
-        with tempfile.TemporaryDirectory() as root:
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(mps_mes, 'combine', wraps=mps_mes.combine) as combined:
             loaded = []
             for i, state in enumerate(result['frame']):
                 path = Path(root)/f'frame-{i}.h5'
@@ -746,6 +757,9 @@ class NativeVonNeumannMES(unittest.TestCase):
                 loaded.append(mps.load(path)[0])
             again = mps_mes.minimize_entropy(loaded, result['basis'],
                 region=list(range(result['bond'])), n=1, initial=result['coordinates'])
+        self.assertEqual(combined.call_count, len(states))
+        self.assertTrue(all(a['optimizer_success'] for a in again['attempts']))
+        self.assertGreater(sum(a['evaluations'] for a in again['attempts']), len(states))
         for c, a in zip(again['coordinates'].T, again['attempts']):
             self.assertNotIn('renyi2_nats', a)
             ray = mps_mes.combine(again['frame'], c)
@@ -756,19 +770,48 @@ class NativeVonNeumannMES(unittest.TestCase):
 
     def test_nearly_dependent_flat_span_and_single_ray(self):
         basis = basis_for([2]*4)
-        columns = np.zeros((16, 2)); columns[0] = 1.; columns[8, 1] = 1e-4
-        states = [native(v, basis) for v in columns.T]
-        evaluate = mps_mes._von_neumann_objective(states, 1, np.eye(2), 0.)
-        value, gradient = evaluate(np.array([1., -1., 0., 0.]))
-        self.assertAlmostEqual(value, 0., places=12)
-        np.testing.assert_allclose(gradient, 0., atol=1e-10)
-        result = mps_mes.minimize_entropy(states, basis, region=[0], n=1, starts=3)
-        for a in result['attempts']:
-            self.assertAlmostEqual(a['von_neumann_nats'], 0., places=11)
-            self.assertNotIn('isolated_stationary_minimum', str(a))
-        single = mps_mes.minimize_entropy(states[:1], basis, region=[0], n=1)
+        for delta in (.05, 1e-3, 1e-5, 1e-7):
+            with self.subTest(delta=delta):
+                columns = np.zeros((16, 2)); columns[0] = 1.; columns[8, 1] = delta
+                states = [native(v, basis) for v in columns.T]
+                cancelled = mps_mes.combine(states, [1., -1.], cutoff=0.)
+                self.assertAlmostEqual(mps.entropy(cancelled, basis, region=[0], n=1)['entropy_nats'], 0., places=12)
+                result = mps_mes.minimize_entropy(states, basis, region=[0], n=1, starts=3)
+                # Cache only the actual stable frame; do not inverse-whiten
+                # cached data from the nearly dependent original candidates.
+                evaluate = mps_mes._von_neumann_objective(result['frame'], 1, np.eye(2))
+                value, gradient = evaluate(np.array([1., -1., 0., 0.]))
+                self.assertAlmostEqual(value, 0., places=12)
+                np.testing.assert_allclose(gradient, 0., atol=1e-10)
+                for a in result['attempts']:
+                    self.assertAlmostEqual(a['von_neumann_nats'], 0., places=11)
+                    self.assertNotIn('isolated_stationary_minimum', str(a))
+        with patch.object(mps_mes, '_schmidt_coefficients', side_effect=AssertionError('No cache needed')):
+            single = mps_mes.minimize_entropy(states[:1], basis, region=[0], n=1)
         self.assertEqual(len(single['attempts']), 1)
         self.assertEqual(single['attempts'][0]['iterations'], 0)
+
+    def test_orthogonal_rays_with_nearly_coincident_schmidt_bases(self):
+        # The physical frame is well conditioned even though its left Schmidt
+        # union is nearly dependent. No inverse Gram or eigenvalue cutoff is safe.
+        from autotqft.numerical.states_test import independent_schmidt
+        basis = basis_for([2]*4)
+        rng = np.random.default_rng(429)
+        for delta in (.05, 1e-3, 1e-5, 1e-7):
+            columns = np.zeros((16, 2), np.complex128)
+            columns[0, 0] = 1.; columns[1, 1] = 1.; columns[9, 1] = 1j*delta
+            columns /= np.linalg.norm(columns, axis=0)
+            states = [native(v, basis) for v in columns.T]
+            evaluate = mps_mes._von_neumann_objective(states, 2, np.eye(2))
+            for _ in range(3):
+                x = rng.normal(size=4)
+                value, gradient = evaluate(x)
+                def reference(y):
+                    ray = columns @ (y[:2]+1j*y[2:])
+                    return independent_schmidt(ray/np.linalg.norm(ray), basis, [0, 1])
+                self.assertAlmostEqual(value, reference(x), places=12)
+                expected = [(reference(x+2e-6*e)-reference(x-2e-6*e))/4e-6 for e in np.eye(4)]
+                np.testing.assert_allclose(gradient, expected, atol=2e-9, rtol=2e-7)
 
     def test_default_s2_does_not_evaluate_s1(self):
         basis = basis_for([2]*4)

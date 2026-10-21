@@ -1,4 +1,4 @@
-"""Independent finite-matrix controls for square magnetic benchmark inputs.
+"""Independent finite-matrix controls for square benchmark conventions.
 
 Only the evaluator reads phase labels or reference spectra. Autonomous studies
 receive the prepared physical contract, not these checks or their answers.
@@ -6,6 +6,7 @@ receive the prepared physical contract, not these checks or their answers.
 
 from copy import deepcopy
 import importlib.util
+from itertools import combinations, product
 import math
 from pathlib import Path
 import unittest
@@ -85,6 +86,32 @@ def many_body_reference(one_body, indices, dimensions):
 
 
 class SquareMagneticInputs(unittest.TestCase):
+    def test_directed_hopping_requires_conjugation_when_reversed(self):
+        for case in ('case-003', 'case-015', 'case-018'):
+            with self.subTest(case=case):
+                source = load(ROOT / case / 'model.json')
+                source['instance'].update(shape=[2, 3], periodic=[False, False])
+                model = interpret(source)
+                actual = one_particle_contract(model)
+                np.testing.assert_allclose(actual, one_particle_reference(model),
+                                           atol=2e-15, rtol=0)
+                points = [tuple(map(int, model.geometry.position(*factor)))
+                          for factor in model.geometry.factors]
+                j, k = (points.index(p) for p in ((1, 0), (2, 1)))
+                # H[j,k] multiplies b_j^dagger b_k. For this displacement the
+                # Landau-gauge coefficient is -i exp(-pi/2), not its conjugate.
+                amplitude = -1j*math.exp(-math.pi/2)
+                self.assertAlmostEqual(actual[j, k], amplitude)
+                self.assertAlmostEqual(actual[k, j], amplitude.conjugate())
+
+                reversed_source = deepcopy(source)
+                for term in reversed_source['terms']:
+                    for operator in term['operators']:
+                        operator[2] = {'s0': 's1', 's1': 's0'}[operator[2]]
+                wrong = one_particle_contract(interpret(reversed_source))
+                np.testing.assert_allclose(wrong, actual.conj(), atol=2e-15, rtol=0)
+                self.assertGreater(np.max(np.abs(wrong - actual)), .4)
+
     def test_periodic_images_open_boundaries_and_flat_band(self):
         for shape, periodic in [([2, 2], [True, True]), ([2, 4], [True, True]),
                                 ([2, 5], [True, True]), ([3, 3], [True, True]),
@@ -170,6 +197,65 @@ class SquareMagneticInputs(unittest.TestCase):
         # last printed digit here (0.56393). Do not manufacture agreement by
         # changing hoppings or treating that printed value as an exact oracle.
         self.assertGreater(energies[2] - energies[0], .25)
+
+
+class SquareSpinInputs(unittest.TestCase):
+    def test_clockwise_chirality_and_counterclockwise_reference_mapping(self):
+        source = load(ROOT / 'case-005/model.json')
+        source['instance'].update(shape=[2, 2], periodic=[False, False])
+        scope = load(ROOT / 'case-005/physical_conditions.json')
+        model = interpret(source)
+        points = np.array([model.geometry.position(*factor)
+                           for factor in model.geometry.factors], dtype=float)
+        basis = list(product((0, 1), repeat=4))
+        identity = np.eye(len(basis))
+
+        def swap(a, b):
+            matrix = np.zeros_like(identity)
+            for column, ket in enumerate(basis):
+                bra = list(ket)
+                bra[a], bra[b] = bra[b], bra[a]
+                matrix[basis.index(tuple(bra)), column] = 1
+            return matrix
+
+        # Independently enumerate the four counterclockwise triangles of a
+        # physical square. No contract triangle patterns or Pauli expansion.
+        chirality = np.zeros(identity.shape, dtype=np.complex128)
+        for a, b, c in combinations(range(4), 3):
+            u, v = points[b] - points[a], points[c] - points[a]
+            if u[0]*v[1] - u[1]*v[0] < 0:
+                b, c = c, b
+            ab, bc = swap(a, b), swap(b, c)
+            chirality += .25j*(ab @ bc - bc @ ab)
+
+        def contract_matrix(j2, k):
+            document = deepcopy(source)
+            document['instance']['parameters'].update(J2=j2, K=k)
+            prepared = prepare_numerical_study(document, scope)
+            m = interpret(prepared['model'])
+            matrix = np.zeros(identity.shape, dtype=np.complex128)
+            for column, ket in enumerate(basis):
+                for bra, value in m.column(ket).items():
+                    matrix[basis.index(bra), column] = complex(value)
+            return matrix
+
+        # Prepared/Zhang point; Yang's J2=Jchi=0.5 in this clockwise template.
+        for j2, k in ((0, 1), (.5, -.5)):
+            with self.subTest(j2=j2, clockwise_k=k):
+                exchange = np.zeros_like(identity)
+                for a, b in combinations(range(4), 2):
+                    distance2 = np.sum((points[a] - points[b])**2)
+                    strength = 1 if distance2 == 1 else j2
+                    exchange += strength*(swap(a, b)/2 - identity/4)
+                actual = contract_matrix(j2, k)
+                np.testing.assert_allclose(actual, exchange - k*chirality, atol=1e-15, rtol=0)
+                reversed_chirality = contract_matrix(j2, -k)
+                np.testing.assert_allclose(reversed_chirality, actual.conj(), atol=1e-15, rtol=0)
+                self.assertGreater(np.max(np.abs(actual - reversed_chirality)), .4)
+                # Energy agreement cannot establish same-coordinate handedness.
+                np.testing.assert_allclose(eigh(actual, eigvals_only=True),
+                                           eigh(reversed_chirality, eigvals_only=True),
+                                           atol=2e-15, rtol=0)
 
 
 if __name__ == '__main__':

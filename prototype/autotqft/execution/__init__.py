@@ -4,12 +4,11 @@ import math
 from pathlib import PurePath
 import re
 
+from . import process_usage
+
 
 def _nonnegative(value):
-    try:
-        return value if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
-    except OverflowError:
-        return None
+    return value if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
 
 
 def _duration(value):
@@ -54,8 +53,9 @@ def command_cost(observation, *, backend):
         cpu_scope = ('Native PBS accounting is unqualified for whole-command CPU coverage; '
                      'scheduler_cpu_seconds may omit the confined payload and must not calibrate its cost.')
     threads = _nonnegative(observation.get('request', {}).get('threads'))
-    sampled = observation.get('process_usage', {})
-    if not isinstance(sampled, dict):
+    try:
+        sampled = process_usage.validate(observation.get('process_usage', {}))
+    except (ValueError, RecursionError):
         sampled = {}
     return {'name': observation.get('name', PurePath(observation.get('directory', observation.get('job', ''))).name),
             'status': observation.get('status'), 'command_finished': terminal,

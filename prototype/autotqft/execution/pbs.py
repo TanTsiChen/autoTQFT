@@ -397,7 +397,8 @@ if sys.platform == 'linux':
             _, status = os.waitpid(pid, 0)
         if os.WIFSIGNALED(status):
             signum = os.WTERMSIG(status)
-            signal.signal(signum, signal.SIG_DFL)
+            if signum not in (signal.SIGKILL, signal.SIGSTOP):
+                signal.signal(signum, signal.SIG_DFL)
             os.kill(os.getpid(), signum)
         os._exit(os.waitstatus_to_exitcode(status))
 '''+_EXEC_COMMAND
@@ -785,10 +786,8 @@ def _retained(cluster, directories, *, include_output):
             if usage_error:
                 raise usage_error
             if record.get('process-usage.json'):
-                value = json.loads(record['process-usage.json'])
-                if not isinstance(value, dict) or value.get('job_id') != row.get('job_id'):
-                    raise ValueError('Process observation belongs to another PBS job.')
-                row['process_usage'] = value
+                row['process_usage'] = process_usage.decode(
+                    record['process-usage.json'], job_id=row.get('job_id'))
         except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
             row['process_usage_error'] = control_error(error)
         records.append(row)

@@ -6,6 +6,7 @@ processes nor controls resource admission or the command's lifetime.
 """
 
 import json
+import math
 import os
 from pathlib import Path
 import threading
@@ -167,12 +168,46 @@ class ObserveProcess:
         self._write(finished=not any(error))
 
 
+def validate(value):
+    """Check the entire optional observation before any JSON consumer receives it."""
+    if not isinstance(value, dict):
+        raise ValueError('Expected a process observation object.')
+
+    def finite_numbers(item):
+        if isinstance(item, dict):
+            for child in item.values():
+                finite_numbers(child)
+        elif isinstance(item, list):
+            for child in item:
+                finite_numbers(child)
+        elif type(item) in (int, float):
+            try:
+                if math.isfinite(item):
+                    return
+            except OverflowError:
+                pass
+            raise ValueError('Process observation contains a non-finite number.')
+
+    # Unknown metadata also crosses the hosted JSON boundary. Checking only
+    # the projected counters would leave NaN/Infinity in the retained object.
+    finite_numbers(value)
+    for key in ('sampled_cpu_seconds', 'sampled_peak_rss_bytes'):
+        counter = value.get(key)
+        if counter is not None and (type(counter) not in (int, float) or counter < 0):
+            raise ValueError('Invalid sampled process counter: '+key)
+    return value
+
+
+def decode(raw, *, job_id=None):
+    value = validate(json.loads(raw))
+    if value.get('job_id') != job_id:
+        raise ValueError('Process observation belongs to another command.')
+    return value
+
+
 def read(path, *, job_id=None):
     """Optional telemetry must not invalidate a healthy original-job record."""
     try:
-        value = json.loads(Path(path).read_text())
-        if not isinstance(value, dict) or value.get('job_id') != job_id:
-            raise ValueError('Process observation belongs to another command.')
-        return value
+        return decode(Path(path).read_text(), job_id=job_id)
     except FileNotFoundError:
         return None

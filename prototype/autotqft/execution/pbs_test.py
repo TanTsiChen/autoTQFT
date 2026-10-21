@@ -104,6 +104,20 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
 
     @unittest.skipUnless(sys.platform == 'linux', 'Linux procfs observation.')
+    def test_generated_launcher_preserves_child_only_signal_exit(self):
+        for name, code, expected in (
+                ('zero', 'raise SystemExit(0)', 0),
+                ('seven', 'raise SystemExit(7)', 7),
+                ('term', 'import os,signal; os.kill(os.getpid(), signal.SIGTERM)', 143),
+                ('kill', 'import os,signal; os.kill(os.getpid(), signal.SIGKILL)', 137)):
+            with self.subTest(payload=name):
+                directory = self.submit(name=name, code=code)
+                observed = pbs.inspect(self.cluster, directory)
+                self.assertEqual(observed['command_exit']['exit_code'], expected)
+                self.assertEqual(observed['status'], 'completed' if expected == 0 else 'failed')
+                self.assertNotIn('Traceback', Path(directory, 'output.log').read_text())
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Linux procfs observation.')
     def test_generated_launcher_observes_payload_and_waited_children(self):
         code = '''import subprocess,sys,time
 buffer=bytearray(8*1024**2)

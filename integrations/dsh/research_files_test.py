@@ -17,6 +17,46 @@ from research_files import Files
 from autotqft.execution import local
 
 
+def check_optional_telemetry_replies(case, job, job_id):
+    """Use the actual file-owner CLI and the host's strict JSON parser."""
+    checkout = Path(__file__).resolve().parents[2]
+    config = case.root/'hosted-observation.json'
+    config.write_text(json.dumps(case.config))
+    original = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
+    for literal in ('2.5', 'NaN', 'Infinity', '-Infinity', '1e309', str(10**400)):
+        for nested in (False, True):
+            with case.subTest(counter=literal, nested=nested):
+                telemetry = ('{"job_id":'+json.dumps(job_id)
+                    +',"sampled_cpu_seconds":'+('2.5' if nested else literal)
+                    +',"sampled_peak_rss_bytes":1234'
+                    +(',"extra":[{"counter":'+literal+'}]' if nested else '')+'}')
+                (job/'process-usage.json').write_text(telemetry)
+                for operation, arguments in (('job', {'name': job.name}), ('usage', {})):
+                    reply = subprocess.run([sys.executable, '-B',
+                        str(checkout/'integrations/dsh/research_files.py'), str(config)],
+                        input=json.dumps({'operation': operation, 'arguments': arguments}),
+                        env=dict(os.environ, PYTHONPATH=str(checkout/'prototype')),
+                        capture_output=True, text=True, check=True, timeout=15)
+                    parsed = subprocess.check_output(['node', '-e',
+                        "process.stdout.write(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8'))))"],
+                        input=reply.stdout, text=True, timeout=15)
+                    result = json.loads(parsed)['result']
+                    cost = result['cost'] if operation == 'job' else result['jobs'][0]
+                    case.assertEqual(result['status'], 'completed' if operation == 'job' else 'complete')
+                    case.assertEqual(cost['cpu_slot_seconds'], 8)
+                    if literal == '2.5':
+                        case.assertEqual(cost['sampled_cpu_seconds'], 2.5)
+                        case.assertIsNotNone(cost['process_observation'])
+                    else:
+                        case.assertIsNone(cost['sampled_cpu_seconds'])
+                        case.assertIsNone(cost['process_observation'])
+                        if operation == 'job':
+                            case.assertNotIn('process_usage', result)
+                            case.assertIn('process_usage_error', result)
+                case.assertEqual((job/'process-usage.json').read_text(), telemetry)
+    case.assertEqual({name: (job/name).read_bytes() for name in original}, original)
+
+
 def linux_arguments_fixture(root):
     """Exercise the real launcher/child environment; do not emulate namespaces."""
     launcher = Path(root) / "bwrap arguments 'quoted'"
@@ -76,6 +116,14 @@ class FileResearchTest(unittest.TestCase):
             time.sleep(0.05)
         self.files.job(name, stop=True)
         self.fail('Command did not finish.')
+
+    def test_optional_telemetry_preserves_strict_hosted_job_and_usage(self):
+        job = self.pool/'jobs'/'original'; job.mkdir()
+        (job/'request.json').write_text(json.dumps(dict(cwd=str(self.workspace),
+            command=[sys.executable, 'work.py'], env={}, memory_bytes=1024, threads=2)))
+        (job/'state.json').write_text(json.dumps(dict(status='completed',
+            usage={'elapsed_seconds': 4, 'user_cpu_seconds': 1, 'system_cpu_seconds': 0})))
+        check_optional_telemetry_replies(self, job, None)
 
     def test_paths_are_exact_and_originals_are_not_copied(self):
         self.assertIn('physical', self.files.read(str(self.input))['text'])

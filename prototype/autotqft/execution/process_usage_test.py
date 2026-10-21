@@ -102,6 +102,17 @@ class ProcessUsageTest(unittest.TestCase):
             self.assertTrue(result['elapsed_complete'])
             self.assertIsNone(result['sampled_cpu_seconds'])
             self.assertIsNone(result['sampled_peak_rss_bytes'])
+            self.assertIsNone(result['process_observation'])
+            json.dumps(result, allow_nan=False)
+
+    def test_nonfinite_optional_metadata_does_not_escape_cost_projection(self):
+        for value in (float('nan'), float('inf'), float('-inf'), 10**400):
+            result = command_cost(dict(status='completed', request={'threads': 2},
+                usage={'elapsed_seconds': 4}, process_usage={
+                    'sampled_cpu_seconds': 2.5, 'extra': [{'counter': value}]}), backend='local')
+            self.assertEqual(result['cpu_slot_seconds'], 8)
+            self.assertIsNone(result['process_observation'])
+            json.dumps(result, allow_nan=False)
 
 
 if __name__ == '__main__':

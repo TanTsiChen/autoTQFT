@@ -181,6 +181,35 @@ A small-state or one-bond measurement does not qualify arbitrary larger-bond
 cost. The current controls and remaining cost/consumer scope are
 tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
 
+For several candidate rays, `mps_moments.second_moment(bra, mpo, ket, terms,
+shift=energy_shift)` measures the raw bilinear element of `(H-energy_shift)**2`
+between the original MPS. It includes both stored norms, unlike normalized-ray
+`variance`. Native `MPS.norm` is real; encode complex phases in the tensors
+(public `mps_mes.combine` does this), not in complex norm metadata. This keeps
+the overlap, Hamiltonian and second-moment matrices in the same convention.
+Use one common real shift near the energies of interest. The method
+reuses the same local-product contraction, without forming a coherent sum,
+applying H to an MPS or truncating. Native `MPO.variance` remains an alternative
+for an individual state; this pairwise route is not an automatic replacement.
+
+Together with the overlap and Hamiltonian matrices, these second moments allow
+full physical residuals of Ritz combinations to be evaluated in coefficient
+space. A small residual of the projected eigenproblem does not measure leakage
+outside that span. Function help gives the formula. Keep complex values and
+`sum_abs_terms` as numerical diagnostics; no clipping, physical acceptance bar
+or ground-space count is imposed. Ill-conditioned combinations can amplify
+matrix-element error and still need suitable independent checks. Accuracy of
+a selected span does not establish coverage of the lowest states.
+
+Plan a chosen pair using
+`mps_memory.local_second_moment_requirements(bra_or_path, mpo, ket_or_path, terms)`.
+It accounts for both states and their actual charge blocks. Other states or
+concurrent pairs retained by the caller need their actual combined occupation;
+do not sum the workspaces of sequential matrix entries. These tools support
+the subspace-accuracy investigation in [#328](https://github.com/TanTsiChen/autoTQFT/issues/328),
+without qualifying a particular candidate manifold or requiring this diagnostic
+for every study.
+
 
 ## Regional entropy and rearrangement
 

@@ -140,6 +140,60 @@ class LowSpaceQuality(unittest.TestCase):
         self.assertLess(abs(measured['variance']-expected), 1e-11)
         self.assertLess(abs(native_variance-expected), 1e-11)
 
+    def test_full_ritz_residuals_from_original_nonorthogonal_rays(self):
+        # This mirrors the retained-span consumer: an internally exact Ritz
+        # solve cannot measure leakage outside its supplied approximate span.
+        columns = np.column_stack((self.columns[:, 0]+.09j*self.columns[:, -1],
+            .2*self.columns[:, 0]+self.columns[:, 1]+.12*self.columns[:, -2]))
+        columns *= np.array([1.3, .7j])
+        block = self.full[np.ix_(self.rows, self.rows)]
+        with tempfile.TemporaryDirectory() as temporary:
+            states = self.retained(columns, Path(temporary))
+            gram, compressed = self.matrices(states)
+            ritz, coefficients = eigh(compressed, gram)
+            shift = float(ritz[0])
+            moments = np.array([[mps_moments.second_moment(
+                a, self.model.H_MPO, b, self.terms, shift=shift)['second_moment']
+                for b in states] for a in states])
+        centered = compressed-shift*gram
+        for energy, c in zip(ritz, coefficients.T):
+            delta = energy-shift
+            residual2 = np.vdot(c, (moments-2*delta*centered+delta**2*gram) @ c)
+            ray = columns @ c
+            residual = block @ ray-energy*ray
+            self.assertLess(np.linalg.norm(compressed @ c-energy*gram @ c), 1e-12)
+            self.assertGreater(residual2.real, .01)
+            self.assertLess(abs(residual2-np.vdot(residual, residual)), 2e-11)
+
+    def test_cross_moments_resolve_small_and_conditioned_residuals(self):
+        # Exact eigenstates, small physical leakage, and an overlapping frame
+        # check cancellation against full ED. This is not a qualification of
+        # arbitrarily ill-conditioned coefficient combinations.
+        block = self.full[np.ix_(self.rows, self.rows)]
+        for contamination, separation in ((0., 1.), (1e-4, 1.), (.1, .05)):
+            with self.subTest(contamination=contamination, separation=separation):
+                a = self.columns[:, 0]+contamination*self.columns[:, -1]
+                b = self.columns[:, 1]+contamination*self.columns[:, -2]
+                columns = np.column_stack((a, a+separation*b))
+                with tempfile.TemporaryDirectory() as temporary:
+                    states = self.retained(columns, Path(temporary))
+                    gram, compressed = self.matrices(states)
+                    ritz, coefficients = eigh(compressed, gram)
+                    shift = float(ritz[0])
+                    moments = np.array([[mps_moments.second_moment(
+                        a, self.model.H_MPO, b, self.terms, shift=shift)['second_moment']
+                        for b in states] for a in states])
+                for energy, c in zip(ritz, coefficients.T):
+                    delta = energy-shift
+                    measured = np.vdot(c, (moments-2*delta*(compressed-shift*gram)
+                                          +delta**2*gram) @ c)
+                    ray = columns @ c
+                    residual = block @ ray-energy*ray
+                    expected = np.vdot(residual, residual)
+                    self.assertLess(abs(measured-expected), 2e-11)
+                    if contamination:
+                        self.assertGreater(expected.real, 1e-8)
+
     def test_nearly_repeated_low_energy_ray_can_add_only_a_high_direction(self):
         theta = .02
         columns = np.column_stack((self.columns[:, 0], self.columns[:, 1],

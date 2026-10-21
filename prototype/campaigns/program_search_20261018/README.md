@@ -289,6 +289,8 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     counterexample needs c ≥ 24. At c = 24, Rounds 35–36 prove L on D24⁺, E8³ and E8 ⊕ D16⁺ and reduce
     `LHoldsAt 24` to the remaining Niemeier lattices with roots and Leech; Round 38 shows frame
     representations alone cannot bound the sign kernel (verified on v4.35).
+    On N(A1^24), Rounds 39–40 prove the diagonal (sign-only) case r ≤ 15 in a Lean model with the
+    trio of octads attaining 15; five M24 permutation-image types remain open there.
     `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at

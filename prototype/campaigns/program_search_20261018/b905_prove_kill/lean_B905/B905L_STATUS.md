@@ -2349,3 +2349,27 @@ lemmas; typed `D24plus` phase lemmas; `ZMod 2` case split by `decide`; one `simp
 Open at charge 24: the other Niemeier lattices with roots and Leech (`Remaining24'`); no
 counterexample has been found.
 
+## Rounds 39–40: `N(A1^24)` — toral structure and the diagonal case (2026-10-21)
+
+* Round 39 (`B905L_R39_*`): `R39.typeZero_toral_iff` (an element with trivial `S` is type zero
+  iff its toral vector is singular), `R39.rank_le_singular_add_image` (`r = dim T + dim E`, `T`
+  totally singular), the Lean model `A1_24 : GramData 24` from the extended Golay code,
+  `R39.golay_minWeight`, and `R39.a1_isometry_monomial` / `R39.a1_lifted_monomial` /
+  `R39.a1Sign_isometry` (every isometry and every lifted `S` is a signed frame permutation;
+  every sign change is an isometry).
+* Round 40 (`B905L_R40_*`): in the `Q_8^24/C` model of diagonal actions,
+  `B905.R40.model_diag_rank_le_15` (`r ≤ 15`) and `B905.R40.model_diag_trio_sharp` (the trio of
+  three disjoint octads attains 15), via the general support bound
+  `finrank_le_finrank_Dsp_add` and `golay_diag_bound`.  The identification of the project's
+  diagonal `LiftedAction`/`TypeZero` on `A1_24` with this model is checked in Python only.
+  Aristotle's exact M24 enumeration (all 7507 elementary abelian subgroups of a Sylow
+  2-subgroup; Python, not Lean) leaves five permutation-image types — one 2B involution, one 2A
+  involution, a fixed-point-free `2²` of 2A involutions, the `2³` with orbits `2⁸4²`, the `2⁴`
+  with orbits `2⁸8` — where the coarse bound gives 16–17; these are the remaining places for a
+  counterexample on `N(A1^24)` (Round 41 in progress).
+
+Local Lean v4.35 verification: all five modules build; `#print axioms` for the ten theorems named
+above lists only `propext`, `Classical.choice`, `Quot.sound`.  Port edits: the Golay
+minimum-weight `decide +kernel` (4096 messages, > 14 GB) and `signE_z` split into 16 and 24
+lemmas; `try` on a no-progress `simp only`.
+

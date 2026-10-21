@@ -134,6 +134,43 @@ supervise(step, state, follow=count > 0)
             result = invocation.supervise(lambda: {'status': 'delivered'}, state)
         self.assertEqual(result['status'], 'delivered')
 
+    def test_suspended_controller_rechecks_absolute_deadline_after_wake(self):
+        state = self.root/'suspended.json'
+        state.write_text(json.dumps({'status': 'research_pending', 'review_at': 1600.}))
+        clock, sleeps, visits = [1000.], [], []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            # The relative timer runs only while awake; wall time additionally
+            # advances through one hour of system suspend during its first wait.
+            clock[0] += seconds + (3600. if len(sleeps) == 1 else 0.)
+        def step():
+            visits.append(clock[0])
+            return {'status': 'delivered'}
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+                patch.object(invocation.time, 'sleep', side_effect=sleep):
+            result = invocation.supervise(step, state)
+        self.assertEqual(result['status'], 'delivered')
+        self.assertEqual(len(visits), 1)
+        self.assertLessEqual(visits[0] - 4600., 30.)
+        self.assertEqual(len(sleeps), 1)
+
+    def test_backward_clock_change_does_not_review_before_saved_deadline(self):
+        state = self.root/'clock-adjusted.json'
+        state.write_text(json.dumps({'status': 'research_pending', 'review_at': 1060.}))
+        clock, sleeps, visits = [1000.], [], []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds - (120. if len(sleeps) == 1 else 0.)
+        def step():
+            visits.append(clock[0])
+            return {'status': 'delivered'}
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+                patch.object(invocation.time, 'sleep', side_effect=sleep):
+            result = invocation.supervise(step, state)
+        self.assertEqual(result['status'], 'delivered')
+        self.assertEqual(visits, [1060.])
+        self.assertGreater(len(sleeps), 1)
+
     def test_callback_failure_replaces_stale_pending_without_stopping_original_job(self):
         job = self.submit('surviving-review', "import time;time.sleep(.15);print('original completed')")
         path = self.root/'continuation.json'

@@ -270,7 +270,12 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
             delay = previous['review_at'] - time.time()
             if delay > 0:
                 if follow:
-                    time.sleep(delay)
+                    # Relative sleeps may exclude system suspend. Recheck the
+                    # retained wall-clock deadline after bounded local waits;
+                    # this does not poll remote jobs or invoke the researcher.
+                    while delay > 0:
+                        time.sleep(min(delay, 30.))
+                        delay = previous['review_at'] - time.time()
                 elif previous.get('inference_retry'):
                     return previous
         result = None

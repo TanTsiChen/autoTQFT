@@ -3324,6 +3324,13 @@ next action in the existing pause record. The next invocation receives that
 same-role handoff and checks original jobs and changed output first; full notes
 and method help remain available on demand. There is no automatic stage
 classifier, walltime stop or numerical accuracy change in this mechanism.
+The caller retains an absolute wall-clock review time and rechecks it during
+local sleep segments of at most 30 seconds. This prevents a long relative wait
+from delaying an overdue review after controller suspend, and honors the saved
+deadline after a clock correction. It neither wakes a suspended computer nor
+polls jobs or invokes inference during those local checks. Accepted remote
+calculations continue independently; the agent-selected interval is unchanged.
+
 Network-access waiting is not a scientific review decision and must not be
 scheduled with `research_pause`.
 

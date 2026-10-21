@@ -43,10 +43,11 @@ other jobs. Previously completed originals are not rewritten or resubmitted.
 Validation at the initial development checkpoint
 
 The 70-case PBS control run and 157-case local/file-host runs pass, each with
-one optional Numba test skipped in this environment. Seven added process and
+one optional Numba test skipped in this environment. Eight added process and
 retained-reader controls pass. They cover thread-created children, reparenting,
 PID reuse, unrelated processes, sequential versus concurrent RSS, unavailable
-observations, malformed optional telemetry and direct/hosted agreement. The
+observations, malformed/oversized optional counters, deeply nested telemetry
+and direct/hosted agreement. The
 qualified full-chain development selection, lifecycle inventory and diff check
 pass. These checks do not rerun scientific testset or research campaigns.
 

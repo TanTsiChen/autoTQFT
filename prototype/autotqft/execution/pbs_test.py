@@ -86,7 +86,7 @@ elif name=='qdel': (root/'cancelled').touch()
     def test_optional_process_observation_preserves_original_completion(self):
         directory = Path(self.submit())
         before = pbs.inspect(self.cluster, str(directory))
-        for raw in ('broken', json.dumps({'job_id': '99.other'})):
+        for raw in ('broken', json.dumps({'job_id': '99.other'}), '['*2000+'0'+']'*2000):
             (directory/'process-usage.json').write_text(raw)
             observed = pbs.inspect(self.cluster, str(directory))
             self.assertEqual(observed['command_exit'], before['command_exit'])

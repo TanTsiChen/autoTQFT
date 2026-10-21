@@ -93,6 +93,16 @@ class ProcessUsageTest(unittest.TestCase):
             self.assertEqual(cost['sampled_cpu_seconds'], result['sampled_cpu_seconds'])
             self.assertIn('non-atomic', cost['process_observation']['scope'])
 
+    def test_invalid_optional_counters_do_not_discard_elapsed_or_cpu_slot_time(self):
+        for value in (2**4096, True, -1, float('nan'), float('inf'), [], 'bad'):
+            result = command_cost(dict(status='completed', request={'threads': 2},
+                usage={'elapsed_seconds': 4}, process_usage={
+                    'sampled_cpu_seconds': value, 'sampled_peak_rss_bytes': value}), backend='local')
+            self.assertEqual(result['cpu_slot_seconds'], 8)
+            self.assertTrue(result['elapsed_complete'])
+            self.assertIsNone(result['sampled_cpu_seconds'])
+            self.assertIsNone(result['sampled_peak_rss_bytes'])
+
 
 if __name__ == '__main__':
     unittest.main()

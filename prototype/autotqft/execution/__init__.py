@@ -6,7 +6,10 @@ import re
 
 
 def _nonnegative(value):
-    return value if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
+    try:
+        return value if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
+    except OverflowError:
+        return None
 
 
 def _duration(value):

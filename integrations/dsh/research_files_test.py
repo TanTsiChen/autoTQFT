@@ -223,11 +223,12 @@ class FileResearchTest(unittest.TestCase):
             command=[sys.executable, 'work.py'], memory_bytes=64*1024**2, threads=2)))
         (job/'state.json').write_text(json.dumps(dict(status='completed', usage={'elapsed_seconds': 4})))
         path = job/'process-usage.json'
-        path.write_text('broken')
-        observed = self.files.job(job.name)
-        self.assertEqual(observed['status'], 'completed')
-        self.assertIn('process_usage_error', observed)
-        self.assertEqual(observed['cost']['cpu_slot_seconds'], 8)
+        for raw in ('broken', '['*2000+'0'+']'*2000):
+            path.write_text(raw)
+            observed = self.files.job(job.name)
+            self.assertEqual(observed['status'], 'completed')
+            self.assertIn('process_usage_error', observed)
+            self.assertEqual(observed['cost']['cpu_slot_seconds'], 8)
         path.write_text(json.dumps(dict(job_id=None, sampled_cpu_seconds=2.5,
                                        sampled_peak_rss_bytes=1234, scope='sampled')))
         direct = local.inspect(job)['cost']

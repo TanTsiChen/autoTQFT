@@ -789,7 +789,7 @@ def _retained(cluster, directories, *, include_output):
                 if not isinstance(value, dict) or value.get('job_id') != row.get('job_id'):
                     raise ValueError('Process observation belongs to another PBS job.')
                 row['process_usage'] = value
-        except (OSError, ValueError, subprocess.SubprocessError) as error:
+        except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
             row['process_usage_error'] = control_error(error)
         records.append(row)
     return records

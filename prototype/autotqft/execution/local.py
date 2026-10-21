@@ -265,7 +265,7 @@ def inspect(job):
     try:
         if observed := process_usage.read(job/'process-usage.json'):
             result['process_usage'] = observed
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         result['process_usage_error'] = str(error)
     result['cost'] = command_cost(result, backend='local')
     return result

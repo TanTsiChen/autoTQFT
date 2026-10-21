@@ -102,6 +102,18 @@ and the supplied denominator. The file host's `usage()` uses this path; job
 inspection still supplies bounded output. Malformed records are isolated per
 original, including valid JSON with unusable field shapes.
 
+Whole-command CPU coverage is not established by either backend's raw counters.
+`executor_cpu_seconds` preserves local OS waited-child accounting;
+`scheduler_cpu_seconds` preserves native PBS accounting. In particular, a Linux
+confined command can finish with substantial payload CPU use while its outer
+launcher contributes almost none to these counters. `measured_cpu_seconds`
+therefore remains unknown, with the limitation in `cpu_measurement_scope`.
+Local `usage` retains its original user/system CPU fields and `max_rss_bytes`;
+the latter is a child high-water mark, not concurrent process-tree peak memory.
+Complete elapsed/CPU-slot observations do not qualify either payload measure.
+This interpretation also applies when rereading completed originals; it changes
+neither their retained bytes nor command execution, confinement or lifetime.
+
 Costs inform checkpoint decisions alongside scientific evidence. Research owns
 whether a further computation can resolve an important uncertainty and whether
 to continue, change method or subject, or deliver a scoped assessment. Explicit

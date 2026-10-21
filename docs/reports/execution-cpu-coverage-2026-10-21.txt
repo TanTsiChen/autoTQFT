@@ -1,0 +1,88 @@
+Execution CPU observation coverage — 21 October 2026
+
+Issue #246 owns whole-command accounting qualification. On main 15c9eb519,
+PBS already keeps unqualified native cput separate from measured CPU. The
+local owner still promoted OS waited-child CPU into measured_cpu_seconds.
+Actual Linux confined receiving reproduces the analogous local defect.
+
+Three small native PBS originals completed with exit0. Each requested two
+CPUs and 256 MiB through fresh common physical/native placement, using the
+existing authority and qualified runtime. These are qualification demands,
+not scientific defaults. One used ordinary Files.run; another compared the
+same payload directly and through the unchanged Files.command confinement;
+the third exercised actual local Files.run/inspect inside its PBS allocation.
+The bounded local-backend test is not a scientific route around PBS.
+
+The payload allocates/touches 32 MiB in its parent and each of two children,
+keeps all three buffers alive at a barrier, waits for both children and does
+about two CPU seconds per process. Original self/child usage is retained.
+
+                                       Outside/claimed CPU   Payload CPU
+Direct command, outside wait4             6.302095 s          6.294363 s
+Confined command, outside wait4           0.003328 s          6.286245 s
+Actual local owner, direct and hosted     0.428667 s          6.551391 s
+
+Payload CPU above sums the foreground process's self and waited-child
+observations. It is a known closed control, not a guarantee about arbitrary
+unreaped/background process trees. Small extra direct-launcher CPU is expected.
+The local value includes its bootstrap; it is not simply the bubblewrap-only
+value. Its original elapsed/slot-time remains useful independently of CPU.
+
+The tested owner exposes a service-wide cgroup, not a distinct per-job group.
+Its counters cannot be relabelled as this command's usage. Confined cgroup
+namespace identity alone also cannot establish a dedicated accounting group.
+Outside max RSS is likewise not a sum of concurrent resident processes:
+the direct wait4 high-water mark was 50356224 bytes, while the three simultaneously
+touched buffers total 100663296 bytes. This is not an aggregate-RSS measurement.
+
+These observations rule out two simple repairs: merely wrapping confinement
+in outside wait4, or consuming the visible service cgroup as a per-job counter.
+Linux getrusage includes waited descendants only through the corresponding
+wait chain; its child max RSS is a largest-child value. Bubblewrap's monitor
+can return the foreground exit notification before reaping its sandbox init.
+The observed result is consistent with that boundary; the native control,
+not an assertion about every deployment, establishes the failure here.
+References: https://man7.org/linux/man-pages/man2/getrusage.2.html and
+https://github.com/containers/bubblewrap/blob/main/bubblewrap.c
+
+Finite correction
+
+The common cost interpreter preserves local raw CPU as executor_cpu_seconds,
+alongside existing PBS scheduler_cpu_seconds. measured_cpu_seconds remains
+unknown until the required coverage is established. The scope explains the
+local limitation; invalid or overflowing raw sums remain unknown. Original
+usage fields, elapsed/slot-time, completeness and scientific outcomes are
+separate. Direct and hosted readers consume the same interpretation, including
+completed originals. No command launcher, confinement, stop behavior, lifetime,
+scientific setting, site configuration or scheduling policy changes.
+
+Validation and remaining scope
+
+The new retained-record consumer control fails on the base interpretation.
+It covers zero, small positive and ordinary positive CPU, missing/invalid
+components, overflow, direct/hosted parity and unchanged complete slot-time.
+All 99 file-host/PBS tests and four selected direct-executor tests pass. The
+public corrected cost reader and aggregate reinterpret the exact retained
+native local observation, preserving its elapsed/slot-time and raw CPU.
+The full-chain gate passes in its qualified environment. Its initial run in
+the numerical environment failed one category-identity expectation because its
+exact based-ring identity runtime is unavailable. The same control fails on
+the unchanged base there and passes in the qualified full-chain environment.
+That first failure remains part of the validation.
+
+After all three native originals completed, three SSH connection attempts for
+a fresh corrected-owner read timed out. Access recovered on the fourth attempt.
+The actual corrected local owner, hosted job reader and usage aggregate agree:
+executor CPU remains 0.428667 seconds, measured CPU is unknown and slot-time is
+unchanged. All three original PBS direct/hosted views also agree; 31 retained
+files remain unchanged. The staged code closure is byte-checked against this
+repair. No payload was resubmitted or cancelled.
+Final common-gate/publication outcomes are recorded with the PR evidence.
+
+This fixes an interpretation defect, not whole-payload CPU/RSS measurement.
+Issue #246 remains open. A future measurement path must qualify its actual
+process denominator, child/session behavior and RSS aggregation through the
+unchanged scientific caller, preserving unknown/partial cases. No requirement
+for administrator labels, queues or a privileged monitoring service follows.
+Scientific identification and checkpoint decisions continue independently;
+neither missing measurements nor this small control limits research budgets.

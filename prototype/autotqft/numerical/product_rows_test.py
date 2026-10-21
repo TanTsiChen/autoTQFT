@@ -154,6 +154,18 @@ class CompiledProducts(unittest.TestCase):
         self.assertEqual((action@values).dtype, np.dtype('float64'))
         np.testing.assert_allclose(action@values, h.action()@values, atol=1e-13, rtol=0)
 
+    def test_charge_changing_products_cancel_before_compilation(self):
+        doc = chain('spin_one', 9)
+        doc['terms'] = [{'id': op, 'domain': 'bonds', 'coefficient': 1,
+                         'operators': [['q', op, 'a'], ['q', op, 'b']]}
+                        for op in ('x', 'y')]
+        h = Hamiltonian(interpret(doc))
+        action, rows = h.sector([[-1, 0, 1]]*9, [0])
+        self.assertGreaterEqual(len(rows), 1024)
+        values = np.random.default_rng(281).normal(size=(len(rows), 2))
+        full = np.zeros((h.basis.dimension, 2)); full[rows] = values
+        np.testing.assert_allclose(action@values, (h.action()@full)[rows], atol=2e-13, rtol=0)
+
 
 if __name__ == '__main__':
     unittest.main()

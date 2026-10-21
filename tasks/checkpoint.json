@@ -6,18 +6,21 @@
     "Implemented common optional Linux process sampling for local/PBS and direct/hosted observations. Sampled CPU and non-atomic concurrent-RSS sums remain separate from complete accounting.",
     "Portable controls and qualified full-chain development selection pass. Original command records survive missing, invalid or mismatched optional telemetry.",
     "Received current merged status of416,422,424; the424 integration did not alter its reviewed numerical implementation.",
-    "Implementation head64793734e passes113 Linux CI controls (one optional Numba skip), four native PBS originals, actual confined/direct/hosted receiving, a bounded observation-cost comparison and six affected Linux stop/lifetime controls."
+    "Implementation head64793734e passes113 Linux CI controls (one optional Numba skip), four native PBS originals, actual confined/direct/hosted receiving, a bounded observation-cost comparison and six affected Linux stop/lifetime controls.",
+    "Independent reviews of427 exposed three distinct failures:435/438 non-finite optional telemetry,436 mandatory-original rejection,437 child-only SIGKILL. Implementation f1323c5b5 repairs them;241 affected tests pass with five platform/optional skips, including actual file-owner/strict Node JSON controls. Required Linux CI now includes the missed cases.",
+    "User-authorized merge433 is complete at d74604d965b199d65a0602295a2ee11854be5e3a; both independent no-findings reviews,46 receiving tests and merged CI pass.431 is closed. Matching receiver/remote adapters are still required for deployment."
   ],
   "remaining": [
-    "Receive independent review of PR427 before merging; native producer receiving is complete at its finite sampled-observation scope.",
+    "Publish and inspect Linux CI for the corrected427 head, then receive independent review before merging. Two new site-staging attempts timed out before submission; child-only SIGKILL site receiving remains unqualified, distinct from prior producer controls.",
     "Retain246 for complete payload CPU and exact concurrent-memory coverage, beyond these useful but incomplete observations.",
-    "Scientific owners continue015/006/set1-004/018 identification and original line04 work. Receive their next meaningful outputs without duplicating originals.",
+    "Scientific owners continue015/006/set1-004 identification and receive fresh017/018 evidence with its finite limits. All six exploratory lines have finite completed outcomes; retain333 historical conclusions and actual feedback without duplicating originals.",
+    "Keep432 open for the unrelated baseline ordinary-positive versus identity-terminal test assertion exposed by the broader full-chain gate.",
     "Next general throughput work uses actual costs and meaningful scientific checkpoints, not reduced budgets or a second scheduler."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Provide bounded, truthful actual-payload observations for resource planning across all scientific callers.",
-    "alternative": "Line04 completion and history333 receiving remain important, but proceed at original owners while this shared implementation advances.",
-    "ending_condition": "Finite implementation, affected actual callers and observation-cost controls are received; hand the concrete PR to independent review without claiming complete CPU/exact peak memory or scientific release.",
-    "next_decision": "Evaluate whether the received observations resolve a real command-estimation uncertainty before extending accounting machinery."
+    "selected_outcome": "Repair the three independently reproduced shared-observation regressions before accepting the sampling increment.",
+    "alternative": "Scientific checkpoint integration and numerical identification remain the next capability work; they do not justify accepting known failures in shared job observations.",
+    "ending_condition": "Publish the focused repair and its direct/hosted/Linux validation, explicitly retaining the unavailable site check and independent-review handoff.",
+    "next_decision": "Receive independent review of427, then prioritize meaningful scientific checkpoints and actual numerical feedback over further accounting expansion."
   }
 }

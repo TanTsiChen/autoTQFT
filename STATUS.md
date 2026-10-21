@@ -9,9 +9,15 @@ remains in the [checkpoint](tasks/checkpoint.json),
 
 The [command process sampling increment](docs/reports/command-process-sampling-2026-10-21.txt)
 adds optional Linux descendant CPU/RSS observations to the common local/PBS
-cost reader. Linux CI, the full-chain development gate and four bounded native
-PBS originals pass, including actual confined callers and affected stop controls.
-Independent review is pending. Samples remain distinct from complete payload
+cost reader. The initial Linux CI and four bounded native PBS originals cover
+actual confined callers and selected stop controls. Independent review then
+identified three regressions (#435/#438, #436, #437). The repair preserves
+child-only SIGKILL status, rejects non-finite optional records and restores
+mandatory-request isolation; 241 affected tests pass with five platform/optional
+skips. Linux CI includes the newly exposed failures. Fresh site receiving was
+blocked during SSH staging, before submission; the corrected head still needs
+independent review. The broader full-chain gate exposes the unchanged baseline
+assertion tracked in #432. Samples remain distinct from complete payload
 accounting, so #246 stays open and no scientific allocation or stopping policy
 is changed.
 

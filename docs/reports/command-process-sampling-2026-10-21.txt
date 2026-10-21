@@ -123,3 +123,46 @@ This closes the finite producer receiving needed for independent PR review.
 The draft still awaits that review; complete payload CPU and exact concurrent
 peak-memory accounting remain open under #246. The source, original operational
 records and bounded-control outputs are retained outside the checkout.
+
+Independent review and bounded repairs
+
+Two reviews of a04a7ef35 reproduced three distinct regressions. Issues #435 and
+#438 describe the same non-finite optional-telemetry failure; #436 covers
+weakened mandatory-request rejection, and #437 covers child-only SIGKILL.
+The prior controls did not qualify these cases. In particular, the required CI
+selection omitted the existing hosted mandatory-record adverse control.
+
+Implementation f1323c5b53630b95525fa3029d059f12712b5b29 addresses these findings:
+- The generated PBS observer does not install handlers for uncatchable signals;
+  the shell retains 137 when only the foreground payload receives SIGKILL.
+- Local and PBS optional readers reject non-finite numbers throughout the
+  observation, including nested metadata and overflowing JSON numbers/integers.
+  The raw local field and cost projection cannot republish those invalid values.
+  Optional errors remain separate from healthy job status and elapsed/slot costs;
+  the hosted PBS view now carries the observation error as well.
+- Overflow tolerance is confined to optional observation validation. The prior
+  required-field behavior is restored; an invalid mandatory original remains
+  unavailable individually, without hiding healthy peers.
+
+All 241 affected process/PBS/local/file-owner tests pass on the development host,
+with five Linux-only or optional-dependency skips. The added actual file-owner
+CLI/Node JSON-parser controls cover local and PBS job/usage replies, finite
+positive controls, NaN, both infinities, 1e309, oversized integers and nested
+metadata; original records remain unchanged. The old required-record control
+also passes. Four bounded generated-script POSIX controls preserve 0, 7, 143, 137;
+on this development host the Linux branch was forced, so this is not a native
+Linux/procfs qualification.
+
+The required Linux CI selection now includes child-only termination, both
+strict hosted JSON paths and the existing mandatory-record adverse control.
+Its file-owner dependency follows the repository's psutil version pin. Linux CI
+results belong to the published head; no success is inferred before it runs.
+Source lifecycle and diff checks pass. The broader full-chain gate reproduces
+the unchanged ordinary-positive versus identity-terminal assertion in #432; it
+does not pass as a whole and is not reported as repair validation.
+
+Two fresh same-site staging attempts timed out before submission. No new PBS
+job was started and no existing scientific job, deployment or original result
+was changed. The frozen repair source and receiving procedure remain available
+for a later site check. The new head requires independent review before merge;
+complete accounting #246 and scientific release #136 remain separate obligations.

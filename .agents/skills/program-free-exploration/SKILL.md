@@ -14,7 +14,10 @@ before using their tools. The served tool catalogue is the capability source;
 this skill does not maintain another constructor list. Unsupported operations
 remain unsupported. The validation budget is shared across the served programs.
 For discovery, successful verification or a constructor call does not establish
-novelty. Compare relevant known constructions before expanding known-case work;
+novelty. Compare relevant permitted internal results and known constructions
+before expanding work; a paper's open label alone is not a reason to continue.
+State the new question relative to those results without inheriting their route
+or crossing a blind/held-out boundary. A completed host goal is not discovery;
 a control or parent needs a distinct purpose and ending condition. Record the
 continuation decision in existing rationale/progress. This does not exclude
 an entire known family or impose a method-development route on ordinary

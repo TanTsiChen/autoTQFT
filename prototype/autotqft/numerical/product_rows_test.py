@@ -1,5 +1,6 @@
-"""Nonbinary rows against physical matrix elements and unchanged NumPy action."""
+"""Explicit-support rows against physical matrices and unchanged NumPy action."""
 
+from copy import deepcopy
 import importlib.util
 import math
 import sys
@@ -14,6 +15,23 @@ from autotqft.numerical.hamiltonian import Hamiltonian
 from autotqft.numerical.hamiltonian_test import chain, reference
 from autotqft.numerical.local_products import row_products
 from autotqft.numerical.translations_test import periodic
+
+
+def joint_binary(family, length, *, complex_hopping=False):
+    document = periodic(family, length, complex_hopping=complex_hopping)
+    document['domains']['nearest'] = deepcopy(document['domains']['bonds'])
+    document['domains']['bonds']['patterns'][0]['members']['b']['offset'] = [2]
+    document['terms'][2]['domain'] = 'nearest'
+    charges = [[[0, 0], [int(i % 2 == 0), int(i % 2 == 1)]] for i in range(length)]
+    return document, {'charges': charges, 'target': [length//4]*2}
+
+
+def paired_fermion(length):
+    document = periodic('spinless_fermion', length, complex_hopping=True)
+    document['terms'].append({'id': 'pair', 'domain': 'bonds',
+        'coefficient': {'complex': [{'rational': [1, 7]}, {'rational': [2, 9]}]},
+        'operators': [['q', 'ad', 'a'], ['q', 'ad', 'b']], 'hc': True})
+    return document, {'charges': [[0, 1]]*length, 'target': [1], 'moduli': [2]}
 
 
 def strides(dimensions):
@@ -36,6 +54,12 @@ class CompiledProducts(unittest.TestCase):
             'coefficient': {'complex': [-1, {'rational': [1, 7]}]},
             'operators': [['q', 'dd', 'a'], ['q', 'd', 'b']], 'hc': True})
         cases.append((joint, [[[0, 0], [1, 0], [0, 1], [1, 1]]]*3, [1, 1], None))
+        for document, selection in [
+                joint_binary('hardcore_boson', 4),
+                joint_binary('spin_half', 4, complex_hopping=True),
+                joint_binary('spinless_fermion', 6, complex_hopping=True),
+                paired_fermion(4)]:
+            cases.append((document, selection['charges'], selection['target'], selection.get('moduli')))
         rng = np.random.default_rng(938)
         for document, charges, target, moduli in cases:
             h = Hamiltonian(interpret(document))
@@ -127,6 +151,49 @@ class CompiledProducts(unittest.TestCase):
                 np.testing.assert_allclose(action@values[:, 0], expected[:, 0], atol=3e-13, rtol=0)
                 np.testing.assert_allclose(action@values[:, ::2], expected[:, ::2], atol=3e-13, rtol=0)
                 np.testing.assert_array_equal(values, before)
+        finally:
+            set_num_threads(original)
+
+    def test_public_binary_joint_and_parity_actions_use_explicit_support(self):
+        from numba import config, get_num_threads, set_num_threads
+        rng = np.random.default_rng(421)
+        cases = [joint_binary('hardcore_boson', 14),
+                 joint_binary('spin_half', 14, complex_hopping=True),
+                 joint_binary('spinless_fermion', 14, complex_hopping=True),
+                 paired_fermion(12)]
+        original = get_num_threads()
+        try:
+            for document, selection in cases:
+                h = Hamiltonian(interpret(document))
+                with patch.object(product_rows, 'compile_action', wraps=product_rows.compile_action) as dispatch:
+                    action, rows = h.sector(**selection)
+                self.assertGreaterEqual(len(rows), 1024)
+                dispatch.assert_called_once()
+                with patch.object(product_rows, 'compile_action', return_value=None):
+                    fallback, other = h.sector(**selection)
+                np.testing.assert_array_equal(rows, other)
+                for dtype in (np.float64, np.complex128):
+                    values = rng.normal(size=(len(rows), 4)).astype(dtype, order='F')
+                    if dtype == np.complex128:
+                        values += 1j*rng.normal(size=values.shape)
+                    before = values.copy()
+                    full = np.zeros((h.basis.dimension, 4), dtype=dtype)
+                    full[rows] = values
+                    expected = (h.action() @ full)[rows]
+                    set_num_threads(1)
+                    serial = action @ values
+                    self.assertEqual(serial.dtype, np.result_type(dtype, h.dtype))
+                    np.testing.assert_allclose(serial, expected, atol=2e-12, rtol=0)
+                    np.testing.assert_allclose(serial, fallback @ values, atol=2e-12, rtol=0)
+                    set_num_threads(min(4, config.NUMBA_NUM_THREADS))
+                    np.testing.assert_array_equal(action @ values, serial)
+                    np.testing.assert_allclose(action @ values[:, 0], expected[:, 0], atol=2e-12, rtol=0)
+                    np.testing.assert_allclose(action @ values[:, ::2], expected[:, ::2], atol=2e-12, rtol=0)
+                    np.testing.assert_array_equal(values, before)
+                with patch.object(product_rows, '_compiled', None), patch.dict(sys.modules, {'numba': None}):
+                    fallback, other = h.sector(**selection)
+                np.testing.assert_array_equal(rows, other)
+                np.testing.assert_allclose(fallback @ values, serial, atol=2e-12, rtol=0)
         finally:
             set_num_threads(original)
 

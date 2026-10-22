@@ -2,7 +2,8 @@
 
 Numba parallelizes independent output rows, not the eigensolver. The small binomial
 table ranks product coordinates; no Hamiltonian entries or transitions are
-stored. Other local spaces and charge supports use the general NumPy action.
+stored. Other local spaces and charge supports use the explicit-support action,
+with the ordinary NumPy fallback when compilation is unavailable.
 """
 
 import math

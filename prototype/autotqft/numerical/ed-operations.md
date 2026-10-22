@@ -12,6 +12,41 @@ coherent combinations with ordinary coefficients. Energy differences, plots,
 fits and further analyses can be ordinary numerical scripts over saved results;
 their assumptions and uncertainty remain part of the analysis.
 
+## Retaining states and small result records
+
+Use the existing output converter for selected observations, including physical
+factor tuples, NumPy diagnostics and complex matrices. For a completed
+`energies, columns, diagnostic = ed.solve(action, count)` on `H.basis` with
+physical row `indices`, a small record can be written as follows:
+
+```python
+import json
+from pathlib import Path
+from autotqft.numerical import records, vectors
+
+vectors.save('states.npz', columns, H.basis, indices=indices)
+summary = {
+    'energies': energies,
+    'diagnostic': diagnostic,
+    'physical_factors': H.basis.factors,
+    'gram': columns.conj().T @ columns,
+}
+text = json.dumps(records.json_values(summary), allow_nan=False, indent=2)
+with Path('spectrum.json').open('x') as stream:
+    stream.write(text + '\n')
+```
+
+Use fresh names for subsequent calculations or recovery. Retain this small
+solve record before optional custom analyses that may fail. Large states stay
+in their native files. Do not pass heterogeneous records to NumPy type
+inference or silently stringify unsupported objects; the common converter
+dispatches containers before scalars and preserves explicit nonfinite diagnostics.
+If formatting fails after state retention, inspect the original output and
+reload those states to recover the quantities they support without another
+solve. A saved subset cannot recover unretained levels, iteration history or
+the original full spectrum. Preserve that limitation and the original failed
+command separately from the scientific quality of the retained states.
+
 ## Translation analysis of retained columns
 
 First establish the physical translation symmetry, including boundary and charge

@@ -5,6 +5,11 @@ The existing binary-tree implementation supplies a different contraction
 description; its rational deliberately incoherent inputs are not categories.
 """
 from itertools import product
+import gzip
+import io
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
 import unittest
 
 from matrix_controls import Trees
@@ -12,10 +17,28 @@ from autotqft.verification.category_test import field_a4
 from autotqft.completion import pentagon as PENTAGON
 from obstruction_audit import (
     Radicals, certified_nonconstant_count, combination, contractions, equation,
+    selected,
 )
 
 
 class Controls(unittest.TestCase):
+    def test_plain_and_nested_compressed_selected_inputs(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "original.tar.gz"
+            with tarfile.open(path, "w:gz") as archive:
+                for name, data in (("input.json", b'{"x":1}'),
+                                   ("input.json.gz", gzip.compress(b'{"x":2}')),
+                                   ("duplicate.json.gz", gzip.compress(b'{"x":1,"x":2}'))):
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            self.assertEqual(selected(path, ["input.json", "input.json.gz"]),
+                             {"input.json": {"x":1}, "input.json.gz": {"x":2}})
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                selected(path, ["duplicate.json.gz"])
+            with self.assertRaisesRegex(ValueError, "missing"):
+                selected(path, ["absent.json"])
+
     def test_exact_radicals_and_positive_relations(self):
         q = Radicals([dict(radicand=[[2, 1]]), dict(radicand=[[8, 1]])])
         q.relation(3, q.K.convert(4))

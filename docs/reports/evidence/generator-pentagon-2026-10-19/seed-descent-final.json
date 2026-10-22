@@ -1,0 +1,419 @@
+{
+  "scope": "All P(1,b,1,1), b=1..10, on generator-forced partial F; not full coherence",
+  "field": {
+    "conductor": 35,
+    "embedding": "z=exp(2*pi*i/35)",
+    "coordinates": "ascending rational coefficient pairs"
+  },
+  "selected_F_coordinates": 6104,
+  "supplied_target_coordinates": 265,
+  "forced_target_coordinates": 5839,
+  "generation_steps": [
+    [
+      3,
+      1,
+      1
+    ],
+    [
+      4,
+      1,
+      1
+    ],
+    [
+      5,
+      1,
+      1
+    ],
+    [
+      6,
+      1,
+      1
+    ],
+    [
+      9,
+      1,
+      1
+    ],
+    [
+      7,
+      1,
+      3
+    ],
+    [
+      10,
+      1,
+      3
+    ],
+    [
+      8,
+      1,
+      5
+    ],
+    [
+      2,
+      1,
+      9
+    ]
+  ],
+  "blocks": [
+    {
+      "inputs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "selected_denominator": 18648,
+      "checked": 18648,
+      "seconds": 2.281349082943052
+    },
+    {
+      "inputs": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "selected_denominator": 18531,
+      "checked": 18531,
+      "seconds": 4.062345375306904
+    },
+    {
+      "inputs": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "selected_denominator": 18466,
+      "checked": 18466,
+      "seconds": 2.948537167161703
+    },
+    {
+      "inputs": [
+        1,
+        4,
+        1,
+        1
+      ],
+      "selected_denominator": 32222,
+      "checked": 32222,
+      "seconds": 6.07259637536481
+    },
+    {
+      "inputs": [
+        1,
+        5,
+        1,
+        1
+      ],
+      "selected_denominator": 41745,
+      "checked": 41745,
+      "seconds": 8.781646125018597
+    },
+    {
+      "inputs": [
+        1,
+        6,
+        1,
+        1
+      ],
+      "selected_denominator": 48290,
+      "checked": 48290,
+      "seconds": 10.97244375012815
+    },
+    {
+      "inputs": [
+        1,
+        7,
+        1,
+        1
+      ],
+      "selected_denominator": 48265,
+      "checked": 48265,
+      "seconds": 12.26138179237023
+    },
+    {
+      "inputs": [
+        1,
+        8,
+        1,
+        1
+      ],
+      "selected_denominator": 48335,
+      "checked": 48335,
+      "seconds": 15.583809707779437
+    },
+    {
+      "inputs": [
+        1,
+        9,
+        1,
+        1
+      ],
+      "selected_denominator": 93355,
+      "checked": 93355,
+      "seconds": 30.715297874994576
+    },
+    {
+      "inputs": [
+        1,
+        10,
+        1,
+        1
+      ],
+      "selected_denominator": 99337,
+      "checked": 99337,
+      "seconds": 43.85649637505412
+    }
+  ],
+  "partial_seed_intake": {
+    "supplied_coordinates": 32749,
+    "whole_seed_coordinates": 152586,
+    "all_selected_values_equal": true,
+    "seconds": 17.915102541912347
+  },
+  "checked": 467194,
+  "status": "selected_descent_equations_vanish",
+  "witness": null,
+  "decoded_source_values": 82554,
+  "propagation_seconds": 19.346467833034694,
+  "independent_control": {
+    "coordinate": [
+      1,
+      8,
+      1,
+      1,
+      1,
+      10,
+      3,
+      1,
+      5,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "positive_residual": [],
+    "changed_coordinate": [
+      10,
+      1,
+      1,
+      1,
+      3,
+      5,
+      1,
+      1,
+      1,
+      1
+    ],
+    "adverse_residual": [
+      [
+        -1910759546,
+        1915895
+      ],
+      [
+        2447137106,
+        1915895
+      ],
+      [
+        1494177058,
+        1915895
+      ],
+      [
+        -2030554618,
+        1915895
+      ],
+      [
+        -2030554618,
+        1915895
+      ],
+      [
+        -416582488,
+        1915895
+      ],
+      [
+        4894274212,
+        1915895
+      ],
+      [
+        -251767592,
+        383179
+      ],
+      [
+        -2254739346,
+        1915895
+      ],
+      [
+        -424614942,
+        1915895
+      ],
+      [
+        246977356,
+        1915895
+      ],
+      [
+        3456397646,
+        1915895
+      ],
+      [
+        -2295320084,
+        1915895
+      ],
+      [
+        -1096188414,
+        1915895
+      ],
+      [
+        -971538242,
+        1915895
+      ],
+      [
+        1897250814,
+        1915895
+      ],
+      [
+        677271682,
+        383179
+      ],
+      [
+        -3959908008,
+        1915895
+      ],
+      [
+        -1462155108,
+        1915895
+      ],
+      [
+        592678052,
+        1915895
+      ],
+      [
+        2694114462,
+        1915895
+      ],
+      [
+        111762618,
+        1915895
+      ],
+      [
+        -2671321834,
+        1915895
+      ],
+      [
+        1068504074,
+        1915895
+      ]
+    ],
+    "linear_coefficient": [
+      [
+        -1910759546,
+        1915895
+      ],
+      [
+        2447137106,
+        1915895
+      ],
+      [
+        1494177058,
+        1915895
+      ],
+      [
+        -2030554618,
+        1915895
+      ],
+      [
+        -2030554618,
+        1915895
+      ],
+      [
+        -416582488,
+        1915895
+      ],
+      [
+        4894274212,
+        1915895
+      ],
+      [
+        -251767592,
+        383179
+      ],
+      [
+        -2254739346,
+        1915895
+      ],
+      [
+        -424614942,
+        1915895
+      ],
+      [
+        246977356,
+        1915895
+      ],
+      [
+        3456397646,
+        1915895
+      ],
+      [
+        -2295320084,
+        1915895
+      ],
+      [
+        -1096188414,
+        1915895
+      ],
+      [
+        -971538242,
+        1915895
+      ],
+      [
+        1897250814,
+        1915895
+      ],
+      [
+        677271682,
+        383179
+      ],
+      [
+        -3959908008,
+        1915895
+      ],
+      [
+        -1462155108,
+        1915895
+      ],
+      [
+        592678052,
+        1915895
+      ],
+      [
+        2694114462,
+        1915895
+      ],
+      [
+        111762618,
+        1915895
+      ],
+      [
+        -2671321834,
+        1915895
+      ],
+      [
+        1068504074,
+        1915895
+      ]
+    ],
+    "independent_tree_equal": true
+  },
+  "selected_F_blocks": 106,
+  "all_selected_F_blocks_invertible": true,
+  "largest_selected_F_dimension": 18,
+  "seconds": 180.55318045802414,
+  "originals_read_only": true,
+  "full_F_constructed": false,
+  "category_verified": false,
+  "novelty_assessed": false,
+  "peak_rss_bytes": 1382301696
+}

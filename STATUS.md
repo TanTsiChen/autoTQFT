@@ -101,6 +101,17 @@ locally qualified research source, not core adoption, independent review,
 new-category/UMTC discovery, a general R solver or measured whole-path speedup.
 Only source and a compact result remain; temporary duplicate proofs are removed.
 
+The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
+is an experimental construction, not adoption of a reduced verifier.
+Known rank-11/multiplicity-three controls recover all 2,408 F from 676 seeds,
+with full native positive/adverse checks. On original rank-11/max-four partial
+input, selected propagation forces 5,839 values alongside 265 supplied values;
+all 467,194 selected pentagon entries and 106 invertible blocks pass.
+The isolated source passes 19 focused tests and both original-input replays.
+Full coherent extendibility of that research input, new-category status and
+whole-path speedup remain unestablished. No core or consumer contract changes;
+independent mathematical/implementation review remains separate.
+
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
 [bounded scientific receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)

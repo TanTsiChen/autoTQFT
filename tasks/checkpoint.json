@@ -7,12 +7,15 @@
     "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
     "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
     "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption.",
-    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves."
+    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves.",
+    "Corrected-head Linux/PBS repeated callback failures preserve errors and stop the linear workspace leak in all four scalar/method paths.",
+    "Focused actual-agent checkpoint consumer returns two of eight requested candidates, reloads and measures them, then explicitly continues to eight with the original residual requirement. Eleven artifact/three source bindings and33 arithmetic checks pass.",
+    "Independent corrected-head review found no actionable issue; integrated main changes preserve reviewed ED implementation/test bytes."
   ],
   "remaining": [
-    "Publish and receive the #459 correction on draft PR #458; original actual-agent consumer remains on its frozen reviewed head, with no hot patch.",
-    "Receive the fresh finite-Hamiltonian ED consumer and the maintained native-MPS S1 consumer. A completed no-stop inquiry does not qualify autonomous early-stop choice.",
-    "All 19 required set-1/2 inquiries plus supplemental 401 have delivered; independently receive case209 and review unresolved physical/method decisions. Delivery count is not scientific release acceptance."
+    "Publish the conflict-resolved integration and receive its exact head; formal approval and merge remain separate.",
+    "Receive the maintained native-MPS S1 consumer and investigate general low-space/method-choice decisions from difficult current campaign evidence.",
+    "Release136 retains independent scientific acceptance across19 required set1/2 inputs;401 is supplemental. Focused checkpoint use does not qualify autonomous choice of a stopping reason."
   ],
   "scientific_focus_review": {
     "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",

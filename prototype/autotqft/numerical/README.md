@@ -84,6 +84,14 @@ just to complete an irrelevant requested window.
 
 ## Operations
 
+For small result summaries, use `records.json_values` before
+`json.dumps(..., allow_nan=False)`; the [ED output example](ed-operations.md#retaining-states-and-small-result-records)
+includes physical-coordinate tuples and complex projected matrices. Save
+native states separately before report formatting. An export exception does
+not invalidate a completed solve: inspect and reuse its retained states, keep
+the failed output receipt, and write recovered observations under a new name.
+Do not reconstruct an absent full spectrum from a smaller saved state window.
+
 | Input or operation | Python entry |
 | --- | --- |
 | Interpret the physical lattice contract | `autotqft.lattice.interpret` |

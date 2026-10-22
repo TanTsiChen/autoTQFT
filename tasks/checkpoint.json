@@ -5,11 +5,13 @@
   "done": [
     "Confirmed finite native charge spectra and infinite-only compute_K boundary.",
     "Independent dense controls reproduce gauge-dependent virtual labels without changing the state; implemented a read-only physical-prefix charge/spectrum operation.",
-    "73 actual state/storage/graded-action controls pass, including four interacting finite-cylinder contracts, multi-charge/gauge controls and positive Schmidt values whose probabilities underflow. The common development gate passes. Native 64/128/256-site controls agree with analytical physical-charge probabilities; reading adds only small linear metadata/output allocations."
+    "73 actual state/storage/graded-action controls pass, including four interacting finite-cylinder contracts, multi-charge/gauge controls and positive Schmidt values whose probabilities underflow. The common development gate passes. Native 64/128/256-site controls agree with analytical physical-charge probabilities; reading adds only small linear metadata/output allocations.",
+    "On clean scientific head ff87bc41a, the actual common-role consumer completed eleven physical cuts over two anonymous interacting-cylinder inputs. Independent receiving verified ten delivery bindings and 283 arithmetic relations, maximum difference 1.48e-14. Preparation source was available and read: this qualifies retained-state measurement/interpretation, not blind candidate-identity discovery, autonomous DMRG preparation or a phase.",
+    "Received the retained206 axial full-span S1 and explicit-complement S1/S2 control without another state solve. Full-span S1 reduces the observed S unitarity defect from0.11798 to0.04274; restricted searches are labeled constrained. This is developer protocol evidence, not autonomous method selection."
   ],
   "remaining": [
-    "Qualify finite-cut symmetry/degenerate-level interpretation and actual generic-agent use; do not label native prefix-projection controls as complete momentum ES.",
-    "Receive the submitted retained206 axial full-span S1 and explicit-complement S1/S2 comparison; original states are read in place, no new solve.207 coverage and native-MPS comparison remain separate.",
+    "Qualify finite-cut symmetry/degenerate-level interpretation and interacting larger-cylinder use. Experimental weak-Schmidt projection remains ill-conditioned; no new momentum operation or threshold has been adopted.",
+    "207 low-space coverage and general autonomous MES method selection remain separate scientific duties; one206 improvement does not justify a universal objective default.",
     "Independent review and scoped publication; interacting larger-cylinder and common19-input acceptance remain open."
   ],
   "scientific_focus_review": {

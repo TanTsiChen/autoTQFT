@@ -1,0 +1,355 @@
+{
+  "scope": "Known construction with nonsymmetric braiding; not novelty, UMTC, general completion or speedup",
+  "controls": [
+    {
+      "rank": 11,
+      "max_multiplicity": 3,
+      "generators": [
+        "X1"
+      ],
+      "copy": 1,
+      "seed_R": 26,
+      "complete_R": 132,
+      "steps": [
+        [
+          "X2",
+          "X1",
+          "X1"
+        ],
+        [
+          "L01",
+          "X1",
+          "X2"
+        ],
+        [
+          "L02",
+          "X1",
+          "X2"
+        ],
+        [
+          "L10",
+          "X1",
+          "X2"
+        ],
+        [
+          "L11",
+          "X1",
+          "X2"
+        ],
+        [
+          "L12",
+          "X1",
+          "X2"
+        ],
+        [
+          "L20",
+          "X1",
+          "X2"
+        ],
+        [
+          "L21",
+          "X1",
+          "X2"
+        ],
+        [
+          "L22",
+          "X1",
+          "X2"
+        ]
+      ],
+      "all_held_out_equal": true,
+      "seconds": 0.12391366716474295
+    },
+    {
+      "rank": 11,
+      "max_multiplicity": 3,
+      "generators": [
+        "X1"
+      ],
+      "copy": 3,
+      "seed_R": 26,
+      "complete_R": 132,
+      "steps": [
+        [
+          "X2",
+          "X1",
+          "X1"
+        ],
+        [
+          "L01",
+          "X1",
+          "X2"
+        ],
+        [
+          "L02",
+          "X1",
+          "X2"
+        ],
+        [
+          "L10",
+          "X1",
+          "X2"
+        ],
+        [
+          "L11",
+          "X1",
+          "X2"
+        ],
+        [
+          "L12",
+          "X1",
+          "X2"
+        ],
+        [
+          "L20",
+          "X1",
+          "X2"
+        ],
+        [
+          "L21",
+          "X1",
+          "X2"
+        ],
+        [
+          "L22",
+          "X1",
+          "X2"
+        ]
+      ],
+      "all_held_out_equal": true,
+      "seconds": 0.12203554110601544
+    },
+    {
+      "rank": 11,
+      "max_multiplicity": 3,
+      "generators": [
+        "X2"
+      ],
+      "copy": 1,
+      "seed_R": 26,
+      "complete_R": 132,
+      "steps": [
+        [
+          "X1",
+          "X2",
+          "X2"
+        ],
+        [
+          "L01",
+          "X2",
+          "X1"
+        ],
+        [
+          "L02",
+          "X2",
+          "X1"
+        ],
+        [
+          "L10",
+          "X2",
+          "X1"
+        ],
+        [
+          "L11",
+          "X2",
+          "X1"
+        ],
+        [
+          "L12",
+          "X2",
+          "X1"
+        ],
+        [
+          "L20",
+          "X2",
+          "X1"
+        ],
+        [
+          "L21",
+          "X2",
+          "X1"
+        ],
+        [
+          "L22",
+          "X2",
+          "X1"
+        ]
+      ],
+      "all_held_out_equal": true,
+      "seconds": 0.12357262521982193
+    },
+    {
+      "rank": 11,
+      "max_multiplicity": 3,
+      "generators": [
+        "X2"
+      ],
+      "copy": 3,
+      "seed_R": 26,
+      "complete_R": 132,
+      "steps": [
+        [
+          "X1",
+          "X2",
+          "X2"
+        ],
+        [
+          "L01",
+          "X2",
+          "X1"
+        ],
+        [
+          "L02",
+          "X2",
+          "X1"
+        ],
+        [
+          "L10",
+          "X2",
+          "X1"
+        ],
+        [
+          "L11",
+          "X2",
+          "X1"
+        ],
+        [
+          "L12",
+          "X2",
+          "X1"
+        ],
+        [
+          "L20",
+          "X2",
+          "X1"
+        ],
+        [
+          "L21",
+          "X2",
+          "X1"
+        ],
+        [
+          "L22",
+          "X2",
+          "X1"
+        ]
+      ],
+      "all_held_out_equal": true,
+      "seconds": 0.12381895817816257
+    },
+    {
+      "rank": 11,
+      "max_multiplicity": 3,
+      "generators": [
+        "X1"
+      ],
+      "copy": 3,
+      "seed_R": 26,
+      "complete_R": 132,
+      "steps": [
+        [
+          "X2",
+          "X1",
+          "X1"
+        ],
+        [
+          "L01",
+          "X1",
+          "X2"
+        ],
+        [
+          "L02",
+          "X1",
+          "X2"
+        ],
+        [
+          "L10",
+          "X1",
+          "X2"
+        ],
+        [
+          "L11",
+          "X1",
+          "X2"
+        ],
+        [
+          "L12",
+          "X1",
+          "X2"
+        ],
+        [
+          "L20",
+          "X1",
+          "X2"
+        ],
+        [
+          "L21",
+          "X1",
+          "X2"
+        ],
+        [
+          "L22",
+          "X1",
+          "X2"
+        ]
+      ],
+      "all_held_out_equal": true,
+      "seconds": 0.15626149997115135
+    }
+  ],
+  "full_checks": [
+    {
+      "detail": "complete exact coordinates, bases and embeddings supplied",
+      "outcome": "PROVED",
+      "stage": "intake"
+    },
+    {
+      "detail": "all pentagon equations hold (multiplicity lane)",
+      "outcome": "PROVED",
+      "stage": "fusion"
+    },
+    {
+      "detail": "both matrix hexagon equations hold on 1779 path-space blocks",
+      "outcome": "PROVED",
+      "stage": "braiding"
+    }
+  ],
+  "adverse_full_checks": [
+    {
+      "stage": "intake",
+      "outcome": "PROVED",
+      "detail": "complete exact coordinates, bases and embeddings supplied"
+    },
+    {
+      "stage": "fusion",
+      "outcome": "PROVED",
+      "detail": "all pentagon equations hold (multiplicity lane)"
+    },
+    {
+      "stage": "braiding",
+      "outcome": "DISPROVED",
+      "detail": "matrix hexR (1p,1p,1p,1) entry (1,1)"
+    }
+  ],
+  "incompatible_seed_hexagons": [
+    {
+      "equations": 178,
+      "nonzero": 89
+    },
+    {
+      "equations": 178,
+      "nonzero": 93
+    }
+  ],
+  "complete_F_coordinates": 2408,
+  "seed_R_coordinates": 26,
+  "complete_R_coordinates": 132,
+  "confined_completion_seconds": 0.7991999578662217,
+  "verification_and_cold_read_seconds": 19.46183670917526,
+  "reuse": "original recorded source and inputs; identical complete output, no duplicate verification",
+  "cold_consumer": "full N/F/R unchanged; no constructor/subprocess/identity",
+  "temporary_material": "partial staging, two histories and duplicate proof removed on exit",
+  "model_invocations": 0,
+  "total_seconds": 38.041112791746855,
+  "peak_parent_rss_bytes": 115392512
+}

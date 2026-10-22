@@ -90,6 +90,17 @@ repair accepts explicitly selected JSON within authorized research roots;
 category, ring exclusion or generic solver. Independent review and merge
 remain separate.
 
+The [generator-side braiding study](docs/reports/theory-generator-braiding-2026-10-22.md)
+qualifies an experimental whole-R method with complete F fixed: 26 supplied
+R coordinates determine all 132 on a rank-11/multiplicity-three control.
+Changed generators, spectator copies, non-diagonal bases and nonsymmetric
+braiding pass. Actual confined execution, independent complete N/F/R
+verification, cold consumer and recorded-source reuse pass; incompatible seeds
+fail full hexagons. Eight focused controls and the common gate pass. This is
+locally qualified research source, not core adoption, independent review,
+new-category/UMTC discovery, a general R solver or measured whole-path speedup.
+Only source and a compact result remain; temporary duplicate proofs are removed.
+
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
 [bounded scientific receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)

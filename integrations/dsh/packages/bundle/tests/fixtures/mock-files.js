@@ -26,12 +26,14 @@ class FileMock extends LlmAdapter {
       throw new Error('The original command lost its input-locality restriction')
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
     const inventory = results.filter(r => Array.isArray(r.jobs)).at(-1)
-    if (inventory && (inventory.jobs.length !== 1 || inventory.jobs[0].name !== 'control'
+    const submittedName = results.find(r => typeof r.name === 'string' && r.requirements)?.name
+    if (inventory && (inventory.jobs.length !== 1 || inventory.jobs[0].name !== submittedName
         || !inventory.jobs[0].status || !inventory.jobs[0].cost
         || inventory.jobs.some(job => 'output_tail' in job)))
       throw new Error('Discovery lost an original or included command output')
     const inspected = priorCalls.some(call => call.name === 'research_job'
-      && JSON.parse(call.arguments).name === 'control')
+      && ['control', submittedName].includes(JSON.parse(call.arguments).name)
+      && JSON.parse(call.arguments).name !== undefined)
     const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
     if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
     if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'failure') {

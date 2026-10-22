@@ -43,7 +43,7 @@ def policy(settings):
     if not isinstance(settings, dict):
         raise ValueError('Observation settings must be an operator-owned mapping.')
     result = dict(sample_seconds=.2, max_age_seconds=30, parallel_probes=8,
-                  idle_cpu_cores=.25, memory_headroom_bytes=0,
+                  idle_cpu_cores=.25, cpu_headroom_cores=0, memory_headroom_bytes=0,
                   max_memory_pressure=.01, service_uids=[], service_cgroups=[])
     if set(settings) - set(result):
         raise ValueError('Unknown compute observation setting.')
@@ -53,7 +53,7 @@ def policy(settings):
             raise ValueError(f'{key} must be finite and positive.')
     if result['sample_seconds'] >= 10 or result['max_age_seconds'] < result['sample_seconds']:
         raise ValueError('Use a short sampling interval within the observation lifetime.')
-    for key in ('idle_cpu_cores', 'max_memory_pressure'):
+    for key in ('idle_cpu_cores', 'cpu_headroom_cores', 'max_memory_pressure'):
         if not number(result[key]):
             raise ValueError(f'{key} must be finite and nonnegative.')
     if result['max_memory_pressure'] > 1:
@@ -402,7 +402,9 @@ def physical(observed, expected_host, settings, *, memory_bytes, threads, sharin
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         return dict(status='unavailable', reason=str(error))
     reasons = []
-    if threads > observed['cpu_count']:
+    # Old retained startup specifications predate explicit CPU headroom.
+    cpu_headroom = settings.get('cpu_headroom_cores', 0)
+    if threads + cpu_headroom > observed['cpu_count']:
         reasons.append('insufficient actual CPUs')
     if observed['memory_available_bytes'] < memory_bytes + settings['memory_headroom_bytes']:
         reasons.append('insufficient actual memory')
@@ -411,7 +413,7 @@ def physical(observed, expected_host, settings, *, memory_bytes, threads, sharin
     if sharing == 'exclusive':
         if observed['other_process_count'] or observed['host_busy_cpu_cores'] > settings['idle_cpu_cores']:
             reasons.append('other physical-node computation or unqualified resident processes')
-    elif observed['cpu_count'] - observed['busy_cpu_cores'] + settings['idle_cpu_cores'] < threads:
+    elif observed['cpu_count'] - observed['busy_cpu_cores'] + settings['idle_cpu_cores'] < threads + cpu_headroom:
         reasons.append('insufficient actual CPU headroom')
     return dict(status='busy' if reasons else 'available', reason='; '.join(reasons),
                 observed_at=observed['observed_at'], observation=observed)

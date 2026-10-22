@@ -2443,3 +2443,22 @@ non-diagonal case is open.  Local Lean v4.35 verification: all three modules bui
 `#print axioms` for the theorems named above lists only `propext`, `Classical.choice`,
 `Quot.sound`.
 
+## Rounds 49–50: independent indicators closed; the diagonal bound reduced to E0 (2026-10-22)
+
+* Round 49 (`B905L_R49`, `B905L_R49_Frame`): `ustar_of_atomIndep` (U* for type-zero data when
+  the atom indicators are independent), `diag_bound_32_of_ustar_dep`, `frameCode_doublyEven`
+  (the frame codes of `L1`, `L2`, `L3` are doubly even, from the Round 42 frame identities) and
+  `diag_bound_32_frame_dep`.
+* Round 50 (`B905L_R50`): the support span is doubly even and orthogonal to `A₀`; atoms outside
+  every relation have size divisible by 4 (`four_dvd_asz_of_ind_mem`); single-atom blocks and
+  clean pairs force size divisible by 8 and cannot occur in the residual class
+  (`remaining_no_block`, `remaining_no_clean_pair`); `diag_bound_32_of_dep_nonpos` derives
+  `r ≤ 20` for diagonal type-zero data at `n = 32` from E0 (`e' ≤ 0` on `RemainingClass2` with
+  dependent indicators).  An exact full-type-zero kill search over structured families
+  (`k = 4…8`; Python, not exhaustive) found no U* violation and no type-zero configuration of
+  `RemainingClass2` with `e' ≥ 1`.
+
+Open: E0; the link from an actual diagonal `LiftedAction` on `L1`, `L2`, `L3` to the model data;
+the non-diagonal case.  Local Lean v4.35 verification: all three modules build; `#print axioms`
+for the theorems named above lists only `propext`, `Classical.choice`, `Quot.sound`.
+

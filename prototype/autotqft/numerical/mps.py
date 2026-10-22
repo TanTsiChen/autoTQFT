@@ -527,6 +527,59 @@ def prepare_cut(state, basis, *, region, trunc_params=None, observer=None):
     return state, ordered_basis, {**diagnostics, 'bond': len(region)}
 
 
+def schmidt_spectrum(state, *, bond):
+    """Read a finite prefix's Schmidt probabilities and physical charge labels.
+
+    ``bond`` lies strictly inside the chain; the subsystem consists of sites
+    ``range(bond)`` in the actual state's order. Supply a canonically prepared
+    native finite MPS, as returned by solve/load. For a different physical cut,
+    explicitly use prepare_cut first and retain its basis/truncation diagnostics.
+    This read performs no swap, contraction, SVD or further truncation.
+
+    Probabilities are the squared native Schmidt values. Entanglement energies
+    are -2*log(s) in nats (equivalently -log(p)); an exact zero s gives +infinity.
+    Computing from s preserves finite energies when s**2 underflows. Entries retain native
+    bond order, including degeneracies and zeros. The nonzero overall state.norm
+    does not affect this normalized-ray quantity; probability_sum exposes the
+    stored Schmidt normalization without silently repairing it. Form tags alone
+    do not certify canonicality: prepare independently changed tensors once
+    before measurement, rather than canonicalizing on every read.
+
+    Physical charges sum the native *physical-site* charges on this prefix.
+    They include the tensor-qtotal and outer-boundary offsets absent from raw
+    virtual-leg labels. Charge names/units and moduli remain native (for example
+    SpinHalfSite's conserved Sz is represented as 2*Sz). Without conserved
+    charges the array has shape (chi, 0). These are neither transverse momenta
+    nor topological-sector labels; spectral degeneracy alone is not phase evidence.
+    """
+    _check_native(state, full=False)
+    bond, = _factor_indices([bond])
+    if not 0 < bond < state.L:
+        raise ValueError('Select a bond strictly inside the finite chain.')
+    if state.norm == 0:
+        raise ValueError('A Schmidt spectrum requires a nonzero ray.')
+    if any(form is None for form in state.form) or any(s.ndim != 1 for s in state._S):
+        raise ValueError('Prepare the native MPS with canonical_form before measuring Schmidt data.')
+    values = state.get_SL(bond)
+    if (np.iscomplexobj(values) or not np.all(np.isfinite(values))
+            or np.any(values < 0) or not np.any(values)):
+        raise ValueError('Native Schmidt values must be finite, nonnegative, and not all zero.')
+    probabilities = values**2
+    with np.errstate(divide='ignore'):
+        energies = -2*np.log(values)
+    offset = np.zeros(state.chinfo.qnumber, dtype=int)
+    for i in range(bond):
+        offset += state.get_B(i, form=None).qtotal
+    offset -= state.get_B(0, form=None).get_leg('vL').get_charge(0)
+    boundary = state.get_B(bond-1, form=None).get_leg('vR')
+    charges = state.chinfo.make_valid(offset-boundary.qconj*boundary.to_qflat())
+    return {'bond': bond, 'probabilities': probabilities,
+            'entanglement_energies': energies, 'physical_charges': charges,
+            'charge_names': list(state.chinfo.names),
+            'charge_moduli': state.chinfo.mod.tolist(),
+            'probability_sum': float(np.sum(probabilities))}
+
+
 def entropy(state, basis, *, region, n=1, method=None,
             canonical_tolerance=1e-8, trunc_params=None, observer=None):
     """One native entropy of a prepared finite MPS and explicit graded cut.

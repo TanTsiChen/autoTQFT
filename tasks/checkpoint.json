@@ -1,19 +1,24 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-GEOMETRY-EXACT-INTEGERS-20261022",
-  "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
+  "task": "T-WORKSPACE-JOB-NAMES-469",
+  "base_commit": "502e12cbf9de71c9e998b40c5966f19aed5bcc9c",
   "done": [
-    "Reproduced rejection of valid NumPy integer lifted coordinates and primitive band normals; original researcher recovered without another state solve.",
-    "Existing member and band entry points normalize exact integral scalars before arithmetic; contract schema and all physical validity checks remain.",
-    "29 focused tests pass. The unchanged original failed geometry section now reproduces the recovered four-geometry/twelve-cut result exactly:1802 exact and68 floating values. No state copies or eigensolve."
+    "PR455 merged after independent reviews, unchanged-code integration, five composed preflight controls and passing common/remote checks; issue452 closed.",
+    "Reproduced naming responsibility mismatch from actual numerical trajectory; selected canonical workspace identity at adapter boundary. Two real local-workspace controls pass with shared admission, reconnect, changed-command refusal and owner-scoped stop.",
+    "Numerical PR467 merged at502e12cbf after two independent reviews, unchanged reviewed numerical bytes,13 integrated controls and passing common/remote checks. Broader463, other numerical PRs and theory461/465 remain separate.",
+    "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI.",
+    "Reproduced both PR470 review defects and repaired the shared responsibility: local request lookup uses the executor publication lock; unavailable named PBS lookup retains its caller identity. Seven focused controls and original reproduction probes now pass, including incomplete-original refusal.",
+    "Corrected-source broad validation passes321 Python controls with three platform skips, all20 affected DSH tests and the DSH build. Three new adverse controls are selected in existing CI; original independent reproducers now execute each command once.",
+    "The remaining absent-original inspect/stop/adjust reply variant is reproduced and repaired; all145 hosted Python tests and six focused recovery controls pass. The new composed absence control is selected in CI. Frozen scientific jobs remain unchanged."
   ],
   "remaining": [
-    "Required publication checks and an isolated PR for issue478; component independent review.",
-    "Current102/103 research remains frozen on its original head. Common-head scientific release and actual downstream continuation remain separate."
+    "Publish the final absent-original correction and receive independent review of its exact head before merging PR470; issue469 remains open.",
+    "Continue full-chain scientific receiving under462/464 with numerical463,357,328; do not repeat existing investigations or alter frozen jobs."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove an actual scientific-geometry preparation failure without changing geometry meaning or measurement algorithms.",
-    "alternative": "Do not add a framework wrapper or extend a model computation merely to increase activity. Continue existing102/103 independently.",
-    "ending_condition": "Scoped exact-representation controls and original call replay pass, then independent review; do not expand into arbitrary coordinate coercion or a geometry-classification layer."
+    "selected_outcome": "Remove a demonstrated shared-execution obstruction to concurrent independent research.",
+    "alternative": "Another scientific solve would duplicate active numerical campaigns while leaving this reusable execution defect.",
+    "ending_condition": "One reviewed adapter repair with actual concurrent/reconnection controls and retained original identities; no new scheduler or per-study capacity pools.",
+    "next_decision": "Return to consequential numerical/comparison/proposer receiving and the pending finite-MPS delivery review."
   }
 }

@@ -157,6 +157,19 @@ native turn with different meanings. See the
 available costs, without reading command output. Select a returned `name` to
 inspect its output tail; original logs and failure diagnostics remain available.
 See the [compact-discovery receiving scope](../../docs/reports/compact-job-discovery-2026-10-20.md).
+Submission names are local to the canonical research workspace. Two workspaces
+may both submit `baseline12` in one execution pool. Once the original is known,
+the adapter returns its stable execution name as `name`; use it to inspect,
+stop or revisit the original. Repeating the workspace label also finds the
+same job after reconnection. A changed command still requires a new label.
+If lookup is unavailable or finds no original, the reply retains the supplied name so
+recovery resolves the same original instead of creating another identity.
+Local lookup shares the executor's request-publication lock; a genuinely
+incomplete original still fails rather than authorizing another submission.
+Existing unqualified originals keep their names and remain reusable; no jobs
+are renamed. Local and PBS submissions use the same naming boundary, while C
+retains global execution identities and shared resource accounting. A new
+invocation or an alias for the same workspace does not create a new owner.
 
 The other role surfaces use one serial Python Worker per research run, independently
 owned by tmux. Short file-based control calls admit and observe operations;

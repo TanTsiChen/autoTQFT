@@ -250,6 +250,27 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
     return job
 
 
+def request(directory, name):
+    """Read one original under submission's publication lock.
+
+    Only an absent directory returns None. Incomplete, malformed and unreadable
+    originals remain errors; they do not authorize a replacement submission.
+    This observation does not reserve a name. submit still owns creation and
+    unchanged-command reentry after the reader releases the lock.
+    """
+    if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
+        raise ValueError('Use a single job name.')
+    pool = Path(directory).resolve(strict=True)
+    with _lock(pool):
+        job = pool/'jobs'/name
+        if not os.path.lexists(job):
+            return None
+        original = _read(job/'request.json')
+        if not isinstance(original, dict):
+            raise ValueError('Invalid original local request.')
+        return original
+
+
 def inspect(job):
     """Return facts, retained exit costs and paths; never load scientific data."""
     job = Path(job).resolve()

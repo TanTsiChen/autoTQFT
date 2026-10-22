@@ -1,7 +1,7 @@
 /** Actual native DSH composition, ordinary C job and surviving scientific files. */
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { expect, it, vi } from 'vitest'
@@ -101,7 +101,9 @@ sys.exit(153)
     expect(existsSync(join(run, 'worker'))).toBe(false)
     expect(existsSync(join(run, 'numerical'))).toBe(false)
     if (usesPBS) {
-      const request = JSON.parse(readFileSync(join(root, 'pbs-jobs/control/request.json'), 'utf8'))
+      const originals = readdirSync(join(root, 'pbs-jobs'))
+      expect(originals).toHaveLength(1)
+      const request = JSON.parse(readFileSync(join(root, 'pbs-jobs', originals[0], 'request.json'), 'utf8'))
       expect(request.compute_hosts).toEqual([request.compute_host.toLowerCase().split('.')[0]])
       expect(request.compute_hosts).not.toContain('alternate')
     }

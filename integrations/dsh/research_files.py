@@ -214,6 +214,41 @@ class Files:
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)]
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
+    def _original(self, name, *, submitting=False):
+        """Resolve a workspace label or a returned original execution name.
+
+        C's names remain global to one pool. A deterministic workspace/name
+        identity needs no registry and survives new invocations and aliases.
+        Existing unqualified originals retain their identities and ownership.
+        """
+        if (not isinstance(name, str) or name in {'', '.', '..'} or '\0' in name
+                or Path(name).name != name):
+            raise ValueError('Use a single job name.')
+        identity = 'r' + hashlib.sha256(json.dumps([str(self.workspace), name]).encode()).hexdigest()[:63]
+        if self.pbs is not None:
+            from autotqft.execution import pbs
+            cluster = self.pbs_cluster()
+            directories = [str(PurePosixPath(cluster.work_root) / key) for key in (identity, name)]
+            originals = pbs.requests(cluster, directories, allow_missing=True)
+        else:
+            from autotqft.execution import local
+            root = self.pool.resolve(strict=True) / 'jobs'
+            directories = [str(root / key) for key in (identity, name)]
+            originals = (dict(directory=directory, request=request)
+                         if (request := local.request(self.pool, Path(directory).name)) is not None
+                         else dict(directory=directory, status='absent')
+                         for directory in directories)
+        for original in originals:
+            if original.get('status') == 'absent':
+                continue
+            if 'request' not in original:
+                return original  # Unknown ownership is not permission to submit.
+            if Path(original['request']['cwd']).resolve() == self.workspace:
+                return original
+            if not submitting or original['directory'] == directories[0]:
+                raise ValueError('Job belongs to another research workspace.')
+        return dict(directory=directories[0], status='absent')
+
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None, sharing=None):
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
@@ -235,7 +270,13 @@ class Files:
             # Narrow the existing original-job authorization, including later
             # qalter and launch checks; do not introduce another placement owner.
             try:
-                pbs.submit(cluster, name, command, cwd=str(self.workspace),
+                original = self._original(name, submitting=True)
+                if original.get('status') == 'observation_unavailable':
+                    # No original identity was established. Retrying this reply
+                    # must resolve the caller's label, not hash a derived name again.
+                    return dict(self.pbs_job_view(original), name=name)
+                execution_name = PurePosixPath(original['directory']).name
+                pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
                            memory_bytes=memory_bytes, threads=threads, env=env,
                            compute_hosts=[self.pbs_hosts[key] for key in eligible],
                            destination=destination, sharing=sharing)
@@ -244,20 +285,36 @@ class Files:
                             message='No destination currently qualifies; a new attempt will observe again.')
             except (OSError, subprocess.SubprocessError) as error:
                 return control_unavailable(name, 'submit', error)
-            return self.pbs_job(name)
+            return self.pbs_job(execution_name)
         if destination is not None or eligible_destinations is not None or sharing is not None:
             raise ValueError('Destination selection applies to PBS commands.')
         from autotqft.execution import local
         self.pool.resolve(strict=True)
-        job = local.submit(self.pool, name,
+        original = self._original(name, submitting=True)
+        job = local.submit(self.pool, Path(original['directory']).name,
             command,
             cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env)
-        return self.job(job.name)
+        return self._local_job(job.name)
 
     def job(self, name=None, stop=False, destination=None):
         """Discover every authorized original; read output when a name is selected."""
         if destination is not None and (stop or name is None):
             raise ValueError('Select one original job to adjust, separately from stopping it.')
+        if name is not None:
+            try:
+                original = self._original(name)
+            except (OSError, subprocess.SubprocessError) as error:
+                if self.pbs is None:
+                    raise
+                return control_unavailable(name, 'inspect', error)
+            if original.get('status') == 'observation_unavailable':
+                return dict(self.pbs_job_view(original), name=name)
+            if original.get('status') == 'absent' and self.pbs is not None:
+                # A prospective directory is not an established execution name.
+                # Keep the native missing-original diagnostic and the retry label.
+                return dict(self.pbs_job(PurePosixPath(original['directory']).name,
+                                        stop=stop, destination=destination), name=name)
+            name = PurePosixPath(original['directory']).name
         if self.pbs is not None:
             return self.pbs_job(name, stop=stop, destination=destination)
         if destination is not None:

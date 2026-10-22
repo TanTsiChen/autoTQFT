@@ -676,7 +676,7 @@ def _read(cluster, directory, name):
     return contents if name == 'request.json' else contents.strip()
 
 
-def _record_files(cluster, directories, names):
+def _record_files(cluster, directories, names, *, allow_missing=False):
     """Read small original records in one control call, using only the shell.
 
     Encode each payload and its read status before NUL framing so arbitrary
@@ -692,6 +692,12 @@ def _record_files(cluster, directories, names):
             # must not hide an unreadable request, receipt or diagnostic.
             command = (f'{{ {reader}; printf "\\000%d" "$?"; }} | base64; '
                        'printf "\\000%d\\000" "$?"')
+            if name == 'request.json' and allow_missing:
+                # Match submission's original-directory check at the execution
+                # owner. An existing incomplete directory is never absence.
+                original = shlex.quote(_absolute(directory))
+                command = (f'if test -e {original} || test -L {original}; then {command}; '
+                           'else printf "\\000absent\\000"; fi')
             script.append(command if name == 'request.json' else
                           f'if test -f {path}; then {command}; else printf "\\0000\\000"; fi')
     result = cluster.run(['sh'], input='\n'.join(script))
@@ -705,6 +711,9 @@ def _record_files(cluster, directories, names):
         for position, name in enumerate(names):
             value, code = fields[offset+2*position:offset+2*position+2]
             try:
+                if code == 'absent' and allow_missing and name == 'request.json' and not value:
+                    record[name] = None
+                    continue
                 if code == '0' and value:
                     raw, status = base64.b64decode(''.join(value.split()), validate=True).rsplit(b'\0', 1)
                     code = status.decode('ascii')
@@ -724,13 +733,17 @@ def _record_files(cluster, directories, names):
     return records
 
 
-def requests(cluster, directories=None):
+def requests(cluster, directories=None, *, allow_missing=False):
     """Read original requests at their execution owner for caller authorization.
 
     Omitted directories enumerate the configured operational root. Inventory
     failure is an error, never an empty successful listing. Each request remains
     independent; unreadable requests have no inferred workspace or native job.
+    With explicit directories, allow_missing reports an absent directory for
+    name resolution. Incomplete originals and control failures remain errors.
     """
+    if allow_missing and directories is None:
+        raise ValueError('Absence checks require explicit original directories.')
     if directories is None:
         # Follow the configured root at its owner, not links below it. Require
         # a directory so a broken link or ordinary file cannot look empty.
@@ -744,7 +757,7 @@ def requests(cluster, directories=None):
     for start in range(0, len(directories), 128):
         selected = directories[start:start+128]
         try:
-            records = _record_files(cluster, selected, ('request.json',))
+            records = _record_files(cluster, selected, ('request.json',), allow_missing=allow_missing)
         except (OSError, subprocess.SubprocessError, ValueError) as error:
             observations.extend(_observation_error(directory, error) for directory in selected)
             continue
@@ -752,6 +765,9 @@ def requests(cluster, directories=None):
             try:
                 if errors:
                     raise next(iter(errors.values()))
+                if files['request.json'] is None:
+                    observations.append(dict(directory=directory, status='absent'))
+                    continue
                 request = json.loads(files['request.json'])
                 if not isinstance(request, dict):
                     raise ValueError('Invalid original PBS request.')

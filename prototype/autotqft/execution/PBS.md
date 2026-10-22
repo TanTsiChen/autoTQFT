@@ -658,7 +658,11 @@ contain valid observations; retain them while marking unavailable operands
 explicitly. No cache, second job database or automatic retry is added. Hosts
 read `requests(cluster)` to discover originals at the execution owner, then
 filter workspaces before calling this API; PBS execution does not own their
-file grants. `requests(cluster, directories)` reads selected originals before
+file grants. `requests(cluster, directories, allow_missing=True)` can distinguish
+absent directories when resolving caller names; an incomplete original or a
+failed read remains unavailable. This check is at the execution owner and is
+not atomic admission; `submit` still owns original-job concurrency.
+`requests(cluster, directories)` reads selected originals before
 named inspection or mutation. It uses the same batched record reader. A failed
 record is reported for its original job; failed transfers invalidate only their
 own batch. Healthy jobs and other batches retain their observations and costs.

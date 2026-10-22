@@ -418,7 +418,7 @@ class Hamiltonian:
             compiled = compile_action(terms, rows, rows, np.ones(len(rows), np.int64),
                 np.arange(len(rows), dtype=np.int64), np.ones(len(rows), np.float64),
                 sites=len(strides), dtype=self._product_dtype)
-        if len(rows) >= 1024 and any(d != 2 for d in self.basis.dimensions):
+        if len(rows) >= 1024 and compiled is None:
             from autotqft.numerical.local_products import row_products
             from autotqft.numerical.product_rows import compile_action
             compiled = compile_action(row_products(products), rows, strides, self._product_dtype)

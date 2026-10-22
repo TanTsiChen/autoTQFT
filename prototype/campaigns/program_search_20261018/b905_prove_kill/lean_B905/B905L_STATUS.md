@@ -2625,3 +2625,24 @@ without a small moved rank, and in case (i) without a gluing law. Local Lean v4.
 verification: all three modules build after port fixes (a `try simp`, and case-split per-index
 decides for vector equalities). `#print axioms` for all 60 theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 62: the anomaly transfer to eigenlattices and the smallest rigid gap (2026-10-23)
+
+* `B905L_R62_Transfer`: an element `b` has type zero if and only if `Ω₊ + Ω₋ ∈ 8ℤ`
+  (`typeZero_transfer`). Here `Ω±` are the anomalies of `b` on `Λ^{±S_a}`, computed with the
+  projected shifts. The glue term for other shift choices is explicit (`typeZero_transfer_glue`).
+  Toral elements split with no glue term (`toral_transfer`). In case (i) the minus piece
+  contributes only a norm term (`typeZero_transfer_caseI`). Only the sum of the two piece
+  anomalies is constrained, so the pieces need not have type zero. An exact gluing step
+  would therefore need a version of L with nonzero anomalies on the pieces.
+* `B905L_R62_Rigid`: in an intersecting code, `wt(u) ≥ dim C` and `n ≥ 2 dim C − 1`
+  (`Intersecting.card_le_wt`, `Intersecting.card_le_cowt`). For minus-rigid actions,
+  `e ≤ (c+1)/2` (`card_range_sq_le_of_minusRigid`). L holds if some `Λ^{S_a}` has rank at most
+  `c/8` (`L_of_minusRigid_plus`). The proved constraints do not imply L:
+  `(c, e, μ, t) = (24, 5, 5, 11)` meets all of them with `8(t + e) = 128 > 120`
+  (`rigid_gap_witness`), and it is the smallest such tuple (`rigid_gap_minimal`). Whether an
+  actual action realises it has not been tested.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both modules
+build unchanged. `#print axioms` for all 29 theorems lists only `propext`, `Classical.choice`,
+`Quot.sound`.

@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/c3c9-pairing-2026-10-21/audit.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/diagnostic.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/diagnostic_test.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/original_gauge.jl,claim-scoped
@@ -11,6 +12,7 @@ docs/reports/evidence/generator-pentagon-2026-10-19/caller_cost.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/check_certificate.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/matrix_controls.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/premises_and_counts.py,claim-scoped
+docs/reports/evidence/m2n-spectral-2026-10-21/audit.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/method.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/run.py,claim-scoped
 docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped

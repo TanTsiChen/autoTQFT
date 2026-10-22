@@ -2529,3 +2529,25 @@ No counterexample has been found. `lattice_core_L` remains the only original `so
 case is the moved-piece bound with `e > m/8`, which needs a toral–image coupling. Local Lean
 v4.35 verification: all four modules build; `#print axioms` for the theorems named above lists
 only `propext`, `Classical.choice`, `Quot.sound`.
+
+## Round 58: toral–image coupling and an `E8` example refuting two shortcuts (2026-10-22)
+
+* `B905L_R58_Coupling`: a toral vector `v` gives `v + S_a v = 2p` for a lattice vector `p`
+  (`toral_half_exists`). If `a` has type zero, then `k + a` has type zero exactly when
+  `4 ∣ ⟨p,p⟩ + 2 b_a(p)` (`typeZero_coset_iff`). In a fully type-zero group the
+  half-projections are 2-isotropic (`coupling_isotropic`). Half-projectors map the toral lattice
+  into its 2-dual (`halfProj_toral_mem_dual`, `toralLattice_projections_even`).
+* `B905L_R58_E8Example`: an explicit type-zero `F₂²` action on `E8`, made of a toral element and
+  a lifted reflection (`e8_reflection_example`). It refutes two intermediate claims: type-zero
+  elements with `S_a ≠ ±1` can have moved rank 1, and half-projectors need not preserve the
+  toral lattice.
+* A Python search (not formalized) found no violation of the moved-piece bound. It covered
+  Barnes–Wall-32 sign-change images from Reed–Muller subcodes, translations and hill-climbing,
+  and reached at most `r = 20 = 5c/8`. The search used a restricted `Z/4` phase model, so it is
+  not exhaustive.
+
+`lattice_core_L` is still the only original `sorry`. Still open: the moved-piece bound when
+`8e > m`, and cross terms between half-projections for distinct image elements. Local Lean
+v4.35 verification: both modules build. The port needed only per-index `fin_cases` for two
+vector-equality decides. `#print axioms` for every theorem lists only `propext`,
+`Classical.choice`, `Quot.sound`.

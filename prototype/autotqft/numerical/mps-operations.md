@@ -263,6 +263,36 @@ After actual exchanges they prepare the returned chain once with native
 Schmidt direction can otherwise make a later native gauge conversion divide by
 zero. Identity order needs no additional preparation.
 
+## Finite Schmidt spectra
+
+For an actual chain-prefix cut of a prepared native MPS, use
+`mps.schmidt_spectrum(psi, bond=bond)`. It reads the native Schmidt probabilities
+and returns `entanglement_energies = -2*log(Schmidt values)` in nats, retaining
+their bond order. An exact zero Schmidt value has infinite energy; a positive
+value can retain finite energy even when its squared probability underflows.
+Use the usual
+`records.json_values` conversion for a strict-JSON diagnostic. This is an
+explicit measurement, not an extra cost attached to ordinary entropy or DMRG.
+For another physical subsystem, first use `prepare_cut` and retain its physical
+basis, actual swap settings and truncation observations.
+
+`physical_charges` sums native site charges on `range(bond)`, accounting for
+tensor and outer-boundary charge offsets. Raw virtual charges from
+`psi.entanglement_spectrum(by_charge=True)` may have a different origin after
+a native charge-gauge change. The returned names and moduli retain native
+units; for example a spin-half site's conserved `Sz` can be encoded as `2*Sz`.
+With no conserved charges the labels have zero columns. Do not infer a missing
+symmetry, momentum or topological sector from the virtual index or its order.
+
+Finite-cylinder momentum resolution additionally needs the actual transverse
+symmetry acting on the chosen Schmidt space, its compatibility with the cut,
+and its action within degenerate levels. TeNPy's `compute_K` only accepts
+infinite MPS; it is not a finite-state implementation. Charge-resolved spectra
+remain usable without momentum labels. Spectral degeneracy, including that of
+a conventional cat state, alone does not identify intrinsic order. Interpret
+finite spectra with the prepared state's physical sector, geometry, numerical
+quality and relevant competing explanations; this operation makes no phase verdict.
+
 ## Coherent states and MES
 
 Use native `MPS.add` and `MPS.overlap` for coherent sums and overlaps. Addition

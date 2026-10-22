@@ -14,6 +14,11 @@ docs/reports/evidence/generator-pentagon-2026-10-19/caller_cost.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/check_certificate.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/matrix_controls.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/premises_and_counts.py,claim-scoped
+docs/reports/evidence/generator-pentagon-2026-10-19/propagation.py,claim-scoped
+docs/reports/evidence/generator-pentagon-2026-10-19/propagation_controls.py,claim-scoped
+docs/reports/evidence/generator-pentagon-2026-10-19/propagation_test.py,claim-scoped
+docs/reports/evidence/generator-pentagon-2026-10-19/seed_compatibility.py,claim-scoped
+docs/reports/evidence/generator-pentagon-2026-10-19/seed_compatibility_test.py,claim-scoped
 docs/reports/evidence/m2n-spectral-2026-10-21/audit.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/method.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/run.py,claim-scoped

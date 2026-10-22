@@ -402,3 +402,272 @@ no complete-path speedup. No rank-11 coherence run, new campaign, trusted
 optimization or release acceptance follows. These are author-side
 qualification results supplied for independent mathematical and implementation
 review, not independent approval.
+
+## Constructive propagation from generator data — 20 October 2026
+
+This separate experimental question, based on `f1f5c7bb7`, asks whether the
+pentagon can **compute the entire missing associator** from complete
+generator-first data, rather than solve another isolated F block. It is a
+candidate-construction method, not adoption of the reduced verifier above.
+The alternative was another rank-11 local RREF or an additional known-family
+demonstration. The chosen value is a whole-path reduction of what must be
+searched for; the known controls qualify that method, not a discovery claim.
+
+### Conditional determination, not automatic existence
+
+Fix associative N, strict units, fusion bases and an exact coefficient field.
+Supply all F blocks with first label in a left-generating set G. Suppose all
+simple labels are reachable by repeatedly taking summands of `a tensor b`,
+with `a` in G and `b` already reached. For a summand f, the pentagon
+`P(a,b,c,d)` has two paths. Its long path involves only first-a and first-b
+F matrices, so those entries are already known. On its short path, the last
+rotation is the known invertible `B = F(a,b,l;e)` for each intermediate l.
+Right multiplication of the long path by `B^-1` therefore forces the preceding
+rotation. Restrict its first-factor label to f and one spectator multiplicity
+copy; the remaining entries are precisely `F(f,c,d;e)`.
+
+In the repository's row-basis convention, for a target entry
+`(f,c,d,e,g,l,m2,m3,n1,n2)` and spectator copy t of `a*b -> f`, the formula is
+
+```text
+sum_(k,r1,r2,h,s1,s2,t1)
+  F(a,b,c,g,f,h,t,m2,s1,s2)
+  F(a,h,d,e,g,k,s2,m3,t1,r2)
+  F(b,c,d,k,h,l,s1,t1,n1,r1)
+  inverse(F(a,b,l;e))[(k,r1,r2),(f,t,n2)].
+```
+
+The sum includes every admissible simple and multiplicity index. The inverse
+is of a whole matrix, not entry reciprocals or adjoints. Induction on the
+generation tree gives **at most one coherent extension in these fixed bases**.
+This argument assumes the pentagon only as a necessary property of an extension,
+not as a property of the supplied seed. Missing seeds, a nongenerating set or a
+singular required divisor prevent this construction. Different copies/paths
+may give inconsistent answers on invalid seeds. The candidate must still pass
+the unchanged complete verifier; neither invertibility nor generation proves
+existence, rigidity, R, unitarity or modularity. The uniqueness argument is an
+explicit author-side mathematical derivation, not a proof-assistant certificate
+or an independently reviewed unrestricted theorem.
+
+The [experimental program](evidence/generator-pentagon-2026-10-19/propagation.py)
+uses standard exact matrix inversion and field operations. It constructs no
+large joint polynomial system for the missing F values. This does not eliminate
+the difficulty of finding compatible generator data or the cost of expanding
+and checking a large complete result. Intermediate degree/height and path
+dimensions can still make the computation expensive.
+
+### Complete controls and actual research input
+
+The [driver](evidence/generator-pentagon-2026-10-19/propagation_controls.py)
+reads the existing original Rep(H27) proof without executing its producer.
+Only 676 first-X1 coefficients reach the reconstruction. It derives all 2,408
+nonunit F values, including the other nine first-label sectors, exactly equal
+to the original. A different spectator copy in the multiplicity-three step
+and the alternative generator X2 reproduce every value as well. Arithmetic
+propagation takes 0.082–0.084 s per control; decoding, encoding and comparison
+bring each complete control to 0.62–0.64 s. These are measured costs, not a
+comparative speedup or a prediction for the research candidate.
+
+Rep(A4), including its non-diagonal multiplicity-two gauge, reconstructs all
+123 values from 93 seeds. A two-generator Vec(S3) control exercises
+noncommutative N. Missing explicit-zero entries, extra seeds, nongeneration,
+invalid units and singular required divisors are rejected. Rescaling a whole
+generator block in Rep(A4) leaves all 94 completed blocks invertible but fails
+36 full pentagon blocks in the independently indexed tree calculation.
+
+There are **13 passing focused tests**. The actual native verifier separately
+returns PROVED for complete reconstructed H27 N/F and DISPROVED at pentagon for
+that adverse A4 result. Those two complete checks take 32.519 s; no source
+theorem or reduced-pentagon route is selected. Full release gates, live-model
+behavior and novelty were not tested.
+
+For the original rank-11/max-multiplicity-4 research input, the three retained
+generator selections contain **152,586 distinct nonunit first-label-1 values**,
+exactly matching the required coordinate set: no missing/extra coordinates or
+conflicting copies. Their N and declared field agree. The generation tree
+reaches every label. N implies **3,855,922 nonunit F coordinates** altogether;
+the earlier 3,862,205 census includes unit coordinates. Thus the conditional
+method separates 152,586 supplied generator coordinates from 3,703,336
+determined coordinates, rather than treating all of them as independent search
+variables. This is not a measured 25-fold speedup. Source-block invertibility,
+value validity and coherent extendibility were not established by this census,
+and **no full rank-11 propagation or verification was run**.
+
+The complete bounded driver takes 38.545 s; peak Python-parent RSS is
+1,184,923,648 B. Native child peak memory was not separately measured.
+Its [9,275-byte result](evidence/generator-pentagon-2026-10-19/propagation-result.json)
+retains counts, paths, timings and native outcomes. Original proof and four
+selected archive entries remain read-only. No expanded research chart, new
+DB, checkout, environment, agent or remote job is created. Use the configured
+Python/native environment and existing source paths:
+
+```sh
+PYTHONPATH="prototype:docs/reports/evidence/generator-pentagon-2026-10-19:docs/reports/evidence/umtc-campaign-2026-10-18" \
+  "$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-pentagon-2026-10-19/propagation_controls.py \
+  --h27 "$ORIGINAL_H27_PROOF" --archives "$ORIGINAL_ARCHIVE_DIRECTORY" \
+  --output "$FRESH_RESULT"
+```
+
+Related literature already uses structural constraints to compute associators:
+[Osborne–Stiegemann–Wolf](https://arxiv.org/abs/1906.01322) combine pentagons
+with trivalent-category properties, while
+[Barter–Bridgeman–Wolf](https://arxiv.org/abs/2110.03644) give a module-category
+construction for Morita-equivalent categories. These are contextual precedents,
+not proofs of the formula above; this bounded search establishes no novelty or
+priority claim for generator propagation.
+
+This unit ends with a reusable experimental method and a precise existence
+boundary. It does not add a maintained solver or release gate. Before any large
+expansion, assess compatibility of the generator seed and the whole-path cost;
+that research competes with other scientific questions, not an automatic
+instruction to materialize millions of coefficients or revive the stopped pool.
+
+The ordinary common development gate, lifecycle inventory (358 claim-scoped,
+236 live-core, one historical), registered-reference check, ledger validation,
+scoped privacy scan and diff checks pass. Maintained theory code is unchanged;
+independent review/publication of this new research increment remains separate.
+
+## Seed compatibility and selected propagation — 20 October 2026
+
+This follow-through, based on `d94e5c3e0`, asks whether the fixed original rank-11/max-multiplicity-4
+generator data already contradict necessary coherence, before allocating a
+whole 3,855,922-coordinate expansion. The alternative was another isolated
+completion or blindly expanding that table. This remains a finite research
+question, not a new release requirement or a trusted-verifier optimization.
+
+For `P(1,1,c,d)`, rows whose first intermediate object is 0 or 1 involve only
+strict units and the supplied first-label-1 F. All **2,423** such rows for
+`(c,d)=(1,1)` and **67,605** for `(10,10)` vanish exactly in
+`Q(zeta_35)`, taking 3.536 s and 97.164 s including original-input reading.
+No missing entry is set to zero. The complete corresponding nonunit-tail
+family would contain 1,493,855 rows; it was **not** run or declared consistent.
+These are necessary conditions, not existence or full seed qualification.
+The small [first-pair](evidence/generator-pentagon-2026-10-19/seed-compatibility-result.json)
+and [largest-pair](evidence/generator-pentagon-2026-10-19/seed-compatibility-large-result.json)
+records preserve their exact denominators and limits.
+
+### One propagation method, complete or selected queries
+
+Instead of another flat sweep, the same
+[experimental propagation function](evidence/generator-pentagon-2026-10-19/propagation.py)
+now computes requested F coordinates recursively down its generation tree.
+The pentagon right-division formula is unchanged. A selected query reads only
+the generator entries needed for its dependencies, including the entire
+required matrix divisors; it need not supply unrelated generator entries.
+A missing required value raises, an explicitly supplied zero remains zero,
+and a singular required divisor stops that method. No completion or validity
+is inferred for unrequested coordinates. Complete mode still requires the
+complete generator domain and returns every nonunit F.
+
+There is one coefficient calculation and one operation-local computed-value
+cache, not a second partial solver or persistent resume store. Complete mode
+does not additionally materialize a whole coordinate list or duplicate its
+value cache. This is an experimental mathematical function; the scientific
+core, Worker/DSH interfaces and accepted proof routes are unchanged.
+
+The [original-input driver](evidence/generator-pentagon-2026-10-19/seed_compatibility.py)
+queries every admissible `F(a,1,1;e)` for nonunit a and all e: **6,104**
+coordinates, of which **265** are supplied and **5,839** are forced.
+It then checks **all 467,194** entries of `P(1,b,1,1)` for `b=1,...,10`,
+all outputs and every multiplicity index. This includes alternative
+generation paths and spectator copies, not just the diagonal entries used
+to reconstruct a value. Selected input/output coordinates, not an estimate
+or time cap, define this denominator.
+
+The [final original-input replay](evidence/generator-pentagon-2026-10-19/seed-descent-final.json)
+passes every one of those equations. All **106** selected F blocks are
+invertible; the largest is 18-by-18. Propagation takes **19.346 s**. Repeating
+the same query with only its **32,749** required generator values, rather than
+all 152,586, reproduces every value in 17.915 s. The larger subsequent
+pentagon check reads 82,554 distinct original generator coordinates overall;
+32,749 is the construction dependency, not a claim about the checking input.
+
+An independent fusion-tree calculation checks a genuine-multiplicity
+boundary at `(1,8,1,1)->1`, using copy 2 of `1*8 -> 10`. Its residual is zero.
+Adding one to `F(10,1,1;1)[(3,1,1),(5,1,1)]` gives the same nonzero
+`Q(zeta_35)` residual in the contraction and independent tree calculations.
+The exact coefficient vector is retained; this is an adverse check, not a
+defect in the original input. The whole final driver, including partial-input
+replay, all selected pentagons, independent controls and invertibility, takes
+**180.553 s**, with Python-process peak RSS **1,382,301,696 B**. This scope has
+no native child. Different tail choices have different contraction costs;
+neither a predicate count nor these timings predict the entire table's cost.
+
+The conditional reconstruction argument is still author-side research, not
+an independently certified general theorem. A conflict in a propagated
+partial table would need its actual forcing premises before it became a
+fixed-seed exclusion; it would never exclude the ring. Likewise, passing
+this family cannot establish the other pentagons, rigidity, R, unitarity,
+modularity or novelty. No original campaign success flag is used as evidence.
+
+The complete known-category controls are rerun with the recursive calculation:
+all 2,408 H27 values still match the original in all three generator/copy
+variants, and both A4 bases agree. The unchanged native verifier again proves
+the complete H27 control and rejects the invertible adverse A4 table at a
+pentagon. This driver takes 35.181 s, including 29.233 s for the two native
+calls; these are qualification costs, not a measured whole-path speedup.
+[Retained control result](evidence/generator-pentagon-2026-10-19/propagation-selected-controls.json).
+
+There are **24 passing focused tests**, covering partial-seed intake and
+missing dependencies, query-order invariance, whole known tables, non-diagonal
+bases, noncommutative fusion, singular divisors and independent adverse paths.
+The final scoped rerun preserves every preceding qualified scientific result;
+two superseded temporary result files are discarded, not archived indefinitely.
+The ordinary common development gate, lifecycle classification, registered
+scientific references, ledger, scoped privacy and diff checks pass. The four
+new result files total **14,165 B**; no calculated F table is duplicated there.
+No trusted acceptance shortcut, new category, new mathematical theorem or
+method-priority claim follows. Independent review and any maintained adoption
+remain separate; a full release or live-agent study was not run.
+
+Only compact results and recoverable method source are retained. The original
+H27 proof and stopped campaign archives stay read-only; no full F copy, new DB,
+source checkout, environment, model call, cluster job or old-pool restart is
+created. Reuse the configured environment and the original archive location:
+
+```sh
+PYTHONPATH="prototype:docs/reports/evidence/generator-pentagon-2026-10-19:docs/reports/evidence/umtc-campaign-2026-10-18" \
+  "$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-pentagon-2026-10-19/seed_compatibility.py \
+  --archives "$ORIGINAL_ARCHIVE_DIRECTORY" --descent --output "$FRESH_RESULT"
+```
+
+Conclude this unit rather than automatically sweeping the other tails or
+starting a full rank-11 completion. It establishes a usable experimental
+selected-coordinate method and a finite positive compatibility result, not
+an engineering blocker requiring another framework. Further allocation must
+compare actual research value and whole-path cost with another scientific
+route and the remaining #352 retention duties. The absence of an obstruction
+here is neither existence nor permission to bypass complete verification.
+
+## Isolated method publication — 22 October 2026
+
+This delivery is based on merged main `2df901512`, independently of the
+research-guidance correction and accumulated local experiments. The optional
+`reconstruct` mathematics is unchanged. The case driver now owns its selected
+input constants and block accounting instead of importing unpublished
+local-completion and later-chart experiments. All five added executable
+sources remain claim-scoped; no live-core dependency or trusted route is added.
+
+The first isolated replay completed the whole-F and native positive/adverse
+controls but failed while reading a nested compressed original archive member.
+The existing selective reader lacked the locally available `.json.gz`
+support. This publication includes that standard-library decompression at the
+same reader, preserving duplicate-key and missing-member rejection, with
+plain/compressed/adverse regression coverage. It does not import the other
+local audit changes or extract a duplicate research archive.
+
+On the corrected source, **19 focused controls** pass in 0.568 s. The full
+known-category/control-and-input driver passes in **33.753 s**, with
+**1,185,103,872 B** Python-parent peak RSS. The full selected original-input
+descent replay passes in **183.391 s**, with **1,387,151,360 B** Python peak RSS.
+Every retained scientific result field agrees with the earlier complete-control
+and selected-descent records, after excluding timings and peak-memory readings.
+This reuses original proof/archive inputs read-only; no new category DB or
+complete rank-11 table is retained.
+
+These are publication-source qualification results, not independent approval
+or a measured speedup. The conditional uniqueness argument, complete-category
+acceptance and partial compatibility retain the separate scopes above.
+Independent mathematical/implementation review and any maintained adoption
+remain separate. No model experiment, remote job, larger sweep or campaign
+restart is authorized by this delivery.

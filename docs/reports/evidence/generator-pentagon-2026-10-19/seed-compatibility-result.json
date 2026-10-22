@@ -1,0 +1,29 @@
+{
+  "scope": "Fixed original first-label1 seed; necessary selected pentagons, not ring exclusion",
+  "field": {
+    "conductor": 35,
+    "embedding": "z=exp(2*pi*i/35)",
+    "coordinates": "ascending rational coefficient pairs"
+  },
+  "inputs": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "source_first_product_labels": [
+    0,
+    1
+  ],
+  "selected_denominator": 2423,
+  "checked": 2423,
+  "status": "selected_equations_vanish",
+  "witness": null,
+  "decoded_source_values": 2450,
+  "seconds": 3.5362682500854135,
+  "originals_read_only": true,
+  "full_F_constructed": false,
+  "category_verified": false,
+  "novelty_assessed": false,
+  "peak_rss_bytes": 1117896704
+}

@@ -10,6 +10,7 @@ import argparse
 from dataclasses import dataclass
 from functools import cache
 from itertools import product
+import gzip
 import json
 from pathlib import Path
 import resource
@@ -42,7 +43,11 @@ def selected(archive_path, names):
             if entry.name in names:
                 require(entry.isfile() and entry.name not in result, "invalid selected member")
                 with archive.extractfile(entry) as stream:
-                    result[entry.name] = json.load(stream, object_pairs_hook=unique)
+                    if entry.name.endswith(".json.gz"):
+                        with gzip.GzipFile(fileobj=stream) as decoded:
+                            result[entry.name] = json.load(decoded, object_pairs_hook=unique)
+                    else:
+                        result[entry.name] = json.load(stream, object_pairs_hook=unique)
                 if len(result) == len(names):
                     break
     require(set(result) == set(names), "selected original input is missing")

@@ -687,10 +687,57 @@ def read_config(path):
     return config
 
 
+def check_execution(config):
+    """Operator deployment check through the actual owner and existing verbs.
+
+    No inference, command submission, trust provisioning or capacity admission.
+    Reuse this setup qualification until the route changes or contrary evidence
+    appears; normal submissions still make their own fresh placement checks.
+    """
+    files = None if config.get('remote') is not None else Files(config)
+
+    def call(operation, arguments):
+        return (remote_call(config, operation, arguments) if files is None
+                else getattr(files, operation)(**arguments))
+
+    workspace = call('read', {'path': '.', 'length': 1})
+    if not isinstance(workspace.get('entries'), list):
+        raise ValueError('File-owner workspace check returned no directory observation.')
+    inventory = call('job', {})
+    # A complete inventory can contain unavailable per-original observations.
+    # Scientific failure is still observable; only access/record failures block.
+    if (inventory.get('status') in {'observation_unavailable', 'partial'}
+            or not isinstance(inventory.get('jobs'), list)
+            or any(job.get('status') == 'observation_unavailable' for job in inventory['jobs'])):
+        raise RuntimeError('Execution inventory unavailable at the file owner: '+json.dumps(inventory))
+    site = call('site', {})
+    observations = {}
+    if site.get('backend') == 'pbs':
+        if not isinstance(site.get('destinations'), list) or not site['destinations']:
+            raise ValueError('No authorized PBS destination was returned by the file owner.')
+        for destination in site['destinations']:
+            observed = call('site', {'destination': destination})
+            if observed.get('status') == 'observation_unavailable':
+                raise RuntimeError('PBS control unavailable at the file owner: '+json.dumps(observed))
+            physical = observed.get('physical_occupancy', {})
+            if not isinstance(physical.get('observation'), dict):
+                raise RuntimeError('Compute observation unavailable for '+destination+': '+json.dumps(physical))
+            observations[destination] = observed
+    elif site.get('backend') != 'local':
+        raise ValueError('Unknown execution backend in the file-owner response.')
+    return {'status': 'checked', 'backend': site['backend'], 'sites': observations,
+            'original_jobs': len(inventory['jobs']),
+            'scope': 'Control and observation routes only; no capacity reservation or runtime qualification.'}
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
-    request = json.load(sys.stdin)
     config = read_config(sys.argv[1])
+    if sys.argv[2:] == ['--check-execution']:
+        return check_execution(config)
+    if sys.argv[2:]:
+        raise ValueError('Use a grants file and optional --check-execution.')
+    request = json.load(sys.stdin)
     operation = request['operation']
     if operation not in {'read', 'read_pages', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')

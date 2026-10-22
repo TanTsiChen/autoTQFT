@@ -318,6 +318,21 @@ class MatrixFreeComposition(unittest.TestCase):
                 self.assertEqual(final['native']['status'], 'returned')
                 self.assertEqual(final['retained_initial_columns'], len(energies))
 
+    def test_cold_caller_stop_returns_actual_computed_pairs(self):
+        operator, h, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                events = []
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    residual_tolerance=1e-10, observer=events.append,
+                    stop_requested=lambda: any(
+                        0 < event.get('native_converged', 0) < 4 for event in events))
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertGreater(len(energies), 0)
+                self.assertLess(len(energies), 4)
+                self.compare(h, energies, states)
+                self.check_residual_report(h, energies, states, record)
+
     def test_stop_before_first_lock_returns_empty_candidates_without_restart(self):
         operator, _, _ = spin_problem(self.dtype)
         for method in ('lobpcg', 'gd'):

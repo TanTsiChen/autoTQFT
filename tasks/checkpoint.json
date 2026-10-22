@@ -4,11 +4,13 @@
   "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
   "done": [
     "Received new common-source campaign delivery and original case209 trajectory; issue454 records the native candidate-return control gap.",
-    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks."
+    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
+    "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
+    "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption."
   ],
   "remaining": [
-    "Complete real/complex native regression and actual PBS stop-file/save/measure/continuation receiving.",
-    "Review and publish the focused ED implementation independently of thread-pool qualification and scientific release."
+    "Retain the focused draft PR for independent review and an actual autonomous agent consumer; scripted PBS controls do not replace that acceptance.",
+    "Continue receiving the original scientific campaign: nineteen of twenty inquiries delivered, with case209 still under its original controller. Broader planning, native-MPS S1 and applicable T remain separate open work."
   ],
   "scientific_focus_review": {
     "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",

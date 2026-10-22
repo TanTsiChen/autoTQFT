@@ -5,11 +5,13 @@
   "done": [
     "PR455 merged after independent reviews, unchanged-code integration, five composed preflight controls and passing common/remote checks; issue452 closed.",
     "Reproduced naming responsibility mismatch from actual numerical trajectory; selected canonical workspace identity at adapter boundary. Two real local-workspace controls pass with shared admission, reconnect, changed-command refusal and owner-scoped stop.",
-    "Concurrent theory461/465 remains separate; numerical467 has passing CI but still awaits independent review.",
-    "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI."
+    "Numerical PR467 received two independent no-findings reviews; metadata-only main integration and publication are proceeding separately. Theory461/465 and other numerical deliveries retain their own review scope.",
+    "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI.",
+    "Reproduced both PR470 review defects and repaired the shared responsibility: local request lookup uses the executor publication lock; unavailable named PBS lookup retains its caller identity. Seven focused controls and original reproduction probes now pass, including incomplete-original refusal.",
+    "Corrected-source broad validation passes321 Python controls with three platform skips, all20 affected DSH tests and the DSH build. Three new adverse controls are selected in existing CI; original independent reproducers now execute each command once."
   ],
   "remaining": [
-    "Publish the bounded469 repair through required hooks and receive independent review before merge. Native-cluster and scientific campaign qualification remain separate; original running sources stay frozen.",
+    "Integrate the separately reviewed numerical publication when available, publish corrected PR470 through the required hooks and receive updated-head independent review before merge. Native-cluster and scientific qualifications remain separate.",
     "Continue full-chain scientific receiving under462/464 with numerical463,357,328; do not repeat existing investigations or alter frozen jobs."
   ],
   "scientific_focus_review": {

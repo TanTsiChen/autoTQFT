@@ -8,9 +8,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
-from contextlib import chdir
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import chdir, contextmanager
 from unittest.mock import patch
 
 from research_files import Files
@@ -124,6 +126,91 @@ class FileResearchTest(unittest.TestCase):
         (job/'state.json').write_text(json.dumps(dict(status='completed',
             usage={'elapsed_seconds': 4, 'user_cpu_seconds': 1, 'system_cpu_seconds': 0})))
         check_optional_telemetry_replies(self, job, None)
+
+    def test_same_workspace_submission_waits_for_original_publication(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'with open("executions", "a") as f: f.write("once\\n")\n')
+        paused, release, reached = (threading.Event() for _ in range(3))
+        write, lock, read = local._write, local._lock, Path.read_bytes
+        second_thread = None
+
+        def delayed_write(path, value):
+            if path.name == 'request.json' and not paused.is_set():
+                paused.set()
+                if not release.wait(10):
+                    raise AssertionError('Request publication was not released.')
+            return write(path, value)
+
+        @contextmanager
+        def observed_lock(pool):
+            if threading.get_ident() == second_thread:
+                reached.set()
+            with lock(pool):
+                yield
+
+        def observed_read(path):
+            # The regression reached this unlocked read instead of C's lock.
+            if path.name == 'request.json' and threading.get_ident() == second_thread:
+                reached.set()
+            return read(path)
+
+        def submit_second():
+            nonlocal second_thread
+            second_thread = threading.get_ident()
+            return self.files.run('same', 'work.py', 64*1024**2, 1)
+
+        with patch.object(local, '_write', delayed_write), patch.object(local, '_lock', observed_lock), \
+                patch.object(Path, 'read_bytes', observed_read), ThreadPoolExecutor(max_workers=2) as workers:
+            first = workers.submit(self.files.run, 'same', 'work.py', 64*1024**2, 1)
+            try:
+                self.assertTrue(paused.wait(3))
+                second = workers.submit(submit_second)
+                self.assertTrue(reached.wait(3))
+                with self.assertRaises(TimeoutError):
+                    second.result(timeout=.15)
+            finally:
+                release.set()
+            originals = [first.result(timeout=10), second.result(timeout=10)]
+        self.assertEqual(originals[0]['name'], originals[1]['name'])
+        self.assertEqual(originals[0]['submitted_at'], originals[1]['submitted_at'])
+        self.wait('same')
+        self.assertEqual((self.workspace/'executions').read_text(), 'once\n')
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_local_name_lookup_refuses_incomplete_originals(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'print("original")\n')
+        for scoped in (False, True):
+            for index, contents in enumerate((None, '{invalid', 'null', '[]', '{}')):
+                with self.subTest(scoped=scoped, contents=contents):
+                    name = f'incomplete-{scoped}-{index}'
+                    job = (Path(self.files._original(name)['directory']) if scoped
+                           else self.pool/'jobs'/name)
+                    job.mkdir()
+                    if contents is not None:
+                        (job/'request.json').write_text(contents)
+                    before = set((self.pool/'jobs').iterdir())
+                    for operation in (lambda: self.files.run(name, 'work.py', 64*1024**2, 1),
+                                      lambda: self.files.job(name),
+                                      lambda: self.files.job(name, stop=True)):
+                        with self.assertRaises((OSError, ValueError, KeyError)):
+                            operation()
+                    self.assertEqual(set((self.pool/'jobs').iterdir()), before)
+                    self.assertFalse((job/'state.json').exists())
+        broken = self.pool/'jobs'/'broken'
+        broken.symlink_to(self.root/'absent')
+        with self.assertRaises(FileNotFoundError):
+            self.files.run('broken', 'work.py', 64*1024**2, 1)
+        # A healthy scoped original still takes precedence over an unrelated
+        # incomplete legacy label; fallback reads must remain lazy.
+        submitted = self.files.run('healthy', 'work.py', 64*1024**2, 1)
+        self.wait('healthy')
+        (self.pool/'jobs'/'healthy').mkdir()
+        self.assertEqual(self.files.run('healthy', 'work.py', 64*1024**2, 1)['name'], submitted['name'])
 
     def test_paths_are_exact_and_originals_are_not_copied(self):
         self.assertIn('physical', self.files.read(str(self.input))['text'])

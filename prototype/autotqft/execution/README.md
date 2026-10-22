@@ -84,6 +84,9 @@ The small public surface is:
   from the authorized host allocation. It is not a research-agent planning step.
 - `submit(directory, name, command, cwd=..., memory_bytes=..., threads=..., env=...)`:
   one named argument-list command. Returns an ordinary job directory.
+- `request(directory, name)`: read an original request under submission's
+  publication lock. Only a genuinely absent directory returns `None`;
+  incomplete or unreadable originals remain errors. This does not reserve a name.
 - `inspect(job)`: status, request, current allocation/occupancy, log path and
   available execution costs, with driver liveness and this job's resource hold.
 - `stop(job, force=False)`: request explicit process-group termination and return

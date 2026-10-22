@@ -722,6 +722,41 @@ print(identifier)
         return [json.loads(s) for s in (self.root/'calls.jsonl').read_text().splitlines()
                 if json.loads(s)[0] == 'qsub']
 
+    def test_failed_name_lookup_preserves_retry_identity(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        qsub = self.root/'pbs-bin/qsub'
+        qsub.write_text(qsub.read_text().replace("'42.server.example.invalid'",
+                                               "str(os.getpid())+'.server.example.invalid'"))
+        for index, operation in enumerate(('run', 'inspect', 'stop'), 1):
+            with self.subTest(operation=operation):
+                name, script = 'lookup-'+operation, operation+'.py'
+                self.files.write(script,
+                    f'with open("executions-{operation}", "a") as f: f.write("once\\n")\n')
+                unavailable = subprocess.CalledProcessError(255, ['fixture-owner-read'],
+                    output='', stderr='fixture owner unavailable')
+                with patch.object(pbs.Cluster, 'run', side_effect=unavailable):
+                    failed = (self.files.run(name, script, 64*1024**2, 1) if operation == 'run'
+                              else self.files.job(name, stop=operation == 'stop'))
+                self.assertEqual(failed['status'], 'observation_unavailable')
+                self.assertEqual(failed['name'], name)
+                self.assertIn('fixture owner unavailable', failed['control_error']['message'])
+                first = self.files.run(failed['name'], script, 64*1024**2, 1)
+                self.assertEqual(self.wait(first['name'])['status'], 'completed')
+                for retry in (name, first['name']):
+                    repeated = self.files.run(retry, script, 64*1024**2, 1)
+                    self.assertEqual(repeated['name'], first['name'])
+                    self.assertEqual(self.files.job(repeated['name'])['name'], first['name'])
+                    # The same uncertainty rule applies after publication, to
+                    # both logical labels and already returned execution names.
+                    with patch.object(pbs.Cluster, 'run', side_effect=unavailable):
+                        self.assertEqual(self.files.run(retry, script, 64*1024**2, 1)['name'], retry)
+                        self.assertEqual(self.files.job(retry)['name'], retry)
+                self.assertEqual((self.workspace/f'executions-{operation}').read_text(), 'once\n')
+                self.assertEqual(len(self.submissions()), index)
+                self.assertEqual(len(list(self.files.pool.glob('*/request.json'))), index)
+
     def test_workspace_labels_survive_actual_owner_forwarding_and_reentry(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

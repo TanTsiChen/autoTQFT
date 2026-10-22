@@ -231,11 +231,12 @@ class Files:
             directories = [str(PurePosixPath(cluster.work_root) / key) for key in (identity, name)]
             originals = pbs.requests(cluster, directories, allow_missing=True)
         else:
+            from autotqft.execution import local
             root = self.pool.resolve(strict=True) / 'jobs'
             directories = [str(root / key) for key in (identity, name)]
-            originals = (dict(directory=directory,
-                              request=json.loads((Path(directory) / 'request.json').read_bytes()))
-                         if os.path.lexists(directory) else dict(directory=directory, status='absent')
+            originals = (dict(directory=directory, request=request)
+                         if (request := local.request(self.pool, Path(directory).name)) is not None
+                         else dict(directory=directory, status='absent')
                          for directory in directories)
         for original in originals:
             if original.get('status') == 'absent':
@@ -271,7 +272,9 @@ class Files:
             try:
                 original = self._original(name, submitting=True)
                 if original.get('status') == 'observation_unavailable':
-                    return self.pbs_job_view(original)
+                    # No original identity was established. Retrying this reply
+                    # must resolve the caller's label, not hash a derived name again.
+                    return dict(self.pbs_job_view(original), name=name)
                 execution_name = PurePosixPath(original['directory']).name
                 pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
                            memory_bytes=memory_bytes, threads=threads, env=env,
@@ -305,7 +308,7 @@ class Files:
                     raise
                 return control_unavailable(name, 'inspect', error)
             if original.get('status') == 'observation_unavailable':
-                return self.pbs_job_view(original)
+                return dict(self.pbs_job_view(original), name=name)
             name = PurePosixPath(original['directory']).name
         if self.pbs is not None:
             return self.pbs_job(name, stop=stop, destination=destination)

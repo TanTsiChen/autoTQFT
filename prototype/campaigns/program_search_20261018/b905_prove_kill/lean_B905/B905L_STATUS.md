@@ -2690,3 +2690,26 @@ needs `e ≤ c/8 + 2` when `X` has dimension 4 and `ρ` is a general element of 
 v4.35 verification: all four modules build after port fixes (`prod_le_prod` replaced by
 `prod_induction`, a `Subtype.val` projection, `ZMod 2` identities by case split). `#print axioms`
 for all 17 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.
+
+## Round 65: the Lagrangian line case for every deficiency; where δ = 2 stops (2026-10-23)
+
+* `B905L_R65_Lagrangian`: with toral rank `t = c/2 − δ`, Statement L is exactly `e ≤ c/8 + δ`
+  (`L_of_image_le_deficiency`). Take a Lagrangian `U` (`U^⊥ = U`) whose pre-lattice is
+  half-projector stable, and suppose its odd-norm vectors fall into `j` classes modulo `M`.
+  Then `e ≤ c/8 − 1 + 2j` (`card_range_le_of_lagrangian_classes`), so L holds when
+  `2j ≤ δ + 1` (`L_of_lagrangian_classes`). The cases `j = 0, 1` hold at every `δ`
+  (`L_of_lagrangian_singular`, `L_of_lagrangian_single_class`).
+* `B905L_R65_Stable`: stability of the pre-lattice is equivalent to `4 ∣ ⟨v + S_a v, w⟩`
+  (`stable_iff_four_dvd`). This condition is an alternating form on `U/T` that vanishes for
+  `δ = 1` but not in general (`obstruction_symm`). It suffices to check it on generators
+  (`stable_of_gens`, `L_of_lagrangian_gens`).
+* The induction stops at `δ = 2` (paper analysis, not formalised). It still needs a ρ-stable
+  Lagrangian containing all classes, and the obstruction form must vanish. Even then, one
+  exceptional configuration remains: an odd part `ℤ⁸` whose characters span 4 dimensions, plus
+  an even part of `c/8 − 1` copies of `E8`, with `e = c/8 + 3`. At `c = 24` this matches
+  `(24, 6, 6, 10)` numerically, but it is not minus-rigid. Its isometries occur in
+  `E8³ ⊇ √2E8 ⊕ √2E8 ⊕ A1⁸`. Whether a type-zero lift with toral rank 10 exists is undetermined.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both modules
+build unchanged. `#print axioms` for all 9 theorems lists only `propext`, `Classical.choice`,
+`Quot.sound`.

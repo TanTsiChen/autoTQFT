@@ -58,6 +58,44 @@ class DiagnosticRecords(unittest.TestCase):
             self.assertAlmostEqual(record['states'][0]['entropy_nats'], math.log(2), places=13)
             self.assertEqual(path.read_bytes(), original)
 
+    def test_ed_summary_preserves_physical_tuples_and_retained_complex_states(self):
+        from scipy import linalg
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.states_test import spin_model
+        model = hamiltonian.Hamiltonian(interpret(spin_model(complex_action=True)))
+        action = model.action()
+        matrix = action @ np.eye(action.shape[0], dtype=np.complex128)
+        energies, columns = linalg.eigh(matrix)
+        residuals = np.linalg.norm(matrix @ columns-columns*energies, axis=0)
+        diagnostic = {'method': 'scipy.linalg.eigh', 'returned_count': np.int64(len(energies)),
+                      'residuals': residuals, 'converged': np.bool_(np.all(residuals < 1e-12))}
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary)/'states.npz'
+            vectors.save(path, columns, model.basis)
+            original = path.read_bytes()
+            with self.assertRaises(TypeError):
+                json.dumps({'energies': energies, 'diagnostic': diagnostic}, allow_nan=False)
+            with patch.object(linalg, 'eigh', side_effect=AssertionError('Repeated solve')):
+                saved, basis, indices = vectors.load(path)
+                observed = np.einsum('ij,ij->j', saved.conj(), action @ saved).real
+                gram = saved.conj().T @ saved
+                summary = {'energies': observed, 'diagnostic': diagnostic,
+                           'physical_factors': basis.factors, 'gram': gram}
+                target = Path(temporary)/'recovered.json'
+                target.write_text(json.dumps(records.json_values(summary), allow_nan=False))
+                received = json.loads(target.read_text())
+                np.testing.assert_allclose(received['energies'], energies, rtol=0, atol=1e-12)
+                self.assertEqual(received['physical_factors'], [[list(cell), name] for cell, name in basis.factors])
+                actual = np.array([[complex(x['real'], x['imag']) for x in row] for row in received['gram']])
+                np.testing.assert_array_equal(actual, gram)
+                np.testing.assert_array_equal(received['diagnostic']['residuals'], residuals)
+                self.assertTrue(received['diagnostic']['converged'])
+                self.assertIsNone(indices)
+            self.assertEqual(path.read_bytes(), original)
+            np.testing.assert_array_equal(saved, columns)
+            np.testing.assert_array_equal(diagnostic['residuals'], residuals)
+
     def test_native_solve_output_failure_recovers_without_another_solve(self):
         from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
         model, initial, basis, *_ = fermion_problem(complex_hopping=True)

@@ -2551,3 +2551,30 @@ only `propext`, `Classical.choice`, `Quot.sound`.
 v4.35 verification: both modules build. The port needed only per-index `fin_cases` for two
 vector-equality decides. `#print axioms` for every theorem lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 59: cross terms, the toral rank bound, and L for small image rank (2026-10-22)
+
+* `B905L_R59_Cross`, `B905L_R59_F2`: cross terms between half-projections are determined by
+  the single-coset conditions (`cross_identity`, `cross_term_congr`), so they add no new
+  constraint. The map `k ↦ p_a(k)` is linear over `F₂` into `V_a = Λ^{S_a}/(1+S_a)Λ`, and
+  `⟨·,·⟩ mod 2` is nondegenerate on `V_a` (`mem_radA_iff`). Its image is totally isotropic, so it
+  has dimension at most `dim V_a / 2` (`psiA_rank_bound`, `toral_dim_bound`), and the same holds
+  for any family of image elements (`psiFam_rank_bound`). This is an upper bound on `t`, not
+  the lower bound that `8e > m` would need.
+* `B905L_R59_Cases`: Statement L for image rank `e ≤ 2` and `e ≤ 3` at every `c`
+  (`L_of_image_rank_le_two`, `L_of_image_rank_le_three`), for `e ≤ 4` given `E8RankBound`
+  (`L_of_image_rank_le_four`), and for every `e` when `c ≤ 16`, again given `E8RankBound`
+  (`L_of_charge_le_sixteen`). `L_of_image_rank_le` repackages the earlier image bound as the
+  condition `8(e − 1) ≤ c`. Liu's code bound `16e ≤ 5m` fails on the Round 58 `E8` example
+  (`liu_fails_reflAction`).
+* `B905L_R59_Model`: `toral_model_sharp_e_two` refutes the abstract toral model as a route.
+  The model satisfies every hypothesis of `R57.movedLrel_of_toral` with `e = 2`, `m = t = 8`,
+  but has `4ι(ω ⊕ ω) = 48 > 40`, so the case `8e > m` needs lattice input beyond that model.
+* A Python search in the `Z/4` model (not formalized) found BW32 images that break Liu's bound,
+  with `e = 13`; they still reach only `r = 20 = 5c/8`.
+
+`lattice_core_L` is still the only original `sorry`. Still open: L for `c ≥ 24` with
+`8(e − 1) > c`. Local Lean v4.35 verification: all four modules build after small port fixes
+(a `ZMod 2` case split, an `IsOrtho` simp, a finrank `simpa`, and `embM_injective` via
+`congrArg`). `#print axioms` for all 23 theorems lists only `propext`, `Classical.choice`,
+`Quot.sound`.

@@ -3243,6 +3243,15 @@ original requests, jobs or grants. Retain its dated result privately, reuse it
 until setup changes or contrary evidence appears, and separately qualify the
 scientific runtime and confinement. It is not another per-turn research gate.
 
+When selecting capacity for additional research, distinguish successful access
+qualification from eligibility for the next command. For ordinary shared work,
+inspect both actual occupancy and PBS capacity against that command's declared
+memory, threads and sharing mode. Do not require an empty host or combine an
+exclusive physical check with shared native eligibility. Existing resident work
+must remain visible in the capacity assessment. Follow the [shared placement
+contract](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access) and
+let the existing submission owner recheck current capacity for every new command.
+
 Ordinary read, write and job operations are forwarded through the existing JSON
 interface. On `finish`, only the explicitly selected completed UTF-8 report and
 records are received locally, checked against their remote byte bindings. The

@@ -2507,3 +2507,25 @@ Lean v4.35 verification: all three modules build; `#print axioms` for the theore
 lists only `propext`, `Classical.choice`, `Quot.sound` (`rank_counting_nogo`: `propext`,
 `Quot.sound`).
 
+
+## Rounds 56–57: cubic anomaly reduction and the toral coset formula (2026-10-22)
+
+* Round 56 (`B905L_R56_Cubic`, `B905L_R56_Reduce`): Conjecture S holds for every `F₂`-valued
+  anomaly function (`conjS`); `fibre_product` and `naive_subadd_fails` show that naive
+  subadditivity of the isotropic index fails. `LHoldsAt_of_cubicAnomalyData` reduces L to one
+  base case, the moved-piece bound `4ι(ω_M ⊕ ω_M) ≤ 5m + 4δ`, which is as strong as L.
+  `anomaly_quarter` is the supporting quarter-phase identity.
+* Round 57 (`B905L_R57_Formula`, `B905L_R57_Toral`): an explicit type-zero formula on toral
+  cosets: `Q(k+a) = Q(a) + 4⟨s,u⟩ + ½⟨u,u⟩` (`typeZero_coset_formula`, `phase_toral_shift`).
+  When `S_a = −1` every element of the coset has type zero (`typeZero_toral_coset_neg_one`, the
+  `2^9` `E8` example). `typeZero_triple` gives a first coupling between toral and image
+  elements. For a quadratic anomaly with nondegenerate polar form on the toral module,
+  `ι(ω ⊕ ω) ≤ 2e + t` (`isoIndex_osum_self_le_of_toral`). So the moved-piece bound holds when
+  `8e ≤ m` (`movedLrel_of_toral`, `movedLrel_of_toral_image`); this is tight on `E8`.
+  `cubic_no_linStruct_large_iso`: degree alone cannot help, because the cubic
+  `x₀(x₁x₂ + x₃x₄)` on `F₂⁵` has no linear structure yet has `ι(ω ⊕ ω) ≥ 8`.
+
+No counterexample has been found. `lattice_core_L` remains the only original `sorry`; the open
+case is the moved-piece bound with `e > m/8`, which needs a toral–image coupling. Local Lean
+v4.35 verification: all four modules build; `#print axioms` for the theorems named above lists
+only `propext`, `Classical.choice`, `Quot.sound`.

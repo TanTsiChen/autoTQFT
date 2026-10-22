@@ -360,7 +360,7 @@ def collect(settings, *, proc=Path('/proc'), startup_script=None):
         coverage=dict(cpu=True, memory=set(memory) == {'MemTotal', 'MemAvailable'},
                       processes=not (restricted or incomplete0 or incomplete1), pressure=pressure is not None),
         cpu_count=len(allowed), busy_cpu_cores=sum(busy[cpu] for cpu in allowed),
-        host_busy_cpu_cores=sum(busy.values()),
+        host_cpu_count=len(busy), host_busy_cpu_cores=sum(busy.values()),
         memory_total_bytes=memory.get('MemTotal'), memory_available_bytes=memory.get('MemAvailable'),
         memory_pressure=pressure, other_process_count=len(others),
         other_process_cpu_seconds=ticks/os.sysconf('SC_CLK_TCK'))
@@ -392,6 +392,14 @@ def validate_observation(observed, expected_host, settings, *, now=None, acquire
             or observed['memory_available_bytes'] > observed['memory_total_bytes']
             or observed['memory_pressure'] > 1):
         raise ValueError('Inconsistent actual-node observations.')
+    # Legacy zero-headroom observations need no new host-total field. A
+    # confined job's affinity cannot stand in for missing host capacity.
+    if 'host_cpu_count' in observed or settings.get('cpu_headroom_cores', 0) > 0:
+        total = observed.get('host_cpu_count')
+        if (type(total) is not int or total < observed['cpu_count']
+                or observed['host_busy_cpu_cores'] > total
+                or observed['host_busy_cpu_cores'] + 1e-9 < observed['busy_cpu_cores']):
+            raise ValueError('Incomplete or inconsistent host-wide CPU observations.')
 
 
 def physical(observed, expected_host, settings, *, memory_bytes, threads, sharing,
@@ -404,7 +412,7 @@ def physical(observed, expected_host, settings, *, memory_bytes, threads, sharin
     reasons = []
     # Old retained startup specifications predate explicit CPU headroom.
     cpu_headroom = settings.get('cpu_headroom_cores', 0)
-    if threads + cpu_headroom > observed['cpu_count']:
+    if threads > observed['cpu_count']:
         reasons.append('insufficient actual CPUs')
     if observed['memory_available_bytes'] < memory_bytes + settings['memory_headroom_bytes']:
         reasons.append('insufficient actual memory')
@@ -413,7 +421,10 @@ def physical(observed, expected_host, settings, *, memory_bytes, threads, sharin
     if sharing == 'exclusive':
         if observed['other_process_count'] or observed['host_busy_cpu_cores'] > settings['idle_cpu_cores']:
             reasons.append('other physical-node computation or unqualified resident processes')
-    elif observed['cpu_count'] - observed['busy_cpu_cores'] + settings['idle_cpu_cores'] < threads + cpu_headroom:
+    elif observed['cpu_count'] - observed['busy_cpu_cores'] + settings['idle_cpu_cores'] < threads:
+        reasons.append('insufficient usable CPU capacity')
+    if (cpu_headroom > 0 and observed['host_cpu_count'] - observed['host_busy_cpu_cores']
+            + settings['idle_cpu_cores'] < threads + cpu_headroom):
         reasons.append('insufficient actual CPU headroom')
     return dict(status='busy' if reasons else 'available', reason='; '.join(reasons),
                 observed_at=observed['observed_at'], observation=observed)

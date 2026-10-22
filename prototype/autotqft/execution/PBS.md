@@ -309,6 +309,16 @@ Routine progress reviews continue to inspect allocation, occupancy and command
 progress as needed. Profile loading performs no host probing, package installation
 or scientific qualification.
 
+CPU affinity and host capacity are distinct observations. `cpu_count` and
+`busy_cpu_cores` describe the collector's usable CPUs; `host_cpu_count` and
+`host_busy_cpu_cores` describe the whole physical host, including work outside
+PBS and outside that affinity. The workload must fit its usable CPUs. Positive
+`cpu_headroom_cores` additionally requires spare whole-host capacity after the
+workload, without enlarging its PBS request. This remains true at startup when
+PBS confines a job to its requested CPUs. Custom observers must supply a valid
+host total for positive headroom; missing facts are unavailable. Older retained
+zero-headroom specifications remain readable without that field.
+
 Supply the command's resource request under the selected execution policy.
 Shared-host and whole-host requests use this same submission interface; C adds
 no scientific estimator or role classifier. Account for all simultaneously

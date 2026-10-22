@@ -25,10 +25,11 @@ if overrides.get('delay'): time.sleep(overrides.pop('delay'))
 now=time.time()
 value=dict(hostname=host,started_at=now-.01,observed_at=now,
     coverage=dict(cpu=True,memory=True,processes=True,pressure=True),
-    cpu_count=64,busy_cpu_cores=0,host_busy_cpu_cores=0,
+    cpu_count=64,host_cpu_count=64,busy_cpu_cores=0,host_busy_cpu_cores=0,
     memory_total_bytes=256*1024**3,memory_available_bytes=128*1024**3,
     memory_pressure=0,other_process_count=0,other_process_cpu_seconds=0)
 value.update(overrides)
+if 'host_busy_cpu_cores' not in overrides: value['host_busy_cpu_cores']=value['busy_cpu_cores']
 print(json.dumps(value))
 ''')
         observer.chmod(0o700)
@@ -140,14 +141,18 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
         if mode=="wrong-parent": context["pid"]+=1
         else: context["script"]="research.sh"
         os.environ[module.STARTUP_CONTEXT]=json.dumps(context)
+    cpu_total=64 if mode.startswith("affinity-") else 4
+    allowed=set(range(3 if startup and mode.startswith("affinity-") else cpu_total))
+    host_busy=54 if mode=="affinity-busy" else 0
     with patch.object(module.sys,"platform","linux"), \
-         patch.object(module.os,"sched_getaffinity",return_value={0,1,2,3},create=True), \
+         patch.object(module.os,"sched_getaffinity",return_value=allowed,create=True), \
          patch.object(module,"_processes",return_value=(rows,False)), \
          patch.object(module,"_cpu",side_effect=[
-             {n:(100,100) for n in range(4)},{n:(200,200) for n in range(4)}]):
+             {n:(100,100) for n in range(cpu_total)},
+             {n:(200,100 if n >= cpu_total-host_busy else 200) for n in range(cpu_total)}]):
         observed=module.collect(settings,proc=proc)
 with (root/"collector-facts.jsonl").open("a") as stream:
-    stream.write(json.dumps(dict(startup=startup,other_process_count=observed["other_process_count"]))+"\n")
+    stream.write(json.dumps(dict(startup=startup,**observed))+"\n")
 print(json.dumps(observed))
 ''')
     path.chmod(0o700)

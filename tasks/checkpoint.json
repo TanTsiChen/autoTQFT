@@ -5,17 +5,18 @@
   "done": [
     "Expanded the common-source benchmark campaign to all19 testset1/2 entries plus its additional finite-method study; scientific receiving remains pending.",
     "Implemented explicit destination authorization for dual-role login/compute hosts, shared-only admission and observed CPU/memory headroom. Existing login-host refusal remains the default.",
-    "The affected common-PBS/placement and hosted-file selections pass127 tests with three Linux-only skips; the ordinary development gate passes. An initial invocation named a nonexistent hosted module, then the actual hosted suite passed. Both qualified dual-role sites completed a bounded shared PBS payload with successful physical startup checks."
+    "The affected common-PBS/placement and hosted-file selections pass127 tests with three Linux-only skips; the ordinary development gate passes. An initial invocation named a nonexistent hosted module, then the actual hosted suite passed. Both qualified dual-role sites completed a bounded shared PBS payload with successful physical startup checks.",
+    "Review corrections: use validated destination grants for all explicit callers; observe whole-host CPU total separately from usable affinity. 195 affected tests pass, three platform skips."
   ],
   "remaining": [
-    "Receive independent review and Linux CI before common-source integration. Existing scientific callers keep their original source/grants; the separately qualified profiles require the updated controller.",
+    "Publish corrected PR #448 and receive current-head independent review/CI; qualify actual hosted explicit submission and original re-entry without changing frozen science.",
     "Keep346 open for cross-owner input/state locality and shared placement qualification beyond this finite change.",
     "Continue numerical phase/topological-data receiving and136 acceptance without confusing PBS execution with scientific success."
   ],
   "scientific_focus_review": {
     "selected_outcome": "Honor explicit operator permission for dual-role hosts while preserving interactive/control capacity and destination exclusions.",
     "alternative": "All benchmark inquiries have already started; retaining a blanket login-host ban would unnecessarily exclude available authorized capacity.",
-    "ending_condition": "Implementation,127 passing affected tests/three platform skips, ordinary gate and both bounded real-site submissions are qualified; publish with review/integration and scientific receiving still explicit.",
+    "ending_condition": "Correct both independently reproduced defects, qualify their actual caller/startup paths, publish and retain precise native-site validation limits.",
     "next_decision": "Return to actual numerical results, independent comparison and consequential proposer feedback."
   }
 }

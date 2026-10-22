@@ -793,6 +793,29 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertFalse((self.workspace/'payload').exists())
         self.assertEqual(len(self.submissions()), 2)
 
+    def test_dual_role_hosted_submission_and_original_reentry(self):
+        config = self.config['pbs']
+        config['login_hosts'].append(config['compute_host'])
+        config['sharing_modes'] = ['shared']
+        config['observation'].update(cpu_headroom_cores=8, memory_headroom_bytes=16*1024**2)
+        config['destinations']['default'].update(allow_login_compute=True,
+                                                observer=[collecting_observer(self.root)])
+        config['launcher_python'] = sys.executable
+        (self.root/'collector-case').write_text('affinity-idle')
+        (self.root/'peer-preflight').touch()
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\nPath("once").open("x").write("original")\n')
+        self.files.run('dual-role', 'work.py', 64*1024**2, 3)
+        result = self.wait('dual-role')
+        self.assertEqual(result['status'], 'completed', result)
+        request = (self.files.pool/'dual-role/request.json').read_bytes()
+        self.assertEqual(json.loads(request)['threads'], 3)
+        self.assertEqual(self.files.run('dual-role', 'work.py', 64*1024**2, 3)['command_exit'],
+                         result['command_exit'])
+        self.assertEqual((self.files.pool/'dual-role/request.json').read_bytes(), request)
+        self.assertEqual((self.workspace/'once').read_text(), 'original')
+        self.assertEqual(len(self.submissions()), 1)
+
     def test_host_uses_common_reservation_and_retains_original_requirements(self):
         self.config['pbs']['memory_reservation_bytes'] = 1024**3
         files = Files(self.config)

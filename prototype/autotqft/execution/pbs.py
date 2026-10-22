@@ -485,8 +485,9 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
         if not isinstance(compute_hosts, (list, tuple)) or not compute_hosts:
             raise ValueError('Declare a nonempty list of authorized compute hosts.')
         hosts = sorted({_host(host) for host in compute_hosts})
-        if set(hosts) & {_host(host) for host in cluster.login_hosts}:
-            raise ValueError('A login host cannot be an authorized compute host.')
+        # Cluster validates each destination's dual-role grant and policy.
+        # Explicit callers (including Files.run and original re-entry) use
+        # that same authorization as implicit callers.
         if not set(hosts) <= authorized:
             raise ValueError('Command destinations must be among the authorized compute hosts.')
     if destination is not None and (not isinstance(destination, str) or destination not in cluster.destinations

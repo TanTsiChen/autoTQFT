@@ -293,6 +293,34 @@ a conventional cat state, alone does not identify intrinsic order. Interpret
 finite spectra with the prepared state's physical sector, geometry, numerical
 quality and relevant competing explanations; this operation makes no phase verdict.
 
+For an explicit permutation made of successive contiguous physical blocks,
+`mps_symmetry.permuted_prefixes(psi, basis, blocks)` measures its partial action
+at each block boundary. For example, `[(2,0,1), (5,3,4)]` shifts two three-site
+groups; output position receives the listed input factor. Construct these lists
+from actual physical coordinates. Arbitrary consecutive chain groups need not
+be transverse rings. Blocks may stop before the end of the chain.
+
+The iterator returns `bond`, `probabilities` and a native charge-block
+`weighted_action = diag(s) @ L.conj().T @ T_prefix @ L @ diag(s)`, with left
+Schmidt vectors L and values s in native bond order. It contracts native tensors
+without changing the state, swapping sites, truncating, or dividing a measured
+action by tiny Schmidt values. Fermionic grading follows the declared physical
+basis. The trace gives the normalized partial-permutation expectation. Large
+blocks cost the product of their physical dimensions times boundary bonds;
+consume each result before proceeding if retaining all matrices is unnecessary.
+
+This supplies a missing finite partial-action matrix, not an equivalent of
+infinite `compute_K` or a momentum classifier. TeNPy's whole-chain translated
+overlap returns a scalar; native site permutations provide a separate explicit
+state-action route. For momentum interpretation, establish the actual symmetry
+and its compatibility with the reduced state; examine leakage/commutation and
+the conditioning of the selected spectrum. A nonsymmetric input can produce a
+nonnormal weighted matrix whose weak eigenvalues are sensitive even when its
+entries are accurate. Do not divide by tiny probabilities to assign their
+phases or repair the matrix into a desired spectrum. Native charge blocks can
+be diagonalized separately with standard linear algebra; retain the physical
+charge origin from `schmidt_spectrum`, the operation convention and raw results.
+
 ## Coherent states and MES
 
 Use native `MPS.add` and `MPS.overlap` for coherent sums and overlaps. Addition

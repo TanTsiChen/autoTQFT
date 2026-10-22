@@ -2578,3 +2578,26 @@ vector-equality decides. `#print axioms` for every theorem lists only `propext`,
 (a `ZMod 2` case split, an `IsOrtho` simp, a finrank `simpa`, and `embM_injective` via
 `congrArg`). `#print axioms` for all 23 theorems lists only `propext`, `Classical.choice`,
 `Quot.sound`.
+
+## Round 60: the induction on image rank fails at the `−S_a` piece (2026-10-22)
+
+* `B905L_R60_Split`: for an image element `a`, every `S_b` preserves `Λ^{±S_a}`, and the glue
+  group has exponent 2. The image rank drops on the `+S_a` piece (`card_imgP_mul_two_le`). On
+  the `−S_a` piece only the image modulo `±1` drops (`card_projM_mul_two_le`). The action
+  restricts to a phase-function action on any invariant sublattice (`restrictAction`).
+* `B905L_R60_Obstruction`: an explicit type-zero `F₂³` action on `E8` (`simplexAction`). Its
+  image is the simplex code of sign changes on an orthogonal-root frame
+  (`simplexAction_typeZero`). For every nonzero `a`, the image does not drop on
+  `Λ^{−S_a} ≅ D4` (`simplex_minus_no_drop`, `simplex_minus_det`). Rank counting on the pieces
+  gives only `8r ≤ 5c + 16s` (`counting_step_bound`), and that is too weak here
+  (`counting_step_insufficient`). So a naive induction on `e` fails. It needs a gluing law for
+  pieces whose group contains `−1`, which by Round 55 is as strong as L.
+* A heuristic Python kill test (not formalized) used the `Z/4` and `Z/8` phase models. It
+  covered the Niemeier lattices `A1^24`, `A2^12`, `D4^6`, `A3^8` at `e = 5..7`, and the three
+  `c32` targets and `BW32` at `e = 6..8`. The best type-zero ranks were 13 at `c = 24` (bound
+  15) and 18 at `c = 32` (bound 20). Nothing exceeded `5c/8`.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both
+modules build (one `simp` made `try`, and per-index `fin_cases` for vector-equality decides).
+`#print axioms` for all 40 theorems lists only `propext`, `Classical.choice`, `Quot.sound`
+(`counting_step_bound`: `propext`, `Quot.sound`).

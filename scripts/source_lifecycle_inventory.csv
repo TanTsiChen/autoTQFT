@@ -6,6 +6,8 @@ docs/reports/evidence/central-square-2026-10-19/diagnostic_test.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/original_gauge.jl,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/paired_replay.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/paired_splitting.jl,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/controls.py,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/method.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/associahedron.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/caller_controls.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/caller_cost.py,claim-scoped

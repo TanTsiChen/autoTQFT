@@ -1,24 +1,26 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FILE-OWNER-PREFLIGHT-452",
-  "base_commit": "c79a28881d2027328d0f709b32fcb17dcaf246b0",
+  "task": "T-NUMERICAL-FINITE-ES-463",
+  "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
   "done": [
-    "PR448 merged at920bf48be after two independent no-findings reviews, affected direct/hosted tests and actual confined-affinity receiving; merged CI passes. Issues449/450/451 are closed.",
-    "PR456 merged at2be2d767357a9261480a433d1759d6fc17b7b3f5 after its reviewed numerical bytes were retained unchanged, five record controls passed, and current integration CI passed. Issue453 is closed.",
-    "PR455 now rejects observation_unavailable entries within a complete original-job inventory while retaining native diagnostics. Two new composed CLI tests reproduce the prior false positive for job-query failures and malformed receipts.",
-    "All108 affected tests pass on the combined tree. Both originally affected native file owners pass the corrected read-only check with seven/eight originals; no scientific job or frozen source was changed.",
-    "Two independent updated-head reviews found no actionable defect at5455dd605, including137 hosted tests and additional composed CLI controls. Current-main reconciliation changes only task records relative to reviewed execution code.",
-    "PR466 reporting repair is merged; broader comparison464, continuation462 and numerical spectrum463 remain open. Concurrent theory461/465 remains separate from this execution increment."
+    "Confirmed finite native charge spectra and infinite-only compute_K boundary.",
+    "Independent dense controls reproduce gauge-dependent virtual labels without changing the state; implemented a read-only physical-prefix charge/spectrum operation.",
+    "73 actual state/storage/graded-action controls pass, including four interacting finite-cylinder contracts, multi-charge/gauge controls and positive Schmidt values whose probabilities underflow. The common development gate passes. Native 64/128/256-site controls agree with analytical physical-charge probabilities; reading adds only small linear metadata/output allocations.",
+    "On clean scientific head ff87bc41a, the actual common-role consumer completed eleven physical cuts over two anonymous interacting-cylinder inputs. Independent receiving verified ten delivery bindings and 283 arithmetic relations, maximum difference 1.48e-14. Preparation source was available and read: this qualifies retained-state measurement/interpretation, not blind candidate-identity discovery, autonomous DMRG preparation or a phase.",
+    "Received the retained206 axial full-span S1 and explicit-complement S1/S2 control without another state solve. Full-span S1 reduces the observed S unitarity defect from0.11798 to0.04274; restricted searches are labeled constrained. This is developer protocol evidence, not autonomous method selection.",
+    "Received main method/source comparison report correction from PR466. Preserved both task event streams through the ledger writer; the Schmidt reader and its controls are byte-identical to previously tested PR467 head57a91796d. Existing live inquiries retain their original source.",
+    "Both independent reviews of PR467 head e4abaa619 report no actionable findings; all73 numerical controls pass again. Main13c215fb0 integration changes only metadata conflicts and retains the reviewed numerical bytes."
   ],
   "remaining": [
-    "Run the integrated preflight controls and common gate, then publish and merge reviewed PR455; close452 only after integration.",
-    "Repair issue469 at the research adapter workspace-name boundary; preserve original jobs and one aggregate resource pool. PR467 still awaits independent review.",
-    "Return to actual testset numerical reports, identification and proposer feedback under136. Broader placement, locality and high-throughput obligations under346 remain separate."
+    "Complete integrated-head validation and publish/merge the reviewed finite-prefix reader. Larger finite-cylinder scientific discrimination and full-chain receiving under issue463 remain open.",
+    "The separate PR471 proposes finite partial-permutation measurements and has actual-consumer receiving; independent code review and physical momentum/sector qualification remain separate.",
+    "Receive the active interacting finite-cylinder and distinct-family retained-state inquiries; preserve native charge, boundary preparation and physical topological-sector distinctions.",
+    "Earlier autonomous research already supplies the207 complete zero-space coverage. General autonomous MES method selection, appropriate physical T routes, issues462/464 actual consumer qualification and fresh common nineteen-input release acceptance remain separate duties."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Close the demonstrated execution preflight false positive before accepting the deployment-check increment.",
-    "alternative": "Scientific-result receiving remains the next priority; the bounded repair avoids qualifying a broken original-job control route.",
-    "ending_condition": "Merge the independently reviewed repair with unchanged implementation and passing integrated checks; close only the bounded preflight issue.",
-    "next_decision": "Resume numerical identification and consequential full-chain feedback instead of extending execution infrastructure without a demonstrated need."
+    "selected_outcome": "Make finite native Schmidt spectra physically interpretable across native charge gauges without a new eigensolver, contraction path or phase gate.",
+    "alternative": "Retained206/207 MES protocols can distinguish objective/search-domain differences without another state solve; develop independently.",
+    "ending_condition": "Native/dense, charge-gauge, storage/graded-cut, conventional-cat and actual consumer controls; no automatic topological-sector or phase labels.",
+    "next_decision": "Qualify missing finite momentum representation from native operations before proposing another reusable tool."
   }
 }

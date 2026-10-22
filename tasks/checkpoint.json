@@ -1,26 +1,26 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-ED-STOP-454",
-  "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+  "task": "T-NUMERICAL-FINITE-ES-463",
+  "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
   "done": [
-    "Received new common-source campaign delivery and original case209 trajectory; issue454 records the native candidate-return control gap.",
-    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
-    "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
-    "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption.",
-    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves.",
-    "Corrected-head Linux/PBS repeated callback failures preserve errors and stop the linear workspace leak in all four scalar/method paths.",
-    "Focused actual-agent checkpoint consumer returns two of eight requested candidates, reloads and measures them, then explicitly continues to eight with the original residual requirement. Eleven artifact/three source bindings and33 arithmetic checks pass.",
-    "Independent corrected-head review found no actionable issue; integrated main changes preserve reviewed ED implementation/test bytes."
+    "Confirmed finite native charge spectra and infinite-only compute_K boundary.",
+    "Independent dense controls reproduce gauge-dependent virtual labels without changing the state; implemented a read-only physical-prefix charge/spectrum operation.",
+    "73 actual state/storage/graded-action controls pass, including four interacting finite-cylinder contracts, multi-charge/gauge controls and positive Schmidt values whose probabilities underflow. The common development gate passes. Native 64/128/256-site controls agree with analytical physical-charge probabilities; reading adds only small linear metadata/output allocations.",
+    "On clean scientific head ff87bc41a, the actual common-role consumer completed eleven physical cuts over two anonymous interacting-cylinder inputs. Independent receiving verified ten delivery bindings and 283 arithmetic relations, maximum difference 1.48e-14. Preparation source was available and read: this qualifies retained-state measurement/interpretation, not blind candidate-identity discovery, autonomous DMRG preparation or a phase.",
+    "Received the retained206 axial full-span S1 and explicit-complement S1/S2 control without another state solve. Full-span S1 reduces the observed S unitarity defect from0.11798 to0.04274; restricted searches are labeled constrained. This is developer protocol evidence, not autonomous method selection.",
+    "Received main method/source comparison report correction from PR466. Preserved both task event streams through the ledger writer; the Schmidt reader and its controls are byte-identical to previously tested PR467 head57a91796d. Existing live inquiries retain their original source.",
+    "Both independent reviews of PR467 head e4abaa619 report no actionable findings; all73 numerical controls pass again. Main13c215fb0 integration changes only metadata conflicts and retains the reviewed numerical bytes."
   ],
   "remaining": [
-    "Publish the conflict-resolved integration and receive its exact head; formal approval and merge remain separate.",
-    "Receive the maintained native-MPS S1 consumer and investigate general low-space/method-choice decisions from difficult current campaign evidence.",
-    "Release136 retains independent scientific acceptance across19 required set1/2 inputs;401 is supplemental. Focused checkpoint use does not qualify autonomous choice of a stopping reason."
+    "Complete integrated-head validation and publish/merge the reviewed finite-prefix reader. Larger finite-cylinder scientific discrimination and full-chain receiving under issue463 remain open.",
+    "The separate PR471 proposes finite partial-permutation measurements and has actual-consumer receiving; independent code review and physical momentum/sector qualification remain separate.",
+    "Receive the active interacting finite-cylinder and distinct-family retained-state inquiries; preserve native charge, boundary preparation and physical topological-sector distinctions.",
+    "Earlier autonomous research already supplies the207 complete zero-space coverage. General autonomous MES method selection, appropriate physical T routes, issues462/464 actual consumer qualification and fresh common nineteen-input release acceptance remain separate duties."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",
-    "alternative": "Thread-pool overlap attribution has completed native controls and remains issue248; wider state/MES/T research remains independently open.",
-    "ending_condition": "Native real/complex methods and public stop-file consumer preserve scientific arrays, errors and ordinary solve semantics; deliver for independent review.",
-    "next_decision": "Resume low-space/MES capability work using actual campaign uncertainty; this operation does not decide physical rank or force a particular research stop."
+    "selected_outcome": "Make finite native Schmidt spectra physically interpretable across native charge gauges without a new eigensolver, contraction path or phase gate.",
+    "alternative": "Retained206/207 MES protocols can distinguish objective/search-domain differences without another state solve; develop independently.",
+    "ending_condition": "Native/dense, charge-gauge, storage/graded-cut, conventional-cat and actual consumer controls; no automatic topological-sector or phase labels.",
+    "next_decision": "Qualify missing finite momentum representation from native operations before proposing another reusable tool."
   }
 }

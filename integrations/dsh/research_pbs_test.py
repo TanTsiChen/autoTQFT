@@ -725,12 +725,17 @@ print(identifier)
     def test_failed_name_lookup_preserves_retry_identity(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
-            self.files = Files(self.config)
         qsub = self.root/'pbs-bin/qsub'
         qsub.write_text(qsub.read_text().replace("'42.server.example.invalid'",
                                                "str(os.getpid())+'.server.example.invalid'"))
         for index, operation in enumerate(('run', 'inspect', 'stop'), 1):
             with self.subTest(operation=operation):
+                # Each scenario owns its fixture launch record; retries within
+                # that scenario must still execute only once in one workspace.
+                self.workspace = self.root/operation
+                self.workspace.mkdir()
+                self.config['workspace'] = str(self.workspace)
+                self.files = Files(self.config)
                 name, script = 'lookup-'+operation, operation+'.py'
                 self.files.write(script,
                     f'with open("executions-{operation}", "a") as f: f.write("once\\n")\n')
@@ -743,7 +748,8 @@ print(identifier)
                 self.assertEqual(failed['name'], name)
                 self.assertIn('fixture owner unavailable', failed['control_error']['message'])
                 first = self.files.run(failed['name'], script, 64*1024**2, 1)
-                self.assertEqual(self.wait(first['name'])['status'], 'completed')
+                finished = self.wait(first['name'])
+                self.assertEqual(finished['status'], 'completed', finished)
                 for retry in (name, first['name']):
                     repeated = self.files.run(retry, script, 64*1024**2, 1)
                     self.assertEqual(repeated['name'], first['name'])

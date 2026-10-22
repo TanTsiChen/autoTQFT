@@ -108,8 +108,6 @@ class Cluster:
         self.work_root = _absolute(work_root)
         if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
             raise ValueError('Declare the login hosts separately from the compute host.')
-        if compute_host is not None and _host(compute_host) in {_host(host) for host in login_hosts}:
-            raise ValueError('A login host cannot be a compute destination.')
         self.compute_host = compute_host
         self.login_hosts = tuple(login_hosts)
         if (not isinstance(ssh_hops, (list, tuple)) or
@@ -147,14 +145,22 @@ class Cluster:
             if (not isinstance(name, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', name)
                     or not isinstance(node, dict) or set(node) - {
                         'compute_host', 'ssh_hops', 'observer', 'memory_reservation_bytes',
-                        'whole_host_memory_bytes'}):
+                        'whole_host_memory_bytes', 'allow_login_compute'}):
                 raise ValueError('Use named operator-owned compute destinations.')
             # Keep the configured native selector and default transport intact.
             # Only physical identity comparisons use the short hostname.
             route = node.get('ssh_hops', [node.get('compute_host')])
             node = dict(node)
+            if type(node.get('allow_login_compute', False)) is not bool:
+                raise ValueError('allow_login_compute must be an explicit Boolean authorization.')
             if _host(node.get('compute_host')) in {_host(value) for value in login_hosts}:
-                raise ValueError('A login host cannot be a compute destination.')
+                if not node.get('allow_login_compute', False):
+                    raise ValueError('A login host needs explicit allow_login_compute authorization.')
+                if (set(self.sharing_modes) != {'shared'} or self.observation is None
+                        or self.observation['cpu_headroom_cores'] <= 0
+                        or self.observation['memory_headroom_bytes'] <= 0):
+                    raise ValueError('A dual-role login host requires shared-only execution and '
+                                     'positive observed CPU and memory headroom.')
             if (not isinstance(route, (list, tuple)) or any(
                     not isinstance(h, str) or not h or h.startswith('-') or '\0' in h
                     or any(c.isspace() for c in h) for h in route)):
@@ -479,8 +485,9 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
         if not isinstance(compute_hosts, (list, tuple)) or not compute_hosts:
             raise ValueError('Declare a nonempty list of authorized compute hosts.')
         hosts = sorted({_host(host) for host in compute_hosts})
-        if set(hosts) & {_host(host) for host in cluster.login_hosts}:
-            raise ValueError('A login host cannot be an authorized compute host.')
+        # Cluster validates each destination's dual-role grant and policy.
+        # Explicit callers (including Files.run and original re-entry) use
+        # that same authorization as implicit callers.
         if not set(hosts) <= authorized:
             raise ValueError('Command destinations must be among the authorized compute hosts.')
     if destination is not None and (not isinstance(destination, str) or destination not in cluster.destinations

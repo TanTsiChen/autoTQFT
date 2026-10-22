@@ -1,26 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-PROCESS-USAGE-246",
-  "base_commit": "4789b6925ebec1911529ff99fdc88a6536f03f01",
+  "task": "T-PBS-DUAL-ROLE-346",
+  "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
   "done": [
-    "Implemented common optional Linux process sampling for local/PBS and direct/hosted observations. Sampled CPU and non-atomic concurrent-RSS sums remain separate from complete accounting.",
-    "Portable controls and qualified full-chain development selection pass. Original command records survive missing, invalid or mismatched optional telemetry.",
-    "Received current merged status of416,422,424; the424 integration did not alter its reviewed numerical implementation.",
-    "Implementation head64793734e passes113 Linux CI controls (one optional Numba skip), four native PBS originals, actual confined/direct/hosted receiving, a bounded observation-cost comparison and six affected Linux stop/lifetime controls.",
-    "Independent reviews of427 exposed three distinct failures:435/438 non-finite optional telemetry,436 mandatory-original rejection,437 child-only SIGKILL. Implementation f1323c5b5 repairs them;241 affected tests pass with five platform/optional skips, including actual file-owner/strict Node JSON controls. Required Linux CI now includes the missed cases.",
-    "User-authorized merge433 is complete at d74604d965b199d65a0602295a2ee11854be5e3a; both independent no-findings reviews,46 receiving tests and merged CI pass.431 is closed. Matching receiver/remote adapters are still required for deployment."
+    "Expanded the common-source benchmark campaign to all19 testset1/2 entries plus its additional finite-method study; scientific receiving remains pending.",
+    "Implemented explicit destination authorization for dual-role login/compute hosts, shared-only admission and observed CPU/memory headroom. Existing login-host refusal remains the default.",
+    "The affected common-PBS/placement and hosted-file selections pass127 tests with three Linux-only skips; the ordinary development gate passes. An initial invocation named a nonexistent hosted module, then the actual hosted suite passed. Both qualified dual-role sites completed a bounded shared PBS payload with successful physical startup checks.",
+    "Review corrections: use validated destination grants for all explicit callers; observe whole-host CPU total separately from usable affinity. 195 affected tests pass, three platform skips."
   ],
   "remaining": [
-    "Publish and inspect Linux CI for the corrected427 head, then receive independent review before merging. Two new site-staging attempts timed out before submission; child-only SIGKILL site receiving remains unqualified, distinct from prior producer controls.",
-    "Retain246 for complete payload CPU and exact concurrent-memory coverage, beyond these useful but incomplete observations.",
-    "Scientific owners continue015/006/set1-004 identification and receive fresh017/018 evidence with its finite limits. All six exploratory lines have finite completed outcomes; retain333 historical conclusions and actual feedback without duplicating originals.",
-    "Keep432 open for the unrelated baseline ordinary-positive versus identity-terminal test assertion exposed by the broader full-chain gate.",
-    "Next general throughput work uses actual costs and meaningful scientific checkpoints, not reduced budgets or a second scheduler."
+    "Publish corrected PR #448 and receive current-head independent review/CI; qualify actual hosted explicit submission and original re-entry without changing frozen science.",
+    "Keep346 open for cross-owner input/state locality and shared placement qualification beyond this finite change.",
+    "Continue numerical phase/topological-data receiving and136 acceptance without confusing PBS execution with scientific success."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Repair the three independently reproduced shared-observation regressions before accepting the sampling increment.",
-    "alternative": "Scientific checkpoint integration and numerical identification remain the next capability work; they do not justify accepting known failures in shared job observations.",
-    "ending_condition": "Publish the focused repair and its direct/hosted/Linux validation, explicitly retaining the unavailable site check and independent-review handoff.",
-    "next_decision": "Receive independent review of427, then prioritize meaningful scientific checkpoints and actual numerical feedback over further accounting expansion."
+    "selected_outcome": "Honor explicit operator permission for dual-role hosts while preserving interactive/control capacity and destination exclusions.",
+    "alternative": "All benchmark inquiries have already started; retaining a blanket login-host ban would unnecessarily exclude available authorized capacity.",
+    "ending_condition": "Correct both independently reproduced defects, qualify their actual caller/startup paths, publish and retain precise native-site validation limits.",
+    "next_decision": "Return to actual numerical results, independent comparison and consequential proposer feedback."
   }
 }

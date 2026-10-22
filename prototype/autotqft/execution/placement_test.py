@@ -57,6 +57,142 @@ class PlacementTest(unittest.TestCase):
     def observations(self, rows, *, startup=False):
         (self.root/('startup-observations.json' if startup else 'observations.json')).write_text(json.dumps(rows))
 
+    def dual_role_profile(self):
+        settings = profile(self.root)
+        settings['sharing_modes'] = ['shared']
+        settings['observation'].update(cpu_headroom_cores=8, memory_headroom_bytes=1024**3)
+        settings['destinations']['default']['allow_login_compute'] = True
+        return dict(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+                    login_hosts=[self.hostname], walltime_seconds=60, **settings)
+
+    def test_dual_role_host_requires_explicit_bounded_shared_authorization(self):
+        arguments = self.dual_role_profile()
+        for grant in (False, 'true', 1, None):
+            arguments['destinations']['default']['allow_login_compute'] = grant
+            with self.subTest(grant=grant), self.assertRaises(ValueError):
+                pbs.Cluster(**arguments)
+        arguments['destinations']['default']['allow_login_compute'] = True
+        for change in ({'sharing_modes': ['shared', 'exclusive']}, {'observation': None},
+                       {'observation': {'memory_headroom_bytes': 1024**3}},
+                       {'observation': {'cpu_headroom_cores': 8}}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'headroom'):
+                pbs.Cluster(**dict(arguments, **change))
+        self.assertFalse((self.root/'calls.jsonl').exists())
+        self.assertFalse((self.root/'probes.jsonl').exists())
+
+    def test_dual_role_shared_submission_keeps_demand_and_original(self):
+        self.cluster = pbs.Cluster(**self.dual_role_profile())
+        job = self.submit()
+        result = pbs.inspect(self.cluster, job)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['startup']['status'], 'available')
+        request = json.loads(Path(job, 'request.json').read_bytes())
+        self.assertEqual(request['memory_bytes'], 1025)
+        self.assertEqual(request['memory_reservation_bytes'], 1025)
+        self.assertEqual(request['threads'], 3)
+        original = Path(job, 'request.json').read_bytes()
+        calls = (self.root/'calls.jsonl').read_bytes()
+        self.assertEqual(self.submit(), job)
+        self.assertEqual(self.submit(compute_hosts=[self.hostname]), job)
+        self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+        self.assertEqual((self.root/'calls.jsonl').read_bytes(), calls)
+        explicit = self.submit(name='explicit', compute_hosts=[self.hostname])
+        self.assertEqual(pbs.inspect(self.cluster, explicit)['status'], 'completed')
+
+    def test_dual_role_mixed_destinations_keep_explicit_authorization(self):
+        arguments = self.dual_role_profile()
+        arguments['login_hosts'].append('ungranted-login.example.invalid')
+        arguments['destinations'].update(profile(self.root, {'second': 'compute-b'})['destinations'])
+        self.cluster = pbs.Cluster(**arguments)
+        (self.root/'defer-command').touch()
+        hosts = [self.hostname, 'compute-b']
+        job = self.submit(compute_hosts=hosts, destination='default')
+        request = json.loads(Path(job, 'request.json').read_bytes())
+        self.assertEqual(request['compute_hosts'], sorted(hosts))
+        self.assertEqual(self.submit(compute_hosts=hosts, destination='default'), job)
+        with self.assertRaisesRegex(ValueError, 'among the authorized'):
+            self.submit(name='ungranted', compute_hosts=[*hosts, 'ungranted-login.example.invalid'])
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 1)
+
+    def test_dual_role_headroom_checks_new_placement_and_delayed_start(self):
+        self.cluster = pbs.Cluster(**self.dual_role_profile())
+        for facts in ({'busy_cpu_cores': 54}, {'cpu_count': 10, 'host_cpu_count': 10},
+                      {'memory_available_bytes': 1024**3}):
+            with self.subTest(facts=facts):
+                self.observations({self.hostname: facts})
+                with self.assertRaises(pbs.PlacementUnavailable):
+                    self.submit()
+        self.assertFalse(any(row[0] == 'qsub' for row in self.calls()))
+        self.observations({})
+        (self.root/'defer-command').touch()
+        command = 'from pathlib import Path; Path("science-started").touch()'
+        for index, facts in enumerate(({'busy_cpu_cores': 54}, {'memory_available_bytes': 1024**3})):
+            with self.subTest(startup=facts):
+                job = self.submit(name='delayed'+str(index), code=command)
+                self.observations({self.hostname: facts}, startup=True)
+                result = subprocess.run(['sh', str(Path(job, 'run.sh'))], env={
+                    'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'},
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 125, result.stderr)
+                self.assertFalse((self.root/'science-started').exists())
+                self.assertEqual(pbs.inspect(self.cluster, job)['startup']['status'], 'busy')
+
+    def test_dual_role_confined_startup_separates_host_headroom(self):
+        arguments = self.dual_role_profile()
+        arguments['observation']['memory_headroom_bytes'] = 16*1024**2
+        arguments['destinations']['default']['observer'] = [collecting_observer(self.root)]
+        arguments['launcher_python'] = sys.executable
+        self.cluster = pbs.Cluster(**arguments)
+        (self.root/'peer-preflight').touch()
+        (self.root/'defer-command').touch()
+        code = 'from pathlib import Path; Path("payload").open("x").write("once")'
+        for mode in ('affinity-idle', 'affinity-busy'):
+            (self.root/'collector-case').write_text('affinity-idle')
+            job = self.submit(name=mode, code=code, compute_hosts=[self.hostname])
+            original = Path(job, 'request.json').read_bytes()
+            (self.root/'collector-case').write_text(mode)
+            launched = subprocess.run(['sh', str(Path(job, 'run.sh'))],
+                env={'PATH': os.defpath, 'PBS_JOBID': '42.server.example.invalid'},
+                capture_output=True, text=True)
+            facts = json.loads(Path(job, 'startup.json').read_text())
+            observed = facts['observation']
+            self.assertEqual((observed['cpu_count'], observed['host_cpu_count']), (3, 64))
+            self.assertEqual(observed['busy_cpu_cores'], 0)
+            self.assertEqual(launched.returncode, 0 if mode == 'affinity-idle' else 125, launched.stderr)
+            self.assertEqual((self.root/'payload').exists(), mode == 'affinity-idle')
+            if mode == 'affinity-busy':
+                self.assertEqual(observed['host_busy_cpu_cores'], 54)
+                self.assertIn('CPU headroom', facts['reason'])
+            (self.root/'payload').unlink(missing_ok=True)
+            self.assertEqual(self.submit(name=mode, code=code, compute_hosts=[self.hostname]), job)
+            self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+            self.assertEqual(json.loads(original)['threads'], 3)
+        self.assertEqual(sum(row[0] == 'qsub' for row in self.calls()), 2)
+
+    def test_host_total_is_required_only_for_positive_headroom(self):
+        settings = placement.policy({'sample_seconds': .01})
+        observed = json.loads(subprocess.check_output(
+            [self.cluster.destinations['default']['observer'][0], json.dumps(settings)], text=True))
+        observed.update(cpu_count=3, host_cpu_count=64, busy_cpu_cores=0)
+        def status(row, policy=settings, threads=3):
+            return placement.physical(row, self.hostname, policy, memory_bytes=1025,
+                                      threads=threads, sharing='shared')['status']
+        legacy = {k: v for k, v in observed.items() if k != 'host_cpu_count'}
+        self.assertEqual(status(legacy), 'available')
+        settings = dict(settings, cpu_headroom_cores=8)
+        self.assertEqual(status(legacy, settings), 'unavailable')
+        self.assertEqual(status(observed, settings), 'available')
+        self.assertEqual(status(observed, settings, threads=4), 'busy')
+        for value in (None, True, 2, float('inf')):
+            self.assertEqual(status(dict(observed, host_cpu_count=value), settings), 'unavailable')
+        self.assertEqual(status(dict(observed, host_busy_cpu_cores=65), settings), 'unavailable')
+        self.assertEqual(status(dict(observed, busy_cpu_cores=2, host_busy_cpu_cores=1), settings), 'unavailable')
+
+    def test_cpu_headroom_rejects_nonfinite_or_non_numeric_settings(self):
+        for value in (float('inf'), float('nan'), -1, True, '8'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'cpu_headroom_cores'):
+                placement.policy({'cpu_headroom_cores': value})
+
     def test_shared_minimum_only_disqualifies_its_own_destination(self):
         self.two_nodes()
         self.cluster.destinations['second']['memory_reservation_bytes'] = 64*1024**3

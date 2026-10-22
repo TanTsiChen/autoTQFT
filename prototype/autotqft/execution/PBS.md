@@ -137,8 +137,8 @@ the profile contains no password or private key material.
 | `pbs_bin` | Directory containing native PBS commands, or empty to use PATH. |
 | `launcher_python` | Compute-side Python 3 for the standard-library command launcher; defaults to `python3` in the original job PATH. An explicit path selects a site-installed interpreter. It is independent of the scientific runtime. |
 | `queue` | Optional native queue; omission uses the site's default. |
-| `login_hosts` | Required physical login/submission hostnames, which are excluded from computation. |
-| `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias or login host. |
+| `login_hosts` | Required physical login/submission hostnames. Computation there is refused unless the selected destination has explicit `allow_login_compute: true` authorization. |
+| `compute_host` | Legacy single-host spelling of the `default` destination. It grants a candidate, not a preferred node for new commands. Never an SSH alias. A dual-role login host still needs an explicit destination entry and authorization. |
 | `destinations` | Named operator-authorized physical hosts. Each entry has `compute_host`, optional compute-side `ssh_hops` from the PBS control host, and qualified reservation settings. Omitted node hops use the original configured hostname, including its domain; an explicit empty list means this control endpoint is the actual compute host. Normalized short identity does not replace the connection address. |
 | `observation` | Required for new placement: qualified actual-node collection settings. Absence still permits original-job reads/reuse, but cannot qualify a new submission. |
 | `sharing_modes` | Permitted ordinary requirements, `exclusive` and/or `shared`; the first is the default. Omission permits only `shared`, using declared demand. Isolation requires an explicit policy; C does not classify programs. |
@@ -235,7 +235,13 @@ across SSH aliases and configuration files. Repeat that check when assignments c
 profiles may describe the same assigned host with different queues or command
 settings; their names and grouping in a file do not establish role isolation.
 `load` reads and validates only the selected profile. Its compute destination
-cannot be one of its declared login hosts. Cross-session assignment is a
+needs explicit destination-level `allow_login_compute: true` to overlap a declared
+login host. Such a profile permits only `shared` execution and must configure
+positive `observation.cpu_headroom_cores` and `memory_headroom_bytes`. The login
+route is still recorded truthfully; do not remove a host from `login_hosts` to
+evade the default refusal. This authorization grants no other login destination.
+Hosts prohibited by the operator remain outside the destination allowlist.
+Cross-session assignment is a
 deployment responsibility, not a profile-loader check or a role registry in C.
 Owners submit only to their assigned hosts.
 
@@ -303,6 +309,16 @@ Routine progress reviews continue to inspect allocation, occupancy and command
 progress as needed. Profile loading performs no host probing, package installation
 or scientific qualification.
 
+CPU affinity and host capacity are distinct observations. `cpu_count` and
+`busy_cpu_cores` describe the collector's usable CPUs; `host_cpu_count` and
+`host_busy_cpu_cores` describe the whole physical host, including work outside
+PBS and outside that affinity. The workload must fit its usable CPUs. Positive
+`cpu_headroom_cores` additionally requires spare whole-host capacity after the
+workload, without enlarging its PBS request. This remains true at startup when
+PBS confines a job to its requested CPUs. Custom observers must supply a valid
+host total for positive headroom; missing facts are unavailable. Older retained
+zero-headroom specifications remain readable without that field.
+
 Supply the command's resource request under the selected execution policy.
 Shared-host and whole-host requests use this same submission interface; C adds
 no scientific estimator or role classifier. Account for all simultaneously
@@ -354,12 +370,21 @@ process visibility remains unavailable, not idle.
 
 Observation settings control the short sample interval (default 0.2 seconds),
 maximum age (30 seconds), parallel probes (8), idle CPU allowance (0.25 cores),
-memory headroom (0 bytes beyond the caller's allowance), and maximum memory
-pressure (0.01 as a fraction). These are placement settings, not scientific
+CPU headroom (0 cores), memory headroom (0 bytes beyond the caller's allowance),
+and maximum memory pressure (0.01 as a fraction). These are placement settings, not scientific
 budgets or process termination thresholds. A whole-host command must have no
 unqualified resident processes and remain within the idle CPU allowance; a
 shared command needs sufficient CPU and memory headroom. All modes check
 coverage, freshness, identity and pressure.
+
+`cpu_headroom_cores` is additional unused physical CPU capacity required after
+the declared command demand; it is distinct from the small idle-measurement
+allowance. CPU and memory headroom are checked at placement and again at actual
+startup, without increasing the PBS request or changing scientific demand.
+These observations are not an atomic capacity lease or an enforced process
+limit. Qualify aggregate native allocations and outside-PBS load for dual-role
+hosts, and preserve their interactive/control capacity; the adapter does not
+create queues, reserve a second scheduling pool or claim a hard resource limit.
 
 Qualified `service_uids` and exact `service_cgroups` may exclude system services
 from the resident-process count. Their CPU and memory use still contributes to

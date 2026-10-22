@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-WORKSPACE-JOB-NAMES-469",
-  "base_commit": "502e12cbf9de71c9e998b40c5966f19aed5bcc9c",
+  "base_commit": "9206db29d3151735513cf57e5e97cb61b5beb8e3",
   "done": [
     "PR455 merged after independent reviews, unchanged-code integration, five composed preflight controls and passing common/remote checks; issue452 closed.",
     "Reproduced naming responsibility mismatch from actual numerical trajectory; selected canonical workspace identity at adapter boundary. Two real local-workspace controls pass with shared admission, reconnect, changed-command refusal and owner-scoped stop.",
@@ -9,10 +9,10 @@
     "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI.",
     "Reproduced both PR470 review defects and repaired the shared responsibility: local request lookup uses the executor publication lock; unavailable named PBS lookup retains its caller identity. Seven focused controls and original reproduction probes now pass, including incomplete-original refusal.",
     "Corrected-source broad validation passes321 Python controls with three platform skips, all20 affected DSH tests and the DSH build. Three new adverse controls are selected in existing CI; original independent reproducers now execute each command once.",
-    "The remaining absent-original inspect/stop/adjust reply variant is reproduced and repaired; all145 hosted Python tests and six focused recovery controls pass. The new composed absence control is selected in CI. Frozen scientific jobs remain unchanged."
+    "The remaining absent-original inspect/stop/adjust reply variant is reproduced and repaired; all145 hosted Python tests and six focused recovery controls pass. The new composed absence control is selected in CI. Frozen scientific jobs remain unchanged.",
+    "PR470 merged at9206db29d after independent final review, unchanged reviewed code,145 hosted Python controls,20 DSH controls/build and passing publication/CI checks; issue469 closed. Shared-execution delivery is complete. PR461 guidance also merged; unrelated scientific qualification remains open."
   ],
   "remaining": [
-    "Publish the final absent-original correction and receive independent review of its exact head before merging PR470; issue469 remains open.",
     "Continue full-chain scientific receiving under462/464 with numerical463,357,328; do not repeat existing investigations or alter frozen jobs."
   ],
   "scientific_focus_review": {

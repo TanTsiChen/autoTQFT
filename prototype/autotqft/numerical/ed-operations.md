@@ -47,6 +47,41 @@ solve. A saved subset cannot recover unretained levels, iteration history or
 the original full spectrum. Preserve that limitation and the original failed
 command separately from the scientific quality of the retained states.
 
+## Local observable arithmetic
+
+Reuse the local operators in the interpreted physical input when they express
+the requested measurement. For a finite local space:
+
+```python
+import numpy as np
+
+local = model.spaces[model.assignment[site_index]]
+matrix = np.asarray(local.matrix(operator_id), dtype=np.complex128)
+```
+
+This preserves the declared local basis and amplitudes. It is a local matrix,
+not a many-body action: boundary winding and fermionic grading still belong to
+the physical operator construction. A Hermitian probe expressed in the lattice
+contract can use the existing `Hamiltonian` action and ordinary contractions;
+no eigensolve is needed to measure it on retained columns.
+
+For new numerical formulas, convert integer labels **before** floating
+arithmetic. For example, a bosonic annihilation amplitude can use:
+
+```python
+from autotqft.numerical.precision import double_array
+
+n = double_array(occupations, 'occupation values', real=True)
+amplitudes = np.sqrt(n)
+```
+
+Keep the original integer labels for indexing. NumPy can evaluate `sqrt` on
+small integer arrays in half or single precision; later multiplication by
+double-precision states, or casting the result, cannot restore those digits.
+The same boundary applies to intermediate products and other floating
+functions. Validate new measurement code against appropriate small references
+or independently computable identities before interpreting its output.
+
 ## Translation analysis of retained columns
 
 First establish the physical translation symmetry, including boundary and charge

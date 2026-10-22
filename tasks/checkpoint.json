@@ -1,26 +1,19 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-FINITE-ES-463",
+  "task": "T-GEOMETRY-EXACT-INTEGERS-20261022",
   "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
   "done": [
-    "Confirmed finite native charge spectra and infinite-only compute_K boundary.",
-    "Independent dense controls reproduce gauge-dependent virtual labels without changing the state; implemented a read-only physical-prefix charge/spectrum operation.",
-    "73 actual state/storage/graded-action controls pass, including four interacting finite-cylinder contracts, multi-charge/gauge controls and positive Schmidt values whose probabilities underflow. The common development gate passes. Native 64/128/256-site controls agree with analytical physical-charge probabilities; reading adds only small linear metadata/output allocations.",
-    "On clean scientific head ff87bc41a, the actual common-role consumer completed eleven physical cuts over two anonymous interacting-cylinder inputs. Independent receiving verified ten delivery bindings and 283 arithmetic relations, maximum difference 1.48e-14. Preparation source was available and read: this qualifies retained-state measurement/interpretation, not blind candidate-identity discovery, autonomous DMRG preparation or a phase.",
-    "Received the retained206 axial full-span S1 and explicit-complement S1/S2 control without another state solve. Full-span S1 reduces the observed S unitarity defect from0.11798 to0.04274; restricted searches are labeled constrained. This is developer protocol evidence, not autonomous method selection.",
-    "Received main method/source comparison report correction from PR466. Preserved both task event streams through the ledger writer; the Schmidt reader and its controls are byte-identical to previously tested PR467 head57a91796d. Existing live inquiries retain their original source.",
-    "Both independent reviews of PR467 head e4abaa619 report no actionable findings; all73 numerical controls pass again. Main13c215fb0 integration changes only metadata conflicts and retains the reviewed numerical bytes."
+    "Reproduced rejection of valid NumPy integer lifted coordinates and primitive band normals; original researcher recovered without another state solve.",
+    "Existing member and band entry points normalize exact integral scalars before arithmetic; contract schema and all physical validity checks remain.",
+    "29 focused tests pass. The unchanged original failed geometry section now reproduces the recovered four-geometry/twelve-cut result exactly:1802 exact and68 floating values. No state copies or eigensolve."
   ],
   "remaining": [
-    "Complete integrated-head validation and publish/merge the reviewed finite-prefix reader. Larger finite-cylinder scientific discrimination and full-chain receiving under issue463 remain open.",
-    "The separate PR471 proposes finite partial-permutation measurements and has actual-consumer receiving; independent code review and physical momentum/sector qualification remain separate.",
-    "Receive the active interacting finite-cylinder and distinct-family retained-state inquiries; preserve native charge, boundary preparation and physical topological-sector distinctions.",
-    "Earlier autonomous research already supplies the207 complete zero-space coverage. General autonomous MES method selection, appropriate physical T routes, issues462/464 actual consumer qualification and fresh common nineteen-input release acceptance remain separate duties."
+    "Required publication checks and an isolated PR for issue478; component independent review.",
+    "Current102/103 research remains frozen on its original head. Common-head scientific release and actual downstream continuation remain separate."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Make finite native Schmidt spectra physically interpretable across native charge gauges without a new eigensolver, contraction path or phase gate.",
-    "alternative": "Retained206/207 MES protocols can distinguish objective/search-domain differences without another state solve; develop independently.",
-    "ending_condition": "Native/dense, charge-gauge, storage/graded-cut, conventional-cat and actual consumer controls; no automatic topological-sector or phase labels.",
-    "next_decision": "Qualify missing finite momentum representation from native operations before proposing another reusable tool."
+    "selected_outcome": "Remove an actual scientific-geometry preparation failure without changing geometry meaning or measurement algorithms.",
+    "alternative": "Do not add a framework wrapper or extend a model computation merely to increase activity. Continue existing102/103 independently.",
+    "ending_condition": "Scoped exact-representation controls and original call replay pass, then independent review; do not expand into arbitrary coordinate coercion or a geometry-classification layer."
   }
 }

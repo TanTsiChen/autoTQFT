@@ -2666,3 +2666,27 @@ build unchanged. `#print axioms` for all 29 theorems lists only `propext`, `Clas
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module
 builds after one port fix (`ZMod 2` cases by `decide`). `#print axioms` for all 8 theorems
 lists only `propext`, `Classical.choice`, `Quot.sound`.
+
+## Round 64: Statement L for toral deficiency at most one (2026-10-23)
+
+* `B905L_R64_Cocycle`: the half-projector cocycle law `π_{a+b} = π_b + S_b π_a − S_b`
+  (`halfProj_cocycle`, `halfProj_class_cocycle`). In deficiency one, `X = M^♯/M` is a hyperbolic
+  plane (`defectOne_X_hyperbolic`, via Milgram). A group is never a union of two proper
+  subgroups, and three proper subgroups cover it only if all have index 2
+  (`addSubgroup_union_two`, `addSubgroup_union_three`).
+* `B905L_R64_OddDecomp`, `B905L_R64_Ell3`: a character decomposition of a half-projector-stable
+  lattice. In it the odd characters span at most two dimensions, and the even pieces are even
+  unimodular of rank divisible by 8. This gives `e ≤ c/8 + 1` when all half-projector classes lie
+  in one `M + ℤy`, singular or not (`L_of_defectOne_line`).
+* `B905L_R64_DefectOne`: **`L_of_defect_le_one`**. Every type-zero action with
+  `2^c ≤ 4|K|²` (toral rank `t ≥ c/2 − 1`) satisfies `8r ≤ 5c`. The proof splits on whether some
+  `ρ(b)` swaps the singular lines, and uses the covering lemma otherwise. A minus-rigid
+  counterexample therefore needs `2t + 4 ≤ c`. The smallest remaining rigid gap is
+  `(24, 6, 6, 10)` (`rigid_gap_minimal_after_defectOne`), and the earlier gap
+  `(24, 5, 5, 11)` is closed.
+
+`lattice_core_L` is still the only original `sorry`. Still open: deficiency at least two. That
+needs `e ≤ c/8 + 2` when `X` has dimension 4 and `ρ` is a general element of `O(X, q)`. Local Lean
+v4.35 verification: all four modules build after port fixes (`prod_le_prod` replaced by
+`prod_induction`, a `Subtype.val` projection, `ZMod 2` identities by case split). `#print axioms`
+for all 17 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.

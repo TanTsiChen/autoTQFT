@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from itertools import product
 from math import gcd
+from numbers import Integral
 
 import sympy as sp
 
@@ -126,12 +127,16 @@ class Geometry:
         Basis offsets are Cartesian positions, not cell coordinates. This
         construction neither tests interaction-graph connectivity nor decides
         whether finite widths are adequate for a topological measurement.
+        The list/tuple normal accepts exact integer scalars, including NumPy
+        integers; floating values and booleans are not integer coordinates.
         """
         require(self.dimension == 2 and all(self.periodic),
                 "a torus band requires two periodic spatial axes")
         require(isinstance(normal, (list, tuple)) and len(normal) == 2 and
-                all(type(x) is int for x in normal) and gcd(*normal) == 1,
+                all(isinstance(x, Integral) and not isinstance(x, bool) for x in normal)
+                and gcd(*normal) == 1,
                 "a torus band normal must be a primitive integer pair")
+        normal = tuple(int(x) for x in normal)
         width_value, offset_value = constant(width), constant(offset)
         require(width_value.is_real is True and 0 < width_value < 1 and
                 offset_value.is_real is True, "require 0 < width < 1 and a real offset")
@@ -223,8 +228,15 @@ class Geometry:
         return result
 
     def member(self, cell, basis):
+        """Reduce a list/tuple of exact integer lifted coordinates.
+
+        Normalize integer scalars, including NumPy integers, before exact
+        winding arithmetic. Continuous positions and booleans are not cells.
+        """
         require(isinstance(cell, (list, tuple)) and len(cell) == self.dimension and
-                all(type(x) is int for x in cell), "invalid member cell")
+                all(isinstance(x, Integral) and not isinstance(x, bool) for x in cell),
+                "invalid member cell")
+        cell = tuple(int(x) for x in cell)
         require(isinstance(basis, str) and basis in self.positions, f"unknown basis: {basis}")
         winding = tuple(q//size if periodic else 0
                         for q, size, periodic in zip(cell, self.shape, self.periodic))

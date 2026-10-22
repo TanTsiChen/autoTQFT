@@ -75,6 +75,11 @@ jobs:
         run: >-
           python3 -m unittest autotqft.execution.pbs_test autotqft.execution.placement_test
           autotqft.execution.process_usage_test
+          research_pbs_test.PBSFilesTest.test_deployment_check_reaches_owner_control_and_preserves_originals
+          research_pbs_test.PBSFilesTest.test_deployment_check_does_not_require_free_capacity
+          research_pbs_test.PBSFilesTest.test_deployment_check_rejects_unavailable_original_job_observations
+          research_pbs_test.PBSFilesTest.test_deployment_check_rejects_unreadable_original_records
+          research_pbs_test.PBSFilesTest.test_deployment_check_distinguishes_native_and_compute_failures
           research_pbs_test.PBSFilesTest.test_record_shapes_are_isolated_across_direct_and_hosted_observations
           research_pbs_test.PBSFilesTest.test_optional_telemetry_preserves_strict_hosted_job_and_usage
           research_files_test.FileResearchTest.test_optional_telemetry_preserves_strict_hosted_job_and_usage

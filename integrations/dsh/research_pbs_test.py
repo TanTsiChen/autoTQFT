@@ -815,13 +815,16 @@ print(identifier)
 
     def test_deployment_check_rejects_unreadable_original_records(self):
         native = self.root/'pbs-bin/qstat'; query = native.read_bytes()
-        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 1},
-                                command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})])
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 1},
+                                command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})
+                            for name in ('original', 'healthy')])
         native.write_bytes(query)
         receipt = self.files.pool/'original/exit.json'; original = receipt.read_bytes()
         receipt.write_bytes(b'{invalid receipt')
         originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
-        row = self.files.job()['jobs'][0]
+        jobs = {row['name']: row for row in self.files.job()['jobs']}
+        self.assertEqual(jobs['healthy']['status'], 'completed')
+        row = jobs['original']
         self.assertEqual(row['status'], 'observation_unavailable')
         self.assertEqual(row['control_operation'], 'read_records')
         failed = self.check_remote_execution()

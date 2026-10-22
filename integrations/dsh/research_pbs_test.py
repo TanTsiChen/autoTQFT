@@ -771,6 +771,70 @@ print(identifier)
         self.assertFalse(self.submissions())
         self.assertFalse(any(self.files.pool.iterdir()))
 
+    def test_deployment_check_rejects_unavailable_original_job_observations(self):
+        self.retained_rows([
+            dict(name='original', status='completed', requirements={'threads': 2}),
+            dict(name='failed-payload', status='failed', exit_code=17, requirements={'threads': 1})])
+        native = self.root/'pbs-bin/qstat'
+        healthy = native.read_text().split('\n', 1)[1]
+        native.write_text('#!'+sys.executable+'\nimport json,sys\nfrom pathlib import Path\n'
+            "root=Path(__file__).parent.parent\nname='qstat'\n"+native_code()+
+            "\nif (root/'deny-job-query').exists():\n"
+            "    print('qstat: Unauthorized Request for original job', file=sys.stderr)\n"
+            "    sys.exit(int((root/'deny-job-query').read_text()))\n"+healthy)
+        originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
+        denial = self.root/'deny-job-query'
+        for exit_code in (150, 159):
+            with self.subTest(exit_code=exit_code):
+                denial.write_text(str(exit_code))
+                inventory = self.files.job()
+                self.assertNotIn('status', inventory)
+                self.assertTrue(all(row['status'] == 'observation_unavailable'
+                                    for row in inventory['jobs']))
+                # Server/queue and compute observations still succeed.
+                self.assertIn('observation', self.files.site('default')['physical_occupancy'])
+                failed = self.check_remote_execution()
+                self.assertNotEqual(failed.returncode, 0, failed.stdout)
+                error = json.loads(failed.stdout)['error']
+                self.assertIn('Execution inventory unavailable at the file owner', error)
+                self.assertIn('qstat: Unauthorized Request for original job', error)
+                self.assertIn('"exit_code": '+str(exit_code), error)
+                self.assertIn('original', error)
+        denial.unlink()
+        # An observable scientific failure and busy host do not fail access qualification.
+        host = self.config['pbs']['compute_host']
+        (self.root/'observations.json').write_text(json.dumps({host: {
+            'busy_cpu_cores': 63, 'host_busy_cpu_cores': 63, 'other_process_count': 8}}))
+        self.assertEqual({row['name']: row['status'] for row in self.files.job()['jobs']},
+                         {'original': 'completed', 'failed-payload': 'failed'})
+        checked = self.check_remote_execution()
+        self.assertEqual(checked.returncode, 0, checked.stdout+checked.stderr)
+        self.assertEqual(json.loads(checked.stdout)['result']['original_jobs'], 2)
+        self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
+        self.assertFalse(self.submissions())
+
+    def test_deployment_check_rejects_unreadable_original_records(self):
+        native = self.root/'pbs-bin/qstat'; query = native.read_bytes()
+        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 1},
+                                command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})])
+        native.write_bytes(query)
+        receipt = self.files.pool/'original/exit.json'; original = receipt.read_bytes()
+        receipt.write_bytes(b'{invalid receipt')
+        originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
+        row = self.files.job()['jobs'][0]
+        self.assertEqual(row['status'], 'observation_unavailable')
+        self.assertEqual(row['control_operation'], 'read_records')
+        failed = self.check_remote_execution()
+        self.assertNotEqual(failed.returncode, 0, failed.stdout)
+        error = json.loads(failed.stdout)['error']
+        self.assertIn('read_records', error)
+        self.assertIn(row['control_error']['message'], error)
+        self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
+        receipt.write_bytes(original)
+        checked = self.check_remote_execution()
+        self.assertEqual(checked.returncode, 0, checked.stdout+checked.stderr)
+        self.assertFalse(self.submissions())
+
     def test_deployment_check_distinguishes_native_and_compute_failures(self):
         native = self.root/'pbs-bin/qstat'; original = native.read_bytes()
         native.write_text('#!'+sys.executable+'\nimport sys\nprint("scheduler unreachable",file=sys.stderr)\nsys.exit(1)\n')

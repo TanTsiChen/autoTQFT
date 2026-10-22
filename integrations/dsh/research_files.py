@@ -704,8 +704,11 @@ def check_execution(config):
     if not isinstance(workspace.get('entries'), list):
         raise ValueError('File-owner workspace check returned no directory observation.')
     inventory = call('job', {})
+    # A complete inventory can contain unavailable per-original observations.
+    # Scientific failure is still observable; only access/record failures block.
     if (inventory.get('status') in {'observation_unavailable', 'partial'}
-            or not isinstance(inventory.get('jobs'), list)):
+            or not isinstance(inventory.get('jobs'), list)
+            or any(job.get('status') == 'observation_unavailable' for job in inventory['jobs'])):
         raise RuntimeError('Execution inventory unavailable at the file owner: '+json.dumps(inventory))
     site = call('site', {})
     observations = {}

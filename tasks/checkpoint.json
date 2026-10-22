@@ -1,25 +1,24 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-METHOD-COMPARISON-464",
-  "base_commit": "2df9015122de4f73ed61101656cff3fbab974f5f",
+  "task": "T-FILE-OWNER-PREFLIGHT-452",
+  "base_commit": "c79a28881d2027328d0f709b32fcb17dcaf246b0",
   "done": [
-    "Issues462/463/464 and scoped updates to357/328/136 preserve general capability ownership after the literature audit.",
-    "Located the actual report pairing defect: original representative selection places three-cut matrices beside two-cut references while the retained two-cut observations remain in the appendix.",
-    "Traced current host question, numerical/comparison and proposer feedback transport: existing records retain the original objective and uncertainties; no new controller is justified by this inspection alone.",
-    "Implemented general method/source pairing instructions and compiled overview navigation in the evaluator guide and report skill; no numerical or runtime model policy added.",
-    "Published-ready report revision retains all original judgments, source inputs and48 matrices. Source/NumPy checks,19 compiled links,11 scope summaries and three adverse/selection controls pass; delivery hashes are in the dated receiving record.",
-    "Tracked concurrent theory461/465 as separate guidance and experimental construction work; no integration or scientific acceptance inferred."
+    "PR448 merged at920bf48be after two independent no-findings reviews, affected direct/hosted tests and actual confined-affinity receiving; merged CI passes. Issues449/450/451 are closed.",
+    "PR456 merged at2be2d767357a9261480a433d1759d6fc17b7b3f5 after its reviewed numerical bytes were retained unchanged, five record controls passed, and current integration CI passed. Issue453 is closed.",
+    "PR455 now rejects observation_unavailable entries within a complete original-job inventory while retaining native diagnostics. Two new composed CLI tests reproduce the prior false positive for job-query failures and malformed receipts.",
+    "All108 affected tests pass on the combined tree. Both originally affected native file owners pass the corrected read-only check with seven/eight originals; no scientific job or frozen source was changed.",
+    "Two independent updated-head reviews found no actionable defect at5455dd605, including137 hosted tests and additional composed CLI controls. Current-main reconciliation changes only task records relative to reviewed execution code.",
+    "PR466 reporting repair is merged; broader comparison464, continuation462 and numerical spectrum463 remain open. Concurrent theory461/465 remains separate from this execution increment."
   ],
   "remaining": [
-    "Publish the bounded reporting increment for independent review; issue464 broader actual comparison/feedback receiving remains open.",
-    "Keep issue464 broader comparison/feedback acceptance open beyond the bounded report repair; retain issue462 actual objective-preserving continuation and justified-stop qualification.",
-    "Numerical463 owns native finite-MPS entanglement-spectrum research and consumer qualification;357/328 own unresolved method/space decisions. Do not duplicate ongoing numerical continuation.",
-    "Preserve inherited release136 nineteen-entry scientific scope, pending MPS consumer and independent reference442/443 obligations; prior ED stop task454 remains recorded in the ledger."
+    "Run the integrated preflight controls and common gate, then publish and merge reviewed PR455; close452 only after integration.",
+    "Repair issue469 at the research adapter workspace-name boundary; preserve original jobs and one aggregate resource pool. PR467 still awaits independent review.",
+    "Return to actual testset numerical reports, identification and proposer feedback under136. Broader placement, locality and high-throughput obligations under346 remain separate."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Make literature pairing expose the actual observation and protocol in the overview and main comparison, preserving original judgments and branches.",
-    "alternative": "Another state solve or finite-MPS implementation would duplicate numerical ownership before repairing the demonstrated reporting information loss.",
-    "ending_condition": "Method-selected matrix/source associations, independent arithmetic, compiled navigation and general skill guidance received in a reviewable change; no new scientific result or release claim.",
-    "next_decision": "Use the corrected receiving distinctions to qualify objective-preserving research continuation and the actual feedback consumer, alongside numerical method/manifold work."
+    "selected_outcome": "Close the demonstrated execution preflight false positive before accepting the deployment-check increment.",
+    "alternative": "Scientific-result receiving remains the next priority; the bounded repair avoids qualifying a broken original-job control route.",
+    "ending_condition": "Merge the independently reviewed repair with unchanged implementation and passing integrated checks; close only the bounded preflight issue.",
+    "next_decision": "Resume numerical identification and consequential full-chain feedback instead of extending execution infrastructure without a demonstrated need."
   }
 }

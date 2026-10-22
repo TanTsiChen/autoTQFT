@@ -2601,3 +2601,27 @@ vector-equality decides. `#print axioms` for every theorem lists only `propext`,
 modules build (one `simp` made `try`, and per-index `fin_cases` for vector-equality decides).
 `#print axioms` for all 40 theorems lists only `propext`, `Classical.choice`, `Quot.sound`
 (`counting_step_bound`: `propext`, `Quot.sound`).
+
+## Round 61: the minus-rigid dichotomy and the glued overshoot (2026-10-23)
+
+* `B905L_R61_RouteA`, `B905L_R61_Rigid`: `minus_dichotomy` splits every action into two cases.
+  In case (i), some `S_b ≠ 1` is trivial on some `Λ^{−S_a}`, and the image rank drops on both
+  pieces. In case (ii) the action is minus-rigid. Minus-rigidity is exactly the condition that
+  the sign code (`SignFrame.minusRigid_iff_intersecting`), or in general the character code
+  (`minusRigid_iff_charCode`), is intersecting. In case (ii), `e ≤ min_{S_a ≠ 1} rank Λ^{−S_a}`
+  (`card_range_le_of_minusRigid_gen`), so L holds when some image element has
+  `8(rank Λ^{−S_a} − 1) ≤ c` (`L_of_minusRigid_gen`). The shortcut "minus-rigid ⇒
+  `e ≤ c/8 + 1`" is false: `simplexAction` is minus-rigid with `8(e − 1) = 16 > 8`
+  (`minusRigid_not_image_bound`).
+* `B905L_R61_RouteB`: a relative inequality `8ν ≤ 5n + 4d + κ` with gluing laws that carry the
+  corrections (`glue_counting_kappa`, `glue_Lrel_kappa`). On the `D4 ⊕ D4 ⊂ E8` pieces of
+  `simplexAction` (kernel-checked data), the best glued bound from rank counting is `8r ≤ 48`.
+  That exceeds `5c = 40` by exactly 8 (`simplex_counting_overshoot`). Isotropic gluing would
+  remove the overshoot, but it needs an abelian anomaly module for the `−1` piece, and that
+  anomaly is cubic.
+
+`lattice_core_L` is still the only original `sorry`. Still open: L in the minus-rigid case
+without a small moved rank, and in case (i) without a gluing law. Local Lean v4.35
+verification: all three modules build after port fixes (a `try simp`, and case-split per-index
+decides for vector equalities). `#print axioms` for all 60 theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

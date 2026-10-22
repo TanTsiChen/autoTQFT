@@ -355,10 +355,26 @@ class Hamiltonian:
             raise ValueError('Supply one exact target per conserved charge.')
         target = _reduce_charge(tuple(int(v) for v in target), moduli)
         zero = (0,)*len(moduli)
+        prefix_bounds = [[(0, 0)]*len(moduli)]
+        for table in tables:
+            prefix_bounds.append([(low+min(values), high+max(values))
+                                  for (low, high), values in zip(prefix_bounds[-1], zip(*table))])
         suffix = [{zero} for _ in range(len(tables)+1)]
         for i in reversed(range(len(tables))):
-            suffix[i] = {_reduce_charge([a+b for a, b in zip(local, tail)], moduli)
-                         for local in tables[i] for tail in suffix[i+1]}
+            # Every valid suffix must be completable by the preceding prefix.
+            # These componentwise bounds are necessary, not a replacement for
+            # the exact joint-charge membership used during enumeration below.
+            # A modular residue is feasible when its congruence class intersects
+            # the integer interval; negative and noncanonical targets are valid.
+            limits = [(t-high, t-low, m) for t, (low, high), m
+                      in zip(target, prefix_bounds[i], moduli)]
+            suffix[i] = set()
+            for local in tables[i]:
+                for tail in suffix[i+1]:
+                    total = _reduce_charge([a+b for a, b in zip(local, tail)], moduli)
+                    if all(low <= q <= high if m == 1 else (q-low) % m <= high-low
+                           for q, (low, high, m) in zip(total, limits)):
+                        suffix[i].add(total)
         if target not in suffix[0]:
             raise ValueError('The requested charge sector is empty.')
 

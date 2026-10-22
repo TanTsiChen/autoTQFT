@@ -393,6 +393,65 @@ class Construction(unittest.TestCase):
         np.testing.assert_allclose(action @ np.eye(70), expected, atol=1e-13)
 
 
+class ExactChargeSupport(unittest.TestCase):
+    def test_many_local_conditions_do_not_expand_unrelated_charge_targets(self):
+        from autotqft.numerical import hamiltonian
+        n = 70
+        document = chain(length=n)
+        document['terms'] = [document['terms'][1]]
+        h = Hamiltonian(interpret(document))
+        charges = np.stack([np.zeros((n,n),int),np.eye(n,dtype=int)],axis=1).tolist()
+        target = [i % 2 for i in range(n)]
+        calls = 0
+        reduce = hamiltonian._reduce_charge
+        def bounded(values, moduli):
+            nonlocal calls
+            calls += 1
+            # Stop a reintroduced exponential expansion before this regression
+            # control itself consumes unbounded memory. No walltime criterion.
+            self.assertLess(calls,10000)
+            return reduce(values,moduli)
+        with patch.object(hamiltonian,'_reduce_charge',side_effect=bounded):
+            action, rows = h.sector(charges,target)
+        self.assertEqual(rows.tolist(),[int(''.join(map(str,target)),2)])
+        np.testing.assert_allclose(action @ np.ones(1),[sum(target)*2/7.],atol=1e-13)
+
+    def test_target_bounds_preserve_exhaustive_mixed_charge_supports(self):
+        rng = np.random.default_rng(472)
+        for family, length, options in [('spinless_fermion',6,{}),('boson',4,{'cutoff':2})]:
+            document = chain(family,length,**options)
+            document['terms'] = [document['terms'][1]]
+            h = Hamiltonian(interpret(document))
+            digits = np.array(list(np.ndindex(*h.basis.dimensions)))
+            diagonal = digits.sum(axis=1)*2/7.
+            for moduli in ([1,1],[2,3],[1,2,5]):
+                for _ in range(6):
+                    tables = [rng.integers(-4,5,(d,len(moduli))) for d in h.basis.dimensions]
+                    total = sum(tab[digits[:,i]] for i,tab in enumerate(tables))
+                    target = total[int(rng.integers(len(total)))].copy()
+                    for j,m in enumerate(moduli):
+                        if m>1:
+                            total[:,j] %= m
+                            target[j] += 3*m  # Equivalent, noncanonical representative.
+                    required = [int(t if m==1 else t % m) for t,m in zip(target,moduli)]
+                    expected = np.flatnonzero(np.all(total==required,axis=1))
+                    action, rows = h.sector([t.tolist() for t in tables],target.tolist(),moduli=moduli)
+                    np.testing.assert_array_equal(rows,expected)
+                    np.testing.assert_allclose(action @ np.ones(len(rows)),diagonal[rows],atol=1e-13)
+                    # Redundant equations must not change the physical support.
+                    redundant = [np.column_stack([t,t[:,0]]).tolist() for t in tables]
+                    _, repeated = h.sector(redundant,[*target.tolist(),int(target[0])],
+                                           moduli=[*moduli,moduli[0]])
+                    np.testing.assert_array_equal(repeated,expected)
+            for modulus in (1,2,7):
+                with self.assertRaisesRegex(ValueError,'sector is empty'):
+                    h.sector([[0]*d for d in h.basis.dimensions],[1],moduli=[modulus])
+            with self.assertRaisesRegex(ValueError,'sector is empty'):
+                # Both component ranges contain their targets, but the joint
+                # equations disagree. Bounds alone cannot accept this sector.
+                h.sector([[[s,s] for s in range(d)] for d in h.basis.dimensions],[1,2])
+
+
 class NativeMPOConstruction(unittest.TestCase):
     def test_hermitian_method_premise_is_independent_of_real_complex_storage(self):
         # The physical contract can describe all four cases. Only the two

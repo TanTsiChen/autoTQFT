@@ -111,6 +111,7 @@ Do not reconstruct an absent full spectrum from a smaller saved state window.
 | ED regional entropy: each item in `result['states']` contains both `entropy_nats` and `renyi2_nats`; no order argument | `vectors.entropy` |
 | Native-MPS regional entropy: select `n=1` or `n=2`; read `result['entropy_nats']` | `mps.entropy` |
 | Finite-MPS Schmidt probabilities/energies and physical prefix charges, without a new contraction | `mps.schmidt_spectrum` |
+| Schmidt-weighted partial physical permutations at explicit contiguous-block boundaries, using native charge blocks | `mps_symmetry.permuted_prefixes` |
 | Requirements for one selected native solve | `mps_memory.solve_requirements` |
 | Requirements for one selected native entropy, reorder or MES operation | `mps_memory.entropy_requirements`, `mps_memory.reorder_requirements`, `mps_memory.mes_requirements` |
 | Requirements for the explicitly selected local-product variance route | `mps_memory.local_variance_requirements` |

@@ -94,7 +94,7 @@ just to complete an irrelevant requested window.
 | Optional lower-workspace centered MPS energy variance, using complete native Hamiltonian terms | `mps_moments.variance` |
 | Raw centered second-moment matrix element between original native MPS, without constructing their coherent sum | `mps_moments.second_moment` |
 | Shared ordinary-translation orbits, explicit momentum blocks and physical expansion/compression | `Hamiltonian.translations(...).sector(momenta)` |
-| One explicit standard Hermitian solve, with optional retained initial columns | `ed.solve` |
+| One explicit standard Hermitian solve, optional retained initial columns and caller-requested native checkpoint return | `ed.solve` |
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
 | Physical chain coordinates and fermionic reordering | `basis.ProductBasis`, `basis.reorder_factors` |
 | Save/load physical vectors, select/concatenate support, contract overlaps | `vectors` |

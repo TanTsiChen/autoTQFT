@@ -286,6 +286,77 @@ class MatrixFreeComposition(unittest.TestCase):
         self.assertEqual(states.shape, (128, len(energies)))
         self.assertEqual(len(record['residual_tolerance_met']), len(energies))
 
+    def test_caller_stop_retains_converged_arrays_for_measurement_and_continuation(self):
+        operator, h, basis = spin_problem(self.dtype)
+        exact, reference = eigh(h)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as directory:
+                stop = Path(directory)/'stop'
+                events = []
+                def observe(event):
+                    events.append(event)
+                    if event.get('native_converged', 0) >= 1:
+                        stop.touch()
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    initial=reference[:, :1], residual_tolerance=1e-10,
+                    observer=observe, stop_requested=stop.exists)
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertGreaterEqual(len(energies), 1)
+                self.assertLess(len(energies), 4)
+                np.testing.assert_allclose(energies, exact[:len(energies)], atol=1e-9, rtol=0)
+                self.check_residual_report(h, energies, states, record)
+                archive = Path(directory)/'returned.npz'
+                vectors.save(archive, states, basis)
+                retained, saved_basis, indices = vectors.load(archive)
+                np.testing.assert_array_equal(retained, states)
+                measured = vectors.entropy(retained, saved_basis, indices=indices, region=[0, 1])
+                self.assertAlmostEqual(measured['states'][0]['entropy_nats'],
+                    independent_schmidt(states[:, 0], basis, [0, 1]), places=12)
+                completed, columns, final = ed.solve(operator, 4, method=method,
+                    initial=retained, residual_tolerance=1e-10)
+                self.compare(h, completed, columns)
+                self.assertEqual(final['native']['status'], 'returned')
+                self.assertEqual(final['retained_initial_columns'], len(energies))
+
+    def test_stop_before_first_lock_returns_empty_candidates_without_restart(self):
+        operator, _, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    residual_tolerance=1e-13, stop_requested=lambda: True)
+                self.assertEqual(len(energies), 0)
+                self.assertEqual(states.shape, (128, 0))
+                self.assertEqual(record['native']['requested_count'], 4)
+                self.assertEqual(record['native']['returned_count'], 0)
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertEqual(record['absolute_residual_norms'], [])
+
+    def test_false_stop_control_preserves_native_solve_and_iteration_limit(self):
+        operator, _, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            for limit in (1, 800):
+                with self.subTest(method=method, limit=limit):
+                    expected = ed.solve(operator, 4, method=method, max_iterations=limit)
+                    actual = ed.solve(operator, 4, method=method, max_iterations=limit,
+                                      stop_requested=lambda: False)
+                    np.testing.assert_array_equal(actual[0], expected[0])
+                    np.testing.assert_array_equal(actual[1], expected[1])
+                    self.assertEqual(actual[2], expected[2])
+
+    def test_stop_control_errors_propagate_and_later_solve_remains_usable(self):
+        operator, h, _ = spin_problem(self.dtype)
+        def broken():
+            raise RuntimeError('caller control failed')
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                with self.assertRaisesRegex(RuntimeError, 'caller control failed'):
+                    ed.solve(operator, 4, method=method, stop_requested=broken)
+                energy, states, _ = ed.solve(operator, 4, method=method,
+                                            residual_tolerance=1e-10)
+                self.compare(h, energy, states)
+        with self.assertRaisesRegex(TypeError, 'stop_requested'):
+            ed.solve(operator, 4, stop_requested=True)
+
     def test_ineligible_method_bad_initial_and_precision_fail_before_native_work(self):
         operator, h, _ = spin_problem(self.dtype)
         with patch.object(slepc_solver, 'runtime', side_effect=AssertionError('no native work')):

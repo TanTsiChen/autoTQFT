@@ -2646,3 +2646,23 @@ decides for vector equalities). `#print axioms` for all 60 theorems lists only `
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both modules
 build unchanged. `#print axioms` for all 29 theorems lists only `propext`, `Classical.choice`,
 `Quot.sound`.
+
+## Round 63: the rigid gap reduced to one deficiency-one configuration (2026-10-23)
+
+* `B905L_R63_DefectOne`: the gap `(24, 5, 5, 11)` has deficiency one (`2t + 2 = c`, so
+  `|M^♯/M| = 4`). `L_of_singular_stable` proves `8r ≤ 5c` whenever some singular subspace of
+  dimension at least `dim K` gives a lattice that every half-projector preserves. This
+  generalises `lattice_core_L_of_halfProj`. In deficiency one, `M + ℤy` is 2-self-dual for
+  singular `y` (`lineSub_orth`, `lineSub_stable`). So L holds when all half-projections of `M`
+  lie in one `M + ℤy` (`L_of_defectOne_singular_line`), or when they do so on a subgroup whose
+  image is at least half of the full image (`L_of_defectOne_singular_line_sub`).
+  `defectOne_counterexample_obstruction` states what a counterexample at the gap must look like.
+  `rigid_gap_minimal_defectTwo` is arithmetic: if deficiency one were fully excluded, the next
+  gap would be `(24, 6, 6, 10)`.
+* Still open: the configuration where every half-projection lands in `M + ℤy₃` with
+  `⟨y₃,y₃⟩ ≡ 2 (mod 4)`. A Python sample of 21 intersecting `F₂⁵` sign groups on `A1^24` found
+  no action with `r ≥ 16`. It also showed that the bilinear constraints alone allow `t = 11`.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module
+builds after one port fix (`ZMod 2` cases by `decide`). `#print axioms` for all 8 theorems
+lists only `propext`, `Classical.choice`, `Quot.sound`.

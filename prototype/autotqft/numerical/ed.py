@@ -46,7 +46,7 @@ def solver_workspace_bytes(dimension, count, dtype, *, method='lobpcg'):
 
 
 def solve(operator, count, *, initial=None, method='lobpcg', residual_tolerance=1e-8,
-          max_iterations=800, seed=0, preconditioner=None, observer=None):
+          max_iterations=800, seed=0, preconditioner=None, observer=None, stop_requested=None):
     """Return (energies, vectors, diagnostics) from one selected native solve.
 
     ``initial`` contains zero to k retained columns in the action's coordinates.
@@ -68,9 +68,19 @@ def solve(operator, count, *, initial=None, method='lobpcg', residual_tolerance=
     the final residual, and neither check determines physical usefulness.
     Finite candidates remain reusable even when a requested target is unmet.
     No check here proves lowest-k coverage, multiplicity or a physical gap.
+
+    Optional ``stop_requested`` is a zero-argument caller control, for example
+    ``Path('stop').exists``. A true value at a native iteration checkpoint
+    returns the already native-converged candidates through the same accuracy
+    checks. It does not save unconverged Ritz vectors or decide how many states
+    are scientifically sufficient. Control errors propagate. Ordinary native
+    completion/iteration limits take precedence; a scalar action has no
+    iteration checkpoint. With no request the solve is unchanged.
     """
     if not isinstance(operator, LinearOperator):
         raise TypeError('Supply a matrix-free Hermitian LinearOperator.')
+    if stop_requested is not None and not callable(stop_requested):
+        raise TypeError('stop_requested must be a callable or None.')
     n = operator.shape[0]
     retained = None
     if initial is not None:
@@ -105,7 +115,7 @@ def solve(operator, count, *, initial=None, method='lobpcg', residual_tolerance=
     else:
         energies, states, native = slepc_solver.solve(operator, retained, count, method=method,
             absolute_tolerance=residual_tolerance, max_iterations=max_iterations, seed=seed,
-            preconditioner=preconditioner, observer=observer)
+            preconditioner=preconditioner, observer=observer, stop_requested=stop_requested)
     require_double_dtype(energies.dtype, 'ED energies', real=True)
     require_double_dtype(states.dtype, 'ED vectors', real=operator.dtype.kind == 'f')
     if (energies.ndim != 1 or states.shape != (n, len(energies))

@@ -1,22 +1,26 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-PBS-DUAL-ROLE-346",
+  "task": "T-NUMERICAL-ED-STOP-454",
   "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
   "done": [
-    "Expanded the common-source benchmark campaign to all19 testset1/2 entries plus its additional finite-method study; scientific receiving remains pending.",
-    "Implemented explicit destination authorization for dual-role login/compute hosts, shared-only admission and observed CPU/memory headroom. Existing login-host refusal remains the default.",
-    "The affected common-PBS/placement and hosted-file selections pass127 tests with three Linux-only skips; the ordinary development gate passes. An initial invocation named a nonexistent hosted module, then the actual hosted suite passed. Both qualified dual-role sites completed a bounded shared PBS payload with successful physical startup checks.",
-    "Review corrections: use validated destination grants for all explicit callers; observe whole-host CPU total separately from usable affinity. 195 affected tests pass, three platform skips."
+    "Received new common-source campaign delivery and original case209 trajectory; issue454 records the native candidate-return control gap.",
+    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
+    "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
+    "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption.",
+    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves.",
+    "Corrected-head Linux/PBS repeated callback failures preserve errors and stop the linear workspace leak in all four scalar/method paths.",
+    "Focused actual-agent checkpoint consumer returns two of eight requested candidates, reloads and measures them, then explicitly continues to eight with the original residual requirement. Eleven artifact/three source bindings and33 arithmetic checks pass.",
+    "Independent corrected-head review found no actionable issue; integrated main changes preserve reviewed ED implementation/test bytes."
   ],
   "remaining": [
-    "Publish corrected PR #448 and receive current-head independent review/CI; qualify actual hosted explicit submission and original re-entry without changing frozen science.",
-    "Keep346 open for cross-owner input/state locality and shared placement qualification beyond this finite change.",
-    "Continue numerical phase/topological-data receiving and136 acceptance without confusing PBS execution with scientific success."
+    "Publish the conflict-resolved integration and receive its exact head; formal approval and merge remain separate.",
+    "Receive the maintained native-MPS S1 consumer and investigate general low-space/method-choice decisions from difficult current campaign evidence.",
+    "Release136 retains independent scientific acceptance across19 required set1/2 inputs;401 is supplemental. Focused checkpoint use does not qualify autonomous choice of a stopping reason."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Honor explicit operator permission for dual-role hosts while preserving interactive/control capacity and destination exclusions.",
-    "alternative": "All benchmark inquiries have already started; retaining a blanket login-host ban would unnecessarily exclude available authorized capacity.",
-    "ending_condition": "Correct both independently reproduced defects, qualify their actual caller/startup paths, publish and retain precise native-site validation limits.",
-    "next_decision": "Return to actual numerical results, independent comparison and consequential proposer feedback."
+    "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",
+    "alternative": "Thread-pool overlap attribution has completed native controls and remains issue248; wider state/MES/T research remains independently open.",
+    "ending_condition": "Native real/complex methods and public stop-file consumer preserve scientific arrays, errors and ordinary solve semantics; deliver for independent review.",
+    "next_decision": "Resume low-space/MES capability work using actual campaign uncertainty; this operation does not decide physical rank or force a particular research stop."
   }
 }

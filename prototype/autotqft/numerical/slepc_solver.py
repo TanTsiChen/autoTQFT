@@ -110,7 +110,7 @@ def _numerical_failure(error, petsc):
 
 
 def solve(operator, initial, count, *, method, absolute_tolerance, max_iterations, seed,
-          preconditioner=None, observer=None):
+          preconditioner=None, observer=None, stop_requested=None):
     """Return native candidates from block LOBPCG or block generalized Davidson.
 
     Both methods solve the original standard Hermitian problem for its smallest
@@ -262,13 +262,42 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
                         residual_prefix_count=evaluated,
                         estimated_residuals=[float(x) for x in errors[:evaluated]])
         eps.setMonitor(monitor)
+        requested_stop = False
+        control_error = None
+        if stop_requested is not None:
+            def stopping(eps, iteration, limit, converged, requested):
+                nonlocal requested_stop, control_error
+                reason = SLEPc.EPS.ConvergedReason
+                # Preserve EPSStoppingBasic's ordinary completion and limit.
+                if converged >= requested:
+                    return reason.CONVERGED_TOL
+                if iteration >= limit:
+                    return reason.DIVERGED_ITS
+                try:
+                    stop = bool(stop_requested())
+                except BaseException as exc:
+                    # Unwinding through a native callback bypasses LOBPCG's
+                    # solver-local workspace cleanup. Return through its normal
+                    # stopping path, then propagate the original control error
+                    # before extracting any scientific result.
+                    control_error = exc
+                    return reason.CONVERGED_USER
+                if stop:
+                    requested_stop = True
+                    return reason.CONVERGED_USER
+                return reason.ITERATING
+            eps.setStoppingTest(stopping)
         failure = None
         try:
             eps.solve()
         except Exception as exc:
+            if control_error is not None:
+                raise control_error from None
             failure = _numerical_failure(exc, PETSc)
             if failure is None:
                 raise
+        if control_error is not None:
+            raise control_error from None
         returned = min(count, eps.getConverged())
         energies = np.empty(returned, dtype=np.float64)
         states = np.empty((n, returned), dtype=operator.dtype)
@@ -282,7 +311,8 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
         # EPSGetEigenpair already follows EPSSetWhichEigenpairs. Preserve that
         # native order without an advanced-index copy of every returned vector.
         reason = int(eps.getConvergedReason())
-        status = ('native_numerical_failure' if failure else 'returned'
+        status = ('native_numerical_failure' if failure else
+                  'stopped_by_caller' if requested_stop else 'returned'
                   if reason > 0 and returned == count else 'native_partial_return')
         native = {'library': 'slepc', 'version': '.'.join(map(str, SLEPc.Sys.getVersion())),
                   'petsc_version': '.'.join(map(str, PETSc.Sys.getVersion())),

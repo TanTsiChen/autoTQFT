@@ -203,6 +203,13 @@ from finite-size corrections and from the physical discrimination needed by the
 question. Do not pursue more digits or high excited levels that cannot change
 that answer. Inspect and explicitly stop superseded active work when it has no
 remaining purpose; elapsed time alone is not a kill condition.
+For a running ED solve, `ed.solve(..., stop_requested=Path('stop').exists)`
+lets the caller request a return at a native iteration checkpoint. Use a stop
+file specific to that command, and create it only after reviewing progress.
+The original command can then save and measure its native-converged columns;
+an OS kill cannot provide that return. Requested and returned counts remain
+distinct, including an empty return before any pair converges. No automatic
+window reduction or scientific stop criterion is applied by this option.
 
 Report existence evidence separately from available topological data and TQFT
 identity. A requested characterization still needs the useful applicable

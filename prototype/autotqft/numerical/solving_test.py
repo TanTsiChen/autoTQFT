@@ -6,8 +6,12 @@ Dense matrices below are independent small references, not iterative inputs.
 
 from copy import deepcopy
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -285,6 +289,136 @@ class MatrixFreeComposition(unittest.TestCase):
         self.assertEqual(record['native']['returned_count'], len(energies))
         self.assertEqual(states.shape, (128, len(energies)))
         self.assertEqual(len(record['residual_tolerance_met']), len(energies))
+
+    def test_caller_stop_retains_converged_arrays_for_measurement_and_continuation(self):
+        operator, h, basis = spin_problem(self.dtype)
+        exact, reference = eigh(h)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as directory:
+                stop = Path(directory)/'stop'
+                events = []
+                def observe(event):
+                    events.append(event)
+                    if event.get('native_converged', 0) >= 1:
+                        stop.touch()
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    initial=reference[:, :1], residual_tolerance=1e-10,
+                    observer=observe, stop_requested=stop.exists)
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertGreaterEqual(len(energies), 1)
+                self.assertLess(len(energies), 4)
+                np.testing.assert_allclose(energies, exact[:len(energies)], atol=1e-9, rtol=0)
+                self.check_residual_report(h, energies, states, record)
+                archive = Path(directory)/'returned.npz'
+                vectors.save(archive, states, basis)
+                retained, saved_basis, indices = vectors.load(archive)
+                np.testing.assert_array_equal(retained, states)
+                measured = vectors.entropy(retained, saved_basis, indices=indices, region=[0, 1])
+                self.assertAlmostEqual(measured['states'][0]['entropy_nats'],
+                    independent_schmidt(states[:, 0], basis, [0, 1]), places=12)
+                completed, columns, final = ed.solve(operator, 4, method=method,
+                    initial=retained, residual_tolerance=1e-10)
+                self.compare(h, completed, columns)
+                self.assertEqual(final['native']['status'], 'returned')
+                self.assertEqual(final['retained_initial_columns'], len(energies))
+
+    def test_cold_caller_stop_returns_actual_computed_pairs(self):
+        operator, h, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                events = []
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    residual_tolerance=1e-10, observer=events.append,
+                    stop_requested=lambda: any(
+                        0 < event.get('native_converged', 0) < 4 for event in events))
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertGreater(len(energies), 0)
+                self.assertLess(len(energies), 4)
+                self.compare(h, energies, states)
+                self.check_residual_report(h, energies, states, record)
+
+    def test_stop_before_first_lock_returns_empty_candidates_without_restart(self):
+        operator, _, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                energies, states, record = ed.solve(operator, 4, method=method,
+                    residual_tolerance=1e-13, stop_requested=lambda: True)
+                self.assertEqual(len(energies), 0)
+                self.assertEqual(states.shape, (128, 0))
+                self.assertEqual(record['native']['requested_count'], 4)
+                self.assertEqual(record['native']['returned_count'], 0)
+                self.assertEqual(record['native']['status'], 'stopped_by_caller')
+                self.assertEqual(record['absolute_residual_norms'], [])
+
+    def test_false_stop_control_preserves_native_solve_and_iteration_limit(self):
+        operator, _, _ = spin_problem(self.dtype)
+        for method in ('lobpcg', 'gd'):
+            for limit in (1, 800):
+                with self.subTest(method=method, limit=limit):
+                    expected = ed.solve(operator, 4, method=method, max_iterations=limit)
+                    actual = ed.solve(operator, 4, method=method, max_iterations=limit,
+                                      stop_requested=lambda: False)
+                    np.testing.assert_array_equal(actual[0], expected[0])
+                    np.testing.assert_array_equal(actual[1], expected[1])
+                    self.assertEqual(actual[2], expected[2])
+
+    def test_stop_control_errors_propagate_and_later_solve_remains_usable(self):
+        operator, h, _ = spin_problem(self.dtype)
+        PETSc, _ = slepc_solver.runtime(self.dtype)
+        class BrokenTruth:
+            def __bool__(self):
+                raise error
+        for method in ('lobpcg', 'gd'):
+            for error in (OSError('caller control failed'), KeyboardInterrupt(), PETSc.Error(72)):
+                def broken():
+                    raise error
+                for control in (broken, BrokenTruth):
+                    with self.subTest(method=method, error=type(error), control=control):
+                        with self.assertRaises(type(error)) as caught:
+                            ed.solve(operator, 4, method=method, stop_requested=control)
+                        self.assertIs(caught.exception, error)
+            energy, states, _ = ed.solve(operator, 4, method=method,
+                                        residual_tolerance=1e-10)
+            self.compare(h, energy, states)
+        with self.assertRaisesRegex(TypeError, 'stop_requested'):
+            ed.solve(operator, 4, stop_requested=True)
+
+    def test_repeated_control_failures_do_not_accumulate_native_workspace(self):
+        # A fresh process isolates this regression from previous tests' RSS
+        # high-water marks. Allow allocator warm-up, but not the native BV
+        # leak (~3.6 MiB per real call at this dimension, twice for complex).
+        code = textwrap.dedent('''
+            import gc, json, resource, sys
+            import numpy as np
+            from scipy.sparse.linalg import LinearOperator
+            from autotqft.numerical import ed, slepc_solver
+            dtype = np.dtype(sys.argv[1])
+            PETSc, _ = slepc_solver.runtime(dtype)
+            diagonal = np.linspace(1., 100., 16384)
+            action = LinearOperator((len(diagonal), len(diagonal)), dtype=dtype,
+                matvec=lambda x: diagonal*x, matmat=lambda x: diagonal[:, None]*x)
+            def broken():
+                raise OSError('control unavailable')
+            samples = []
+            for attempt in range(20):
+                try:
+                    ed.solve(action, 4, method=sys.argv[2], stop_requested=broken)
+                except OSError as error:
+                    assert str(error) == 'control unavailable'
+                else:
+                    raise AssertionError('A control failure returned scientific output.')
+                gc.collect()
+                PETSc.garbage_cleanup()
+                samples.append(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss *
+                               (1 if sys.platform == 'darwin' else 1024))
+            print(json.dumps(samples))
+        ''')
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                samples = json.loads(subprocess.check_output(
+                    [sys.executable, '-B', '-c', code, self.dtype.name, method],
+                    text=True, timeout=60))
+                self.assertLess(samples[-1]-samples[3], 12*1024**2)
 
     def test_ineligible_method_bad_initial_and_precision_fail_before_native_work(self):
         operator, h, _ = spin_problem(self.dtype)

@@ -215,7 +215,7 @@ class FileResearchTest(unittest.TestCase):
 
     def test_usage_observes_original_jobs_without_double_charge_or_other_workspace(self):
         self.files.write('work.py', 'import time; time.sleep(.2)\n')
-        self.files.run('observed', 'work.py', 64*1024**2, 2)
+        submitted = self.files.run('observed', 'work.py', 64*1024**2, 2)
         self.wait('observed')
         first = self.files.usage()
         second = Files(self.config).usage()
@@ -223,12 +223,12 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(first['status'], 'complete')
         self.assertEqual(len(first['jobs']), 1)
         record = first['jobs'][0]
-        self.assertEqual(record['name'], 'observed')
+        self.assertEqual(record['name'], submitted['name'])
         self.assertGreater(record['elapsed_seconds'], .1)
         self.assertEqual(record['cpu_slot_seconds'], record['elapsed_seconds']*2)
         self.assertIsNone(record['measured_cpu_seconds'])
         self.assertGreaterEqual(record['executor_cpu_seconds'], 0)
-        self.assertEqual(record, local.inspect(self.pool/'jobs'/'observed')['cost'])
+        self.assertEqual(record, local.inspect(submitted['job'])['cost'])
         # Another workspace's execution does not become this inquiry's cost.
         other = self.root/'other'; other.mkdir()
         command = local.submit(self.pool, 'other', [sys.executable, '-c', 'pass'],
@@ -424,12 +424,12 @@ with Path('observed.json').open('x') as output:
     json.dump(dict(os.environ), output)
 ''')
         self.files.write('different.py', 'raise SystemExit(17)\n')
-        job = self.pool/'jobs'/'threads'
-        self.addCleanup(lambda: local.stop(job, force=True) if job.exists() else None)
         with patch('research_files.sys.platform', 'linux'), \
                 patch.dict(sys.modules, {'autotqft.execution.pbs': None}), \
                 patch.dict(os.environ, {'UNGRANTED_CONTROL_SENTINEL': 'private', 'OMP_NUM_THREADS': '77'}):
             first = self.files.run('threads', 'thread control.py', 64*1024**2, 4)
+            job = Path(first['job'])
+            self.addCleanup(lambda: local.stop(job, force=True))
             self.assertEqual(first['status'], 'waiting')
             original = json.loads((job/'request.json').read_text())
             self.assertEqual(self.files.run('threads', 'thread control.py', 96*1024**2, 4)['status'], 'waiting')
@@ -482,10 +482,9 @@ with Path('observed.json').open('x') as output:
                     if selection == 'alias':
                         alias.unlink(); alias.symlink_to(replacement)
                     self.files.write('work.py', 'from pathlib import Path\nPath("observed").open("x").write("selected")\n')
-                    job = pool/'jobs'/'selected'
-                    self.addCleanup(lambda job=job: local.stop(job, force=True) if job.exists() else None)
                     with chdir(science), patch.dict(os.environ, {'PATH': str(shadow)}):
-                        self.files.run('selected', 'work.py', 64*1024**2, 1)
+                        job = self.files.run('selected', 'work.py', 64*1024**2, 1)['job']
+                        self.addCleanup(lambda job=job: local.stop(job, force=True))
                         self.wait('selected')
                 self.assertFalse(marker.exists())
                 self.assertEqual((science/'observed').read_text(), 'selected')
@@ -560,7 +559,7 @@ with Path('observed.json').open('x') as output:
         self.assertEqual(local.inspect(job)['status'], 'completed')
         self.assertEqual(self.files.job(), {'jobs': []})
         self.files.write('own.py', 'print("retained computation")\n')
-        self.files.run('own', 'own.py', 32*1024**2, 1)
+        submitted = self.files.run('own', 'own.py', 32*1024**2, 1)
         self.wait('own')
         restarted = Files({'workspace': str(self.workspace), 'read_paths': [str(self.input)],
             'python': sys.executable, 'pool': str(self.pool), 'runtime_paths': [sys.prefix, sys.base_prefix],
@@ -574,7 +573,7 @@ with Path('observed.json').open('x') as output:
             jobs = restarted.job()['jobs']
             self.assertEqual(restarted.usage()['status'], 'complete')
         self.assertEqual(len(jobs), 1)
-        self.assertEqual(jobs[0]['name'], 'own')
+        self.assertEqual(jobs[0]['name'], submitted['name'])
         self.assertEqual(jobs[0]['status'], 'completed')
         self.assertNotIn('output_tail', jobs[0])
         named = restarted.job(jobs[0]['name'])
@@ -582,6 +581,79 @@ with Path('observed.json').open('x') as output:
         self.assertEqual(jobs[0], named)
         with self.assertRaises(ValueError):
             restarted.job(stop=True)
+
+    def test_workspace_names_share_admission_and_survive_reconnection(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        local.configure(self.pool, memory_bytes=128*1024**2, threads=1)
+        other = self.root/'second'; other.mkdir()
+        second = Files({**self.config, 'workspace': str(other)})
+        self.files.write('work.py', 'import time\nfrom pathlib import Path\n'
+                         'Path("started").touch()\nwhile True: time.sleep(.05)\n')
+        second.write('work.py', 'print("second workspace result")\n')
+        for files in (self.files, second):
+            self.addCleanup(lambda files=files: [local.stop(row['job'], force=True)
+                for row in files.job()['jobs'] if row['status'] not in local.TERMINAL])
+        first = self.files.run('baseline12', 'work.py', 64*1024**2, 1)
+        deadline = time.monotonic()+10
+        while not (self.workspace/'started').exists() and time.monotonic() < deadline:
+            time.sleep(.05)
+        self.assertTrue((self.workspace/'started').exists())
+        queued = second.run('baseline12', 'work.py', 64*1024**2, 1)
+        self.assertNotEqual(first['name'], queued['name'])
+        self.assertEqual(queued['status'], 'waiting')
+        self.assertEqual(queued['occupied']['threads'], 1)
+        self.assertEqual(queued['allocation']['threads'], 1)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 2)
+        alias = self.root/'science-alias'; alias.symlink_to(self.workspace, target_is_directory=True)
+        reconnected = Files({**self.config, 'workspace': str(alias)})
+        for name in ('baseline12', first['name']):
+            same = reconnected.run(name, 'work.py', 64*1024**2, 1)
+            self.assertEqual(same['name'], first['name'])
+            self.assertEqual(same['submitted_at'], first['submitted_at'])
+        self.files.write('changed.py', 'raise SystemExit(17)\n')
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            reconnected.run('baseline12', 'changed.py', 64*1024**2, 1)
+        for owner, foreign in ((self.files, queued), (second, first)):
+            for stop in (False, True):
+                with self.assertRaisesRegex(ValueError, 'another research workspace'):
+                    owner.job(foreign['name'], stop=stop)
+            self.assertEqual(len(owner.job()['jobs']), 1)
+        reconnected.job('baseline12', stop=True)
+        deadline = time.monotonic()+10
+        while second.job('baseline12')['status'] not in local.TERMINAL and time.monotonic() < deadline:
+            time.sleep(.05)
+        finished = second.job('baseline12')
+        self.assertEqual(finished['status'], 'completed', finished)
+        self.assertIn('second workspace result', finished['output_tail'])
+        self.assertEqual(second.usage()['jobs'][0]['name'], queued['name'])
+        self.assertEqual(self.files.usage()['jobs'][0]['name'], first['name'])
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 2)
+
+    def test_unqualified_original_reentry_does_not_create_a_replacement(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'print("original")\n')
+        first = self.files.run('control', 'work.py', 32*1024**2, 1)
+        self.wait('control')
+        legacy = self.pool/'jobs'/'original'
+        legacy.mkdir()
+        for filename in ('request.json', 'state.json'):
+            shutil.copyfile(Path(first['job'])/filename, legacy/filename)
+        original = {p.name: p.read_bytes() for p in legacy.iterdir()}
+        reused = Files(self.config).run('original', 'work.py', 32*1024**2, 1)
+        self.assertEqual(reused['name'], 'original')
+        self.assertEqual({p.name: p.read_bytes() for p in legacy.iterdir()}, original)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 2)
+        other = self.root/'second'; other.mkdir()
+        second = Files({**self.config, 'workspace': str(other)})
+        second.write('work.py', 'print("independent original label")\n')
+        independent = second.run('original', 'work.py', 32*1024**2, 1)
+        self.addCleanup(lambda: local.stop(independent['job'], force=True))
+        self.assertNotEqual(independent['name'], 'original')
+        self.assertEqual({p.name: p.read_bytes() for p in legacy.iterdir()}, original)
 
 
 if __name__ == '__main__':

@@ -938,6 +938,23 @@ for process in children: assert process.wait()==0
                 with self.assertRaises(subprocess.CalledProcessError):
                     pbs.requests(self.cluster)
 
+    def test_selected_name_lookup_distinguishes_absence_from_incomplete_originals(self):
+        jobs = self.retained_jobs(1)
+        root = Path(self.cluster.work_root)
+        missing = root/'absent'
+        incomplete = root/'unfinished'; incomplete.mkdir()
+        broken = root/'broken'; broken.symlink_to(missing)
+        malformed = root/'malformed'; malformed.mkdir()
+        (malformed/'request.json').write_bytes(b'not-json\0\xff')
+        paths = [jobs[0], str(missing), str(incomplete), str(broken), str(malformed)]
+        originals = pbs.requests(self.cluster, paths, allow_missing=True)
+        self.assertIn('request', originals[0])
+        self.assertEqual(originals[1], {'directory': str(missing), 'status': 'absent'})
+        self.assertTrue(all(row['status'] == 'observation_unavailable' for row in originals[2:]))
+        self.assertEqual(pbs.requests(self.cluster, [str(missing)])[0]['status'], 'observation_unavailable')
+        with self.assertRaises(ValueError):
+            pbs.requests(self.cluster, allow_missing=True)
+
     def test_malformed_native_row_preserves_other_originals_and_retained_receipt(self):
         jobs = self.retained_jobs(131)
         run = self.cluster.run

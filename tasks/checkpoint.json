@@ -1,24 +1,21 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FILE-OWNER-PREFLIGHT-452",
-  "base_commit": "c79a28881d2027328d0f709b32fcb17dcaf246b0",
+  "task": "T-WORKSPACE-JOB-NAMES-469",
+  "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
   "done": [
-    "PR448 merged at920bf48be after two independent no-findings reviews, affected direct/hosted tests and actual confined-affinity receiving; merged CI passes. Issues449/450/451 are closed.",
-    "PR456 merged at2be2d767357a9261480a433d1759d6fc17b7b3f5 after its reviewed numerical bytes were retained unchanged, five record controls passed, and current integration CI passed. Issue453 is closed.",
-    "PR455 now rejects observation_unavailable entries within a complete original-job inventory while retaining native diagnostics. Two new composed CLI tests reproduce the prior false positive for job-query failures and malformed receipts.",
-    "All108 affected tests pass on the combined tree. Both originally affected native file owners pass the corrected read-only check with seven/eight originals; no scientific job or frozen source was changed.",
-    "Two independent updated-head reviews found no actionable defect at5455dd605, including137 hosted tests and additional composed CLI controls. Current-main reconciliation changes only task records relative to reviewed execution code.",
-    "PR466 reporting repair is merged; broader comparison464, continuation462 and numerical spectrum463 remain open. Concurrent theory461/465 remains separate from this execution increment."
+    "PR455 merged after independent reviews, unchanged-code integration, five composed preflight controls and passing common/remote checks; issue452 closed.",
+    "Reproduced naming responsibility mismatch from actual numerical trajectory; selected canonical workspace identity at adapter boundary. Two real local-workspace controls pass with shared admission, reconnect, changed-command refusal and owner-scoped stop.",
+    "Concurrent theory461/465 remains separate; numerical467 has passing CI but still awaits independent review.",
+    "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI."
   ],
   "remaining": [
-    "Run the integrated preflight controls and common gate, then publish and merge reviewed PR455; close452 only after integration.",
-    "Repair issue469 at the research adapter workspace-name boundary; preserve original jobs and one aggregate resource pool. PR467 still awaits independent review.",
-    "Return to actual testset numerical reports, identification and proposer feedback under136. Broader placement, locality and high-throughput obligations under346 remain separate."
+    "Publish the bounded469 repair through required hooks and receive independent review before merge. Native-cluster and scientific campaign qualification remain separate; original running sources stay frozen.",
+    "Continue full-chain scientific receiving under462/464 with numerical463,357,328; do not repeat existing investigations or alter frozen jobs."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Close the demonstrated execution preflight false positive before accepting the deployment-check increment.",
-    "alternative": "Scientific-result receiving remains the next priority; the bounded repair avoids qualifying a broken original-job control route.",
-    "ending_condition": "Merge the independently reviewed repair with unchanged implementation and passing integrated checks; close only the bounded preflight issue.",
-    "next_decision": "Resume numerical identification and consequential full-chain feedback instead of extending execution infrastructure without a demonstrated need."
+    "selected_outcome": "Remove a demonstrated shared-execution obstruction to concurrent independent research.",
+    "alternative": "Another scientific solve would duplicate active numerical campaigns while leaving this reusable execution defect.",
+    "ending_condition": "One reviewed adapter repair with actual concurrent/reconnection controls and retained original identities; no new scheduler or per-study capacity pools.",
+    "next_decision": "Return to consequential numerical/comparison/proposer receiving and the pending finite-MPS delivery review."
   }
 }

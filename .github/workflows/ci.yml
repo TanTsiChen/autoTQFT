@@ -75,6 +75,10 @@ jobs:
         run: >-
           python3 -m unittest autotqft.execution.pbs_test autotqft.execution.placement_test
           autotqft.execution.process_usage_test
+          research_files_test.FileResearchTest.test_workspace_names_share_admission_and_survive_reconnection
+          research_files_test.FileResearchTest.test_unqualified_original_reentry_does_not_create_a_replacement
+          research_pbs_test.PBSFilesTest.test_workspace_labels_survive_actual_owner_forwarding_and_reentry
+          research_pbs_test.PBSFilesTest.test_unqualified_pbs_original_reentry_and_incomplete_names
           research_pbs_test.PBSFilesTest.test_deployment_check_reaches_owner_control_and_preserves_originals
           research_pbs_test.PBSFilesTest.test_deployment_check_does_not_require_free_capacity
           research_pbs_test.PBSFilesTest.test_deployment_check_rejects_unavailable_original_job_observations

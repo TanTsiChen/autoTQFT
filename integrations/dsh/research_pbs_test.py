@@ -150,6 +150,9 @@ elif name=='pbsnodes':
 
 
 class PBSFilesTest(unittest.TestCase):
+    def directory(self, name):
+        return self.files.pool / self.files.job(name)['name']
+
     @contextmanager
     def stale_root_resolution(self):
         selected = Path(self.config['pbs']['work_root'])
@@ -216,8 +219,8 @@ class PBSFilesTest(unittest.TestCase):
             with self.subTest(state=state):
                 self.retained_rows([dict(name='original', status='completed', native_state=state,
                                         requirements={'threads': 2}, usage={'walltime': '00:00:07'})])
-                (self.files.pool/'original/output.log').write_bytes(output)
-                original = {p.name: p.read_bytes() for p in (self.files.pool/'original').iterdir()}
+                (self.directory('original')/'output.log').write_bytes(output)
+                original = {p.name: p.read_bytes() for p in (self.directory('original')).iterdir()}
                 with self.stale_local_pool():
                     named = Files(self.config).job('original')
                     listed = Files(self.config).job()['jobs']
@@ -227,7 +230,7 @@ class PBSFilesTest(unittest.TestCase):
                 self.assertEqual(named['output_tail'], output[-16000:].decode('utf-8', errors='replace'))
                 self.assertEqual(costs['known_cpu_slot_seconds'], 14)
                 self.assertEqual(costs['status'], 'complete' if state == 'F' else 'partial')
-                self.assertEqual({p.name: p.read_bytes() for p in (self.files.pool/'original').iterdir()}, original)
+                self.assertEqual({p.name: p.read_bytes() for p in (self.directory('original')).iterdir()}, original)
 
     def test_stale_local_pool_preserves_workspace_authorization_before_control(self):
         alias = self.root / 'linked-pool'
@@ -300,7 +303,7 @@ class PBSFilesTest(unittest.TestCase):
     def test_unreadable_output_preserves_original_status_and_cost(self):
         self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
                                 usage={'walltime': '00:00:03'})])
-        output = self.files.pool/'original/output.log'; output.write_text('original')
+        output = self.directory('original')/'output.log'; output.write_text('original')
         output.chmod(0)
         try:
             row = self.files.job('original')
@@ -352,7 +355,7 @@ class PBSFilesTest(unittest.TestCase):
                     self.assertEqual(result['known_cpu_slot_seconds'], 2 * job['elapsed_seconds'])
                     self.assertIsNone(job['measured_cpu_seconds'])
                     self.assertEqual(result, Files(self.config).usage())
-                    direct = pbs.inspect(self.files.pbs_cluster(), str(self.files.pool/'timed'))
+                    direct = pbs.inspect(self.files.pbs_cluster(), str(self.directory('timed')))
                     self.assertEqual(job, direct['cost'])
 
     def retained_rows(self, rows):
@@ -559,7 +562,7 @@ class PBSFilesTest(unittest.TestCase):
     def test_optional_telemetry_preserves_strict_hosted_job_and_usage(self):
         self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
                                 usage={'walltime': '00:00:04'})])
-        check_optional_telemetry_replies(self, self.files.pool/'original', '42.server.example.invalid')
+        check_optional_telemetry_replies(self, self.directory('original'), '42.server.example.invalid')
 
     def test_binary_metadata_is_isolated_before_workspace_authorization(self):
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
@@ -617,7 +620,7 @@ print(identifier)
         self.files.write('work.py', 'print("original output")\n')
         for name in ('good', 'bad'):
             self.files.run(name, 'work.py', 64*1024**2, 2)
-            self.assertEqual(json.loads((self.files.pool/name/'exit.json').read_text())['exit_code'], 0)
+            self.assertEqual(json.loads((self.directory(name)/'exit.json').read_text())['exit_code'], 0)
         native = {'Jobs': {f'{index}.server.example.invalid': dict(job_state='F', Exit_status=0,
                           resources_used={'walltime': '00:00:03'}) for index in (42, 43)}}
         (self.root/'pbs-bin/qstat').write_text('#!' + sys.executable + '\nprint(' + repr(json.dumps(native)) + ')\n')
@@ -679,7 +682,7 @@ print(identifier)
                 return subprocess.CompletedProcess(args, 150, 'partial JSON', 'permission denied')
             return run(cluster, args, **kwargs)
         with patch.object(pbs.Cluster, 'run', observe):
-            direct = pbs.inspect(self.files.pbs_cluster(), str(self.files.pool/'original'))
+            direct = pbs.inspect(self.files.pbs_cluster(), str(self.directory('original')))
             named = self.files.job('original')
             listed = self.files.job()['jobs'][0]
             costs = self.files.usage()
@@ -718,6 +721,92 @@ print(identifier)
     def submissions(self):
         return [json.loads(s) for s in (self.root/'calls.jsonl').read_text().splitlines()
                 if json.loads(s)[0] == 'qsub']
+
+    def test_workspace_labels_survive_actual_owner_forwarding_and_reentry(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        # This fixture supplies distinct scheduler identities for the two jobs.
+        qsub = self.root/'pbs-bin/qsub'
+        qsub.write_text(qsub.read_text().replace("'42.server.example.invalid'",
+                                               "str(os.getpid())+'.server.example.invalid'"))
+        second = self.root/'second'; second.mkdir()
+        owners, configurations = [], []
+        for index, workspace in enumerate((self.workspace, second)):
+            config = {**self.config, 'workspace': str(workspace)}
+            Files(config).write('work.py', f'print("workspace {index}")\n')
+            owner = self.root/f'owner-{index}.json'; owner.write_text(json.dumps(config))
+            receiver = self.root/f'receiver-{index}'; receiver.mkdir()
+            configurations.append(dict(workspace=str(receiver), remote=dict(
+                workspace=str(workspace), read_paths=config['read_paths'],
+                command=[sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(owner)])))
+            owners.append(config)
+        arguments = dict(name='baseline12', script='work.py', memory_bytes=64*1024**2, threads=1)
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(lambda config: remote_call(config, 'run', arguments), configurations))
+        self.assertEqual(len({row['name'] for row in results}), 2)
+        for index, (configuration, config, submitted) in enumerate(zip(configurations, owners, results)):
+            deadline = time.monotonic()+10
+            while time.monotonic() < deadline:
+                observed = remote_call(configuration, 'job', {'name': 'baseline12'})
+                if observed['status'] in ('completed', 'failed'):
+                    break
+                time.sleep(.05)
+            self.assertEqual(observed['status'], 'completed', observed)
+            self.assertIn(f'workspace {index}', observed['output_tail'])
+            for name in ('baseline12', submitted['name']):
+                repeated = remote_call(configuration, 'run', dict(arguments, name=name))
+                self.assertEqual(repeated, observed)
+            self.assertEqual([row['name'] for row in remote_call(configuration, 'job', {})['jobs']],
+                             [submitted['name']])
+            self.assertEqual(remote_call(configuration, 'usage', {})['jobs'][0]['name'], submitted['name'])
+            Files(config).write('changed.py', 'raise SystemExit(17)\n')
+            with self.assertRaisesRegex(RuntimeError, 'changed PBS command'):
+                remote_call(configuration, 'run', dict(arguments, script='changed.py'))
+            for options in ({}, {'stop': True}, {'destination': 'default'}):
+                with self.assertRaisesRegex(RuntimeError, 'another research workspace'):
+                    remote_call(configuration, 'job', dict(name=results[1-index]['name'], **options))
+            with patch.object(pbs, 'stop') as stop:
+                Files(config).job('baseline12', stop=True)
+                self.assertEqual(stop.call_args.args[1], str(self.files.pool/submitted['name']))
+        self.assertEqual(len(self.submissions()), 2)
+        originals = pbs.requests(self.files.pbs_cluster())
+        self.assertEqual(len(originals), 2)
+        self.assertEqual(len({(Path(row['directory'])/'job_id').read_text() for row in originals}), 2)
+
+    def test_unqualified_pbs_original_reentry_and_incomplete_names(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'print("retained original")\n')
+        # Seed an original through the direct C boundary, using the exact
+        # command supplied by the host, as an already-running old client would.
+        submit = pbs.submit
+        with patch.object(pbs, 'submit', side_effect=lambda cluster, name, *args, **kwargs:
+                          submit(cluster, 'original', *args, **kwargs)):
+            self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('original')['status'], 'completed')
+        job = self.files.pool/'original'
+        original = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
+        self.assertEqual(Files(self.config).run('original', 'work.py', 64*1024**2, 1)['name'], 'original')
+        self.assertEqual(original, {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()})
+        second = self.root/'second'; second.mkdir()
+        other = Files({**self.config, 'workspace': str(second)})
+        other.write('work.py', 'print("independent label")\n')
+        submitted = other.run('original', 'work.py', 64*1024**2, 1)
+        self.assertNotEqual(submitted['name'], 'original')
+        deadline = time.monotonic()+10
+        while other.job('original')['status'] not in ('completed', 'failed') and time.monotonic() < deadline:
+            time.sleep(.05)
+        self.assertEqual(other.job('original')['status'], 'completed')
+        for name, record in (('unfinished', None), ('malformed', 'not json')):
+            incomplete = self.files.pool/name; incomplete.mkdir()
+            if record is not None:
+                (incomplete/'request.json').write_text(record)
+            observed = self.files.run(name, 'work.py', 64*1024**2, 1)
+            self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(len(self.submissions()), 2)
+        self.assertEqual(original, {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()})
 
     def check_remote_execution(self):
         owner = self.root/'owner-grants.json'
@@ -819,7 +908,7 @@ print(identifier)
                                 command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})
                             for name in ('original', 'healthy')])
         native.write_bytes(query)
-        receipt = self.files.pool/'original/exit.json'; original = receipt.read_bytes()
+        receipt = self.directory('original')/'exit.json'; original = receipt.read_bytes()
         receipt.write_bytes(b'{invalid receipt')
         originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
         jobs = {row['name']: row for row in self.files.job()['jobs']}
@@ -859,7 +948,7 @@ print(identifier)
         self.files.write('work.py', f'''from pathlib import Path
 import json, os, socket
 assert json.loads(Path({str(self.input)!r}).read_text())['physical']
-for path in ({str(self.target)!r}, {str(self.root / 'pbs-jobs/control/request.json')!r}):
+for path in ({str(self.target)!r}, {str(self.directory('control') / 'request.json')!r}):
     try: Path(path).read_text()
     except (PermissionError, FileNotFoundError): pass
     else: raise AssertionError('Unexposed original was readable')
@@ -940,11 +1029,11 @@ print(os.environ['OMP_NUM_THREADS'])
         self.files.run('dual-role', 'work.py', 64*1024**2, 3)
         result = self.wait('dual-role')
         self.assertEqual(result['status'], 'completed', result)
-        request = (self.files.pool/'dual-role/request.json').read_bytes()
+        request = (self.directory('dual-role')/'request.json').read_bytes()
         self.assertEqual(json.loads(request)['threads'], 3)
         self.assertEqual(self.files.run('dual-role', 'work.py', 64*1024**2, 3)['command_exit'],
                          result['command_exit'])
-        self.assertEqual((self.files.pool/'dual-role/request.json').read_bytes(), request)
+        self.assertEqual((self.directory('dual-role')/'request.json').read_bytes(), request)
         self.assertEqual((self.workspace/'once').read_text(), 'original')
         self.assertEqual(len(self.submissions()), 1)
 
@@ -969,7 +1058,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(result['output_tail'].strip(), '1')
         self.assertIn('select=1:ncpus=1:mpiprocs=1:ompthreads=1:mem=1048576kb:host='+self.config['pbs']['compute_host'],
                       self.submissions()[0])
-        self.assertEqual(files.run('reserved', 'work.py', 64*1024**2, 1)['name'], 'reserved')
+        self.assertEqual(files.run('reserved', 'work.py', 64*1024**2, 1)['name'], result['name'])
         # A new profile cannot change the meaning of an accepted command.
         self.config['pbs']['memory_reservation_bytes'] = 2*1024**3
         changed = Files(self.config)
@@ -1049,7 +1138,7 @@ print(os.environ['OMP_NUM_THREADS'])
         with self.stale_local_pool():
             self.files.run('original', 'work.py', 64*1024**2, 1)
             completed = self.wait('original')
-        paths = [self.files.pool / 'original' / name for name in
+        paths = [self.directory('original') / name for name in
                  ('request.json', 'job_id', 'exit.json', 'output.log')]
         original = {p: p.read_bytes() for p in paths}
         with self.stale_local_pool(), self.stale_root_resolution():
@@ -1071,7 +1160,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.files.write('work.py', 'print("original science")\n')
         self.files.run('original', 'work.py', 64*1024**2, 1)
         original = self.wait('original')
-        request = self.files.pool/'original/request.json'
+        request = self.directory('original')/'request.json'
         original_bytes = request.read_bytes()
         for field, value in (('walltime_seconds', 1200),
                              ('compute_host', 'different.example.invalid')):
@@ -1135,7 +1224,7 @@ print(os.environ['OMP_NUM_THREADS'])
                 self.files.run('control', 'work.py', 64*1024**2, 1)
                 completed = self.wait('control')
                 self.assertEqual(completed['status'], 'completed')
-                directory = self.files.pool/'control'
+                directory = self.directory('control')
                 original = {p.name: p.read_bytes() for p in directory.iterdir()}
                 hostname = self.config['pbs']['compute_host']
                 (self.root/'observations.json').write_text(json.dumps({hostname: {'busy_cpu_cores': 64}}))
@@ -1151,7 +1240,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.files.write('work.py', 'print("done")\n')
         self.files.run('control', 'work.py', 64*1024**2, 1)
         self.assertEqual(self.wait('control')['status'], 'completed')
-        (self.root/'pbs-jobs/control/job_id').unlink()
+        (self.directory('control')/'job_id').unlink()
         again = self.files.run('control', 'work.py', 64*1024**2, 1)
         self.assertEqual(again['status'], 'completed')
         self.assertEqual(len(self.submissions()), 1)
@@ -1165,7 +1254,7 @@ print(os.environ['OMP_NUM_THREADS'])
         with patch.object(pbs, 'submit', side_effect=original_single_host):
             self.files.run('original', 'work.py', 64*1024**2, 1)
         self.assertEqual(self.wait('original')['status'], 'completed')
-        request = self.files.pool/'original/request.json'
+        request = self.directory('original')/'request.json'
         legacy = json.loads(request.read_text())
         legacy.pop('compute_hosts'); legacy.pop('placement_intent')
         request.write_text(json.dumps(legacy))
@@ -1211,7 +1300,7 @@ print(os.environ['OMP_NUM_THREADS'])
             self.assertEqual(result['status'], 'submission_unknown')
             self.assertIn('Unknown queue', result['submission_diagnostic'])
         self.assertEqual((self.root/'attempted').read_text(), 'x')
-        self.assertFalse((self.files.pool/'original/exit.json').exists())
+        self.assertFalse((self.directory('original')/'exit.json').exists())
 
     def test_other_workspace_and_changed_submission_are_not_reused(self):
         self.files.write('work.py', 'print("done")\n')
@@ -1219,32 +1308,27 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(self.wait('control')['status'], 'completed')
         other = self.root/'other'; other.mkdir()
         with self.assertRaisesRegex(ValueError, 'another research workspace'):
-            Files({**self.config, 'workspace': str(other)}).job('control', stop=True)
+            Files({**self.config, 'workspace': str(other)}).job(self.files.job('control')['name'], stop=True)
         self.files.write('different.py', 'raise SystemExit(17)\n')
         for script, threads in [('different.py', 1), ('work.py', 2)]:
             with self.assertRaisesRegex(ValueError, 'changed PBS command'):
                 self.files.run('control', script, 64*1024**2, threads)
         self.assertEqual(len(self.submissions()), 1)
 
-    def test_racing_creation_cannot_replace_workspace_or_command_identity(self):
+    def test_racing_creation_cannot_replace_command_identity(self):
         self.files.write('original.py', 'print("ORIGINAL_SCIENCE")\n')
         self.files.write('changed.py', 'print("DIFFERENT_SCIENCE")\n')
-        other = self.root/'other'; other.mkdir()
-        other_files = Files({**self.config, 'workspace': str(other)})
-        other_files.write('original.py', 'print("OTHER_WORKSPACE")\n')
         for name, contender, script, threads, error in (
-                ('different-owner', other_files, 'original.py', 1, 'changed PBS command'),
                 ('different-command', self.files, 'changed.py', 1, 'changed PBS command'),
                 ('different-resources', self.files, 'original.py', 2, 'changed PBS command')):
             with self.subTest(name=name):
-                job = self.root/'pbs-jobs'/name
                 original_run = pbs.Cluster.run
                 raced = False
                 def read_before_creation(cluster, args, **options):
                     nonlocal raced
                     observed = original_run(cluster, args, **options)
                     if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -e')
-                            and str(job/'request.json') in args[2] and not observed.stdout.strip()):
+                            and 'request.json' in args[2] and not observed.stdout.strip()):
                         raced = True
                         self.files.run(name, 'original.py', 64*1024**2, 1)
                         self.assertEqual(self.wait(name)['status'], 'completed')
@@ -1259,7 +1343,7 @@ print(os.environ['OMP_NUM_THREADS'])
                 self.assertNotIn('output_tail', result)
                 with self.assertRaisesRegex(ValueError, error):
                     contender.run(name, script, 64*1024**2, threads)
-        self.assertEqual(len(self.submissions()), 3)
+        self.assertEqual(len(self.submissions()), 2)
 
     def test_explicit_stop_preserves_completed_files(self):
         self.files.write('work.py', "import time\nfrom pathlib import Path\nPath('partial.txt').write_text('retained')\ntime.sleep(60)\n")
@@ -1321,6 +1405,9 @@ with Path('observed.json').open('x') as output:
 
 
 class PBSRecoveryTest(unittest.TestCase):
+    def directory(self, name):
+        return self.files.pool / self.files.job(name)['name']
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='autotqft-pbs-recovery-')
         self.addCleanup(self.temp.cleanup)
@@ -1368,7 +1455,7 @@ class PBSRecoveryTest(unittest.TestCase):
         probes = (self.root/'probes.jsonl').read_bytes()
         rows = [json.loads(line) for line in probes.splitlines()]
         self.assertEqual(sum(row['host'] == 'unavailable' for row in rows), 1)
-        request = self.root/'pbs-jobs/original/request.json'
+        request = self.directory('original')/'request.json'
         original = request.read_bytes()
         self.assertEqual(self.run_job()['status'], 'completed')
         self.assertEqual(request.read_bytes(), original)
@@ -1395,16 +1482,16 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_adjust_reconnect_and_consume_original_science(self):
         self.run_job()
-        original = (self.files.pool/'original/request.json').read_bytes()
-        identity = (self.files.pool/'original/job_id').read_bytes()
+        original = (self.directory('original')/'request.json').read_bytes()
+        identity = (self.directory('original')/'job_id').read_bytes()
         self.files.job('original', destination='alternate')
         result = self.wait()
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['destination'], 'alternate')
         self.assertEqual(result['submitted_destination'], 'default')
         self.assertEqual((self.workspace/'once.txt').read_text(), 'original physical input')
-        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), original)
-        self.assertEqual((self.files.pool/'original/job_id').read_bytes(), identity)
+        self.assertEqual((self.directory('original')/'request.json').read_bytes(), original)
+        self.assertEqual((self.directory('original')/'job_id').read_bytes(), identity)
         self.assertEqual(self.run_job()['status'], 'completed')
         self.assertEqual(self.files.job('original', destination='alternate')['status'], 'completed')
         self.assertEqual(len(self.calls('qsub')), 1)
@@ -1413,7 +1500,7 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_legacy_explicit_destination_reentry_preserves_original_and_grants(self):
         self.run_job(destination='default')
-        path = self.files.pool/'original/request.json'
+        path = self.directory('original')/'request.json'
         retained = json.loads(path.read_text())
         del retained['placement_intent']
         path.write_text(json.dumps(retained))
@@ -1436,8 +1523,8 @@ class PBSRecoveryTest(unittest.TestCase):
         (self.root/'defer-adjusted').touch()
         path = self.root/'waiting-job.json'
         saved = json.loads(path.read_text())
-        request = (self.files.pool/'original/request.json').read_bytes()
-        identity = (self.files.pool/'original/job_id').read_bytes()
+        request = (self.directory('original')/'request.json').read_bytes()
+        identity = (self.directory('original')/'job_id').read_bytes()
         original_run = pbs.Cluster.run
         original_started = True
         def native(cluster, args, **options):
@@ -1477,8 +1564,8 @@ class PBSRecoveryTest(unittest.TestCase):
             result = self.files.job('original', destination='alternate')
             self.assertIn('adjustment_error', result)
             self.assertEqual(len(self.calls('qalter')), edits)
-        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), request)
-        self.assertEqual((self.files.pool/'original/job_id').read_bytes(), identity)
+        self.assertEqual((self.directory('original')/'request.json').read_bytes(), request)
+        self.assertEqual((self.directory('original')/'job_id').read_bytes(), identity)
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertFalse(self.calls('qdel'))
 
@@ -1600,7 +1687,7 @@ class PBSRecoveryTest(unittest.TestCase):
         waiting = self.run_job(eligible_destinations=['default'])
         self.assertEqual(waiting['status'], 'waiting')
         self.assertEqual(waiting['eligible_destinations'], ['default'])
-        job = self.files.pool/'original'
+        job = self.directory('original')
         originals = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
         cold = Files(self.config)
         self.assertEqual(cold.run('original', 'work.py', 64*1024**2, 1,
@@ -1631,7 +1718,7 @@ class PBSRecoveryTest(unittest.TestCase):
             with self.subTest(allowed=allowed), self.assertRaises(ValueError):
                 self.run_job(eligible_destinations=allowed)
         self.assertFalse(self.calls('qsub'))
-        self.assertFalse((self.files.pool/'original').exists())
+        self.assertFalse((self.directory('original')).exists())
         with self.assertRaises(ValueError):
             self.run_job(destination='default', eligible_destinations=['alternate'])
 
@@ -1739,7 +1826,7 @@ class PBSRecoveryTest(unittest.TestCase):
             self.config['pbs_destinations']['alternate'], observer=[str(alias)])}}
         files = Files(config)
         files.run('original', 'work.py', 64*1024**2, 1)
-        job = Path(config['pbs']['work_root'])/'original'
+        job = Path(config['pbs']['work_root'])/files.job('original')['name']
         original = (job/'request.json').read_bytes()
         replacement = self.workspace/'replacement'
         marker = self.root/'outside-grant-marker'
@@ -1816,7 +1903,7 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(result['control_error']['exit_code'], 159)
         self.assertIn('Unauthorized Request', result['control_error']['message'])
         self.assertEqual(self.files.job('original')['status'], 'waiting')
-        self.assertFalse((self.files.pool/'original/stop.json').exists())
+        self.assertFalse((self.directory('original')/'stop.json').exists())
         self.assertEqual(len(self.calls('qsub')), 1)
 
     def test_unavailable_scheduler_does_not_authorize_adjustment(self):
@@ -1885,13 +1972,13 @@ class PBSRecoveryTest(unittest.TestCase):
 
     def test_repeated_waiting_observations_do_not_stop_or_resubmit(self):
         self.run_job()
-        original = (self.files.pool/'original/request.json').read_bytes()
+        original = (self.directory('original')/'request.json').read_bytes()
         for _ in range(3):
             self.assertEqual(Files(self.config).job('original')['status'], 'waiting')
             self.files.site('default')
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertFalse(self.calls('qdel'))
-        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), original)
+        self.assertEqual((self.directory('original')/'request.json').read_bytes(), original)
 
     def test_adjustment_does_not_manufacture_unavailable_inputs(self):
         self.files.write('missing.py', "from pathlib import Path\nPath('unavailable-state.bin').read_bytes()\n")

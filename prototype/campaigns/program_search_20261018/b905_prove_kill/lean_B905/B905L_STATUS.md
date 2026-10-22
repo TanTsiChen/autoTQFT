@@ -2486,3 +2486,24 @@ Local Lean v4.35 verification: all seven modules build; `#print axioms` for the 
 above lists only `propext`, `Classical.choice`, `Quot.sound`.  `lattice_core_L` remains the only
 original `sorry`.
 
+## Rounds 54–55: uniform routes — trace LP, fixed-rank inequality, relative statement (2026-10-22)
+
+* Round 54 (`B905L_R54`, `B905L_R54_Fixed`): the whole-group weight-1/weight-2 twisted-trace LP
+  is exactly tight on `E8` (`not_traceLP_E8`: infeasible for `r ≥ 6`) but feasible at `r = 12`
+  on `E8 ⊥ E8` (`traceLP_E8E8_twelve`), so it cannot prove L at `c = 16`.  The fixed-rank
+  inequality `8(k + e) ≤ 4f + 5(c − f)` implies L (`lattice_core_L_of_fixedRankIneq`) and holds
+  for maximal toral kernels, for `e ≤ δ`, and for every type-zero action on `E8`
+  (`fixedRankIneq_E8`); a counterexample to it needs `1 ≤ δ < e`.
+* Round 55 (`B905L_R55`): a relative statement `8ν(X) ≤ 5n + 4 log₂|D|` for twisted-sector
+  groups with a bicharacter; its gluing step (`glue_Lrel`), its toral case (`toral_Lrel`) and the
+  fixed/moved assembly (`fixed_moved_Lrel`) are proved, so L is inductive in the toral
+  (bicharacter) sector.  `rank_counting_nogo`: no penalty on the rank inequality alone can glue
+  (`A1 ⊕ E7 ⊂ E8` witness).  On the moved part the anomaly is cubic; what remains is
+  subadditivity of the stable isotropic index for cubic forms over `F₂` (proved only in the
+  quadratic case).
+
+No counterexample has been found.  `lattice_core_L` remains the only original `sorry`.  Local
+Lean v4.35 verification: all three modules build; `#print axioms` for the theorems named above
+lists only `propext`, `Classical.choice`, `Quot.sound` (`rank_counting_nogo`: `propext`,
+`Quot.sound`).
+

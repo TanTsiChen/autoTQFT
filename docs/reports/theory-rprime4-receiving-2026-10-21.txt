@@ -1,0 +1,153 @@
+Complete Rprime(4) N/F: bounded owner receiving, 21 October 2026
+
+Outcome and boundary
+
+The independent researcher supplied a complete exact rank-six fusion-category
+presentation with maximum fusion multiplicity four. Fresh owner execution of
+the maintained public verifier returns NF PROVED. This is complete N/F, not
+only a fusion ring, selected equations, modular data or a partial associator.
+There is no R table or verified unitary, pivotal, spherical, modular or physical
+structure. In particular this is not a new UMTC claim.
+
+The fusion ring is Rprime(4), also identified with public R6_4_155, but an
+earlier project campaign already supplied complete N/F for this ring. This run
+does NOT establish a new category or a new reusable method. Equivalence or
+inequivalence of the two associators has not been determined; matching fusion
+rules alone does not settle it. The initial owner receiving incorrectly
+positioned the output as a new-realization candidate based on external open-case
+statements, overlooking that internal result. This report corrects that
+assessment. The native goal's COMPLETE flag is historical, not achievement of
+the discovery objective; original data and authored reports remain unchanged.
+
+The simple labels are 1,h,g,gh,X,Y; invertibles form C2 x C2, hX=X,
+gX=Y and X*=Y. Products include
+  X^2=Y^2=g+gh+4X+4Y,
+  XY=YX=1+h+4X+4Y.
+The positive dimension character gives FPdim(X)=FPdim(Y)=4+3sqrt(2) and
+FPdim(C)=72+48sqrt(2). These are FP dimensions, not supplied pivotal traces.
+
+Actual receiving, not goal-state acceptance
+
+The original input contains 19,257 explicit nonunit F entries, including 9,952
+zeros, over Q(zeta24); strict-unit entries have the stated canonical convention.
+The original proof record cold-opens as NF PROVED, binds those exact input
+bytes, and has no auxiliary construction or reduction witness. Its 24 retained
+source files match the original frozen tools and the current verifier files.
+No source was changed to make this example pass.
+
+Fresh direct public verification takes 56.362 s with one equation worker. It
+checks the based ring, complete coordinate domain, normalized units, rigidity,
+all 400 associator blocks and covers all 2,738,304 pentagon predicates. The
+native log accounts separately for strict-unit identities. The runtime is
+Julia 1.12.6, Nemo 0.56.1, Hecke 0.39.21 and JSON 1.6.1.
+
+Adverse controls on separate in-memory copies also pass:
+  - Remove one explicit zero: INPUT_INCOMPLETE, 19,256/19,257 entries, 1.271 s.
+  - Add one to F[X,X,X;X;X,X;1,1,1,1]: DISPROVED on an original mixed
+    pentagon after 42,316 covered predicates, 16.858 s.
+  - Alter retained proof content without its binding: the public reader rejects.
+Original input and proof files are unchanged. No constructor, remote job,
+research model, new proof wrapper or duplicate complete data were needed.
+
+This is an independently executed receiving pass using the SAME mathematical
+verifier, not an independently implemented verification algorithm. The original
+constructor's elimination/lifting chain was read, not fully rerun in this unit.
+Neither source equality nor the native goal's completed flag proves newness.
+
+Existing realization omitted from the original comparisons
+
+docs/reports/theory-rank12-extension-2026-10-16.txt records that the earlier
+member-09 supplied complete rank-6 Rprime(4), before member-03's rank-12
+extension. These are contributions to one shared history, not discoveries
+reset by a new run. Both that report and the selected original parent data
+were readable in this researcher's frozen source; no access failure is needed
+to explain the omission. HISTORY.txt linked the report under its rank-12
+heading without explicitly naming the already complete rank-6 parent.
+
+The selected original parent is rprime4-c5-nf-coordinates.json inside
+docs/reports/evidence/rank12-extension-2026-10-16/novelty-inputs.json.xz.
+The earlier publication audit binds its entire N/F to the extension's neutral
+component and original proof. This receiving does not rerun that whole audit.
+The new finite comparison reads the parent and current candidate directly:
+all 120 unit-fixing permutations at all 216 N coordinates give four ring maps.
+All 19,257 F keys correspond under each map, in the same declared Q(zeta24)
+embedding. There are 9,952 explicit zeros in each table. Equal/different raw F
+counts are 5,399/13,858, 5,383/13,874, and twice 5,411/13,846. No basis-gauge or
+Galois transformation is applied. Different coordinates are not a certificate
+of tensor inequivalence; absence of that certificate is not equivalence either.
+The compact compare-existing.py and existing-parent-comparison.json are retained
+beside the receiving receipt, without another data copy or maintained tool.
+
+Known-ring comparison and literature
+
+The existing comparison program was inspected and rerun into a fresh small
+output. Every field equals the original result. It checks all 120 unit-fixing
+permutations at all 216 tensor coordinates: four identify the public R6_4_155
+tensor; none identifies the six listed known rings or the two self-dual former
+open alternatives. All 36 positive-dimension character equations also pass.
+That comparison list omits the earlier internal complete Rprime(4) parent.
+Reproducing its output therefore cannot discharge this missing comparison.
+These are finite exact comparisons, not classification of all associators,
+Morita relations, condensation chains or historical constructions.
+
+Meng--Yu, Classification of some Z/2Z x Z/2Z-quadratic fusion categories of
+rank 6, arXiv:2608.06064v1, explicitly leaves Rprime(4) categorifiability open
+in the paragraph before Conjecture 5.9. Its constructed non-self-dual case in
+Corollary 5.8 is Rprime(2), not Rprime(4). The paper works in characteristic
+zero and does not restrict the open question to unitary categories.
+  https://arxiv.org/html/2608.06064v1
+The current primary classification project, checked 21 October, also lists
+R6_4_155 as open, with necessary modular/module restrictions but no coherent
+module category or categorification. Its results are explicitly provisional
+AI-generated research; they are comparison evidence, not premises of our proof.
+  https://github.com/sebastienpalcoux/grothendieck-ring-classification
+The retained pinned catalogue has 57 distinct realized ring IDs and no155.
+Absence from one catalogue is not by itself a novelty proof. The external
+open-case statements cannot override the already retained internal realization
+or justify counting this run as a new discovery. Nor do they establish the
+best next scientific investment merely because some computations remain.
+
+Original artifacts and next review
+
+Paths below are relative to the original retained research workspace:
+  results/rprime4-assignment10-negative12-complete-candidate-0/complete.spec.json
+  results/rprime4-negative12-complete-local-001/complete.record.json
+  results/rprime4-negative12-construction-checkpoint/
+  results/rprime4-complete-realization/report.txt
+  results/rprime4-complete-realization/rprime4_candidate_known_comparisons.py
+  results/rprime4-negative12-known-comparisons.json
+The owner receiving output retains receive.py, receipt.local.json, native.log,
+known-comparisons.json and the finite existing-parent comparison, referencing
+these originals without copying them.
+
+This finite validity receiving and the correction are complete. No new-category
+publication follows from this run. Further comparison, construction or method
+research needs a substantive incremental question and comparison with an
+alternative; do not automatically run gauge solving to rescue the completed
+goal, extend to a second root/R/unitarity/center, or restart the campaign.
+Existing research guidance, its served description, current progress and history
+are corrected; no novelty gate, registry or new controller is introduced.
+These corrections do not demonstrate improved autonomous selection or justify
+closing its research-effectiveness gap. No production method, DB activation,
+framework replacement or whole-project release follows. The #426 efficiency
+negative result remains negative; valid N/F does not close that issue.
+
+Correction validation: four focused public-path tests pass in 1.687 s. They
+cover the actual served guidance, history reading without execution sources,
+non-category research reports, and retained counterexamples without automatic
+method certification/banning. The source lifecycle inventory, checkpoint JSON,
+append-only ledger and diff checks pass. No full release gate or new live-agent
+trial was run. The concrete failure and limits were handed back to #344 without
+assuming its P&D ownership:
+https://github.com/TanTsiChen/autoTQFT/issues/344#issuecomment-6317738956
+
+Isolated guidance publication, 22 October 2026
+
+On merged main 2df901512, the same four public-path controls pass again in
+2.461 s. The only runtime delta is research_scope explanatory text; the two
+entry skills and the existing policy owner carry the same distinction.
+This publication excludes the separate execution-efficiency, storage and
+generator-F method changes. Original proofs, data and researcher reports
+remain unchanged. No new model trial or mathematical proof replay is needed
+to qualify this text-only runtime change; improved selection is not established.
+Independent review and merge remain separate.

@@ -1578,6 +1578,11 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             self.assertIn("specified generator", described["conventions"]["research_scope"])
             guidance = described["conventions"]["research_scope"]
             self.assertIn("before major investment", guidance)
+            self.assertIn("permitted internal results", guidance)
+            self.assertIn("what new question the next calculation can answer", guidance)
+            self.assertIn("respect blind/held-out boundaries", guidance)
+            self.assertIn("Different raw F coordinates do not establish inequivalence", guidance)
+            self.assertIn("completed host goal does not establish discovery", guidance)
             self.assertIn("known fusion ring does not identify all", guidance)
             self.assertIn("distinct purpose and observable endpoint", guidance)
             self.assertIn("without a new approval or novelty certificate", guidance)

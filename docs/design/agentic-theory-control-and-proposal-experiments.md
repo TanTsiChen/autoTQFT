@@ -214,8 +214,15 @@ comparison and what the proposed calculation can settle. Missing local files
 or unpublished F/R tables do not make a known category new. Conversely, a
 known fusion ring, family or matching invariants do not identify every possible
 categorification; uncertain equivalence remains uncertain. An old open-case
-statement or one unsuccessful literature search is not exhaustive novelty
-evidence. Respect the study's information boundary when choosing comparisons.
+statement identifies a question at that source's scope and date, not a current
+discovery opportunity or a reason to keep computing. Compare relevant permitted
+internal results as well as primary literature, including already constructed
+parents hidden under a later extension's report. State what new question the
+next calculation can answer relative to those results, not just how much of
+the calculation is unfinished. An open label, different raw F coordinates or
+an unsuccessful comparison does not establish a new equivalence class.
+Historical results supply facts and reusable evidence, not compulsory routes;
+respect blind/held-out boundaries and keep inaccessible comparisons unresolved.
 
 Once the concrete target is established as known, stop completing its tables
 as a discovery objective. Preserve the result; a separately justified control,
@@ -235,6 +242,12 @@ justified feasible alternative or report the prerequisite rather than silently
 substituting unlimited known-case reconstruction. This is research guidance,
 not a validity predicate; complete supplied data still reaches exact
 verification regardless of its novelty.
+
+Receiving applies the same distinction: a native goal's completed flag and a
+complete verifier proof are not discovery acceptance. Correct an unsupported
+success claim while preserving its valid data and original report. Do not
+automatically commission a gauge search or another construction to rescue that
+claim; any further work needs its own scientific value relative to alternatives.
 
 A candidate with a suitable affordable method needs no compulsory optimization
 study. Related candidates should reuse qualified mathematics. Full tables,

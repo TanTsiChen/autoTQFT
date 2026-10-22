@@ -13,10 +13,15 @@ qualification are separate claims; never self-approve them.
 
 For discovery, use `describe.conventions.research_scope` when choosing or
 expanding a calculation, not only when reporting results. Compare relevant
-known constructions before major investment. A known-object control needs a
+permitted internal results and known constructions before major investment;
+an article's open label alone does not justify the next calculation. Name its
+incremental scientific question. History is evidence, not a required route,
+and blind/held-out inputs remain excluded. A known-object control needs a
 distinct question and observable endpoint; close it when answered instead of
 extending tables or variants by default. A known ring alone does not identify
-its categorifications. Record the decision in existing rationale/progress;
+its categorifications, and different raw F entries do not prove inequivalence.
+Neither a verifier pass nor a completed host goal establishes discovery.
+Record the decision in existing rationale/progress;
 no new approval or novelty certificate is required to use the tools. Explicit
 reproduction and data-delivery objectives are not discovery failures.
 

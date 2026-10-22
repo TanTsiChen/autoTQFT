@@ -100,6 +100,31 @@ def spin_model(*, complex_action=False):
 
 
 class StateOperations(unittest.TestCase):
+    def test_numpy_spatial_coordinates_reach_physical_entropy(self):
+        from autotqft.lattice.geometry import Geometry
+        for cell_vectors in ([[1, 0], [0, 1]], [[2, 0], [1, 2]]):
+            geometry = Geometry({'vectors': cell_vectors, 'basis': [
+                {'id': 'a', 'position': [0, 0]}, {'id': 'b', 'position': [0.5, 0.5]}]},
+                {'shape': [2, 2], 'periodic': [True, True]})
+            basis = ProductBasis(geometry.factors, [(0, 1)]*8, [(1, 1)]*8)
+            rng = np.random.default_rng(187)
+            column = rng.normal(size=256)+1j*rng.normal(size=256)
+            column /= np.linalg.norm(column)
+            band = geometry.torus_band(tuple(np.asarray([1, -1], dtype=np.int64)))
+            factors = []
+            for i in band['factor_indices']:
+                cell, site = geometry.factors[i]
+                # A full-period translation is the same physical factor, with
+                # exact winding retained by the spatial owner.
+                lifted = tuple(np.asarray(cell, dtype=np.int64)+[2, -2])
+                member = geometry.member(lifted, site)
+                self.assertEqual(member['winding'], (1, -1))
+                factors.append(member['factor'])
+            region = basis.indices(factors)
+            measured = vectors.entropy(column[:, None], basis, region=region)
+            expected = independent_schmidt(column, basis, region)
+            self.assertAlmostEqual(measured['states'][0]['entropy_nats'], expected, places=12)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

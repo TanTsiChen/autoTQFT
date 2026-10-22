@@ -3217,6 +3217,26 @@ directory and local `python` runs only the control adapter. Remote paths are
 not resolved on the local machine. Stage selected source and inputs separately
 before launching; this interface does not deploy environments or mirror runs.
 
+After staging, check the exact local grants through their actual file owner:
+
+```sh
+"$AUTOTQFT_PYTHON" -B integrations/dsh/research_files.py \
+  /path/to/private/file-grants.json --check-execution
+```
+
+This deployment check reuses ordinary directory, original-job inventory and
+site observations. It reaches the owner's configured PBS control hop and each
+authorized compute observer; a successful SSH connection from a different
+machine is insufficient. Missing host trust, unreachable control and incomplete
+observations fail with their native diagnostic. Busy hosts and occupied native
+resources do not fail this access check: submission still checks current capacity.
+Provision only independently verified public host identities in operator-owned
+trust configuration; keep strict checking enabled. No site queue/label change
+is required. The check launches no inference or payload and does not change
+original requests, jobs or grants. Retain its dated result privately, reuse it
+until setup changes or contrary evidence appears, and separately qualify the
+scientific runtime and confinement. It is not another per-turn research gate.
+
 Ordinary read, write and job operations are forwarded through the existing JSON
 interface. On `finish`, only the explicitly selected completed UTF-8 report and
 records are received locally, checked against their remote byte bindings. The

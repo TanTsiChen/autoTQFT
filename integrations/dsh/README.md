@@ -162,7 +162,7 @@ may both submit `baseline12` in one execution pool. Once the original is known,
 the adapter returns its stable execution name as `name`; use it to inspect,
 stop or revisit the original. Repeating the workspace label also finds the
 same job after reconnection. A changed command still requires a new label.
-If the name lookup is unavailable, the reply retains the supplied name so
+If lookup is unavailable or finds no original, the reply retains the supplied name so
 recovery resolves the same original instead of creating another identity.
 Local lookup shares the executor's request-publication lock; a genuinely
 incomplete original still fails rather than authorizing another submission.

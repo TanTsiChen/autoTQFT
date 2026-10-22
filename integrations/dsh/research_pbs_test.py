@@ -763,6 +763,32 @@ print(identifier)
                 self.assertEqual(len(self.submissions()), index)
                 self.assertEqual(len(list(self.files.pool.glob('*/request.json'))), index)
 
+    def test_absent_name_lookup_preserves_retry_identity(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+        for index, options in enumerate(({}, {'stop': True}, {'destination': 'default'}), 1):
+            with self.subTest(options=options):
+                self.workspace = self.root/f'absent-{index}'
+                self.workspace.mkdir()
+                self.config['workspace'] = str(self.workspace)
+                self.files = Files(self.config)
+                self.files.write('work.py',
+                    'with open("executions", "a") as f: f.write("once\\n")\n')
+                absent = self.files.job('baseline', **options)
+                self.assertEqual(absent['status'], 'observation_unavailable')
+                self.assertIn('control_error', absent)
+                first = self.files.run(absent['name'], 'work.py', 64*1024**2, 1)
+                self.assertEqual(self.wait(first['name'])['status'], 'completed')
+                repeated = self.files.run('baseline', 'work.py', 64*1024**2, 1)
+                self.assertEqual(self.wait(repeated['name'])['status'], 'completed')
+                self.assertEqual(len(self.submissions()), index)
+                self.assertEqual((self.workspace/'executions').read_text(), 'once\n')
+                self.assertEqual(absent['name'], 'baseline')
+                self.assertEqual(repeated['name'], first['name'])
+                for name in ('baseline', first['name']):
+                    self.assertEqual(self.files.job(name)['name'], first['name'])
+                self.assertEqual(len(list(self.files.pool.glob('*/request.json'))), index)
+
     def test_workspace_labels_survive_actual_owner_forwarding_and_reentry(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

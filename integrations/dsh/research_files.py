@@ -309,6 +309,11 @@ class Files:
                 return control_unavailable(name, 'inspect', error)
             if original.get('status') == 'observation_unavailable':
                 return dict(self.pbs_job_view(original), name=name)
+            if original.get('status') == 'absent' and self.pbs is not None:
+                # A prospective directory is not an established execution name.
+                # Keep the native missing-original diagnostic and the retry label.
+                return dict(self.pbs_job(PurePosixPath(original['directory']).name,
+                                        stop=stop, destination=destination), name=name)
             name = PurePosixPath(original['directory']).name
         if self.pbs is not None:
             return self.pbs_job(name, stop=stop, destination=destination)

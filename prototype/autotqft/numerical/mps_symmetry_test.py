@@ -184,19 +184,31 @@ class FinitePartialActions(unittest.TestCase):
         action = np.column_stack([explicit_permutation(c,half,order) for c in np.eye(16).T])
         # Equal weights on each permutation orbit make rho commute with the
         # physical action. No inferred sector or selected low-energy template.
-        weights = np.ones(16)
-        weights[[3,6,12,9]] = 1e-12
-        wave = np.zeros((16,16),complex)
-        wave[np.arange(16),15-np.arange(16)] = weights
-        wave /= np.linalg.norm(wave)
-        state = native(wave.reshape(-1),basis); state.canonical_form(cutoff=0.)
-        measured = self.check_physical(state,basis,[order])[0]['weighted_action'].to_ndarray()
-        physical = action @ wave @ wave.conj().T
-        expected, actual = np.linalg.eigvals(physical), np.linalg.eigvals(measured)
-        i,j = linear_sum_assignment(abs(expected[:,None]-actual[None,:]))
-        np.testing.assert_allclose(actual[j],expected[i],atol=1e-13,rtol=0)
-        np.testing.assert_allclose(measured @ measured.conj().T,
-                                   measured.conj().T @ measured,atol=1e-14,rtol=0)
+        for weak in (1e-3,1e-6,1e-10,1e-12):
+            weights = np.ones(16)
+            weights[[3,6,12,9]] = weak
+            wave = np.zeros((16,16),complex)
+            wave[np.arange(16),15-np.arange(16)] = weights
+            wave /= np.linalg.norm(wave)
+            state = native(wave.reshape(-1),basis); state.canonical_form(cutoff=0.)
+            with self.subTest(weak=weak):
+                measured = self.check_physical(state,basis,[order])[0]['weighted_action'].to_ndarray()
+                physical = action @ wave @ wave.conj().T
+                expected, actual = np.linalg.eigvals(physical), np.linalg.eigvals(measured)
+                i,j = linear_sum_assignment(abs(expected[:,None]-actual[None,:]))
+                np.testing.assert_allclose(actual[j],expected[i],atol=1e-13,rtol=0)
+                np.testing.assert_allclose(measured @ measured.conj().T,
+                                           measured.conj().T @ measured,atol=1e-14,rtol=0)
+                # Absolute whole-matrix checks cannot detect loss of a tiny
+                # block. Compare that block relatively in the same Schmidt
+                # gauge, without asserting accuracy of nonnormal eigenphases.
+                s = state.get_SR(3)
+                selected = np.flatnonzero(s < weak/2)
+                self.assertEqual(len(selected),4)
+                left = left_vectors(state,4)[:,selected]
+                reference = s[selected,None]*(left.conj().T @ action @ left)*s[None,selected]
+                error = np.linalg.norm(measured[np.ix_(selected,selected)]-reference)
+                self.assertLess(error/np.linalg.norm(reference),1e-12)
 
     def test_measurement_has_no_swap_svd_or_hidden_cut_choice(self):
         basis = basis_for([2]*6)

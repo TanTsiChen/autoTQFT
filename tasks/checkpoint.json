@@ -1,22 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-PBS-DUAL-ROLE-346",
-  "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+  "task": "T-FILE-OWNER-PREFLIGHT-452",
+  "base_commit": "e903c10d93d081b409acc3dfbc3454cb216ddf7e",
   "done": [
-    "Expanded the common-source benchmark campaign to all19 testset1/2 entries plus its additional finite-method study; scientific receiving remains pending.",
-    "Implemented explicit destination authorization for dual-role login/compute hosts, shared-only admission and observed CPU/memory headroom. Existing login-host refusal remains the default.",
-    "The affected common-PBS/placement and hosted-file selections pass127 tests with three Linux-only skips; the ordinary development gate passes. An initial invocation named a nonexistent hosted module, then the actual hosted suite passed. Both qualified dual-role sites completed a bounded shared PBS payload with successful physical startup checks.",
-    "Review corrections: use validated destination grants for all explicit callers; observe whole-host CPU total separately from usable affinity. 195 affected tests pass, three platform skips."
+    "PR448 merged at920bf48be after two independent no-findings reviews, affected direct/hosted tests and actual confined-affinity receiving; merged CI passes. Issues449/450/451 are closed.",
+    "PR456 independently reviewed numerical bytes remain unchanged in integration e903c10d9; five record controls and its publication gate pass. CI and merge are tracked in the remote PR.",
+    "PR455 now rejects observation_unavailable entries within a complete original-job inventory while retaining native diagnostics. Two new composed CLI tests reproduce the prior false positive for job-query failures and malformed receipts.",
+    "All108 affected tests pass on the combined tree. Both originally affected native file owners pass the corrected read-only check with seven/eight originals; no scientific job or frozen source was changed."
   ],
   "remaining": [
-    "Publish corrected PR #448 and receive current-head independent review/CI; qualify actual hosted explicit submission and original re-entry without changing frozen science.",
-    "Keep346 open for cross-owner input/state locality and shared placement qualification beyond this finite change.",
-    "Continue numerical phase/topological-data receiving and136 acceptance without confusing PBS execution with scientific success."
+    "Publish the corrected PR455 head and receive independent review before merge; keep452 open until integration.",
+    "Complete the approved PR456 integration after current-head CI; retain its autonomous-adoption and scientific-acceptance limits.",
+    "Return to actual testset numerical reports, identification and proposer feedback under136. Broader placement, locality and high-throughput obligations under346 remain separate."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Honor explicit operator permission for dual-role hosts while preserving interactive/control capacity and destination exclusions.",
-    "alternative": "All benchmark inquiries have already started; retaining a blanket login-host ban would unnecessarily exclude available authorized capacity.",
-    "ending_condition": "Correct both independently reproduced defects, qualify their actual caller/startup paths, publish and retain precise native-site validation limits.",
-    "next_decision": "Return to actual numerical results, independent comparison and consequential proposer feedback."
+    "selected_outcome": "Close the demonstrated execution preflight false positive before accepting the deployment-check increment.",
+    "alternative": "Scientific-result receiving remains the next priority; the bounded repair avoids qualifying a broken original-job control route.",
+    "ending_condition": "Publish one shared-consumer repair with adverse, repaired and native-success controls; obtain independent updated-head review.",
+    "next_decision": "Resume numerical identification and consequential full-chain feedback instead of extending execution infrastructure without a demonstrated need."
   }
 }

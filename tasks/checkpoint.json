@@ -1,26 +1,19 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-ED-STOP-454",
-  "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+  "task": "T-GEOMETRY-EXACT-INTEGERS-20261022",
+  "base_commit": "13c215fb034a80742790ffac006197b44a03001b",
   "done": [
-    "Received new common-source campaign delivery and original case209 trajectory; issue454 records the native candidate-return control gap.",
-    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
-    "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
-    "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption.",
-    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves.",
-    "Corrected-head Linux/PBS repeated callback failures preserve errors and stop the linear workspace leak in all four scalar/method paths.",
-    "Focused actual-agent checkpoint consumer returns two of eight requested candidates, reloads and measures them, then explicitly continues to eight with the original residual requirement. Eleven artifact/three source bindings and33 arithmetic checks pass.",
-    "Independent corrected-head review found no actionable issue; integrated main changes preserve reviewed ED implementation/test bytes."
+    "Reproduced rejection of valid NumPy integer lifted coordinates and primitive band normals; original researcher recovered without another state solve.",
+    "Existing member and band entry points normalize exact integral scalars before arithmetic; contract schema and all physical validity checks remain.",
+    "29 focused tests pass. The unchanged original failed geometry section now reproduces the recovered four-geometry/twelve-cut result exactly:1802 exact and68 floating values. No state copies or eigensolve."
   ],
   "remaining": [
-    "Publish the conflict-resolved integration and receive its exact head; formal approval and merge remain separate.",
-    "Receive the maintained native-MPS S1 consumer and investigate general low-space/method-choice decisions from difficult current campaign evidence.",
-    "Release136 retains independent scientific acceptance across19 required set1/2 inputs;401 is supplemental. Focused checkpoint use does not qualify autonomous choice of a stopping reason."
+    "Required publication checks and an isolated PR for issue478; component independent review.",
+    "Current102/103 research remains frozen on its original head. Common-head scientific release and actual downstream continuation remain separate."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",
-    "alternative": "Thread-pool overlap attribution has completed native controls and remains issue248; wider state/MES/T research remains independently open.",
-    "ending_condition": "Native real/complex methods and public stop-file consumer preserve scientific arrays, errors and ordinary solve semantics; deliver for independent review.",
-    "next_decision": "Resume low-space/MES capability work using actual campaign uncertainty; this operation does not decide physical rank or force a particular research stop."
+    "selected_outcome": "Remove an actual scientific-geometry preparation failure without changing geometry meaning or measurement algorithms.",
+    "alternative": "Do not add a framework wrapper or extend a model computation merely to increase activity. Continue existing102/103 independently.",
+    "ending_condition": "Scoped exact-representation controls and original call replay pass, then independent review; do not expand into arbitrary coordinate coercion or a geometry-classification layer."
   }
 }

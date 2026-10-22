@@ -39,6 +39,15 @@ explicitly. This is one shared research result, not a new UMTC, production DB
 activation, core-method adoption or first-release acceptance. It is separate
 from the earlier known-family campaign results described below.
 
+The later [Rprime(4) receiving correction](docs/reports/theory-rprime4-receiving-2026-10-21.txt)
+retains complete rank-six/multiplicity-four N/F but establishes no new category
+or method: the earlier rank-12 packet already includes a complete parent with
+that fusion ring. Different F coordinates prove neither equivalence nor
+inequivalence. Existing research guidance now calls for permitted internal
+comparisons and the next calculation's incremental question; it adds no
+novelty gate, compulsory route or history service. Improved autonomous
+selection remains unqualified under #344; this correction does not own its P&D.
+
 Full-chain fresh Study entry retirement is independently reviewed, numerically
 received and merged in [PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290)
 at `9035dbb03`. New numerical research retains the ordinary-file route; the old

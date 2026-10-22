@@ -208,6 +208,65 @@ class SourceActions(unittest.TestCase):
 
 
 class GeometryDefinitions(unittest.TestCase):
+    def test_exact_numpy_lifted_cells_and_band_normals(self):
+        import numpy as np
+        for vectors in ([[1, 0], [0, 1]], [[2, 0], [1, 2]], [[18, 0], [7, 1]]):
+            geometry = Geometry({'vectors': vectors, 'basis': [
+                {'id': 'a', 'position': [0, 0]}, {'id': 'b', 'position': [0.5, 0.5]}]},
+                {'shape': [4, 3], 'periodic': [True, True]})
+            for scalar in (np.int16, np.int64, np.uint64):
+                cell = [-7, 5] if scalar is not np.uint64 else [2**63+123, 5]
+                with self.subTest(vectors=vectors, scalar=scalar):
+                    result = geometry.member(tuple(map(scalar, cell)), 'a')
+                    self.assertEqual(result, geometry.member(cell, 'a'))
+                    self.assertTrue(all(type(x) is int for key in ('cell', 'winding') for x in result[key]))
+                    self.assertTrue(all(type(x) is int for x in result['factor'][0]))
+            for normal in [(0, -1), (1, 0), (-1, -7)]:
+                actual = geometry.torus_band(tuple(np.asarray(normal, dtype=np.int64)))
+                self.assertEqual(actual, geometry.torus_band(normal))
+                self.assertTrue(all(type(x) is int for x in actual['boundary_cycle']))
+
+    def test_numpy_lifted_edges_preserve_exact_winding_and_open_boundaries(self):
+        import numpy as np
+        geometry = Geometry({'vectors': [[2, 0], [1, 2]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [4, 3], 'periodic': [True, True]})
+        factors = [((0, 0), 's'), ((1, 1), 's')]
+        edges = [(factors[0], ((8, 0), 's')), (factors[0], ((0, 9), 's'))]
+        def converted(factor):
+            cell, basis = factor
+            return tuple(np.asarray(cell, dtype=np.int64)), basis
+        result = geometry.support_components(list(map(converted, factors)),
+                                             [tuple(map(converted, edge)) for edge in edges])
+        self.assertEqual(result, geometry.support_components(factors, edges))
+        self.assertEqual(result[0]['winding_basis'], [[2, 0], [0, 3]])
+        self.assertEqual(result[1]['winding_basis'], [])
+        cylinder = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [3, 2], 'periodic': [True, False]})
+        ring = [converted(((x, 0), 's')) for x in range(3)]
+        ring_edges = [(converted(((x, 0), 's')), converted(((x+1, 0), 's'))) for x in range(3)]
+        self.assertEqual(cylinder.support_components(ring, ring_edges)[0]['winding_basis'], [[1, 0]])
+        with self.assertRaises(DefinitionError):
+            cylinder.support_components(ring, [(ring[0], converted(((0, 2), 's')))])
+
+    def test_spatial_integer_normalization_keeps_invalid_inputs_invalid(self):
+        import numpy as np
+        lattice = {'vectors': [[1, 0], [0, 1]], 'basis': [{'id': 's', 'position': [0, 0]}]}
+        geometry = Geometry(lattice, {'shape': [4, 3], 'periodic': [True, True]})
+        for value in (True, np.bool_(False), 1., np.float64(1.), '1'):
+            with self.subTest(value=value):
+                with self.assertRaises(DefinitionError): geometry.member((value, 0), 's')
+                with self.assertRaises(DefinitionError): geometry.torus_band((value, 0))
+                with self.assertRaises(DefinitionError): geometry.support_components([((value, 0), 's')], [])
+        for normal in [(0, 0), (2, 0), (1,), (1, 0, 0)]:
+            with self.assertRaises(DefinitionError): geometry.torus_band(tuple(np.int64(x) for x in normal))
+        with self.assertRaises(DefinitionError): geometry.member((np.int64(1),), 's')
+        with self.assertRaises(DefinitionError): geometry.member((np.int64(1), np.int64(0)), 'missing')
+        # The serialized lattice contract remains separate from these operation inputs.
+        with self.assertRaises(DefinitionError):
+            Geometry(lattice, {'shape': [np.int64(4), 3], 'periodic': [True, True]})
+
     def test_physical_windows_match_lifted_images_including_basis_offsets(self):
         from fractions import Fraction
         from itertools import product

@@ -190,6 +190,28 @@ attempt can distinguish a state/coverage problem from MES optimization, physical
 cuts or a missing extraction method. Preserve that causal question in the
 existing receiving record; no extra runtime controller or target is needed.
 
+Literature comparisons pair the actual observable and extraction protocol as
+well as the physical subject. Name the entropy objective and search domain,
+cut geometry, two-cut/three-cut construction, symmetry action or transport route,
+and the basis/phase interpretation that permits the comparison. Evaluating S1 at
+an S2-selected state is not an S1 search; an orthogonal seed is not a constrained
+search. If a comparable retained branch exists, display it beside the paper
+result and retain any differently defined representative. Do not choose a branch
+by its smallest error, combine different routes into one reproduction claim, or
+mistake unitarity for agreement with a reference matrix. These are reporting
+obligations, not a requirement to reproduce the paper's exact size or precision.
+
+Keep absent measurements, incomplete coverage, an inapplicable route and adverse
+results distinct in both the overview and the follow-up decision. Partial return
+does not prove the returned states are wrong; residual accuracy does not prove
+coverage. A finite-size difference is an unresolved limitation until evidence
+establishes its causal role. Lattice-symmetry breaking can coexist with intrinsic
+topological order, and an observable outside the research question is not a failed
+measurement. Record these distinctions in the existing reports and feedback,
+without adding model-specific solver rules or a runtime classification scheme.
+The [testset report skill](../../../.agents/skills/testset-comparison-report/SKILL.md)
+applies these principles to the paired report and its clickable model overview.
+
 Every relevant T comparison names the paper's actual observable and route,
 including geometry, boundary/gauge conventions and ED, finite-DMRG or iDMRG
 origin. The current catalogs give these concrete distinctions:

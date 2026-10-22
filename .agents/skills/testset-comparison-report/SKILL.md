@@ -44,6 +44,11 @@ Begin with a summary table containing one row per model/parameter variant:
 | ID / model | Articles and roles, with links | Same model/settings? | Ground-space dimension and gap | Topological data and agreement | Agent: intrinsic order |
 | --- | --- | --- | --- | --- | --- |
 
+Make each row's model ID/name a clickable internal link to that model's detailed
+section. Give every parameter variant, including A/B, a distinct destination.
+In LaTeX/PDF use `hyperref` with per-model labels; printed page numbers may
+supplement the links. Explain the navigation in a short table reading note.
+
 Keep full matrices out of this table. Include the observed degeneracy or candidate
 dimension and whether a finite gap is supported, unresolved, or unmeasured, with
 the relevant geometry. Summarize agreement separately for available S, T, and
@@ -52,6 +57,10 @@ agent's intrinsic-order judgment, with its finite-size scope. If unrun or no
 judgment was made, use `undetermined` and explicitly say so; do not invent an
 agent verdict. A short note can identify disagreement between retained studies.
 Use a readable multipage/landscape table rather than shrinking it beyond legibility.
+
+Keep consequential method/scope differences visible in this overview, not only
+in an appendix. A completed report, a completed finite inquiry and sufficient
+evidence for the release objective are separate conclusions.
 
 ## Each model: paired comparisons
 
@@ -64,6 +73,14 @@ their results explicitly rather than merging them into a generic literature
 column. Put a material mismatch beside the affected comparison, not only in a
 closing paragraph. Avoid a redundant standalone "comparison conditions and
 differences" section.
+
+Choose the paired observation by its physical subject and method, not by the
+smallest error or the original report's preferred representative. If a matching
+route is available only in an appendix, bring it into the paired comparison and
+retain the original representative with its different meaning. When no matched
+observation exists, say what is absent or different; an alternative finite method
+may still provide useful identification evidence. Exact paper size or precision
+is not a universal requirement.
 
 ### Hamiltonian, physical conditions, and geometry
 
@@ -130,7 +147,12 @@ values read approximately from a plot and cite the figure.
   under this item, with the actual boundary Hamiltonians; do not invent a vague
   "boundary response" category or infer order from degeneracy alone.
 - **MES and entropies:** state the candidate space, cuts, and entropy objective
-  (for example Renyi-2 versus von Neumann). Keep disk subtraction TEE, cylinder
+  (for example Renyi-2 versus von Neumann), together with the search domain:
+  the full candidate span or an explicitly constrained subspace. Evaluating
+  von Neumann entropy at a fixed Renyi-2 state is not von Neumann minimization.
+  An orthogonal starting vector does not impose orthogonality during search;
+  changing the cut as well as the entropy objective does not isolate an
+  entropy-order effect. Keep disk subtraction TEE, cylinder
   width/intercept fits, entropy maxima-minus-minima over superpositions, and
   differences between distinct MES separate. Specify region/topology, subtraction
   or fitting definition, and log base when comparing numbers. `log(D)` inferred
@@ -143,6 +165,9 @@ values read approximately from a plot and cite the figure.
   separately, not an unexplained matrix fitted to the target. Distinguish raw
   overlaps/actions from interpreted modular data, relative spins from a full T,
   and a missing common framing phase from missing relative information. Record
+  two-cut versus three-cut extraction, spatial symmetry actions and transport
+  routes separately. A unitarity defect alone is neither a distance to the
+  paper's matrix nor validation of its physical interpretation. Record
   whether the paper actually extracted T and by which method. "Not reported,"
   "not measured," "tested route inapplicable," and "numerically unresolved"
   are different findings; absence of T does not refute intrinsic order.
@@ -177,6 +202,15 @@ answers into a blind research task. Unknown type or unavailable modular data nee
 not negate supported intrinsic order; S/T agreement alone need not uniquely
 identify every category.
 
+Separate an observed limitation from a proposed cause. Partial solver return
+does not by itself show that the returned states are the wrong lowest states;
+small residuals alone do not establish manifold coverage. Finite-size or geometry
+differences do not by themselves explain a mismatch. Broken lattice symmetry
+can coexist with intrinsic topological order. Keep unmeasured observables and
+questions outside the actual study scope distinct from adverse measurements.
+Propose follow-up evidence for the unresolved uncertainty without turning a
+paper's successful recipe into a model-specific implementation or default policy.
+
 ## Check and deliver
 
 Check source-to-row associations, paper locators, parameter variants, site counts,
@@ -190,6 +224,10 @@ versions numerically identical. Compile with an available TeX toolchain, fix
 missing glyphs/unresolved references/overflow, and visually inspect the overview,
 long comparison tables, and matrices. Use readable equations and paired values;
 the reader should not have to compute the comparison.
+
+Verify the internal links in the compiled PDF, including each parameter variant,
+and check that the matrices displayed in the paired comparison have the stated
+source and method. Do not infer successful PDF navigation from LaTeX labels alone.
 
 Retain the report sources and small data needed to regenerate it; clean only your
 own temporary build/preview files. Keep private configuration, credentials,

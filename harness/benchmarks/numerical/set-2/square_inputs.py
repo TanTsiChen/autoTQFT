@@ -66,7 +66,7 @@ def conditions(max_occupation):
 
 
 def write_inputs(directory):
-    for case, cutoff in [('case-003', 1), ('case-015', 3), ('case-018', 2)]:
+    for case, cutoff in [('case-204', 1), ('case-207', 3), ('case-206', 2)]:
         destination = directory / case
         destination.mkdir(exist_ok=True)
         for name, value in [('model', model(cutoff)), ('physical_conditions', conditions(cutoff))]:

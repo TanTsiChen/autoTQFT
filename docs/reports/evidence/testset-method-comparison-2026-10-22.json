@@ -1,0 +1,217 @@
+{
+  "scope": {
+    "date": "2026-10-22",
+    "scope": "Method-comparison revision of the frozen nineteen-case report; evaluator-only guidance and retained-evidence validation.",
+    "scientific_source_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+    "development_base": "2df9015122de4f73ed61101656cff3fbab974f5f",
+    "original_report_retained": "testset1-2-e2e-20261022",
+    "issues": [
+      464,
+      462,
+      463
+    ],
+    "scientific_experiments_started": 0,
+    "agent_invocations_started": 0,
+    "remaining_acceptance": "Actual autonomous comparison/feedback and objective-preserving continuation; finite-MPS ES receiving remains numerical-owned."
+  },
+  "validation": {
+    "cases": 19,
+    "input_files": 38,
+    "static_definition_input_equalities": 38,
+    "original_reports": 19,
+    "additional_MES_entropy_rows_equal_to_source": 14,
+    "retained_attachment_records_rehashed": 767,
+    "matrices": 48,
+    "matrix_entries_equal_to_original": true,
+    "independent_numpy_arithmetic_max_absolute_difference": 1.6653345369377348e-16,
+    "source_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+    "pdf_pages": 109,
+    "tex_missing_glyphs": 0,
+    "tex_overflows": 0,
+    "privacy_pattern_findings": 0,
+    "unchanged_frozen_campaign_and_judgment_files": 5,
+    "method_review_cases_in_summary_and_main_text": 11,
+    "protocol_selected_main_comparisons_with_original_representatives_retained": 2,
+    "scientific_experiments_started": 0,
+    "primary_source_exception": "ZG14: previously checked version retained; full text unavailable for reinspection"
+  },
+  "pdf_validation": {
+    "pdf_pages": 109,
+    "verified_model_overview_destinations": 19,
+    "distinct_parameter_variant_destinations": 4,
+    "paired_comparison_values_present_in_pdf": 2,
+    "visually_inspected_pages": [
+      2,
+      3,
+      4,
+      60,
+      61,
+      80,
+      81
+    ]
+  },
+  "selection_controls": [
+    {
+      "control": "wrong_hash",
+      "passed": true
+    },
+    {
+      "control": "missing_observation",
+      "passed": true
+    },
+    {
+      "control": "reordered_and_reversed_diagnostics",
+      "passed": true
+    }
+  ],
+  "selected_observations": [
+    {
+      "case": "208-A",
+      "display_role": "original representative",
+      "file": "autoTQFT-data/work/fullchain-testset-integration-20261021-9cpmk53s/campaign/study-0007/agent/numerical/tilt20_modular.json",
+      "sha256": "44724952dfafad7ce37972197711d4451bb7c98d98f37258719eec2fdd36e80d",
+      "pointer": "extraction/three_cut/S",
+      "matrix": [
+        [
+          {
+            "real": 0.5508274199819905,
+            "imag": -0.07153475767637194
+          },
+          {
+            "real": 0.8581144330578451,
+            "imag": 0.058987789017139976
+          }
+        ],
+        [
+          {
+            "real": 0.8683918556862295,
+            "imag": 0.047787812752584855
+          },
+          {
+            "real": -0.41282838423266033,
+            "imag": 0.09990971827702659
+          }
+        ]
+      ],
+      "unitarity_frobenius": 0.34233578543726084,
+      "symmetry_frobenius": 0.02149720373485935
+    },
+    {
+      "case": "208-A",
+      "display_role": "paired observation",
+      "file": "autoTQFT-data/work/fullchain-testset-integration-20261021-9cpmk53s/campaign/study-0007/agent/numerical/tilt20_modular.json",
+      "sha256": "44724952dfafad7ce37972197711d4451bb7c98d98f37258719eec2fdd36e80d",
+      "pointer": "extraction/two_cut/matrix",
+      "matrix": [
+        [
+          {
+            "real": 0.5446669667041777,
+            "imag": 0.0
+          },
+          {
+            "real": 0.8153254403843878,
+            "imag": -1.59652658158988e-16
+          }
+        ],
+        [
+          {
+            "real": 0.8153254402596791,
+            "imag": 5.472686475775896e-17
+          },
+          {
+            "real": -0.6117375001374111,
+            "imag": 5.320278883479004e-10
+          }
+        ]
+      ],
+      "unitarity_frobenius": 0.09480851625339569,
+      "symmetry_frobenius": 1.763647176623082e-10
+    },
+    {
+      "case": "211-B",
+      "display_role": "original representative",
+      "file": "autoTQFT-data/work/fullchain-testset-integration-20261021-9cpmk53s/campaign/study-0005/agent/numerical/mes24_additional.json",
+      "sha256": "a1e8b45c08f82a61942a53434753dab6c50b9a52f380d7a06f048be26eafc8df",
+      "pointer": "three_cut_branches/0/extraction/S",
+      "matrix": [
+        [
+          {
+            "real": 0.7039237706765995,
+            "imag": -0.010707389662097559
+          },
+          {
+            "real": 0.7822540251764017,
+            "imag": 0.02270992967599553
+          }
+        ],
+        [
+          {
+            "real": 0.7573921088425459,
+            "imag": 0.008278846028305777
+          },
+          {
+            "real": -0.5729324663174165,
+            "imag": -0.09252904324904403
+          }
+        ]
+      ],
+      "unitarity_frobenius": 0.19368895558827504,
+      "symmetry_frobenius": 0.04065393115156922
+    },
+    {
+      "case": "211-B",
+      "display_role": "paired observation",
+      "file": "autoTQFT-data/work/fullchain-testset-integration-20261021-9cpmk53s/campaign/study-0005/agent/numerical/mes24_twocuts.json",
+      "sha256": "9c5f57c08ab40ed25b505de29f9a129680750d70987c97aebd614067aab81f3d",
+      "pointer": "phase_fixed_anchors/0/matrix",
+      "matrix": [
+        [
+          {
+            "real": 0.5940035071052586,
+            "imag": 0.0
+          },
+          {
+            "real": 0.7682504288016464,
+            "imag": -5.996845131671243e-17
+          }
+        ],
+        [
+          {
+            "real": 0.7682504306087828,
+            "imag": -2.5720427320535548e-17
+          },
+          {
+            "real": -0.6822907518492272,
+            "imag": -0.05772591857675924
+          }
+        ]
+      ],
+      "unitarity_frobenius": 0.1409472242467736,
+      "symmetry_frobenius": 2.555676863200098e-09
+    }
+  ],
+  "delivery": {
+    "project_relative_directory": "autoTQFT-data/reports/testset1-2-e2e-20261022-method-review",
+    "pdf_sha256": "dfc4eb4f746d723ce74dbf68de38c9d2882a8af72b112a76413cdf58983f81e6",
+    "tex_sha256": "c4cb3cd0d2391e9c0c4cbbc91a8ec2690a71442c953d15861b1c445a01d32fca",
+    "manifest_sha256": "c37f663e71e11763baf8d0f0f807c2def1d4960463dbd63458b0306c585c9882",
+    "archive_sha256": "1ee2679b773341777e64bdc97baf07bde36468145e2a7f3d97c3839391c8807c"
+  },
+  "regeneration_inputs": [
+    {
+      "path": "build_report.py",
+      "bytes": 27356,
+      "sha256": "76815344194e08c350f9cbe36d7d982639afb327b0742621ab67eeb29966fa3a"
+    },
+    {
+      "path": "data/method-comparisons.json",
+      "bytes": 6919,
+      "sha256": "4bcdd0b88e65c1f9999467e5c4d1bc4cf86fe276f02feb97cf740e15d68c4c8c"
+    },
+    {
+      "path": "scientific_notes.py",
+      "bytes": 58097,
+      "sha256": "b6d702039cc4e5e968f02c2797f7ca483f493e6aaa5bad269d91ab7447458eca"
+    }
+  ]
+}

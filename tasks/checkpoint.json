@@ -1,26 +1,25 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-ED-STOP-454",
-  "base_commit": "78df19cad96dfa77ab5fd44576c570be4b1357d0",
+  "task": "T-FULLCHAIN-METHOD-COMPARISON-464",
+  "base_commit": "2df9015122de4f73ed61101656cff3fbab974f5f",
   "done": [
-    "Received new common-source campaign delivery and original case209 trajectory; issue454 records the native candidate-return control gap.",
-    "Implemented optional caller stopping through SLEPc checkpoints, with unchanged no-request behavior and ordinary returned-pair checks.",
-    "75 native composition and translation controls, 10 selected numerical gate controls and the common development gate pass on the implementation commit; subsequent independent cold-start controls return valid partial pairs in all four method/arithmetic paths.",
-    "Four actual PBS native controls pass: external stop-file request, candidate return, save/load, independent entropy and explicit same-H continuation. Scientific vectors were temporary node-local data and removed after consumption.",
-    "Reviewed #459 against native SLEPc cleanup; fixed caller-error propagation after native return. All 79 affected native tests pass, including repeated-failure memory controls and subsequent normal solves.",
-    "Corrected-head Linux/PBS repeated callback failures preserve errors and stop the linear workspace leak in all four scalar/method paths.",
-    "Focused actual-agent checkpoint consumer returns two of eight requested candidates, reloads and measures them, then explicitly continues to eight with the original residual requirement. Eleven artifact/three source bindings and33 arithmetic checks pass.",
-    "Independent corrected-head review found no actionable issue; integrated main changes preserve reviewed ED implementation/test bytes."
+    "Issues462/463/464 and scoped updates to357/328/136 preserve general capability ownership after the literature audit.",
+    "Located the actual report pairing defect: original representative selection places three-cut matrices beside two-cut references while the retained two-cut observations remain in the appendix.",
+    "Traced current host question, numerical/comparison and proposer feedback transport: existing records retain the original objective and uncertainties; no new controller is justified by this inspection alone.",
+    "Implemented general method/source pairing instructions and compiled overview navigation in the evaluator guide and report skill; no numerical or runtime model policy added.",
+    "Published-ready report revision retains all original judgments, source inputs and48 matrices. Source/NumPy checks,19 compiled links,11 scope summaries and three adverse/selection controls pass; delivery hashes are in the dated receiving record.",
+    "Tracked concurrent theory461/465 as separate guidance and experimental construction work; no integration or scientific acceptance inferred."
   ],
   "remaining": [
-    "Publish the conflict-resolved integration and receive its exact head; formal approval and merge remain separate.",
-    "Receive the maintained native-MPS S1 consumer and investigate general low-space/method-choice decisions from difficult current campaign evidence.",
-    "Release136 retains independent scientific acceptance across19 required set1/2 inputs;401 is supplemental. Focused checkpoint use does not qualify autonomous choice of a stopping reason."
+    "Publish the bounded reporting increment for independent review; issue464 broader actual comparison/feedback receiving remains open.",
+    "Keep issue464 broader comparison/feedback acceptance open beyond the bounded report repair; retain issue462 actual objective-preserving continuation and justified-stop qualification.",
+    "Numerical463 owns native finite-MPS entanglement-spectrum research and consumer qualification;357/328 own unresolved method/space decisions. Do not duplicate ongoing numerical continuation.",
+    "Preserve inherited release136 nineteen-entry scientific scope, pending MPS consumer and independent reference442/443 obligations; prior ED stop task454 remains recorded in the ledger."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Allow research to receive already-converged ED states at its own explicit native checkpoint without killing or repeating the solve.",
-    "alternative": "Thread-pool overlap attribution has completed native controls and remains issue248; wider state/MES/T research remains independently open.",
-    "ending_condition": "Native real/complex methods and public stop-file consumer preserve scientific arrays, errors and ordinary solve semantics; deliver for independent review.",
-    "next_decision": "Resume low-space/MES capability work using actual campaign uncertainty; this operation does not decide physical rank or force a particular research stop."
+    "selected_outcome": "Make literature pairing expose the actual observation and protocol in the overview and main comparison, preserving original judgments and branches.",
+    "alternative": "Another state solve or finite-MPS implementation would duplicate numerical ownership before repairing the demonstrated reporting information loss.",
+    "ending_condition": "Method-selected matrix/source associations, independent arithmetic, compiled navigation and general skill guidance received in a reviewable change; no new scientific result or release claim.",
+    "next_decision": "Use the corrected receiving distinctions to qualify objective-preserving research continuation and the actual feedback consumer, alongside numerical method/manifold work."
   }
 }

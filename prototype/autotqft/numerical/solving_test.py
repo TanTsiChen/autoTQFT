@@ -6,8 +6,12 @@ Dense matrices below are independent small references, not iterative inputs.
 
 from copy import deepcopy
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -360,17 +364,61 @@ class MatrixFreeComposition(unittest.TestCase):
 
     def test_stop_control_errors_propagate_and_later_solve_remains_usable(self):
         operator, h, _ = spin_problem(self.dtype)
-        def broken():
-            raise RuntimeError('caller control failed')
+        PETSc, _ = slepc_solver.runtime(self.dtype)
+        class BrokenTruth:
+            def __bool__(self):
+                raise error
         for method in ('lobpcg', 'gd'):
-            with self.subTest(method=method):
-                with self.assertRaisesRegex(RuntimeError, 'caller control failed'):
-                    ed.solve(operator, 4, method=method, stop_requested=broken)
-                energy, states, _ = ed.solve(operator, 4, method=method,
-                                            residual_tolerance=1e-10)
-                self.compare(h, energy, states)
+            for error in (OSError('caller control failed'), KeyboardInterrupt(), PETSc.Error(72)):
+                def broken():
+                    raise error
+                for control in (broken, BrokenTruth):
+                    with self.subTest(method=method, error=type(error), control=control):
+                        with self.assertRaises(type(error)) as caught:
+                            ed.solve(operator, 4, method=method, stop_requested=control)
+                        self.assertIs(caught.exception, error)
+            energy, states, _ = ed.solve(operator, 4, method=method,
+                                        residual_tolerance=1e-10)
+            self.compare(h, energy, states)
         with self.assertRaisesRegex(TypeError, 'stop_requested'):
             ed.solve(operator, 4, stop_requested=True)
+
+    def test_repeated_control_failures_do_not_accumulate_native_workspace(self):
+        # A fresh process isolates this regression from previous tests' RSS
+        # high-water marks. Allow allocator warm-up, but not the native BV
+        # leak (~3.6 MiB per real call at this dimension, twice for complex).
+        code = textwrap.dedent('''
+            import gc, json, resource, sys
+            import numpy as np
+            from scipy.sparse.linalg import LinearOperator
+            from autotqft.numerical import ed, slepc_solver
+            dtype = np.dtype(sys.argv[1])
+            PETSc, _ = slepc_solver.runtime(dtype)
+            diagonal = np.linspace(1., 100., 16384)
+            action = LinearOperator((len(diagonal), len(diagonal)), dtype=dtype,
+                matvec=lambda x: diagonal*x, matmat=lambda x: diagonal[:, None]*x)
+            def broken():
+                raise OSError('control unavailable')
+            samples = []
+            for attempt in range(20):
+                try:
+                    ed.solve(action, 4, method=sys.argv[2], stop_requested=broken)
+                except OSError as error:
+                    assert str(error) == 'control unavailable'
+                else:
+                    raise AssertionError('A control failure returned scientific output.')
+                gc.collect()
+                PETSc.garbage_cleanup()
+                samples.append(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss *
+                               (1 if sys.platform == 'darwin' else 1024))
+            print(json.dumps(samples))
+        ''')
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method):
+                samples = json.loads(subprocess.check_output(
+                    [sys.executable, '-B', '-c', code, self.dtype.name, method],
+                    text=True, timeout=60))
+                self.assertLess(samples[-1]-samples[3], 12*1024**2)
 
     def test_ineligible_method_bad_initial_and_precision_fail_before_native_work(self):
         operator, h, _ = spin_problem(self.dtype)

@@ -275,12 +275,13 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
                     return reason.DIVERGED_ITS
                 try:
                     stop = bool(stop_requested())
-                except Exception as exc:
-                    # slepc4py may wrap a Python callback failure in PETSc and
-                    # SystemError. Keep its actual control cause, not a partial
-                    # numerical failure/result.
+                except BaseException as exc:
+                    # Unwinding through a native callback bypasses LOBPCG's
+                    # solver-local workspace cleanup. Return through its normal
+                    # stopping path, then propagate the original control error
+                    # before extracting any scientific result.
                     control_error = exc
-                    raise
+                    return reason.CONVERGED_USER
                 if stop:
                     requested_stop = True
                     return reason.CONVERGED_USER
@@ -295,6 +296,8 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
             failure = _numerical_failure(exc, PETSc)
             if failure is None:
                 raise
+        if control_error is not None:
+            raise control_error from None
         returned = min(count, eps.getConverged())
         energies = np.empty(returned, dtype=np.float64)
         states = np.empty((n, returned), dtype=operator.dtype)

@@ -2462,3 +2462,27 @@ Open: E0; the link from an actual diagonal `LiftedAction` on `L1`, `L2`, `L3` to
 the non-diagonal case.  Local Lean v4.35 verification: all three modules build; `#print axioms`
 for the theorems named above lists only `propext`, `Classical.choice`, `Quot.sound`.
 
+## Rounds 51–53: E0 refuted, U* for e' ≤ 1; end of the census; first uniform reduction (2026-10-22)
+
+* Round 51 (`B905L_R51*`): E0 is false — `E32.E0_fails_at_length_32` (an 8-dimensional totally
+  singular, non-F₄-linear subspace of `V₄⁸` with multiplicity 4: `TZ`, `RemainingClass2`,
+  dependent indicators, `e' = 1`, `nsupp = 32`) and `H14.E0_fails_at_length_56`; both satisfy U*
+  (with equality at length 32) and give no `r ≥ 21` lift.  `rc2_pair_defect` bounds pair defects.
+* Round 52 (`B905L_R52`): `ustar_of_eXs_le_one` (U* for `e' ≤ 1`),
+  `eXs_nonpos_of_nsupp_lt_eight`, and `diag_bound_32_frame_of_dep_le_one`: `r ≤ 20` for diagonal
+  actions on `L1`, `L2`, `L3` under E1 (dependent residual configurations have `e' ≤ 1`).  E1 is
+  open.
+* **Strategy change (2026-10-22).** The lattice-by-lattice census cannot reach all charges and
+  was stopped after Round 52; work now targets a uniform proof of `lattice_core_L`.
+* Round 53 (`B905L_U1`): the half-projector stabiliser reduction
+  `U1.lattice_core_L_of_halfProjStab` / `U1.lattice_core_L_of_toralStab` (`8r + 4δ ≤ 5c + 8s`,
+  so L holds when `2s ≤ δ`, with `δ = c/2 − dim T`), `halfProj_image_isotropic`, and
+  `stab_eq_top_of_maximal` (the maximal-toral case).  An explicit type-zero `F₂⁵` action on `E8`
+  with `dim T = 3` (Python, two independent checks; `r = 5 = 5c/8`, not a counterexample) shows
+  that this reduction, the maximal-toral theorem and the defect theorem cannot close
+  `lattice_core_L` uniformly; the proposed toral/image trade-off hypothesis is refuted by it.
+
+Local Lean v4.35 verification: all seven modules build; `#print axioms` for the theorems named
+above lists only `propext`, `Classical.choice`, `Quot.sound`.  `lattice_core_L` remains the only
+original `sorry`.
+

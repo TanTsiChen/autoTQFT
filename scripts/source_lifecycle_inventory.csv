@@ -926,6 +926,12 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R48.
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R49.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R49_Frame.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R50.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R51.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R51_E32.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R51_E32Data.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R51_H14.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R51_H14Data.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R52.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Assembly.lean,claim-scoped
@@ -933,6 +939,7 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_E
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Peel.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Transport.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R9.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_U1.lean,claim-scoped
 prototype/campaigns/program_search_20261018/independent_check/e8_check.py,claim-scoped
 prototype/campaigns/program_search_20261018/round10_B905_decision/scripts/archive_sources.py,claim-scoped
 prototype/campaigns/program_search_20261018/round10_B905_decision/scripts/check_b905.py,claim-scoped

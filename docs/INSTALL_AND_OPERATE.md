@@ -146,6 +146,12 @@ theory/module label does not establish it. Configure the available destinations
 and their existing queue/server routes, separately from login hosts. The common
 executor selects each new command using current compute-local observations and
 native allocation facts, without per-job owner approval.
+A login route alone does not authorize computation. If the operator explicitly
+permits a host to serve both purposes, its destination can set
+`allow_login_compute: true` in a shared-only profile with positive CPU and memory
+headroom. Keep prohibited hosts outside the destination allowlist. See the
+[PBS host and headroom contract](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access)
+for observation, startup and concurrency limits.
 The common submission owner excludes a destination from new shared placement
 when a copied profile or destination minimum would inflate its KiB-rounded memory
 allocation. Other qualified authorized destinations remain usable; the refused

@@ -478,7 +478,13 @@ evidence or grant phase/admission authority. Research and analytical completion
 need no Hamiltonian. Candidate feedback and initial inquiry use this same
 operation and shared research allocation. Historical responses and research
 records remain readable in their original bytes; only the public read view
-normalizes their selected action.
+normalizes their selected action. An archived candidate `continue`, or `revise`
+with a submitted successor, does not by itself select numerical work. Without
+an explicit retained `numerical_research` packet it remains research, allowing
+the lattice proposer to choose a current check, study or stop. A retained
+numerical question preserves its selected subject. Current explicit
+`decide(action=study)` needs no numerical-question packet or prescribed method.
+The reader never derives a study request from free-form reasons.
 
 For `study`, optional `decide.numerical_research` records the
 next concrete physical uncertainty using the existing question/resources packet.
@@ -491,8 +497,9 @@ as an independent blind confirmation. Numerical research chooses parameter
 points, sizes, geometries, solver methods and precision.
 
 Candidate checking carries the last explicitly selected numerical question for
-the same model and source through a subsequent `continue`. A `revise` question
-belongs to its selected successor. Changing either the model or source clears
+the same model and source through a subsequent explicitly selected study. A
+question for a changed candidate belongs to its selected successor. Changing
+either the model or source clears
 the previous question unless the lattice proposer explicitly supplies one for
 that candidate; the next study then uses its ordinary physical inquiry. A
 later question replaces the earlier one. The router reads the original bound
@@ -582,7 +589,8 @@ does not choose sizes, methods, fits or measured outcomes.
 
 | Condition | Action |
 | --- | --- |
-| `continue` with allocation remaining | Launch the next numerical study with eligible history, then separate comparison and lattice proposer feedback; no automatic target disclosure. |
+| Explicit `study` with allocation remaining | Launch the next numerical study with eligible history, then separate comparison and lattice proposer feedback; no automatic target disclosure. |
+| Archived `continue` or submitted `revise` without a numerical question | Retain the research intent and selected candidate; obtain a current action through the research continuation before numerical dispatch. |
 | `revise` with an explicitly selected successor and check routing enabled | Run its independent-context check and lattice proposer feedback. Further selected revisions repeat within the check allocation. |
 | `revise` without a selected successor, or with check routing disabled and no supplied successor checks | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
 | Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh numerical history. |
@@ -1164,13 +1172,16 @@ target-aware context back to an active blind study.
 `study_handoff.inspect_episode` reopens the selected actual category validation,
 its proposal and scoped checks, every numerical attempt, the original comparison
 and all proposer responses. The latest response must address the bound previous
-candidate; earlier decisions remain visible. `prepare_followup_task` then routes
-that recorded decision through the existing numerical input owner:
+candidate; earlier decisions remain visible. Current execution uses
+`research_loop.run_lattice_research` and the numerical host's study callback.
+The earlier `prepare_followup_task` belongs to historical study workflows, not
+the current production entry. The current loop consumes explicit choices:
 
 | Decision | Next preparation |
 | --- | --- |
-| `continue` | Retain the same candidate and supply eligible original numerical history to a fresh numerical session; hypotheses require explicit selection. No duplicate proposal is required. |
-| `revise` | Require an explicitly selected submitted successor, its predecessor binding and fresh checks of its own model/source bytes. An unsubmitted revision remains `revision_required`. Changed physical models start without inherited numerical history. |
+| `study` selecting the unchanged candidate | Supply eligible original numerical history to a fresh numerical session; hypotheses require explicit selection. No duplicate proposal is required. |
+| `study` selecting a successor | Require its explicit record, predecessor binding and checks of its own model/source bytes. Changed physical models start without inherited numerical history. |
+| `research` or `check`, including an archived continuation without a numerical question | Carry the original evidence into the selected research/check continuation. Do not prepare a numerical task until a study is selected. |
 | `stop` | Create no numerical task. Preserve the decision and evidence without turning it into a phase refutation. |
 
 A reported failed definition or source-fidelity check requires repair before

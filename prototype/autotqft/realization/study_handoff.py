@@ -365,7 +365,12 @@ def read_lattice_run(run, *, checkpoint=False):
         if responses:
             previous_choice = responses[-1]
             selected = previous_choice.get('successor', {}).get('revision', previous_choice['revision'])
-            action = {'continue': 'study', 'revise': 'study' if 'successor' in previous_choice else 'research',
+            # Old candidate continuation did not itself select numerical work.
+            # Keep it as research unless it retained an explicit numerical
+            # question; the current role can then choose check/study/stop.
+            numerical_selected = previous_choice.get('numerical_research') is not None
+            action = {'continue': 'study' if numerical_selected else 'research',
+                      'revise': 'study' if 'successor' in previous_choice and numerical_selected else 'research',
                       'research': 'research', 'stop': 'stop'}[previous_choice['decision']]
             choice = {**previous_choice, 'action': action, 'revision': selected,
                       'subject': {k: subjects[selected][k] for k in ('model_binding', 'source_binding')},

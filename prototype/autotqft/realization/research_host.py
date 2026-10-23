@@ -29,8 +29,10 @@ REPO = Path(__file__).resolve().parents[3]
 TEXT = {'.json', '.md', '.txt', '.csv', '.py'}
 QUESTION = {
     'question': 'Characterize the low-energy physics of this Hamiltonian in its stated physical '
-                'conditions. Begin with informative small ED; examine manifold structure, gaps, '
-                'geometry and competing physical explanations. Pursue applicable topological '
+                'conditions. Choose initial and subsequent methods, sizes and accuracy from the '
+                'physical question, available evidence, representation and computational cost. '
+                'Examine manifold structure, gaps, geometry and competing physical explanations. '
+                'Pursue applicable topological '
                 'entanglement and modular evidence when informative. Preserve finite scope and '
                 'uncertainty, and identify useful next research or reasons to conclude.',
     'resources': {}, 'target_answers': 'not_supplied',
@@ -438,7 +440,7 @@ class Host:
             'You are independent numerical research. On first entry read the supplied model, physical conditions '
             '(absence means unspecified), question.json and the numerical API research guidance. '
             'No target answers are supplied. Use the methods available in this qualified runtime; '
-            'choose informative points, sizes and accuracy from the question and evidence. Preserve '
+            'choose informative methods, points, sizes and accuracy from the question and evidence. Preserve '
             'actual H, geometry, physical scope, computational coverage, state precision and raw '
             'observations. Earlier numerical work, if supplied, retains its own input and scope. '
             'A changed parameter or physical restriction does not inherit an earlier spectrum. '

@@ -1,22 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-FINITE-TOPOLOGY-20260929",
-  "base_commit": "456e8f6d0f8dec44ea19d8b234267f20987557cc",
+  "task": "T-FULLCHAIN-METHOD-CHOICE-484",
+  "base_commit": "5865590b1d2cf7ea30ca832bfc02e0fd67bb2a3c",
   "done": [
-    "Received the clarified #484 audit: implementation qualification, explicitly directed ED/DMRG tests and general research method choice are separate obligations. The nineteen original ED-first studies remain useful evidence; the causal contribution of the prompt is not established.",
-    "Corrected the numerical common role, scientific protocol and resource-planning guidance to select initial and subsequent methods by physical question, compatible evidence, applicability and actual cost. Matched small-ED qualification of affected DMRG implementations and per-result quality checks remain.",
-    "Preserved the active 209 and 211-B continuations on their original frozen sources. The latter has autonomously selected and run finite DMRG under its original ED-first role; this is continuation evidence, not corrected fresh general-entry qualification."
+    "Reviewed the numerical guidance in #485 and traced the general question through Host.prepare, original-episode re-entry and caller continuation. The remaining mandatory ED start is in the host default question.",
+    "Preserved the running directed DMRG campaign and original scientific continuations on their frozen sources. General-method changes are isolated from them.",
+    "Corrected the ordinary default question and actual numerical-role prompt without prescribing a starting solver. Explicit general and directed questions remain unchanged.",
+    "All 93 host/invocation tests pass with the built native adapter and configured caller environment. Three question variants reach initial and continued callers unchanged even after the default is changed. The explicit full-chain development selection and TypeScript build pass."
   ],
   "remaining": [
-    "Full-chain owner must align the default research question and actual preparation/continuation consumers. Receive one consistent question/role/help composition before freezing a new general-entry qualification.",
-    "Qualify actual general method choice separately from directed DMRG execution: useful physical work, an appropriate distinct-family transfer and justified ED/reuse/stop controls. Do not infer acceptance from help discovery, job launch or DMRG call counts.",
-    "Receive the running continuations for state accuracy, relevant sector/manifold coverage, measurements and next decisions. Diagnose physical scale, state preparation and MES/action construction separately.",
-    "Keep positive preparation and identification obligations, affected-model transfer and actual downstream receiving open under #328/#357, #462/#464 and release #136. ES remains optional; T requires an applicable physical route."
+    "Publish the bounded entry correction stacked on numerical #485 and receive independent review; then freeze a consistent composition for actual general method-choice qualification.",
+    "Review and publish the full-chain increment with numerical #485. Freeze an agreed composition before separate real-agent autonomous method-choice qualification.",
+    "Keep #484/#357, #328/#155, #462/#464 and release #136 open for their actual scientific and consumer obligations."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove the cross-layer mandatory ED starting step while retaining scientific validity and the distinction between implementation controls, requested-method tests and autonomous research.",
-    "alternative": "Continuing only to revise ED follow-up wording would leave the default question and ordinary-study instruction inconsistent. The running scientific continuations can progress without editing their frozen conditions.",
-    "ending_condition": "Numerical-owned guidance and full-chain-owned question/callers form a consistent entry; affected checks pass and scoped autonomous behavior is received before claiming #484 complete.",
-    "reconsideration": "Use actual state, geometry and measurement evidence to choose later repairs. Do not enforce a solver ladder, inflate the harness or relabel old experiments."
+    "selected_outcome": "Make ordinary numerical research choose initial and subsequent methods from its scientific question and evidence while preserving directed capability tests and original study conditions.",
+    "alternative": "Another large study or a new execution retry layer would not repair the known entry mismatch. The existing scientific tasks can progress unchanged; confirmed provider-overload interruptions use their existing caller recovery.",
+    "ending_condition": "Actual preparation and continuation controls pass on a consistent numerical/full-chain source, and the reviewed increment is published without claiming autonomous behavior from scripted controls.",
+    "next_decision": "Use the separate directed campaign and scoped autonomous controls to receive useful preparation, measurement and downstream decisions. No solver ladder or model-specific policy."
   }
 }

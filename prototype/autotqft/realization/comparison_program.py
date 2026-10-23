@@ -28,6 +28,22 @@ MODULAR_CORRESPONDENCE = {"type": "object", "properties": {
     "reason": TEXT}, "required": ["target_indices", "reason"], "additionalProperties": False,
     "description": "An explicit interpretation hypothesis, not an inferred anyon identification. Directions relate measured generators to the prediction; omit unresolved directions. No label or chirality fitting is performed."}
 
+FERMION_ORBIT_CORRESPONDENCE = {
+    "type": "object", "properties": {
+        "representatives": {"type": "array", "items": TEXT, "minItems": 1, "uniqueItems": True,
+            "description": "One original target label from each fermion orbit, in measured order. Either representative of an orbit is allowed; this is a supplied correspondence, not label identification."},
+        "basis": {**TEXT, "description": "Explain the proposed physical basis, orbit labels and vacuum correspondence. The comparer does not establish this hypothesis."},
+        "s": {"type": "object", "properties": {
+            "direction": {"enum": ["forward", "inverse"]},
+            "normalization": {"enum": ["unitary_fermion_orbits", "normalized_super_modular_parent"]},
+            "physical_interpretation": {**TEXT, "description": "Explain the measured cycles/operation, spin/parity conditions and phase convention independently of agreement with the prediction. Omit this entire s block if unresolved."}},
+            "required": ["direction", "normalization", "physical_interpretation"], "additionalProperties": False},
+        "twist_squares": {"type": "object", "properties": {
+            "direction": {"enum": ["forward", "inverse"]},
+            "physical_interpretation": {**TEXT, "description": "Explain why these are vacuum-relative squared twists, with the physical operation, spin-sector maps and framing treatment. Raw overlap phases do not establish this. Omit this block if unresolved."}},
+            "required": ["direction", "physical_interpretation"], "additionalProperties": False}},
+    "required": ["representatives", "basis"], "additionalProperties": False}
+
 
 def _omit_empty(params):
     """Drop null/empty optional values at the top level and inside list entries."""
@@ -220,6 +236,158 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
             "subspace_supported": gap.get("subspace_supported") is True,
             "ground_state_degeneracy": None, "bulk_gap": None,
             "scope": "Hypothesis-conditioned finite spectral description. Probe allocation is not a test of this multiplicity; neither a positive finite gap nor the proposed count identifies a physical ground manifold or a phase."}
+
+
+def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
+                             correspondence=None, tolerance=None):
+    """Compare ordinary arrays with a qualified pointed super-modular prediction.
+
+    Supply the output of the retained-category interpretation owner, after its
+    original category association has been checked. This operation compares
+    requested finite quantities; it does not verify a category or measurement.
+    ``s`` is a square array; ``twist_squares`` is a vector already interpreted
+    as vacuum-relative squared twists. Both use the same measured label order.
+    Either quantity may be omitted, without loading the other prediction.
+
+    ``correspondence`` follows FERMION_ORBIT_CORRESPONDENCE: representatives are
+    original object labels, one per fermion orbit, in measured order. ``basis``
+    records the proposed orbit/vacuum identification. Each optional observable
+    block supplies its direction and physical interpretation; S also supplies
+    its normalization. Missing blocks remain unresolved. Text records a supplied
+    physical hypothesis, not proof of its premises. Keep the original evidence.
+
+    Unitary orbit S is conjugate(monodromy)/sqrt(rank/2). A representative block
+    of the normalized full super-modular parent instead has a factor 1/sqrt(2).
+    This is not normalization relative to a modular extension. Predictions are
+    expressed in the declared convention; measured arrays are never rescaled,
+    rephased, permuted, repaired or squared. In particular, this operation does
+    not turn a same-sized raw action into a twist across unknown spin sectors.
+
+    Make separate calls for retained physical/label hypotheses and preserve all
+    of their results. There is no search, ranking, preferred vacuum, automatic
+    phase acceptance, ground-space count, TEE or full-spin-TQFT inference.
+    """
+    import numpy as np
+    from autotqft.numerical.precision import double_array
+    from autotqft.realization.observables import matrix_record
+
+    if correspondence is not None:
+        error = next(jsonschema.Draft202012Validator(FERMION_ORBIT_CORRESPONDENCE)
+                     .iter_errors(correspondence), None)
+        if error is not None:
+            raise ValueError("Invalid fermion-orbit correspondence: " + error.message)
+    if tolerance is not None and (type(tolerance) not in (int, float) or
+            not math.isfinite(tolerance) or tolerance <= 0):
+        raise ValueError("Use a finite positive comparison tolerance, or omit it.")
+    observed = {}
+    if s is not None:
+        value = double_array(s, "Observed fermion-orbit S")
+        if value.ndim != 2 or not len(value) or value.shape[0] != value.shape[1] or not np.all(np.isfinite(value)):
+            raise ValueError("Observed S must be a finite nonempty square array.")
+        observed['s'] = value
+    if twist_squares is not None:
+        value = double_array(twist_squares, "Observed squared twists")
+        if value.ndim != 1 or not len(value) or not np.all(np.isfinite(value)):
+            raise ValueError("Observed squared twists must be a finite nonempty vector.")
+        observed['twist_squares'] = value[:, None]
+    result = {
+        'quantity': 'fermion_orbit_data', 'physical_regime': 'not_established_by_this_comparison',
+        'correspondence': deepcopy(correspondence), 'tolerance': tolerance,
+        'tolerance_scope': 'Maximum absolute complex-entry discrepancy, not a measurement-error bound or physical acceptance threshold.',
+        'scientific_scope': 'Conditional finite S and vacuum-relative squared twists versus supported pointed fermion-orbit data. Supplied correspondences are hypotheses; neither a match nor bare sVec establishes fractionalized order or a unique physical phase.',
+        'quantities': {key: {'status': 'prediction_unavailable', 'observed': matrix_record(value),
+                            'predicted': None, 'difference': None, 'max_entry_discrepancy': None,
+                            'within_comparison_tolerance': None} for key, value in observed.items()}}
+    if (prediction.get('status') != 'interpreted' or
+            prediction.get('profile') != 'pointed-unitary-super-modular@v1' or
+            prediction.get('physical_scope', {}).get('type') != 'fermionic_super_modular'):
+        return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
+    try:
+        data = prediction['derived_data']
+        reduced = data['reduced']
+        labels, pairs, reps = data['labels'], data['fermion_pairs'], reduced['representatives']
+        q, vacuum = len(reps), reduced['vacuum_index']
+        if (not q or len(labels) != 2*q or len(set(labels)) != 2*q or
+                len(pairs) != q or any(len(pair) != 2 for pair in pairs) or
+                type(vacuum) is not int or not 0 <= vacuum < q):
+            raise ValueError('Invalid fermion-orbit coordinates.')
+        pair_for = {label: frozenset(pair) for pair in pairs for label in pair}
+        if (set(pair_for) != set(labels) or any(len(pair) != 2 for pair in pair_for.values()) or
+                any(rep not in pair_for for rep in reps) or
+                len({pair_for[rep] for rep in reps}) != q or
+                pair_for[reps[vacuum]] != frozenset((data['unit'], data['local_fermion']))):
+            raise ValueError('Invalid fermion-orbit coordinates.')
+        orbit = {label: index for index, rep in enumerate(reps) for label in pair_for[rep]}
+    except (KeyError, TypeError, ValueError):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'Prediction needs consistent original labels and fermion-orbit coordinates.'}
+    result.update(prediction_representatives=deepcopy(reps), prediction_fermion_pairs=deepcopy(pairs),
+                  prediction_vacuum_orbit=vacuum, prediction_local_fermion=data['local_fermion'],
+                  prediction_conventions=deepcopy(prediction['physical_scope']), floating_point_certified=False)
+    for row in result['quantities'].values():
+        row['status'] = 'correspondence_unresolved'
+    order = None
+    if correspondence is not None:
+        chosen = correspondence['representatives']
+        if len(chosen) != q or any(label not in orbit for label in chosen):
+            raise ValueError('Select one original target label from every fermion orbit.')
+        order = [orbit[label] for label in chosen]
+        if sorted(order) != list(range(q)):
+            raise ValueError('Selected representatives must cover each fermion orbit exactly once.')
+        result['predicted_vacuum_column'] = order.index(vacuum)
+    if not observed:
+        return {**result, 'status': 'observation_unavailable'}
+    converted = {}
+
+    def number(value):
+        key = json.dumps(value, sort_keys=True)
+        if key not in converted:
+            converted[key] = complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+        return converted[key]
+
+    for key, value in observed.items():
+        row = result['quantities'][key]
+        shape = (q, q) if key == 's' else (q, 1)
+        if value.shape != shape:
+            row.update(status='dimension_mismatch', observed_shape=list(value.shape), predicted_shape=list(shape))
+            continue
+        convention = correspondence.get(key) if correspondence is not None else None
+        if order is None or convention is None:
+            continue
+        try:
+            # Optional observations remain optional in execution: a twist-only
+            # comparison does not decode or allocate a predicted S matrix.
+            if key == 's':
+                expected = np.asarray([[number(v) for v in line] for line in reduced['normalized_S']], dtype=np.complex128)
+            else:
+                expected = np.asarray([number(v) for v in reduced['twist_squares']], dtype=np.complex128)[:, None]
+            if expected.shape != shape or not np.all(np.isfinite(expected)):
+                raise ValueError('Invalid prediction array.')
+        except (KeyError, ValueError, TypeError, OverflowError,
+                exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+            row.update(status='prediction_unavailable', reason='Requested prediction cannot be converted to finite binary64 data.')
+            continue
+        if key == 's':
+            expected = expected if convention['direction'] == 'forward' else expected.conj().T
+            expected = expected[np.ix_(order, order)]
+            if convention['normalization'] == 'normalized_super_modular_parent':
+                expected = expected / math.sqrt(2.)
+        else:
+            expected = expected if convention['direction'] == 'forward' else expected.conj()
+            expected = expected[order]
+        row['predicted'] = matrix_record(expected)
+        with np.errstate(over='ignore', invalid='ignore'):
+            delta = value-expected
+            maximum = float(np.max(np.abs(delta)))
+        if not np.all(np.isfinite(delta)) or not math.isfinite(maximum):
+            row.update(status='arithmetic_unavailable', reason='The discrepancy is not representable in binary64.')
+            continue
+        row.update(status='compared_conditionally', difference=matrix_record(delta),
+                   max_entry_discrepancy=maximum,
+                   within_comparison_tolerance=maximum <= tolerance if tolerance is not None else None)
+    compared = sum(row['status'] == 'compared_conditionally' for row in result['quantities'].values())
+    return {**result, 'status': ('compared' if compared == len(observed) else
+                               'partially_compared' if compared else 'unresolved'),
+            'limitation': 'Original state precision, manifold coverage, cuts, physical operations and spin/parity correspondence remain independent obligations. Squared twists do not recover unsquared twists, an invertible sector, charge response or absolute central charge. No ground-space or entropy prediction follows from orbit count or normalization.'}
 
 
 def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None):

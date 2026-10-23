@@ -394,6 +394,32 @@ Use `mps_memory.mes_requirements(..., n=1)` for this selected path. Numerical
 addition and swap truncation remain separate from entropy order and optimizer
 tolerance. Measuring `mps.entropy(..., n=1)` after an S2 search does not optimize S1.
 
+### Plan and run a selected MES search
+
+`mes_requirements` takes the candidate states as its only positional argument;
+it reads their native shapes and charges, without a physical `basis` argument.
+The actual measurement takes `basis` to interpret the physical coordinates and
+fermionic grading. Select the integer chain positions in `region` from that
+basis, and use the same entropy order and rearrangement options in both calls:
+
+```python
+from autotqft.numerical import mps_memory, mps_mes
+
+# states are native candidates in the same physical basis and charge sector.
+search_options = dict(region=region, n=entropy_order,
+                      trunc_params=measurement_options)
+requirement = mps_memory.mes_requirements(states, **search_options)
+# Run in the selected measurement command, with its estimated resources.
+result = mps_mes.minimize_entropy(states, basis, **search_options)
+```
+
+For a separate planning command, the estimator also accepts native MPS file
+paths in place of `states`, without loading their amplitudes. The measurement
+loads the candidates with `mps.load` and uses their common recorded basis.
+Planning does not solve states, choose a physical cut or establish a valid
+low-energy space. A planning-call error does not require repeating completed
+state preparation; correct the call and reuse the retained candidates.
+
 Both searches return `n`, `search_constraint='full_span'`, `entropy_nats` in
 each attempt, and the corresponding `renyi2_nats` or `von_neumann_nats`.
 Timing separates preparation, optimization and the objective/gradient time

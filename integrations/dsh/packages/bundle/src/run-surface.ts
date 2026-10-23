@@ -204,8 +204,8 @@ const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exa
 type NumericalTurnOutcome = 'completed' | 'failed' | 'interrupted' | 'unavailable'
 
 /** Retry the native transient classes; credentials/quota need operator action. */
-export function numericalTurnOutcome(kind: string | null, failure?: LlmFailure | null): NumericalTurnOutcome {
-  if (kind === 'error' && failure && !inferenceFailure(failure).retryable) return 'unavailable'
+export function numericalTurnOutcome(kind: string | null, failure?: LlmFailure | null, retryExhausted = false): NumericalTurnOutcome {
+  if (kind === 'error' && (retryExhausted || failure && !inferenceFailure(failure).retryable)) return 'unavailable'
   return kind === 'completed' ? 'completed' : kind === 'error' ? 'failed' : 'interrupted'
 }
 
@@ -221,11 +221,12 @@ export async function reviewNumericalJobs(
   sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
   now: () => number = Date.now,
   initialOutcome: NumericalTurnOutcome = 'completed',
-): Promise<void> {
+): Promise<'inference_retries_exhausted' | undefined> {
   // If a model ignores a due review, remind it at the declared cadence rather
   // than issuing consecutive inference turns against the same observation.
   const reminded = new Map<string, { token: string; at: number }>()
   const refused = new Map<string, { reason: string; retryAt: number }>()
+  const maxInferenceRetries = 5
   if (initialOutcome === 'interrupted' || initialOutcome === 'unavailable') return
   let retryAt: number | null = initialOutcome === 'failed' ? now()+30_000 : null
   let failures = initialOutcome === 'failed' ? 1 : 0
@@ -233,6 +234,13 @@ export async function reviewNumericalJobs(
     const ledger = await call('ledger', {}) as WorkerLedger
     const study = ledger.numerical_study
     if (study === undefined || study.analysis !== null || study.research_pause !== undefined) return
+    // Bound consecutive failed inference, not scientific turns or job lifetime.
+    // A committed analysis/pause takes precedence. Accepted C jobs keep their
+    // own lifetime after this caller returns for explicit operator recovery.
+    if (failures > maxInferenceRetries) {
+      internals.stderr.write('autotqft-run: automatic numerical inference retries exhausted; inspect the retained failure and original jobs before explicitly resuming. Accepted jobs are unchanged.\n')
+      return 'inference_retries_exhausted'
+    }
     const hasPending = Object.values(study.jobs ?? {}).some(job => (job as { collection: unknown }).collection === null)
     if (!hasPending && retryAt === null) return
     const view = (hasPending ? await call('numerical-study.inspect', {}) : { jobs: {} }) as { jobs: Record<string, {
@@ -290,7 +298,8 @@ export async function reviewNumericalJobs(
       if (outcome === 'failed') {
         const backoff = Math.min(300_000, 30_000 * 2 ** Math.min(failures++, 4))
         retryAt = now() + backoff
-        internals.stderr.write(`autotqft-run: numerical inference unavailable; retry in ${backoff / 1000}s. Accepted jobs remain supervised.\n`)
+        if (failures <= maxInferenceRetries)
+          internals.stderr.write(`autotqft-run: numerical inference unavailable; retry in ${backoff / 1000}s. Accepted jobs remain supervised.\n`)
       } else {
         retryAt = null
         failures = 0
@@ -379,6 +388,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     : await ctx.agents.resume({ ...options, resumeSessionId: resumeId })
   await agent.whenIdle()
   let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
+  let inferenceRetriesExhausted = false
   try {
     // The owning Worker has already validated a restored checkpoint. A committed
     // scientific delivery needs no further model request or re-execution.
@@ -391,14 +401,14 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     }
     if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) !== 'interrupted') {
       await worker.drain()
-      await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
+      inferenceRetriesExhausted = (await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
         await agent.whenIdle()
         await worker.drain()
         return numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure)
-      }, undefined, undefined, numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure))
+      }, undefined, undefined, numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure))) === 'inference_retries_exhausted'
     }
-    const numericalOutcome = numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure)
+    const numericalOutcome = numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure, inferenceRetriesExhausted)
     if (worker.config.program === 'numerical-study' && numericalOutcome === 'unavailable')
       internals.stderr.write(`autotqft-run: inference requires operator action (${ledger.turn_end_failure?.code}); research is resumable and accepted numerical jobs are unchanged.\n`)
     terminal = worker.config.program === 'numerical-study' ? (numericalOutcome === 'unavailable' ? 'failed' : numericalOutcome)
@@ -567,7 +577,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         ...(['lattice-proposal', 'proposal-check'].includes(worker.config.program) && existsSync(join(root, 'worker/ledger.json'))
           ? { worker_ledger_sha256: sha256(readFileSync(join(root, 'worker/ledger.json'))) } : {}),
         tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind,
-        ...(ledger.turn_end_failure ? { inference_failure: { ...inferenceFailure(ledger.turn_end_failure), recovery: numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) === 'unavailable' ? 'operator_action_required' : 'transient' } } : {}),
+        ...(ledger.turn_end_failure ? { inference_failure: { ...inferenceFailure(ledger.turn_end_failure), recovery: numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure, inferenceRetriesExhausted) === 'unavailable' ? 'operator_action_required' : 'transient' } } : {}),
         canary_denied: policy.budget.canary_denied, task_sha256: sha256(config.task),
       },
       validation_requests: validationRequests,

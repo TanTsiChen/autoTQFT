@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { inferenceFailure } from '../src/inference-failure.js'
 import { apply } from '../src/research-files.js'
-import { numericalTurnOutcome } from '../src/run-surface.js'
+import { numericalTurnOutcome, reviewNumericalJobs } from '../src/run-surface.js'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -20,6 +20,9 @@ it('retains an explicit unclassified service overload without inventing a status
   expect(numericalTurnOutcome('error', failure)).toBe('failed')
   expect(numericalTurnOutcome('completed', failure)).toBe('completed')
   expect(numericalTurnOutcome('aborted', failure)).toBe('interrupted')
+  expect(numericalTurnOutcome('error', failure, true)).toBe('unavailable')
+  expect(numericalTurnOutcome('completed', failure, true)).toBe('completed')
+  expect(numericalTurnOutcome('aborted', failure, true)).toBe('interrupted')
   expect(JSON.stringify(inferenceFailure(failure))).not.toContain(overload)
 })
 
@@ -121,6 +124,9 @@ it('validates shared failure fields at the actual Worker manifest boundary', () 
   ]
   const records = failures.map(failure => ({ ...inferenceFailure(failure),
     recovery: inferenceFailure(failure).retryable ? 'transient' : 'operator_action_required' }))
+  const exhausted = { code: 'PI_AI_ERROR', message: overload }
+  expect(numericalTurnOutcome('error', exhausted, true)).toBe('unavailable')
+  records.push({ ...inferenceFailure(exhausted), recovery: 'operator_action_required' })
   execFileSync(python, ['-B', '-c', `
 import json,sys
 from pathlib import Path
@@ -142,4 +148,60 @@ for record in json.loads(sys.argv[1]):
  assert not worker.dispatch('validate_run_manifest', {'manifest':manifest})['conforms']
 `, JSON.stringify(records)], { env: { ...process.env,
     PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
+})
+
+it.each([false, true])('bounds actual Worker overload retries with pending jobs = %s', async pending => {
+  const failure = { code: 'PI_AI_ERROR', message: overload }
+  const job = { computation_collected: false, last_observation: { state: 'RUNNING' },
+    review: { next_review_at: 0, interval_seconds: 300, kind: 'periodic' } }
+  const original = JSON.stringify(job)
+  let clock = 0, turns = 0
+  const disposition = await reviewNumericalJobs(async method => {
+    if (method === 'ledger') return { numerical_study: { analysis: null,
+      jobs: pending ? { retained: { collection: null } } : {} } }
+    expect(method).toBe('numerical-study.inspect')
+    return { jobs: { retained: job } }
+  }, async message => {
+    expect(message).toContain('Re-read retained job and evidence state')
+    if (++turns > 5) throw new Error('Repeated provider overload must exhaust without an external cutoff')
+    return numericalTurnOutcome('error', failure)
+  }, async ms => { expect(ms).toBeLessThanOrEqual(30_000); clock += ms }, () => clock,
+  numericalTurnOutcome('error', failure))
+  expect(disposition).toBe('inference_retries_exhausted')
+  expect(turns).toBe(5)
+  expect(clock).toBe(750_000)
+  expect(JSON.stringify(job)).toBe(original)
+})
+
+it('resets the Worker failure streak only after successful inference, not a changed error class', async () => {
+  let clock = 0, turns = 0
+  const failures = [{ code: 'PI_AI_ERROR', message: overload },
+    { code: 'SERVER', message: 'Service failure' },
+    { code: 'PI_AI_ERROR', message: 'WebSocket closed 1012' }]
+  const disposition = await reviewNumericalJobs(async method => method === 'ledger'
+    ? { numerical_study: { analysis: null, jobs: { retained: { collection: null } } } }
+    : { jobs: { retained: { computation_collected: false, last_observation: { state: 'RUNNING' },
+      review: { next_review_at: 0, interval_seconds: 1, kind: 'periodic' } } } }, async () => {
+    if (++turns > 11) throw new Error('Different error codes must not renew the allowance')
+    return turns === 5 ? 'completed' : numericalTurnOutcome('error', failures[turns % failures.length])
+  }, async ms => { clock += ms }, () => clock, numericalTurnOutcome('error', failures[0]))
+  expect(disposition).toBe('inference_retries_exhausted')
+  expect(turns).toBe(11)
+})
+
+it.each(['analysis', 'research_pause'])('preserves committed %s at the Worker retry boundary', async field => {
+  let clock = 0, turns = 0
+  const study: { analysis: unknown; jobs: Record<string, unknown>; research_pause?: unknown } = { analysis: null, jobs: {} }
+  const failure = { code: 'PI_AI_ERROR', message: overload }
+  const disposition = await reviewNumericalJobs(async method => {
+    expect(method).toBe('ledger')
+    return { numerical_study: study }
+  }, async () => {
+    if (++turns === 5) study[field as 'analysis' | 'research_pause'] = { retained: true }
+    if (turns > 5) throw new Error('Committed research result must not be repeated')
+    return numericalTurnOutcome('error', failure)
+  }, async ms => { clock += ms }, () => clock, numericalTurnOutcome('error', failure))
+  expect(disposition).toBeUndefined()
+  expect(turns).toBe(5)
+  expect(study[field as 'analysis' | 'research_pause']).toEqual({ retained: true })
 })

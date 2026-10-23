@@ -98,6 +98,27 @@ double-MPO variance is included. Repeated metadata shapes are reused within
 the query. This explicit route can trade time for memory, without truncation
 or changed physical precision; it is not a method-selection rule.
 
+### Measurement planning calls
+
+Planning and execution take different inputs where their responsibilities differ.
+`source` below is a native MPS or its saved path; `sources` is a sequence of them.
+Execution uses loaded native states. Use the same selected order/region and
+numerical options in both calls; read each function's help for optional settings.
+Regional-entropy planning requires `method` and does not perform the automatic
+route selection available in `mps.entropy`. Select `bond`, `segment`, `segment2`
+or `swap` and use it for both planning and execution.
+
+| Selected operation | Memory estimate | Actual operation |
+| --- | --- | --- |
+| Rearrangement | `mps_memory.reorder_requirements(source, order, trunc_params=options)` | `mps.reorder(state, basis, order, trunc_params=options)` |
+| Regional entropy | `mps_memory.entropy_requirements(source, basis, region=region, method=method, trunc_params=options)` | `mps.entropy(state, basis, region=region, method=method, trunc_params=options)` |
+| MES search | `mps_memory.mes_requirements(sources, region=region, n=n, trunc_params=options)` | `mps_mes.minimize_entropy(states, basis, region=region, n=n, trunc_params=options)` |
+
+Rearrangement and MES estimates need native shapes/charges and chain positions,
+not the physical `basis`. Entropy planning also uses the basis's grading to
+choose the same region/complement as the requested native measurement. Do not
+copy a measurement's positional arguments into its estimator indiscriminately.
+
 Charge-aware forecasts cover ordinary finite two-site DMRG with native
 default/Lanczos/dense local solvers. Density-matrix mixing uses conservative
 future bounds because mixing can exceed pure-state Schmidt populations.

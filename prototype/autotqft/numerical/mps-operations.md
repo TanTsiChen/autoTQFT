@@ -263,7 +263,12 @@ or purity is computed implicitly. The default uses stored bond values where
 applicable, otherwise native `segment` or `segment2` by comparing region and
 boundary dimensions. These native contractions preserve charge blocks and add
 no truncation. Select `method` explicitly when needed; this simple route choice
-is not a memory estimate. Disconnected fermion modes retain their graded cut
+is not a memory estimate. For a planned command,
+`mps_memory.entropy_requirements(state_or_path, basis, region=region, method=method)`
+requires an explicit `method` (`bond`, `segment`, `segment2` or `swap`); it has
+no automatic default. Pass the same selected method to `mps.entropy` and, for
+`swap`, the same `trunc_params` to both calls.
+Disconnected fermion modes retain their graded cut
 through native swaps; ordinary tensor partial trace can describe a different
 subsystem even at fixed particle number. Only the swap path accepts
 `trunc_params` and returns rearrangement diagnostics. Its adjustable native
@@ -298,6 +303,12 @@ independently prepared candidates use the same coordinates. Entropy's swap
 route reuses this operation; direct regional entropy needs no such preparation.
 For a general coordinate order use
 `changed, ordered_basis, diagnostics = mps.reorder(psi, basis, order, trunc_params=options)`.
+Plan that operation with
+`mps_memory.reorder_requirements(state_or_path, order, trunc_params=options)`.
+The estimate takes no `basis`; execution moves its physical labels with the
+tensors. This differs from the entropy estimator, which does need `basis` for
+its graded region/complement choice. The [planning call table](resource-requirements.md#measurement-planning-calls)
+shows the selected-operation boundaries.
 Output site `j` is input site `order[j]`; physical labels move with the tensors.
 This is a passive coordinate change, not a physical symmetry action. Both
 operations use the same native graded swaps, truncation controls and progress.

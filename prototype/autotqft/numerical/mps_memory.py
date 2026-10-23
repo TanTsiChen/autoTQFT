@@ -743,7 +743,14 @@ def _swap(layout, order, trunc_params):
 
 
 def reorder_requirements(state, order, *, trunc_params=None, runtime_bytes=320*2**20):
-    """mps.reorder/prepare_cut/permute, retaining its unchanged source MPS."""
+    """One selected rearrangement, retaining its unchanged source MPS.
+
+    Pass a native MPS or saved path and the complete integer site order. This
+    metadata estimate takes no physical basis argument; the actual operation
+    is mps.reorder(state, basis, order, trunc_params=...). Use the same order
+    and truncation settings. Output site j is input site order[j]. This also
+    covers prepare_cut/permute with their actual rearrangement order.
+    """
     return _reorder_requirements(_source(state),order,trunc_params,runtime_bytes)
 
 
@@ -763,9 +770,12 @@ def _reorder_requirements(layout, order, trunc_params, runtime_bytes):
 def entropy_requirements(state, basis, *, region, method, trunc_params=None, runtime_bytes=320*2**20):
     """One explicitly selected native entropy path on a prepared MPS.
 
-    Pass the same method to mps.entropy. This estimator does not choose physical
-    cuts or replace that operation's validity checks. Native charge labels and
-    declared grading select the same cheap complement as mps.entropy.
+    The method keyword is required: bond, segment, segment2 or swap. Unlike
+    mps.entropy, this estimator has no automatic method default. Pass the same
+    method and applicable truncation settings to mps.entropy.
+    This estimator does not choose physical cuts or replace that operation's
+    validity checks. Native charge labels and declared grading select the same
+    cheap complement as mps.entropy.
     Sequential regions use the largest estimate, not their sum. The bond path
     already covers all chain prefixes/suffixes (including a native all-bond
     entropy call); query it once for that command, not once per bond.

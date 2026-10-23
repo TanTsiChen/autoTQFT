@@ -2901,3 +2901,22 @@ decides for a triangularity check). `#print axioms` for all 9 theorems lists onl
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both included
 modules build unchanged. `#print axioms` for their 14 theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 75: the rank-weighted odd bound is as hard as L at δ = 2 (2026-10-24)
+
+* `B905L_R75_RankWeighted`: `RankWeightedOddBoundTwo` states the rank-weighted odd bound for mixed
+  splits at `δ = 2`, and `L_of_rankWeightedOddBoundTwo` derives `8r ≤ 5c` from it via
+  `R74.L_of_mixed_split`.
+* Paper finding: for a mixed split with no even labels, the odd characters take exactly `2^e`
+  values, so the bound says `e ≤ c/8 + 2`. That is Statement L at `δ = 2` itself. The
+  mixed-split route therefore reduces `δ = 2` to an equivalent problem rather than solving it.
+  With the extra hypothesis that every even block has rank 8 and the even labels are independent
+  modulo the odd span, the bound follows from L by arithmetic.
+* Python search, not exhaustive: rank-4 actions on the first factor of `E8 ⊥ E8` reached at most
+  `r = 9`, and the bound fails only at `r = 10`.
+* Aristotle's environment changed on 2026-10-24. The previous project can no longer run, and new
+  projects could not compile this Lean code there. This round was compiled only locally.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module builds
+unchanged. `#print axioms` for `L_of_rankWeightedOddBoundTwo` lists only `propext`,
+`Classical.choice`, `Quot.sound`.

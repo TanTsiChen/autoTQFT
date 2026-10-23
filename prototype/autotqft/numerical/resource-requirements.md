@@ -104,6 +104,9 @@ Planning and execution take different inputs where their responsibilities differ
 `source` below is a native MPS or its saved path; `sources` is a sequence of them.
 Execution uses loaded native states. Use the same selected order/region and
 numerical options in both calls; read each function's help for optional settings.
+Regional-entropy planning requires `method` and does not perform the automatic
+route selection available in `mps.entropy`. Select `bond`, `segment`, `segment2`
+or `swap` and use it for both planning and execution.
 
 | Selected operation | Memory estimate | Actual operation |
 | --- | --- | --- |

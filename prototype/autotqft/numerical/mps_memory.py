@@ -770,9 +770,12 @@ def _reorder_requirements(layout, order, trunc_params, runtime_bytes):
 def entropy_requirements(state, basis, *, region, method, trunc_params=None, runtime_bytes=320*2**20):
     """One explicitly selected native entropy path on a prepared MPS.
 
-    Pass the same method to mps.entropy. This estimator does not choose physical
-    cuts or replace that operation's validity checks. Native charge labels and
-    declared grading select the same cheap complement as mps.entropy.
+    The method keyword is required: bond, segment, segment2 or swap. Unlike
+    mps.entropy, this estimator has no automatic method default. Pass the same
+    method and applicable truncation settings to mps.entropy.
+    This estimator does not choose physical cuts or replace that operation's
+    validity checks. Native charge labels and declared grading select the same
+    cheap complement as mps.entropy.
     Sequential regions use the largest estimate, not their sum. The bond path
     already covers all chain prefixes/suffixes (including a native all-bond
     entropy call); query it once for that command, not once per bond.

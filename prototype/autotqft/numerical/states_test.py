@@ -100,6 +100,77 @@ def spin_model(*, complex_action=False):
 
 
 class StateOperations(unittest.TestCase):
+    def test_native_observables_on_retained_physical_sites(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.hamiltonian_test import chain
+
+        rng = np.random.default_rng(486)
+        for family, options, conserved, probe in (
+            ('spin_half', {}, False, 'y'),
+            ('spin_one', {}, True, 'z'),
+            ('boson', {'cutoff': 2}, True, 'n'),
+            ('hardcore_boson', {}, True, 'n'),
+            ('spinless_fermion', {}, True, 'n')):
+            with self.subTest(family=family):
+                physical = interpret(chain(family, 4, **options))
+                basis = ProductBasis.from_model(physical)
+                charges = [list(range(d)) for d in basis.dimensions] if conserved else None
+                native_model = hamiltonian.mpo(physical, charges=charges)
+                sites = native_model.H_MPO.sites
+                digits = np.array(list(itertools.product(*(range(d) for d in basis.dimensions))))
+                target = sum(d-1 for d in basis.dimensions)//2
+                column = rng.normal(size=basis.dimension)+1j*rng.normal(size=basis.dimension)
+                if conserved:
+                    column[np.sum(digits, axis=1) != target] = 0
+                column /= np.linalg.norm(column)
+                tensor = npc.Array.from_ndarray(column.reshape(basis.dimensions),
+                    [s.leg for s in sites], labels=[f'p{i}' for i in range(4)],
+                    qtotal=[target] if conserved else [], cutoff=0.)
+                prepared = MPS.from_full(sites, tensor, cutoff=0., unit_cell_width=1)
+                prepared.norm = 2.3
+                state_path = self.root / f'{family}.h5'
+                mps.save(state_path, prepared, basis)
+                saved = state_path.read_bytes()
+                state, retained_basis = mps.load(state_path)
+                self.assertEqual(retained_basis, basis)
+                before = [state.get_B(i, form=None).to_ndarray().tobytes() for i in range(4)]
+                expected = []
+                for i, site in enumerate(state.sites):
+                    matrix = np.asarray(physical.spaces[physical.assignment[i]].matrix(probe),
+                                        dtype=np.complex128)
+                    site.add_op('measured_local', matrix, need_JW=False, permute_dense=False)
+                    full = np.ones((1, 1))
+                    for j, d in enumerate(basis.dimensions):
+                        full = np.kron(full, matrix if i == j else np.eye(d))
+                    expected.append(np.vdot(column, full @ column))
+                np.testing.assert_allclose(state.expectation_value('measured_local'), expected,
+                                           rtol=0, atol=2e-12)
+                np.testing.assert_allclose(state.expectation_value(
+                    [s.get_op('measured_local') for s in state.sites]), expected, rtol=0, atol=2e-12)
+                if family == 'spinless_fermion':
+                    local = physical.spaces['q']
+                    annihilation = np.asarray(local.matrix('a'), dtype=np.complex128)
+                    full_operators = []
+                    for i, site in enumerate(state.sites):
+                        site.add_op('annihilate', annihilation, need_JW=True, permute_dense=False)
+                        site.add_op('create', annihilation.conj().T, need_JW=True, permute_dense=False)
+                        full = np.ones((1, 1))
+                        for j, parity in enumerate(basis.parities):
+                            full = np.kron(full, np.diag(parity) if j < i else
+                                           annihilation if j == i else np.eye(2))
+                        full_operators.append(full)
+                    expected = [[np.vdot(a @ column, b @ column) for b in full_operators]
+                                for a in full_operators]
+                    np.testing.assert_allclose(state.correlation_function('create', 'annihilate'),
+                                               expected, rtol=0, atol=2e-12)
+                self.assertEqual(state.norm, 2.3)
+                self.assertEqual(before, [state.get_B(i, form=None).to_ndarray().tobytes()
+                                          for i in range(4)])
+                self.assertEqual(state_path.read_bytes(), saved)
+
     def test_numpy_spatial_coordinates_reach_physical_entropy(self):
         from autotqft.lattice.geometry import Geometry
         for cell_vectors in ([[1, 0], [0, 1]], [[2, 0], [1, 2]]):

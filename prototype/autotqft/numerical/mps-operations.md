@@ -105,7 +105,43 @@ Preparation normalizes the tensor representation and retains the same physical
 ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
 not its file; use a native copy when the caller also needs the original representation.
 
-### Candidate spaces and excited-state searches
+## Local operators and correlations
+
+Native `MPS.expectation_value` and `MPS.correlation_function` take registered
+operator names or `tenpy.linalg.np_conserved.Array` objects, not plain NumPy
+matrices or lists of those matrices. The generic sites from `hamiltonian.mpo`
+do not promise names such as `N` or `Sz`; compiler names such as `op0` have no
+fixed physical meaning. Inspect an existing operator or register the intended
+one using native `Site.add_op`, which already owns dense-to-native conversion.
+
+Obtain the local matrix in double precision from the physical input or a
+checked formula, as in [local observable arithmetic](ed-operations.md#local-observable-arithmetic).
+Match it to the actual retained `ProductBasis` and site index, including after
+rearrangement. For an even, charge-homogeneous local observable whose `matrix`
+is already in that site's current physical basis:
+
+```python
+site = state.sites[site_index]
+site.add_op('measured_local', matrix, need_JW=False, permute_dense=False)
+value = state.expectation_value('measured_local', sites=[site_index])[0]
+# site.get_op('measured_local') is the corresponding native array.
+```
+
+Choose a fresh descriptive name once, then reuse it for later measurements.
+For measurements on several sites, register the applicable matrix at each
+site. Native charge checks still apply: an operator mixing different charge
+changes may need its separate homogeneous components. For new odd fermionic
+operators use the appropriate `need_JW=True`; native correlations then supply
+their Jordan-Wigner strings. The JW-complete compiled terms used by
+`mps_moments` have a different, already-expanded convention.
+
+Registration changes the available site operators, not the MPS tensors. These
+measurements use the prepared state without another solve or canonicalization;
+native `MPS.expectation_value` reports a normalized-ray expectation, ignoring
+stored `state.norm`. A measurement argument error can be repaired against the
+saved state without repeating its DMRG preparation.
+
+## Candidate spaces and excited-state searches
 
 `mps.solve(..., orthogonal_to=references)` uses TeNPy's native projected search.
 The references are the actual supplied rays. A stable constrained minimum can

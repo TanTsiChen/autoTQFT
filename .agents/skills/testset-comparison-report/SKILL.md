@@ -62,6 +62,14 @@ Keep consequential method/scope differences visible in this overview, not only
 in an appendix. A completed report, a completed finite inquiry and sufficient
 evidence for the release objective are separate conclusions.
 
+For first-release assessment, follow the
+[agreed measurement scope](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
+ES measurement, level counting and ES-based identification are outside its
+standard measurements and acceptance. Report literature or retained ES as
+supplementary evidence with its limits; missing ES is not a release failure
+or a request to add an ES counting/selection campaign. Preserve any remaining
+identification gap in the agreed standard data.
+
 ## Each model: paired comparisons
 
 Open with a short description of what the cited paper studies, what evidence it

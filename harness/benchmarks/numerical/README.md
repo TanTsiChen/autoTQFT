@@ -78,6 +78,13 @@ dimensions and extracted observables: [set 1](set-1/literature.md),
 [set 4](set-4/literature.md). These are evaluator references, not prescribed
 simulation parameters or claims about this project's results.
 
+The [first-release scope](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+excludes ES measurement, level counting and ES-based identification from
+standard measurements and acceptance. Preserve the papers' ES results as
+reference context and any project ES observations with their stated limits.
+An absent ES comparison is not a missing first-release requirement; assess
+the agreed identification target from the applicable standard data.
+
 Set 4 separates cases whose cited benchmark topological extraction relies on
 iDMRG, without a verified finite-ED/finite-DMRG extraction of that result.
 Constructing a finite torus from an infinite MPS still belongs to that route.

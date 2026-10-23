@@ -623,6 +623,11 @@ None of these diagnostics substitutes for an unmeasured topological quantity.
 MES is a basis-construction/extraction method, not an additional topological
 invariant. Ordinary EE/ES and generic string/loop expectations likewise do not
 become category comparison data without a justified extraction relation.
+ES measurement, level counting and ES-based phase identification are outside
+first-release standard measurements and acceptance. Missing ES or unfinished
+ES interpretation, autonomous selection or qualification does not itself fail
+a benchmark or block release. Existing ES tools and observations may support
+separately selected research; their availability creates no measurement duty.
 Generic microscopic F/R extraction, new general response/Berry/Chern studies,
 loop discovery and a general physical/adiabatic-transport capability are outside
 this release scope. A path or contraction improvement is justified here only

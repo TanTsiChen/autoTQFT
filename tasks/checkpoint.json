@@ -1,32 +1,24 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NATIVE-MPS-OBSERVABLES-486",
-  "base_commit": "5e784ee8d5b1ecdfee1e08bf72f63eaa5c99a93d",
+  "task": "T-FULLCHAIN-METHOD-CHOICE-484",
+  "base_commit": "c6f532d0daf657fd3b1c466df7773c7d9d056a55",
   "done": [
-    "Traced repeated local-density argument failures in two independent actual finite-DMRG inquiries and the historical #119 control. Reproduced NumPy matrix/list rejection on native hard-core-boson and fermion sites.",
-    "Clarified the existing native MPS help and discovery link. Native Site registration, charge checks, physical basis/order and JW semantics remain their existing owners; no solver or measurement wrapper changed.",
-    "New retained-state native measurement control passes for five physical local-space configurations, including complex spin operators, conserved bosons/fermions and JW correlations against explicit physical matrices.",
-    "All 49 affected state/measurement tests and the ordinary common development gate pass; no skips or altered solver tolerances.",
-    "Published PR #487 at scientific head 04fff2f4c813f94a46be193bce342aef64074eba. The repeated operator-argument error was later observed in eight frozen directed inquiries; their original jobs were not restarted.",
-    "A real retained-state agent consumer used the corrected help and native Site.add_op with charge/JW conventions. It measured a 12-mode fermion MPS without another solve; native versus explicit original-vector differences were 2.22e-16 for density and 3.17e-16 for all 144 one-body entries. Five delivered bindings, charge, Hermiticity and CAR relations were received, and original state bytes were unchanged.",
-    "The consumer completed original inspection, measurement and report rendering through three ordinary remote commands. Its first finish exposed an unrelated TSV attachment restriction; the report and full JSON values then delivered. This shared handoff issue is separately tracked by #488 and is not claimed fixed here.",
-    "Independent full-chain review received scientific head 79ed0d1de: 49 affected tests pass, five delivered bindings and retained density/correlation relations checked. Integrated the reviewed ES clarification from #483; native measurement implementation and tests remain unchanged."
+    "Reviewed the numerical guidance in #485 and traced the general question through Host.prepare, original-episode re-entry and caller continuation. The remaining mandatory ED start is in the host default question.",
+    "Preserved the running directed DMRG campaign and original scientific continuations on their frozen sources. General-method changes are isolated from them.",
+    "Corrected the ordinary default question and actual numerical-role prompt without prescribing a starting solver. Explicit general and directed questions remain unchanged.",
+    "All 93 host/invocation tests pass with the built native adapter and configured caller environment. Three question variants reach initial and continued callers unchanged even after the default is changed. The explicit full-chain development selection and TypeScript build pass.",
+    "Prepared a composition of independently reviewed #485/#489 with current main, including merged #487 native-operator guidance. Only ledger/checkpoint conflicts required resolution; main ledger remains the prefix and four incoming events are replayed through the writer.",
+    "On the composed source, 93 actual host/invocation tests and TypeScript build pass; seven reviewed source/protocol/help/test files remain byte-identical and the common README combines both scoped changes."
   ],
   "remaining": [
-    "Publish and merge the resolved integration after the ordinary gate. Shared TSV delivery #488 and broader scientific receiving remain separate.",
-    "Receive ongoing directed-DMRG and method-choice work separately; this retained-ray consumer does not qualify new state preparation, larger manifolds, modular extraction or release #136."
+    "Publish this frozen common candidate for numerical receiving, preserving independent PR review and actual fresh general-method qualification as separate obligations.",
+    "Receive fresh general-method decisions and useful scientific effects independently of the ongoing explicitly directed DMRG campaign.",
+    "Keep #484/#357, #328/#155, #462/#464 and release #136 open for their actual scientific and consumer obligations."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Make the native local-observable boundary discoverable after a demonstrated recurring generated-script error.",
-    "whole_path_value": "Avoid dropping measurement evidence or repeating completed state preparation because of an avoidable operator-argument mismatch.",
-    "alternative": "Further progress-only polling or another large state solve would not repair this reproduced cross-family usability gap; original scientific campaigns continue independently.",
-    "ending_condition": "Native physical controls, corrected on-demand help, actual retained-state agent use and independent review at this bounded scope.",
-    "reconsideration": "A state or operator mismatch needs scientific diagnosis; do not introduce auto-conversion, operator inference, compatibility aliases or physical verdict gates."
-  },
-  "retention": {
-    "scientific_source": "04fff2f4c813f94a46be193bce342aef64074eba, qualified existing numerical environment",
-    "evidence": "Existing numerical-native-observables work-unit records retain focused output, original command receipts, selected generated script, five delivered bindings and receiving results.",
-    "state_lifecycle": "Original small MPS stayed read-only with its campaign owner; no state or environment copy was created. Focused caller has delivered. Ordinary temporary native-test states were removed by test cleanup.",
-    "remaining_dependency": "Independent scoped review; no new permanent state-retention rule or change to the running full-chain campaign."
+    "selected_outcome": "Make ordinary numerical research choose initial and subsequent methods from its scientific question and evidence while preserving directed capability tests and original study conditions.",
+    "alternative": "Another large study or a new execution retry layer would not repair the known entry mismatch. The existing scientific tasks can progress unchanged; confirmed provider-overload interruptions use their existing caller recovery.",
+    "ending_condition": "Actual preparation and continuation controls pass on a consistent numerical/full-chain source, and the reviewed increment is published without claiming autonomous behavior from scripted controls.",
+    "next_decision": "Use the separate directed campaign and scoped autonomous controls to receive useful preparation, measurement and downstream decisions. No solver ladder or model-specific policy."
   }
 }

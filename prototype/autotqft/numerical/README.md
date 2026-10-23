@@ -36,11 +36,18 @@ the eigensolver remains SLEPc. Direct numerical calls require no execution backe
 Unsupported representations and absent Numba retain their existing NumPy
 actions. A thread allocation alone does not make every operation parallel or
 guarantee a speedup.
-Begin with practical small ED, or reuse qualified data that already supplies
-that baseline. Choose the next geometry, size, state count or permitted method
-from what it can resolve. Keep useful states for subsequent operations. Consult
-the [ED research notes](ed-research.md) when planning spectra, geometry comparisons
-or topological interpretation; operation help owns computational defaults.
+Choose the initial and subsequent methods from the physical question, compatible
+retained evidence, applicable representations and actual solve-plus-measurement
+cost. Small ED is useful for spectral references and informative finite problems;
+qualified finite DMRG does not require a fresh ED baseline for every inquiry.
+Choose geometry, size and state count for the uncertainty they can resolve, and
+keep useful states. Consult the [ED research notes](ed-research.md) or
+[native finite-MPS notes](mps-operations.md) for the selected method; operation
+help owns computational defaults.
+When a finite study leaves a consequential question unresolved, compare useful
+geometry, state-preparation and measurement alternatives, then execute a selected
+feasible continuation or explain why to stop. An ED scale limit, a method's name,
+an allocation estimate or a generic claim of expense does not decide this.
 Inspect initialization and revisit numerical output, including quiet or waiting
 work. Elapsed time prompts review, not an automatic scientific rejection or stop.
 Choose the next review interval from the observed stage, iteration/sweep/sector

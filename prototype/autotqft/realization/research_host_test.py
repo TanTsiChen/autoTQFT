@@ -1474,29 +1474,47 @@ os._exit(19)
                          'stopped_by_proposer')
 
     def test_episode_continuation_keeps_question_when_feedback_omits_it(self):
-        question = {'question': 'Resolve this retained finite-size uncertainty.',
-                    'resources': {'scope.txt': {'kind': 'reference', 'text': 'Original finite scope.'}},
-                    'selection_context': 'target_aware_lattice_proposer', 'target_answers': 'not_supplied'}
-        first = self.host.prepare(self.root/'explicit', self.candidate, question,
-                                  self.category, checks=[self.check])
+        general = {'question': 'Resolve this retained finite-size uncertainty.',
+                   'resources': {'scope.txt': {'kind': 'reference', 'text': 'Original finite scope.'}},
+                   'selection_context': 'target_aware_lattice_proposer', 'target_answers': 'not_supplied'}
+        directed = {**general, 'question': 'Qualify finite DMRG against matched small ED, then '
+                                          'prepare, refine and measure informative MPS states.'}
         dispatch = Worker.dispatch
         def without_question(worker, operation, arguments):
             if operation == 'lattice-proposal.decide':
                 arguments = {k: v for k, v in arguments.items() if k != 'numerical_research'}
             return dispatch(worker, operation, arguments)
-        self.stop = False
         config = self.root/'runtime.json'; config.write_text(json.dumps(self.runtime))
-        output = self.root/'continued-question'
-        args = ['research-host', '--continue-episode', str(first), '--category-root', str(self.category),
-                '--runtime', str(config), '--output', str(output), '--max-studies', '1']
-        with patch.object(Worker, 'dispatch', without_question):
-            self.host.episode(first)
-            self.stop = True
-            with patch('sys.argv', args), patch('builtins.print'), \
-                 patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
-                self.assertEqual(research_host.main(), 0)
-        self.assertEqual(json.loads((output/'research/study-0001/input/question.json').read_bytes()), question)
-        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+        for name, supplied in [('default', None), ('general', general), ('directed', directed)]:
+            with self.subTest(name=name):
+                self.calls = []
+                first = self.host.prepare(self.root/name, self.candidate, supplied,
+                                          self.category, checks=[self.check])
+                question = json.loads((first/'input/question.json').read_bytes())
+                self.assertEqual(question, research_host.QUESTION if supplied is None else supplied)
+                received = []
+                def launch(program, task, run, **options):
+                    if program == 'research-files' and run.name.startswith('numerical-'):
+                        grants = json.loads(task.read_bytes())
+                        path = next(Path(p) for p in grants['read_paths'] if Path(p).name == 'question.json')
+                        received.append(json.loads(path.read_bytes()))
+                    return self.launch(program, task, run, **options)
+                self.host.launch = launch
+                self.stop = False
+                output = self.root/('continued-' + name)
+                args = ['research-host', '--continue-episode', str(first), '--category-root', str(self.category),
+                        '--runtime', str(config), '--output', str(output), '--max-studies', '1']
+                with patch.object(Worker, 'dispatch', without_question):
+                    self.host.episode(first)
+                    self.stop = True
+                    # A new default never rewrites a retained inquiry's conditions.
+                    with patch.object(research_host, 'QUESTION', {**general, 'question': 'Changed default.'}), \
+                         patch('sys.argv', args), patch('builtins.print'), \
+                         patch.object(research_host.Host, 'launch_native', side_effect=launch):
+                        self.assertEqual(research_host.main(), 0)
+                self.assertEqual(json.loads((output/'research/study-0001/input/question.json').read_bytes()), question)
+                self.assertEqual(received, [question, question])
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
 
     def test_retained_question_yields_to_explicit_choice_and_changed_physical_subject(self):
         question = {'question': 'The earlier selected uncertainty.', 'resources': {},

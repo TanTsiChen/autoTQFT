@@ -2879,3 +2879,25 @@ instances for a dual annihilator. `#print axioms` for all 11 theorems lists only
 modules build after port fixes (`prod_le_prod` replaced by `prod_induction`, and per-index
 decides for a triangularity check). `#print axioms` for all 9 theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 74: the quarter coupling and mixed-level splits (2026-10-23)
+
+* `B905L_R74_Quarter`: the mod-8 quarter coupling. For a type-zero action, `v ∈ M`,
+  half-projections `2p_g = v + S_g v` and `y = p_a + S_b p_a`, we have
+  `⟨y,y⟩ ≡ 4 (b_a(p_a) + b_b(p_b) + b_{a+b}(p_{a+b})) (mod 8)` (`quarter_coupling`, from
+  `quarter_norm_identity` and three uses of `coupling_M`). Consequences: `quarter_bit_odd`,
+  `quarter_bit_even`, `level2_quarter_even`, and `no_level2_of_quarter_odd` (one odd quarter bit
+  rules out a level-2 lattice).
+* `B905L_R74_Mixed`: mixed splits with one scale per character (`IsMixedSplit`). The combined
+  count is `card_range_le_mixed`. `L_of_mixed_split` proves `8r ≤ 5c` under the rank-weighted
+  odd bound "odd span ≤ δ + n_O/8"; `L_of_mixed_split_deltaOne` is the δ + 1 form.
+* Not proved: the rank-weighted bound in general, and existence of a mixed split for every
+  action. The literal δ + 1 bound fails at `c = 16` on `L1' ⊥ L1'` (Python only, not formalised);
+  L still holds there.
+* `B905L_R74_QuarterTest` (Lean checks of the quarter bits of `LG`, `LB`, `LT`) is not included
+  here. Its v4.35 build was stopped by host memory pressure after about an hour, so it has not
+  been verified locally yet.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both included
+modules build unchanged. `#print axioms` for their 14 theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

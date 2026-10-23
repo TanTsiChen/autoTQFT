@@ -298,6 +298,12 @@ independently prepared candidates use the same coordinates. Entropy's swap
 route reuses this operation; direct regional entropy needs no such preparation.
 For a general coordinate order use
 `changed, ordered_basis, diagnostics = mps.reorder(psi, basis, order, trunc_params=options)`.
+Plan that operation with
+`mps_memory.reorder_requirements(state_or_path, order, trunc_params=options)`.
+The estimate takes no `basis`; execution moves its physical labels with the
+tensors. This differs from the entropy estimator, which does need `basis` for
+its graded region/complement choice. The [planning call table](resource-requirements.md#measurement-planning-calls)
+shows the selected-operation boundaries.
 Output site `j` is input site `order[j]`; physical labels move with the tensors.
 This is a passive coordinate change, not a physical symmetry action. Both
 operations use the same native graded swaps, truncation controls and progress.

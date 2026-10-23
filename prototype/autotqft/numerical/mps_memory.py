@@ -743,7 +743,14 @@ def _swap(layout, order, trunc_params):
 
 
 def reorder_requirements(state, order, *, trunc_params=None, runtime_bytes=320*2**20):
-    """mps.reorder/prepare_cut/permute, retaining its unchanged source MPS."""
+    """One selected rearrangement, retaining its unchanged source MPS.
+
+    Pass a native MPS or saved path and the complete integer site order. This
+    metadata estimate takes no physical basis argument; the actual operation
+    is mps.reorder(state, basis, order, trunc_params=...). Use the same order
+    and truncation settings. Output site j is input site order[j]. This also
+    covers prepare_cut/permute with their actual rearrangement order.
+    """
     return _reorder_requirements(_source(state),order,trunc_params,runtime_bytes)
 
 

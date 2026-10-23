@@ -1,21 +1,21 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-NUMERICAL-FINITE-ES-463",
-  "base_commit": "56e9906be326c0caaba06b042c4fcbe0cde5d6cb",
+  "base_commit": "5e784ee8d5b1ecdfee1e08bf72f63eaa5c99a93d",
   "done": [
-    "Applied the user-selected first-release boundary to the roadmap, numerical protocol/help, benchmark guidance and testset-report skill: ES measurement, level counting and ES-based identification are optional research, not required standard measurements or acceptance gates.",
-    "Preserved existing ES tools and scoped receiving from #467/#471. No scientific implementation, frozen study or retained result changed; the nineteen-input identification and actual comparison/feedback obligations remain open.",
-    "Focused documentation checks pass: report-skill validation, release-scope link/anchor checks, ledger validation, checkpoint parsing and diff whitespace review. Publication uses the ordinary common gate; no new scientific qualification is claimed."
+    "Received merged #482 and clarified its wording at the actual role, scientific protocol and roadmap: ES/PES, symmetry-resolved spectra and counting are optional auxiliary evidence, never generic target topological data. This boundary is independent of release version.",
+    "Kept scientific operations, frozen studies and retained results unchanged. The existing optional tools remain available for a concrete question; unresolved MES/S alone does not create an ES duty.",
+    "Ledger validation, whitespace review and the ordinary common development gate pass. The delta changes existing guidance only; no numerical experiment is attributed to these text changes."
   ],
   "remaining": [
-    "Publish and independently review the scoped guidance; align #463 and #136 and hand the explicit boundary to the numerical owner.",
-    "Continue the agreed first-release numerical identification and full-chain comparison/feedback work. Further ES qualification is separately selected optional research, not a default next task or release prerequisite."
+    "Publish the bounded guidance delta and obtain independent review; #463 remains optional research at its separate scope.",
+    "Continue the numerical nineteen-input identification and actual full-chain receiving obligations under #136, #328/#357 and #462/#464. The selected unresolved-manifold continuation runs separately from this guidance edit; no phase or DMRG capability is claimed here."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove the unintended ES/counting acceptance duty from the first-release scope.",
-    "whole_path_value": "Keep numerical development, receiving and testset reports aligned with the agreed identification target without introducing an unqualified counting standard.",
-    "alternative": "Additional #462/#464 consumer follow-through remains the next scientific work; first reconcile this explicit user correction so future receiving cannot recreate the excluded duty.",
-    "ending_condition": "Current guidance, open issue scope and numerical handoff consistently exclude mandatory ES while retaining existing evidence and actual standard-data gaps.",
-    "reconsideration": "Select additional ES research only for a concrete scientific question; its availability or appearance in a reference paper does not expand release acceptance."
+    "selected_outcome": "State the generic scientific ES boundary consistently in existing guidance.",
+    "whole_path_value": "Prevent release-specific wording from reintroducing a compulsory ES/counting follow-up in future intrinsic-order research.",
+    "alternative": "The actual unresolved-manifold continuation is already running; this small clarification neither replaces it nor starts optional ES research.",
+    "ending_condition": "Role, protocol and roadmap agree, scoped checks pass and the change is reviewable.",
+    "reconsideration": "ES can be selected for a concrete physical question, but its availability or an unresolved modular result is not itself a generic duty."
   }
 }

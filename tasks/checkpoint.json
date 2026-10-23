@@ -1,21 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-FINITE-ES-463",
-  "base_commit": "56e9906be326c0caaba06b042c4fcbe0cde5d6cb",
+  "task": "T-NATIVE-MPS-OBSERVABLES-486",
+  "base_commit": "5e784ee8d5b1ecdfee1e08bf72f63eaa5c99a93d",
   "done": [
-    "Applied the user-selected first-release boundary to the roadmap, numerical protocol/help, benchmark guidance and testset-report skill: ES measurement, level counting and ES-based identification are optional research, not required standard measurements or acceptance gates.",
-    "Preserved existing ES tools and scoped receiving from #467/#471. No scientific implementation, frozen study or retained result changed; the nineteen-input identification and actual comparison/feedback obligations remain open.",
-    "Focused documentation checks pass: report-skill validation, release-scope link/anchor checks, ledger validation, checkpoint parsing and diff whitespace review. Publication uses the ordinary common gate; no new scientific qualification is claimed."
+    "Traced repeated local-density argument failures in two independent actual finite-DMRG inquiries and the historical #119 control. Reproduced NumPy matrix/list rejection on native hard-core-boson and fermion sites.",
+    "Clarified the existing native MPS help and discovery link. Native Site registration, charge checks, physical basis/order and JW semantics remain their existing owners; no solver or measurement wrapper changed.",
+    "New retained-state native measurement control passes for five physical local-space configurations, including complex spin operators, conserved bosons/fermions and JW correlations against explicit physical matrices.",
+    "All 49 affected state/measurement tests and the ordinary common development gate pass; no skips or altered solver tolerances."
   ],
   "remaining": [
-    "Publish and independently review the scoped guidance; align #463 and #136 and hand the explicit boundary to the numerical owner.",
-    "Continue the agreed first-release numerical identification and full-chain comparison/feedback work. Further ES qualification is separately selected optional research, not a default next task or release prerequisite."
+    "Publish the isolated correction for independent review; retained-state agent qualification remains separate from native tests.",
+    "Qualify corrected-help use in an actual retained-state agent consumer without repeating solved states; keep the directed campaign frozen and its scientific receiving separate."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove the unintended ES/counting acceptance duty from the first-release scope.",
-    "whole_path_value": "Keep numerical development, receiving and testset reports aligned with the agreed identification target without introducing an unqualified counting standard.",
-    "alternative": "Additional #462/#464 consumer follow-through remains the next scientific work; first reconcile this explicit user correction so future receiving cannot recreate the excluded duty.",
-    "ending_condition": "Current guidance, open issue scope and numerical handoff consistently exclude mandatory ES while retaining existing evidence and actual standard-data gaps.",
-    "reconsideration": "Select additional ES research only for a concrete scientific question; its availability or appearance in a reference paper does not expand release acceptance."
+    "selected_outcome": "Make the native local-observable boundary discoverable after a demonstrated recurring generated-script error.",
+    "whole_path_value": "Avoid dropping measurement evidence or repeating completed state preparation because of an avoidable operator-argument mismatch.",
+    "alternative": "Further progress-only polling or another large state solve would not repair this reproduced cross-family usability gap; original scientific campaigns continue independently.",
+    "ending_condition": "Native physical controls, corrected on-demand help, actual retained-state agent use and independent review at this bounded scope.",
+    "reconsideration": "A state or operator mismatch needs scientific diagnosis; do not introduce auto-conversion, operator inference, compatibility aliases or physical verdict gates."
   }
 }

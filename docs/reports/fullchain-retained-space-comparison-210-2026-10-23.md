@@ -66,15 +66,21 @@ optimizer. It is not merely simultaneous row/column relabelling of the original
 S either. The nonorthogonal finite estimator retains anchor sensitivity; neither
 original is repaired, and no anchor was selected by agreement with a target.
 
-With `u = ||S†S-I||_F` and `s = ||S-Sᵀ||_F`, the unrepaired records are:
+With `u = ||S†S-I||_F`, `s = ||S-Sᵀ||_F`, and `d = ||S-S_paper||_F`,
+the unrepaired records are:
 
-| Original estimator | u | s |
-| --- | ---: | ---: |
-| G, 36-site S2 | 0.203771 | 0.114379 |
-| R, 36-site S2 | 0.127351 | 0.022968 |
-| R, 36-site S1 | 0.097593 | 0.009491 |
-| G, 48-site S2 | 0.243910 | 4.04e-8 |
-| G, 48-site S1 | 0.018082 | 3.30e-8 |
+| Original estimator | u | s | d, fixed displayed order |
+| --- | ---: | ---: | ---: |
+| G, 36-site S2 | 0.203771 | 0.114379 | 0.103649 |
+| R, 36-site S2 | 0.127351 | 0.022968 | 0.063042 |
+| R, 36-site S1 | 0.097593 | 0.009491 | 0.049318 |
+| G, 48-site S2 | 0.243910 | 4.04e-8 | 0.125231 |
+| G, 48-site S1 | 0.018082 | 3.30e-8 | 0.009024 |
+
+The paper's displayed S below equals the analytical comparator already used in
+the delivered arithmetic, so this receiving adds its verified model-paper source
+without changing a matrix or selecting new labels. The distance is distinct from
+a matched-protocol reproduction error or a resolved physical vacuum assignment.
 
 The R S1/S2 distance is `0.0636515`; changing to a narrower cut changes entries
 by as much as `0.0254200`. Lower defects alone select neither the correct entropy
@@ -86,16 +92,32 @@ not establish a numerical-kernel defect or require a new comparison manager.
 
 ## Reference and missing-observable scope
 
-The [qualified catalog](../../harness/benchmarks/numerical/set-2/literature.md)
-associates this input with the model paper's constrained Eq.(3), ED at 36/48/60
-sites, and S/spin information from a 120-degree rotation on the symmetric 48-site
-torus. The paper's separate finite-DMRG Eq.(13) concerns a different Hamiltonian.
-The model paper's full text was **unavailable for fresh inspection**: these are
-prior-qualified catalog statements, not a newly verified raw reference matrix or
-optimizer protocol. The retained primary
-[three-cut method paper](https://arxiv.org/abs/1412.0677) supplies the analytical
-toric-code comparator and its residual attachment ambiguity, not the missing
-model-paper numerical data.
+The completed comparison used the
+[qualified catalog](../../harness/benchmarks/numerical/set-2/literature.md), because
+the locally supplied model paper was omitted from its selected inputs. After
+[numerical co-review supplied the original](https://github.com/TanTsiChen/autoTQFT/issues/328#issuecomment-6363744975),
+the full-chain receiver inspected the relevant pages, including the displayed
+matrices visually. This corrects a receiving omission; it does not rewrite the
+agent's completed report or claim that it read the full model paper.
+
+The original [Zhu–Gong–Sheng paper](https://doi.org/10.1088/1742-5468/2014/08/P08012)
+confirms the hard-constrained Eq.(3) without the RK term (pp.4–5), von Neumann
+entropy and 36/48/60-site torus ED (p.5), complex-span amplitude/phase searches
+and MES formulas (pp.6–7, Eqs.(4–5)), and the 120-degree rotation US protocol
+(pp.7/9). Page9 Eqs.(7–8) displays:
+
+```text
+S_paper = 1/2 * [ 1  1  1  1]     U_paper = diag(1,1,1,-1)
+                [ 1  1 -1 -1]
+                [ 1 -1  1 -1]
+                [ 1 -1 -1  1]
+```
+
+Multiplying these reproduces its displayed US. These are printed paper values,
+not a recovered high-precision dataset or a reproduced optimizer implementation.
+The finite-DMRG Eq.(13) on p.12 is a different exchange Hamiltonian on a cylinder.
+The separate [three-cut method paper](https://arxiv.org/abs/1412.0677) still owns
+the method/attachment discussion; it is not needed as a substitute model source.
 
 G already measured a checked 48-site 60-degree physical action representing TS
 in its cycle convention, with space leakage `4.46e-9`. A conditional relative-spin
@@ -131,6 +153,8 @@ G's source is `78df19cad96dfa77ab5fd44576c570be4b1357d0`, D's is
 `679f8928a27721a09bbc9a7d85d34da7db6242d479679e7c85e05db1faadac5c`;
 detailed comparison is `cf329e72e01c0fc1fddb066b983b36f94eafe22394127e73d4b1336438dc948e`;
 exact complex arithmetic is `e6feac0e15ac108888542aa2527cdc4fcdc9aa2684ab1159c9148d59fc4adf2f`.
+The subsequently inspected original PDF has SHA-256
+`ba8e962231274e006c9d4ca5762047c5619db77dd300f985deed9e9298e47efe`.
 Original selected matrices/coefficients are `mes36_cut{0,1,2}.json`,
 `modular36.json` and `final_diagnostics.json` in G, and `mes_analysis.json` and
 `entropy_comparison.json` in R. They retain their original complex entries.
@@ -139,6 +163,11 @@ Six final comparison bindings and all 140 original delivery bindings reopened.
 Independent receiving checked 229 small scalar relations across 46 comparisons,
 maximum difference `4.51e-16`, and the literal translations/complements above.
 These are binding/arithmetic checks, not independent state or phase qualification.
+Numerical co-review independently received six delivery and 29 selected original
+text bindings, with 45 matrix/label/region/action relations agreeing within
+`6.31e-16`. This supports the scientific comparison; the publication increment
+retains its own review boundary. The later primary-reference receiving checked
+pp.4–9/12, the displayed S/U/US relation, and all five fixed-order distances above.
 Two earlier original questions were initially omitted from the selected mirrors;
 the comparison caller alone was interrupted to deliver their exact original bytes,
 then resumed the same native context and read both. Its one completed arithmetic

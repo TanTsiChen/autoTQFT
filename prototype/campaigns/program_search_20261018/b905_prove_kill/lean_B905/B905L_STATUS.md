@@ -2753,3 +2753,28 @@ builds unchanged. `#print axioms` for the three theorems lists only `propext`,
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all five
 modules build unchanged; the largest, `B905L_R67_SharpCounter`, takes about 30 minutes.
 `#print axioms` for all 16 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.
+
+## Round 68: the triple condition, small toral rank in the rigid case, the window (2026-10-23)
+
+* `B905L_R68_Cubic`: the cubic triple condition. Take three elements that pairwise act trivially
+  on each other's minus parts and share shifts with denominator `N`. If all seven of their
+  nonzero sums have type zero, then `2N²` divides the cyclic sum
+  `⟨m_a w_b, m_a w_c⟩ + ⟨m_b w_c, m_b w_a⟩ + ⟨m_c w_a, m_c w_b⟩` (`typeZero_triple_local`).
+  Showing that this sum fails the divisibility in the critical configuration is still open.
+* `B905L_R68_ClassSpan`: L holds for `δ ≤ 2` provided that, at `δ = 2`, Lagrangian data are given
+  and every odd class spans at most one dimension (`L_of_defect_le_two_of_span`,
+  `ClassSpanLeOne`). Classes containing an `A`-fixed odd vector satisfy this
+  (`classSpanLeOne_of_fixed`).
+* `B905L_R68_SmallToral`: in the minus-rigid case, `e ≤ c/2`
+  (`card_range_le_half_of_minusRigid`), so L holds whenever `8t ≤ c`
+  (`L_of_minusRigid_of_toral_le`); `t = 0` is a special case. In case (i) this fails: a Python
+  search found a `t = 0`, `e = 4` action on `E8` built from `RM(1,3)`.
+* `B905L_R68_Window`: given `E8RankBound`, any counterexample has `c ≥ 24`,
+  `2 ≤ δ ≤ c/2`, `5 ≤ e ≤ c` and `e > c/8 + δ`. In the minus-rigid case it also has `2e ≤ c` and
+  `8δ < 3c` (`counterexample_window`). Numeric windows for `c = 24, 32, 40` are
+  `window_24/32/40` and `window_rigid_24/32/40`.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all four
+modules build after two port fixes (a `ZMod 2` case split, and `simp` made `try`).
+`#print axioms` for all 24 theorems lists only standard axioms (`window_rigid_deficiency`:
+`propext`, `Quot.sound`).

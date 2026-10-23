@@ -102,7 +102,7 @@ Do not reconstruct an absent full spectrum from a smaller saved state window.
 | Input or operation | Python entry |
 | --- | --- |
 | Interpret the physical lattice contract | `autotqft.lattice.interpret` |
-| Exact local operator in the contract's reference basis | `model.spaces[space_name].matrix(operator_id)`; see [local observable arithmetic](ed-operations.md#local-observable-arithmetic) |
+| Exact local operator in the contract's reference basis | `model.spaces[space_name].matrix(operator_id)`; see [local observable arithmetic](ed-operations.md#local-observable-arithmetic) and [native MPS operator inputs](mps-operations.md#local-operators-and-correlations) |
 | Matrix-free full/charge-sector action | `hamiltonian.Hamiltonian` |
 | Native finite MPO directly from an interpreted physical model | `hamiltonian.mpo` |
 | One native finite-DMRG run with explicit initial state and optional reference MPS | `mps.solve` |

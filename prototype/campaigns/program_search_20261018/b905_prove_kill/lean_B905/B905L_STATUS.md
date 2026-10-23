@@ -2713,3 +2713,20 @@ for all 17 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: both modules
 build unchanged. `#print axioms` for all 9 theorems lists only `propext`, `Classical.choice`,
 `Quot.sound`.
+
+## Round 66: the δ = 2 exceptional configuration fails on E8³ and D24⁺ (2026-10-23)
+
+* `B905L_R66_Exceptional`: on every `E8³` block Gram matrix, a type-zero action has `r ≤ 15`
+  (`rank_le_fifteen_E8cube`, assuming `E8RankBound`). So the rank-16 action that the
+  exceptional configuration needs at `c = 24` does not exist there
+  (`exceptional_impossible_E8cube`). The same holds on `D24⁺` with no hypothesis
+  (`exceptional_impossible_D24`).
+* Refuted (paper and Python, not formalised): the even `E8` pieces need not be orthogonal
+  summands of `Λ`. The configuration's isometries also fit inside `D16⁺ ⊕ E8` and `D8³⁺`.
+  Python pair and exhaustive tests suggest each class group contributes at most one image
+  dimension, i.e. `e ≤ c/8 + 1`; that would exclude the configuration in general, but it is not
+  proved. (G1) and (G2) at `δ = 2` remain open.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module
+builds unchanged. `#print axioms` for the three theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

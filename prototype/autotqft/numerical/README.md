@@ -41,6 +41,12 @@ that baseline. Choose the next geometry, size, state count or permitted method
 from what it can resolve. Keep useful states for subsequent operations. Consult
 the [ED research notes](ed-research.md) when planning spectra, geometry comparisons
 or topological interpretation; operation help owns computational defaults.
+When the useful ED scale leaves the physical question unresolved, compare
+another informative ED instance with finite DMRG and its achievable state and
+manifold accuracy. The [native finite-MPS notes](mps-operations.md) describe that
+route. An ED limit is not the inquiry's stopping rule: assess feasible alternatives
+before concluding, and execute a selected useful continuation. A method's name,
+an allocation estimate or a generic claim of expense does not make this choice.
 Inspect initialization and revisit numerical output, including quiet or waiting
 work. Elapsed time prompts review, not an automatic scientific rejection or stop.
 Choose the next review interval from the observed stage, iteration/sweep/sector

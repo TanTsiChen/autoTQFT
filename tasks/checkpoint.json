@@ -1,21 +1,21 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NUMERICAL-FINITE-ES-463",
-  "base_commit": "5e784ee8d5b1ecdfee1e08bf72f63eaa5c99a93d",
+  "task": "T-NUMERICAL-FINITE-TOPOLOGY-20260929",
+  "base_commit": "e3a9ca6f4355f8eb7e206e42af13ab7328fbe297",
   "done": [
-    "Received merged #482 and clarified its wording at the actual role, scientific protocol and roadmap: ES/PES, symmetry-resolved spectra and counting are optional auxiliary evidence, never generic target topological data. This boundary is independent of release version.",
-    "Kept scientific operations, frozen studies and retained results unchanged. The existing optional tools remain available for a concrete question; unresolved MES/S alone does not create an ES duty.",
-    "Ledger validation, whitespace review and the ordinary common development gate pass. The delta changes existing guidance only; no numerical experiment is attributed to these text changes."
+    "Received the original nineteen-input results and the full-chain method-choice audit. Confirmed the common-role/ED-note routing asymmetry while preserving the distinction between a plausible guidance cause and an established solver defect.",
+    "Changed only existing role and ED next-calculation guidance to evaluate useful finite-DMRG alternatives when ED leaves a material physical-scale question unresolved. No scientific numerical or execution implementation changed."
   ],
   "remaining": [
-    "Publish the bounded guidance delta and obtain independent review; #463 remains optional research at its separate scope.",
-    "Continue the numerical nineteen-input identification and actual full-chain receiving obligations under #136, #328/#357 and #462/#464. The selected unresolved-manifold continuation runs separately from this guidance edit; no phase or DMRG capability is claimed here."
+    "Run the revised general role on a distinct unresolved original inquiry with standard physical inputs and original evidence; receive actual method choice, numerical work and stopping reasons.",
+    "Only claim finite-DMRG autonomy when a real selected finite-DMRG preparation/continuation and its relevant physical measurements meet the stated question. Retain informative ED and justified stopping controls.",
+    "Receive and compare the original triangular continuation on its unchanged source; use discriminating experiments before adding a further tool or policy repair.",
+    "Keep original identification, affected-model transfer and actual downstream obligations under #136, #328/#357 and #462/#464 open."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "State the generic scientific ES boundary consistently in existing guidance.",
-    "whole_path_value": "Prevent release-specific wording from reintroducing a compulsory ES/counting follow-up in future intrinsic-order research.",
-    "alternative": "The actual unresolved-manifold continuation is already running; this small clarification neither replaces it nor starts optional ES research.",
-    "ending_condition": "Role, protocol and roadmap agree, scoped checks pass and the change is reviewable.",
-    "reconsideration": "ES can be selected for a concrete physical question, but its availability or an unresolved modular result is not itself a generic duty."
+    "selected_outcome": "After a small-ED physical-scale limitation, compare useful remaining state-preparation routes and execute the selected feasible next calculation.",
+    "alternative": "The original triangular continuation already tests a larger compact-ED choice; T extraction cannot compensate for unresolved ground-space physics. Use a separate kagome original inquiry for transfer and method-choice evidence.",
+    "ending_condition": "A real scientific continuation selects, computes and evaluates a useful next step or substantiates a physical stop. Claim autonomous DMRG only if it actually runs and its results suffice for the stated question.",
+    "reconsideration": "If the next observed limitation is algorithmic accuracy, geometry or input scope, repair that owner; do not enforce DMRG or a prescribed rank/size."
   }
 }

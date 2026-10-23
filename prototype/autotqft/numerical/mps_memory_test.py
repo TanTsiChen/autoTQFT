@@ -1186,6 +1186,54 @@ class Requirements(unittest.TestCase):
 
 
 class EntropyOrderRequirements(unittest.TestCase):
+    def test_documented_mes_planning_and_native_measurement(self):
+        # The help example is an actual call boundary, independently checked
+        # against a small physical partial trace, not a copied API signature.
+        help_text = Path(mps.__file__).with_name('mps-operations.md').read_text()
+        section = help_text.split('### Plan and run a selected MES search', 1)[1]
+        example = section.split('```python\n', 1)[1].split('```', 1)[0]
+        rng = np.random.default_rng(491)
+        columns = rng.normal(size=(16, 2)) + 1j*rng.normal(size=(16, 2))
+        columns[[i for i in range(16) if i.bit_count() != 2]] = 0
+        columns /= np.linalg.norm(columns, axis=0)
+        for fermion in (False, True):
+            basis = basis_for([2]*4, [(1, -1)]*4 if fermion else None)
+            states = charged(columns, 4, fermion=fermion)
+            original = [s.get_theta(0, 4).to_ndarray().copy() for s in states]
+            with tempfile.TemporaryDirectory() as directory:
+                paths = [Path(directory)/f'state-{i}.h5' for i in range(2)]
+                for path, state in zip(paths, states):
+                    mps.save(path, state, basis)
+                retained = [p.read_bytes() for p in paths]
+                for n in (1, 2):
+                    with self.subTest(fermion=fermion, n=n):
+                        scope = dict(states=states, basis=basis, region=[0, 2],
+                                     entropy_order=n, measurement_options=NO_DISCARD)
+                        exec(compile(example, 'mps-operations.md MES example', 'exec'), scope)
+                        estimate, result = scope['requirement'], scope['result']
+                        with patch.object(mps, 'load', side_effect=AssertionError('Metadata planning does not load MPS')):
+                            file_estimate = r.mes_requirements(paths, **scope['search_options'])
+                        self.assertEqual(estimate['n'], n)
+                        self.assertEqual(file_estimate['n'], n)
+                        self.assertGreaterEqual(file_estimate['estimated_peak_bytes'], estimate['estimated_peak_bytes'])
+                        frame = np.column_stack([s.norm*s.get_theta(0, 4).to_ndarray().reshape(-1)
+                                                 for s in result['frame']])
+                        for column, attempt in zip(result['coordinates'].T, result['attempts']):
+                            ray = frame @ column
+                            ray /= np.linalg.norm(ray)
+                            matrix = ray.reshape(4, 4)
+                            rho = matrix @ matrix.conj().T
+                            if n == 2:
+                                direct = -np.log(np.trace(rho @ rho).real)
+                            else:
+                                probabilities = np.linalg.eigvalsh(rho)
+                                probabilities = probabilities[probabilities > 0]
+                                direct = -np.sum(probabilities*np.log(probabilities))
+                            self.assertAlmostEqual(attempt['entropy_nats'], direct, delta=2e-11)
+                        self.assertEqual([p.read_bytes() for p in paths], retained)
+                        for state, before in zip(states, original):
+                            np.testing.assert_array_equal(state.get_theta(0, 4).to_ndarray(), before)
+
     def test_native_s1_evaluations_fit_the_selected_shape_and_charge_plan(self):
         rng = np.random.default_rng(396)
         for conserve in (False, True):

@@ -8,7 +8,9 @@ investigate the remaining physical spaces, cuts and operations before attributin
 either result to a missing solver or choosing an entropy objective by agreement
 with the reference.
 
-This is a two-study receiving supplement. The frozen nineteen-entry report and
+The original two-study receiving is supplemented by a separate
+[210 retained-space comparison](fullchain-retained-space-comparison-210-2026-10-23.md)
+of three attributed histories. The frozen nineteen-entry report and
 its [earlier method-pairing correction](testset-literature-method-receiving-2026-10-22.md)
 remain historical records. The newer ED-first cohort, directed DMRG tests and
 [three general-entry controls](fullchain-entry-receiving-2026-10-23.txt) retain
@@ -24,6 +26,7 @@ pass or the evaluator's expected answer.
 | --- | --- | --- | --- |
 | [206 constrained bosons](#206-constrained-bosons) | `true`, finite non-Abelian candidate | Original axial S2 differs from the reference's S1. Later full-span S1 nearly reproduces the reference entropies, while narrow-cut results reverse the apparent S1 advantage. T and unique TQFT identity remain unresolved. | Retain the positive result. Distinguish cut width, search domain and physical cycle operations; no universal S1 preference or repeated state solve follows from this comparison. |
 | [208-A chiral square spin model](#208-a-chiral-square-spin-model) | `undetermined`, 12–20 spins | Two-cut S2 is the appropriate retained route to pair with the paper. Similar unitarity defects conceal a substantial matrix distance; the candidate doublet remains split and locally distinguishable. | Keep low-space and local-distinction qualification ahead of a stronger modular interpretation. Do not infer a conventional phase from finite nematicity or replace the missing evidence with ES counting. |
+| [210 constrained spin ring exchange](fullchain-retained-space-comparison-210-2026-10-23.md) | Separate earlier, directed-DMRG and retained-space assessments; no merged judgment flag | Positive finite ED/MES evidence survives the unresolved native 36-site DMRG case. A lower S2 defect is explained by ray-order/anchor reconciliation; earlier conditional spins and finite entropy observations remain. | Reuse qualified representations, preserve physical and method scopes, and retain the native preparation gap without target-directed matrix repair. |
 
 ## 206 constrained bosons
 

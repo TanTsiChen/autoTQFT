@@ -10,14 +10,71 @@ import time
 import unittest
 from unittest.mock import patch
 
-from sympy import I, QQ, groebner, sqrt
+from sympy import I, QQ, AlgebraicNumber, groebner, sqrt
 from sympy.polys.rings import ring
 
 from autotqft.backends import exact_algebraic as ALG
 from autotqft.search.programs.method_development import kit
-from autotqft.verification.category_test import field_a4
+from autotqft.verification.category_test import field_a4, field_gauged_z3
 from controls import A4_STEPS, H27_STEPS, exact, gauge, h27, residuals
-from seed_search import eliminate_linear, search
+from seed_search import eliminate_linear, polynomial_expression, search
+
+
+def field_control():
+    """Preserve the existing exact gauged C3 fixture, changing only indexing."""
+    spec=deepcopy(field_gauged_z3())
+    spec['indexing']='multiplicity@v2'
+    spec['F']={key+'|1|1|1|1':value for key,value in spec['F'].items()}
+    spec['R']={key+'|1|1':value for key,value in spec['R'].items()}
+    return spec
+
+
+class FieldSeedSearchTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.known=field_control()
+        cls.nf=dict(cls.known,R={})
+        cls.result=search(cls.nf,['o1'],[('o2','o1','o1')])
+
+    def check_candidates(self,known,result):
+        self.assertEqual(result['status'],'finite_forward_candidates')
+        self.assertEqual(len(result['candidates']),9)
+        good=0
+        for candidate in result['candidates']:
+            self.assertEqual(candidate['N'],known['N'])
+            self.assertEqual(candidate['F'],known['F'])
+            self.assertEqual(candidate['coefficient_field'],known['coefficient_field'])
+            _,_,_,R=exact(candidate)
+            forward,reverse=residuals(candidate,R)
+            self.assertEqual(forward,{'equations':27,'nonzero':0})
+            good += reverse['nonzero']==0
+        self.assertEqual(good,3)
+        decode=ALG.LiteralDecoder(known.get('coefficient_field'))
+        reference={key:ALG.serialize(decode(value)) for key,value in known['R'].items()}
+        self.assertIn(reference,[candidate['R'] for candidate in result['candidates']])
+
+    def test_gauged_field_through_roots_and_complete_reconstruction(self):
+        self.check_candidates(self.known,self.result)
+
+    def test_other_generators_preserve_all_forward_solutions(self):
+        expected={json.dumps(c['R'],sort_keys=True) for c in self.result['candidates']}
+        for generators,steps in [(['o2'],[('o1','o2','o2')]),(['o1','o2'],[])]:
+            with self.subTest(generators=generators):
+                result=search(self.nf,generators,steps)
+                self.assertEqual({json.dumps(c['R'],sort_keys=True)
+                                  for c in result['candidates']},expected)
+
+    def test_conjugate_coefficient_embedding_is_preserved(self):
+        known=deepcopy(self.known)
+        known['coefficient_field']['root_index']=1
+        result=search(dict(known,R={}),['o1'],[('o2','o1','o1')])
+        self.check_candidates(known,result)
+
+    def test_unsupported_field_root_solver_is_not_a_rejection(self):
+        with patch('seed_search.solve_poly_system',
+                   side_effect=NotImplementedError('field root extraction unavailable')):
+            with self.assertRaisesRegex(NotImplementedError,'field root extraction unavailable'):
+                search(self.nf,['o1'],[('o2','o1','o1')])
 
 
 class LinearReductionTest(unittest.TestCase):
@@ -69,6 +126,18 @@ class LinearReductionTest(unittest.TestCase):
         reduced,equations,lift,_=self.assert_same_ideal([x-K.unit*y,y**2-2],R)
         self.assertEqual(lift[0],K.unit*reduced.gens[0])
         self.assertEqual(len(equations),1)
+
+    def test_embedded_coefficients_survive_equation_and_lift_conversion(self):
+        for generator in (I,-I,sqrt(2),sqrt(2)+I):
+            with self.subTest(generator=generator):
+                K=ALG.Field([generator]).K
+                R,x,y=ring('x,y',K)
+                reduced,equations,lift,_=eliminate_linear([x-K.unit*y,y**2-2],R)
+                for polynomial in [*equations,*lift]:
+                    expression=polynomial_expression(polynomial)
+                    self.assertFalse(expression.atoms(AlgebraicNumber))
+                    self.assertEqual(reduced.from_expr(expression),polynomial)
+                self.assertEqual(polynomial_expression(lift[0]),generator*reduced.symbols[0])
 
     def test_sparse_high_variable_elimination(self):
         R,*x=ring(tuple(f'x{i}' for i in range(32)),QQ)
@@ -176,11 +245,22 @@ class SeedSearchTest(unittest.TestCase):
                 search(self.nf,['3'],A4_STEPS)
 
 
+def cold_check(record,candidate,target):
+    """The same actual retained-proof consumer for both known controls."""
+    from autotqft.evidence import category_record as RECORD
+    from autotqft.realization.category_input import export_category_input
+
+    target.mkdir()
+    RECORD.retain(record,target/RECORD.FILE)
+    with patch('subprocess.Popen',side_effect=AssertionError('cold read invoked mathematics')):
+        exported=export_category_input(target)
+    assert exported['presentation_summary']['completeness']=='complete_N_F_R'
+    assert exported['complete_presentation']==candidate
+
+
 def consumer():
     """N/F only -> finite candidates -> full proof with shared NF -> cold read."""
     from autotqft.backends.category_execution import verify_record
-    from autotqft.evidence import category_record as RECORD
-    from autotqft.realization.category_input import export_category_input
 
     began=time.monotonic()
     _,known=field_a4()
@@ -201,13 +281,7 @@ def consumer():
                                  deadline=time.monotonic()+120)
             assert record.outcome=='PROVED',record.checks
             assert record.scope=='NFR' and record.fusion_parent.input_bytes==parent.input_bytes
-            target=root/str(ordinal)
-            target.mkdir()
-            RECORD.retain(record,target/RECORD.FILE)
-            with patch('subprocess.Popen',side_effect=AssertionError('cold read invoked mathematics')):
-                exported=export_category_input(target)
-            assert exported['presentation_summary']['completeness']=='complete_N_F_R'
-            assert exported['complete_presentation']==candidate
+            cold_check(record,candidate,root/str(ordinal))
             checked.append(dict(branch=ordinal,checks=record.checks,cold_NFR_equal=True))
         adverse=deepcopy(result['candidates'][0])
         # A one-dimensional output block is still nonzero/invertible, but its
@@ -222,6 +296,46 @@ def consumer():
         parent_checks=parent.checks,branches=checked,adverse_checks=rejected.checks,
         full_F_checks_reused=1,temporary_duplicate_records_removed=True,
         total_seconds=time.monotonic()-began,
+        peak_parent_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024))
+
+
+def field_consumer():
+    """Actual algebraic-field solve, complete proof and retained positive data."""
+    from autotqft.backends.category_execution import verify_record
+
+    began=time.monotonic()
+    known=field_control()
+    nf=dict(known,R={})
+    result=search(nf,['o1'],[('o2','o1','o1')],
+                  observe=lambda event:print(json.dumps(event),file=sys.stderr,flush=True))
+    assert len(result['candidates'])==9,result
+    encoded=lambda spec:json.dumps(spec,ensure_ascii=False,allow_nan=False).encode('utf-8')
+    parent=verify_record(encoded(nf),braided=False,deadline=time.monotonic()+120)
+    assert parent.outcome=='PROVED',parent.checks
+    decode=ALG.LiteralDecoder(known['coefficient_field'])
+    reference={key:ALG.serialize(decode(value)) for key,value in known['R'].items()}
+    checked,retained_reference=[],False
+    with tempfile.TemporaryDirectory(prefix='generator-r-field-consumer-') as temporary:
+        for ordinal,candidate in enumerate(result['candidates']):
+            print(f'checking algebraic-field R branch {ordinal+1}/9',file=sys.stderr,flush=True)
+            record=verify_record(encoded(candidate),braided=True,fusion_parent=parent,
+                                 deadline=time.monotonic()+120)
+            assert record.fusion_parent.input_bytes==parent.input_bytes
+            if record.outcome=='PROVED':
+                assert record.scope=='NFR'
+                cold_check(record,candidate,Path(temporary)/str(ordinal))
+                retained_reference |= candidate['R']==reference
+            else:
+                assert record.outcome=='DISPROVED',record.checks
+                assert 'hex' in record.checks[-1]['detail'].lower(),record.checks
+            checked.append(dict(branch=ordinal,outcome=record.outcome,checks=record.checks,
+                                cold_NFR_equal=record.outcome=='PROVED'))
+    assert sum(row['outcome']=='PROVED' for row in checked)==3,checked
+    assert retained_reference
+    return dict(scope='Known gauged C3: nine forward candidates, three full proofs; no novelty',
+        search={key:value for key,value in result.items() if key!='candidates'},
+        parent_checks=parent.checks,branches=checked,known_R_retained=retained_reference,
+        temporary_duplicate_records_removed=True,total_seconds=time.monotonic()-began,
         peak_parent_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024))
 
 
@@ -253,6 +367,8 @@ def scale_probe():
 if __name__=='__main__':
     if sys.argv[1:]==['--consumer']:
         print(json.dumps(consumer(),indent=2))
+    elif sys.argv[1:]==['--field-consumer']:
+        print(json.dumps(field_consumer(),indent=2))
     elif sys.argv[1:]==['--scale-probe']:
         print(json.dumps(scale_probe(),indent=2))
     else:

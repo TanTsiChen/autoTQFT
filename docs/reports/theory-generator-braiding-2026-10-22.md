@@ -305,3 +305,73 @@ push hook checks the final committed head separately. No longer rank-eleven
 solve, full release suite, new model session or remote computation was run.
 Review and merge remain separate; #505 closes only the representation defect,
 not the unsolved rank-eleven case or the broader #426/#352 work.
+
+## Number-field solving correction — 23 October
+
+Independent review of PR #506 found [#509](https://github.com/TanTsiChen/autoTQFT/issues/509):
+the existing gauged C3 input, represented with matrix coordinates over Q(i),
+passes the complete verifier but the experimental seed search raises
+`NotInvertible: zero divisor` during FGLM. The caller uses SymPy 1.14's
+domain coefficients; its FGLM pivot test compares an algebraic-field element
+with Python `0`, which does not recognize that domain's zero. A small
+two-variable cubic control reproduces the rational/algebraic-field difference.
+This is a seed-solving failure, not a false category rejection or a defect in
+the unchanged complete verifier.
+
+Tracing the whole path found an adjacent boundary: bypassing only FGLM reaches
+root extraction, but opaque `AlgebraicNumber` coefficients can leave `re`/`im`
+expressions that the subsequent exact common-field construction cannot accept.
+The correction therefore uses existing sparse lexicographic solving directly
+for algebraic coefficient fields, while retaining the tested rational
+grevlex/FGLM path. One exact expression conversion exposes embedded coefficients
+both in the root equations and in the original-variable reconstruction map.
+It performs no numerical approximation and preserves the selected embedding.
+Strict root extraction, all equations, the full original-variable lift and
+the final complete verification remain required. Unsupported roots still raise
+a nonresult; they are not converted to an empty solution set or nonexistence.
+No external package is patched, no algorithm is privately copied, and no
+version lock or second acceptance path is added. The algebraic-field lex route
+is not claimed to be efficient for every larger system.
+
+The prior nineteen tests included algebraic affine reduction and a rational
+input extending to semion roots, but lacked this end-to-end gauged-field input.
+Rep(A4) itself also uses an algebraic field: its earlier successful pivot
+pattern did not qualify FGLM for all algebraic inputs. Five added controls
+cover the actual C3 search, changed generators, a conjugate coefficient
+embedding, unsupported field root extraction, and exact equation/lift
+conversion for real and complex coefficients. All **24** focused tests pass
+in 17.891 s. An inspection of the nearby maintained and experimental solving
+paths found no other direct FGLM caller needing this correction.
+
+The actual gauged C3 consumer starts from complete N/F with no supplied R.
+It obtains nine forward candidates in 0.148 s; complete native verification
+accepts exactly three and rejects the other six at the reverse hexagon.
+All three positives bind to the same verified N/F parent, check both hexagons
+on 27 path-space blocks and cold-export the identical complete N/F/R while
+subprocess creation is forbidden. The original known braiding is retained.
+Total consumer time is 164.354 s, with 94,453,760 B peak parent RSS. These are
+known-category controls, not nine complete categories or a novelty claim.
+
+The A4 consumer also passes after the correction: four full R proofs, each
+with 94 hexagon path-space blocks, exact cold exports and the unchanged
+corrupted-invertible-R rejection. Its total time is 89.263 s (search 2.907 s;
+99,827,712 B peak parent RSS). A separate sequential comparison with reviewed
+source `bbed21d4e` gives exactly the same complete four-candidate set; search
+times are 3.011 s and 2.946 s. The lex basis now has seven elements instead of
+the earlier grevlex basis's ten. The native consumers ran concurrently; these
+observations do not establish a controlled whole-path speedup, and native
+child peak memory was not separately measured.
+
+Replay using the earlier `PYTHONPATH` and configured native environment:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v seed_search_test controls
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --field-consumer
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --consumer
+```
+
+Temporary proofs are removed on success or failure; the earlier recorded
+result and original DBs are unchanged. This correction remains confined to
+experimental source and its checks. It does not extend the rank-eleven solve,
+adopt the method into the core, launch a new agent or remote job, or qualify a
+release. Independent review of the corrected head and merge remain separate.

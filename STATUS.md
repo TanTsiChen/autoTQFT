@@ -138,11 +138,14 @@ finds four fixed-basis complete R candidates from N/F alone on known
 Rep(A4), rank four with multiplicity two. Each passes independent complete
 N/F/R verification and cold export; incompatible R is rejected. Exact affine
 elimination reduces nine seed variables to seven and 68 equations to 38;
-sparse solving avoids dense multivariate conversion. Nineteen focused controls
-pass. The representation cost is tracked in #505. The rank-eleven probe remains
-unfinished and has no affine reduction. This is experimental method source,
-not a new-category result, a general R solver or core adoption;
-independent review remains pending.
+sparse solving avoids dense multivariate conversion. The [number-field correction](docs/reports/theory-generator-braiding-2026-10-22.md#number-field-solving-correction--23-october)
+also preserves exact coefficients through root extraction: on known gauged C3,
+nine forward candidates yield three full proofs/cold exports and six hexagon
+rejections. All 24 focused controls pass. The representation cost and field
+boundary are tracked in #505/#509. The rank-eleven probe remains unfinished
+and has no affine reduction. This is experimental method source, not a
+new-category result, a general R solver or core adoption. Independent review
+of the corrected PR #506 head remains pending.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.

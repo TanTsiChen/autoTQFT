@@ -21,6 +21,17 @@ from autotqft.completion.hexagon import hexagon_coordinates, hexagon_terms
 from method import reconstruct
 
 
+def polynomial_expression(polynomial):
+    """Expose exact embedded coefficients, not opaque AlgebraicNumber atoms.
+
+    SymPy's radical solver can leave re/im of an opaque coefficient in its
+    roots. as_expr preserves the chosen embedding without numeric evaluation.
+    Use the same conversion for equations and the original-variable lift.
+    """
+    return polynomial.as_expr().replace(
+        lambda value:value.is_AlgebraicNumber, lambda value:value.as_expr())
+
+
 def eliminate_linear(polynomials, polynomial_ring):
     """Exact affine substitution, retaining every nonlinear equation and root.
 
@@ -128,7 +139,10 @@ or acceptance authority. Its execution limit belongs to the caller.
     if not free:
         roots, lex = [()], []
     else:
-        ordered_ring = reduced_ring.clone(order='grevlex')
+        # SymPy FGLM compares domain coefficients with Python 0, which is not
+        # a valid zero test for algebraic fields. Use its existing sparse lex
+        # solver directly there; keep the qualified rational FGLM path.
+        ordered_ring = reduced_ring.clone(order='grevlex' if base.is_QQ else 'lex')
         basis = groebner([p.set_ring(ordered_ring) for p in polynomials],ordered_ring)
         statistics['basis_size'] = len(basis)
         progress('forward_ideal')
@@ -140,12 +154,14 @@ or acceptance authority. Its execution limit belongs to the caller.
                    if sum(bool(e) for e in p.LM) == 1}
         if len(bounded) != len(free):
             return dict(statistics,status='positive_dimensional_not_solved',candidates=[])
-        lex = [p.as_expr() for p in matrix_fglm(basis,ordered_ring,lex_order)]
+        if base.is_QQ:
+            basis = matrix_fglm(basis,ordered_ring,lex_order)
+        lex = [polynomial_expression(p) for p in basis]
         progress('lexicographic_ideal')
         roots = solve_poly_system(lex,*free,strict=True)
     candidates = []
     for root in roots:
-        solution = [p.as_expr().xreplace(dict(zip(free,root))) for p in lift]
+        solution = [polynomial_expression(p).xreplace(dict(zip(free,root))) for p in lift]
         # A finite root can enlarge the supplied field. Preserve exact roots
         # and embeddings rather than rounding or rejecting them as nonrational.
         result_field = ALG.Field([*expressions.values(),*solution])
@@ -161,5 +177,5 @@ or acceptance authority. Its execution limit belongs to the caller.
     return dict(statistics,status='finite_forward_candidates',candidates=candidates,
                 seed_keys=[list(key) for key in keys],
                 reduced_variables_names=[str(v) for v in free],
-                seed_lift=[str(p.as_expr()) for p in lift],
+                seed_lift=[str(polynomial_expression(p)) for p in lift],
                 lex_basis=[str(poly) for poly in lex])

@@ -12,8 +12,9 @@ sampling corrections, original identity-result separation, UTF-8 text delivery
 and bounded provider-overload recovery. Their code and receiving increments are
 merged; physical accounting (#246) and remaining original-context recovery (#335)
 retain their scoped obligations. An original directed numerical context has now
-resumed on the current Host with its scientific source and grants unchanged;
-final scientific delivery is still separate.
+resumed on the current Host with its scientific source and grants unchanged, then
+delivered through the original native session. All twenty original commands are
+terminal; numerical scientific receiving remains separate from recovery.
 
 The [general-entry receiving candidate](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 composes reviewed #485/#489 method-choice guidance and callers with #493/#494
@@ -25,6 +26,15 @@ and adoption are separate. Method-matched comparison, actual caller continuation
 and proposer consequences under #464/#462/#326/#327 remain open. Supported pointed-
 fermionic prediction consumption is tracked in #495; the original interpreter and
 category proofs retain their existing scopes.
+
+The limited ordinary-array fermion-orbit comparison now has actual file-role
+receiving on source `df6ac7160`: two original numerical assessments yield eighteen
+conditional S comparisons with all retained direction/vacuum hypotheses and raw
+arrays preserved. Nineteen delivery bindings, 109 original delivery bindings,
+75 read-original bindings and 198 independent array/display relations pass.
+No new solve, MES or twist measurement ran. Physical correspondence and complete
+phase identification remain conditional; actual proposer use, independent review
+and adoption under #495 are still separate obligations. This does not close #136.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):

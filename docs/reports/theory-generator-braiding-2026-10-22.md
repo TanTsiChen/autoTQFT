@@ -147,3 +147,72 @@ The method is usable as ordinary experimental source; it is not installed as
 an automatic braiding route. The next choice must assess actual research value
 and dependencies, not automatically enlarge this known control or promise that
 generator seeds exist for a desired UMTC. A complete F input remains required.
+
+## No-supplied-R feasibility study — 23 October
+
+After receiving main `1e3790a83b8`, the next finite question is **finding**
+compatible seeds, rather than propagating supplied answers. This addresses a
+missing step in the previous method; it is selected over another known-category
+tail expansion, interpreter extension or prompt-only #426 experiment. The
+study does not install a route or impose an agent research plan.
+
+The experimental [seed search](evidence/generator-braiding-2026-10-22/seed_search.py)
+composes existing exact arithmetic, generator reconstruction and hexagon terms.
+It receives only N/F (omitted or empty R), introduces all generator-side R
+coordinates as unknowns, and substitutes their forced polynomial extensions
+into every forward hexagon. Fixed F inverses introduce no seed-dependent poles.
+Exact polynomial solving produces candidates, not acceptance. Singular roots,
+the other hexagon and F validity are still the complete verifier's obligations.
+A positive-dimensional or unfinished solve is not a nonexistence conclusion.
+
+On the known rank-four, multiplicity-two Rep(A4) control, nine unknown seeds
+determine fifteen R coordinates. The 178 forward rows reduce to 68 distinct
+nonzero polynomials. Exact elimination gives four candidate presentations in
+5.164 s. In the recorded seed order, the solution is
+`r0=r1=1`, `r2=r3=r4=r6*r7`, `r5=r8=0`, `r6^2=r7^2=1`.
+No pre-existing R values enter that solve. These are four fixed-basis solutions,
+not four proved inequivalent categories, new UMTCs or a novelty result.
+
+Four focused tests check both complete hexagon orientations, the entire
+solution set after a non-diagonal basis change, missing F, refusal of supplied
+R answers and exact extension of a rational input field to the semion roots
+`+i/-i`. The independent [consumer](evidence/generator-braiding-2026-10-22/seed_search_test.py)
+proves complete N/F once and binds each of the four complete R verifications
+to that same positive parent. All four N/F/R products pass the native verifier
+and cold export, with subprocess creation forbidden during reading. Altering
+one still-invertible R channel is independently rejected at a matrix hexagon.
+The complete consumer takes 92.072 s, with 114,081,792 B peak parent RSS; native
+child peak is not separately measured. This is not a whole-path speedup comparison.
+The final combined selection passes all twelve new/existing controls in 23.489 s.
+The bounded common development suite, lifecycle/reference checks and diff
+checks pass; a full release suite and live-model research were not rerun.
+An initial consumer draft omitted the required empty `R` object from canonical
+NF input and was refused at intake. The driver now supplies `R: {}`; no core
+schema or scientific acceptance rule was weakened to accommodate it.
+
+A separate rank-eleven, multiplicity-three Rep(H27) probe constructs all 132
+R expressions from 26 unknown seeds in 16.603 s. It forms 2,835 forward rows,
+805 distinct polynomials, by 32.515 s. Its one-off 45-second exploratory limit
+expires during Gröbner elimination, at 228,147,200 B peak parent RSS. This does
+not prove infeasibility, absence of braidings or a verifier defect. It identifies
+the unsolved stage; the arbitrary exploratory limit is not a production policy.
+No original research pool or remote job was restarted.
+
+The [compact result](evidence/generator-braiding-2026-10-22/seed-search-result.json)
+retains the actual checks, equation counts and limits. Replay with the existing
+configured environment and the earlier directory on `PYTHONPATH`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v seed_search_test controls
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --consumer
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --scale-probe
+```
+
+The finite study closes at this capability/limit, not at a high-rank completion
+claim. Retain the small research sources/result; temporary duplicate records
+are removed on success or failure. No permanent known-category DB copy is added.
+Independent review/publication remains pending. Before any larger solve,
+compare useful exact constraint reductions or a different input against the
+known-family value and cost; do not automatically enlarge this benchmark or
+promote the experimental solver into the core. #426/#352 and downstream
+receiving keep their existing scopes.

@@ -133,6 +133,14 @@ locally qualified research source, not core adoption, independent review,
 new-category/UMTC discovery, a general R solver or measured whole-path speedup.
 Only source and a compact result remain; temporary duplicate proofs are removed.
 
+The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding-2026-10-22.md#no-supplied-r-feasibility-study--23-october)
+finds four fixed-basis complete R candidates from N/F alone on known
+Rep(A4), rank four with multiplicity two. Each passes independent complete
+N/F/R verification and cold export; incompatible R is rejected. Twelve focused
+controls pass. The rank-eleven probe remains unfinished. This is experimental
+method source, not a new-category result, a general R solver or core adoption;
+independent review remains pending.
+
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.
 Known rank-11/multiplicity-three controls recover all 2,408 F from 676 seeds,

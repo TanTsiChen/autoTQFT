@@ -1,0 +1,224 @@
+{
+  "scope": "Known multiplicity-two seed-search control, no novelty or UMTC claim",
+  "search": {
+    "seed_variables": 9,
+    "complete_R_coordinates": 15,
+    "forward_rows": 178,
+    "distinct_polynomials": 68,
+    "basis_size": 12,
+    "candidate_count": 4,
+    "seconds": 5.16438570804894,
+    "status": "finite_forward_candidates",
+    "seed_keys": [
+      [
+        "1p",
+        "3",
+        "3",
+        1,
+        1
+      ],
+      [
+        "1pp",
+        "3",
+        "3",
+        1,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "1",
+        1,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "1p",
+        1,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "1pp",
+        1,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "3",
+        1,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "3",
+        1,
+        2
+      ],
+      [
+        "3",
+        "3",
+        "3",
+        2,
+        1
+      ],
+      [
+        "3",
+        "3",
+        "3",
+        2,
+        2
+      ]
+    ],
+    "lex_basis": [
+      "r0 - 1",
+      "r1 - 1",
+      "r2 - r6*r7",
+      "r3 - r6*r7",
+      "r4 - r6*r7",
+      "r5",
+      "r6**2 - 1",
+      "r7**2 - 1",
+      "r8"
+    ]
+  },
+  "parent_checks": [
+    {
+      "detail": "complete exact coordinates, bases and embeddings supplied",
+      "outcome": "PROVED",
+      "stage": "intake"
+    },
+    {
+      "detail": "all pentagon equations hold (multiplicity lane)",
+      "outcome": "PROVED",
+      "stage": "fusion"
+    }
+  ],
+  "branches": [
+    {
+      "branch": 0,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 94 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ],
+      "cold_NFR_equal": true
+    },
+    {
+      "branch": 1,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 94 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ],
+      "cold_NFR_equal": true
+    },
+    {
+      "branch": 2,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 94 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ],
+      "cold_NFR_equal": true
+    },
+    {
+      "branch": 3,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 94 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ],
+      "cold_NFR_equal": true
+    }
+  ],
+  "adverse_checks": [
+    {
+      "detail": "complete exact coordinates, bases and embeddings supplied",
+      "outcome": "PROVED",
+      "stage": "intake"
+    },
+    {
+      "detail": "every N/F coordinate agrees with the supplied NF subject",
+      "outcome": "PROVED",
+      "stage": "fusion_binding"
+    },
+    {
+      "detail": "matrix hexR (1p,3,3,1) entry (1,1)",
+      "outcome": "DISPROVED",
+      "stage": "braiding"
+    }
+  ],
+  "full_F_checks_reused": 1,
+  "temporary_duplicate_records_removed": true,
+  "total_seconds": 92.07171054091305,
+  "peak_parent_rss_bytes": 114081792,
+  "high_rank_probe": {
+    "rank": 11,
+    "max_multiplicity": 3,
+    "status": "bounded_incomplete",
+    "exploratory_seconds": 45,
+    "seed_variables": 26,
+    "complete_R_coordinates": 132,
+    "forward_rows": 2835,
+    "distinct_polynomials": 805,
+    "symbolic_propagation_seconds": 16.602504416834563,
+    "equation_formation_seconds": 32.5150119997561,
+    "total_seconds": 45.00144554208964,
+    "peak_parent_rss_bytes": 228147200,
+    "stopped_stage": "Groebner basis",
+    "mathematical_rejection": false
+  }
+}

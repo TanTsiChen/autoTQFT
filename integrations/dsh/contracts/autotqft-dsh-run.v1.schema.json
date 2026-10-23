@@ -763,14 +763,24 @@
          "minimum": 0
         },
         "cause": {
-         "type": "object",
-         "additionalProperties": false,
-         "required": ["kind", "transport", "close_code"],
-         "properties": {
-          "kind": {"const": "incomplete_response"},
-          "transport": {"const": "websocket"},
-          "close_code": {"type": "integer", "minimum": 0, "maximum": 9999}
-         }
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["kind", "transport", "close_code"],
+           "properties": {
+            "kind": {"const": "incomplete_response"},
+            "transport": {"const": "websocket"},
+            "close_code": {"type": "integer", "minimum": 0, "maximum": 9999}
+           }
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["kind"],
+           "properties": {"kind": {"const": "service_overload"}}
+          }
+         ]
         },
         "recovery": {
          "enum": [

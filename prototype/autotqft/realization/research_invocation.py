@@ -186,7 +186,9 @@ def returned(run, code, review_seconds=300, *, delivered=False):
                 'next_action': 'Resolve the host permission/input requirement, then resume this same research.'}
     if turn.get('kind') == 'error':
         result['failure'] = turn
-        if not turn.get('retryable', False):
+        # Retryability describes the failure class; an exhausted Worker has
+        # already withdrawn automatic re-entry through its recovery disposition.
+        if not turn.get('retryable', False) or turn.get('recovery') == 'operator_action_required':
             return {**result, 'status': 'host_unavailable',
                     'next_action': 'Correct the inference/runtime failure, then resume this same research.'}
         delay = max(interval(review_seconds), float(turn.get('retry_after_ms', 0)) / 1000)
@@ -259,10 +261,13 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
     max_retry_seconds = interval(max_retry_seconds)
     path = Path(state_path)
     previous = json.loads(path.read_bytes()) if path.is_file() else {}
-    if previous.get('status') == 'host_unavailable' and previous.get('inference_retry'):
+    if previous.get('status') == 'host_unavailable' and (
+            previous.get('inference_retry') or
+            previous.get('failure', {}).get('recovery') == 'operator_action_required'):
         if not retry_inference:
             return previous
-        # Only an explicit operator re-entry may renew an exhausted allowance.
+        # Only explicit operator re-entry may renew this caller's allowance or
+        # a stop received from the Worker's own bounded inference loop.
         # This flag does not shorten a pending backoff or scientific pause.
         previous = {}
     while True:

@@ -1,23 +1,32 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-TEXT-DELIVERY-488",
-  "base_commit": "c6f532d0daf657fd3b1c466df7773c7d9d056a55",
+  "task": "T-FULLCHAIN-PROVIDER-OVERLOAD-335",
+  "base_commit": "4113e1875dadd228d8ed75cabcd2ae90644c2384",
   "done": [
-    "Read actual native consumer failure and independent identical-byte TSV/TXT/CSV control in #488. Existing owner streaming UTF-8 and byte binding already supply the correct shared content boundary.",
-    "Removed suffix-based admission while retaining the common streaming UTF-8/byte-binding path, regular workspace-file checks and explicit attachment selection; errors identify the failed entry.",
-    "55 Python owner/remote controls, 8 bundle controls and TypeScript build pass.",
-    "Replayed the exact original failed request against the retained and corrected remote owners: 11 original records received unchanged, 312 TSV components match original JSON, all three jobs and the MPS/source/grants remain unchanged; repeated receiving reuses completed delivery.",
-    "Tracked active theory source 8df802d85 and generator publication 17a20c447: experimental methods retain their complete-product/identity scope, with no additional adoption or scientific claim from text delivery."
+    "Confirmed repeated real PI_AI_ERROR turns carry the same complete provider-overload diagnostic without HTTP status. Existing unknown-error handling stopped the original callers.",
+    "Added exact service-overload recognition to the shared inference-failure owner and a safe typed cause in its existing manifest. Both ordinary-file and Worker consumers retain the original code; current bounded retry owns pacing and exhaustion.",
+    "37 initial shared failure controls and TypeScript build passed, covering actual file-event receiving, Worker manifest schema, adverse classifications, durable delivery and interruption; these checks did not cover Worker-loop exhaustion or its Python receiving.",
+    "Eight adjacent file-consumer tests pass. Original retained provider event replay changes actual caller handling from host_unavailable to research_pending; the original code and exact typed service cause are retained.",
+    "Received the independent P2 finding and reproduced the actual compiled numerical Worker caller running twelve overload follow-ups without exhaustion.",
+    "Added a five-follow-up bound for consecutive Worker inference failures, with successful-turn reset, analysis/pause precedence, unchanged original jobs and operator-action-required manifest disposition. The same compiled probe now stops after five follow-ups.",
+    "50 shared/file tests, 18 selected Worker recovery tests, 29 Python invocation tests and TypeScript build pass on the correction.",
+    "Independently reproduced the corrected five-follow-up Worker manifest becoming research_pending at the Python receiver despite operator_action_required; the outer caller then admitted additional retries.",
+    "The existing receiver now honors operator_action_required independently of the failure class. The existing supervisor preserves this stop across process restart; explicit same-research re-entry remains available. Original cause/code, checked delivery, scientific pause and interruption keep their meaning.",
+    "Added three actual Worker-loop to schema-valid manifest to Python receiver controls for overload, unfinished WebSocket and server failure, including a separate receiver process restart, explicit re-entry and non-exhausted controls. A Python control preserves durable decision precedence.",
+    "53 shared/file controls, 23 selected Worker recovery controls, 94 host/invocation controls and TypeScript build pass. The initial native-preflight test setup lacked required launcher environment; its three subcases passed after setting the qualified Python and work root.",
+    "Concurrent theory remains at reviewed 8df802d85 with clean working state. Its isolated F/R method products keep their complete-category and identity limits; this recovery change adopts no theory method or new scientific capability.",
+    "Integrated main 222c8a44a, including reviewed text delivery PR492. Only coordination files conflicted; preserved 4656 main ledger events and replayed four branch events through its writer. Ten recovery/text-delivery source, schema and test bindings match their respective parents.",
+    "Composed qualification passes 94 host/invocation, 55 file-owner/remote, 53 shared/file bundle and 23 Worker recovery tests (225 total), plus TypeScript build. The actual compiled-loop manifest changes from renewed outer retries on 1afef72c5 to a persisted stop and explicit-only re-entry on this correction."
   ],
   "remaining": [
-    "Publish the qualified text-delivery candidate for independent review; running scientific contexts remain frozen.",
-    "Prepare consistent #485/#489 plus current main for separate actual general-method receiving; #490 remains in independent review.",
-    "Receive current directed-DMRG science and consequential #464/#462 consumers without replacing original inquiries."
+    "Publish the qualified composition and obtain independent review of the exact corrected head before merge or explicitly frozen runtime adoption.",
+    "Keep the current scientific campaign frozen. Explicit operator re-entry inspects original jobs and preserves native context; no automatic code adoption into running studies is claimed.",
+    "Retain broader #335 recovery and #484/#328/#462/#464 scientific obligations at their separate scopes."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Deliver already measured ordinary tabular scientific evidence through the shared UTF-8 text path without suffix recipes or new transport.",
-    "alternative": "#485/#489 and #490 remain in independent review; #464/#462 need scientifically received evidence and actual caller decisions. This bounded shared delivery repair removes a demonstrated interruption while those obligations continue.",
-    "ending_condition": "Original failed tables and mixed records bind and receive unchanged, invalid selections remain rejected with their named cause, and a focused candidate is published.",
-    "next_decision": "Return to scientific evidence receiving and consequential caller use; do not expand the file adapter into a schema registry, archive or scientific scheduler."
+    "selected_outcome": "Carry the existing Worker retry-exhaustion disposition through the shared receiver and persisted caller without launching further automatic inference.",
+    "alternative": "PR492 completed-text delivery is independently reviewed and merged. Scientific comparison and consequential continuation under #464/#462 remain the next full-chain unit.",
+    "ending_condition": "The actual five-follow-up Worker result, schema-valid manifest and Python receiver/supervisor stop together, retain failure cause and original jobs, survive restart and allow only explicit re-entry; publish for independent corrected-head review.",
+    "next_decision": "Receive independent review before adopting the corrected adapter in an explicitly frozen runtime. Do not add blanket retry, account switching or a second supervisor."
   }
 }

@@ -16,10 +16,16 @@ export function inferenceFailure(failure: LlmFailure) {
   const match = failure.code === 'PI_AI_ERROR' && failure.status === undefined
     ? /^WebSocket closed (\d{4})$/.exec(failure.message) : null
   const closeCode = match === null ? null : Number(match[1])
-  const cause = closeCode === null ? undefined : {
+  // This provider overload also arrives without a classified code or HTTP
+  // status. Match the observed complete diagnostic, never a substring that
+  // could reclassify an authentication, quota or unrelated request failure.
+  const overloaded = failure.code === 'PI_AI_ERROR' && failure.status === undefined
+    && failure.message === 'Codex error: Our servers are currently overloaded. Please try again later.'
+  const cause = overloaded ? { kind: 'service_overload' as const } : closeCode === null ? undefined : {
     kind: 'incomplete_response' as const, transport: 'websocket' as const, close_code: closeCode,
   }
-  const retryCode = closeCode !== null && reconnectable.has(closeCode) ? 'TRANSPORT' : failure.code
+  const retryCode = overloaded ? 'SERVER'
+    : closeCode !== null && reconnectable.has(closeCode) ? 'TRANSPORT' : failure.code
   return { code: failure.code, status: failure.status,
     retryable: retry.mode === 'normal' && retry.retryableCodes.includes(retryCode),
     retry_after_ms: failure.providerRetryAfterMs, ...(cause === undefined ? {} : { cause }) }

@@ -742,7 +742,7 @@ qualified study representations, sizes and measurements. The theory-co-reviewed
 [optional self-dual positive-ribbon profile](reports/self-dual-ribbon-receiving-2026-09-16.md)
 now supplies conditional predictions for the unchanged negative-indicator
 presentation through existing consumers. Select it explicitly for fresh
-research inputs; preserve the positive-cup default and historical comparisons.
+research inputs; preserve the positive-cup profile and historical comparisons.
 The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
 handles non-self-dual pointed inputs; its numerical and full-chain receiving
 are complete and its scoped implementation is published in PR #63.
@@ -754,6 +754,13 @@ research needs. Their absence neither invalidates the category nor blocks
 construction research. Reuse the existing interpretation and research-input
 boundaries; the bounded consumer increment is independently reviewed and
 published through #143.
+The [explicit-scope handoff](reports/theory-interpretation-scope-2026-10-23.md)
+removes implicit interpretation from fresh category-run preparation. Direct
+mathematical callers select a profile; existing subject-bound interpretations
+remain reusable. Next, #336 requires actual general-category construction
+choices and consequences, while #495 requires justified physical comparison
+and original proposer use. These duties neither restrict theory to UMTCs nor
+require a general category classifier or complete spin-TQFT reconstruction.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.

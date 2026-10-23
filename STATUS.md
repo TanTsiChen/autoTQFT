@@ -7,19 +7,24 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
-The [command process sampling increment](docs/reports/command-process-sampling-2026-10-21.txt)
-adds optional Linux descendant CPU/RSS observations to the common local/PBS
-cost reader. The initial Linux CI and four bounded native PBS originals cover
-actual confined callers and selected stop controls. Independent review then
-identified three regressions (#435/#438, #436, #437). The repair preserves
-child-only SIGKILL status, rejects non-finite optional records and restores
-mandatory-request isolation; 241 affected tests pass with five platform/optional
-skips. Linux CI includes the newly exposed failures. Fresh site receiving was
-blocked during SSH staging, before submission; the corrected head still needs
-independent review. The broader full-chain gate exposes the unchanged baseline
-assertion tracked in #432. Samples remain distinct from complete payload
-accounting, so #246 stays open and no scientific allocation or stopping policy
-is changed.
+The common execution baseline includes the independently reviewed command-process
+sampling corrections, original identity-result separation, UTF-8 text delivery
+and bounded provider-overload recovery. Their code and receiving increments are
+merged; physical accounting (#246) and remaining original-context recovery (#335)
+retain their scoped obligations. An original directed numerical context has now
+resumed on the current Host with its scientific source and grants unchanged;
+final scientific delivery is still separate.
+
+The [general-entry receiving candidate](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
+composes reviewed #485/#489 method-choice guidance and callers with #493/#494
+retained-state planning/physical-region help. Three fresh general inquiries have
+actual scoped numerical receiving, including autonomous finite-DMRG refinement,
+and all 148 original delivery bindings reopen. The candidate passes 103 focused
+controls and retains the independent reviews and actual help consumers; publication
+and adoption are separate. Method-matched comparison, actual caller continuation
+and proposer consequences under #464/#462/#326/#327 remain open. Supported pointed-
+fermionic prediction consumption is tracked in #495; the original interpreter and
+category proofs retain their existing scopes.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):

@@ -215,6 +215,12 @@ Report existence evidence separately from available topological data and TQFT
 identity. A requested characterization still needs the useful applicable
 measurements after positive existence evidence. State a concrete reason for
 each unresolved requested quantity. If further ED is uninformative or physically
-unaffordable, preserve the supported conclusions and identify the remaining
-uncertainty; neither resource limits nor omitted measurements are physical
-counterevidence.
+unaffordable, distinguish that method's limit from the physical inquiry's end.
+Compare a useful change of geometry or an applicable finite-DMRG preparation
+using the [native MPS notes](mps-operations.md), considering the accuracy, coverage
+and physical length scales it can actually add. Choose and carry out a useful
+feasible step, or explain why the alternatives do not justify continuation.
+Preserve supported conclusions and remaining uncertainty; neither resource
+limits nor omitted measurements are physical counterevidence. Using a different
+solver on the same already-converged finite instance does not remove its
+finite-size effects.

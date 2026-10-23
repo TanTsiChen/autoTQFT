@@ -47,26 +47,25 @@ and supported measurements. Actual job lifecycle and autonomous research need
 their own evidence in addition to method correctness. Current qualification
 belongs in status and its linked receiving reports.
 
-For the project's 2+1D studies of intrinsic topological order, the default research
-order is small-system ED followed by DMRG extensions informed by that evidence.
-ED first investigates low-energy spectra, candidate bands, splitting, exterior
-gaps and size/geometry dependence. This is physical research as well as a
-reference for implementation checks. Inconclusive finite-size evidence can
-motivate DMRG; ED need not establish a phase before the study continues.
-The same numerical research role coordinates the two method modules and reads
-their intermediate diagnostics, uncertainties and retained-state references.
-An ED candidate state count is evidence to investigate, not a required DMRG
-answer. Independent target comparison retains the boundary above.
+For the project's 2+1D studies of intrinsic topological order, the numerical
+research role selects its initial and subsequent methods from the physical
+question, compatible prior evidence, applicable representations and actual
+solve-plus-measurement cost. There is no mandatory ED-first order or ED-to-DMRG
+ladder. Small ED can supply valuable spectral and size/geometry evidence as well
+as an implementation reference. The role coordinates the method modules and
+reads their diagnostics, uncertainties and retained-state references. An ED
+candidate state count is evidence to investigate, not a required DMRG answer.
+Independent target comparison retains the boundary above.
 
 ### Research scale, method choice and stopping
 
-The ordinary study starts with affordable small-system ED, reusing compatible
-qualified history when it exists. Choose a nontrivial geometry and filling that
-test the physical Hamiltonian and the current question; a published production
-size or expected multiplicity is not an initial allocation. Complete small
-spectra provide the strongest local reference. Qualified partial ED at larger
-sizes retains its distinct convergence, state-precision and coverage evidence;
-it is not automatically ground truth merely because the method is called ED.
+Choose an informative initial problem or reuse compatible qualified evidence.
+Its geometry and filling must address the supplied physical Hamiltonian and
+question; a published production size or expected multiplicity is not an
+initial allocation. When practical and relevant, complete small spectra provide
+a strong reference for that finite problem. Qualified partial ED retains its
+distinct convergence, state-precision and coverage evidence; it is not
+automatically ground truth merely because the method is called ED.
 
 For method planning, use the maximum authorized local allocation, bounded by
 actual machine/process capacity. Temporary occupation by other jobs affects
@@ -76,12 +75,11 @@ to change the numerical method. The resource boundary is specified in
 
 Before an expansion, identify the unresolved physical question, the observation
 expected to distinguish alternatives, and the complete solve-plus-measurement
-cost. Choose a further ED size only when that information is worth its cost.
-If the needed scales exceed affordable ED, consider the already qualified DMRG
-path and its observable/geometry applicability. It is legitimate to move to
-DMRG before exhausting all feasible ED sizes. It is also legitimate to retain
-an unresolved conclusion when neither method can answer the question within
-the allocation; method switching does not promise a result.
+cost. Compare useful ED, finite-DMRG and retained-state measurement alternatives
+at the physical scale, geometry and achievable accuracy needed by that question.
+ED exhaustion is not a prerequisite to selecting DMRG. It is legitimate to
+retain an unresolved conclusion when no applicable method can answer the
+question within the allocation; method switching does not promise a result.
 
 Choose the next size from the evidence already obtained. A tentative larger
 geometry and its requirement estimate are planning information, not a promise
@@ -91,8 +89,8 @@ next request. Fixed-bond comparisons across sizes do not establish comparable
 accuracy. This is an adaptive research sequence, not a fixed list of sizes or
 a requirement to finish every possible refinement before exploring geometry.
 
-The same research role carries forward the physical definition, small-size ED
-reference, observed alternatives and numerical limits. DMRG retains distinct
+The same research role carries forward the physical definition, applicable
+references, observed alternatives and numerical limits. DMRG retains distinct
 finite-bond and finite-size checks. A single converged MPS cannot replace ED's
 full-spectrum ground-space count or gap evidence. A change from torus to
 cylinder is an explicit new geometry, not a silent substitute for the same
@@ -151,8 +149,8 @@ research path, withholding evaluator reference sizes and target answers. Cover
 affordable ED continuation, temporary resource contention without a false
 method switch, a needed scale beyond the authorized ED capacity, DMRG
 applicability limits, inconclusive finite-size cases that must remain unresolved,
-and low-value growth that should stop. Match achieved
-states/measurements against qualified small ED and assess the actual decisions.
+and low-value growth that should stop. Compare achieved states/measurements
+with appropriate qualified references and assess the actual decisions.
 Literal literature reproduction remains a separately labeled developer task.
 These are integration/behavior qualification requirements, not a new controller,
 fixed size ladder, method-selection formula or additional role prompt.
@@ -165,7 +163,10 @@ representative sizes that permit full diagonalization for the reference,
 matching the physical Hamiltonian, geometry, boundary conditions, local basis,
 mode order and declared sector. Merely using
 a standard DMRG library or passing its native stopping condition does not
-satisfy this requirement.
+satisfy this requirement. Reuse applicable qualification for an unchanged path;
+this does not require fresh ED before every supported larger calculation.
+Per-result accuracy, coverage and observable checks remain necessary for the
+claims made.
 
 1. **Hamiltonian construction.** Compare the represented MPO with an
    independently assembled ED Hamiltonian in the matched basis, including
@@ -530,14 +531,14 @@ numerical question. Completion of the numerical study does not complete either
 category identification or mathematical verification.
 
 Size planning is sequential scientific reasoning, not a preset ladder or a
-requirement to finish every preflighted instance. Begin with affordable small
-ED or compatible retained evidence. Compare the physical spectral domain,
+requirement to finish every preflighted instance. Select the initial calculation
+or compatible retained evidence for the physical question. Compare the spectral domain,
 filling, commensurability, boundary class, aspect ratio and shortest periodic
 length before interpreting a sequence; fixed-width growth alone does not
 establish a two-dimensional limit. Raw trends can be useful when there are too
-few controlled points for a justified fit. Before a DMRG extrapolation, use
-matched small ED/DMRG calibration or reuse a qualified compatible one, then
-let actual state and observable convergence inform the next request.
+few controlled points for a justified fit. A DMRG path needs applicable matched
+ED/DMRG qualification; a change affecting that qualification needs new controls.
+Actual state and observable convergence informs the next research request.
 
 An unresolved endpoint needs an assessment of useful next work and its complete
 cost. The next calculation need only materially reduce an important
@@ -2224,6 +2225,16 @@ reaches a justified endpoint without a prescribed research route.
 The [development retrospective](../reports/numerical-test-strategy-retrospective-2026-09-26.md)
 records why both boundaries matter: directed successes were overextended into
 autonomy claims, then unfinished E2E became an unnecessary development dependency.
+
+Keep three obligations distinct: matched small-ED controls qualify an affected
+DMRG implementation; an explicitly method-directed question can test actual
+small-ED/finite-DMRG preparation and measurement; a general research question
+leaves the initial and subsequent methods open. A directed test withholds target
+phases, ranks, matrices and successful parameter schedules, but still does not
+qualify autonomous method selection. General method-choice acceptance assesses
+useful actual calculations and justified alternatives or stopping, not DMRG call
+counts. Record the question and role/help source actually received; continuations
+and historical ED-first inquiries retain their original qualification scope.
 
 | Changed claim or behavior | Required evidence | What it does not establish |
 | --- | --- | --- |

@@ -584,6 +584,11 @@ def entropy(state, basis, *, region, n=1, method=None,
             canonical_tolerance=1e-8, trunc_params=None, observer=None):
     """One native entropy of a prepared finite MPS and explicit graded cut.
 
+    region contains integer positions in this state's basis, not the physical
+    (cell, site_name) labels stored in basis.factors. Convert a selected set of
+    labels with basis.indices(factors); after rearrangement use the returned
+    basis for that lookup. The lookup does not qualify the region's topology.
+
     n=1 is von Neumann entropy; other nonnegative n select native Renyi entropy.
     Values are in nats and ignore the nonzero overall state.norm. solve() and
     load() prepare the native tensors once with canonical_form(); prepare any

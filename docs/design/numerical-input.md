@@ -323,8 +323,10 @@ The intended control loop is:
    shapes and solver settings from the scientific question and actual physical
    capacity. Scientific effort and elapsed time may inform whether another
    experiment is useful; a memory estimate is not an effort allowance.
-   Begin with affordable ED or compatible retained evidence; consider qualified
-   DMRG for necessary larger scales when it can answer the selected question.
+   Select initial and subsequent methods from the physical question, compatible
+   retained evidence, applicable representations and actual costs. Useful ED and
+   qualified finite DMRG are alternatives, without a mandatory starting method;
+   implementation qualification remains separate from per-inquiry planning.
    A temporary admission wait alone does not select DMRG. Refresh observations
    before expensive growth;
    coordinate simultaneous jobs so they cannot all claim the same headroom.

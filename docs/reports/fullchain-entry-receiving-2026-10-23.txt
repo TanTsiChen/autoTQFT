@@ -1,0 +1,94 @@
+Full-chain receiving of general numerical entry and retained-state call help
+2026-10-23
+
+This candidate composes the reviewed numerical guidance (#485), full-chain entry
+(#489), native MES planning help (#493) and physical-region lookup help (#494)
+with main c30a1e3be. Scientific changes retain their original ownership. Merge
+conflicts were confined to coordination files; historical ledger events were
+replayed through the committed writer without changing the existing prefix.
+Main's native-operator help link remains present beside the method-choice edit.
+
+General entry and actual receiving
+
+The common role, default question and actual caller permit initial and subsequent
+methods selected for the physical question, available evidence, applicability
+and complete cost. Explicitly directed ED/DMRG inquiries and retained questions
+keep their original conditions. Matched small-ED implementation qualification,
+per-result precision/coverage and finite-size/bond limits remain requirements at
+their respective boundaries; no method dispatcher or compulsory solver ladder
+was added.
+
+The three fresh general inquiries used frozen published composition ddd008b1d:
+- 105 selected ED, recovered the needed exterior candidate, compared boundary,
+  local-order and entropy evidence, and justified a finite conventional conclusion.
+- 211-A selected ED geometries independently. The four-state width exceeds the
+  exterior separation; the received finite chiral candidate is not an isolated
+  topological quartet, a unique category or a complete physical T measurement.
+- 207 selected native finite DMRG and warm refinement through bond dimensions
+  256, 512 and 1024, with actual checkpoint decisions. Native stability flags
+  remain false. Experimental mapped clustered-state MES is separate from these
+  MPS results; the third cut is incomplete and universal S/T remain unresolved.
+
+The numerical owner independently received each scientific scope. Full-chain
+reopened all 39, 58 and 51 original delivery bindings, respectively, and confirmed
+the unchanged producing source. This receives actual method selection and scoped
+scientific work, not the causal effect of wording or the nineteen-input release.
+Original receiving: https://github.com/TanTsiChen/autoTQFT/issues/484#issuecomment-6358061506
+Joint-entry handoff: https://github.com/TanTsiChen/autoTQFT/pull/489#issuecomment-6358067786
+
+Retained-state help
+
+#493 separates native metadata-only planning from physical-basis measurement.
+Its actual retained-state consumer reused the original states; 28 delivered
+bindings and six terminal commands were received. The independent review covers
+the executable example and conserved boson/fermion controls, not state preparation:
+https://github.com/TanTsiChen/autoTQFT/pull/493#issuecomment-6357848230
+
+#494 exposes the existing physical-factor lookup and the need to repeat it on the
+returned basis after rearrangement. The actual consumer recovered the same
+subsystem before and after 18 swaps; native and independent dense/SVD results
+agree. An old-position control measures different sites, rather than detecting an
+entropy defect. Twelve bindings and sixteen independent relations were received:
+https://github.com/TanTsiChen/autoTQFT/pull/494#issuecomment-6358383060
+This is scoped usability, not a statistical reduction in natural mistakes or
+universal geometric applicability. The broader #150 obligation stays open.
+
+Integration checks
+
+All 94 host/invocation tests pass on the combined entry. The two native entropy-
+order/planning controls and seven affected physical-factor/graded-state controls
+also pass: 103 focused tests, without new scientific state preparation. The
+unchanged TypeScript sources build using the qualified locked dependencies.
+Ledger validation and diff checks pass at each integration step. Original
+independent PR reviews and actual scientific receiving retain their scopes.
+The ordinary common development gate also passes, including the bounded
+main-relative privacy scan and source-lifecycle checks. Six key caller and
+scientific source files match their reviewed or received originals exactly.
+
+Remaining full-chain responsibilities
+
+The original directed inquiry 205 has resumed its same native context using the
+reviewed Host from #490. Before re-entry, all fourteen original commands were
+terminal and the caller lock was free. The scientific source, question, grants,
+model and account remained unchanged. The resumed researcher read original work,
+performed further selected science and committed a progress-based review; final
+delivery and numerical receiving remain pending. This is actual Host adoption,
+not closure of all #335 recovery cases or a scientific pass.
+
+Actual source/protocol-matched comparison (#464), objective-preserving caller
+continuation (#462), and consequential proposer feedback (#326/#327) remain
+separate from this entry integration. #333 still owns the complete historical
+proposal denominator. No upstream proposer is invented for fixed benchmarks.
+
+The interpreter-role audit retains qualified conditional predictions and original
+category evidence. #336 now explicitly includes actual selection of interpretation
+and construction role from general NF/NFR; supported pointed-fermionic comparison
+is tracked in #495 with numerical physical-convention and theory co-review.
+General categories need not be modular construction targets. A construction's
+input and intended bulk must be distinguished; prediction compatibility alone
+does not prove realization or uniquely identify a category. Uncommitted theory
+profile-selection work is not implicitly adopted by this candidate.
+
+Release #136 and joint P1-A/P1-R receiving remain open. This increment changes no
+solver, scientific tolerance, target-blind boundary, execution allocation or
+mandatory observable list. ES/PES/counting remain optional auxiliary evidence.

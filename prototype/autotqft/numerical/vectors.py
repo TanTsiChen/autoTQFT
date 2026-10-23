@@ -224,6 +224,11 @@ def schmidt_blocks(states, basis, *, region, indices=None):
 def entropy(states, basis, *, region, indices=None, normalization_tolerance=1e-8):
     """Schmidt quantities of the explicit graded cut, for each supplied ray.
 
+    region contains integer positions in this state's basis. For physical
+    (cell, site_name) labels, use basis.indices(factors), repeating the lookup
+    on the returned basis after rearrangement. These are tensor-factor indices,
+    not the many-body support rows supplied through indices.
+
     Return a dict with ``region``, ``states`` and ``scope``. ``states`` contains
     one observation dict per input column, with both ``entropy_nats`` (von
     Neumann) and ``renyi2_nats`` from the same Schmidt calculation. Select the

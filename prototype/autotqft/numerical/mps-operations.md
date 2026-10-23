@@ -249,6 +249,13 @@ for every study.
 
 ## Regional entropy and rearrangement
 
+`region` contains integer positions in the retained `ProductBasis`.
+`basis.factors` contains physical `(cell, site_name)` labels instead; convert a
+physical selection with `region = basis.indices(physical_factors)`. After a
+rearrangement, repeat the lookup on the returned basis. This is a coordinate
+lookup, not a judgment of TEE/MES geometry; see the
+[physical-coordinate notes](entanglement.md#physical-coordinates-in-numerical-calls).
+
 `mps.entropy(psi, basis, region=...)` returns one `entropy_nats` and the actual
 `method`; `n=1` selects von Neumann entropy, `n=2` selects Renyi-2. A nonzero
 overall `psi.norm` cancels from this normalized-ray quantity. No entropy spectrum

@@ -3423,6 +3423,17 @@ claim that every normal socket closure is a network outage. Protocol, payload,
 policy, authentication and unclassified failures remain actionable. The
 adapter preserves the original code and typed closure cause without retaining
 raw provider diagnostics or changing the external provider implementation.
+The exact unclassified Codex service-overload diagnostic likewise retains a
+typed `service_overload` cause and uses the existing bounded server-error retry
+path. An explicit conflicting status, authentication/quota code, decorated
+message or other unclassified diagnostic does not acquire that retry authority.
+The original `PI_AI_ERROR` code is preserved; no HTTP status is invented.
+The retained numerical Worker caller also stops after five automatic follow-ups
+in one consecutive inference-failure streak. A successful turn resets that
+streak; a committed analysis or research pause takes precedence over exhaustion.
+Exhaustion records that operator action is required, retaining the native cause
+and original jobs. This bounds failed inference, not scientific research turns
+or the lifetime of accepted commands.
 
 For explicitly retryable inference errors, this caller retains the consecutive
 failure count and next retry time in `continuation.json`. Repeated failures

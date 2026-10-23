@@ -1,24 +1,20 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-METHOD-CHOICE-484",
-  "base_commit": "c6f532d0daf657fd3b1c466df7773c7d9d056a55",
+  "task": "T-GENERAL-METHOD-CONSUMER-484",
+  "base_commit": "e89972dac45bcc52ce6d14ac6cbcf82e80ff1442",
   "done": [
-    "Reviewed the numerical guidance in #485 and traced the general question through Host.prepare, original-episode re-entry and caller continuation. The remaining mandatory ED start is in the host default question.",
-    "Preserved the running directed DMRG campaign and original scientific continuations on their frozen sources. General-method changes are isolated from them.",
-    "Corrected the ordinary default question and actual numerical-role prompt without prescribing a starting solver. Explicit general and directed questions remain unchanged.",
-    "All 93 host/invocation tests pass with the built native adapter and configured caller environment. Three question variants reach initial and continued callers unchanged even after the default is changed. The explicit full-chain development selection and TypeScript build pass.",
-    "Prepared a composition of independently reviewed #485/#489 with current main, including merged #487 native-operator guidance. Only ledger/checkpoint conflicts required resolution; main ledger remains the prefix and four incoming events are replayed through the writer.",
-    "On the composed source, 93 actual host/invocation tests and TypeScript build pass; seven reviewed source/protocol/help/test files remain byte-identical and the common README combines both scoped changes."
+    "Composed the reviewed general entry with native MES planning, bounded provider-overload recovery and ordinary UTF-8 delivery. Only ledger/checkpoint conflicts occurred; all incoming events were replayed through the committed writer.",
+    "Eighteen affected caller, protocol, help and test files are byte-identical to their selected qualification heads. No new numerical executable algorithm, policy or default is introduced.",
+    "Composition validation passes: 93 host/invocation controls, 55 direct/remote file controls, 50 DSH controls and TypeScript build. Native MES controls and actual retained-state consumer qualification are reused from their identical scientific/help source. Initial local invocations omitted required launcher environment settings; corrected qualified invocations pass without source edits."
   ],
   "remaining": [
-    "Publish this frozen common candidate for numerical receiving, preserving independent PR review and actual fresh general-method qualification as separate obligations.",
-    "Receive fresh general-method decisions and useful scientific effects independently of the ongoing explicitly directed DMRG campaign.",
-    "Keep #484/#357, #328/#155, #462/#464 and release #136 open for their actual scientific and consumer obligations."
+    "Freeze the composed source and run the three standard-input general-method consumers through the existing qualified execution owner and native Host caller.",
+    "Receive actual state quality, low-space coverage, applicable measurements and scientific choices; an ED or reuse/stop choice is not a failure merely because DMRG was available.",
+    "Keep directed method qualification, general method choice, whole-chain result consumption and release #136 distinct. Existing frozen research is not reclassified."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Make ordinary numerical research choose initial and subsequent methods from its scientific question and evidence while preserving directed capability tests and original study conditions.",
-    "alternative": "Another large study or a new execution retry layer would not repair the known entry mismatch. The existing scientific tasks can progress unchanged; confirmed provider-overload interruptions use their existing caller recovery.",
-    "ending_condition": "Actual preparation and continuation controls pass on a consistent numerical/full-chain source, and the reviewed increment is published without claiming autonomous behavior from scripted controls.",
-    "next_decision": "Use the separate directed campaign and scoped autonomous controls to receive useful preparation, measurement and downstream decisions. No solver ladder or model-specific policy."
+    "selected_outcome": "Useful autonomous method selection and preparation/measurement under the corrected general role, with unresolved families and a conventional control.",
+    "alternative": "Another directed DMRG suite would not test the corrected ordinary entry. Reuse its actual receiving and repair observations while qualifying general behavior independently.",
+    "ending_condition": "Actual scientific decisions and outputs are independently received, or concrete remaining capability failures are reproduced and assigned; launch and honest unresolved reports alone do not establish positive capability."
   }
 }

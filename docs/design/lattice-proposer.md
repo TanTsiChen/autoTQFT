@@ -365,6 +365,66 @@ feedback responsibility for completion, exact verification and identity results.
 There is no required scientific main agent spanning these contexts; deterministic
 code routes checked artifacts between roles.
 
+### Conditional fermion-orbit comparison
+
+The ordinary-file comparison role can use
+[`fermion_orbit_comparison`](../../prototype/autotqft/realization/comparison_program.py)
+for the already supported pointed unitary super-modular interpretation. It takes
+the checked original prediction and ordinary binary64 arrays, without a legacy
+study, Worker or numerical execution. It leaves the older bosonic-only comparison
+scope unchanged; a fermionic prediction is not converted into a bosonic one.
+
+Supply only the observations being compared: square `s`, a vector of
+`twist_squares`, or both. Squared twists must already have a justified physical
+meaning and vacuum-relative framing. The function does not square raw overlaps,
+identify spin-sector maps or remove a measured phase. An unqualified twist
+route does not prevent an independently justified S comparison.
+
+The `correspondence` names one original target representative from each fermion
+orbit in measured order and explains the proposed physical basis/vacuum. Either
+member of an orbit is permitted. An optional `s` block gives the direction,
+normalization and independent physical interpretation, including cycles,
+spin/parity and phase conventions. An optional `twist_squares` block gives its
+direction and physical interpretation. Omit a block when that correspondence
+is unresolved. These descriptions are recorded hypotheses, not automatically
+verified premises or a fixed measurement bundle.
+
+```python
+from autotqft.realization.comparison_program import fermion_orbit_comparison
+
+result = fermion_orbit_comparison(
+    prediction,
+    s=observed_s,
+    correspondence={
+        "representatives": target_representatives_in_measured_order,
+        "basis": basis_and_vacuum_hypothesis,
+        "s": {
+            "direction": measured_direction,
+            "normalization": "unitary_fermion_orbits",
+            "physical_interpretation": cycle_spin_and_phase_justification,
+        },
+    },
+)
+```
+
+`unitary_fermion_orbits` compares with the producer's reduced S.
+`normalized_super_modular_parent` instead compares with that S divided by
+`sqrt(2)`, the representative block of the full degenerate parent; it does not
+refer to a modular extension. The prediction is expressed in the supplied
+convention. Original measured values are not rescaled, relabelled, rephased or
+repaired. Forward/inverse choices are supplied independently for each operation;
+they are never selected by minimizing a target discrepancy.
+
+Results retain each supplied observation, the conditional prediction and complex
+entry differences. Missing conventions, incompatible dimensions and unavailable
+prediction arithmetic remain explicit. An optional discrepancy tolerance is not
+a numerical error bar or phase-acceptance threshold. Preserve results for all
+retained physical and label hypotheses; do not report only the best match.
+Orbit counts and normalizations supply no ground-space/TEE prediction, and
+matching reduced S and squared twists does not identify a full spin TQFT,
+invertible sector, charge response or unique physical phase. The local fermion
+alone supplies no fractionalized-order evidence.
+
 ### Per-round evidence and continuation
 
 The independent comparison freezes a candidate `summary` alongside every scoped

@@ -458,7 +458,9 @@ class Host:
             'Compare the original numerical observations and assessment with the separately supplied '
             'category and any conditional TQFT interpretation. Read the actual assumptions and '
             'geometry before matching data. This is independent target-aware comparison, not new '
-            'numerical evidence. No new solves. Preserve supported alternative physics and '
+            'numerical evidence. Optional finite-quantity helpers are documented in '
+            'autotqft.realization.comparison_program; their conditional comparisons do not '
+            'establish physical correspondence. No new solves. Preserve supported alternative physics and '
             'unresolved classification. Do not promote finite evidence to proof or treat absent '
             'or inapplicable measurements as refutation. Cite original files and deliver a report.')
         if comparison['status'] != 'delivered':

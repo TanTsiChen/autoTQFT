@@ -52,6 +52,7 @@ from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import verbs as VERBS, kit as KIT
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import tqft as TQFT
 from autotqft.evidence import category as CATEGORY_PROOF
 from autotqft.evidence import category_record as RECORD
 
@@ -3543,7 +3544,7 @@ def construct(parameters):
                         self.assertEqual(selected, {key: expected_input for key in selected_inputs})
                         self.assertIn('"not_computed"', category_input.render_category_input(exported))
                         selected, root = category_handoff.select_category(category_run=tmp, validation=1)
-                        self.assertEqual(root, category_root)
+                        self.assertEqual(root, category_root.resolve())
                         self.assertEqual(selected["validation"]["ordinal"], 1)
                         self.assertTrue(selected["validation"]["complete_category_input_ready"])
                         self.assertIsNone(selected["validation"]["identity"])
@@ -3558,10 +3559,12 @@ def construct(parameters):
                         self.assertEqual(inventory["disposition"], "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED")
                         self.assertIsNone(inventory["identity"])
                         self.assertEqual(operator_program.transitions_for(inventory)[1]["transition"], "lattice_task")
-                        unavailable = category_handoff.prepare_category_run_task(task, run_root=tmp, validation=1, brief=brief)
+                        unavailable = category_handoff.prepare_category_run_task(
+                            task, run_root=tmp, validation=1, brief=brief, profile=TQFT.PROFILE)
                         self.assertEqual(unavailable["status"], "interpretation_unavailable")
                         ready = category_handoff.prepare_category_run_task(
-                            task, run_root=tmp, validation=1, brief=brief, allow_uninterpreted=True)
+                            task, run_root=tmp, validation=1, brief=brief,
+                            profile=TQFT.PROFILE, allow_uninterpreted=True)
                         self.assertTrue(ready["task_created"])
                         _, files, _ = lattice_task.read_task(task)
                         self.assertEqual(json.loads(files["category.json"]), exported)

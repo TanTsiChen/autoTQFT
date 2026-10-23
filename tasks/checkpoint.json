@@ -1,24 +1,21 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-WORKSPACE-JOB-NAMES-469",
-  "base_commit": "9206db29d3151735513cf57e5e97cb61b5beb8e3",
+  "task": "T-SHARED-CLUSTER-ADMISSION-346",
+  "base_commit": "e273e4f46d1c0d2fd0f6e2657187e7367fdc334b",
   "done": [
-    "PR455 merged after independent reviews, unchanged-code integration, five composed preflight controls and passing common/remote checks; issue452 closed.",
-    "Reproduced naming responsibility mismatch from actual numerical trajectory; selected canonical workspace identity at adapter boundary. Two real local-workspace controls pass with shared admission, reconnect, changed-command refusal and owner-scoped stop.",
-    "Numerical PR467 merged at502e12cbf after two independent reviews, unchanged reviewed numerical bytes,13 integrated controls and passing common/remote checks. Broader463, other numerical PRs and theory461/465 remain separate.",
-    "141 hosted tests and130 of133 direct execution tests pass (three platform skips); native DSH build and20 affected DSH tests pass. The original two-workspace collision is reproduced on the base. Four new portable controls are selected in existing PBS CI.",
-    "Reproduced both PR470 review defects and repaired the shared responsibility: local request lookup uses the executor publication lock; unavailable named PBS lookup retains its caller identity. Seven focused controls and original reproduction probes now pass, including incomplete-original refusal.",
-    "Corrected-source broad validation passes321 Python controls with three platform skips, all20 affected DSH tests and the DSH build. Three new adverse controls are selected in existing CI; original independent reproducers now execute each command once.",
-    "The remaining absent-original inspect/stop/adjust reply variant is reproduced and repaired; all145 hosted Python tests and six focused recovery controls pass. The new composed absence control is selected in CI. Frozen scientific jobs remain unchanged.",
-    "PR470 merged at9206db29d after independent final review, unchanged reviewed code,145 hosted Python controls,20 DSH controls/build and passing publication/CI checks; issue469 closed. Shared-execution delivery is complete. PR461 guidance also merged; unrelated scientific qualification remains open."
+    "Issue #480 has a reproduced operator-assessment mode mismatch: exclusive physical checks and shared native checks in two deployment observations. The configured policies and ordinary submission owner already use shared per-command demand.",
+    "Corrected deployment guidance uses the same authorized sharing mode and actual command demand at both capacity boundaries; original scientific sources and callers are unchanged.",
+    "Seven existing physical/native/hosted controls pass. Two bounded real shared PBS commands in distinct queues completed with exit 0, each retaining 1 CPU and 64 MiB; five and four resident processes remained visible at startup. No production execution implementation changed."
   ],
   "remaining": [
-    "Continue full-chain scientific receiving under462/464 with numerical463,357,328; do not repeat existing investigations or alter frozen jobs."
+    "Publish and independently review the shared deployment guidance; numerical owner receives the corrected capacity assessment when preparing remaining research.",
+    "Numerical owner continues remaining fresh inputs and scientific receiving; whole-chain release and broader #346 obligations remain open."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove a demonstrated shared-execution obstruction to concurrent independent research.",
-    "alternative": "Another scientific solve would duplicate active numerical campaigns while leaving this reusable execution defect.",
-    "ending_condition": "One reviewed adapter repair with actual concurrent/reconnection controls and retained original identities; no new scheduler or per-study capacity pools.",
-    "next_decision": "Return to consequential numerical/comparison/proposer receiving and the pending finite-MPS delivery review."
+    "selected_outcome": "Remove the unintended empty-host prerequisite from expansion of shared numerical research.",
+    "whole_path_value": "Use qualified available capacity for the next research command without changing scientific inputs, solver behavior or maintaining a second placement owner.",
+    "alternative": "Additional #462 feedback receiving remains useful but does not address the currently demonstrated deployment throughput refusal.",
+    "ending_condition": "Trace the incorrect call, correct its use and shared guidance, receive actual shared admission with resident work and preserved refusal controls.",
+    "reconsideration": "If ordinary submission diverges from the intended sharing mode, repair that shared owner before further deployment; do not assume a core defect from an operator diagnostic."
   }
 }

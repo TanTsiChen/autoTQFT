@@ -377,6 +377,17 @@ unqualified resident processes and remain within the idle CPU allowance; a
 shared command needs sufficient CPU and memory headroom. All modes check
 coverage, freshness, identity and pressure.
 
+Deployment and campaign expansion must use the same declared sharing mode for
+physical and native eligibility. An `exclusive` physical check combined with a
+`shared` native check incorrectly excludes occupied hosts that have capacity
+for the next shared command. Resident processes remain observed; their presence
+alone is not a shared-capacity refusal. Use the command's memory and CPU demand,
+not whole-host idleness or an estimate for all future work in a research episode.
+The configured default is the first permitted `sharing_modes` entry; an explicit
+mode must be permitted by that profile. Site observations do not reserve capacity
+or qualify an unspecified future command. Ordinary `submit` reobserves and checks
+both kinds of capacity with the same request, including after deployment checks.
+
 `cpu_headroom_cores` is additional unused physical CPU capacity required after
 the declared command demand; it is distinct from the small idle-measurement
 allowance. CPU and memory headroom are checked at placement and again at actual

@@ -2778,3 +2778,21 @@ modules build unchanged; the largest, `B905L_R67_SharpCounter`, takes about 30 m
 modules build after two port fixes (a `ZMod 2` case split, and `simp` made `try`).
 `#print axioms` for all 24 theorems lists only standard axioms (`window_rigid_deficiency`:
 `propext`, `Quot.sound`).
+
+## Round 69: a tight case-(i) action with trivial toral part; the c = 24 window (2026-10-23)
+
+* `B905L_R69_T0E5Data`, `B905L_R69_T0E5`: an explicit type-zero `F₂⁵` action on `E8` with
+  trivial toral part (`t = 0`, `e = 5`). It falls in case (i) (not minus-rigid) and attains
+  `8r = 5c` (`case_i_toral_trivial_sharp`). Any small-toral-rank bound in case (i) must
+  therefore be exactly tight on it.
+* `B905L_R69_Window`: the `c = 24` window as an explicit finite set. It has 154 points `(δ, e)`,
+  28 of them minus-rigid (`window24_card`, `window24_rigid_card`). Every point has `r ≥ 16`, and
+  the smallest is `(δ, e) = (2, 6)`.
+* Exploratory Python searches on `A1²⁴`, `D4⁶`, `A2¹²` and `A3⁸` (sign changes on root frames
+  plus a toral part) found at most `r = 15 = 5c/8` and nothing above `5c/8`. They are heuristic,
+  not exhaustive. `ClassSpanLeOne` cannot hold for every class (R67's L4/L5), so the δ = 2
+  route needs only one of the two odd classes to span at most one dimension; that remains open.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all three
+modules build unchanged (`B905L_R69_T0E5Data` takes about 55 minutes). `#print axioms` for all
+13 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.

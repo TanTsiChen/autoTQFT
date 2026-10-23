@@ -455,6 +455,33 @@ supervise(step, state, follow=count > 0)
                 self.assertNotIn('failure', pending)
                 (run/'pending.json').unlink()
 
+    def test_worker_operator_action_preserves_failure_and_durable_decisions(self):
+        run = self.root/'worker-action'; run.mkdir()
+        manifest = run/'autotqft-dsh-run.json'
+        for retryable in (True, False):
+            failure = {'code': 'PI_AI_ERROR', 'retryable': retryable,
+                       'recovery': 'operator_action_required'}
+            original = json.dumps({'body': {'terminal': {'state': 'failed'},
+                'session': {'turn_end_kind': 'error', 'inference_failure': failure}}})
+            manifest.write_text(original)
+            with self.subTest(retryable=retryable):
+                result = invocation.returned(run, 1)
+                self.assertEqual(result['status'], 'host_unavailable')
+                self.assertEqual(result['failure'], {**failure, 'kind': 'error'})
+                self.assertNotIn('review_at', result)
+                self.assertEqual(invocation.returned(run, 1, delivered=True)['status'], 'delivered')
+                self.assertEqual(invocation.returned(run, 130, delivered=True)['status'], 'host_interrupted')
+                (run/'pending.json').write_text('{"reason":"Review original work", "review_at":1010}')
+                pending = invocation.returned(run, 1)
+                self.assertEqual(pending['status'], 'research_pending')
+                self.assertNotIn('failure', pending)
+                (run/'pending.json').unlink()
+                self.assertEqual(manifest.read_text(), original)
+        body = json.loads(original)
+        body['body']['terminal']['state'] = 'interrupted'
+        manifest.write_text(json.dumps(body))
+        self.assertEqual(invocation.returned(run, 0, delivered=True)['status'], 'host_interrupted')
+
     def test_pending_survives_native_shutdown_failure_and_never_becomes_delivery(self):
         run = self.root / 'run'
         run.mkdir()

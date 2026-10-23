@@ -1,32 +1,22 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-NATIVE-MPS-OBSERVABLES-486",
-  "base_commit": "5e784ee8d5b1ecdfee1e08bf72f63eaa5c99a93d",
+  "task": "T-FULLCHAIN-PROVIDER-OVERLOAD-335",
+  "base_commit": "4113e1875dadd228d8ed75cabcd2ae90644c2384",
   "done": [
-    "Traced repeated local-density argument failures in two independent actual finite-DMRG inquiries and the historical #119 control. Reproduced NumPy matrix/list rejection on native hard-core-boson and fermion sites.",
-    "Clarified the existing native MPS help and discovery link. Native Site registration, charge checks, physical basis/order and JW semantics remain their existing owners; no solver or measurement wrapper changed.",
-    "New retained-state native measurement control passes for five physical local-space configurations, including complex spin operators, conserved bosons/fermions and JW correlations against explicit physical matrices.",
-    "All 49 affected state/measurement tests and the ordinary common development gate pass; no skips or altered solver tolerances.",
-    "Published PR #487 at scientific head 04fff2f4c813f94a46be193bce342aef64074eba. The repeated operator-argument error was later observed in eight frozen directed inquiries; their original jobs were not restarted.",
-    "A real retained-state agent consumer used the corrected help and native Site.add_op with charge/JW conventions. It measured a 12-mode fermion MPS without another solve; native versus explicit original-vector differences were 2.22e-16 for density and 3.17e-16 for all 144 one-body entries. Five delivered bindings, charge, Hermiticity and CAR relations were received, and original state bytes were unchanged.",
-    "The consumer completed original inspection, measurement and report rendering through three ordinary remote commands. Its first finish exposed an unrelated TSV attachment restriction; the report and full JSON values then delivered. This shared handoff issue is separately tracked by #488 and is not claimed fixed here.",
-    "Independent full-chain review received scientific head 79ed0d1de: 49 affected tests pass, five delivered bindings and retained density/correlation relations checked. Integrated the reviewed ES clarification from #483; native measurement implementation and tests remain unchanged."
+    "Confirmed repeated real PI_AI_ERROR turns carry the same complete provider-overload diagnostic without HTTP status. Existing unknown-error handling stopped the original callers.",
+    "Added exact service-overload recognition to the shared inference-failure owner and a safe typed cause in its existing manifest. Both ordinary-file and Worker consumers retain the original code; current bounded retry owns pacing and exhaustion.",
+    "All 37 focused shared failure controls and TypeScript build pass, including actual file-event to Python continuation and Worker manifest consumption, adverse statuses/codes/messages, durable delivery, interruption and retry exhaustion.",
+    "Eight adjacent file-consumer tests pass. Original retained provider event replay changes actual caller handling from host_unavailable to research_pending; the original code and exact typed service cause are retained."
   ],
   "remaining": [
-    "Publish and merge the resolved integration after the ordinary gate. Shared TSV delivery #488 and broader scientific receiving remain separate.",
-    "Receive ongoing directed-DMRG and method-choice work separately; this retained-ray consumer does not qualify new state preparation, larger manifolds, modular extraction or release #136."
+    "Publish the tested shared change for independent review; no real-provider automatic recovery or scientific acceptance is claimed by record replay.",
+    "Keep the current scientific campaign frozen. Explicit operator re-entry inspects original jobs and preserves native context; no automatic code adoption into running studies is claimed.",
+    "Retain broader #335 recovery and #484/#328/#462/#464 scientific obligations at their separate scopes."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Make the native local-observable boundary discoverable after a demonstrated recurring generated-script error.",
-    "whole_path_value": "Avoid dropping measurement evidence or repeating completed state preparation because of an avoidable operator-argument mismatch.",
-    "alternative": "Further progress-only polling or another large state solve would not repair this reproduced cross-family usability gap; original scientific campaigns continue independently.",
-    "ending_condition": "Native physical controls, corrected on-demand help, actual retained-state agent use and independent review at this bounded scope.",
-    "reconsideration": "A state or operator mismatch needs scientific diagnosis; do not introduce auto-conversion, operator inference, compatibility aliases or physical verdict gates."
-  },
-  "retention": {
-    "scientific_source": "04fff2f4c813f94a46be193bce342aef64074eba, qualified existing numerical environment",
-    "evidence": "Existing numerical-native-observables work-unit records retain focused output, original command receipts, selected generated script, five delivered bindings and receiving results.",
-    "state_lifecycle": "Original small MPS stayed read-only with its campaign owner; no state or environment copy was created. Focused caller has delivered. Ordinary temporary native-test states were removed by test cleanup.",
-    "remaining_dependency": "Independent scoped review; no new permanent state-retention rule or change to the running full-chain campaign."
+    "selected_outcome": "Recover the demonstrated explicit provider overload through the existing bounded same-research caller instead of stopping high-throughput scientific work.",
+    "alternative": "The TSV delivery issue #488 has a successful full-value JSON workaround and is not the current continuity blocker; the general-method entry increment is already published as #489.",
+    "ending_condition": "The exact retained diagnostic and both shared consumers preserve typed cause, original context policy and bounded retries, with unknown/permission failures still requiring action; publish a focused reviewed candidate.",
+    "next_decision": "Receive independent review before adopting the corrected adapter in an explicitly frozen runtime. Do not add blanket retry, account switching or a second supervisor."
   }
 }

@@ -11,6 +11,18 @@ import { numericalTurnOutcome } from '../src/run-surface.js'
 
 afterEach(() => vi.unstubAllEnvs())
 
+const overload = 'Codex error: Our servers are currently overloaded. Please try again later.'
+
+it('retains an explicit unclassified service overload without inventing a status', () => {
+  const failure = { code: 'PI_AI_ERROR', message: overload, providerRetryAfterMs: 120000 }
+  expect(inferenceFailure(failure)).toEqual({ code: 'PI_AI_ERROR', status: undefined, retryable: true,
+    retry_after_ms: 120000, cause: { kind: 'service_overload' } })
+  expect(numericalTurnOutcome('error', failure)).toBe('failed')
+  expect(numericalTurnOutcome('completed', failure)).toBe('completed')
+  expect(numericalTurnOutcome('aborted', failure)).toBe('interrupted')
+  expect(JSON.stringify(inferenceFailure(failure))).not.toContain(overload)
+})
+
 it.each([1000, 1001, 1005, 1006, 1011, 1012, 1013, 1014])('retains unfinished response closure %i', closeCode => {
   const failure = { code: 'PI_AI_ERROR', message: `WebSocket closed ${closeCode}`, providerRetryAfterMs: 120000 }
   expect(inferenceFailure(failure)).toEqual({ code: 'PI_AI_ERROR', status: undefined, retryable: true,
@@ -23,7 +35,9 @@ it.each([1000, 1001, 1005, 1006, 1011, 1012, 1013, 1014])('retains unfinished re
 it.each([1002, 1003, 1007, 1008, 1009, 1010, 1015, 3000, 3003, 4000])('preserves actionable closure %i', closeCode => {
   const failure = { code: 'PI_AI_ERROR', message: `WebSocket closed ${closeCode}` }
   expect(inferenceFailure(failure).retryable).toBe(false)
-  expect(inferenceFailure(failure).cause?.close_code).toBe(closeCode)
+  expect(inferenceFailure(failure).cause).toEqual({
+    kind: 'incomplete_response', transport: 'websocket', close_code: closeCode,
+  })
   expect(numericalTurnOutcome('error', failure)).toBe('unavailable')
 })
 
@@ -36,13 +50,24 @@ it.each([
   { code: 'PI_AI_ERROR', message: 'WebSocket closed 1009 message too big' },
   { code: 'PI_AI_ERROR', message: 'Other error: WebSocket closed 1000' },
   { code: 'PI_AI_ERROR', message: 'pi-ai deferred response is not supported' },
+  { code: 'AUTH', message: overload },
+  { code: 'QUOTA_EXCEEDED', message: overload },
+  { code: 'INVALID_REQUEST', message: overload },
+  { code: 'PI_AI_ERROR', message: overload, status: 403 },
+  { code: 'PI_AI_ERROR', message: 'Other error: ' + overload },
+  { code: 'PI_AI_ERROR', message: overload + ' Account unavailable.' },
+  { code: 'PI_AI_ERROR', message: 'The researcher says the servers are overloaded.' },
 ])('does not invent retry authority for $code / $message', failure => {
   expect(inferenceFailure(failure).retryable).toBe(false)
   expect(inferenceFailure(failure).cause).toBeUndefined()
   expect(JSON.stringify(inferenceFailure(failure))).not.toContain(failure.message)
 })
 
-it('uses the retained native event in continuation while preserving durable decisions', () => {
+it.each([
+  { failure: { code: 'PI_AI_ERROR', message: 'WebSocket closed 1000' },
+    cause: { kind: 'incomplete_response', transport: 'websocket', close_code: 1000 } },
+  { failure: { code: 'PI_AI_ERROR', message: overload }, cause: { kind: 'service_overload' } },
+])('uses $cause.kind in bounded continuation while preserving durable decisions', ({ failure, cause }) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python) throw new Error('Set the qualified Python for the continuation consumer.')
   const root = mkdtempSync(join(tmpdir(), 'inference-event-'))
@@ -55,7 +80,6 @@ it('uses the retained native event in continuation while preserving durable deci
     tools: { register: vi.fn() }, systemPrompt: { section: vi.fn() } }
   try {
     apply(ctx as unknown as Context)
-    const failure: LlmFailure = { code: 'PI_AI_ERROR', message: 'WebSocket closed 1000' }
     onEvent!(null, { type: 'turn/end', data: { reason: { kind: 'error', error: failure } } })
     expect(JSON.parse(readFileSync(join(root, 'turn.json'), 'utf8'))).toEqual({ kind: 'error', ...inferenceFailure(failure) })
     const script = `
@@ -64,7 +88,7 @@ import json,signal,sys,time
 from autotqft.realization import research_invocation as owner
 root=Path(sys.argv[1]); result=owner.returned(root,1,.05)
 assert result['status']=='research_pending',result
-assert result['failure']['cause']['close_code']==1000,result
+assert result['failure']['cause']==json.loads(sys.argv[2]),result
 assert result['retry_delay_seconds']==.05,result
 assert owner.returned(root,1,delivered=True)['status']=='delivered'
 assert owner.returned(root,-signal.SIGTERM,delivered=True)['status']=='host_interrupted'
@@ -77,9 +101,9 @@ for i in range(3):
  previous=owner.inference_backoff(owner.returned(root,1,.05),previous,max_retries=2,max_delay_seconds=1)
 assert previous['status']=='host_unavailable',previous
 assert previous['inference_retry']['failures']==3
-assert previous['failure']['cause']['close_code']==1000
+assert previous['failure']['cause']==json.loads(sys.argv[2])
 `
-    execFileSync(python, ['-B', '-c', script, root], { env: { ...process.env,
+    execFileSync(python, ['-B', '-c', script, root, JSON.stringify(cause)], { env: { ...process.env,
       PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
@@ -89,6 +113,7 @@ it('validates shared failure fields at the actual Worker manifest boundary', () 
   if (!python) throw new Error('Set the qualified Python for the Worker contract.')
   const failures: LlmFailure[] = [
     { code: 'PI_AI_ERROR', message: 'WebSocket closed 1012', providerRetryAfterMs: 80 },
+    { code: 'PI_AI_ERROR', message: overload, providerRetryAfterMs: 80 },
     { code: 'SERVER', status: 503, message: 'Provider unavailable' },
     { code: 'AUTH', status: 401, message: 'Private provider diagnostic' },
     { code: 'QUOTA_EXCEEDED', message: 'Private provider diagnostic' },
@@ -108,6 +133,11 @@ for record in json.loads(sys.argv[1]):
  manifest['body']['session']['inference_failure']=record
  result=worker.dispatch('validate_run_manifest', {'manifest':manifest})
  assert result['conforms'],result
+ if 'cause' in record:
+  original=record['cause']
+  record['cause']={**original,'raw_message':'Private diagnostic must not be retained'}
+  assert not worker.dispatch('validate_run_manifest', {'manifest':manifest})['conforms']
+  record['cause']=original
  record['raw_message']='Private diagnostic must not be retained'
  assert not worker.dispatch('validate_run_manifest', {'manifest':manifest})['conforms']
 `, JSON.stringify(records)], { env: { ...process.env,

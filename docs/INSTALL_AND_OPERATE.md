@@ -2683,8 +2683,13 @@ retained validation ordinals. `AUTOTQFT_CATEGORY_RUN` names that run and
   --output "$AUTOTQFT_WORK/lattice-task-01"
 ```
 
-Success produces a normal lattice-proposer task with complete category data,
-a separately checked interpretation and the original category-run feedback.
+This explicit-profile example produces a normal lattice-proposer task with
+complete category data, a separately checked interpretation and the original
+selected category-run feedback. Omit `--profile` to prepare category input
+without interpretation; no narrow default is selected. Use `--interpretation`
+instead to reuse an existing subject-bound interpretation without recomputing
+it; supplying both options is an input error. The direct mathematical Python
+APIs also require an explicit `profile` keyword.
 For a compatible complete V4 input with nontrivial associator or imaginary
 braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
 The strict profile and its historical interpretation remain available.
@@ -2702,7 +2707,7 @@ before selecting it for a study. A profile is not inferred from a category name.
 `--profile self-dual-scalar-positive-ribbon@v1` additionally admits either
 normalized self-dual indicator sign under the reviewed identity-metric unitary
 premises. It retains those indicators and the complete category proof binding;
-the default and earlier profile outputs stay unchanged. See the
+the positive-cup profile and earlier outputs stay unchanged. See the
 [optional-profile receiving](reports/self-dual-ribbon-receiving-2026-09-16.md).
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an

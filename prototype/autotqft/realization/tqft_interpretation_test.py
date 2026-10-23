@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.verification.tqft import (
-    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE,
+    PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE,
     FERMIONIC_POINTED_PROFILE, MATRIX_PROFILE,
     derive_pointed, derive_self_dual,
     pointed_v4_genus_dimension)
@@ -196,6 +196,42 @@ class FermionicPointedInterpretationTest(unittest.TestCase):
             self.assertEqual(label((x+y)%3,(e+h)%2), (label(x,e)+label(y,h))%6)
             self.assertEqual(label(x,e)*label(y,h)%6, (4*x*y+3*e*h)%6)
 
+    def test_reduced_normalization_and_orientation_are_not_free_fit_choices(self):
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        spec = cyclic_sixth_root_presentation()
+        data = self.interpret(spec)['derived_data']
+        mirror = self.interpret(cyclic_sixth_root_presentation(k=5))['derived_data']
+        field = sp.QQ.algebraic_field(sp.exp(2*sp.pi*sp.I/24))
+        decode = lambda raw: field.from_sympy(exact.decode(raw))
+        reduced = data['reduced']
+        reps, q = reduced['representatives'], len(reduced['representatives'])
+        r = lambda a, b: (field.one if '0' in (a, b) else
+                         decode(spec['R'][f'{a}|{b}|{(int(a)+int(b))%6}']))
+        sqrt_rank = field.from_sympy(sp.sqrt(len(spec['labels'])))
+        rows = [[decode(v) for v in row] for row in reduced['normalized_S']]
+        for i, a in enumerate(reps):
+            full_norm = field.zero
+            for j, b in enumerate(reps):
+                # Our declared orientation is inverse monodromy. Restricting
+                # the full degenerate S without rescaling gives norm 1/2.
+                full = field.one / (r(a, b)*r(b, a)*sqrt_rank)
+                full_norm += full*field.from_sympy(sp.conjugate(field.to_sympy(full)))
+                self.assertEqual(rows[i][j], full*field.from_sympy(sp.sqrt(2)))
+                self.assertEqual(rows[i][j]*decode(mirror['reduced']['normalized_S'][i][j]), field.one/q)
+            self.assertEqual(full_norm, field.one/2)
+            self.assertEqual(decode(reduced['twist_squares'][i]) *
+                             decode(mirror['reduced']['twist_squares'][i]), field.one)
+        self.assertNotEqual(reduced['normalized_S'], mirror['reduced']['normalized_S'])
+        self.assertNotEqual(reduced['twist_squares'], mirror['reduced']['twist_squares'])
+        for a, af in data['fermion_pairs']:
+            self.assertEqual(r(a, a), -r(af, af))
+        # The producer does not manufacture a spin-sector comparison even
+        # when a caller supplies exactly matching numbers without that map.
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        result = finite_quantity_comparison('modular_data', self.interpret(spec), reduced, {})
+        self.assertEqual(result['status'], 'prediction_unavailable')
+
     def test_nonresults_and_observation_failure(self):
         from autotqft.backends import exact_algebraic as exact
         spec = cyclic_sixth_root_presentation()
@@ -343,8 +379,8 @@ print(json.dumps(result))
         self.assertEqual(data['normalized_S'], [[exact.serialize((-sp.I)**(a*b)/2)
                                                 for b in range(4)] for a in range(4)])
         self.assertIn('conjugate(R(a,b)R(b,a))', result['physical_scope']['framing_convention'])
-        self.assertEqual(derive_pointed(cyclic_four_presentation())['status'], 'unsupported')
-        self.assertEqual(derive_self_dual(cyclic_four_presentation())['status'], 'inapplicable')
+        self.assertEqual(derive_pointed(cyclic_four_presentation(), profile=PROFILE)['status'], 'unsupported')
+        self.assertEqual(derive_self_dual(cyclic_four_presentation(), profile=SELF_DUAL_PROFILE)['status'], 'inapplicable')
 
     def test_numerical_convention_preserves_all_vacuum_candidates(self):
         import numpy as np
@@ -502,16 +538,16 @@ class UnitarySelfDualInterpretationTest(unittest.TestCase):
     def interpret(self, spec, **kwargs):
         return derive_self_dual(spec, profile=UNITARY_SELF_DUAL_PROFILE, **kwargs)
 
-    def test_negative_indicator_is_retained_without_changing_the_default(self):
+    def test_negative_indicator_is_retained_without_widening_positive_cup_scope(self):
         spec = negative_indicator_presentation()
         before = deepcopy(spec)
-        old = derive_self_dual(spec)
+        old = derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(old['status'], 'inapplicable')
         self.assertIsNone(old['derived_data'])
         result = self.interpret(spec)
         self.assertEqual(result['status'], 'interpreted', result)
         data = result['derived_data']
-        positive = derive_self_dual(ising_presentation())['derived_data']
+        positive = derive_self_dual(ising_presentation(), profile=SELF_DUAL_PROFILE)['derived_data']
         for key in ('quantum_dimensions', 'total_quantum_dimension', 'normalized_S',
                     'closed_surface_ground_space', 'topological_entanglement_entropy'):
             self.assertEqual(data[key], positive[key])
@@ -522,7 +558,7 @@ class UnitarySelfDualInterpretationTest(unittest.TestCase):
         self.assertIsNone(data['absolute_chiral_central_charge'])
         self.assertFalse(result['checks']['coherence_reverified'])
         self.assertEqual(spec, before)
-        self.assertEqual(derive_self_dual(spec), old)
+        self.assertEqual(derive_self_dual(spec, profile=SELF_DUAL_PROFILE), old)
 
     def test_positive_overlap_and_distinct_modular_indicator_identity(self):
         from itertools import product
@@ -530,7 +566,7 @@ class UnitarySelfDualInterpretationTest(unittest.TestCase):
         from autotqft.backends import exact_algebraic as exact
 
         for spec in (ising_presentation(), fibonacci_presentation()):
-            old = derive_self_dual(spec)['derived_data']
+            old = derive_self_dual(spec, profile=SELF_DUAL_PROFILE)['derived_data']
             new = self.interpret(spec)['derived_data']
             self.assertEqual(new.pop('frobenius_schur_indicators'), [1]*len(spec['labels']))
             self.assertEqual(new, old)
@@ -623,7 +659,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
     def test_mixed_conjugates_preserve_exact_physical_predictions(self):
         spec=fibonacci_presentation()
         before=deepcopy(spec)
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'interpreted',result)
         data=result['derived_data']
         root=lambda coefficients,index: {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
@@ -637,7 +673,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
         self.assertEqual(spec,before)
         # The same polynomial with an imaginary root is a different input.
         spec['F']['tau|tau|tau|tau|1|tau']['root_index']=2
-        changed=derive_self_dual(spec)
+        changed=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(changed['status'],'inapplicable',changed)
         self.assertIsNone(changed['derived_data'])
 
@@ -646,7 +682,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
         events=[]
         with patch.object(exact_algebraic, 'serialize',
                           side_effect=exact_algebraic.ProductExactAlgebraicOperationalUnavailable('injected exact failure')):
-            result=derive_self_dual(ising_presentation(),progress=events.append)
+            result=derive_self_dual(ising_presentation(),progress=events.append, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'unresolved')
         self.assertIsNone(result['derived_data'])
         self.assertEqual([(x['state'],x['scalar']) for x in events if x['stage']=='encode_scalar'],
@@ -655,7 +691,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
     def test_nonpointed_fixture_derives_complete_positive_predictions(self):
         spec = ising_presentation()
         before = deepcopy(spec)
-        result = derive_self_dual(spec)
+        result = derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'interpreted',result)
         self.assertEqual(result['profile'],SELF_DUAL_PROFILE)
         data=result['derived_data']
@@ -699,7 +735,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
         for value in changed['R'].values():
             if 'root_index' in value:
                 i=value['root_index'];value['root_index']=i+1 if i%2 else i-1
-        result=derive_self_dual(changed)
+        result=derive_self_dual(changed, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'interpreted',result)
         data=result['derived_data']
         self.assertEqual(data['vacuum_index'],1)
@@ -710,9 +746,9 @@ class SelfDualInterpretationTest(unittest.TestCase):
     def test_pointed_overlap_and_observer_failure(self):
         spec=presentation('0010')
         events=[]
-        result=derive_self_dual(spec,progress=events.append)
+        result=derive_self_dual(spec,progress=events.append, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'interpreted',result)
-        old=derive_pointed(spec)['derived_data']
+        old=derive_pointed(spec, profile=PROFILE)['derived_data']
         data=result['derived_data']
         self.assertEqual(data['twists'],[{'rat':[x,1]} for x in old['twists']])
         self.assertEqual(data['normalized_S'],[[{'rat':x['rational']} for x in row] for row in old['normalized_S']])
@@ -721,36 +757,36 @@ class SelfDualInterpretationTest(unittest.TestCase):
         self.assertEqual(completed[-1]['total'],4**4)
         def broken_observer(event):
             raise OSError('observation failed')
-        self.assertEqual(derive_self_dual(spec,progress=broken_observer),result)
+        self.assertEqual(derive_self_dual(spec,progress=broken_observer, profile=SELF_DUAL_PROFILE),result)
 
     def test_explicit_zero_fusion_rows_do_not_request_nonexistent_R(self):
         spec=presentation('0010')
-        before=derive_self_dual(spec)
+        before=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         spec['N'].append([spec['unit'],spec['unit'],spec['labels'][1],0])
-        self.assertEqual(derive_self_dual(spec),before)
+        self.assertEqual(derive_self_dual(spec, profile=SELF_DUAL_PROFILE),before)
 
     def test_changed_metric_and_near_unit_R_are_not_rounded_into_success(self):
         spec=ising_presentation()
         spec['F']['sigma|sigma|sigma|sigma|1|1']={'coeffs':[-2,0,1],'root_order':'real_imag_lex_exact@v1','root_index':2}
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'inapplicable')
         self.assertIn('not unitary',result['reason'])
         spec=presentation('0010')
         spec['R'][next(iter(spec['R']))]={'rat':[2**50+1,2**50]}
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'inapplicable')
         self.assertIn('not unitary',result['reason'])
 
     def test_other_valid_cup_conventions_and_degenerate_braiding_keep_nonpredictions(self):
         spec=pointed_quadratic.V4.construct(pointed_quadratic.V4.build_parameter([1,3],0))['body']['spec']
         self.assertEqual(derive_pointed(spec,profile=FOURTH_ROOT_PROFILE)['status'],'interpreted')
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'inapplicable')
         self.assertIn('positive-cup',result['reason'])
         self.assertIsNone(result['derived_data'])
         spec=presentation('0010')
         spec['R']={k:{'rat':[1,1]} for k in spec['R']}
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['diagnostics']['transparent_simple_objects'],spec['labels'])
         self.assertIsNone(result['derived_data'])
 
@@ -759,13 +795,13 @@ class SelfDualInterpretationTest(unittest.TestCase):
         # This irreducible polynomial has real and imaginary roots; choosing
         # its positive real root must not reuse an all-real ordering assumption.
         spec['F'][next(iter(spec['F']))]={'coeffs':[-1,0,1,0,1],'root_order':'real_imag_lex_exact@v1','root_index':4}
-        result=derive_self_dual(spec)
+        result=derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
         self.assertEqual(result['status'],'inapplicable')
         self.assertIsNone(result['derived_data'])
         spec=presentation('0010')
         spec['F'].pop(next(iter(spec['F'])))
         with self.assertRaises(ValueError):
-            derive_self_dual(spec)
+            derive_self_dual(spec, profile=SELF_DUAL_PROFILE)
 
 
 class MatrixInterpretationTest(unittest.TestCase):
@@ -1013,6 +1049,61 @@ class MatrixInterpretationTest(unittest.TestCase):
         self.assertIsNone(missing['derived_data'])
 
 
+class ExplicitInterpretationScopeTest(unittest.TestCase):
+    def test_scope_is_required_before_reading_or_interpreting_input(self):
+        from autotqft.realization import tqft_interpretation as owner
+
+        with patch.object(owner, 'export_category_input') as read:
+            for operation in (derive_pointed, derive_self_dual,
+                              owner.interpret_category_input, owner.interpret_retained_category):
+                with self.subTest(operation=operation.__name__):
+                    with self.assertRaisesRegex(TypeError, 'profile'):
+                        operation(None)
+            read.assert_not_called()
+
+    def test_explicit_scope_and_optional_task_interpretation_preserve_the_parent(self):
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record
+        from autotqft.verification.category_test import c2
+        from autotqft.realization import category_input, lattice_task, tqft_interpretation as owner
+
+        spec = c2()
+        spec['F']['x|x|x|x|1|1'] = {'rat': [-1, 1]}
+        spec['R']['x|x|1'] = phase(1)
+        raw = json.dumps(spec).encode()
+        proof = verify_record(raw, braided=True)
+        self.assertEqual(proof.outcome, 'PROVED')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            retained = root / 'category'
+            retained.mkdir()
+            category_record.retain(proof, retained / category_record.FILE)
+            before = {p.name: p.read_bytes() for p in retained.iterdir()}
+            category = category_input.export_category_input(retained)
+            narrow = owner.interpret_category_input(category, profile=PROFILE)
+            selected = owner.interpret_category_input(category, profile=POINTED_PROFILE)
+            self.assertEqual(narrow['status'], 'unsupported')
+            self.assertIsNone(narrow['derived_data'])
+            self.assertEqual(selected['status'], 'interpreted')
+            self.assertEqual(selected['complete_presentation_reference'],
+                             narrow['complete_presentation_reference'])
+            self.assertEqual(owner.interpret_retained_category(retained, profile=POINTED_PROFILE), selected)
+            supplied = json.dumps(selected).encode()
+            brief = root / 'brief.txt'
+            brief.write_text('Inspect the category without assuming a physical realization.')
+            with patch.object(owner, 'interpret_category_input',
+                              side_effect=AssertionError('No implicit interpretation or recomputation')):
+                lattice_task.prepare_lattice_task(root / 'bare', category_root=retained, brief=brief)
+                _, bare, _ = lattice_task.read_task(root / 'bare')
+                self.assertNotIn('interpretation.json', bare)
+                lattice_task.prepare_lattice_task(root / 'supplied', category_root=retained,
+                                                 brief=brief, interpretation=supplied)
+                _, reused, _ = lattice_task.read_task(root / 'supplied')
+                self.assertEqual(reused['interpretation.json'], supplied)
+            self.assertEqual({p.name: p.read_bytes() for p in retained.iterdir()}, before)
+            self.assertEqual(category_record.reopen(retained / category_record.FILE).input_bytes, raw)
+
+
 class TQFTInterpretationTest(unittest.TestCase):
     def test_unicode_category_and_finite_metadata_survive_complete_receiving(self):
         from autotqft.backends.category_execution import verify_record
@@ -1107,7 +1198,7 @@ class TQFTInterpretationTest(unittest.TestCase):
     def test_all_eight_supported_points_keep_distinct_twist_information(self):
         counts = {0: 0, 4: 0}
         for parameter in pointed_bicharacter.all_parameters():
-            result = derive_pointed(pointed_bicharacter.construct(parameter)["body"]["spec"])
+            result = derive_pointed(pointed_bicharacter.construct(parameter)["body"]["spec"], profile=PROFILE)
             self.assertEqual(result["status"], "interpreted")
             data = result["derived_data"]
             matrix = parameter["body"]["matrix"]
@@ -1125,8 +1216,8 @@ class TQFTInterpretationTest(unittest.TestCase):
         self.assertEqual(counts, {0: 6, 4: 2})
 
     def test_toric_and_three_fermion_data_are_not_interchangeable(self):
-        toric = derive_pointed(presentation("0010"))["derived_data"]
-        chiral = derive_pointed(presentation("1011"))["derived_data"]
+        toric = derive_pointed(presentation("0010"), profile=PROFILE)["derived_data"]
+        chiral = derive_pointed(presentation("1011"), profile=PROFILE)["derived_data"]
         self.assertEqual(toric["twists"], [1, 1, 1, -1])
         self.assertEqual(chiral["twists"], [1, -1, -1, -1])
         self.assertEqual(len(toric["lagrangian_subgroups_in_this_profile"]), 2)
@@ -1149,7 +1240,7 @@ class TQFTInterpretationTest(unittest.TestCase):
         for kind in ("F", "R"):
             changed[kind] = {"|".join(names[x] for x in key.split("|")): value
                              for key, value in original[kind].items()}
-        data = derive_pointed(changed)["derived_data"]
+        data = derive_pointed(changed, profile=PROFILE)["derived_data"]
         self.assertEqual(data["vacuum_index"], 1)
         self.assertEqual(data["twists"], [-1, 1, 1, 1])
         self.assertEqual(data["labels"], changed["labels"])
@@ -1157,21 +1248,21 @@ class TQFTInterpretationTest(unittest.TestCase):
     def test_transparent_and_non_bicharacter_inputs_do_not_get_modular_predictions(self):
         trivial = presentation("0010")
         trivial["R"] = {k: {"rat": [1, 1]} for k in trivial["R"]}
-        result = derive_pointed(trivial)
+        result = derive_pointed(trivial, profile=PROFILE)
         self.assertEqual(result["status"], "inapplicable")
         self.assertEqual(result["diagnostics"]["transparent_simple_objects"], trivial["labels"])
         self.assertIsNone(result["derived_data"])
         broken = presentation("0010")
         key = next(iter(broken["R"]))
         broken["R"][key] = {"rat": [-broken["R"][key]["rat"][0], 1]}
-        result = derive_pointed(broken)
+        result = derive_pointed(broken, profile=PROFILE)
         self.assertEqual(result["status"], "inapplicable")
         self.assertIn("bicharacter", result["reason"])
 
     def test_nontrivial_associator_remains_outside_the_selected_profile(self):
         parameter = pointed_quadratic.V4.build_parameter([1, 3], 1)
         spec = pointed_quadratic.V4.construct(parameter)["body"]["spec"]
-        result = derive_pointed(spec)
+        result = derive_pointed(spec, profile=PROFILE)
         self.assertEqual(result["status"], "unsupported")
         self.assertIsNone(result["derived_data"])
         self.assertIn("F=1", result["reason"])
@@ -1258,7 +1349,7 @@ class TQFTInterpretationTest(unittest.TestCase):
         for invalid in (-1, True, 1.0, "1"):
             with self.assertRaises(ValueError):
                 pointed_v4_genus_dimension(invalid)
-        data = derive_pointed(presentation("0010"))["derived_data"]
+        data = derive_pointed(presentation("0010"), profile=PROFILE)["derived_data"]
         self.assertEqual(data["closed_surface_ground_space"]["finite_lattice_exact_degeneracy"], "not_implied")
 
 

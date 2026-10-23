@@ -100,11 +100,12 @@ class ModularQuantityTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from autotqft.verification.tqft import derive_pointed, derive_self_dual, POINTED_PROFILE
+        from autotqft.verification.tqft import (
+            derive_pointed, derive_self_dual, PROFILE, SELF_DUAL_PROFILE, POINTED_PROFILE)
         from autotqft.realization.tqft_interpretation_test import (
             presentation, fibonacci_presentation, ising_presentation, cyclic_four_presentation)
-        cls.targets = [derive_pointed(presentation('0010')), derive_self_dual(fibonacci_presentation()),
-                       derive_self_dual(ising_presentation()),
+        cls.targets = [derive_pointed(presentation('0010'), profile=PROFILE), derive_self_dual(fibonacci_presentation(), profile=SELF_DUAL_PROFILE),
+                       derive_self_dual(ising_presentation(), profile=SELF_DUAL_PROFILE),
                        derive_pointed(cyclic_four_presentation(), profile=POINTED_PROFILE)]
 
     def compare(self, target, record, **kwargs):
@@ -615,7 +616,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['decision']['action'], 'study')
 
     def quantity_worker(self, numerical_run=None, prediction=None):
-        from autotqft.verification.tqft import derive_pointed
+        from autotqft.verification.tqft import derive_pointed, PROFILE
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
             self.prepare()
@@ -624,7 +625,7 @@ class StudyHandoffTest(unittest.TestCase):
                 revision="r0001", category_root=self.root / "category", numerical_run=numerical_run)
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
-        prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"))), **CATEGORY}
+        prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"), profile=PROFILE)), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
         other = deepcopy(prediction)

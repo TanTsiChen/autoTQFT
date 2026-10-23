@@ -81,7 +81,7 @@ def pointed_v4_genus_dimension(genus):
     return 4**genus
 
 
-def derive_pointed(spec, *, profile=PROFILE, progress=None):
+def derive_pointed(spec, *, profile, progress=None):
     """Check the selected extra structure and derive data in the supplied order.
 
     This mathematical consumer requires coherent complete N/F/R from category
@@ -89,11 +89,13 @@ def derive_pointed(spec, *, profile=PROFILE, progress=None):
     or hexagons. Unit-modulus F/R provide the orthonormal pointed unitary
     structure. The canonical positive spherical structure has d(a)=1 and
     theta(a)=R(a,a), including nontrivial associators (EGNO 8.4, 8.15, 9.5).
-    The default retains the strict V4 domain and original output encoding;
+    PROFILE selects the strict V4 domain and its original output encoding;
     POINTED_PROFILE permits general finite abelian groups and exact phases;
     FERMIONIC_POINTED_PROFILE instead requires center sVec and returns fermion
     orbits with reduced S and squared twists, not a complete spin TQFT.
-    This consumer does not establish retained category validity.
+    The caller selects the mathematical scope explicitly; no default scope or
+    automatic classification is inferred from the category. This consumer does
+    not establish retained category validity.
     The evidence/consumer boundary supplies the complete-category proof. Labels
     and source names have no semantics; fusion determines the group operation.
     """
@@ -488,12 +490,12 @@ def _central_charge(xi_encoded):
     return angle.numerator if angle.denominator == 1 else {'rat': [angle.numerator, angle.denominator]}
 
 
-def derive_self_dual(spec, *, profile=SELF_DUAL_PROFILE, progress=None):
+def derive_self_dual(spec, *, profile, progress=None):
     """Interpret coherent scalar data in an explicitly selected self-dual profile.
 
-    The historical default requires positive vacuum F entries. The expanded
-    profile permits either normalized Frobenius--Schur sign, retains that sign
-    and checks its vacuum-braiding relation. Both require complete identity-
+    SELF_DUAL_PROFILE requires positive vacuum F entries. The expanded
+    UNITARY_SELF_DUAL_PROFILE permits either normalized Frobenius--Schur sign,
+    retains that sign and checks its vacuum-braiding relation. Both require complete identity-
     metric F/R unitarity, positive fusion dimensions and modular consistency.
     No category name, supplied dimension vector or predicted S selects data.
     A different gauge, pivotal structure or unsupported scalar domain remains

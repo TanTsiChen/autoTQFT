@@ -17,7 +17,6 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
-from autotqft.verification.tqft import PROFILE
 from autotqft.realization.tqft_interpretation import InterpretationUnavailable
 
 
@@ -213,10 +212,14 @@ def select_category(*, category_run=None, validation=None, category_root=None):
     return category, root / relative if relative else None
 
 
-def prepare_category_run_task(output, *, run_root, validation, brief, profile=PROFILE,
+def prepare_category_run_task(output, *, run_root, validation, brief, profile=None,
                               resources=(), interpretation=None, allow_uninterpreted=False,
                               interpretation_witness=None, interpretation_seconds=None):
-    """Prepare one selected category; other outcomes remain in the original run."""
+    """Prepare one selected category with only an explicitly requested interpretation.
+
+    Omission preserves complete category input without assigning a physical
+    scope. Other outcomes remain in the original run.
+    """
     root = Path(run_root).resolve(strict=True)
     if Path(output).resolve().is_relative_to(root):
         raise ValueError("The task output must be outside the source category run.")
@@ -228,7 +231,7 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=PR
     try:
         manifest = prepare_lattice_task(
             output, category_root=selected_root, brief=brief,
-            interpretation_profile=profile if interpretation is None else None,
+            interpretation_profile=profile,
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
             interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),
@@ -249,7 +252,7 @@ def main(argv=None):
     prepare.add_argument("--validation", required=True, type=int)
     prepare.add_argument("--brief", required=True)
     prepare.add_argument("--output", required=True)
-    prepare.add_argument("--profile", default=PROFILE)
+    prepare.add_argument("--profile", help="Explicit mathematical interpretation scope; omitted means no interpretation.")
     prepare.add_argument("--interpretation", help="Supplied, independently scoped physical interpretation of this exact category.")
     prepare.add_argument("--interpretation-witness", help="Exact JSON metric/twists for the supplied matrix profile.")
     prepare.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")

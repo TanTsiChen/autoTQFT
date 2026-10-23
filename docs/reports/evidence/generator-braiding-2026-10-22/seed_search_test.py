@@ -10,13 +10,75 @@ import time
 import unittest
 from unittest.mock import patch
 
-from sympy import I
+from sympy import I, QQ, groebner, sqrt
+from sympy.polys.rings import ring
 
 from autotqft.backends import exact_algebraic as ALG
 from autotqft.search.programs.method_development import kit
 from autotqft.verification.category_test import field_a4
 from controls import A4_STEPS, H27_STEPS, exact, gauge, h27, residuals
-from seed_search import search
+from seed_search import eliminate_linear, search
+
+
+class LinearReductionTest(unittest.TestCase):
+    def assert_same_ideal(self, equations, original):
+        result=eliminate_linear(equations,original)
+        before=groebner([p.as_expr() for p in equations],*original.symbols,
+                       domain=original.domain)
+        if result is None:
+            self.assertEqual(list(before),[1])
+            return
+        reduced,equations,lift,_=result
+        constraints=[x-p.as_expr() for x,p in zip(original.symbols,lift)]
+        constraints += [p.as_expr() for p in equations]
+        self.assertEqual(list(before),list(groebner(constraints,*original.symbols,
+                                                   domain=original.domain)))
+        return result
+
+    def test_affine_substitution_and_newly_linear_constraints(self):
+        R,x,y,z,w=ring('x,y,z,w',QQ)
+        reduced,equations,lift,rounds=self.assert_same_ideal(
+            [x-y, x*y-y**2+z-1, (z-1)*w, y**2-2],R)
+        self.assertEqual(reduced.symbols,(R.symbols[1],R.symbols[3]))
+        self.assertEqual([str(p) for p in lift],['y','y','1','w'])
+        self.assertEqual([str(p) for p in equations],['y**2 - 2'])
+        self.assertEqual(rounds,2)
+
+    def test_fully_linear_inconsistent_and_empty_systems(self):
+        R,x,y=ring('x,y',QQ)
+        reduced,equations,lift,_=self.assert_same_ideal([x-2,y+3],R)
+        self.assertEqual(reduced.ngens,0)
+        self.assertEqual(equations,[])
+        self.assertEqual([p.as_expr() for p in lift],[2,-3])
+        for bad in ([x-1,x-2],[x-1,x**2],[R.one]):
+            self.assertIsNone(self.assert_same_ideal(bad,R))
+        reduced,equations,lift,rounds=self.assert_same_ideal([],R)
+        self.assertEqual((reduced,equations,lift,rounds),(R,[],[x,y],0))
+
+    def test_unknown_factors_are_never_divided_out(self):
+        R,x,y,z=ring('x,y,z',QQ)
+        reduced,equations,lift,_=self.assert_same_ideal([z-x,x*y],R)
+        self.assertEqual([str(p) for p in equations],['y*z'])
+        self.assertEqual([str(p) for p in lift],['z','y','z'])
+        # Both axes remain: x=z=0 with arbitrary y, and y=0 with arbitrary z.
+        self.assertEqual(reduced.ngens,2)
+
+    def test_exact_algebraic_coefficients(self):
+        K=QQ.algebraic_field(sqrt(2))
+        R,x,y=ring('x,y',K)
+        reduced,equations,lift,_=self.assert_same_ideal([x-K.unit*y,y**2-2],R)
+        self.assertEqual(lift[0],K.unit*reduced.gens[0])
+        self.assertEqual(len(equations),1)
+
+    def test_sparse_high_variable_elimination(self):
+        R,*x=ring(tuple(f'x{i}' for i in range(32)),QQ)
+        equations=[x[i]-x[-1] for i in range(31)]+[x[0]*x[1]-2]
+        with patch('sympy.polys.densebasic.dmp_from_dict',
+                   side_effect=AssertionError('dense many-variable conversion')):
+            reduced,equations,lift,_=eliminate_linear(equations,R)
+        self.assertEqual(reduced.ngens,1)
+        self.assertEqual([str(p) for p in equations],['x31**2 - 2'])
+        self.assertEqual(lift,[reduced.gens[0]]*32)
 
 
 class SeedSearchTest(unittest.TestCase):
@@ -79,6 +141,39 @@ class SeedSearchTest(unittest.TestCase):
         for candidate in result['candidates']:
             K,_,_,R=exact(candidate)
             self.assertTrue(all(row['nonzero']==0 for row in residuals(candidate,R)))
+
+    def test_solver_terminal_cases_preserve_nonresults(self):
+        # Inject elementary necessary systems to check solver bookkeeping;
+        # these mocked equations are not category-verification evidence.
+        spec=kit.presentation(['e','s'],'e',[
+            ['e','e','e',1],['e','s','s',1],['s','e','s',1],['s','s','e',1]],
+            {kit.fkey('s','s','s','s','e','e',1,1,1,1):kit.integer(1)},
+            indexing='multiplicity@v2')
+        for equations,status in [
+            ([], 'positive_dimensional_not_solved'),
+            ([[(1,1),(-1,0)]], 'finite_forward_candidates'),
+            ([[(1,1),(-1,0)],[(1,1),(-2,0)]], 'inconsistent_forward_equations'),
+            ([[(1,2),(-1,0)],[(1,2),(-2,0)]], 'inconsistent_forward_equations'),
+        ]:
+            with self.subTest(equations=equations), \
+                 patch('seed_search.hexagon_coordinates',return_value=range(len(equations))), \
+                 patch('seed_search.hexagon_terms',side_effect=lambda labels,fusion,i:
+                       [(c,[('R',('s','s','e',1,1))]*power) for c,power in equations[i]]):
+                result=search(spec,['s'],[])
+            self.assertEqual(result['status'],status)
+            if status=='finite_forward_candidates':
+                self.assertEqual(len(result['candidates']),1)
+                self.assertEqual(result['reduced_variables'],0)
+                self.assertEqual(ALG.LiteralDecoder()(
+                    result['candidates'][0]['R']['s|s|e|1|1']),1)
+            else:
+                self.assertEqual(result['candidates'],[])
+
+    def test_unsupported_root_solver_is_not_an_inconsistent_system(self):
+        with patch('seed_search.solve_poly_system',
+                   side_effect=NotImplementedError('root extraction unavailable')):
+            with self.assertRaisesRegex(NotImplementedError,'root extraction unavailable'):
+                search(self.nf,['3'],A4_STEPS)
 
 
 def consumer():

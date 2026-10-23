@@ -136,9 +136,12 @@ Only source and a compact result remain; temporary duplicate proofs are removed.
 The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding-2026-10-22.md#no-supplied-r-feasibility-study--23-october)
 finds four fixed-basis complete R candidates from N/F alone on known
 Rep(A4), rank four with multiplicity two. Each passes independent complete
-N/F/R verification and cold export; incompatible R is rejected. Twelve focused
-controls pass. The rank-eleven probe remains unfinished. This is experimental
-method source, not a new-category result, a general R solver or core adoption;
+N/F/R verification and cold export; incompatible R is rejected. Exact affine
+elimination reduces nine seed variables to seven and 68 equations to 38;
+sparse solving avoids dense multivariate conversion. Nineteen focused controls
+pass. The representation cost is tracked in #505. The rank-eleven probe remains
+unfinished and has no affine reduction. This is experimental method source,
+not a new-category result, a general R solver or core adoption;
 independent review remains pending.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)

@@ -216,3 +216,92 @@ compare useful exact constraint reductions or a different input against the
 known-family value and cost; do not automatically enlarge this benchmark or
 promote the experimental solver into the core. #426/#352 and downstream
 receiving keep their existing scopes.
+
+## Exact reduction and sparse solving review — 23 October
+
+The follow-up reviewed the complete seed-search chain, rather than increasing
+the previous time limit. An interrupted diagnostic located a concrete cost in
+the initial implementation: conversion of the sparse 26-variable equations
+to SymPy's recursive dense `Poly` representation, before the actual basis
+algorithm. The earlier phrase "during Gröbner elimination" names the caller
+stage, not evidence that the basis algorithm itself consumed that probe.
+This experimental representation cost is tracked in
+[#505](https://github.com/TanTsiChen/autoTQFT/issues/505); its closure does not
+claim that rank-eleven completion is solved.
+
+The experimental method now retains sparse polynomials through the existing
+SymPy Gröbner and FGLM algorithms. Before that solve, exact RREF eliminates
+available affine equations and substitutes their expressions into **every**
+remaining equation. It repeats only when substitution exposes more linear rows.
+All original seeds have a retained reconstruction map. Division uses nonzero
+coefficient-field constants, never unknown values; no root branch is discarded.
+No parallel solver, core interface, validity owner or automatic research route
+is added. Finite-root extraction still uses the existing strict SymPy solver;
+unsupported roots or unfinished solving remain nonresults.
+
+On the same Rep(A4) N/F input, this reduces nine seed variables to seven and
+68 equations to 38. A sequential before/after replay of the original
+`7597b8948` method and the revised method takes 5.083 s and 2.814 s respectively.
+The four complete R solution sets agree exactly, including zero coordinates.
+This is one measured search-stage comparison, not a whole research/verifier
+speedup or evidence of novelty. The earlier raw result remains unchanged.
+
+The rank-eleven case does **not** admit that affine reduction. Its 805 sparse
+equations contain 5,809 monomials with maximum degree six; the maximum
+degrees of individual equations are two through six. Ordering monomials by
+decreasing total degree and row-reducing the full coefficient matrix gives
+rank 692 and **zero** rows of degree at most one (diagnostic total 31.890 s).
+Thus even constant linear combinations do not expose an affine constraint.
+This does not rule out nonlinear ideal consequences or other mathematics.
+The sparse Gröbner probe still stops at its original 45-second limit after
+equation formation at 30.168 s and affine inspection at 30.565 s; peak parent
+RSS is 240,828,416 B. No rank-eleven root or completion has been obtained.
+
+Five added exact controls compare original and reduced ideals, test newly
+linear constraints, inconsistency, full determination, free variables,
+algebraic coefficients and both branches of a zero product. A 32-variable
+control forbids dense polynomial conversion during affine elimination.
+The first combined seventeen tests pass in 20.109 s. Additional caller controls
+exercise finite, free, affine-inconsistent and nonlinear-inconsistent systems,
+and preserve unsupported root extraction as an error, not a false refutation.
+The final combined nineteen tests pass in 24.710 s.
+
+The actual revised consumer verifies N/F once, then all four complete R results
+against that exact parent. Each passes both native matrix hexagons on 94
+path-space blocks; all four cold exports preserve complete N/F/R with subprocess
+creation forbidden. An altered invertible R channel is rejected at
+`matrix hexR (1p,3,3,1) entry (1,1)`. The whole consumer takes 86.203 s with
+111,624,192 B peak parent RSS; this separate run is not a controlled speedup of
+verification. Temporary duplicate proofs are removed. The common development
+suite passes. No complete release suite, live-agent experiment or new remote
+job ran, and `prototype`, `integrations` and `harness` remain identical to the
+received main. This is the author's self-review, not independent approval.
+
+The finite endpoint remains method review and measured limits, not resolving
+the known rank-eleven family. Do not start a longer solve automatically or
+install this experimental source into the maintained core. A next scientific
+choice needs a substantive new input or a justified nonlinear reduction;
+independent review/publication and the existing #426/#352 duties are separate.
+
+## Isolated seed-study publication — 23 October
+
+This follow-up is isolated from the accumulated theory branch on received main
+`1e3790a83`. The first publication commit `7597b8948` retains the original
+seed-search source for the before/after comparison; the second carries the
+exact reduction and sparse-solving correction. The final mathematical source
+and controls match the locally qualified correction. No maintained core,
+adapter, runtime, scheduler, interpretation contract or existing DB changes.
+
+On this publication checkout, the original twelve controls pass in 22.833 s
+and the corrected nineteen controls pass in 22.245 s. The corrected actual
+consumer passes again in 88.135 s (search 2.875 s, peak parent RSS 111,935,488 B):
+one complete N/F proof, four complete R proofs bound to it, exact cold exports
+with subprocess creation forbidden, and the adverse matrix-hexagon rejection.
+Temporary duplicate proof records are removed. These are repeatability checks,
+not independent review or a controlled whole-path performance comparison.
+The common development gate, 83 registered reference checks, lifecycle, changed
+documentation links/stale paths and outbound privacy review pass. The ordinary
+push hook checks the final committed head separately. No longer rank-eleven
+solve, full release suite, new model session or remote computation was run.
+Review and merge remain separate; #505 closes only the representation defect,
+not the unsolved rank-eleven case or the broader #426/#352 work.

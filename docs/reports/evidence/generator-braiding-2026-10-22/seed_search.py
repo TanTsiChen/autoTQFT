@@ -9,11 +9,54 @@ Positive-dimensional/unsolved systems do not refute the input fusion category.
 from itertools import product
 import time
 
-from sympy import groebner, solve_poly_system, symbols
+from sympy import solve_poly_system, symbols
+from sympy.polys.fglmtools import matrix_fglm
+from sympy.polys.groebnertools import groebner
+from sympy.polys.matrices import DomainMatrix as DM
+from sympy.polys.orderings import lex as lex_order
+from sympy.polys.rings import ring
 
 from autotqft.backends import exact_algebraic as ALG
 from autotqft.completion.hexagon import hexagon_coordinates, hexagon_terms
 from method import reconstruct
+
+
+def eliminate_linear(polynomials, polynomial_ring):
+    """Exact affine substitution, retaining every nonlinear equation and root.
+
+    Work sparsely: converting many-variable expressions to SymPy's dense Poly
+    representation can cost more than the elimination itself. RREF divides
+    only by nonzero constants in the fixed coefficient field, never by an
+    unknown. Newly linear rows are eliminated in turn. The returned lift maps
+    every original variable to the remaining ones; None means inconsistency.
+    """
+    lift = list(polynomial_ring.gens)
+    rounds = 0
+    while True:
+        polynomials = sorted({p.monic() for p in polynomials if p}, key=str)
+        if any(not any(any(m) for m in p) for p in polynomials):
+            return None
+        linear = [p for p in polynomials if all(sum(m) <= 1 for m in p)]
+        if not linear:
+            return polynomial_ring, polynomials, lift, rounds
+        width, base = polynomial_ring.ngens, polynomial_ring.domain
+        matrix = DM.from_dok({(i,next((j for j,e in enumerate(m) if e),width)):c
+                             for i,p in enumerate(linear) for m,c in p.items()},
+                            (len(linear),width+1),base)
+        reduced, pivots = matrix.rref()
+        if width in pivots:
+            return None
+        entries = reduced.to_dok()
+        free = [j for j in range(width) if j not in pivots]
+        replacement = {polynomial_ring.gens[pivot]:
+            -sum((entries.get((i,j),base.zero)*polynomial_ring.gens[j]
+                  for j in free), polynomial_ring.zero)-entries.get((i,width),base.zero)
+            for i,pivot in enumerate(pivots)}
+        smaller, *_ = ring(tuple(polynomial_ring.symbols[j] for j in free),base)
+        polynomials = [p.compose(replacement).set_ring(smaller) for p in polynomials]
+        lift = [p.compose(replacement).set_ring(smaller) for p in lift]
+        polynomial_ring = smaller
+        rounds += 1
 
 
 def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
@@ -71,20 +114,38 @@ or acceptance authority. Its execution limit belongs to the caller.
             # be silently cleared and mistaken for an ordinary polynomial root.
             if any(any(monomial) for monomial in residual.denom):
                 raise ValueError('unexpected seed-dependent denominator')
-            polynomials.add(residual.numer.monic().as_expr())
+            polynomials.add(residual.numer.monic())
     statistics.update(forward_rows=count, distinct_polynomials=len(polynomials))
     progress('necessary_equations')
-    basis = groebner(sorted(polynomials,key=str),*variables,domain=base,order='grevlex')
-    statistics['basis_size'] = len(basis.polys)
-    progress('forward_ideal')
-    if len(basis.polys) == 1 and basis.polys[0].as_expr() == 1:
+    reduced = eliminate_linear(polynomials,K.field.ring)
+    if reduced is None:
         return dict(statistics,status='inconsistent_forward_equations',candidates=[])
-    if not basis.is_zero_dimensional:
-        return dict(statistics,status='positive_dimensional_not_solved',candidates=[])
-    lex = basis.fglm('lex')
-    roots = solve_poly_system([p.as_expr() for p in lex.polys],*variables,strict=True)
+    reduced_ring, polynomials, lift, rounds = reduced
+    free = reduced_ring.symbols
+    statistics.update(reduced_variables=len(free),reduced_polynomials=len(polynomials),
+                      linear_elimination_rounds=rounds)
+    progress('affine_reduction')
+    if not free:
+        roots, lex = [()], []
+    else:
+        ordered_ring = reduced_ring.clone(order='grevlex')
+        basis = groebner([p.set_ring(ordered_ring) for p in polynomials],ordered_ring)
+        statistics['basis_size'] = len(basis)
+        progress('forward_ideal')
+        if basis == [ordered_ring.one]:
+            return dict(statistics,status='inconsistent_forward_equations',candidates=[])
+        # The standard monomials are finite iff the leading ideal contains a
+        # pure power of every variable. Use the sparse basis, not dense Poly.
+        bounded = {next(i for i,e in enumerate(p.LM) if e) for p in basis
+                   if sum(bool(e) for e in p.LM) == 1}
+        if len(bounded) != len(free):
+            return dict(statistics,status='positive_dimensional_not_solved',candidates=[])
+        lex = [p.as_expr() for p in matrix_fglm(basis,ordered_ring,lex_order)]
+        progress('lexicographic_ideal')
+        roots = solve_poly_system(lex,*free,strict=True)
     candidates = []
-    for solution in roots:
+    for root in roots:
+        solution = [p.as_expr().xreplace(dict(zip(free,root))) for p in lift]
         # A finite root can enlarge the supplied field. Preserve exact roots
         # and embeddings rather than rounding or rejecting them as nonrational.
         result_field = ALG.Field([*expressions.values(),*solution])
@@ -99,4 +160,6 @@ or acceptance authority. Its execution limit belongs to the caller.
     progress('finite_candidates')
     return dict(statistics,status='finite_forward_candidates',candidates=candidates,
                 seed_keys=[list(key) for key in keys],
-                lex_basis=[str(poly.as_expr()) for poly in lex.polys])
+                reduced_variables_names=[str(v) for v in free],
+                seed_lift=[str(p.as_expr()) for p in lift],
+                lex_basis=[str(poly) for poly in lex])

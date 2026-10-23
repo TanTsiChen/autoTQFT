@@ -1,21 +1,21 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-SHARED-CLUSTER-ADMISSION-346",
-  "base_commit": "e273e4f46d1c0d2fd0f6e2657187e7367fdc334b",
+  "task": "T-NUMERICAL-FINITE-ES-463",
+  "base_commit": "56e9906be326c0caaba06b042c4fcbe0cde5d6cb",
   "done": [
-    "Issue #480 has a reproduced operator-assessment mode mismatch: exclusive physical checks and shared native checks in two deployment observations. The configured policies and ordinary submission owner already use shared per-command demand.",
-    "Corrected deployment guidance uses the same authorized sharing mode and actual command demand at both capacity boundaries; original scientific sources and callers are unchanged.",
-    "Seven existing physical/native/hosted controls pass. Two bounded real shared PBS commands in distinct queues completed with exit 0, each retaining 1 CPU and 64 MiB; five and four resident processes remained visible at startup. No production execution implementation changed."
+    "Applied the user-selected first-release boundary to the roadmap, numerical protocol/help, benchmark guidance and testset-report skill: ES measurement, level counting and ES-based identification are optional research, not required standard measurements or acceptance gates.",
+    "Preserved existing ES tools and scoped receiving from #467/#471. No scientific implementation, frozen study or retained result changed; the nineteen-input identification and actual comparison/feedback obligations remain open.",
+    "Focused documentation checks pass: report-skill validation, release-scope link/anchor checks, ledger validation, checkpoint parsing and diff whitespace review. Publication uses the ordinary common gate; no new scientific qualification is claimed."
   ],
   "remaining": [
-    "Publish and independently review the shared deployment guidance; numerical owner receives the corrected capacity assessment when preparing remaining research.",
-    "Numerical owner continues remaining fresh inputs and scientific receiving; whole-chain release and broader #346 obligations remain open."
+    "Publish and independently review the scoped guidance; align #463 and #136 and hand the explicit boundary to the numerical owner.",
+    "Continue the agreed first-release numerical identification and full-chain comparison/feedback work. Further ES qualification is separately selected optional research, not a default next task or release prerequisite."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Remove the unintended empty-host prerequisite from expansion of shared numerical research.",
-    "whole_path_value": "Use qualified available capacity for the next research command without changing scientific inputs, solver behavior or maintaining a second placement owner.",
-    "alternative": "Additional #462 feedback receiving remains useful but does not address the currently demonstrated deployment throughput refusal.",
-    "ending_condition": "Trace the incorrect call, correct its use and shared guidance, receive actual shared admission with resident work and preserved refusal controls.",
-    "reconsideration": "If ordinary submission diverges from the intended sharing mode, repair that shared owner before further deployment; do not assume a core defect from an operator diagnostic."
+    "selected_outcome": "Remove the unintended ES/counting acceptance duty from the first-release scope.",
+    "whole_path_value": "Keep numerical development, receiving and testset reports aligned with the agreed identification target without introducing an unqualified counting standard.",
+    "alternative": "Additional #462/#464 consumer follow-through remains the next scientific work; first reconcile this explicit user correction so future receiving cannot recreate the excluded duty.",
+    "ending_condition": "Current guidance, open issue scope and numerical handoff consistently exclude mandatory ES while retaining existing evidence and actual standard-data gaps.",
+    "reconsideration": "Select additional ES research only for a concrete scientific question; its availability or appearance in a reference paper does not expand release acceptance."
   }
 }

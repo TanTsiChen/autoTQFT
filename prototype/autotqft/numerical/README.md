@@ -65,6 +65,12 @@ justified Berry holonomy calculations, including Dehn-twist paths, used to
 extract modular data. A separate response, Chern-number or charge/heat-transport
 investigation requires a broader question.
 
+Entanglement spectra and their level counting are optional research, outside
+first-release standard measurements and acceptance. Select them for a concrete
+scientific question, not to fill a release checklist. Retain their physical
+interpretation and limitations; an ES counting pattern alone is not a phase
+verdict or a substitute for the requested standard topological data.
+
 Reliable numerical defaults normally suffice. Change a setting for an observed
 reason, explaining what uncertainty the next calculation can resolve. A request
 flag is not a physical verdict. Judge whether uncertainty matters to the stated

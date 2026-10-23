@@ -3,6 +3,8 @@
 from copy import deepcopy
 import json
 import math
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -102,6 +104,56 @@ class FermionOrbitComparisonTest(unittest.TestCase):
         self.assertTrue(all(row['within_comparison_tolerance'] for row in result['quantities'].values()))
         self.assertEqual(result['correspondence']['representatives'], ['vacuum', 'é', 'e\u0301'])
 
+    def test_whitespace_labels_survive_verified_retained_interpretation_and_comparison(self):
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization.tqft_interpretation import interpret_category_input
+
+        spec = cyclic_sixth_root_presentation(2)
+        renamed = {'0': ' ', '1': '\t'}
+        spec['labels'] = [renamed[a] for a in spec['labels']]
+        spec['unit'] = renamed[spec['unit']]
+        spec['N'] = [[renamed[a], renamed[b], renamed[c], n] for a, b, c, n in spec['N']]
+        for key in ('F', 'R'):
+            spec[key] = {'|'.join(renamed[a] for a in coordinate.split('|')): value
+                         for coordinate, value in spec[key].items()}
+        proof = verify_record(json.dumps(spec).encode(), braided=True)
+        self.assertEqual(proof.outcome, 'PROVED')
+        with tempfile.TemporaryDirectory() as temporary:
+            category_record.retain(proof, Path(temporary) / category_record.FILE)
+            category = export_category_input(temporary)
+            self.assertEqual(category['complete_presentation'], spec)
+            target = interpret_category_input(category, profile=FERMIONIC_POINTED_PROFILE)
+        self.assertEqual(target['status'], 'interpreted')
+        for representative in spec['labels']:
+            with self.subTest(representative=representative):
+                correspondence = self.correspondence(target)
+                correspondence['representatives'] = [representative]
+                before = deepcopy(target), deepcopy(correspondence)
+                result = compare(target, s=[[1.0]], twist_squares=[1.0],
+                                 correspondence=correspondence, tolerance=1e-12)
+                self.assertEqual(result['status'], 'compared')
+                self.assertEqual(result['correspondence']['representatives'], [representative])
+                for row in result['quantities'].values():
+                    self.assertEqual(row['max_entry_discrepancy'], 0.)
+                    np.testing.assert_array_equal(matrix_from_record(row['observed']), [[1.0]])
+                self.assertEqual((target, correspondence), before)
+                self.assertEqual(json.loads(json.dumps(result)), result)
+
+    def test_explanatory_prose_still_requires_nonblank_text(self):
+        target = self.targets[0]
+        for field in ('basis', 's', 'twist_squares'):
+            for blank in ('', ' ', '\t'):
+                with self.subTest(field=field, blank=blank):
+                    correspondence = self.correspondence(target)
+                    if field == 'basis':
+                        correspondence[field] = blank
+                    else:
+                        correspondence[field]['physical_interpretation'] = blank
+                    with self.assertRaisesRegex(ValueError, 'Invalid fermion-orbit correspondence'):
+                        compare(target, s=[[1.0]], twist_squares=[1.0], correspondence=correspondence)
+
     def test_raw_magnitudes_phases_and_given_twist_values_survive(self):
         target = self.targets[2]
         s, _ = self.independent_arrays(3)
@@ -167,7 +219,8 @@ class FermionOrbitComparisonTest(unittest.TestCase):
     def test_bad_orbit_selection_and_incomplete_interpretation_are_rejected(self):
         target = self.targets[2]
         s, _ = self.independent_arrays(3)
-        for chosen in (['0', '3', '1'], ['0', '1'], ['0', '1', 'absent']):
+        for chosen in (['0', '3', '1'], ['0', '1'], ['0', '1', 'absent'],
+                       ['0', '1', ''], ['0', '1', '\t'], ['0', '1', 2], ['0', '1', '1']):
             correspondence = self.correspondence(target)
             correspondence['representatives'] = chosen
             with self.assertRaises(ValueError):

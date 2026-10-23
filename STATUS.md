@@ -39,8 +39,9 @@ conditional S comparisons with all retained direction/vacuum hypotheses and raw
 arrays preserved. Nineteen delivery bindings, 109 original delivery bindings,
 75 read-original bindings and 198 independent array/display relations pass.
 No new solve, MES or twist measurement ran. Physical correspondence and complete
-phase identification remain conditional; actual proposer use, independent review
-and adoption under #495 are still separate obligations. This does not close #136.
+phase identification remain conditional. The comparison is adopted through #498;
+#501 corrects its rejection of valid opaque category labels. Original-proposer
+receiving and its scientific limits are recorded in #495. This does not close #136.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):

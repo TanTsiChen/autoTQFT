@@ -509,34 +509,44 @@ class Files:
         return pause(reason, review_after_seconds, default_seconds=self.review_seconds)
 
     def finish(self, report, files=()):
-        def text_reference(path):
+        def delivery_path(name, *, relative=False):
+            if (not isinstance(name, str) or not name or relative and
+                    (Path(name).is_absolute() or '..' in Path(name).parts)):
+                raise ValueError(f'Cannot deliver {name!r}: select a workspace-relative text filename.')
+            try:
+                path = self.path(name)
+            except (OSError, ValueError) as error:
+                raise ValueError(f'Cannot deliver {name!r}: {error}') from error
+            if self.workspace not in path.parents or not path.is_file():
+                raise ValueError(f'Cannot deliver {name!r}: select a regular file in the research workspace.')
+            return path
+
+        def text_reference(path, name):
             # Every delivery route needs valid text, not just matching bytes.
             # Bind and decode the same bounded stream without rewriting it.
             digest = hashlib.sha256()
             decoder = codecs.getincrementaldecoder('utf-8')()
             size = 0
-            with path.open('rb') as stream:
-                while raw := stream.read(64000):
-                    decoder.decode(raw)
-                    digest.update(raw)
-                    size += len(raw)
-            decoder.decode(b'', final=True)
+            try:
+                with path.open('rb') as stream:
+                    while raw := stream.read(64000):
+                        decoder.decode(raw)
+                        digest.update(raw)
+                        size += len(raw)
+                decoder.decode(b'', final=True)
+            except UnicodeDecodeError as error:
+                raise UnicodeDecodeError(error.encoding, error.object, error.start, error.end,
+                    f'delivery entry {name!r} must be UTF-8 text: {error.reason}') from error
             return {'file': str(path), 'sha256': digest.hexdigest(), 'byte_count': size}
 
-        source = self.path(report)
-        if self.workspace not in source.parents or not source.is_file():
-            raise ValueError('Deliver a report in the research workspace.')
-        report_ref = text_reference(source)
+        source = delivery_path(report)
+        report_ref = text_reference(source, report)
         result = {'file': report_ref['file'], 'sha256': report_ref['sha256'], 'bytes': report_ref['byte_count'],
                   'workspace': str(self.workspace)}
         records = {}
         for name in files:
-            path = self.path(name)
-            if (not isinstance(name, str) or Path(name).is_absolute() or '..' in Path(name).parts
-                    or self.workspace not in path.parents
-                    or path.suffix.lower() not in {'.json', '.md', '.txt', '.csv', '.py'}):
-                raise ValueError('Select completed text records in this workspace; state arrays stay with their owner.')
-            records[name] = report_ref if path == source else text_reference(path)
+            path = delivery_path(name, relative=True)
+            records[name] = report_ref if path == source else text_reference(path, name)
         if records:
             result['files'] = records
         return result

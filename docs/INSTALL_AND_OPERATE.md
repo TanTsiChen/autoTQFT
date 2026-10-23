@@ -3257,6 +3257,11 @@ interface. On `finish`, only the explicitly selected completed UTF-8 report and
 records are received locally, checked against their remote byte bindings. The
 file owner validates UTF-8 for both the main report and selected records before
 returning those bindings; local delivery and remote reuse follow the same rule.
+Completed tabular text, such as TSV, uses this same path; eligibility does not
+depend on a filename extension. Each selection must resolve to a regular file
+inside the research workspace. Invalid selections identify the offending entry
+and the reason, including unreadable files or invalid UTF-8. This does not make
+state arrays or mutable progress eligible scientific delivery records.
 Machine receiving batches at most 64 original files and one MiB of UTF-8 text
 (plus a final code point) per remote call. This internal transfer requires the
 matching file adapter at the receiving host and remote owner; qualify both when

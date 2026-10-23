@@ -259,7 +259,8 @@ class FileResearchTest(unittest.TestCase):
                                  selected: b'Valid record.\n' if invalid_report else invalid}
                     for path, raw in originals.items():
                         path.write_bytes(raw)
-                    with self.assertRaises(UnicodeDecodeError):
+                    invalid_name = report.name if invalid_report else selected.name
+                    with self.assertRaisesRegex(UnicodeDecodeError, invalid_name):
                         self.files.finish(report.name, files=[selected.name])
                     for path, raw in originals.items():
                         self.assertEqual(path.read_bytes(), raw)
@@ -268,6 +269,9 @@ class FileResearchTest(unittest.TestCase):
         originals = {
             'assessment.md': b'a'*63999+'𝕋 e\u0301\r\n'.encode(),
             'observations.json': ('{"exact":'+str(2**100+7)+'}\r\n').encode(),
+            'occupancy.tsv': 'site\tn\r\n0\t0.5\r\n'.encode(),
+            'correlations.dat': 'i j C\n0 1 0.25\n'.encode(),
+            'notes': 'Finite scope: αβ.\n'.encode(),
             'empty.txt': b'',
         }
         for name, raw in originals.items():
@@ -299,6 +303,20 @@ class FileResearchTest(unittest.TestCase):
             self.assertEqual(receipt['files'][name], {'file': str(self.workspace/name),
                 'sha256': hashlib.sha256(raw).hexdigest(), 'byte_count': len(raw)})
             self.assertEqual((self.workspace/name).read_bytes(), raw)
+
+    def test_finish_identifies_invalid_selections_without_widening_workspace_grants(self):
+        self.files.write('assessment.md', 'Original assessment.\n')
+        (self.workspace/'directory').mkdir()
+        (self.workspace/'input-alias.tsv').symlink_to(self.input)
+        (self.workspace/'outside-alias.tsv').symlink_to(self.target)
+        for name in ('absent.tsv', 'directory', 'input-alias.tsv', 'outside-alias.tsv',
+                     '../model.json', str(self.workspace/'assessment.md'), None):
+            with self.subTest(name=name), self.assertRaises(ValueError) as caught:
+                self.files.finish('assessment.md', files=[name])
+            self.assertIn(repr(name), str(caught.exception))
+        self.assertEqual(self.input.read_text(), '{"physical": true}\n')
+        self.assertEqual(self.target.read_text(), 'UNEXPOSED_TARGET')
+        self.assertEqual((self.workspace/'assessment.md').read_text(), 'Original assessment.\n')
 
     def test_usage_observes_original_jobs_without_double_charge_or_other_workspace(self):
         self.files.write('work.py', 'import time; time.sleep(.2)\n')

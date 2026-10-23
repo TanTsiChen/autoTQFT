@@ -168,6 +168,52 @@ class RemoteFileControlTest(unittest.TestCase):
                             self.assertEqual(target.read_bytes(), invalid)
         self.assertFalse((self.root/'unused-pool').exists())
 
+    def test_completed_tabular_text_receives_unchanged_and_reuses_without_execution(self):
+        originals = {
+            'report.md': b'Finite observations; no additional scientific claim.\n',
+            'occupancy.tsv': b'site\tn\r\n0\t0.5\r\n1\t0.75\r\n',
+            'correlations.dat': b'i j C\n0 1 0.25\n',
+            'notes': 'Coordinate convention: αβ.\n'.encode(),
+            'observations.json': b'{"occupation":[0.5,0.75]}\n',
+            'measurement.py': b'# Original measurement script.\n',
+        }
+        for name, raw in originals.items():
+            (self.remote/name).write_bytes(raw)
+        state = self.remote/'state.npy'
+        state.write_bytes(b'\x93NUMPY\x01\x00')
+        selected = list(originals)
+        with self.assertRaisesRegex(RuntimeError, 'state.npy.*UTF-8'):
+            self.call('finish', report='report.md', files=[*selected, state.name])
+        self.assertEqual(list(self.receive.iterdir()), [])
+        result = self.call('finish', report='report.md', files=selected)
+        self.assertEqual(set(result['files']), set(selected))
+        self.assertEqual({p.name for p in self.receive.iterdir()}, set(originals))
+        for name, raw in originals.items():
+            ref = result['files'][name]
+            self.assertEqual(Path(ref['file']).read_bytes(), raw)
+            self.assertEqual(ref['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(ref['byte_count'], len(raw))
+            self.assertEqual((self.remote/name).read_bytes(), raw)
+        rows = (self.receive/'occupancy.tsv').read_text().splitlines()
+        self.assertEqual([float(row.split('\t')[1]) for row in rows[1:]], [0.5, 0.75])
+        self.assertEqual(state.read_bytes(), b'\x93NUMPY\x01\x00')
+        with patch('research_files.tempfile.NamedTemporaryFile', side_effect=AssertionError('already received')):
+            self.assertEqual(self.call('finish', report='report.md', files=selected), result)
+        self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_remote_invalid_entry_names_missing_directory_and_external_alias(self):
+        (self.remote/'report.md').write_text('Original assessment.\n')
+        (self.remote/'folder').mkdir()
+        (self.root/'outside.txt').write_text('Not authorized for delivery.\n')
+        (self.remote/'alias.tsv').symlink_to(self.root/'outside.txt')
+        for name in ('missing.tsv', 'folder', 'alias.tsv', '../outside.txt'):
+            with self.subTest(name=name), self.assertRaises(RuntimeError) as caught:
+                self.call('finish', report='report.md', files=[name])
+            self.assertIn(repr(name), str(caught.exception))
+            self.assertEqual(list(self.receive.iterdir()), [])
+        self.assertEqual((self.remote/'report.md').read_text(), 'Original assessment.\n')
+        self.assertEqual((self.root/'outside.txt').read_text(), 'Not authorized for delivery.\n')
+
     def test_retry_transfers_only_unreceived_selected_text(self):
         originals = {
             'report.md': ('Partial exact result; no complete category claim. αβ\n'*1800).encode(),

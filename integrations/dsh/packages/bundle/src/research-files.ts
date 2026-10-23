@@ -84,8 +84,8 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   } },
   { operation: 'usage', description: 'Observe retained command running cost in this research workspace, including failed work. CPU-slot seconds mean declared threads times observed running time. Native scheduler CPU accounting can omit confined payloads: scheduler_cpu_seconds is a raw observation, while unqualified whole-command measured CPU remains unknown. Do not use that scheduler value to calibrate payload cost. Queue/access waiting and requested walltime are not cost. Completeness concerns retained slot-time observations, not payload CPU or RSS coverage. Partial or unavailable observations must not be treated as zero. Repeated observations refer to the same jobs and must not be added together. This read-only observation imposes no computation limit and supplies no physical verdict. Site paths are private operational context.', parameters: {} },
   { operation: 'finish', description: 'Deliver the final scoped research assessment and end this research role. Scientific uncertainty may remain; final means no further work is being scheduled in this role. Use pause if research must continue later. Cite original observations, assumptions, limitations and useful future work. This receipt is not automatic scientific acceptance. Pending commands are not stopped.', parameters: {
-    report: string('Workspace-relative report filename.'),
-    files: { type: 'array', items: { type: 'string' }, description: 'Optional workspace-relative completed text records cited by the report. Exclude mutable progress, scratch and state arrays; arrays stay at their original numerical paths.' },
+    report: string('Workspace-relative completed UTF-8 report filename; no filename extension is required.'),
+    files: { type: 'array', items: { type: 'string' }, description: 'Optional workspace-relative completed UTF-8 text records cited by the report, including tabular text such as TSV. Filename extensions do not determine eligibility. Exclude mutable progress, scratch and state arrays; arrays stay at their original numerical paths.' },
   } },
 ]
 

@@ -15,16 +15,17 @@ their assumptions and uncertainty remain part of the analysis.
 ## Retaining states and small result records
 
 Use the existing output converter for selected observations, including physical
-factor tuples, NumPy diagnostics and complex matrices. For a completed
+factor tuples, NumPy diagnostics and complex matrices. After
 `energies, columns, diagnostic = ed.solve(action, count)` on `H.basis` with
-physical row `indices`, a small record can be written as follows:
+physical row `indices`, retain the small record even when no pair converged:
 
 ```python
 import json
 from pathlib import Path
 from autotqft.numerical import records, vectors
 
-vectors.save('states.npz', columns, H.basis, indices=indices)
+if columns.shape[1]:
+    vectors.save('states.npz', columns, H.basis, indices=indices)
 summary = {
     'energies': energies,
     'diagnostic': diagnostic,
@@ -36,13 +37,19 @@ with Path('spectrum.json').open('x') as stream:
     stream.write(text + '\n')
 ```
 
+The returned column count can be smaller than requested, including zero.
+An empty return has diagnostics but no state archive; it does not establish
+an empty physical sector or an absence of low-energy states. Use the actual
+return and progress to decide subsequent work, without restarting completed
+sectors merely because a later sector or output step failed.
+
 Use fresh names for subsequent calculations or recovery. Retain this small
 solve record before optional custom analyses that may fail. Large states stay
 in their native files. Do not pass heterogeneous records to NumPy type
 inference or silently stringify unsupported objects; the common converter
 dispatches containers before scalars and preserves explicit nonfinite diagnostics.
-If formatting fails after state retention, inspect the original output and
-reload those states to recover the quantities they support without another
+If a later output or analysis fails, inspect the files actually retained and
+reload available states to recover the quantities they support without another
 solve. A saved subset cannot recover unretained levels, iteration history or
 the original full spectrum. Preserve that limitation and the original failed
 command separately from the scientific quality of the retained states.

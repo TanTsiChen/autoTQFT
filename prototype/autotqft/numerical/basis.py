@@ -24,7 +24,8 @@ def _factor_indices(values):
     try:
         return tuple(map(operator.index, values))
     except TypeError as error:
-        raise ValueError('Use exact integer physical factor indices.') from error
+        raise ValueError('Use exact integer positions in the current ProductBasis. '
+                         'Convert physical (cell, site_name) labels with basis.indices(factors).') from error
 
 
 def charge_parity_weights(tables, moduli, parities):

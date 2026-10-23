@@ -131,6 +131,12 @@ superseded phase guesses.
 
 ## Entropy
 
+Select integer `region` positions with `basis.indices(physical_factors)` from
+physical `(cell, site_name)` labels, using the basis saved with these vectors.
+These positions differ from the many-body support rows passed as `indices`.
+See the [physical-coordinate notes](entanglement.md#physical-coordinates-in-numerical-calls)
+for rearranged states and geometric interpretation.
+
 `vectors.entropy` returns a `states` list with both `entropy_nats` and
 `renyi2_nats` in each item, from the same Schmidt calculation. Select a result
 field; this ED operation has no `n` argument.

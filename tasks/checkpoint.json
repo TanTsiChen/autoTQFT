@@ -6,11 +6,14 @@
     "Traced repeated local-density argument failures in two independent actual finite-DMRG inquiries and the historical #119 control. Reproduced NumPy matrix/list rejection on native hard-core-boson and fermion sites.",
     "Clarified the existing native MPS help and discovery link. Native Site registration, charge checks, physical basis/order and JW semantics remain their existing owners; no solver or measurement wrapper changed.",
     "New retained-state native measurement control passes for five physical local-space configurations, including complex spin operators, conserved bosons/fermions and JW correlations against explicit physical matrices.",
-    "All 49 affected state/measurement tests and the ordinary common development gate pass; no skips or altered solver tolerances."
+    "All 49 affected state/measurement tests and the ordinary common development gate pass; no skips or altered solver tolerances.",
+    "Published PR #487 at scientific head 04fff2f4c813f94a46be193bce342aef64074eba. The repeated operator-argument error was later observed in eight frozen directed inquiries; their original jobs were not restarted.",
+    "A real retained-state agent consumer used the corrected help and native Site.add_op with charge/JW conventions. It measured a 12-mode fermion MPS without another solve; native versus explicit original-vector differences were 2.22e-16 for density and 3.17e-16 for all 144 one-body entries. Five delivered bindings, charge, Hermiticity and CAR relations were received, and original state bytes were unchanged.",
+    "The consumer completed original inspection, measurement and report rendering through three ordinary remote commands. Its first finish exposed an unrelated TSV attachment restriction; the report and full JSON values then delivered. This shared handoff issue is separately tracked by #488 and is not claimed fixed here."
   ],
   "remaining": [
-    "Publish the isolated correction for independent review; retained-state agent qualification remains separate from native tests.",
-    "Qualify corrected-help use in an actual retained-state agent consumer without repeating solved states; keep the directed campaign frozen and its scientific receiving separate."
+    "Independent review and merge of this bounded help/native-control correction; #486 remains open until review.",
+    "Receive ongoing directed-DMRG and method-choice work separately; this retained-ray consumer does not qualify new state preparation, larger manifolds, modular extraction or release #136."
   ],
   "scientific_focus_review": {
     "selected_outcome": "Make the native local-observable boundary discoverable after a demonstrated recurring generated-script error.",
@@ -18,5 +21,11 @@
     "alternative": "Further progress-only polling or another large state solve would not repair this reproduced cross-family usability gap; original scientific campaigns continue independently.",
     "ending_condition": "Native physical controls, corrected on-demand help, actual retained-state agent use and independent review at this bounded scope.",
     "reconsideration": "A state or operator mismatch needs scientific diagnosis; do not introduce auto-conversion, operator inference, compatibility aliases or physical verdict gates."
+  },
+  "retention": {
+    "scientific_source": "04fff2f4c813f94a46be193bce342aef64074eba, qualified existing numerical environment",
+    "evidence": "Existing numerical-native-observables work-unit records retain focused output, original command receipts, selected generated script, five delivered bindings and receiving results.",
+    "state_lifecycle": "Original small MPS stayed read-only with its campaign owner; no state or environment copy was created. Focused caller has delivered. Ordinary temporary native-test states were removed by test cleanup.",
+    "remaining_dependency": "Independent scoped review; no new permanent state-retention rule or change to the running full-chain campaign."
   }
 }

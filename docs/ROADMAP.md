@@ -1365,13 +1365,14 @@ attempt can pass its scoped judgment test while leaving this positive
 identification obligation unmet. Developers and evaluators may inspect paper
 answers; those answers and successful recipes stay outside blind role inputs.
 
-Entanglement-spectrum (ES) measurement, level counting and ES-based phase
-identification are outside the first release's standard measurements and
-acceptance criteria. Further ES route selection and qualification under #463
-are optional follow-up research, not prerequisites for #136. A reference paper's
-use of ES does not add a required measurement to our benchmark. Retain any
-existing ES observations with their scope; assess identification from the
-agreed standard data and preserve its actual remaining gaps.
+Entanglement spectra (ES, including particle and symmetry-resolved spectra)
+and level counting are optional auxiliary evidence, not generic target
+topological data or acceptance requirements. This is a scientific boundary,
+not a first-release deferral. Further ES route selection and qualification
+under #463 serve separately selected questions, not prerequisites for #136.
+A reference paper's use of ES or unresolved MES/S does not add a required
+measurement to our benchmark. Retain existing ES observations with their scope;
+assess identification from the agreed data and preserve its actual gaps.
 
 All historical lattice-proposer proposals also require defensible numerical
 assessments under #333. Full-chain reconciles every original proposal, variant

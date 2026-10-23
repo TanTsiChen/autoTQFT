@@ -593,8 +593,9 @@ associator-compatible rigidity, not all-one cups/caps. See
 and [Galindo, Remark 2.2 and Theorem 3.5](https://arxiv.org/abs/1209.2022v3).
 
 Its outputs use the existing canonical exact scalar encoding. Unlike the V4
-profiles it makes no Lagrangian-subgroup classification. The old defaults and
-archived interpretations retain their domains and output conventions. Numerical
+profiles it makes no Lagrangian-subgroup classification. Callers explicitly
+select a profile; each profile and archived interpretation retains its domain
+and output convention. Numerical
 cycle/action orientation must be stated independently of the target; do not
 conjugate or invert observed matrices merely to improve a match. All vacuum
 candidates and finite numerical uncertainty remain visible. The
@@ -627,6 +628,10 @@ preserve that nonprediction. If a physical comparison is introduced, it needs
 qualification against independently stated cycles, framing and spin/parity
 conventions before it is advertised. The producer does not require introducing
 such a comparer to receive the fixed reconstruction or its exact output.
+The [theory comparison handoff](../reports/theory-interpretation-scope-2026-10-23.md#theory-contribution-to-the-pointed-fermionic-comparison)
+states the reduced normalization, orientation and conditional twist-ratio
+mapping; #495 records the adopted finite comparison. Remaining physical
+comparison and original-proposer consequences retain their scope under #464/#462.
 No adjustment of numerical data to the target or new numerical implementation
 is implied. The
 [fermionic receiving supplement](../reports/pointed-fermionic-interpretation-2026-10-07.md)
@@ -678,7 +683,7 @@ modular/Verlinde checks. The duality-equation counts follow by construction;
 they do not replay the upstream coherence proof. The
 [receiving report](../reports/self-dual-ribbon-receiving-2026-09-16.md)
 records the theory co-review, counterexample and public consumers. The
-positive-cup default and historical outputs remain unchanged. Neither profile
+positive-cup profile and historical outputs remain unchanged. Neither profile
 selects a numerical study or turns a conditional prediction into a measurement.
 
 ### Supplied matrix unitary/ribbon interpretation
@@ -822,8 +827,15 @@ ordinals and the explicit same-run/domain scope. The category proposer can act
 on this feedback before its session ends. Identity equality is read from existing
 qualified identities; there is no new equivalence algorithm or novelty claim.
 
-`prepare_category_run_task` requires an explicit validation ordinal, then uses
-the existing lattice-task writer and the selected interpretation profile:
+`prepare_category_run_task` requires an explicit validation ordinal and uses
+the existing lattice-task writer. With no `profile` or supplied `interpretation`,
+it exports complete category input without physical predictions. An explicit
+profile requests that extra mathematical check; an existing subject-bound
+interpretation can instead be reused without recomputation. Supplying both is
+an input error, not a silent choice of one. Direct `derive_pointed`,
+`derive_self_dual`, `interpret_category_input` and `interpret_retained_category`
+calls require the `profile` keyword: none implicitly classify a general BFC or
+try successive profiles. This changes fresh invocation, not retained products.
 
 The existing multiplicity-free physical profiles also accept explicit
 `multiplicity@v2` coordinates when complete N has no multiplicity above one.
@@ -835,7 +847,7 @@ projection of genuinely higher-multiplicity data onto scalar coordinates.
 
 | Result | Consequence |
 | --- | --- |
-| `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
+| `proposal_input_ready` | A fresh task contains the complete category, research brief, selected-occurrence feedback and existing lattice authoring references; it includes an interpretation only when explicitly requested or supplied. |
 | `category_not_ready` | No complete retained category is bound to the selected validation; preserve the rejection/nonresult and create no task. Any saved complete proof remains separately readable through explicit retained-root selection. |
 | `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
 | Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |

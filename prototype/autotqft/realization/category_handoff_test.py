@@ -205,7 +205,8 @@ class CategoryHandoffTest(unittest.TestCase):
         output = self.output("task")
         with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff starts no backend")):
             summary = category_handoff.prepare_category_run_task(
-                output, run_root=self.category_run, validation=1, brief=self.brief)
+                output, run_root=self.category_run, validation=1, brief=self.brief,
+                profile=TQFT.PROFILE)
         self.assertEqual(summary["status"], "proposal_input_ready")
         manifest, files, _ = lattice_task.read_task(output)
         self.assertEqual({e["kind"] for e in manifest["files"]},
@@ -230,6 +231,26 @@ class CategoryHandoffTest(unittest.TestCase):
             lattice.dispatch("finite-symmetry.validate", {"candidate_record_id": self.results[0]["candidate_record_id"]})
         self.assertEqual({p.relative_to(self.category_run): fixture_file(p).read_bytes() for p in fixture_tree(self.category_run) },
                          self.source_bytes)
+
+    def test_api_and_cli_omit_interpretation_unless_requested(self):
+        for entry in ('api', 'cli'):
+            output = self.output('uninterpreted-' + entry)
+            with self.subTest(entry=entry), patch.object(tqft_interpretation,
+                    'interpret_category_input', side_effect=AssertionError('No implicit mathematical scope')):
+                if entry == 'api':
+                    result = category_handoff.prepare_category_run_task(
+                        output, run_root=self.category_run, validation=1, brief=self.brief)
+                    self.assertTrue(result['task_created'])
+                else:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(category_handoff.main(['prepare', str(self.category_run),
+                            '--validation', '1', '--brief', str(self.brief), '--output', str(output)]), 0)
+                manifest, files, _ = lattice_task.read_task(output)
+                self.assertNotIn('physical_interpretation', {row['kind'] for row in manifest['files']})
+                self.assertNotIn('interpretation.json', files)
+                self.assertIn('R', json.loads(files['category.json'])['complete_presentation'])
+        self.assertEqual({p.relative_to(self.category_run): fixture_file(p).read_bytes()
+                          for p in fixture_tree(self.category_run)}, self.source_bytes)
 
     def test_real_category_target_reference_and_operator_thread_remain_joined(self):
         from autotqft.realization import operator_program, study_handoff
@@ -573,6 +594,13 @@ print(json.dumps(view))
             lattice_task.prepare_lattice_task(self.output("both"), category_root=self.category_run / "verification/0001",
                                               brief=self.brief, interpretation=self.brief,
                                               interpretation_profile=TQFT.PROFILE)
+        supplied = self.output('interpretation.json')
+        supplied.write_text(json.dumps(tqft_interpretation.interpret_retained_category(
+            self.category_run / 'verification/0001', profile=TQFT.PROFILE)))
+        with self.assertRaisesRegex(ValueError, 'interpretation'):
+            category_handoff.prepare_category_run_task(self.output('both-selected'),
+                run_root=self.category_run, validation=1, brief=self.brief,
+                interpretation=supplied, profile=TQFT.POINTED_PROFILE)
 
     def test_cli_keeps_nonresults_machine_readable(self):
         stream = io.StringIO()

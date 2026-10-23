@@ -11,19 +11,21 @@ class InterpretationUnavailable(ValueError):
         super().__init__(interpretation["reason"])
 
 
-def interpret_retained_category(retained_root, *, profile=MATH.PROFILE, progress=None, witness=None, seconds=None):
+def interpret_retained_category(retained_root, *, profile, progress=None, witness=None, seconds=None):
     """Derive a separately bound target through the public retained-data reader."""
     return interpret_category_input(export_category_input(retained_root), profile=profile, progress=progress,
                                     witness=witness, seconds=seconds)
 
 
-def interpret_category_input(category, *, profile=MATH.PROFILE, progress=None, witness=None, seconds=None):
+def interpret_category_input(category, *, profile, progress=None, witness=None, seconds=None):
     """Derive conditional predictions from one publicly checked category view.
 
     The caller owns its evidence read. This consumer does not reopen evidence
     or grant verification authority to an independently supplied dictionary.
     The matrix profile requires a supplied presentation-bound witness and a
     native-operation wall budget; it does not repeat category coherence.
+    Select a profile explicitly. Failure of that scope is not a classification
+    of the category or a proof that no other physical interpretation exists.
     """
     spec = category['complete_presentation']
     scalar_view = (profile != MATH.MATRIX_PROFILE and category['presentation_summary']['completeness'] == 'complete_N_F_R' and

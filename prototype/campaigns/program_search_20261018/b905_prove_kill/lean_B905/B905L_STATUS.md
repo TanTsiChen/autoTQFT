@@ -2839,3 +2839,21 @@ modules build unchanged. `#print axioms` for all 14 theorems lists only `propext
 `OddSpanLeThree`, i.e. the exceptional configuration in general. Local Lean v4.35 verification:
 all four modules build unchanged. `#print axioms` for all 21 theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 72: (G1) is false; the Lagrangian route cannot close δ = 2 as designed (2026-10-23)
+
+* `B905L_R72_G1Data`, `B905L_R72_G1Counter`: `LG` is an explicit type-zero `F₂⁴` action on `E8`
+  with `δ = 2` and `r = 4` (`LG_typeZero`). Its eigen-sublattices glue to `E8` with exponent 4.
+  Consequently no subspace `U` has a half-projector-stable pre-lattice
+  (`LG_no_halfProj_stable`), and no isotropic `U` contains all half-projections of `M`
+  (`LG_no_covering`). (G1) and (G1)+(G2) are false in general (`coveringAtTwo_false`,
+  `stableLagrangianAtTwo_false`). The hypothesis of `L_of_defect_le_two_of_span_three` cannot be
+  met for `LG` (`LG_spanThree_hyp_false`), although L holds there (`LG_L_holds`).
+* `B905L_R72_OddSpan`: `OddSpanLeThree` holds whenever `|S(A)| ≤ 8`
+  (`oddSpanLeThree_of_card_range_le`), in particular at `c = 8` (`oddSpanLeThree_of_c8`).
+
+`lattice_core_L` is still the only original `sorry`. The R63–R71 Lagrangian machinery cannot close
+`δ ≥ 2` as designed. Round 73 tries an exponent-4 (quarter-projection) repair. Local Lean v4.35
+verification: all three modules build. One port fix gives explicit `Module` and `Module.Free`
+instances for a dual annihilator. `#print axioms` for all 11 theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

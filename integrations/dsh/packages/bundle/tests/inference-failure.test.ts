@@ -173,6 +173,86 @@ it.each([false, true])('bounds actual Worker overload retries with pending jobs 
   expect(JSON.stringify(job)).toBe(original)
 })
 
+it.each([
+  { code: 'PI_AI_ERROR', message: overload },
+  { code: 'PI_AI_ERROR', message: 'WebSocket closed 1012' },
+  { code: 'SERVER', status: 503, message: 'Service failure' },
+])('receives exhausted $code Worker manifests without renewing retries after restart', async failure => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python) throw new Error('Set the qualified Python for the continuation consumer.')
+  let clock = 0, turns = 0
+  const disposition = await reviewNumericalJobs(async method => {
+    expect(method).toBe('ledger')
+    return { numerical_study: { analysis: null, jobs: {} } }
+  }, async () => {
+    if (++turns > 5) throw new Error('Worker retries must exhaust before receiving')
+    return numericalTurnOutcome('error', failure)
+  }, async ms => { clock += ms }, () => clock, numericalTurnOutcome('error', failure))
+  expect(turns).toBe(5)
+  expect(disposition).toBe('inference_retries_exhausted')
+  const record = { ...inferenceFailure(failure), recovery:
+    numericalTurnOutcome('error', failure, disposition === 'inference_retries_exhausted') === 'unavailable'
+      ? 'operator_action_required' : 'transient' }
+  expect(record.retryable).toBe(true)
+  execFileSync(python, ['-B', '-c', `
+import json,subprocess,sys,tempfile
+from pathlib import Path
+from autotqft.dshworker import Worker
+from autotqft.realization import research_invocation as inv
+from autotqft.search import programs
+source=Path(programs.__file__).resolve().parents[4]
+manifest=json.loads((source/'integrations/dsh/contracts/examples/v4_s1_fake_provider.autotqft-dsh-run.json').read_bytes())
+record=json.loads(sys.argv[1])
+manifest['body']['session'].update(turn_end_kind='error',inference_failure=record)
+manifest['body']['terminal']['state']='failed'
+validation=Worker('', 'finite-symmetry').dispatch('validate_run_manifest', {'manifest':manifest})
+assert validation['conforms'],validation
+with tempfile.TemporaryDirectory() as tmp:
+ root=Path(tmp); run=root/'run'; run.mkdir()
+ original=json.dumps(manifest).encode()
+ (run/'autotqft-dsh-run.json').write_bytes(original)
+ received=inv.returned(run,1)
+ assert received['status']=='host_unavailable',received
+ assert received['failure']=={**record,'kind':'error'},received
+ assert 'review_at' not in received
+ calls=[]
+ def step():
+  calls.append(1)
+  assert len(calls)==1,'Receiving renewed an exhausted Worker allowance'
+  return inv.returned(run,1)
+ state=root/'continuation.json'
+ assert inv.supervise(step,state)==received
+ assert calls==[1]
+ saved=state.read_bytes()
+ # A separate Python process must honor the retained stop for follow and once.
+ subprocess.run([sys.executable,'-B','-c', '''
+import json,sys
+from pathlib import Path
+from autotqft.realization import research_invocation as inv
+state=Path(sys.argv[1]); saved=state.read_bytes()
+def forbidden():
+ raise AssertionError('Restart must not invoke an exhausted Worker')
+for follow in (True,False):
+ assert inv.supervise(forbidden,state,follow=follow)==json.loads(saved)
+ assert state.read_bytes()==saved
+''',str(state)],check=True)
+ assert state.read_bytes()==saved
+ def resume():
+  calls.append(1)
+  return {'status':'delivered'}
+ assert inv.supervise(resume,state,retry_inference=True)=={'status':'delivered'}
+ assert calls==[1,1]
+ assert (run/'autotqft-dsh-run.json').read_bytes()==original
+ # The same failure before exhaustion still receives bounded automatic retry.
+ manifest['body']['session']['inference_failure']={**record,'recovery':'transient'}
+ (run/'autotqft-dsh-run.json').write_text(json.dumps(manifest))
+ pending=inv.supervise(lambda:inv.returned(run,1),root/'transient.json',follow=False)
+ assert pending['status']=='research_pending',pending
+ assert pending['inference_retry']['failures']==1,pending
+`, JSON.stringify(record)], { env: { ...process.env,
+    PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
+})
+
 it('resets the Worker failure streak only after successful inference, not a changed error class', async () => {
   let clock = 0, turns = 0
   const failures = [{ code: 'PI_AI_ERROR', message: overload },

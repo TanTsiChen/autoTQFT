@@ -3437,8 +3437,12 @@ The retained numerical Worker caller also stops after five automatic follow-ups
 in one consecutive inference-failure streak. A successful turn resets that
 streak; a committed analysis or research pause takes precedence over exhaustion.
 Exhaustion records that operator action is required, retaining the native cause
-and original jobs. This bounds failed inference, not scientific research turns
-or the lifetime of accepted commands.
+and original jobs. The shared receiver honors this disposition even when the
+underlying failure class remains retryable. It persists `host_unavailable`
+without a new retry deadline; restarting the outer caller does not renew the
+Worker's exhausted allowance. Explicit `retry_inference=True` re-entry is
+required after diagnosis. This bounds failed inference, not scientific research
+turns or the lifetime of accepted commands.
 
 For explicitly retryable inference errors, this caller retains the consecutive
 failure count and next retry time in `continuation.json`. Repeated failures

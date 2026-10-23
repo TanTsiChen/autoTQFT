@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-FERMIONIC-COMPARISON-495",
-  "base_commit": "0cb7511bcf5a2fc707370b32a1e5a8bee1112076",
+  "task": "T-FULLCHAIN-FERMION-OPAQUE-LABELS-501",
+  "base_commit": "5ad256cb260417eac58dee8c6a8f21b1cad01d93",
   "done": [
     "Read exact reviewed PR485/489/493/494 heads, independent comments and actual numerical consumer receiving. The general three-input control is delivered and received within its scientific scopes, including autonomous DMRG refinement.",
     "Reopened 148 original report/attachment bindings and the unchanged ddd008b1d source; no repeated solve or replacement scientific acceptance.",
@@ -20,21 +20,22 @@
     "Received19 delivery bindings, reopened109 original delivery and75 read-original bindings, and independently checked198 array/display relations (maximum difference4.56e-12 including displayed rounding). All raw compared observations are identical; both103 directions and all202 vacuum/orientation hypotheses remain visible.",
     "All five original comparison commands completed with one thread each and total1.6517596 known CPU-slot seconds; inference and whole-payload CPU are not included in that number. Caller exited and the scientific source stayed clean throughout.",
     "Independently reviewed the theory explicit-profile handoff: six focused tests and77 named caller checks pass on recorded working-file hashes. No uncommitted theory source was adopted; its publication and general research consequences remain separate.",
-    "PR496/497/499 are adopted on main. Reconciled the reviewed fermionic-comparison increment with that main without changing its scientific code or original evidence; both task histories remain retained."
+    "PR496/497/499 are adopted on main. Reconciled the reviewed fermionic-comparison increment with that main without changing its scientific code or original evidence; both task histories remain retained.",
+    "PR498 is adopted at5ad256cb260. Its independent review also found the original-label schema defect, now separately tracked in501. The comparison repair accepts opaque nonempty labels and preserves all original-label, orbit-coverage and prose controls. The complete verifier/retained interpretation/comparison regression fails before the change for both whitespace representatives and passes afterward; all37 focused comparison, producer and Host controls pass."
   ],
   "remaining": [
-    "Validate and publish the metadata-only PR498 integration delta, then obtain independent review and adoption of its new head.",
-    "Preserve method-matched comparison receiving and qualify actual original-caller decisions and consequential proposer use under462/464/495. These obligations and numerical release136 remain open.",
+    "Publish the finite501 opaque-label repair through the normal gate, then obtain independent review and adoption. No new scientific campaign or physical-phase claim is part of this repair.",
+    "Preserve method-matched comparison receiving and qualify remaining original-caller decisions and consequences under462/464. Issue495 records the adopted finite fermionic comparison and original-proposer receiving; its broader physical limits and numerical release136 remain separate.",
     "Original205 delivery is now received at its attributed source; preserve the active original211-B measurement and historical adjacent-charge caller. Receive their actual reports and consequential comparison/feedback without replacing original jobs or prescribing a solver.",
-    "Qualify actual general NF/NFR interpretation/construction-role receiving under336; qualify the limited fermionic comparison under495 with physical conventions and theory co-review.",
+    "Qualify remaining general NF/NFR interpretation/construction-role consequences under336; preserve the physical conventions and finite fermionic comparison receiving recorded in495.",
     "Preserve complete historical proposal receiving under333, independent analytical premises under329, numerical155/328/357/150/152/293/442 and release136 obligations.",
     "Keep broader shared execution/resource/recovery/lifetime346/246/248/337/349/351 and native-goal233 obligations at their actual scopes; optional463 does not become a required measurement.",
     "Joint P1-A/P1-R closeout remains separate from this integration. Theory426/352/430/344 retains its owner; no theory method or unpublished API is implicitly adopted."
   ],
   "scientific_focus_review": {
-    "selected_outcome": "Adopt the independently reviewed fermionic-comparison capability together with received method and measurement boundaries, preserving scientific evidence and task histories.",
-    "alternative": "Reimplementing the already reviewed comparison or rerunning unchanged large states would not resolve the task-record-only merge conflict. Original numerical inquiries continue independently.",
-    "ending_condition": "Main-prefix ledger validation, unchanged scientific implementations, focused consumer checks and required publication checks pass; publish an exact integration head for review.",
-    "next_decision": "Review the integration delta and adopt it, then consume applicable original observations and actual caller/proposer consequences without a forced measurement bundle."
+    "selected_outcome": "Repair the reproduced label-contract mismatch in the existing fermion-orbit comparison consumer, preserving valid original category data.",
+    "alternative": "Original construction/method qualification remains valuable; this finite public-consumer defect has a direct failing control and a small owned repair.",
+    "ending_condition": "The original verifier-to-retained-interpreter-to-comparison regression and adverse controls pass, with focused and normal publication checks; publish the scoped repair for independent review.",
+    "next_decision": "Receive independent review and adoption, then return to the selected full-chain capability work; do not automatically launch another physics study."
   }
 }

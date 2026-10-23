@@ -30,7 +30,8 @@ MODULAR_CORRESPONDENCE = {"type": "object", "properties": {
 
 FERMION_ORBIT_CORRESPONDENCE = {
     "type": "object", "properties": {
-        "representatives": {"type": "array", "items": TEXT, "minItems": 1, "uniqueItems": True,
+        # Original category labels are opaque nonempty strings, not explanatory prose.
+        "representatives": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": True,
             "description": "One original target label from each fermion orbit, in measured order. Either representative of an orbit is allowed; this is a supplied correspondence, not label identification."},
         "basis": {**TEXT, "description": "Explain the proposed physical basis, orbit labels and vacuum correspondence. The comparer does not establish this hypothesis."},
         "s": {"type": "object", "properties": {

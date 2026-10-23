@@ -21,8 +21,13 @@ retained-state planning/physical-region help. Three fresh general inquiries have
 actual scoped numerical receiving, including autonomous finite-DMRG refinement,
 and all 148 original delivery bindings reopen. The candidate passes 103 focused
 controls and retains the independent reviews and actual help consumers; publication
-and adoption are separate. Method-matched comparison, actual caller continuation
-and proposer consequences under #464/#462/#326/#327 remain open. Supported pointed-
+and adoption are separate. The [method-matched comparison receiving](docs/reports/fullchain-method-comparison-receiving-2026-10-23.md)
+preserves the actual 206/208-A comparison, distinct numerical trajectories and
+development questions. A separate [210 retained-space comparison](docs/reports/fullchain-retained-space-comparison-210-2026-10-23.md)
+receives positive finite ED/MES evidence without declaring the unresolved native
+DMRG preparation successful; its S2 defect change is reconciled through retained
+ray order and phase anchors. Receiving review under #464 and actual caller/proposer
+consequences under #462/#326/#327 remain open. Supported pointed-
 fermionic prediction consumption is tracked in #495; the original interpreter and
 category proofs retain their existing scopes.
 

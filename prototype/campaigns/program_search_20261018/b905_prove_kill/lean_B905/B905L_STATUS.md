@@ -2857,3 +2857,25 @@ all four modules build unchanged. `#print axioms` for all 21 theorems lists only
 verification: all three modules build. One port fix gives explicit `Module` and `Module.Free`
 instances for a dual annihilator. `#print axioms` for all 11 theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 73: level-q lattices; no uniform level (2026-10-23)
+
+* `B905L_R73_Decomp`: a level-`q` lattice is a half-projector-stable `N` with `N(1/q)`
+  unimodular. Such a lattice has a character decomposition at every scale `q`
+  (`scaledProj_odd_decomp`) and contains `qℤ^c` (`smul_mem_of_scaled_unimodular`).
+  `L_of_scaled_split` derives `8r ≤ 5c` from a level-`q` lattice whose odd characters span at
+  most `δ + 1` dimensions.
+* `B905L_R73_Data`, `B905L_R73_Level4`: the literal quarter-projection closure is not even, so
+  it is self-dual at no even scale (`LG_quarterClosure_not_even`,
+  `LG_quarterClosure_not_scaled`). `LG` has a level-4 lattice (`LG_level4`) but no level-2 lattice
+  (`LG_no_level2`). R69's tight example `LT` has no level-4 lattice (`LT_no_level4`). Hence no
+  single level works for every action (`no_uniform_level`).
+* Route assessment (report): the most promising route is a mixed-level (2-adic Jordan-type)
+  character decomposition with an odd-character count at each level. The hardest missing lemma
+  is that count at levels `≥ 4`, via a mod-8 coupling. No counterexample evidence; exhaustive
+  searches were only feasible at `c = 8`.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all three
+modules build after port fixes (`prod_le_prod` replaced by `prod_induction`, and per-index
+decides for a triangularity check). `#print axioms` for all 9 theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

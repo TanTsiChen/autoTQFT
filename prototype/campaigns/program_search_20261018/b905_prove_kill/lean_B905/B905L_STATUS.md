@@ -2796,3 +2796,23 @@ modules build after two port fixes (a `ZMod 2` case split, and `simp` made `try`
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all three
 modules build unchanged (`B905L_R69_T0E5Data` takes about 55 minutes). `#print axioms` for all
 13 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.
+
+## Round 70: no same-class triple; the corrected δ = 2 assembly (2026-10-23)
+
+* `B905L_R70_Triple`: within one odd class, an odd vector `x` fixed by `S_b` and `S_c` cannot have
+  congruent partners `n`, `n'` that are negated by `S_b` and `S_c` respectively. The R65 bit lemma
+  would force `b_b(x) = b_c(x) = b_{b+c}(x) = 1`, which contradicts bit additivity
+  (`no_congruent_negators`). So the same-class triple never occurs, at any `δ`
+  (`triple_same_class_false`, `triple_frame_same_class_false`).
+* `B905L_R70_Assembly`: `ClassSpanLeOne` is exactly the negation of `ClassSpansTwo`
+  (`classSpanLeOne_iff_not_spansTwo`). `L_of_defect_le_two_of_not_both_span` proves `8r ≤ 5c`
+  for `δ ≤ 2`, given (G1), (G2) and the condition that the two odd classes do not both span two
+  dimensions.
+* `B905L_R70_Examples`: checks against R67's `L5` (two pieces share a class; the third piece is in
+  the other class) and R69's sharp example (trivial toral subspace).
+* Still open at `δ = 2`: a coupling between the two odd classes, which differ by the singular
+  class `z ∉ M`, together with (G1) and (G2). The windows are unchanged.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all three
+modules build unchanged. `#print axioms` for all 14 theorems lists only `propext`,
+`Classical.choice`, `Quot.sound`.

@@ -2730,3 +2730,26 @@ build unchanged. `#print axioms` for all 9 theorems lists only `propext`, `Class
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module
 builds unchanged. `#print axioms` for the three theorems lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Round 67: the pair lemma is false; a fixed-class bound (2026-10-23)
+
+* `B905L_R67_PairData`, `B905L_R67_PairCounter`: the conjectured pair lemma, which said that
+  two elements with distinct nonzero restrictions to one class group cannot both be type zero,
+  is false. A type-zero `F₂⁴` action on `E8` with pre-lattice `A1⁸`, `δ = 2`, and both (G1) and
+  (G2) holding refutes it (`pairLemmaStatement_false`).
+* `B905L_R67_SharpData`, `B905L_R67_SharpCounter`: the sharpened bound `e ≤ c/8 − 1 + j` is
+  false (`sharpClassBound_false`). A type-zero `F₂⁵` action on `E8` with `j = 2` odd classes and
+  `e = 3` attains L with equality, `8r = 5c`.
+* `B905L_R67_FixedClass`: a class containing an `A`-fixed odd vector contributes at most one
+  image dimension (`card_range_le_of_lagrangian_classes_fixed`). Hence
+  `e ≤ c/8 − 1 + 2j − |J|`, and `8r ≤ 5c` whenever `2j ≤ |J| + δ + 1`
+  (`L_of_lagrangian_classes_fixed`). Given (G1) and (G2), L at `δ = 2` follows unless no odd
+  class contains a fixed odd vector, and `δ = 3` needs every class to contain one. The lemma
+  never suffices for `δ ≥ 4`, so the deficiency induction is not uniform in `δ`.
+* Python evidence (not formalised): in the `c = 8` model the obstruction involves three elements
+  rather than two. This suggests "at most one odd class group spans two dimensions", which would
+  give `e ≤ c/8 + 2` at `δ = 2`.
+
+`lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: all five
+modules build unchanged; the largest, `B905L_R67_SharpCounter`, takes about 30 minutes.
+`#print axioms` for all 16 theorems lists only `propext`, `Classical.choice`, `Quot.sound`.

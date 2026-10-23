@@ -1054,6 +1054,12 @@ def _sum_frame(rows):
 def mes_requirements(states, *, region, trunc_params=None, n=2, runtime_bytes=320*2**20):
     """One selected finite-MPS MES objective, including native preparation.
 
+    ``states`` is a sequence of native MPS or native-MPS file paths. ``region``
+    contains integer positions in their common chain order. This metadata-only
+    estimate takes no physical basis; ``mps_mes.minimize_entropy(states, basis,
+    ...)`` owns that measurement input. Match region, n and trunc_params between
+    planning and execution. A path estimate does not load tensor amplitudes.
+
     Bound uncompressed native sums; addition cutoffs can reduce the actual
     result. Input and output working frames are distinct. Prepared source copies
     coexist during frame construction and are released before purity caching.

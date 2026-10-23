@@ -117,7 +117,9 @@ or enumerating its support solely to obtain a cost forecast. Comparable measured
 costs help choose reasonable spare capacity; they do not replace accounting for
 a changed dimension, method, representation or requested count.
 
-`mps_memory.mes_requirements(..., n=2)` covers the default MES purity cache.
+`mps_memory.mes_requirements(states, region=region, n=2)` covers the default MES
+purity cache. It takes native states or paths, without a physical `basis`
+argument; see the [paired planning and measurement example](mps-operations.md#plan-and-run-a-selected-mes-search).
 Use matching `n=1` for von Neumann searches: the query instead counts native
 Schmidt cross environments, their charge-resolved Gram factorizations, retained
 coefficient blocks and repeated complex SVD/gradient workspace. A single ray

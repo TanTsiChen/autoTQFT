@@ -232,7 +232,8 @@
      ],
      "properties": {
       "slots": {
-       "type": "integer",
+       "type": ["integer", "null"],
+       "description": "Caller-selected total experiment allowance; null means no total count limit was selected. Not a per-call batch bound or scientific denominator.",
        "minimum": 0
       },
       "max_model_calls": {
@@ -244,11 +245,13 @@
        "minimum": 0
       },
       "wall_seconds": {
-       "type": "integer",
+       "type": ["integer", "null"],
+       "description": "Optional caller-declared wall allowance; not enforced by this manifest or surface. Null means none was selected. Actual elapsed time is terminal.seconds.",
        "minimum": 1
       },
       "max_validation_requests": {
-       "type": "integer",
+       "type": ["integer", "null"],
+       "description": "Independent caller-selected validation/comparison allowance; null means no total count limit was selected.",
        "minimum": 0
       },
       "max_verifier_cpu_seconds": {

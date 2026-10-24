@@ -6,6 +6,7 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -351,6 +352,115 @@ class NativeFieldInputTest(unittest.TestCase):
 
 
 class CategoryBatchTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "process ownership is POSIX-specific")
+    def test_native_deadline_reaps_both_direct_children_even_if_worker_exits_during_cleanup(self):
+        original = subprocess.Popen
+        previous = signal.getsignal(signal.SIGTERM)
+        stop = EXECUTION.PROCESS.stop_process
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            marker = root / 'native.json'
+            executable = root / 'native'
+            executable.write_text('#!' + sys.executable + '\n' +
+                'import json,os,pathlib,sys,time\n' +
+                f'pathlib.Path({str(marker)!r}).write_text(json.dumps(dict(pid=os.getpid(),parent=os.getppid())))\n' +
+                "print('entered native',file=sys.stderr,flush=True)\ntime.sleep(30)\n")
+            executable.chmod(0o700)
+            environment = dict(os.environ, JULIA_BIN=str(executable), JULIA_VERIFY_PROJECT=directory)
+            for single, observed in ((a,b) for a in (True,False) for b in (True,False)):
+                children, events = [], []
+                def launch(*args, **options):
+                    child = original(*args, **options)
+                    children.append(child)
+                    return child
+                def simultaneous_stop(child, **options):
+                    if len(children)==2 and child is children[1]:
+                        # Deterministically interrupt the old computing owner
+                        # at the cleanup seam. It now owns no native child.
+                        children[0].terminate()
+                    return stop(child, **options)
+                try:
+                    with self.subTest(single=single, observed=observed), \
+                            mock.patch.object(subprocess, 'Popen', launch), \
+                            mock.patch.object(EXECUTION.PROCESS, 'stop_process', simultaneous_stop), \
+                            self.assertRaises((TimeoutError, subprocess.TimeoutExpired)):
+                        options = dict(braided=True, deadline=time.monotonic()+1.3,
+                                       progress=events.append if observed else None)
+                        if single:
+                            EXECUTION.verify_record(input_bytes(matrix_c2()), environment=environment,
+                                                    new_session=False, **options)
+                        else:
+                            with EXECUTION.CategoryVerificationSession(environment=environment,
+                                    new_session=False) as session:
+                                session.verify_many([input_bytes(matrix_c2())], **options)
+                    self.assertEqual(json.loads(marker.read_text())['parent'], os.getpid())
+                    self.assertEqual(len(children), 2)
+                    for child in children:
+                        self.assertIsNotNone(child.returncode)
+                        with self.assertRaises(ChildProcessError):
+                            os.waitpid(child.pid, os.WNOHANG)
+                        self.assertTrue(all(s is None or s.closed for s in (child.stdin,child.stdout,child.stderr)))
+                    self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
+                finally:
+                    for child in children:
+                        child.kill()
+                        child.wait()
+                        for stream in (child.stdin,child.stdout,child.stderr):
+                            if stream is not None:
+                                stream.close()
+                    marker.unlink(missing_ok=True)
+
+    @unittest.skipUnless(os.name == 'posix', 'bounded process-group diagnostic')
+    def test_actual_c_backed_input_algebra_obeys_shared_deadline(self):
+        # Public input; actual SymPy/FLINT factorization, not interruptible sleep.
+        # An outer watchdog bounds this regression even on the broken base.
+        program = '''import os,random,subprocess,sys,time
+from unittest.mock import patch
+from autotqft.verification.category_test import c2,matrix_c2,input_bytes
+from autotqft.backends.category_execution import verify_record,CategoryVerificationSession
+r=random.Random(520); data=c2()
+data['coefficient_field']={'coeffs':[r.randrange(-1000,1001) for _ in range(8192)]+[1],
+ 'root_order':'real_imag_lex_exact@v1','root_index':1}
+raw=input_bytes(data); children=[]; popen=subprocess.Popen
+def launch(*args,**options):
+ child=popen(*args,**options); children.append(child); return child
+with patch.object(subprocess,'Popen',launch), CategoryVerificationSession(new_session=False) as s:
+ if sys.argv[1]=='warm-batch':
+  first,=s.verify_many([input_bytes(matrix_c2())],braided=True,deadline=time.monotonic()+30)
+  assert first.outcome=='PROVED',first.checks
+  assert s.native.process.poll() is None
+ start=time.monotonic()
+ try:
+  if sys.argv[1]=='single': verify_record(raw,braided=True,new_session=False,deadline=start+.8)
+  else: s.verify_many([raw],braided=True,deadline=start+.8)
+ except (TimeoutError,subprocess.TimeoutExpired):
+  assert time.monotonic()-start<3
+ else: raise AssertionError('input algebra escaped deadline')
+for child in children:
+ assert child.returncode is not None
+ try: os.waitpid(child.pid,os.WNOHANG)
+ except ChildProcessError: pass
+ else: raise AssertionError('child not already reaped')
+print('INPUT_ALGEBRA_CANCELLED',flush=True)
+'''
+        modes = ['single','batch']
+        if os.environ.get('JULIA_VERIFY_PROJECT'):
+            modes.append('warm-batch')
+        for mode in modes:
+            with self.subTest(mode=mode):
+                child = subprocess.Popen([sys.executable,'-B','-c',program,mode],
+                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+                try:
+                    output,error = child.communicate(timeout=40 if mode=='warm-batch' else 5)
+                    self.assertEqual(child.returncode,0,error.decode())
+                    self.assertIn(b'INPUT_ALGEBRA_CANCELLED',output)
+                finally:
+                    try:
+                        os.killpg(child.pid,signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    child.communicate()
+
     def test_worker_releases_written_records_and_idle_parent(self):
         records, parents = [], []
         build, reopen, verify = RECORD.CategoryRecord.build, RECORD.reopen, CATEGORY.verify
@@ -574,13 +684,16 @@ def check_fusion_data(**data):
         ACTION
     return _original_batch_check(**data)
 '''
-        for action, expected in ((b"__import__('time').sleep(60)", TimeoutError),
-                                 (b"raise SystemExit(17)", RuntimeError)):
+        for action, expected, new_session in (
+                (action, expected, new_session)
+                for action, expected in ((b"__import__('time').sleep(60)", TimeoutError),
+                                         (b"raise SystemExit(17)", RuntimeError))
+                for new_session in (True, False)):
             selected = dict(sources, **{name: sources[name] + wrapper.replace(b"ACTION", action)})
-            with self.subTest(action=action), EXECUTION.PROCESS.staged_julia_inputs(
+            with self.subTest(action=action, new_session=new_session), EXECUTION.PROCESS.staged_julia_inputs(
                     selected, prefix="autotqft-batch-failure-") as root, \
                     mock.patch.object(EXECUTION, "_REPO", Path(root)), \
-                    EXECUTION.CategoryVerificationSession() as session:
+                    EXECUTION.CategoryVerificationSession(new_session=new_session) as session:
                 record, = session.verify_many([good], braided=False)
                 self.assertEqual(record.sources, selected)
                 process = session.worker.process
@@ -636,19 +749,19 @@ class CategoryCoreTest(unittest.TestCase):
     def test_process_return_binds_this_request_once(self):
         parent = check(c2(braided=False), braided=False)
         original = check(c2())
+        def returned(_worker, document, **_options):
+            (Path(document['path'])/'record-0.json').write_bytes(original.raw)
+            return dict(completed=1)
         variants = [dict(c2(), cat="different original bytes"), c2(braided=False)]
         for spec in variants:
-            with mock.patch.object(EXECUTION.PROCESS, "capture_process",
-                    return_value=subprocess.CompletedProcess([], 0, original.raw, b"")):
+            with mock.patch.object(EXECUTION._LineWorker, "request", returned):
                 with self.assertRaisesRegex(RuntimeError, "different mathematical request"):
                     check(spec, braided=bool(spec["R"]))
         for options in ({"splitting_basis": b"{}"}, {"fusion_parent": parent}):
-            with mock.patch.object(EXECUTION.PROCESS, "capture_process",
-                    return_value=subprocess.CompletedProcess([], 0, original.raw, b"")):
+            with mock.patch.object(EXECUTION._LineWorker, "request", returned):
                 with self.assertRaisesRegex(RuntimeError, "different mathematical request"):
                     check(c2(), **options)
-        with mock.patch.object(EXECUTION.PROCESS, "capture_process",
-                return_value=subprocess.CompletedProcess([], 0, original.raw, b"")):
+        with mock.patch.object(EXECUTION._LineWorker, "request", returned):
             self.assertEqual(check(c2()).raw, original.raw)
 
     def test_witness_scope_and_original_bytes(self):
@@ -932,10 +1045,12 @@ class CategoryCoreTest(unittest.TestCase):
         def stalled_input(path, *args, **kwargs):
             raw = original(path, *args, **kwargs)
             return raw.replace(needle, needle + b"    import time; time.sleep(10)\n", 1) if path == EXECUTION._REPO / name else raw
-        started = time.monotonic()
-        with mock.patch.object(Path, "read_bytes", stalled_input), self.assertRaises(subprocess.TimeoutExpired):
-            check(c2(), deadline=started + 0.7)
-        self.assertLess(time.monotonic() - started, 4)
+        for new_session in (True, False):
+            started = time.monotonic()
+            with self.subTest(new_session=new_session), mock.patch.object(Path, "read_bytes", stalled_input), \
+                    self.assertRaises((TimeoutError, subprocess.TimeoutExpired)):
+                check(c2(), deadline=started + 0.7, new_session=new_session)
+            self.assertLess(time.monotonic() - started, 4)
 
     @unittest.skipUnless(os.name == "posix", "POSIX process-group lifecycle")
     def test_record_deadline_cleans_nested_native_process_and_staging(self):

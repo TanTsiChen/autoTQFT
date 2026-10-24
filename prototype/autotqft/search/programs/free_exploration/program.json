@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Free exploration serves the existing category construction and method-development programs under one shared validation budget. Generated methods use the confined execution, complete verification and feedback loop; no program can install tools or change trusted source.",
+ "description": "Free exploration serves selected category construction and method-development programs under caller grants and any explicit count limits. Generated methods use confined execution, complete verification and feedback; no program can install tools or change trusted source. This source-blind host profile is not the full theory package or a mathematical route whitelist.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs", "function": "describe_free_exploration", "output_schema": {"type": "object"}}
  ],

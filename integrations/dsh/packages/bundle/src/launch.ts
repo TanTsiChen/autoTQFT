@@ -24,7 +24,7 @@
  *        [--research-products durable-root] (lattice/check/comparison outputs, outside invocation)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
- * `--slots n` is a category run's proposal budget (default 4 in run mode).
+ * `--slots n` optionally bounds total category experiments; omission adds no total count limit.
  * `--dsh-patch` adds one startup overlay (a keyless scripted model for smokes,
  * or a deliberate drift probe). Category runs require an explicit question.
  * Lattice authoring uses its own profile and prepared resources, without
@@ -285,7 +285,7 @@ function main(): number {
   if (!existsSync(dsh)) { console.error(`autotqft-run: dsh executable not found at ${dsh}`); return 2 }
   const runRoot = resolve(args.runRoot)
   if (existsSync(runRoot)) { console.error(`autotqft-run: run root must be fresh: ${runRoot}`); return 2 }
-  const slots = separateRole ? '' : args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
+  const slots = separateRole ? '' : args.slots
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const fileContext = files && args.resumeRun !== '' ? fileResume(args.resumeRun) : undefined
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : fileContext?.home ?? join(runRoot, 'dsh-home')

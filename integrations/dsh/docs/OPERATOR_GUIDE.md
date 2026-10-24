@@ -260,13 +260,17 @@ The process exits 0 when the manifest's terminal state is `completed` and
 1 otherwise. `--no-tmux-check` allows a bounded local probe outside tmux
 (never an evidence run); `--keep-home` keeps the per-run `DSH_HOME` (it is
 deleted after the manifest by default). `--slots N` is the run's proposal
-budget (default 4): `propose` calls are admitted within it and charged for
+allowance when explicitly selected; omission imposes no total count limit.
+`propose` calls are charged for
 the candidates actually written, or every admitted experiment when the verb
-declares `slots_charged` (`method-development`). The validation budget defaults to one per
-slot; a call beyond either is denied as `budget_exhausted`. Category runs use
+declares `slots_charged` (`method-development`). The policy's optional
+`maxValidationRequests` independently bounds verification/comparison requests.
+Neither total is derived from a per-call maximum. A call beyond an explicit
+allowance is denied as `budget_exhausted`; omitted limits are recorded as `null`.
+Execution grants and per-call argument bounds still apply. Category runs use
 an explicit question, recorded by `session.task_sha256`; the closed-S1
 `--s1-task` flag is rejected. `--allocation <file>` applies
-an `autotqft-dsh-allocation@v1` split between deterministic and
+an `autotqft-dsh-allocation@v1` split, requiring an explicit total `--slots`, between deterministic and
 model-selected proposals. `--method-roots a:b` names external research roots whose
 untrusted generated methods the `method-development` program may list, inspect
 and apply, or use as explicit predecessors of changed local methods.

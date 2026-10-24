@@ -25,9 +25,9 @@ export const inject = ['autotqftWorker', 'tools']
 /** Plugin config. `deny` is the accounted-run posture; `ask` routes validation through approval (web profile). */
 export interface Config {
   mode: 'deny' | 'ask'
-  /** Proposal slots this run may fill (the task's slot count); `null` falls back to the largest `slots` maximum a propose verb declares. */
+  /** Optional caller-selected total experiment allowance; null imposes no total count limit. */
   slots: number | null
-  /** Validation requests allowed per run; `null` means one per proposal slot (PRD section 9). */
+  /** Optional independent validation/comparison request allowance; null imposes no total count limit. */
   maxValidationRequests: number | null
   /** Path of an `autotqft-dsh-allocation@v1` document splitting the slots between deterministic enumeration and model selection; empty means no split. */
   allocation: string
@@ -132,7 +132,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const dispatchTools = new Set<string>()
   const proposeTools = new Set<string>()
   const overClass = new Map<string, string>()
-  let verbMax = 0
   for (const program of worker.programs) {
     for (const tool of program.allowed_dsh_tools) allowed.add(tool)
     for (const verb of program.verbs) {
@@ -150,17 +149,16 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       if (verb.role === 'dispatch') dispatchTools.add(tool)
       if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking && !operating) {
         proposeTools.add(tool)
-        const max = (verb.parameters.properties as Record<string, { maximum?: number }> | undefined)?.slots?.maximum
-        if (typeof max === 'number') verbMax = Math.max(verbMax, max)
       }
     }
   }
-  // The run's proposal budget is the task's slot count; a propose call may
-  // not exceed what is left, and validation defaults to one per slot.
-  const slots = config.slots ?? verbMax
-  const allocation = config.allocation === '' ? null : readAllocation(config.allocation, worker.config.program, slots)
+  // Per-call argument bounds and execution grants do not imply a research cap.
+  // Explicit experiment and validation allowances remain independent.
+  const slots = config.slots ?? null
+  if (config.allocation !== '' && slots === null) throw new Error('autotqft policy: allocation requires an explicit total slots allowance')
+  const allocation = config.allocation === '' ? null : readAllocation(config.allocation, worker.config.program, slots!)
   const budget: BudgetState = { proposal_slots_used: 0, proposal_denials: 0, deterministic_slots_used: 0, model_slots_used: 0, validation_requests: 0, validation_denials: 0, policy_denials: 0, canary_denied: false, denied_validations: [] }
-  const maxValidations = config.maxValidationRequests ?? slots
+  const maxValidations = config.maxValidationRequests ?? null
   const budgetPath = join(worker.config.runRoot, 'policy/budget.json')
   const restored = worker.config.runRoot !== '' && existsSync(budgetPath) ? JSON.parse(readFileSync(budgetPath, 'utf8')) : null
   if (restored !== null) {
@@ -180,7 +178,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const root = worker.config.runRoot
     if (root === '') return
     mkdirSync(join(root, 'policy'), { recursive: true })
-    writeFileSync(join(root, 'policy', 'budget.json.tmp'), JSON.stringify({ ...budget, pending_proposals: [...admitted], pending_validations: [...admittedValidations], max_validation_requests: maxValidations, slots, verb_slot_maximum: verbMax, allocation }, null, 1) + '\n')
+    writeFileSync(join(root, 'policy', 'budget.json.tmp'), JSON.stringify({ ...budget, pending_proposals: [...admitted], pending_validations: [...admittedValidations], max_validation_requests: maxValidations, slots, allocation }, null, 1) + '\n')
     renameSync(join(root, 'policy', 'budget.json.tmp'), join(root, 'policy', 'budget.json'))
   }
   // Reserve before admission; settle only from the Worker's retained work.
@@ -231,7 +229,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     if (proposeTools.has(exec.name)) {
       const requested = (exec.arguments as { slots?: unknown } | undefined)?.slots
       const count = typeof requested === 'number' && Number.isInteger(requested) && requested > 0 ? requested : 1
-      if (budget.proposal_slots_used + [...admitted.values()].reduce((sum, entry) => sum + entry.requested, 0) + count > slots) {
+      if (slots !== null && budget.proposal_slots_used + [...admitted.values()].reduce((sum, entry) => sum + entry.requested, 0) + count > slots) {
         budget.proposal_denials += 1
         checkpoint()
         return { kind: 'deny', reason: `budget_exhausted: ${String(slots)} proposal slots allowed in this run, ${String(slots - budget.proposal_slots_used)} left` }
@@ -251,7 +249,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       checkpoint()
     }
     if (validateTools.has(exec.name)) {
-      if (budget.validation_requests + admittedValidations.size >= maxValidations) {
+      if (maxValidations !== null && budget.validation_requests + admittedValidations.size >= maxValidations) {
         budget.validation_denials += 1
         const candidate = (exec.arguments as { candidate_record_id?: unknown } | undefined)?.candidate_record_id
         budget.denied_validations.push({ tool: exec.name, candidate_record_id: typeof candidate === 'string' ? candidate : null })
@@ -297,6 +295,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    autotqftPolicy: { budget: BudgetState; maxValidations: number; slots: number; allowed: ReadonlySet<string>; allocation: Allocation | null }
+    autotqftPolicy: { budget: BudgetState; maxValidations: number | null; slots: number | null; allowed: ReadonlySet<string>; allocation: Allocation | null }
   }
 }

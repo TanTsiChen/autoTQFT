@@ -2299,7 +2299,7 @@ source .autotqft/env.local
 # Set research_question to the selected mathematical question, not a generic
 # instruction to keep searching. Select optional input roots and grants below.
 node integrations/dsh/packages/bundle/lib/launch.js --mode run \
-  --program free-exploration --slots 4 \
+  --program free-exploration \
   --run-root "$AUTOTQFT_WORK/dsh-runs/method-$(date +%Y%m%d-%H%M%S)" \
   "${research_question:?Set the selected mathematical question before launch}"
 ```
@@ -2309,7 +2309,14 @@ requires a suitable frozen source and meaningful internal progress under the
 [heavy-task rules](#heavy-computations); an empty/new run root does not
 freeze the checkout. `--slots` bounds proposal allocation, not rank or
 multiplicity. Every admitted method input, including execution or intake
-failure, consumes a slot; the default validation budget is one per slot.
+failure, is accounted even without a total allowance. Omitted `--slots` means
+no total count limit; per-call batch bounds do not become total research limits.
+The policy's optional `maxValidationRequests` independently limits verification
+and comparison. Explicit finite allocations require a total `--slots`.
+These settings neither qualify a method nor make the source-blind catalogue
+the full theory package. Choose ordinary files/direct tools for research outside
+that exposure; supply authorized literature or a literature-capable external
+host when it is needed. Do not silently relax a selected blind study.
 
 Select inputs without copying databases or opening the host filesystem:
 
@@ -3200,6 +3207,20 @@ The selected Python environment can use `.pth` files, editable installs or
 native libraries outside its own prefix, including symlink targets. Grant those
 actual dependency roots in `runtime_paths`; `sys.prefix` alone may not cover the
 installed runtime.
+On macOS the selected Python, granted runtime executables and workspace programs
+may create children; descendants inherit workspace-only writes, read-only inputs
+and runtimes, and network denial. Data-only read grants do not grant executable
+paths. This supports native theory tools as well as in-process numerical
+libraries, without a new scientific Worker or per-domain executor. Linux uses
+the existing read-confined bubblewrap namespace for its child runtimes.
+These are foreground commands: they must wait for their children and keep them
+in the owning runner's process group. For retained theory verification inside
+such a command, use `verify_record(..., new_session=False)` or
+`CategoryVerificationSession(new_session=False)`; direct `verify` already
+offers `native_new_session=False`. Independent calls keep their own group by
+default. File/network confinement alone does not prevent arbitrary programs
+from detaching a process session; general C ownership of those descendants is
+tracked separately in [#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
 When preparing or changing this host configuration, check the selected native
 operation through an actual confined command. Successful imports or a solve
 in the operator's unrestricted shell do not qualify the child environment.

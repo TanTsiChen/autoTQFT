@@ -156,18 +156,31 @@ describe('autotqft policy and tools', () => {
     expect(calls.filter(c => c[0] === 'finite-symmetry.validate')).toHaveLength(1)
   })
 
-  it('charges propose against the task slot budget and defaults validation to one per slot', async () => {
+  it('charges explicit experiment slots without deriving a validation cap', async () => {
     const { ctx, execute, calls, runRoot } = await compose('deny', { slots: 3 })
     expect(ctx.autotqftPolicy.slots).toBe(3)
-    expect(ctx.autotqftPolicy.maxValidations).toBe(3)
+    expect(ctx.autotqftPolicy.maxValidations).toBeNull()
     expect((await execute('autotqft_finite_symmetry_propose', { slots: 2 })).isError).not.toBe(true)
     const over = await execute('autotqft_finite_symmetry_propose', { slots: 2 })
     expect(over.isError).toBe(true)
     expect(text(over)).toContain('budget_exhausted: 3 proposal slots allowed in this run, 1 left')
     expect((await execute('autotqft_finite_symmetry_propose', { slots: 1 })).isError).not.toBe(true)
     expect(calls.filter(c => c[0] === 'finite-symmetry.propose')).toHaveLength(2)
-    const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')) as { slots: number; proposal_slots_used: number; proposal_denials: number; max_validation_requests: number; verb_slot_maximum: number }
-    expect(budget).toMatchObject({ slots: 3, proposal_slots_used: 3, proposal_denials: 1, max_validation_requests: 3, verb_slot_maximum: 4 })
+    const budget = JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8'))
+    expect(budget).toMatchObject({ slots: 3, proposal_slots_used: 3, proposal_denials: 1, max_validation_requests: null })
+    for (let i = 0; i < 5; i++) expect((await execute('autotqft_finite_symmetry_validate', { candidate_record_id: 'theory-candidate-sha256:' + '1'.repeat(64) })).isError).not.toBe(true)
+  })
+
+  it('does not derive total limits from a per-call maximum or report-only experiments', async () => {
+    const { ctx, execute, runRoot } = await compose('deny', {})
+    for (let i = 0; i < 6; i++) {
+      expect((await execute('autotqft_finite_symmetry_run_method', { slots: 1 })).isError).not.toBe(true)
+      expect((await execute('autotqft_finite_symmetry_validate', { candidate_record_id: 'theory-candidate-sha256:' + '1'.repeat(64) })).isError).not.toBe(true)
+    }
+    expect(ctx.autotqftPolicy.slots).toBeNull()
+    expect(ctx.autotqftPolicy.maxValidations).toBeNull()
+    expect(JSON.parse(readFileSync(join(runRoot, 'policy', 'budget.json'), 'utf8')))
+      .toMatchObject({ slots: null, max_validation_requests: null, proposal_slots_used: 6, validation_requests: 6, proposal_denials: 0, validation_denials: 0 })
   })
 
   it('charges the Worker settlement for retained experiments even without candidates', async () => {
@@ -184,10 +197,9 @@ describe('autotqft policy and tools', () => {
     expect(budget).toMatchObject({ proposal_slots_used: 3, proposal_denials: 1 })
   })
 
-  it('falls back to the largest verb slot maximum when no task slot count is configured', async () => {
-    const { ctx } = await compose('deny', {})
-    expect(ctx.autotqftPolicy.slots).toBe(4)
-    expect(ctx.autotqftPolicy.maxValidations).toBe(4)
+  it('requires a finite caller allowance for a finite allocation', async () => {
+    await expect(compose('deny', { allocation: root => allocationFile(root, 'finite-symmetry', 1, 3) }))
+      .rejects.toThrow('allocation requires an explicit total slots allowance')
   })
 
   it('enforces an allocation document as per-method proposal caps above the deterministic floor', async () => {

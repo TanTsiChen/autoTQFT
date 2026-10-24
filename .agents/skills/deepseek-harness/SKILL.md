@@ -67,12 +67,15 @@ re-run the autoTQFT dsh integration checks.
 - autoTQFT is one out-of-tree npm bundle, `@autotqft/dsh-bundle`
   (`integrations/dsh/packages/bundle`), whose patch disables every base
   tool that reaches the shell, filesystem, web, subagents, or workflows and
-  inserts four native Cordis plugins: a Python **worker bridge** (one
-  `autotqft.dshworker` process per dsh process over stdio JSON-RPC),
+  inserts native Cordis plugins: a Python **worker bridge** (one serial
+  `autotqft.dshworker` per research run, independently owned by tmux, with
+  short file-based admission/observation calls),
   **tools** derived from program manifests (`autotqft_<program>_<verb>`),
   a native **policy** (per-agent `restrict`, `guard`, `tools/pre-execute`
-  denials, a validation budget, an always-denied canary), and
+  denials, optional caller-selected count limits, an always-denied canary), and
   **accounting**. There is no MCP server and no hooks bridge.
+  Releasing a DSH connection does not cancel accepted computation; the direct
+  stdio entry remains available to synchronous callers.
 - Procedural knowledge reaches the model as **skills**: one
   `.agents/skills/program-<name>/SKILL.md` per program. The launcher copies only
   the selected program skill into `$DSH_HOME/skills`, or the category
@@ -94,6 +97,21 @@ re-run the autoTQFT dsh integration checks.
 - Category profiles: `autotqft-run` (accounted one-shot surface that writes
   `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
   with the `autotqft` agent preset and approval-gated validation).
+  Their source-blind tool roster is a selected research exposure, not the
+  whole theory package. An omitted total count limit adds none; explicit
+  experiment allocations and validation limits remain independent. Per-call
+  batch bounds and actual execution grants still apply. For ordinary files
+  and direct mathematical calls use `autotqft-files`/`research-files` or an
+  external research host with its explicitly selected environment and tools.
+  This is not permission to expose held-out data or install trusted code.
+- `autotqft-files` is a file/command adapter without a scientific Worker or
+  category slot accounting. The operator selects ordinary inputs, writable
+  research workspace and read-only runtimes. On macOS, child execution is
+  permitted from the workspace and granted runtimes; descendants inherit
+  the same file/network confinement. Linux uses qualified bubblewrap. A
+  file grant alone does not qualify the environment; test actual native tools.
+  `pause` schedules later research review; `finish` delivers a scoped report,
+  possibly unresolved, without scientific acceptance or cancelling commands.
 - `autotqft-lattice` serves only `lattice-proposal`: prepared-input retrieval,
   draft authoring, definition checks, frozen versions and proposer responses.
   Its worker also serves public arXiv search/fetch and confined Python proposal
@@ -106,19 +124,12 @@ re-run the autoTQFT dsh integration checks.
   their own run-manifest field. This tool boundary does not establish an OS
   sandbox or numerical input isolation. See the repository's lattice
   proposer design and operating commands for the current qualification scope.
-- `autotqft-numerical` serves only `numerical-study`: a physical model, explicit
-  research hypotheses when supplied, numeric policy, frozen plans, complete dense pilots, optional matrix-free
-  partial frames and frozen initial analysis. Unresolved index coverage stays
-  explicit through history and comparison. An optional prepared local execution receipt enables typed
-  submit/inspect/control/collect for one independent tmux job. Disposal still
-  closes the role worker; it does not terminate the accepted compute driver.
-  Collection preserves original computation before separate numerical analysis.
-  It uses a fixed generic task and separate run accounting;
-  hypothesis text enters only through the prepared research resources. Arbitrary
-  files, free-form launcher tasks and supplied code remain unavailable. Ordinary
-  research withholds target answers. Explicit informed studies retain original
-  exposure; no disclosure stage is required. Target comparison remains
-  downstream of frozen results.
+- `autotqft-numerical`/`numerical-study` is recovery-only for already admitted
+  Study work. It may inspect, collect, review or retry the same original job;
+  it does not admit fresh Study research, experiments or measurements. New
+  numerical research uses ordinary physical files and the independent
+  numerical package. Scientific input isolation and target-aware comparison
+  remain with their respective consumers, not a category profile or quota.
 - `autotqft-operator` serves only the web-only `operator` role: a current-format
   inventory over directories of run roots, a fixed transition table that prepares
   the next role's input through the existing prepared-task writers, and a
@@ -132,8 +143,11 @@ re-run the autoTQFT dsh integration checks.
   for the existing pi-ai provider. Home selection stays in the local environment;
   this imports no Codex agent context and copies no auth into DSH. Model/effort
   and any backup-account order are local choices. See the operating guide.
-- Scientific authority never moves: dsh proposes and requests, autoTQFT's
-  completion/verification/identity/evidence owners decide.
+- Scientific authority never moves: generated methods and findings remain
+  untrusted; qualified checkers decide only their declared propositions.
+  Complete category validity, scoped equivalence, novelty and physical
+  qualification remain different claims. The exact verifier does not decide
+  novelty; an agent may research and report its evidence and limitations.
 
 Design, requirements, and guides live in `integrations/dsh/docs/` of this
 repository, not in this skill.

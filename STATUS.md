@@ -1,12 +1,20 @@
 # Project status
 
-Full-chain and numerical state reconciled: 2026-10-24 UTC. Theory
-qualifications and other-owner scopes retain their recorded sources. This file
-owns current facts, not
+Theory, full-chain and numerical state reconciled: 2026-10-24 UTC. Scientific
+qualifications retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
+
+The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
+is merged through #520. It preserves granted native-child confinement, explicit
+optional limits, original proof scope and cold reads. The independently reviewed
+#521/#522 correction makes the original caller own and reap the Python and
+native processes, including C-backed input deadline failures. The retained live
+DSH delivery includes a documented operator docstring edit and recovery; it does
+not qualify autonomous research efficiency or discovery. Arbitrary detached-
+descendant ownership remains the separate shared execution obligation #519.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -69,8 +77,8 @@ are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
 binary-row controls. Existing actual-role receiving supports their preparation,
 storage/measurement and ED-support consumers; it does not qualify difficult
 positive manifold preparation #328 or release #136. Full-chain consumes these
-capabilities in new work without modifying frozen scientific sessions. Theory
-entry PR #520 remains blocked by #521/#522. The current numerical release covers
+capabilities in new work without modifying frozen scientific sessions. The
+current numerical release covers
 seventeen distinct testset-1/2 inputs under the agreed numerical scope; the
 historical nineteen-input campaign keeps its original IDs, denominator and
 findings. ES/counting remains outside standard first-release measurements.

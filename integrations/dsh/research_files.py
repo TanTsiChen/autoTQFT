@@ -152,7 +152,8 @@ class Files:
         """Read confinement is a host responsibility, independent of C and ED.
 
         Runtime paths are explicit local grants, not a whole checkout or home.
-        Deny networking and child execution; numerical libraries run in process.
+        Granted runtimes and workspace programs may create children. Every
+        descendant inherits the same file and network confinement.
         There is no sampled memory kill or inference-linked process lifetime.
         """
         if sys.platform != 'darwin' or not Path('/usr/bin/sandbox-exec').is_file():
@@ -161,8 +162,12 @@ class Files:
         roots = [self.workspace, *self.reads, *self.runtime,
                  Path('/System/Library'), Path('/usr/lib'), Path('/private/var/db/dyld')]
         grants = ' '.join(('(subpath ' if p.is_dir() else '(literal ') + quote(p)+')' for p in roots)
+        executables = ' '.join(('(subpath ' if p.is_dir() else '(literal ') + quote(p)+')'
+                               for p in [self.workspace, *self.runtime, self.python.resolve()])
         return ('(version 1)\n(deny default)\n'
-                '(allow process-exec (literal '+quote(self.python.resolve())+'))\n'
+                '(allow process-fork)\n'
+                '(allow signal (target self) (target children))\n'
+                '(allow process-exec '+executables+')\n'
                 '(allow file-read* (literal "/") '+grants+')\n'
                 '(allow file-read-metadata)\n(allow sysctl-read)\n'
                 '(allow mach-lookup (global-name "com.apple.system.logger"))\n'

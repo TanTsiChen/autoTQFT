@@ -495,6 +495,16 @@ The [publication baseline](reports/fullchain-publication-baseline-2026-09-16.md)
 [precision correction](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
 retain their producing scopes; they are not uncompleted publication prerequisites.
 
+The full-chain milestone covers its owned construction, independent-check,
+blind-input, interpretation/comparison, feedback and common execution consumers.
+Theory retains category mathematics and scientific co-review; numerical methods
+retains solvers, state/manifold preparation, MES and measurements. Receiving those
+deliveries does not transfer their development queues. The current seventeen-input
+[numerical release criterion](#first-release-benchmark-and-publication-boundary)
+and theory's [first matrix research release](#first-matrix-research-release) remain
+separate parts of joint acceptance. A completed full-chain development unit,
+an honest unresolved study or passing CI does not establish the whole release.
+
 Select work in this order, with affected-route repairs and other-owner receiving
 in parallel rather than as a whole-repository serial queue:
 

@@ -73,6 +73,11 @@ class AutotqftMockAdapter extends LlmAdapter {
           rationale: 'A disclosed interface control, not a research result.',
         })], 0)
       }
+      else if (process.env.AUTOTQFT_MOCK_METHOD_ROUNDS && results.length >= 2
+          && results.length < 2 + Number(process.env.AUTOTQFT_MOCK_METHOD_ROUNDS)) {
+        yield* callBlocks([toolCall(`report-${results.length - 1}`, 'autotqft_method_development_run_method',
+          { name: 'scripted-research', version: 1, slots: 1, parameters: [{}] })], 0)
+      }
       else if (results.length === 2 && process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT && !process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
         const exact = process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'bare'
           ? { id: ToolCallId('exact-run'), name: 'autotqft_method_development_run_method',

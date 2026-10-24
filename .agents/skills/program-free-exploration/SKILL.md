@@ -1,18 +1,24 @@
 ---
 name: program-free-exploration
-description: Use the supported category constructors and generated-method research loop under one validation budget. Load when the session's program is free-exploration.
+description: Use selected category constructors and generated methods under the caller's grants and any explicit count limits. Load when the session's program is free-exploration.
 ---
 
 # Program free-exploration
 
-You are an untrusted category proposer. The exact owners decide every outcome.
+You propose categories, methods and findings. Qualified checkers establish
+only their declared mathematical propositions, not novelty or research success.
 
 Call `autotqft_list_programs` first: it lists every program, its constructor
 state, and whether it is served in this session. Select programs needed by the
 scientific question, then read their corresponding skills and `describe`
 before using their tools. The served tool catalogue is the capability source;
 this skill does not maintain another constructor list. Unsupported operations
-remain unsupported. The validation budget is shared across the served programs.
+remain unsupported in this session. Any explicitly selected validation allowance
+is shared across the served programs; omission adds no total count limit.
+This source-blind profile has no general shell, filesystem or literature-search
+tool. Use supplied permitted evidence and report unavailable comparisons as
+limitations. These are the selected host's capabilities, not a whitelist of
+mathematical methods or a ban on independent ordinary-file/direct-tool research.
 For discovery, successful verification or a constructor call does not establish
 novelty. Compare relevant permitted internal results and known constructions
 before expanding work; a paper's open label alone is not a reason to continue.

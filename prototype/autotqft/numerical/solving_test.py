@@ -572,6 +572,72 @@ class FiniteDMRGComposition(unittest.TestCase):
         np.testing.assert_array_equal(dense_mps(block), before)
         self.assertEqual(state.expectation_value('Sz').tolist(), [.5, .5, -.5])
 
+    def test_fermionic_block_products_use_a_graded_whole_state_reorder(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import FermionSite
+        from autotqft.numerical.basis import ProductBasis
+        site = FermionSite(conserve='N')
+        for particles in (1, 2):
+            width = particles+1
+            length = 2*width
+            positions = [list(range(0, length, 2)), list(range(1, length, 2))]
+            flat = np.array(positions).ravel()
+            basis = ProductBasis(tuple(((int(i),), 'f') for i in flat),
+                                 (('empty', 'full'),)*length, ((1, -1),)*length)
+            for complex_values in (False, True):
+                with self.subTest(particles_per_block=particles, complex=complex_values):
+                    dtype = np.complex128 if complex_values else np.float64
+                    occupied = [i for i in range(2**width) if i.bit_count() == particles]
+                    vectors, blocks = [], []
+                    for block_index in range(2):
+                        v = np.zeros(2**width, dtype=dtype)
+                        weights = np.arange(1, width+1, dtype=np.float64)
+                        if block_index:
+                            weights = weights[::-1]
+                        phase = (np.exp((.37-.6*block_index)*1j*np.arange(width))
+                                 if complex_values else np.ones(width))
+                        v[occupied] = np.sqrt(weights/weights.sum())*phase
+                        block = MPS.from_full([site]*width,
+                            npc.Array.from_ndarray(v.reshape([2]*width), [site.leg]*width,
+                                labels=[f'p{i}' for i in range(width)]),
+                            bc='finite', cutoff=0., normalize=True, unit_cell_width=width)
+                        block.canonical_form()
+                        vectors.append(v); blocks.append(block)
+                    # Literal creation-operator order, independent of the
+                    # production permutation and Jordan-Wigner helpers.
+                    expected = np.zeros(2**length, dtype=dtype)
+                    for a in occupied:
+                        for b in occupied:
+                            modes = [positions[j][i] for j, row in enumerate((a, b))
+                                     for i in range(width) if row & (1 << (width-1-i))]
+                            inversions = sum(x > y for i, x in enumerate(modes)
+                                             for y in modes[i+1:])
+                            row = sum(1 << (length-1-i) for i in modes)
+                            expected[row] = (-1)**inversions*vectors[0][a]*vectors[1][b]
+                    adjacent = MPS.from_product_mps_covering(blocks,
+                        [list(range(width)), list(range(width, length))],
+                        bc='finite', unit_cell_width=length)
+                    state, coordinates, diagnostics = mps.reorder(adjacent, basis, np.argsort(flat),
+                        trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                    np.testing.assert_allclose(dense_mps(state), expected, atol=1e-13, rtol=0)
+                    self.assertEqual(coordinates.factors, tuple(((i,), 'f') for i in range(length)))
+                    self.assertEqual(diagnostics['discarded_weight_sum'], 0.)
+                    # Direct covering is a valid amplitude product, but not
+                    # this specified fermionic product at interleaved positions.
+                    ordinary = MPS.from_product_mps_covering(blocks, positions,
+                        bc='finite', unit_cell_width=length)
+                    self.assertLess(abs(np.vdot(expected, dense_mps(ordinary)))**2, .99)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'fermionic-blocks.h5'
+                        mps.save(path, state, coordinates)
+                        loaded, loaded_basis = mps.load(path)
+                        np.testing.assert_allclose(dense_mps(loaded), expected, atol=1e-13, rtol=0)
+                        self.assertEqual(loaded.get_total_charge().tolist(), [2*particles])
+                        # A physical block is pure in the specified product.
+                        measured = mps.entropy(loaded, loaded_basis, region=positions[0])
+                        self.assertAlmostEqual(measured['entropy_nats'], 0., places=12)
+
     def test_explicit_checkpoint_stop_save_continue_and_measure(self):
         model, initial, basis, h, indices, values, _ = fermion_problem(complex_hopping=True)
         options = deepcopy(self.options)

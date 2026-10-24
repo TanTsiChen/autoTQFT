@@ -28,7 +28,7 @@ from autotqft.backends import exact_algebraic as ALG
 from autotqft.completion import hexagon, tensor_basis as TENSOR
 from autotqft.search.programs.method_development import kit
 from autotqft.verification.category_test import field_a4
-from method import reconstruct
+from method import reconstruct, reconstruct_from_pairs
 
 
 # Explicit summand witnesses for these controls, not a generation/search tool.
@@ -269,7 +269,7 @@ class Controls(unittest.TestCase):
         self.assertTrue(any(row['nonzero'] for row in residuals(spec,result)))
 
 
-def consumer():
+def consumer(seed_scope='side'):
     """Actual confined construction -> fresh full proof -> cold consumer/reuse."""
     from autotqft.dshworker import Worker
     from autotqft.evidence import category_record as RECORD
@@ -286,14 +286,16 @@ def consumer():
     mixed=gauge(braided_h27())
     positive.append(recover(mixed,["X1"],H27_STEPS["X1"],copy=3))
     partial=deepcopy(mixed)
-    partial['R']={k:v for k,v in partial['R'].items() if k.split('|')[1]=='X1'}
-    parameters={'generators':['X1'],'steps':positive[-1]['steps'],'copy':3}
+    partial['R']={k:v for k,v in partial['R'].items() if k.split('|')[1]=='X1'
+                  and (seed_scope=='side' or k.split('|')[0]=='X1')}
+    parameters={'generators':['X1'],'steps':positive[-1]['steps'],'copy':3,
+                'seed_scope':seed_scope}
     source=Path(__file__).with_name('method.py').read_text(encoding='utf-8')
     statement={
-        'subject':'Generator-side R completion on complete supplied NF',
+        'subject':f'Generator-{seed_scope} R completion on complete supplied NF',
         'assumptions':['Strict unit and source-row F/R bases',
                        'Exact field arithmetic and complete supplied F',
-                       'Specified generation steps and generator-side R values'],
+                       f'Specified generation steps and generator-{seed_scope} R values'],
         'theorem_dependencies':[],
         'input_domain':{'description':'Rank11 multiplicity3 grade-twisted representation control',
                         'parameter_schema':{'type':'object'}},
@@ -350,8 +352,10 @@ def consumer():
           file=sys.stderr,flush=True)
     _,small=field_a4()
     K,N,F,R=exact(small)
-    seeds={k:2*v for k,v in R.items() if k[1]=='3'}
-    bad_R=reconstruct(small['labels'],small['unit'],N,F,seeds,['3'],
+    seeds={k:2*v for k,v in R.items() if k[1]=='3'
+           and (seed_scope=='side' or k[0]=='3')}
+    operation=reconstruct_from_pairs if seed_scope=='pairs' else reconstruct
+    bad_R=operation(small['labels'],small['unit'],N,F,seeds,['3'],
         A4_STEPS,K)
     adverse=residuals(small,bad_R)
     bad=dict(small,R={'|'.join(map(str,k)):ALG.serialize(v,field=K) for k,v in bad_R.items()})
@@ -361,7 +365,7 @@ def consumer():
     return dict(scope='Known construction with nonsymmetric braiding; not novelty, UMTC, general completion or speedup',
         controls=positive,full_checks=record.checks,adverse_full_checks=rejected.checks,
         incompatible_seed_hexagons=adverse,complete_F_coordinates=len(generated_F),
-        seed_R_coordinates=len(partial['R']),complete_R_coordinates=len(generated_R),
+        seed_scope=seed_scope,seed_R_coordinates=len(partial['R']),complete_R_coordinates=len(generated_R),
         confined_completion_seconds=completion_seconds,verification_and_cold_read_seconds=verification_seconds,
         reuse='original recorded source and inputs; identical complete output, no duplicate verification',
         cold_consumer='full N/F/R unchanged; no constructor/subprocess/identity',
@@ -373,5 +377,7 @@ def consumer():
 if __name__=='__main__':
     if sys.argv[1:]==['--consumer']:
         print(json.dumps(consumer(),indent=2),flush=True)
+    elif sys.argv[1:]==['--pair-consumer']:
+        print(json.dumps(consumer('pairs'),indent=2),flush=True)
     else:
         unittest.main()

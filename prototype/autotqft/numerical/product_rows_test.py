@@ -40,6 +40,29 @@ def strides(dimensions):
 
 @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
 class CompiledProducts(unittest.TestCase):
+    def test_sparse_int64_endpoints_and_local_transitions(self):
+        # A two-level local operator with widely separated spectator labels.
+        # The last transition reaches int64's maximum; no ambient array fits.
+        maximum = np.iinfo(np.int64).max
+        supports = [np.array([0], dtype=np.int64),
+                    np.array([maximum], dtype=np.int64),
+                    np.array([0, 1, 2**40, 2**40+1, maximum-1, maximum], dtype=np.int64)]
+        rng = np.random.default_rng(142)
+        for indices in supports:
+            products = [(0.5, ())]
+            expected = 0.5*np.eye(len(indices))
+            if len(indices) > 1:
+                products.extend([(1.25, ((0, np.array([[0., 1.], [1., 0.]])),)),
+                                 (0.75, ((0, np.diag([-1., 1.])),))])
+                for i in range(0, len(indices), 2):
+                    expected[i, i+1] = expected[i+1, i] = 1.25
+                    expected[i, i] -= 0.75
+                    expected[i+1, i+1] += 0.75
+            action = product_rows.compile_action(row_products(products), indices, [1], np.float64)
+            values = rng.normal(size=(len(indices), 6))+1j*rng.normal(size=(len(indices), 6))
+            np.testing.assert_allclose(action(values[:, ::2]), expected@values[:, ::2],
+                                       atol=1e-14, rtol=0)
+
     def test_small_physical_matrices_charges_grading_and_complex_inputs(self):
         cases = [
             (chain('boson', 3, cutoff=2), [[0, 1, 2]]*3, [3], None),

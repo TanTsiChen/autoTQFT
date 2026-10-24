@@ -184,7 +184,8 @@ def check_exit_diagnostics():
         with patch.object(BACKEND, "configured_julia_command", return_value=command):
             unavailable(lambda: QUANTUM.generate_a1(1, environment=environment))
             unavailable(lambda: RUNTIME.observe(environment))
-        with patch.object(BACKEND, "capture_process", return_value=observed):
+        with patch.object(CATEGORY._LineWorker, "request", side_effect=RuntimeError(
+                'category worker failed: '+BACKEND.process_failure_detail(returncode,observed.stderr))):
             unavailable(lambda: CATEGORY.verify_record(b"{}", braided=False))
         with patch.object(BACKEND, "resolve_configured_julia_process"), \
                 patch.object(BACKEND, "stream_resolved_julia_process",

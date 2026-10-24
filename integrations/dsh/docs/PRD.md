@@ -235,12 +235,15 @@ program or constructor.
   `validate` beyond budget; `ctx.tools.guard()` makes the first two
   monotonic. Denials are `tool/result` errors the model sees and the log
   keeps.
-- **Budget:** the run's proposal budget is the task's slot count
-  (`--slots`, default 4); a `propose` call is admitted within the remaining
+- **Budget:** a caller may select a total experiment allowance
+  (`--slots`); without it no total is inferred from a per-call maximum.
+  A `propose` call is admitted within an explicitly selected allowance's remaining
   slots and charged for the candidates the worker actually wrote, or for
   declared `slots_charged` in method experiments, including nonresults. A
-  pre-admission refusal spends no slot; the validation budget defaults to one per
-  slot. With an allocation document the policy also caps deterministic and
+  pre-admission refusal spends no slot. The optional validation/comparison
+  allowance is independent and absent by default. Omitted total limits are
+  recorded as `null`; execution grants remain separate. With an allocation
+  document and explicit total slots the policy also caps deterministic and
   model-selected proposals separately. Counters are `policy` plugin state,
   checkpointed to `policy/budget.json` after every change, never resumed
   across runs. The tool-free standalone runner has no validation by
@@ -281,6 +284,9 @@ Configuration-patch equality and a conforming manifest do not certify source
 immutability, complete mathematics or receiving. Completed method attempts and
 category proofs have their own readers; missing final session accounting does
 not invalidate them or supply a resumable session.
+An omitted informational wall allowance is also `null`, not an invented
+one-hour budget. The surface does not enforce that field; actual elapsed time
+is `terminal.seconds`, and real command deadlines belong to execution.
 
 ## 11. One candidate, traced
 

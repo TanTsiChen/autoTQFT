@@ -16,6 +16,11 @@ passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
 review and integration remain pending. #519's arbitrary detached-descendant
 ownership is still a shared C obligation, not solved by a theory caller option.
+Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
+deadline failure. Their correction replaces cooperative signal unwinding with
+direct caller ownership of the retained Python and native processes; original
+proof scope, source binding and cold reads are unchanged. The affected deadline
+and confined-caller controls pass locally; independent re-review remains required.
 
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery

@@ -151,109 +151,50 @@ def remaining_seconds(deadline: float | None) -> float | None:
     return remaining
 
 
-class _WorkerCancelled(BaseException):
-    """Unwind an owned Python worker without producing a scientific result."""
-
-
-_cancel_depth = 0
-_cancel_pending = False
-_cancel_consumed = False
-
-
-def _raise_worker_cancellation():
-    global _cancel_pending, _cancel_consumed
-    if _cancel_pending and not _cancel_depth:
-        _cancel_pending = False
-        _cancel_consumed = True
-        raise _WorkerCancelled()
-
-
-@contextmanager
-def defer_worker_cancellation():
-    """Finish acquiring or releasing a child before unwinding its owner."""
-    global _cancel_depth
-    _cancel_depth += 1
-    try:
-        yield
-    finally:
-        _cancel_depth -= 1
-        _raise_worker_cancellation()
-
-
-@contextmanager
-def worker_cancellation():
-    """SIGTERM cleanup for our dedicated Python entry, never its importer.
-
-    A second stop must not interrupt the first stop's child cleanup. Unlike
-    blocking or ignoring SIGTERM, deferral leaves exec'ed children with their
-    normal signal disposition. This is not arbitrary descendant supervision.
-    """
-    global _cancel_pending, _cancel_consumed
-    if os.name != "posix":
-        yield
-        return
-
-    def cancel(_signal, _frame):
-        global _cancel_pending
-        if not _cancel_consumed:
-            _cancel_pending = True
-            _raise_worker_cancellation()
-
-    previous = signal.signal(signal.SIGTERM, cancel)
-    try:
-        yield
-    except _WorkerCancelled:
-        raise SystemExit(128 + signal.SIGTERM) from None
-    finally:
-        signal.signal(signal.SIGTERM, previous)
-        _cancel_pending = _cancel_consumed = False
-
-
-def stop_process(child, *, new_session, cooperative=False):
+def stop_process(child, *, new_session):
     """Join cleanup before returning; never signal the caller's shared group.
 
-    Only our Python worker opts into cooperative termination. It unwinds its
-    native child first; a leaf native process is killed and reaped directly.
-    Closing the abandoned pipes avoids blocking cleanup on unread output.
+    The caller owns this process directly. No Python signal handler must run
+    before termination, including when the child is inside C-backed algebra.
+    Closing abandoned pipes avoids blocking cleanup on unread output.
     """
-    with defer_worker_cancellation():
-        try:
-            if os.name == "posix" and new_session:
-                # A dead immediate owner can still have children in its group.
-                os.killpg(child.pid, signal.SIGKILL)
-            elif os.name == "posix" and cooperative:
-                child.terminate()
-            else:
-                child.kill()
-        except ProcessLookupError:
-            pass
+    try:
+        if os.name == "posix" and new_session:
+            # A dead immediate owner can still have children in its group.
+            os.killpg(child.pid, signal.SIGKILL)
+        else:
+            child.kill()
+    except ProcessLookupError:
+        pass
+    try:
         for stream in (child.stdin, child.stdout, child.stderr):
             if stream is not None:
                 stream.close()
+    finally:
         child.wait()
 
 
 def capture_process(command, *, repo, environment, deadline=None, text=False,
                     stderr=subprocess.PIPE, observe_stderr_line=None,
-                    new_session=True, cooperative=False):
+                    new_session=True):
     """Capture one process under one deadline, optionally observing stderr live.
 
     Observation receives original byte lines and is verdict-inert. Both pipes
     are drained together; a silent child and a child writing large output obey
     the same deadline. The returned stdout/stderr remain complete. A nested
     process may remain in its owning runner's group so that runner's deadline
-    kills the whole calculation. A retained Python owner opts into cooperative
-    cleanup; native leaves do not. No timeout result precedes child cleanup.
+    kills the whole calculation. Retained verification owns its Python and
+    native workers directly; it never relies on a computing child to clean up
+    another process. No timeout result precedes child cleanup.
     """
     if observe_stderr_line is not None and (not callable(observe_stderr_line) or stderr != subprocess.PIPE):
         raise ValueError("live observation needs a callable and captured stderr")
     remaining_seconds(deadline)
     child = None
     try:
-        with defer_worker_cancellation():
-            child = subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=stderr, text=text,
-                start_new_session=(os.name == "posix" and new_session))
+        child = subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=stderr, text=text,
+            start_new_session=(os.name == "posix" and new_session))
         if observe_stderr_line is None:
             stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
         else:
@@ -292,7 +233,7 @@ def capture_process(command, *, repo, environment, deadline=None, text=False,
         return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
     except BaseException:
         if child is not None:
-            stop_process(child, new_session=new_session, cooperative=cooperative)
+            stop_process(child, new_session=new_session)
         raise
     finally:
         if child is not None:

@@ -615,10 +615,14 @@ joins the complete positive NF parent for a retained dependent proof.
 `category_execution.CategoryVerificationSession` supplies the same verifier and
 record to ordered finite batches. Its frozen Python process starts lazily;
 native mathematics starts only for inputs requiring it and is reused until
-close. The native kernel may reuse the complete exact N-domain check within
+close. The calling adapter directly owns both processes; the frozen worker
+selects mathematical inputs and sources without owning a native child. The
+same transport and proof-binding path also serves single retained checks.
+The native kernel may reuse the complete exact N-domain check within
 one batch, never F/R predicates or verdicts across batches. It returns every
 input's record or fails the operation without publishing a successful prefix.
-Progress is operational; deadlines and aborts cover the owned process group.
+Progress is operational; deadlines and aborts terminate/reap the owned work,
+including when it shares an external runner's group, without killing that runner.
 This execution path does not own proposals, coverage, identity, resume or a
 research host. Optional archived attempts now consume this same operation.
 Each verification summary contains the original category-record bytes beside

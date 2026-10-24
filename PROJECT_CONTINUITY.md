@@ -1164,13 +1164,17 @@ own descriptors, reassert the parent's mode before reads, and stop process
 groups, not sessions.
 
 For foreground verification sharing its runner's group, an internal deadline
-must not kill only the Python owner and strand its native child. Cancel the
-owned Python worker cooperatively, let it kill and reap its native work, then
-return the timeout; never kill the caller's shared group. Protect child-handle
-acquisition and cleanup from that cancellation. Keep calculation deadlines
-separate from the obligation to finish cleanup, and test internal expiry as
-well as external stop. This does not enforce ownership against arbitrary code
-that detaches into another session; that remains the common executor's scope.
+must not kill only a computing Python owner and strand its native child. The
+retained verifier's calling adapter directly owns both the Python mathematical
+worker and the lazy native process. The frozen worker selects mathematical
+source and inputs; the adapter handles process transport, deadlines and reaping.
+Do not rely on a computing worker's SIGTERM handler: C-backed algebra can delay
+it indefinitely, and cancellation can interrupt entry into child cleanup. Kill
+and reap the owned processes before returning the timeout, never the caller's
+shared group. Keep calculation deadlines separate from cleanup, and test C-backed
+input algebra, internal expiry, external stop and already-warm native sessions.
+This does not enforce ownership against arbitrary code that detaches into
+another session; that remains the common executor's scope.
 
 ### Keep physical-node observation and native allocation distinct
 

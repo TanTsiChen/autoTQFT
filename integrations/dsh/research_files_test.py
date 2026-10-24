@@ -657,6 +657,50 @@ Path('cold-outcomes.json').write_text(json.dumps(outcomes))
     def test_native_deadlines_release_work_without_killing_the_runner(self):
         self._native_verification_cleanup(stop=False)
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
+    def test_c_backed_input_deadline_releases_work_without_killing_the_runner(self):
+        checkout = Path(__file__).resolve().parents[2]
+        self.files = Files({**self.config, 'read_paths': [str(checkout/'prototype')],
+            'environment': {**self.config['environment'], 'PYTHONPATH': str(checkout/'prototype'),
+                'TMPDIR': str(self.workspace)}})
+        self.files.write('input-deadline.py', '''import os, random, subprocess, time
+from pathlib import Path
+from unittest.mock import patch
+from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
+from autotqft.verification.category_test import c2, input_bytes
+r=random.Random(520); data=c2()
+data['coefficient_field']={'coeffs':[r.randrange(-1000,1001) for _ in range(8192)]+[1],
+ 'root_order':'real_imag_lex_exact@v1','root_index':1}
+raw=input_bytes(data); children=[]; popen=subprocess.Popen
+def launch(*args,**options):
+ child=popen(*args,**options); children.append(child); return child
+with patch.object(subprocess,'Popen',launch):
+ for mode in ('single','batch'):
+  start=time.monotonic()
+  try:
+   if mode=='single': verify_record(raw,braided=True,new_session=False,deadline=start+.8)
+   else:
+    with CategoryVerificationSession(new_session=False) as session:
+     session.verify_many([raw],braided=True,deadline=start+.8)
+  except (TimeoutError,subprocess.TimeoutExpired):
+   assert time.monotonic()-start<3
+  else: raise AssertionError('input algebra escaped deadline')
+for child in children:
+ assert child.returncode is not None
+ try: os.waitpid(child.pid,os.WNOHANG)
+ except ChildProcessError: pass
+ else: raise AssertionError('child not already reaped')
+Path('input-deadline-returned').write_text('single and batch cleaned up')
+''')
+        submitted = self.files.run('input-deadline', 'input-deadline.py', 256*1024**2, 1)
+        try:
+            self.wait(submitted['name'])
+            self.assertEqual((self.workspace/'input-deadline-returned').read_text(),
+                             'single and batch cleaned up')
+            self.assertFalse(self.files.job(submitted['name'])['resources_held'])
+        finally:
+            self.files.job(submitted['name'], stop=True)
+
     def _native_verification_cleanup(self, *, stop):
         checkout = Path(__file__).resolve().parents[2]
         self.files.write('native-wait', '#!' + sys.executable + '\n' + f'''import json, os, time

@@ -145,7 +145,13 @@ migrate or restart existing research, change blind-role exposure, replace DSH,
 force every scientific finding through a category record, or turn a finish
 receipt/verified known control into a research-success claim.
 
-Independent-review correction: #521
+First attempted correction: #521 (superseded after re-review)
+
+The following records the first correction and its then-passing controls, not
+the current acceptance conclusion. Re-review of 1d470ac7b reproduced a remaining
+cleanup-entry race (#521) and a C-backed input deadline failure (#522). Both are
+addressed by the direct-ownership correction below; the cooperative design is
+not retained.
 
 Both independent reports on bb8238376 confirmed a different P1: a shared-group
 single or batch call could expire in the outer transport before the retained
@@ -193,3 +199,51 @@ on assertion failure. Independent re-review is required before merge. Linux,
 remote PBS, arbitrary process escape, a new live-model run and the full release
 suite are not qualified by this correction; the existing exact-tip common
 pre-push hook remains mandatory for publication.
+
+Direct-ownership correction: #521 and #522
+
+The current review accepts both P1 findings. Before editing 1d470ac7b, an actual
+degree-8192 public C2 coefficient-field input kept both shared-session APIs
+computing for the four-second diagnostic window despite a 0.8-second deadline.
+Each bounded probe was then terminated and reaped. This is real SymPy/FLINT
+algebra, not a sleeping replacement. The separate #521 timing reproduction
+shows why protecting only the inside of a cleanup helper was insufficient.
+
+The correction removes the cooperative cancellation handlers rather than
+adding a longer grace period or another handler. The existing calling adapter
+directly owns the retained Python mathematical worker and the lazy Julia
+process. Native requests use the same serial worker pipe; the frozen worker
+still selects original inputs, mathematical implementation and witnesses, and
+builds the original proof. Inputs and sources remain staged files. The caller
+only transports the request and owns termination/reaping. Single verification
+and persistent batches now share that ownership and request-binding path;
+single native calls remain one-shot and batches retain their compiled process.
+
+Internal expiry can stop a C-backed Python calculation without its cooperation,
+and can stop/reap Julia without asking that calculation to perform cleanup.
+No signal handler is installed in the importing caller. Shared-session calls
+never kill the caller's group; an external runner still stops its foreground
+group. No scientific decision, retry, successful batch prefix, scheduler or
+additional computation allowance is introduced. Actual source retention, NF
+parent joins, auxiliary witnesses and cold readers retain their contracts.
+
+Regression controls cover deterministic loss of the computing worker exactly
+as native cleanup starts, single/batch and silent/observed requests, actual
+C-backed input expiry, a previously warmed native batch and real macOS Files
+receiving. They require direct children to have been reaped before return,
+the foreground caller to survive internal expiry, and released job resources.
+All 89 category core/batch/CLI and file-host tests pass on the final repair
+(122.553 seconds). Five additional native scientific controls pass (269.059
+seconds): persistent-process/N-domain reuse with every F/R predicate retained,
+failure-stage/source retention, CLI splitting-basis NF with dependent R,
+coefficient-coordinate witnesses including adverse controls, and complete
+cyclic/noncyclic near-group source checks against the generic route. These
+checks retain actual inputs, witnesses and proof sources and reopen original
+records. The separate Julia-process suite, lifecycle/ledger checks, incremental
+privacy scan/self-test and diff checks also pass. The exact-tip common gate
+runs through the ordinary pre-push hook; its outcome is recorded in the PR.
+
+No private task data is used. #519 remains a separately owned common execution
+issue; this correction is not arbitrary descendant supervision or abrupt-owner-
+loss recovery. No new live-agent campaign, Linux namespace/PBS qualification or
+full release suite was run. Independent review is still required before merge.

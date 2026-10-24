@@ -145,7 +145,7 @@ class FinitePartialActions(unittest.TestCase):
         from autotqft.numerical.hamiltonian import Hamiltonian, mpo
         root = Path(__file__).resolve().parents[3]/'harness/benchmarks/numerical'
         for group, case, shape in [('set-1','102',[2,2]),('set-1','103',[3,2]),
-                                   ('set-2','208-A',[4,2]),('set-2','209',[4,2])]:
+                                   ('set-2','208-A',[4,2]),('set-5','501',[4,2])]:
             entry = root/group/f'case-{case}'
             doc = json.loads((entry/'model.json').read_text())
             doc['instance']['shape'], doc['instance']['periodic'] = shape, [False,True]

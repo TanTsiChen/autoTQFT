@@ -4,6 +4,10 @@ This evaluator set separates reference topological extractions that depend on
 iDMRG. It does not enable iDMRG in the current finite numerical tools or
 prescribe a method to an agent. See the [classification rule](../README.md#published-methods-and-topological-evidence).
 
+iDMRG development and this set's qualification are future capability work,
+excluded from both the first-release development plan and acceptance; see the
+[release scope](../../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
+
 | Case | Candidate | Reference | Input preparation |
 | --- | --- | --- | --- |
 | case-401 | Spin-1/2 kagome Heisenberg exchange plus scalar chirality; previously the seventh model and set-2/case-004 | [Bauer et al., Nature Communications 5, 5137](https://doi.org/10.1038/ncomms6137) | Prepared finite lattice contract, unchanged. The paper's S/T extraction starts from infinite-cylinder MPS. |
@@ -27,7 +31,8 @@ The initial instance is not a size schedule.
 
 Existing small-system checks and larger finite-DMRG work retain their original
 scientific scope. Registration and relocation do not establish a converged
-larger manifold, TEE or modular data. Useful ongoing finite-method research can
-continue at its actual scope; it is separate from reproducing the paper's
-iDMRG route. Model names, references, expectations and parameter recipes remain
+larger manifold, TEE or modular data. These finite-method results remain useful
+evidence outside first-release qualification; reproducing the paper's iDMRG
+route belongs to the deferred capability work. Model names, references,
+expectations and parameter recipes remain
 outside blind agent inputs, as for the [other sets](../README.md).

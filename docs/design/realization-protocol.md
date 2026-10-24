@@ -18,19 +18,20 @@ The confirmed direction is an automated loop from category proposal and exact
 verification to target-conditioned lattice proposal, numerical
 characterization, scoped evidence assessment, and subsequent research.
 Realization work can consume one suitable verified target while category
-development continues. The initial numerical scope is ED; DMRG follows later.
+development continues. Independent ED and native finite DMRG are implemented;
+their actual qualification scopes belong in status, not in this design.
 
-The first physical lattice contract is delivered. The current integration
-deliverable is an executable agent workflow connecting category input,
-lattice proposal, independently planned numerical work and feedback through
-existing contracts. Use the actual ED framework, examples and planned
-observations to refine consumer interfaces. Contributors may implement and
+The physical lattice contract and its ED/finite-DMRG consumers are delivered.
+The shared workflow connects category input, lattice proposal, independently
+planned numerical work and feedback through existing contracts. Use actual
+operations, research results and consumer receiving to refine those interfaces.
+Contributors may implement and
 test several stages while preserving each module's responsibility and runtime
 information boundary. Toric code and Z3 quantum double calibrate the chain.
 
-The immediate priority is to connect the LLM-guided symmetry proposal,
-necessary completion and strict verification path to an actual lattice
-proposer, staged ED assessment and both proposal feedback loops. It does not require a
+The scientific chain connects LLM-guided symmetry proposal, necessary completion
+and strict verification to actual lattice construction, independently selected
+numerical assessment and both proposal feedback loops. It does not require a
 new or previously unknown category. Known categories produced internally or
 supplied through an explicitly external verified input path are valid inputs
 when they satisfy the target's required profiles. Category proposals should
@@ -61,8 +62,8 @@ operations are not interchangeable results.
 Keep three choices separate. The scientific mainline connects verified targets
 to physical candidates and tested realization claims. Construction routes
 provide alternative ways to propose or derive those candidates. Numerical
-methods provide capabilities for testing them. ED is the first numerical
-method; it is neither a class of physical realizations nor the complete
+methods provide capabilities for testing them. ED and finite DMRG are
+numerical methods; neither is a class of physical realizations nor the complete
 scientific objective. Evidence retention, method qualification, and search
 accounting serve all routes.
 
@@ -71,11 +72,11 @@ accounting serve all routes.
 | Complete verified category data and explicit physical-interpretation status | Select the study's input and applicable physical profile; unresolved interpretation does not prevent exploratory construction research |
 | Explicit model and independently checked implementation | Hamiltonian representation, compiler boundary, geometry, and basis |
 | A structured authoritative physical definition with an English readable view, primarily used by AI for proposal and numerical handoff | Field/action grammar, serialization, authoring tools, validation rules, and reference conversion examples |
-| Automated numerical consumption for a declared class of lattice inputs | Required consumer capabilities and interfaces, informed by existing ED implementations |
+| Automated numerical consumption for a declared class of lattice inputs | Required consumer capabilities and interfaces, informed by existing ED/finite-DMRG implementations |
 | A complete chain design using suitable verified categories, including known ones | First target and end-to-end example; novelty is evaluated separately |
 | Preserve useful theory and construction information for lattice proposal | Consumer-selected data requests, lineage references, and graded realization seeds |
 | Numerical verification staged by computational cost | Cost estimates, stage contents, calibrated screening, and continuation rules |
-| Reliable finite-system solutions and observations | ED algorithm, spectral coverage, observable set, and extraction methods |
+| Reliable finite-system solutions and observations | Applicable solver, state/space quality, spectral coverage, observable set, and extraction methods |
 | Evidence independent of the desired answer | Information boundaries, error models, controls, and acceptance criteria |
 | Preserved hypotheses, alternatives, failures, and feedback | Concrete record shapes, search policy, and presentation |
 | Independent theory and realization development | Smallest adapter and package boundaries demonstrated by the first case |
@@ -153,7 +154,7 @@ flowchart TD
     V --> T["Typed target and prediction data"]
     T --> P["Construction and model proposal"]
     P --> H["Explicit model and finite instances"]
-    H --> N["Numerical research; target answers withheld by default"]
+    H --> N["Numerical research; preset target answers withheld"]
     J["Numerical policy and mechanical checks"] --> N
     N --> O["Numerical extraction and scoped analysis"]
     H -. implementation and calibration .-> Q["Quantum-simulator study"]
@@ -182,10 +183,12 @@ flowchart TD
 These are logical responsibilities, not settled packages or one executable per
 box. All stages retain the artifacts needed to check their claims; the diagram
 shows selected connections rather than every storage operation. Numerical
-planning and initial analysis receive no target answers by default. Explicitly
-selected mechanism or target hypotheses may inform a study, with current and
-historical exposure retained; they cannot establish measured manifolds, spectral
-coverage or agreement. The separate comparison consumes frozen observations.
+planning and initial analysis receive no preset target answers. The numerical
+role may form hypotheses from the Hamiltonian, general knowledge and its own
+observations; hypotheses do not establish measured manifolds, spectral coverage
+or agreement. Supplied category predictions remain with the proposer and the
+separate comparison of frozen observations. Original informed records retain
+their exposure and cannot be relabelled as blind research.
 Section 8 specifies mechanism connections and the complementary routes.
 The experimental branches describe scientific dependencies, not implemented
 services. The material branch is a future connection only. A simulator study
@@ -314,10 +317,10 @@ no new feedback schema is required for this design. Retain the reason for a
 revision or stop and its evidence links, including unsuccessful attempts.
 
 Frozen numerical outputs and separate comparison return read-only to the lattice
-proposer. Numerical contexts withhold target answers by default. A selected
-conditional hypothesis can address a concrete research need without a mandatory
-baseline or disclosure stage; original inputs, exposure and analyses remain
-immutable. A successor Hamiltonian goes through fresh independent checks.
+proposer. New numerical contexts and their continuations withhold preset target
+answers under the [physical-input boundary](numerical-input.md#separate-numerical-session).
+There is no target-disclosure override. Original inputs, exposure and analyses
+remain immutable. A successor Hamiltonian goes through fresh independent checks.
 Numerical method selection, execution and initial analysis stay with the
 numerical role. Both category proposer and lattice proposer may analyze feedback
 without editing the evidence or rules that produced it.
@@ -336,23 +339,26 @@ The checked handoff conveys the physical candidate and eligible original
 numerical history. An optional explicit research packet supplies
 only the selected question and resources. The numerical side accepts, reformulates
 or defers the question under its allocation, retaining its decision and reason.
-Default tasks withhold target answers; informed or undeclared prior exposure
-requires explicit allowance and cannot be relabelled blind. Requested q, k and precision remain research
+New tasks and continuations withhold preset target answers; informed or
+undeclared historical exposure cannot be relabelled blind or admitted through
+a disclosure override. Requested q, k and precision remain research
 choices, never measured degeneracies or permission to ignore adverse data.
 
-After a result freezes, continuation creates a separately bound study rather
-than reopening its analysis. Retain all numerical outcomes and the origin of
+After a result freezes, continuation retains it unchanged and records the
+subsequent research separately, reusing compatible ordinary state files.
+Retain all numerical outcomes and the origin of
 the continuation request in the appropriate provenance view. Target-informed
 selection of a follow-up does not become independent confirmatory evidence just
 because its new computation is separately executed. The numerical side retains competing
 interpretations and inadequate or unavailable results. A changed Hamiltonian
 is a new physical version, not another size point of an unchanged-model fit.
 
-This ownership is normative. The present proposer `respond` records a research
-decision and cannot launch jobs; the numerical input loader admits only its
-registered physical model, numerical policy, explicit research packet and
-original history. The continuation reopens the original evidence and preserves
-input exposure before admitting a new numerical context.
+This ownership is normative. A proposer decision expresses research intent;
+full-chain prepares eligible physical inputs, conditions, question/resources
+and original numerical evidence under the [input contract](numerical-input.md).
+It does not import the proposer's full context or select the numerical plan.
+Fresh research uses ordinary files and independent numerical operations;
+original Study readers and admitted jobs retain their separate recovery scope.
 
 A numerical agent that writes or modifies a program cannot qualify it by its
 own assessment. Reuse independently checked compiler/actions, numerical controls
@@ -557,18 +563,19 @@ not authorization to couple to private theory code or change its exact verifier.
 
 ## 5. Independence from desired outcomes
 
-Numerical research defaults to working without supplied target topological
-answers. It may remain so throughout. A selected hypothesis can help a concrete
-question; it is not an automatic initial input or a compulsory second stage.
+Numerical research works without supplied target topological answers,
+expected multiplicities or benchmark solutions. General knowledge and hypotheses
+formed by the numerical role from its physical input and observations are
+permitted; evaluator answers are not a research-packet option.
 The category predicts conditional TQFT quantities, not microscopic gap scales or
 finite-size crossover lengths. Requested q, requested k, returned states and
 supported ordered-spectrum coverage are distinct. Numerical quality rules do
 not depend on obtaining the target. The same recorded evidence can support,
 disfavor or leave unresolved the original target and alternatives; no mismatch
-alone identifies another TQFT. Qualify useful blind research first; compare a
-selected informed study when a specific difficulty motivates it, including
-misleading or indistinguishable predictions. Neither transport tests nor the
-existing single paired case establishes a universally superior policy.
+alone identifies another TQFT. Qualify useful blind research and the distinct
+target-aware consumer. Historical informed controls preserve their original
+exposure and scientific scope; they do not authorize an informed production
+route or establish general autonomous capability.
 
 Before confirmatory use, fix the hypothesis set, analysis choices, quality
 conditions, comparison rules, and stopping criteria. Preserve amendments and
@@ -578,8 +585,9 @@ Use the existing [selection-provenance requirements](../THEORY_AND_REALIZATION_C
 
 Numerical sizes, diagnostics and adaptive follow-up follow the physical model,
 explicit research questions, available evidence and numerical allocation.
-Hypotheses may inform requests but cannot fix a measured gap, justify a favorable
-fit or discard a disagreement. Each hypothesis uses the same assessment axes,
+The role's physical hypotheses may inform requests but cannot fix a measured
+gap, justify a favorable fit or discard a disagreement. In separate comparison,
+each target hypothesis uses the same assessment axes,
 with separate comparison rows, assumptions and declared origin. Post-hoc
 alternatives do not replace the original target's performance record.
 
@@ -598,8 +606,8 @@ In particular:
 
 Protocol families may depend on model class, geometry, and observable
 applicability. A blind study excludes supplied target answers while retaining
-general mathematical and numerical knowledge. An explicitly informed study
-records that exposure instead of claiming blindness. Neither a universal observable battery nor an
+general mathematical and numerical knowledge. An originally informed historical
+study records that exposure instead of claiming blindness. Neither a universal observable battery nor an
 exhaustive catalogue is required. The tested alternatives must be scientifically
 motivated and visible; a narrowly chosen comparison set cannot establish
 broader identification.

@@ -193,15 +193,15 @@ remain proposals for the independent exact theory loop.
 The numerical path separates physical model assembly, finite instantiation,
 compilation and conformance, campaign/run planning, solver outputs, observable
 extraction, and assessment. A backend states which physical inputs and
-observation methods it supports. Contract design uses the existing ED framework
-and examples to derive the proposal-to-numerics handoff. The contract serves
-human readers and primarily AI authoring/consumption; numerical maintainers
-continue backend implementation. Linked campaign plans select progressively
-costlier computations according to applicability, calibrated screening, and
-unresolved scientific questions. A later DMRG backend would reuse physical
-questions and evidence semantics while retaining its own representation,
-conformance, applicability, and quality
-checks. Neither must inherit the other's internal encoding.
+observation methods it supports. The physical lattice contract serves human
+readers and AI authoring/consumption. Independent ED and native finite-DMRG
+operations already consume it, retaining distinct representations, cost models,
+applicability and quality checks. Research chooses informative calculations
+from the physical question, prior evidence and complete solve/measurement cost;
+there is no compulsory ED-first or ED-to-DMRG sequence. Neither method inherits
+the other's internal encoding. The [general topological-data goals](design/first-round-numerical-protocol.md#topological-comparison-boundary)
+and [first-release evaluation](ROADMAP.md#first-release-benchmark-and-publication-boundary)
+have different scopes; the latter is not a runtime measurement checklist.
 
 Mechanisms supply anchors, predictions/falsifiers, comparison/diagnosis, and
 presentation relations. Measurements return validity domains. Several

@@ -67,14 +67,17 @@ independent TEE when it adds useful support or a cross-check, or is the more
 informative practical route. Qualify T separately. These are research priorities,
 not mandatory gates or a requirement to measure every quantity.
 Ordinary entropy is a useful primitive, not a required research stage.
-The default intrinsic-order study includes these quantities and physically
-justified Berry holonomy calculations, including Dehn-twist paths, used to
-extract modular data. A separate response, Chern-number or charge/heat-transport
-investigation requires a broader question.
+The general extraction targets are topology-dependent GSD, TEE/total quantum
+dimension, individual quantum dimensions, modular S and topological spins/
+relative T. Choose useful applicable routes progressively; the priorities above
+do not remove any of these targets. Physically justified Berry holonomy,
+including Dehn-twist paths for modular extraction, is within this scope.
+A separate response, Chern-number or charge/heat-transport investigation requires
+a broader question.
 
 Entanglement spectra (including particle or symmetry-resolved spectra) and
 their level counting are optional auxiliary evidence, not generic target
-topological data or acceptance requirements. Select them for a concrete
+topological data. Select them for a concrete
 scientific question; an unresolved MES/S result does not itself require ES.
 Retain their physical interpretation and limitations; an ES counting pattern
 alone is not a phase verdict or a substitute for the requested topological data.

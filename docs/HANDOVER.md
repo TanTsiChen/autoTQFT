@@ -197,11 +197,15 @@ from transport.
 | --- | --- |
 | Theory | Prepare the complete reconstruction and required consumers under the [PR scope rule](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), separately from unrelated lattice/numerical work. Include exact source, adverse controls and complete costs. Use the [current delivery map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04), not the whole development branch. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
-| Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
+| Numerical | Own numerical methods, execution and measurement/precision qualification. Use [current numerical status](../STATUS.md#numerical-capability-and-qualification) and the [roadmap](ROADMAP.md#numerical-topological-extraction-release) for remaining work. Jointly review duality, orientation, metric or modular conventions when an increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 
 Full-chain owns research questions, permitted context, integration and
 target-aware comparison. Isolated numerical roles retain actual method/size
-choices and initial analysis. General methodological knowledge must not be
+choices and initial analysis. Their complete general topological-data goals
+remain separate from the [first-release evaluation](ROADMAP.md#first-release-benchmark-and-publication-boundary).
+The receiving side checks that criterion against actual evidence; it does not
+pass the checklist, expected answers or benchmark recipes to the numerical role.
+General methodological knowledge must not be
 confused with target answers in a blind evaluation, nor with measurements of
 a changed model. No new central evolution manager or default memory service
 is required to exercise a subsequent inquiry with existing research records.

@@ -224,8 +224,16 @@ scope.
 ### Real E2E acceptance of numerical scientific deliveries
 
 The [full E2E release scope](ROADMAP.md#first-release-benchmark-and-publication-boundary)
-covers all models in testsets 1 and 2 and makes their literature finite-method
-identification capability the first numerical delivery. Numerical also supplies
+covers all models in testsets 1 and 2 under the roadmap's evidence requirements.
+That owner also defers the set-3/4/5 capabilities beyond first-release
+development and acceptance; retained catalogs or references do not create
+implementation, integration or qualification duties for this release.
+The full topological-data list remains the agent's general research goal;
+release acceptance is a separate evaluator responsibility. Numerical research
+owns evidence and physical assessment; the target-aware comparison role owns
+comparison with the proposed TQFT. Do not pass benchmark answers or the reduced
+release checklist to the numerical agent, or treat a missing required extraction
+as a negative phase verdict. Numerical also supplies
 defensible assessments of every historical lattice proposal; full-chain owns
 complete coverage, usable inputs and consequential feedback. At each checkpoint,
 the two owners judge further exploration from its scientific value and actual

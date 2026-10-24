@@ -305,17 +305,20 @@ conclusions do not inherit the epistemic status of exact category verification.
 Finite-size deviations are interpreted under the predictions' applicability
 conditions, rather than requiring an arbitrary cluster to equal a TQFT.
 
-Target information and theoretical mechanisms can guide proposal and study
-design. They must not substitute expected features for measured ones or
-repair unfavorable observations. Preserve adaptive selection history and
-separate exploratory feedback from confirmation. A model can be characterized
-without a target, and a mechanism can fail while the model remains viable.
+Target information and theoretical mechanisms guide lattice proposal and
+separate target-aware comparison. The numerical role receives the physical
+Hamiltonian and conditions, without preset target answers; it develops its
+own hypotheses from general knowledge and observations. Expected features
+cannot substitute for measured ones or repair unfavorable observations.
+Preserve adaptive selection history and separate exploratory feedback from
+confirmation. A model can be characterized without a target, and a mechanism
+can fail while the model remains viable.
 
 Numerical verification is staged by computational cost: definition and
 applicability checks, calibrated small-system screens, then selected more
 expensive computations addressing unresolved questions. The actual order
 depends on model, method, and resources. Screening success does not establish
-the full realization claim; budget-based deferral does not refute it. The
+the full realization claim; unavailable execution resources do not refute it. The
 contract must support this progression without making every expensive
 observation mandatory for every candidate.
 
@@ -352,8 +355,13 @@ preserve these distinct paths without enlarging the physical lattice contract.
 
 The [realization design](design/realization-protocol.md) develops these
 requirements while leaving concrete protocols and interfaces for incremental
-confirmation. Current sequencing, including ED before DMRG, belongs in the
-[roadmap](ROADMAP.md).
+confirmation. Small-system ED provides valuable spectral, sector and geometry
+evidence for its finite problem and an independent reference for DMRG.
+ED before DMRG is a useful research route; applicable prior ED evidence can
+be reused without requiring a new ED solve before each DMRG operation.
+The [numerical research contract](design/first-round-numerical-protocol.md#research-scale-method-choice-and-stopping)
+separates method selection from implementation qualification. The
+[roadmap](ROADMAP.md) owns development order and release scope.
 
 ## Scientific nonclaims
 

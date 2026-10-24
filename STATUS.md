@@ -32,6 +32,13 @@ resumed on the current Host with its scientific source and grants unchanged, the
 delivered through the original native session. All twenty original commands are
 terminal; numerical scientific receiving remains separate from recovery.
 
+The #531 receiver now preserves bounded provider codes and request identifiers
+through file and Worker results. Explicit structured failures cannot acquire
+retry permission from the legacy diagnostic fallback. Nineteen controls expose
+the old behavior; 64 inference and eight adjacent file controls pass after the
+repair. The pinned runtime is unchanged. Independent review, supported upstream
+delivery and actual consumer adoption remain open.
+
 The [general-entry integration](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 is adopted through #496, combining reviewed #485/#489 method-choice guidance and
 callers with #493/#494 retained-state planning/physical-region help. The adjacent

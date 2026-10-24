@@ -318,6 +318,15 @@ study explicitly through its existing context and connection. This is neither
 provider/account fallback nor a new durable supervisor, and retrying inference
 does not mean numerical output has been scientifically reviewed.
 
+When the selected adapter supplies them, both file hosts and Worker manifests
+retain bounded provider error codes and request identifiers as `provider_code`
+and `request_id`. These diagnostic fields do not grant retry authority: recovery
+uses the adapter's classified failure code. An explicit provider code, including
+an unknown or malformed value, disables the old runtime's exact-message fallback.
+Raw messages, response bodies and headers are not copied into these records.
+This receiver support does not upgrade the pinned runtime or recover facts lost
+by an earlier adapter.
+
 Role tools return structured results and own explicit resource pagination.
 The launcher discards inherited `NODE_PATH` to prevent ambient module roots
 from overriding the explicitly installed bundle. The bundle disables generic

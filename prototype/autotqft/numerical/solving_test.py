@@ -501,6 +501,53 @@ class FiniteDMRGComposition(unittest.TestCase):
                'max_S_err': 1e-9, 'max_N_for_ED': 4,
                'trunc_params': {'chi_max': 8, 'svd_min': 1e-13}}
 
+    def test_native_entangled_blocks_keep_the_intended_ray_through_storage_and_entropy(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import SpinHalfSite
+        basis = basis_for([2]*4)
+        for conserved in (False, True):
+            for complex_values in (False, True):
+                with self.subTest(conserved=conserved, complex=complex_values):
+                    site = SpinHalfSite(conserve='Sz' if conserved else None)
+                    dtype = np.complex128 if complex_values else np.float64
+                    phase = np.exp(.37j) if complex_values else 1.
+                    vectors = [np.array([0., np.sqrt(.8), phase*np.sqrt(.2), 0.], dtype=dtype),
+                               np.array([0., np.sqrt(.3), -phase*np.sqrt(.7), 0.], dtype=dtype)]
+                    blocks = [MPS.from_full([site]*2,
+                        npc.Array.from_ndarray(v.reshape(2, 2), [site.leg]*2,
+                            labels=['p0', 'p1']),
+                        bc='finite', cutoff=0., normalize=True, unit_cell_width=2)
+                        for v in vectors]
+                    before = [dense_mps(block).copy() for block in blocks]
+                    expected = np.kron(*vectors)
+                    state = MPS.from_product_mps_covering(blocks, [[0, 1], [2, 3]],
+                        bc='finite', unit_cell_width=2)
+                    np.testing.assert_allclose(dense_mps(state), expected, atol=1e-13, rtol=0)
+                    for block, original in zip(blocks, before):
+                        np.testing.assert_array_equal(dense_mps(block), original)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'blocks.h5'
+                        mps.save(path, state, basis)
+                        loaded, coordinates = mps.load(path)
+                        np.testing.assert_allclose(dense_mps(loaded), expected, atol=1e-13, rtol=0)
+                        self.assertEqual(loaded.dtype, np.dtype(dtype))
+                        np.testing.assert_array_equal(loaded.get_total_charge(), state.get_total_charge())
+                        for region in ([0], [0, 1]):
+                            measured = mps.entropy(loaded, coordinates, region=region)
+                            self.assertAlmostEqual(measured['entropy_nats'],
+                                independent_schmidt(expected, basis, region), places=12)
+                    # Actual research failure: from_full can return mixed forms.
+                    # Relabeling its raw tensors changes the ray even after
+                    # canonicalization; canonical quality is not input fidelity.
+                    raw = [tensor.copy() for block in blocks for tensor in block._B]
+                    singular = [s.copy() for block in blocks for s in block._S[:-1]]
+                    singular.append(blocks[-1]._S[-1].copy())
+                    wrong = MPS([site]*4, raw, singular, bc='finite', form='B', unit_cell_width=2)
+                    wrong.canonical_form()
+                    self.assertLess(np.linalg.norm(wrong.norm_test()), 1e-12)
+                    self.assertLess(abs(np.vdot(expected, dense_mps(wrong)))**2, .99)
+
     def test_explicit_checkpoint_stop_save_continue_and_measure(self):
         model, initial, basis, h, indices, values, _ = fermion_problem(complex_hopping=True)
         options = deepcopy(self.options)

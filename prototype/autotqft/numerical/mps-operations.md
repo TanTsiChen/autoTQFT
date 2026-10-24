@@ -37,6 +37,14 @@ fixed initialization recipe. A useful retained MPS can pass directly to
 `mps.solve`, which works on its own copy and does not randomize it. Native sweep
 stability still needs comparison with the physical energy and relevant evidence.
 
+For a product of normalized, internally entangled finite blocks, native
+`MPS.from_product_mps_covering(blocks, index_map, bc='finite')` combines the local
+MPS and handles their canonical forms. Supply each block's positions in the
+current ordered tensor chain. Do not concatenate raw `_B` buffers and relabel
+their forms: subsequent canonicalization normalizes the represented ray but
+does not restore a different intended ray. Check a newly constructed
+representation against its intended small-block amplitudes.
+
 ## Solve progress and retained states
 
 `mps.solve(..., observer=..., stop_requested=...)` exposes native local-update

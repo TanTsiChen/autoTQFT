@@ -1,0 +1,7 @@
+[
+  {
+    "case": "case-501",
+    "model": "case-501/model.json",
+    "physical_conditions": "case-501/physical_conditions.json"
+  }
+]

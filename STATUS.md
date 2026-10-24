@@ -734,10 +734,13 @@ retains its focused general-role scope. The [input receiving](docs/reports/numer
 preserves case-014 and supplies the three square magnetic boson inputs. The
 [current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
 contain 22 parameter entries in 20 model families and 20 prepared input pairs;
-all 13 set-2 entries are prepared. The 18 original pairs retain their exact
-bytes; new square-spin 208-A and kagome-Heisenberg 211-A parameter points
-have input checks, not completed autonomous studies. Historical results keep
-their original IDs. Input preparation is not phase qualification.
+all 12 set-2 entries and the set-5 entry are prepared. The triangular model
+moves unchanged from set-2/209 to set-5/501 as a deferred SU(2)-DMRG reference
+capability study. Ring exchange becomes 209; kagome Heisenberg becomes 210-A/B.
+Current testsets 1 and 2 contain eighteen physical inputs. The completed
+nineteen-input campaign at `50ae45a97`, including both new A inputs, retains
+its original IDs and unresolved findings; see [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
+Input preparation, relocation and report completion are not phase qualification.
 
 PRs #272, #274, #277 and #278 are independently reviewed and merged, in order,
 at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the

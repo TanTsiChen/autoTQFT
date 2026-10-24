@@ -1,13 +1,14 @@
 # Numerical research benchmarks
 
-The benchmark catalog has four testsets, listed in [sets.json](sets.json):
+The benchmark catalog has five testsets, listed in [sets.json](sets.json):
 
 | Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
-| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 13 | 13 | 0 | Eleven model families, including two A/B parameter pairs and case-210's received local constraints. Fresh campaign qualification remains incomplete. |
+| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 12 | 12 | 0 | Ten model families, including two A/B parameter pairs and case-209's received local constraints. Fresh campaign qualification remains incomplete. |
 | set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
 | set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
+| set-5 | [Selected SU(2)-DMRG capability studies](set-5/README.md) | [cases.json](set-5/cases.json) | 1 | 1 | 0 | Triangular chiral spin, previously set-2/case-209; reference-scale non-Abelian SU(2) DMRG is not implemented by the current tools. Deferred from the first-release benchmark. |
 
 Each set owns its catalog and manifest. Prepared inputs consist of
 `model.json` and `physical_conditions.json`; pending entries have no placeholder
@@ -21,11 +22,13 @@ numerical/
   set-2/  README.md, cases.json, case-ID/{model,physical_conditions}.json
   set-3/  README.md, cases.json
   set-4/  README.md, cases.json, case-ID/{model,physical_conditions}.json
+  set-5/  README.md, cases.json, case-ID/{model,physical_conditions}.json
 ```
 
 The catalog contains 22 parameter entries in 20 model families, with 20
-prepared physical-input pairs and two pending projected models. Membership of
-testsets 1 and 2 is unchanged. Within each set, related models are grouped by
+prepared physical-input pairs and two pending projected models. The triangular
+spin case moved from set 2 to set 5 on 2026-10-24; set 2 closes the numbering
+gap. Set 1 is unchanged. Within each set, related models are grouped by
 primary paper and physical family. IDs start with the testset number; A/B
 suffixes distinguish the agreed parameter points, not repeated measurements.
 
@@ -33,10 +36,27 @@ suffixes distinguish the agreed parameter points, not repeated measurements.
 
 New manifests, input paths and evaluator references use the following IDs.
 Historical studies retain their original identifiers, source inputs and results;
-use this table to locate their current catalog entries. The 18 existing input
-pairs are byte-for-byte unchanged. Renumbering neither reruns nor upgrades a
-study. The new 208-A and 211-A inputs are prepared, without a completed
-project study attached to them; existing B results do not qualify A.
+use these tables to locate their current catalog entries. All moved input pairs
+are byte-for-byte unchanged. Renumbering neither reruns nor upgrades a study.
+Both A and B inputs have separate completed studies in the nineteen-input
+campaign at `50ae45a97`; receiving and remaining scientific gaps are recorded
+in [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
+Existing B results do not qualify A.
+
+The 2026-10-24 relocation has the following immediate mapping. IDs in the
+completed nineteen-input campaign and its dated reports are the **previous**
+IDs below. Interpret them with their producing catalog/source; a bare number
+is insufficient when comparing records across this transition.
+
+| Previous entry, through the nineteen-input campaign | Current entry | Model |
+| --- | --- | --- |
+| set-2/case-209 | set-5/case-501 | Triangular chiral spin |
+| set-2/case-210 | set-2/case-209 | Constrained kagome ring exchange |
+| set-2/case-211-A | set-2/case-210-A | Kagome Heisenberg, J2=J3=0.5 |
+| set-2/case-211-B | set-2/case-210-B | Kagome Heisenberg, J2=J3=0.6 |
+
+The older identifiers preceding that campaign map directly to the current
+catalog as follows.
 
 | Previous catalog entry | Current entry | Physical model / parameter point |
 | --- | --- | --- |
@@ -55,10 +75,10 @@ project study attached to them; existing B results do not qualify A.
 | set-2/case-015 | set-2/case-207 | Square Read-Rezayi boson, filling 3/2 |
 | New parameter entry | set-2/case-208-A | Square spin: J1=1, J2=Jchi=0.5, counterclockwise triangles |
 | set-2/case-005 | set-2/case-208-B | Square spin: J1=1, J2=0, Jchi=1, clockwise triangles |
-| set-2/case-006 | set-2/case-209 | Triangular chiral spin |
-| set-2/case-014 | set-2/case-210 | Constrained kagome ring exchange |
-| New parameter entry | set-2/case-211-A | Kagome Heisenberg: J1=1, J2=J3=0.5 |
-| set-2/case-017 | set-2/case-211-B | Kagome Heisenberg: J1=1, J2=J3=0.6 |
+| set-2/case-006 | set-5/case-501 | Triangular chiral spin |
+| set-2/case-014 | set-2/case-209 | Constrained kagome ring exchange |
+| New parameter entry | set-2/case-210-A | Kagome Heisenberg: J1=1, J2=J3=0.5 |
+| set-2/case-017 | set-2/case-210-B | Kagome Heisenberg: J1=1, J2=J3=0.6 |
 | set-3/case-008 | set-3/case-301 | Projected kagome fermion, filling 1/3; pending input |
 | set-3/case-009 | set-3/case-302 | Projected honeycomb fermion, filling 1/3; pending input |
 | set-4/case-004 | set-4/case-401 | Kagome exchange/chirality; iDMRG-derived reference modular data |
@@ -74,9 +94,10 @@ aliases or rewritten evidence.
 
 Each set records the corresponding papers' methods, geometries, sizes, bond
 dimensions and extracted observables: [set 1](set-1/literature.md),
-[set 2](set-2/literature.md), [set 3](set-3/literature.md), and
-[set 4](set-4/literature.md). These are evaluator references, not prescribed
-simulation parameters or claims about this project's results.
+[set 2](set-2/literature.md), [set 3](set-3/literature.md),
+[set 4](set-4/literature.md), and [set 5](set-5/literature.md).
+These are evaluator references, not prescribed simulation parameters or claims
+about this project's results.
 
 The [first-release scope](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
 excludes ES measurement, level counting and ES-based identification from
@@ -93,6 +114,15 @@ finite-system results; mixed-method entries identify each observable's route.
 This classification does not add iDMRG to the current numerical tools or imply
 that finite methods could never work. Newly verified reference paths can change
 the classification. Unknown methods are marked unverified, not guessed.
+
+Set 5 retains the specifically deferred triangular-spin benchmark whose main
+reference uses non-Abelian SU(2) DMRG. The current TeNPy route uses Abelian
+charges; it does not implement SU(2)-multiplet tensors. This is an evaluator
+capability distinction, not a solver restriction or an automatic rule moving
+every paper that uses SU(2) into set 5. Other set memberships remain as agreed.
+Sets 1 and 2 now contain eighteen inputs; sets 3, 4 and 5 are outside that
+first-release denominator. The original nineteen inquiries remain evidence
+under their original scope, including the relocated case's unresolved result.
 
 Sizes distinguish physical sites, unit cells and projected band orbitals.
 Bond counts preserve the paper's symmetry convention: SU(2) multiplets are not
@@ -226,9 +256,9 @@ origin. The current catalogs give these concrete distinctions:
 | Reference example | T-related evidence and receiving consequence |
 | --- | --- |
 | Set 1, case 102: honeycomb HCB | Zhu et al. use the 32-site, rotation-compatible torus and a pi/3 MES rotation overlap representing `U S^-1`. This is a positive finite S/U reference; read the paper's U and common-phase convention. A different rectangle need not support that rotation. |
-| Set 2, case 210: constrained kagome ring exchange | The 48-site, 2pi/3-rotation-compatible torus yields `U S` and separates S and diagonal topological spins in Eqs. (7)-(8). Preserve the local constraints; the paper's separate finite-DMRG Hamiltonian does not supply this result. |
+| Set 2, case 209: constrained kagome ring exchange | The 48-site, 2pi/3-rotation-compatible torus yields `U S` and separates S and diagonal topological spins in Eqs. (7)-(8). Preserve the local constraints; the paper's separate finite-DMRG Hamiltonian does not supply this result. |
 | Set 1, cases 103/104; set 2, cases 205/206/207 | The cataloged ED calculations report S but no separate T. Missing T is not failure to reproduce a reported measurement. Review any proposed additional route on its own premises. |
-| Other set-2 references | No T is reported in the inspected reference calculations. In particular, case 209's finite-DMRG paper reports sectors, spectra and gaps, not S/T. This does not establish that another finite-system extraction is impossible. |
+| Other set-2 references and set 5 | No T is reported in the inspected reference calculations. In particular, case 501's finite-DMRG paper reports sectors, spectra and gaps, not S/T. This does not establish that another finite-system extraction is impossible. |
 | Toric and conventional Ising controls | Analytic toric twists provide a development reference, not qualification of a general interacting path. A justified conventional Ising conclusion needs no artificial modular extraction. |
 
 See [set 1](set-1/literature.md) and [set 2](set-2/literature.md) for primary

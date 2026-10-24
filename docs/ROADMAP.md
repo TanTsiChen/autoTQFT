@@ -1347,17 +1347,30 @@ Release requires three kinds of actual evidence:
 
 **Full E2E acceptance requires every distinct model in testsets 1 and 2:**
 currently six entries in [set 1](../harness/benchmarks/numerical/set-1/cases.json)
-and thirteen parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
-nineteen physical inputs in total. This includes both 208-A/B and 211-A/B;
+and twelve parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
+eighteen physical inputs in total. This includes both 208-A/B and 210-A/B;
 preparing the new A inputs does not qualify their autonomous studies, and a
 result at B does not discharge A. This user-selected scope replaces the earlier
 six-model and selected-nine-input release scopes. The manifests identify the
 inputs; neither those historical subsets nor passing a majority discharges
-the complete scope. Testsets 3 and 4 remain outside this acceptance definition.
+the complete scope. Testsets 3, 4 and 5 remain outside this acceptance definition.
+The triangular-spin case formerly numbered 209 is explicitly deferred to
+[set-5/case-501](../harness/benchmarks/numerical/set-5/README.md): its reference
+uses non-Abelian SU(2) DMRG, which the current finite TeNPy route does not
+implement. This selection does not forbid studying the model with ED/U(1)
+DMRG or automatically move other SU(2)-using references. The completed
+nineteen-input campaign keeps its original denominator, identifiers and
+unresolved findings; moving one case does not qualify the remaining eighteen.
 Record every required case's scientific coverage and open gaps in the existing
 receiving report; do not silently omit an unsuccessful or temporarily
 unavailable case. Publication of a bounded repair remains separate from full
 E2E acceptance.
+
+Native SU(2) DMRG ([#532](https://github.com/TanTsiChen/autoTQFT/issues/532))
+is a deferred, lower-priority capability extension, after current ED/U(1)
+state preparation, low-energy-space/gap analysis, MES/S extraction and
+autonomous research qualification. It is not an additional first-release
+prerequisite; current scientific work should not wait for that backend.
 
 The first numerical delivery is correctness on these subjects: reproduce the
 corresponding papers' topological data obtained with ED or finite-size DMRG at
@@ -1389,7 +1402,7 @@ and condition with an assessed physical subject or explicit pending input/
 research obligation. Numerical owns accuracy, coverage, physical interpretation
 and checkpoint judgment; full-chain owns input repair, dispatch, comparison and
 actual proposer follow-through. Adequate retained evidence may be reused at its
-producing scope. The historical denominator is separate from these 19 inputs,
+producing scope. The historical denominator is separate from these 18 inputs,
 whose missing identification capabilities have first numerical priority.
 
 At every research checkpoint assess remaining uncertainty, observed progress,

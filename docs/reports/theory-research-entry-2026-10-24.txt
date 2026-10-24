@@ -1,0 +1,249 @@
+Theory research-entry qualification — 2026-10-24
+
+Scope and disposition
+
+This is a bounded integration repair on theory baseline 4221466c5, not a new
+research controller, mandatory route, mathematical constructor or release claim.
+The relevant pre-repair implementation is unchanged on main 15f8e944e.
+Theory owns this source increment; full-chain receives shared host changes.
+Numerical scientific implementation, #344 P&D and #426 efficiency qualification
+are not reassigned. Local repair, independent review and publication are separate.
+
+Confirmed defects
+
+1. #517: the macOS ordinary-file host allowed the initial Python but not child
+   creation or a selected native executable. Public C2 scalar verification worked;
+   the same complete multiplicity@v2 presentation returned an operational
+   UNRESOLVED result through Files.run while direct native checking proved it.
+   A second real-process control reproduced denied child termination, relevant
+   to native deadline cleanup.
+
+   The existing sandbox now allows children from the writable workspace and
+   explicitly granted runtime paths, with inherited file/network restrictions.
+   Signals are limited to self/children. Data read grants alone do not grant
+   native executable paths. There is no unrestricted fallback or new executor.
+
+2. #518: the category launcher invented a four-experiment total; the policy
+   derived another total from a per-call maximum and defaulted validation to
+   one request per slot. Report-only experiments were correctly counted but
+   could exhaust these unrequested totals before a complete presentation.
+   Active instructions also confused a source-blind exposure with the whole
+   theory package and incorrectly assigned novelty decisions to exact tools.
+
+   Unselected total counts are now null, independently configurable. Explicit
+   quotas, allocation splits, admission/settlement accounting, per-call bounds
+   and source-blind exposure remain. A split needs an explicit total. The
+   informational wall allowance no longer invents 3600 seconds; actual elapsed
+   time remains terminal.seconds and real deadlines belong to execution.
+   Instructions distinguish direct/file research, qualified mathematical checks,
+   novelty investigation and release authority. No new literature tool is added.
+
+3. #519: a waiting foreground parent can launch a child in a new session, after
+   which local C stop reports stopped/resources_held=false while that child is
+   alive. The public bounded reproduction remains after this repair; its own
+   child is explicitly cleaned up. General descendant ownership is NOT fixed.
+
+   The narrow theory caller gap is corrected: verify_record and
+   CategoryVerificationSession expose the same existing process-group choice
+   as direct verification. new_session=False keeps their nested native work in
+   the external runner's group; independent calls retain their previous default.
+   Actual single/batch cancellation controls cover this cooperative use. This
+   option is not enforcement against arbitrary research code that detaches.
+   Full-chain/shared C must resolve the remaining lifecycle boundary, preserving
+   truthful resource release without another domain-specific task system.
+
+Validation completed
+
+- 123 file-host, research-host and invocation tests pass. They include real
+  child isolation, private-read/original-write/runtime-write/network/ungranted-
+  executable rejection, external-signal rejection and single/batch cancellation.
+- 49 category core/batch/process tests and 26 yield/allocation consumer tests pass.
+- 79 DSH policy/file/Worker lifecycle tests and 15 drift checks pass.
+- Six selected actual-DSH scripted controls pass: six report-only experiments
+  without an implicit quota, explicit two-slot enforcement, model allocation,
+  a numerical-profile consumer and complete matrix NF/NFR with unknown identity.
+  These are real DSH/Worker/process paths with a scripted model, not live research.
+- The actual confined public native C2/A4/adverse/unavailable-runtime control
+  passes, retaining and cold-reading PROVED/PROVED/DISPROVED/UNRESOLVED. A4 has
+  genuine multiplicity two. The final expanded control took 64.071 seconds;
+  this is a functionality measurement, not a performance comparison.
+- TypeScript build and the bounded common development gate pass. The full
+  release suite, Linux namespaces and real remote PBS qualification were not run.
+
+Live-model qualification
+
+One isolated public ordinary-file DSH run uses gpt-6-astra/max through the existing
+provider; local credentials/configuration remain outside the repository.
+The model is asked to write its own analysis for three complete public inputs,
+retain exact outcomes and cold-read them with the native runtime unavailable.
+No constructor roster, source-blind generated-method route or novelty claim is
+required. This is not a test of broad discovery ability or research efficiency.
+
+The operator inadvertently added two docstring lines to category_execution.py
+during the first command. The model's own cross-record source-equality assertion
+then stopped that command after both positive proofs had been retained. The
+retained source difference is only that docstring; the original mathematical
+checks remain unchanged. Without another instruction, the model preserved both
+proofs and verified only the outstanding adverse input. Do not present this as
+an uninterrupted fixed-source run, or turn the model's extra equality assertion
+into a framework requirement. The first two outcomes are PROVED; the adverse
+input is DISPROVED at the matrix hexagon, not at intake or fusion.
+
+The original invocation completed and delivered its report and 30 text artifacts.
+All three cold reads used fresh processes with native execution unavailable,
+preserved original proof/input/source bytes and reported no subprocess calls.
+Independent owner-side receiving reopened the same original records with process
+creation forbidden: both positive complete presentations reach category_input;
+the negative proof is refused as category input. No physical target was inferred.
+All six commands are terminal (five complete, one bookkeeping assertion failure)
+and the shared executor observes no held resources or live drivers. The completed
+test's empty tmux session was removed; original scientific evidence and compact
+native conversation remain in one local public-qualification directory (6.3 MiB).
+
+Usability is demonstrated here, not efficient autonomous research. The native
+session reports 111498 uncached input,2552448 cached input and22762 output tokens.
+These are usage counters, not a bill, retransmitted bytes or avoidable-cost
+estimate. The model also produced redundant convenience source exports; they
+are not adopted as a required contract or framework implementation. This test
+neither resolves #426's distinct native/direct-tool qualification nor establishes
+a comparative model or research-performance result.
+
+The report's claim boundaries were checked: complete NF/NFR coherence is not
+unitarity, ribbon/modularity, categorical novelty or physical qualification.
+No issue is closed by this qualification. Independent review and integration
+remain separate.
+
+Isolated publication replay
+
+On the publication worktree based on main 15f8e944e, all 29 file-host controls,
+94 Host/invocation controls, 49 category core/batch tests and 26 yield/allocation
+tests pass. The native process diagnostics and manifest-reader control also
+pass. The 94 TypeScript policy/file/Worker-lifetime/drift tests pass without
+skips; six selected actual-DSH scripted consumers pass (78 unrelated cases were
+not selected). TypeScript compilation, lifecycle and privacy checks pass.
+The publication native C2/A4/adverse/unavailable-runtime test includes the full
+retention and cold-reader path. No second live-model run is claimed; the actual
+implementation files match the already-qualified source, and main's additional
+Worker closure observation is preserved. The native pre-push hook runs the
+common gate on the clean final tip before publication.
+
+Receiving boundary
+
+Publication is isolated on main 15f8e944e; the accumulated theory branch and its
+local checkpoint/history are not part of the patch. Full-chain's independent
+follow-up at https://github.com/TanTsiChen/autoTQFT/issues/519#issuecomment-6381076430
+confirms that raw local C can release occupation while an escaped descendant
+survives, including allowing a successor. Its bounded Linux Files controls
+qualify the existing PID-namespace path for those cases; that is not a general
+cross-platform C guarantee. This entry repair must not be mistaken for closure
+of that known ownership/admission risk. Independent review and shared receiving
+remain required before integration.
+
+Receive #517/#518 as one coherent bounded entry change with its tests and
+current guidance. Keep #519 open for shared C lifecycle ownership. Do not
+migrate or restart existing research, change blind-role exposure, replace DSH,
+force every scientific finding through a category record, or turn a finish
+receipt/verified known control into a research-success claim.
+
+First attempted correction: #521 (superseded after re-review)
+
+The following records the first correction and its then-passing controls, not
+the current acceptance conclusion. Re-review of 1d470ac7b reproduced a remaining
+cleanup-entry race (#521) and a C-backed input deadline failure (#522). Both are
+addressed by the direct-ownership correction below; the cooperative design is
+not retained.
+
+Both independent reports on bb8238376 confirmed a different P1: a shared-group
+single or batch call could expire in the outer transport before the retained
+Python worker cleaned its native child. Killing just that Python process left
+native work alive in the original runner group. No descendant detached; this
+was a regression in this patch, not the disclosed #519 limitation. Existing
+external-stop controls did not exercise the internal-deadline/progress race.
+
+The correction keeps one responsibility chain. Only the dedicated retained
+Python entry handles SIGTERM cooperatively; its native child is killed and
+reaped before that entry exits. Both single and batch transports join that
+cleanup before returning an operational failure. Abandoned output pipes close
+so unread output cannot block this join. Default independent process groups
+retain group termination; no shared caller group is killed by local timeout.
+Child acquisition/assignment, normal close and abort cleanup defer cancellation
+until their owned handles are safe; a repeated stop cannot interrupt cleanup.
+Importing the verifier does not install signal handlers in the caller.
+
+The same absolute calculation deadline remains, including Python input algebra.
+Cleanup is not another computation allowance or a fixed grace-period race.
+No partial batch, mathematical negative, additional scheduler, descendant
+scanner, automatic retry, or public research-policy setting is introduced.
+This relies on our retained worker's cooperative entry, not arbitrary user
+executables. Abrupt owner loss and arbitrary detached descendants remain common
+execution concerns; #519 is still open.
+
+Regression controls now include real macOS Files.run single/batch calls with
+and without live observation, internal expiry and external stop, cleanup during
+child launch and normal close, repeated cancellation, input-algebra deadlines
+and failed-batch no-prefix checks in both process-group modes. The first local
+test run exposed a test-only PID assertion: the runner's group leader is not
+the foreground Python script. It was corrected to compare process groups; the
+production cleanup had already released the jobs. No private task input or
+result is used by these controls. No new live-model campaign is claimed.
+
+Correction validation: all 176 selected file-host, Host/invocation and category
+core/batch tests pass (113.174 seconds). After strengthening the test cleanup
+and requiring actual reaping rather than accepting zombies on internal expiry,
+all 54 affected category/lifecycle tests pass again (29.906 seconds). These
+include eight confined stop/expiry combinations and the real public native
+C2/A4/adverse/unavailable-runtime retention/cold-reader test in the larger run.
+The separate Julia-process suite, source-lifecycle inventory, privacy scan and
+diff checks also pass. Tests terminate their own deliberate slow children even
+on assertion failure. Independent re-review is required before merge. Linux,
+remote PBS, arbitrary process escape, a new live-model run and the full release
+suite are not qualified by this correction; the existing exact-tip common
+pre-push hook remains mandatory for publication.
+
+Direct-ownership correction: #521 and #522
+
+The current review accepts both P1 findings. Before editing 1d470ac7b, an actual
+degree-8192 public C2 coefficient-field input kept both shared-session APIs
+computing for the four-second diagnostic window despite a 0.8-second deadline.
+Each bounded probe was then terminated and reaped. This is real SymPy/FLINT
+algebra, not a sleeping replacement. The separate #521 timing reproduction
+shows why protecting only the inside of a cleanup helper was insufficient.
+
+The correction removes the cooperative cancellation handlers rather than
+adding a longer grace period or another handler. The existing calling adapter
+directly owns the retained Python mathematical worker and the lazy Julia
+process. Native requests use the same serial worker pipe; the frozen worker
+still selects original inputs, mathematical implementation and witnesses, and
+builds the original proof. Inputs and sources remain staged files. The caller
+only transports the request and owns termination/reaping. Single verification
+and persistent batches now share that ownership and request-binding path;
+single native calls remain one-shot and batches retain their compiled process.
+
+Internal expiry can stop a C-backed Python calculation without its cooperation,
+and can stop/reap Julia without asking that calculation to perform cleanup.
+No signal handler is installed in the importing caller. Shared-session calls
+never kill the caller's group; an external runner still stops its foreground
+group. No scientific decision, retry, successful batch prefix, scheduler or
+additional computation allowance is introduced. Actual source retention, NF
+parent joins, auxiliary witnesses and cold readers retain their contracts.
+
+Regression controls cover deterministic loss of the computing worker exactly
+as native cleanup starts, single/batch and silent/observed requests, actual
+C-backed input expiry, a previously warmed native batch and real macOS Files
+receiving. They require direct children to have been reaped before return,
+the foreground caller to survive internal expiry, and released job resources.
+All 89 category core/batch/CLI and file-host tests pass on the final repair
+(122.553 seconds). Five additional native scientific controls pass (269.059
+seconds): persistent-process/N-domain reuse with every F/R predicate retained,
+failure-stage/source retention, CLI splitting-basis NF with dependent R,
+coefficient-coordinate witnesses including adverse controls, and complete
+cyclic/noncyclic near-group source checks against the generic route. These
+checks retain actual inputs, witnesses and proof sources and reopen original
+records. The separate Julia-process suite, lifecycle/ledger checks, incremental
+privacy scan/self-test and diff checks also pass. The exact-tip common gate
+runs through the ordinary pre-push hook; its outcome is recorded in the PR.
+
+No private task data is used. #519 remains a separately owned common execution
+issue; this correction is not arbitrary descendant supervision or abrupt-owner-
+loss recovery. No new live-agent campaign, Linux namespace/PBS qualification or
+full release suite was run. Independent review is still required before merge.

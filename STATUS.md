@@ -1,12 +1,27 @@
 # Project status
 
-Theory state reconciled: 2026-10-16 UTC; numerical and associated consumer state
+Theory state reconciled: 2026-10-24 UTC; numerical and associated consumer state
 reconciled: 2026-10-24 UTC. Scientific qualifications and other-owner scopes
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
+
+The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
+addresses #517/#518: granted native children retain confinement, optional count
+limits no longer invent a research budget, and host guidance distinguishes
+selected exposure from the independent theory package. Public native, adverse,
+cold-read and shared-consumer controls pass. A bounded live DSH delivery also
+passes original-evidence receiving, with a documented operator docstring edit
+and recovery; this does not qualify research efficiency or discovery. Independent
+review and integration remain pending. #519's arbitrary detached-descendant
+ownership is still a shared C obligation, not solved by a theory caller option.
+Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
+deadline failure. Their correction replaces cooperative signal unwinding with
+direct caller ownership of the retained Python and native processes; original
+proof scope, source binding and cold reads are unchanged. The affected deadline
+and confined-caller controls pass locally; independent re-review remains required.
 
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery

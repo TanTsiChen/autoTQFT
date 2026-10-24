@@ -75,6 +75,31 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it.each(['', '2'])('retains partial research beyond the old default unless an explicit allowance is selected (%s)', (slots) => {
+    const run = launch('method-count-' + (slots || 'open'), 'mock-llm.patch.yml', ['--slots', slots], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1',
+      AUTOTQFT_MOCK_METHOD_ROUNDS: '6',
+    })
+    try {
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      const count = slots === '' ? 6 : 2
+      const body = run.manifest!.body
+      expect(body.terminal.state).toBe('completed')
+      expect(body.budget).toMatchObject({ slots: slots === '' ? null : 2,
+        max_validation_requests: null, wall_seconds: null,
+        proposal_slots_used: count, proposal_denials: 6 - count })
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.candidates).toEqual([])
+      expect(worker.validations).toEqual([])
+      expect(worker.method_development.experiments).toHaveLength(count)
+      for (const experiment of worker.method_development.experiments) {
+        expect(experiment.classification).toBe('research_report')
+        expect(JSON.parse(readFileSync(join(run.runRoot, experiment.path, 'report.json'), 'utf8'))).toEqual({ untrusted: true })
+      }
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('preserves structured exact method inputs, Python feedback and model allocation through run and reuse', () => {
     const setup = mkdtempSync(join(tmpdir(), 'autotqft-exact-allocation-'))
     const allocation = join(setup, 'allocation.json')
@@ -1625,7 +1650,7 @@ for name in ('original','unsafe-original'):
       expect(body!.terminal.state).toBe('completed')
       expect(body!.session.canary_denied).toBe(true)
       expect(body!.session.policy_denials).toBeGreaterThanOrEqual(2)
-      expect(body!.budget).toMatchObject({ slots: 2, max_validation_requests: 2, proposal_slots_used: 2 })
+      expect(body!.budget).toMatchObject({ slots: 2, max_validation_requests: null, proposal_slots_used: 2 })
       expect(body!.candidates.map((c: { outcome: string }) => c.outcome)).toEqual(['proposed', 'proposed'])
       expect(body!.candidates[0].ruleset).toBe('dsh-tools-on-v4-bicharacter-selection@v1')
       expect(body!.dsh.registered_tools).toContain('autotqft_finite_symmetry_propose')

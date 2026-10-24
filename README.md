@@ -41,6 +41,13 @@ The [category input exporter](docs/design/category-proposal-input.md) supplies
 complete retained data and provenance for proposal development through public
 theory readers, with physical TQFT interpretation explicitly separate.
 
+Numerical research uses independent [ED and finite-DMRG operations](prototype/autotqft/numerical/README.md)
+and selects work from physical questions and observed evidence. Its general
+topological-data goals and the project's [first-release evaluation](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+have distinct scopes. [Status](STATUS.md#numerical-capability-and-qualification)
+records qualified methods and remaining gaps; neither a callable tool nor a
+completed study alone establishes release acceptance.
+
 Theory is a [programmable research package backed by exact mathematics](docs/ARCHITECTURE.md#theory-package-boundary).
 Agents and researchers can develop and revise methods; direct callers can use
 mathematical operations without conceptually launching a search campaign.

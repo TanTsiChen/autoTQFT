@@ -127,8 +127,13 @@ or execution history.
   complete-pilot planning, reviewed D window growth, original partial archives,
   blind history, persistent computation and qualified consumer controls.
 - [Numerical research and evidence](design/first-round-numerical-protocol.md):
-  independent experiments, spectral/local/entanglement observations, explicit
-  size analysis and the frozen evidence boundary.
+  scientific requirements, general topological-data goals and evidence boundaries;
+  embedded Study interfaces apply only to original records/admitted jobs.
+- [Independent numerical operations](../prototype/autotqft/numerical/README.md):
+  current ordinary-file ED/finite-DMRG research and method help. The
+  [release criterion](ROADMAP.md#first-release-benchmark-and-publication-boundary)
+  and [benchmark catalog](../harness/benchmarks/numerical/README.md) are evaluator
+  material, distinct from the numerical role's general goals.
 - [Independent numerical ED/MPS closeout](reports/numerical-ed-mps-developer-closeout-2026-09-22.md):
   supported capabilities, unified consumer qualification, original research
   evidence and the boundary between numerical completion and later integration.

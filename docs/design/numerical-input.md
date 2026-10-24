@@ -6,6 +6,12 @@ serves the [agent information boundary](realization-protocol.md#agent-roles-and-
 without adding fields to the physical contract or implementing a numerical
 method. Its implementation depends only on the public lattice interpreter.
 
+Fresh research uses the independent [numerical operations](../../prototype/autotqft/numerical/README.md)
+and ordinary physical/state files. Study-specific APIs and collection records
+described below remain contracts for original evidence and already submitted
+work, under the [retired-producer boundary](../ARCHITECTURE.md#full-chain-and-numerical-owners);
+they are not prerequisites or compatibility interfaces for new research.
+
 ## Input and output
 
 The trusted handoff side supplies the original physical model. The function
@@ -415,7 +421,7 @@ historical experiments keep their original cost scope. The
 [native/job cost qualification](../reports/numerical-native-job-cost-2026-09-17.md)
 records the observed underestimate, correction and representative real jobs.
 
-For a later DMRG consumer, estimate local dimensions, actual MPS/MPO structure,
+For finite DMRG, estimate local dimensions, actual MPS/MPO structure,
 verified block sparsity, environments, local solves and measurements. Begin
 with an affordable bond-dimension schedule and increase it using measured cost
 and convergence information. Site/width growth changes the physical finite
@@ -429,6 +435,13 @@ support. Its estimator is an input to this loop, not automatic host admission.
 
 ### Current implementation boundary
 
+Independent numerical operations report requirements for the selected work;
+the [execution owner](../../prototype/autotqft/execution/README.md) handles
+command occupation and admission. Research selects solves, expansions,
+measurements and compatible MPS refinements. There is no resource-driven method
+selector or automatic scientific size ladder. Current capabilities and actual
+qualification are recorded in [status](../../STATUS.md#numerical-capability-and-qualification).
+
 The received numerical consumers no longer use memory priors as compilation,
 solve, measurement or adaptive-window refusal thresholds. Real supported-method,
 precision, dimension and mathematical constraints remain. The legacy small-system
@@ -436,26 +449,26 @@ indexed-reference helper still accepts zero as an explicit opt-out; positive
 hints do not disable the check. The retained-correlation consumer computes its
 source/output estimate and runs directly; omitting its memory prior is valid.
 
-The connected `execution_resource_estimate` covers the submitted solver job and
-its driver/context. A subsequently selected measurement reports the complete
-calculation's known stage maximum as described above; it cannot retroactively
-reserve for previously unselected future work. Numerical methods owns estimate
-components and lifetimes; full-chain owns their agent consumers. Keep the
-existing job interface and improve accounting when real work exposes an omitted
-component. Do not add a resource manager for each measurement or analysis.
+Numerical methods owns requirement components and allocation lifetimes;
+full-chain owns their agent consumers. Improve accounting when real work
+exposes an omitted component; do not add a resource manager for each
+measurement or analysis.
 
-Selected expensive retained-state measurements use the same C lifecycle as
-solves. `estimate_measurement` accepts ordinary measurement parameters and
-reads archive metadata before loading states; `submit(measurement=...)`
-freezes that request and its original source bindings. C reserves threads and
-estimated workspace, exposes progress, and preserves the request while waiting.
+#### Original Study execution records
+
+In the original producer, `execution_resource_estimate` covered the submitted
+solver job and its driver/context. `estimate_measurement` read archive metadata
+before loading states; `submit(measurement=...)` froze that request and its
+original source bindings. These are descriptions of retained production,
+not available fresh-submission APIs. Recovery inspects or retries only an
+already submitted job. C preserves its request, declared occupation and progress.
 The compute producer calls the ordinary measurement implementation. `collect`
 imports its unchanged scientific record and execution evidence, without a new
 solve or a new physical-state identity. Use the returned job identifier for
 inspection, review, retries and collection. Reconnection also needs the original
-research checkpoint that owns those states. Native MPS dispatch currently
-covers entanglement, TEE, MES and explicit mapping actions; small saved-matrix
-and correlation postprocessing stays direct.
+research checkpoint that owns those states. Original native-MPS jobs include
+entanglement, TEE, MES and explicit mapping actions; new work uses the
+independent numerical operations.
 
 Measurement reuse binds the selected MES/sector evidence and its original
 sources, not just their resource names or solver archives. Preparation and
@@ -504,18 +517,13 @@ places, but the adaptive loop above is not connected to the current worker:
   It also reports peak RSS, but does not select Dmax from current host headroom.
   Its Dmax-to-thread rule is an example-specific policy, not a general contract.
 
-The subsequent C connection supplies host-headroom admission, job reservations
-and measured resource observations. The optional D policy adds solver-specific
-estimates and window growth within a granted allocation. The resource preview now combines explicit local ceilings with C's numeric
-headroom/reservation view, then preflights the supplied instance through the
-existing numerical owners. The numerical agent chooses and preflights later
-instances with individual experiments, retaining every requested size and refusal.
-Selected experiments can then be submitted through C. See the
-[resource preflight](first-round-numerical-protocol.md#resource-informed-size-preflight).
-Whole-path cost calibration, autonomous scientific shape selection and
-scaling-adequacy assessment remain pending. Reuse these mechanisms and package
-estimators before adding another resource framework. The same ownership
-supports DMRG later; no adaptive DMRG runner is connected.
+Those source reviews informed the later execution and requirement-estimation
+work; they do not describe the current research interface. Both ED and native
+finite DMRG now have ordinary operations, with state reuse/refinement and
+separate execution. The numerical role chooses subsequent physical instances
+and accuracy requests from evidence. C provides observations and occupation
+checks, not the former deterministic D policy. Reuse the qualified requirement
+models and native package capabilities before adding any resource mechanism.
 
 ## Numerical execution and scheduling
 
@@ -610,15 +618,15 @@ checks apply to executing a prepared attempt; completed-result reads check the
 original evidence without requiring equality with today's runtime or pool.
 These checks establish provenance and identity, not numerical correctness.
 
-Within the accepted experiment, deterministic pilot analysis, eigenpair/size growth,
-later DMRG sweep schedules and eligible dependent work run on the compute side.
-Their choices remain within granted resources and declared stopping rules.
-For the first backend, prefer one bounded allocation with an ordinary driver;
-split independent sizes into batch jobs when resource or throughput evidence
-justifies it. Fixed dependencies can use scheduler facilities. A new scientific
-decision or allocation outside the experiment may await an agent or operator, while
-already admitted work finishes and retains its results. LLM interpretation can
-wait; it is not a prerequisite for finishing deterministic numerical stages.
+Inside a submitted command, the selected eigensolver iterations, DMRG sweeps
+and declared measurement sequence run on the compute side without continuous
+inference. A new solve/window expansion, changed physical size or subsequently
+chosen measurement is a new scientific work request with its own operation
+requirements; C does not reserve for undecided future work or choose those
+requests. Compatible DMRG refinement can reuse a saved MPS while rebuilding
+native environments. Research may group a known sequence in one ordinary
+command, but that does not create an automatic size/accuracy policy. Already
+admitted work finishes and retains its results while inference is unavailable.
 
 This independence concerns the agent/control network and inference services.
 Execution-node, storage, cluster-fabric or scheduler failures remain compute

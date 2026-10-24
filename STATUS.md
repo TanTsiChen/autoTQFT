@@ -1,7 +1,8 @@
 # Project status
 
-Theory state reconciled: 2026-10-16 UTC; scientific qualifications and other-owner
-scopes retain their recorded sources. This file owns current facts, not
+Theory state reconciled: 2026-10-16 UTC; numerical and associated consumer state
+reconciled: 2026-10-24 UTC. Scientific qualifications and other-owner scopes
+retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
@@ -10,8 +11,8 @@ remains in the [checkpoint](tasks/checkpoint.json),
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery
 and bounded provider-overload recovery. Their code and receiving increments are
-merged; physical accounting (#246) and remaining original-context recovery (#335)
-retain their scoped obligations. An original directed numerical context has now
+merged. Physical accounting (#246) retains its scoped obligations; original-
+context recovery (#335) is closed at its received scope. An original directed numerical context has now
 resumed on the current Host with its scientific source and grants unchanged, then
 delivered through the original native session. All twenty original commands are
 terminal; numerical scientific receiving remains separate from recovery.
@@ -28,10 +29,12 @@ preserves the actual 206/208-A comparison, distinct numerical trajectories and
 development questions. A separate [210 retained-space comparison](docs/reports/fullchain-retained-space-comparison-210-2026-10-23.md)
 receives positive finite ED/MES evidence without declaring the unresolved native
 DMRG preparation successful; its S2 defect change is reconciled through retained
-ray order and phase anchors. Receiving review under #464 and actual caller/proposer
-consequences under #462/#326/#327 remain open. Supported pointed-
-fermionic prediction consumption is tracked in #495; the original interpreter and
-category proofs retain their existing scopes.
+ray order and phase anchors. Method-matched comparison #464, objective-preserving
+continuation #462, changed-candidate feedback #326 and positive-evidence
+retention #327 are closed at their actual received scopes. Supported pointed-
+fermionic prediction consumption #495 is also closed; the original interpreter
+and category proofs retain their existing scopes. These finite consumer
+qualifications do not complete historical-model coverage or release #136.
 
 The limited ordinary-array fermion-orbit comparison now has actual file-role
 receiving on source `df6ac7160`: two original numerical assessments yield eighteen
@@ -99,7 +102,7 @@ and publication is separate from receiving and release #136.
 | Campaign assimilation | Every delivered session/version has a disposition. All 15 S16 rank-22/multiplicity-one subjects have complete validity and positive compatible metrics; eight braided classes are proved within that finite set. Individual literature identity and novelty remain unresolved. [Campaign attribution and scope](#agentic-theory-research-campaign-2026-09). |
 | Further scientific structures | The original D(A4), A2 and near-group parents support the [scoped results below](#selected-high-multiplicity-structures). A tensor autoequivalence, coherent action, metric, half-braiding or partial associator is not by itself a new complete category or physical TQFT. |
 | Supplied matrix TQFT interpretation | The theory-owned F-R2 producer and automatic witness/budget entries are independently reviewed and published through #125/#143. Original A2/affine controls preserve complete category access, conditional predictions and role isolation. [Receiving](#receiving-and-shared-baseline) distinguishes this integrated interface from witness discovery and physical realization. |
-| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; actual construction choices (#336) and remaining physically justified comparison/feedback (#464/#462) retain separate acceptance. |
+| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 and actual comparison/feedback in #464/#462 are received and closed at their stated scopes; broader construction choices (#336) remain separate. |
 | Optional pointed fermionic interpretation | #158 is independently reviewed and merged at `8ae22bbf`. Complete pointed unitary super-modular inputs supply local-fermion orbits, reduced S and squared twists. Independent mathematical/consumer checks and scoped full-chain real-agent receiving pass; spin TQFT, modular extension, GSD, TEE and phase identification remain unclaimed. [Evidence and limits](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08). |
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 
@@ -143,7 +146,7 @@ preserves exact coefficients through root extraction. PR #506 merged at
 `5c94e0383` after independent review and actual native/cold consumers, closing
 #505/#509 at their experimental representation and field-solving scopes.
 
-The [two-hexagon follow-through](docs/reports/theory-generator-braiding-2026-10-22.md#two-hexagon-preparation-and-generator-pair-reconstruction--24-october)
+The [two-hexagon follow-through](docs/reports/theory-generator-braiding-2026-10-22.md#two-hexagon-preparation-and-generator-pair-reconstruction----24-october)
 adds inverse-free second-hexagon constraints and polynomial coefficient
 arithmetic to the experimental search. Gauged C3 retains the same three full
 braidings with three rather than nine candidates; A4 retains four. A separate
@@ -379,8 +382,8 @@ The separately published thread environment #253 and numerical parallel row
 kernel #254 are merged on `07c9c6561`. Direct numerical consumers remain
 independent of execution adapters. Their actual real/complex managed-command
 checks pass; earlier larger performance evidence retains its original source.
-Workload-based core selection #248 and numerical release qualification #136
-remain distinct obligations.
+Workload-based core selection #248 is closed at its received scope; numerical
+release qualification #136 remains open.
 
 The [current lifecycle receiving](docs/reports/fullchain-lifecycle-receiving-2026-10-12.md)
 closes #234 on the merged source: 293 focused tests, eleven native launcher
@@ -712,291 +715,61 @@ receiving resumes on user notification, without polling unchanged owner heads.
 
 ### Numerical capability and qualification
 
-PRs #262, #267 and #271 are independently reviewed and merged, in order, at
-main `5a9278602`. All 102 selected physical-input, Hamiltonian, compiled-action,
-momentum and constrained-state controls pass on that merged source without
-skips. The delivered numerical implementation and actual case-014 input are
-unchanged. Issues #257/#270 are complete at their finite contract/ED scope.
-See the [receiving report](docs/reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout).
-The original generic-agent 12-site input use, independent complete spectrum,
-projector, observables and MES receiving retain their producing source. The
-12/18-site correctness and 24-site construction/composition checks do not
-qualify larger constrained enumeration, constrained MPS or a kagome phase.
+The current implementation provides independent matrix-free/symmetry-reduced ED,
+native TeNPy finite DMRG, ordinary state readers, physical-region entropy/TEE,
+MES and physical-action/transport modular operations. They consume the physical
+lattice contract and explicit research conditions. Numerical operations have no
+Study, Worker or execution dependency. The research role selects methods and
+work; C executes selected commands and reports their occupation/progress.
 
-Research-priority PR #268 and physical-input/catalog PR #269 are independently
-reviewed and merged, in order, at main `8d821c60b`. The general numerical role
-investigates low-energy structure and its physical origin first, normally
-prioritizes suitable MES/S for supported candidates, selects independent TEE
-as useful support or a cross-check, and qualifies T separately. Neither missing
-TEE/T nor incomplete category identification becomes negative phase evidence.
-The [priority qualification](docs/reports/numerical-modular-priority-qualification-2026-10-12.md)
-retains its focused general-role scope. The [input receiving](docs/reports/numerical-square-inputs-receiving-2026-10-12.md)
-preserves case-014 and supplies the three square magnetic boson inputs. The
-[current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
-contain 22 parameter entries in 20 model families and 20 prepared input pairs;
-all 11 set-2 entries and both set-5 entries are prepared. The triangular model
-moves unchanged from set-2/209 to set-5/501 as a deferred SU(2)-DMRG reference
-capability study. The kagome J2=J3=0.5 point moves to set-5/502;
-J2=J3=0.6 remains in set 2 as 210. Ring exchange becomes 209.
-Current testsets 1 and 2 contain seventeen physical inputs. Their
-[first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
-is reliable topology-dependent ground-space/gap evidence and S-based candidate
-identification, plus T for cases whose corresponding reference extracts it,
-with justified conventional controls. TEE is not a first-release requirement;
-the agent's complete general topological-data goals remain unchanged. The completed
-nineteen-input campaign at `50ae45a97`, including both new A inputs, retains
-its original IDs and unresolved findings; see [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
-Input preparation, relocation and report completion are not phase qualification.
+The [current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
+contain 22 parameter entries in 20 model families and 20 prepared input pairs.
+Current testsets 1 and 2 contain **17 physical inputs** (6 + 11). Triangular
+chiral spin, formerly 209, is set-5/501; kagome J2=J3=0.5, formerly 211-A, is
+set-5/502. Ring exchange is now 209, and kagome J2=J3=0.6, formerly 211-B, is
+210. Both moved input pairs are unchanged. The completed nineteen-input campaign
+at `50ae45a97` keeps its original IDs, denominator and unresolved findings;
+[release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385)
+records that evidence. A delivered report is not necessarily a qualified
+positive extraction, and relocation does not upgrade any scientific result.
 
-PRs #272, #274, #277 and #278 are independently reviewed and merged, in order,
-at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the
-[receiving and follow-through record](docs/reports/numerical-request-followthrough-2026-10-13.md).
-Request/help correction #280 has no-findings independent reviews and is
-composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
-relative to its reviewed implementation. Reviewed numerical #280/#281/#283/#284 are merged at `fdf23bdc1`.
-Actual finite-solve and retained-MPS consumer evidence is complete in separately
-merged #282, with #289 and #292 preserving their separate receiving scopes.
-Release #136 remains separate.
-The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
-records positive finite modular evidence conditional on the retained span.
-Subsequently supplied preparation metadata explains the historical constant
-energy shift and older orthogonality references; it does not upgrade source
-convergence or exterior coverage. Independent MES controls and matched costs
-support the experimental method on these inputs, while adverse conditioning
-controls keep the production method unchanged. Actual interpretation/proposer
-receiving is complete in #282; its proposed source-span study is unexecuted.
-The separate [general-role ED follow-up](docs/reports/numerical-followup-decision-2026-10-13.md)
-is complete on unchanged `01eaa647c`: actual new momentum-sector solves and
-cut refinements lead to a positive finite assessment and a justified stop.
-Independent receiving checks 36 states, 89 measurement groups and all 37
-delivered files. A disclosed runtime-grant repair limits unaided-launch
-qualification. No new solver, physical threshold or production instruction
-is introduced; remaining ED/MPS decision controls and release #136 stay open.
-The paired [native-state method-decision qualification](docs/reports/numerical-method-decisions-2026-10-13.md)
-is complete on the same unmodified source. Anonymous inaccurate and accurate
-MPS inputs independently lead to complete small ED, a compact comparison and
-bounded finite conclusions, without automatic bond growth or operator hints.
-Both delivered studies pass independent physical-coordinate receiving;
-recoverable native-call errors and substantial agent context cost remain
-explicit. This qualifies the stated retained-state decisions, not fresh MPS
-preparation, large-instance method selection, or release #136.
-The subsequent [fresh-input qualification](docs/reports/numerical-fresh-preparation-2026-10-14.md)
-completes two distinct questions on the same immutable implementation:
-caller-requested native-MPS preparation on 3 by 3, and unprescribed method
-selection for a supplied 6 by 3 instance. The former reaches independently
-checked state/observable accuracy without unnecessary bond growth; the latter
-chooses practical ED, repairs the relevant partial window and retains both
-positive candidate evidence and adverse finite-size/cut-dependent modular
-results. All 41 delivered text bindings and the actual scientific arrays pass
-scoped independent receiving. Two recovered API errors, one manually resumed
-inference interruption and substantial context cost remain explicit. A small
-operation-help correction is qualified locally; no numerical algorithm,
-tolerance or role instruction changes. Large resource-limited method switching
-and the [full E2E release](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
-remain unqualified.
-The [on-demand operation-help qualification](docs/reports/numerical-operation-help-2026-10-14.md)
-is complete on clean `2ec998ead`. Shared research instructions and computational
-defaults are unchanged; ED, MPS, physical-region and resource details are linked
-from a shorter entry. A real retained-state inquiry delivers without a new solve;
-477 independent comparisons, all 12 text bindings and three unchanged original
-arrays pass receiving. One native operator-name mistake is self-recovered.
-The local test now uses production's existing first-entry/continuation boundary.
-This qualifies useful operation discovery, not reduced total token cost or live
-pause behavior. Finite operation-use #119 and role/help #147 are closed, including the
-separately qualified modular-help publication in merged #294;
-broader research decisions and integrated release #136 remain open.
-The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
-is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
-The [numerical closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
-records current operations, original-job recovery and independent spectrum
-checks. Issues #139/#140/#146/#156 are closed at the qualified successor and
-retired-fresh-entry scope. Broader decision #148 subsequently closed at its
-received finite scope; release #136 remains separate. Independently reviewed #286/#287/#288 are merged at
-`f61f591c8`; separate full-chain #282/#289/#292 are merged at `4314e5dea`.
-The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
-checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
-with fresh original-data replays and public cold reads. These cases distinguish
-state accuracy, source-space suitability, spectral coverage and useful stopping.
-Their independently reviewed numerical stack is merged at `fdf23bdc1`;
-general large-size method selection, new downstream use of these assessments
-and release #136 remain separate. The same report reviews theory #285 independently, preserving its
-partial-mathematics scope. Its later ordinary-allocation and native-proof
-qualification is received separately in that theory PR, without a core adoption.
-The [local Study entry audit](docs/reports/legacy-study-entry-audit-2026-10-14.md)
-records the current-operation versus original-reader boundary and its receiving.
-The merged retirement preserves original reads and admitted-job recovery; no
-further entry-retirement implementation is queued. The #282/#289/#292
-receiving stack is now merged without changing scientific implementations.
+The [first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+requires reliable topology-dependent low-space/gap evidence and S-based
+candidate identification, plus T where the corresponding reference extracts
+it, with justified conventional controls. TEE is not a first-release requirement.
+The agent's [complete general topological-data goals](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary)
+remain broader; the evaluator's acceptance subset is not a runtime checklist.
 
-The [larger finite-instance qualification](docs/reports/numerical-large-method-decision-2026-10-14.md)
-completes on clean `8e52bb455`. The anonymous general-role control follows an
-instructed small-ED start, selects comparison sizes and requests, and then
-chooses native finite DMRG on the supplied 8 by 4 cylinder. Independent
-receiving checks 28 ED levels, five low-pair spans, 68 local projections, six
-MPS energies, entropies and all 32 delivered text bindings. It reaches a supported
-conventional-order conclusion without interpreting cat entropy or cross-cut
-overlap as topological data. All 11 commands complete without agent API errors;
-the episode takes 1157.676 seconds, including 145.330 summed command seconds.
-No inference correction, new policy or solver change is made. The result is
-merged separately as #291. The received #287/#288/#291 evidence closes
-finite operation-use #119 and role/help #147 after merged #294.
-Neither requires universal API perfection or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
-comparison received under #148 does not complete harder preparation #155 or #136.
-The [spectral/MES follow-through](docs/reports/numerical-followthrough-mes-receiving-2026-10-14.md)
-is independently received: the original incomplete capped-boson window now
-has an observed fixed-charge exterior separation of 0.06192249, and direct
-physical receiving checks 45 MES rays across three contrasting cases.
-Actual comparison and lattice-proposer consumers in merged #300 preserve
-the surviving two-cut evidence and withdrawn third-cut interpretations.
-This is retained-study continuation, not a fresh release or adoption of the
-experimental action helpers. Finite operation-use #119 and conditional
-delivery #154 are closed. Decision #148 is also closed at its received scope;
-difficult preparation #155, physical T #293 and release #136 remain open.
+| Capability / evidence | Current qualification and its limit |
+| --- | --- |
+| Physical input and constraints | The [local-constraint receiving](docs/reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout) closes #257/#270 at their finite contract/ED scope. Prepared input and exact small-spectrum checks do not establish a phase or arbitrary large constrained-MPS support. |
+| ED action and state quality | Symmetry-reduced actions and standard eigensolvers retain separate precision, returned-count and coverage diagnostics. The [matched large-action comparison](https://github.com/TanTsiChen/autoTQFT/issues/503#issuecomment-6383822278) closes #503: the same returned vector/energy and independently checked residual accompany a 39.1% whole-command time reduction. Both commands returned 1/4 requested states; this is not complete four-state coverage or a universal performance ratio. |
+| Finite-DMRG preparation | [#155's positive interacting-fermion qualification](https://github.com/TanTsiChen/autoTQFT/issues/155#issuecomment-6378317446) includes product-origin native preparation, independent matched ED and measurements, with distinct transfer controls. It does not reproduce every reference geometry or qualify all larger manifolds. Merged #525 supplies native entangled-block preparation guidance; #527 preserves a complex variational MPS space even for a real MPO. Neither delivery alone qualifies a new large state. |
+| Physical regions and independent entropy | [#150](https://github.com/TanTsiChen/autoTQFT/issues/150#issuecomment-6378371566) and [#152](https://github.com/TanTsiChen/autoTQFT/issues/152#issuecomment-6377823050) are closed after actual region, measurement and consumer receiving. Disk subtraction, annular factors, ordinary EE, ES and S-derived dimensions remain distinct; accurate finite entropy combinations need not be bulk TEE. |
+| MES/S and retained-state analysis | Existing ED/native-MPS operations and the [fixed-cut S1 consumer](https://github.com/TanTsiChen/autoTQFT/issues/428#issuecomment-6332743056) are qualified at their tested scopes. Difficult non-Abelian cases still expose search-domain/cut sensitivity. The [207 fixed-state comparison](https://github.com/TanTsiChen/autoTQFT/issues/464#issuecomment-6377627994) distinguishes a method choice from state error; it is developer-directed evidence, not autonomous method-selection acceptance or proof of a better phase match. |
+| Finite physical T | [#293](https://github.com/TanTsiChen/autoTQFT/issues/293#issuecomment-6378776441) is closed after a positive finite Dehn-path study and actual target-aware receiving. Relative-T branches, common-phase/path dependence and physical limits are retained. That control is not standard-204, universal T applicability, or automatic qualification of reference-required T for 102/209. |
+| Research decisions and consumers | [#357](https://github.com/TanTsiChen/autoTQFT/issues/357#issuecomment-6380752787), [#464](https://github.com/TanTsiChen/autoTQFT/issues/464#issuecomment-6380524556), #462/#326/#327 and #495 are closed at their finite actual-use scopes. Useful ED/DMRG choice, coverage expansion, finite interpretation and consequential feedback have real evidence; they do not imply universal autonomous success. |
+| Remaining larger-manifold evidence | #328 remains open. Current set-2/210 has unresolved native-MPS preparation/coverage; accurate selected ED blocks are useful but do not alone establish the full physical low space or an exterior gap. #529's charge-support materialization improvement removes repeated work without changing the Hamiltonian or qualifying missing states. |
 
-The spectral/MES and physical-sector reuse deliveries #308/#309 are merged
-at `7df01255b`/`5b3f17306`; #297/#301 are closed at their qualified scopes.
-The shared-file PBS host #259 is also merged, producing accepted main
-`64e85ab46`. These receiving commits do not repeat the original calculations
-or establish fresh integrated release #136.
-The [retained fermion decision](docs/reports/numerical-manifold-decision-2026-10-15.md)
-adds an actual six-geometry density-channel inquiry and practical ED/MPS
-comparison; 598 independent comparison groups and 18 text bindings pass.
-The [changed-interaction receiving](docs/reports/numerical-onsite-response-receiving-2026-10-15.md)
-checks 140 retained states, 173 comparisons and 19 delivery bindings. The
-actual agent distinguishes compact low-three evidence from thin density-order
-doublets, without transferring old-coupling modular observations.
-These are scoped decision/receiving qualifications, not new difficult MPS
-preparation. Full-chain #299 retains the remaining consumer scope.
+Thus the demonstrated tools and finite positive decisions are available, while
+integrated first-release acceptance under #136 is still open. Current gaps
+include the adequacy of difficult low manifolds, autonomous MES/search-domain
+choices and matched reference/convention interpretation. #442 retains a
+specific reference-correspondence question. Optional ES (#463), native SU(2)
+DMRG (#532) and iDMRG (#534) remain distinct extensions. The
+[roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) owns their
+priority and the handoff order, rather than the age of an issue or report.
 
-The [fixed-bond native continuation control](docs/reports/numerical-native-continuation-2026-10-15.md)
-now receives three one-sweep 48-site continuations and small complete-ED controls.
-An effective local-tolerance reset changes both runtime and finite observables;
-neither iteration-cap hits nor small state updates establish adequate accuracy.
-All saved states reopen consistently. A subsequent common-role agent chooses
-complete small ED and retained large-state measurements, exposes near-agreement
-between inaccurate states, and justifies a bounded finite-entanglement stop.
-Independent receiving checks eight eigenpairs, 34 small entropies, twenty large
-cuts and all ten text bindings. The nineteen-minute complete agent path includes
-about one minute of new numerical work; this is no whole-path efficiency claim.
-No solver/default changes or complete large-manifold qualification follow.
-#148 is closed at its received decision scope; preparation #155 and release
-#136 remain open. The separate #312/#313 deliveries are merged at
-`74a82cf8b`/`04a170e8a`.
+Earlier received increments remain useful evidence, not a second current queue:
 
-The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
-in #274 closes #260 at its stated finite scope. It checks
-retained evidence, six native swap refinements and a general-role retained-data
-assessment: all 47 existing MES tests pass, and independent receiving checks
-70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
-physical threshold or mandatory search stage was needed. This bounded #260
-qualification is not complete large-MPS characterization or new state preparation.
-The [qualification of native-MPS cuts and subspace parallel transport](docs/reports/numerical-native-cut-transport-qualification-2026-10-14.md)
-now recontracts those original large MPS without requested cut truncation. A
-general-role measurement episode confirms finite cut sensitivity with actual
-native calculations. The small-array `modular.subspace_parallel_transport`
-operation passes independent ED/native-MPS controls and replays a nonqualifying interacting
-shear. Engineered toric paths qualify computation; general interacting Dehn
-extraction and autonomous use remain open under #293.
-The [direct-path follow-up](docs/reports/numerical-direct-t-paths-2026-10-14.md)
-now records a translation-reversal obstruction and a distinct three-cell
-seam loop whose stable phase still lacks a qualified low multiplet.
-A separate [covariant rotation experiment](docs/reports/numerical-covariant-action-2026-10-15.md)
-on a 24-site anisotropic interacting HCB model retains useful finite conditional
-S/T without exact rotation symmetry of the initial Hamiltonian. Forty-seven
-physical columns, eight directly checked MES candidates and mesh/action controls
-pass independent receiving. Path, cut and vacuum-label dependence remain
-explicit. This developer experiment qualifies a mixed rotation operation,
-not direct Dehn T or release #136. The subsequent
-[general-role adoption](docs/reports/numerical-covariant-adoption-2026-10-15.md)
-independently selects and measures MES, checks the physical operation and
-gives a positive finite intrinsic-order assessment with conditional relative
-spins. Direct receiving checks 24 MES rays and all eight transport matrices;
-the largest entropy and matrix differences are below 1.8e-15 and 2.9e-15.
-No target answer, inference correction, new solver or physical threshold is
-supplied. The physical family and site map are inputs, so this is retained-state
-method use rather than autonomous family discovery or fresh preparation.
-The selected experiments are complete; #293 remains a physical-method
-qualification duty, not a request to keep refining these meshes.
-
-The [testset-1 follow-up](docs/reports/numerical-set1-modular-qualification-2026-10-14.md)
-now covers all three interacting models with independent finite controls and
-completed target-blind retained-state episodes. A physical C6 honeycomb control
-gives conditional finite S/T; the fermion episode diagnoses and corrects a
-native operator-convention error before giving a scoped positive assessment.
-All 54 delivered records reopen and 2,674 recomputed entries pass. This is
-measurement receiving, not a general Dehn path or new Hamiltonian-to-result E2E.
-The [seam-path and autonomous-action follow-up](docs/reports/numerical-seam-path-qualification-2026-10-14.md)
-tests actual seam reconnection on all three interacting models. Conserved-sector
-exchanges, local distinguishability and a near-scalar loop after mesh refinement keep
-these finite paths from qualifying useful modular T. Separately, an unprompted
-physical-rotation discovery gives a scoped positive intrinsic-order assessment
-and conditional S/T; 26 delivered records and 5,896 floating-point entries pass
-independent receiving. The next Dehn question is physical path/geometry, not
-tighter optimizer digits. No production computation or physical threshold changed;
-#293 and integrated release #136 remain open.
-The same report's distributed-shear/opposite-seam follow-up checks all three
-interacting models and independently receives two difficult fermion points
-by complete momentum-block ED on an allocated compute host. Lowest energies
-agree within 3.38e-14 and selected-projector differences are below 8.02e-8;
-the candidate transport still has substantial mesh/local-state dependence.
-This closes that bounded diagnostic experiment, not the useful Dehn-T gap.
-The [direct-overlap and finite-rotation follow-up](docs/reports/numerical-direct-t-paths-2026-10-14.md)
-receives twelve microscopic shear overlaps and two fermion C6 geometries.
-Complete ED over all 10,626 states confirms that the larger rotation trial's
-three-state selection cuts a degenerate level; 336 independently contracted
-entropies pass. On the previously successful HCB rotation geometry, a seam
-path changes the selected pair's symmetry content. Half/quarter meshes and
-cold receiving show that fixing momentum alone still permits a C2-sector
-exchange; resulting polar phases are not qualified T. These bounded results
-refine the physical-path question without changing production tools,
-S extraction or the open #293/#136 qualification boundaries.
-The same report's seam-mechanism follow-up separates bond weakening, exact
-spatial symmetry and physical-cycle choice. Altered long-cycle midpoints do
-not restore the original spectral hierarchy. A short-cycle construction has
-better spectra but exactly retraces its represented Hamiltonians, explaining
-its identity holonomy. Independent occupation actions and two cold ARPACK
-comparisons pass; the on-demand ED notes now state this pre-loop check.
-No new Dehn constructor or autonomous extraction qualification is claimed.
-The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
-qualifies actual target-aware comparison and proposer feedback on retained ED
-observations. Positive finite evidence, all relative-spin branches and unresolved
-independent TEE remain intact; the proposer retains the candidate and requests
-a target-free coverage/size/shape study. That proposed study is not executed
-by this qualification. Broader physical-action/interacting-MPS comparisons
-and integrated release remain separate.
-The [cross-cut action qualification](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md)
-is merged in #278. Original interacting ED and native-MPS controls with an
-actual general-role agent separate full-frame covariance, individual ray
-stability, source-space equality and action identity. Finite ray changes and
-ambiguous correspondence remain visible; this does not qualify new state
-preparation or difficult interacting-MPS recontraction.
-Existing #150/#152 tools
-and focused agent evidence are already merged; they are not to be rebuilt.
-The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates
-these finite duties from resource-choice improvements and release #136.
-
-Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
-topological order described by TQFT**, at the
-[topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
-The [main-based numerical delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md)
-supplies independent matrix-free ED, native finite MPS, regional entropy/TEE,
-MES/modular operations, selected-operation memory estimates and six anonymous
-physical contract inputs. Foundations #224–#226 and #228–#232 are merged;
-#235, #239 and #240 preserve scientific delivery and current consumer recovery.
-Optional PBS #227, attention #242 and independent thread/core increments
-#253/#254 and PBS command correction #252 are merged. Native exclusive-host
-qualification #251 is separately deferred; local-command environment
-correction #258 retains its own review/acceptance scope.
-Closed #159/#160 are not prerequisites; current main's theory, lattice and
-shared Worker owners remain intact.
-
-The six-model unconstrained cluster study was independently received at its
-actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has
-[all six studies independently received](docs/reports/numerical-six-model-receiving-2026-10-11.md),
-with 3,782 comparisons, including 3,288 for Checkerboard. This qualifies the
-requested finite ED/DMRG method study, not unconstrained DMRG selection or a
-fresh campaign on main. The larger kagome candidate remains under separate
-scientific study; catalog inclusion does not imply scientific qualification.
+| Retained qualification | Scope preserved |
+| --- | --- |
+| [Foundation delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md) and [six ED/DMRG studies](docs/reports/numerical-six-model-receiving-2026-10-11.md) | Independent operations and requested finite-method studies; no claim of unconstrained method selection or current full-release acceptance. |
+| [Priority and interpretation](docs/reports/numerical-modular-priority-qualification-2026-10-12.md), [difficult MES](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md) and [cross-cut actions](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md) | Distinct state accuracy, source-space adequacy, physical actions, finite ray changes and scoped interpretations; missing TEE/T does not refute intrinsic order. |
+| [Entry closeout](docs/reports/numerical-entry-closeout-2026-10-14.md) and [full-chain audit](docs/reports/legacy-study-entry-audit-2026-10-14.md) | Fresh Study production retired; original readers and admitted jobs remain recoverable. #139/#140/#146/#156 are closed, without a new compatibility protocol. |
+| [Spectral/MES receiving](docs/reports/numerical-followthrough-mes-receiving-2026-10-14.md), [fermion decision](docs/reports/numerical-manifold-decision-2026-10-15.md) and [changed interaction](docs/reports/numerical-onsite-response-receiving-2026-10-15.md) | Corrected partial-window interpretation and physical-condition distinctions; no transfer of old-coupling modular data or automatic large-space acceptance. |
+| [Fixed-bond continuation](docs/reports/numerical-native-continuation-2026-10-15.md) | Native local-tolerance behavior, small-ED comparisons and useful retained-state decisions; agreeing inaccurate states do not establish convergence. |
+| [Direct paths](docs/reports/numerical-direct-t-paths-2026-10-14.md), [covariant action](docs/reports/numerical-covariant-action-2026-10-15.md), [action adoption](docs/reports/numerical-covariant-adoption-2026-10-15.md) and [seam controls](docs/reports/numerical-seam-path-qualification-2026-10-14.md) | Successful finite mixed actions and unsuccessful shear paths retain their separate physical meaning; later #293 receiving does not reclassify a failed path as T. |
 
 **The complete numerical release remains unqualified.** Complete autonomous
 qualification of the reviewed combined research/comparison/feedback candidate,
@@ -1780,18 +1553,13 @@ and recover a concurrent matching original before reporting placement refusal.
 Malformed original requests remain control uncertainty. Earlier observer and
 ancestry corrections remain in the same common owner; the linked report records
 their affected tests and validation limits.
-The two early native controls remain unchanged: read-only observation at
-2026-10-20 14:25 UTC finds both queued for native memory capacity, without startup
-or exit receipts. Their older producing source does not qualify the final
-controller. Input-locality PR #387 is merged; PR #391's `0b8db514b` has an
-independent no-finding implementation review and remains draft pending
-final-controller native receiving and actual three-side rollout under #346.
-The separate [startup visibility correction](docs/reports/pbs-startup-visibility-2026-10-20.md)
-for #400 passes 216 affected Python cases but still needs independent review and
-native fresh/visible-root receiving. At 15:12 UTC, both qualified control
-destinations have native availability but actual physical occupation, so no
-new exclusive command is submitted; the two older originals remain queued.
-#400 and whole-payload accounting in #246 remain open.
+The earlier two queued controls retain their producing source and are not
+current placement observations. Corrected #391, startup visibility #403 and
+placement consumers #413 are merged at `cfd60d18f`, `fb5d28697` and `15c9eb519`.
+The [startup visibility correction](docs/reports/pbs-startup-visibility-2026-10-20.md)
+and actual native receiving close #400. Remaining selected-host/caller
+qualification under #346 and physical accounting under #246 stay distinct;
+merged implementation is not a claim that every pool or deployment is qualified.
 
 The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
 qualifies separate theory and numerical environments through ordinary remote
@@ -1813,8 +1581,9 @@ The [local file-owner preparation correction](docs/reports/local-file-owner-pref
 for #421 applies the existing access probe to local ordinary-file roles before
 inference. Invalid local grants fail without spending a model turn; committed
 deliveries remain readable without an execution environment. All 91 affected
-host/invocation tests and the full-chain development selection pass. Independent
-review and merge remain separate from this implementation qualification.
+host/invocation tests and the full-chain development selection pass. The
+independently reviewed delivery #422 is merged at `72260feba`; this is entry
+preflight qualification, not a new numerical phase result.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
@@ -1951,8 +1720,9 @@ topological extraction. Independent entropy, small full-spectrum/span and
 modular-data checks pass. Their actual decisions also exposed a count-parameter
 ambiguity and an overly pessimistic compressed-state entropy forecast, now
 corrected through the existing interfaces. These are focused qualifications;
-the fresh common-head four-Hu/two-Ising acceptance and numerical release remain
-open.
+that original common-head four-Hu/two-Ising question retains its producing
+scope. Current numerical release acceptance is the testset-1/2 criterion in
+the [roadmap](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
@@ -2178,9 +1948,10 @@ from actual leakage, rank loss and norm/Gram changes without repairing matrices.
 Five selected scientific interpretation decisions pass an actual numerical
 role evaluation using retained observations and genuine same-family history;
 this is informed evidence review, not general-agent reliability or new ED.
-Honeycomb's within-sector and global lowest-index coverage remain open;
-its finite entropy contrast retains a reference discrepancy. The fermion 4x6
-reference is unexecuted and exceeds the current local implementation budget.
+In that historical inquiry, honeycomb within-sector/global lowest-index
+coverage was unresolved and its finite entropy contrast retained a reference
+discrepancy. The fermion 4x6 reference was unexecuted and exceeded that
+run's local resource allocation.
 Following the benchmark-size scope correction, it is a deferred literature/scale
 target, not an ED-release or DMRG-entry prerequisite. Fermionic release evidence
 instead uses the independently checked representative instances and their

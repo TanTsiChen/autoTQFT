@@ -144,8 +144,10 @@ nine forward candidates yield three full proofs/cold exports and six hexagon
 rejections. All 24 focused controls pass. The representation cost and field
 boundary are tracked in #505/#509. The rank-eleven probe remains unfinished
 and has no affine reduction. This is experimental method source, not a
-new-category result, a general R solver or core adoption. Independent review
-of the corrected PR #506 head remains pending.
+new-category result, a general R solver or core adoption. Two independent
+reviews of corrected PR #506 source `b25bd06d1` pass, including both actual
+native-verifier/cold-export consumers; publication and core adoption remain
+distinct responsibilities.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.

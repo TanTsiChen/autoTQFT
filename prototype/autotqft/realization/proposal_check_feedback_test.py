@@ -242,8 +242,97 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.assertEqual(view['decision']['subject'], {k: successor[k] for k in ('model_binding', 'source_binding')})
         self.assertNotEqual(view['decision']['subject']['model_binding'], previous['model_binding'])
         self.assertEqual(view['decision']['numerical_research'], question)
+        self.assertEqual(handoff.read_lattice_decision(author.run_root), view['decision'])
         self.assertEqual((fixture_file(author.lattice_session.root/key)).read_bytes(), raw)
         self.assertEqual(view['responses'][0]['subject'], record['subject'])
+
+    def test_archived_continuation_requires_selection_before_numerical_dispatch(self):
+        for mode in ('archived_continue', 'archived_successor', 'archived_question', 'current_study'):
+            with self.subTest(mode=mode):
+                root = self.root / mode
+                producer, _ = setup_fixture(root)
+                self.addCleanup(producer.close)
+                model = load(fixture_file(root / 'proposal/lattice/revisions/r0001/model.json'))
+                model['terms'][-1]['coefficient'] = 3
+                producer.dispatch('lattice-proposal.write', {'name': 'correct.json', 'text': json_text(model)})
+                fixed = producer.dispatch('lattice-proposal.propose', {'model': 'correct.json',
+                    'source': 'source.md', 'assembly_notes': ['Correct four-state control.']})
+                producer.checkpoint()
+                original = root / 'proposal/lattice/revisions' / fixed['revision']
+                check = root / 'correct-check.json'
+                check.write_text(json_text(density_check(original / 'model.json', original / 'source.md')))
+                handoff.prepare_check_feedback_task(root / 'feedback-input', proposal_run=producer.run_root,
+                    revision=fixed['revision'], category_root=self.root / 'category', checks=[check])
+                author = Worker(root / 'feedback', 'lattice-proposal', root / 'feedback-input')
+                self.addCleanup(author.close)
+                session = author.lattice_session
+                previous = author.dispatch('lattice-proposal.describe', {})['predecessor']
+                question = {'question': 'Investigate the retained physical operator.',
+                    'target_answers': 'not_supplied', 'resources': {},
+                    'selection_context': 'target_aware_lattice_proposer'} if mode == 'archived_question' else None
+                raw = None
+                if mode == 'current_study':
+                    author.dispatch('lattice-proposal.decide', {'action': 'study',
+                        'candidate': candidate_ref(author, 'previous'),
+                        'reason': 'An explicit current study needs no prescribed numerical method.',
+                        'sources': previous['required_feedback']})
+                else:
+                    record = {'revision': 'previous', 'decision': 'continue',
+                        'reason': 'Continue the analytical inquiry; numerical work has not been selected.',
+                        'subject': {k: previous[k] for k in ('model_binding', 'source_binding', 'origin')},
+                        'feedback': [{'resource': key, **binding(session.resources[key])}
+                                     for key in previous['required_feedback']],
+                        'decision_authority': 'proposer_research_decision_not_a_scientific_verdict'}
+                    if question is not None:
+                        record.update(numerical_research=question, reason='Select the retained numerical question.')
+                    if mode == 'archived_successor':
+                        successor = author.dispatch('lattice-proposal.propose', {
+                            'model': 'inputs/proposal-model.json', 'source': previous['source_resource'],
+                            'predecessor': 'previous', 'change_reason': 'Reuse the same operator for analytical research.',
+                            'assembly_notes': ['Same physical operator; a new record does not select numerical work.']})
+                        record.update(decision='revise', successor={k: successor[k]
+                            for k in ('revision', 'model_binding', 'source_binding')})
+                    # Original-format specimen, confined to this disposable test.
+                    key = 'responses/0001.json'
+                    raw = json_text(record).encode()
+                    session._store(key, raw)
+                    session.ledger['responses'].append({'resource': key, **record})
+                    session.commit_output([{'resource': key, **binding(raw)}])
+                author.checkpoint()
+                before = {p: fixture_file(p).read_bytes() for p in fixture_tree(author.run_root)}
+                calls = []
+
+                def launch(program, task, run):
+                    calls.append(program)
+                    self.assertEqual(program, 'lattice-proposal')
+                    _, inputs, _ = read_task(task)
+                    self.assertIsNotNone(raw)
+                    self.assertIn(raw, inputs.values())
+                    fresh = Worker(run, program, lattice_task=task)
+                    self.addCleanup(fresh.close)
+                    described = fresh.dispatch('lattice-proposal.describe', {})
+                    fresh.dispatch('lattice-proposal.decide', {'action': 'study',
+                        'candidate': candidate_ref(fresh, 'previous'),
+                        'reason': 'Now explicitly select the physical study after reviewing the original inquiry.',
+                        'sources': described['decision_guidance']['required_sources'] or ['inputs/brief.md']})
+                    fresh.checkpoint()
+                    return 0
+
+                def study(directory, candidate, selected_question, checks, **kwargs):
+                    calls.append('study')
+                    self.assertEqual(selected_question, question)
+                    self.assertEqual(candidate['record']['model_binding'], fixed['model_binding'])
+                    self.assertTrue(checks)
+                    return {'status': 'control_received_study'}
+
+                result = research_loop.run_lattice_research(root / 'routing', research_run=author.run_root,
+                    candidate={'proposal_run': producer.run_root, 'revision': fixed['revision'], 'checks': [check]},
+                    category_root=self.root / 'category', launch=launch, study=study,
+                    max_rounds=1, max_check_rounds=0, max_studies=1)
+                expected = ['lattice-proposal', 'study'] if mode in ('archived_continue', 'archived_successor') else ['study']
+                self.assertEqual(calls, expected, result)
+                self.assertEqual(result['status'], 'control_received_study', result)
+                self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
 
     def routing_launcher(self, calls, *, revise=True, select=True, stop=False, failure=None, status=None, action=False):
         def launch(program, task, run):

@@ -394,6 +394,83 @@ class Construction(unittest.TestCase):
 
 
 class ExactChargeSupport(unittest.TestCase):
+    def test_compiled_and_no_compiler_paths_preserve_exact_physical_support(self):
+        import sys
+        from autotqft.numerical import hamiltonian
+        rng = np.random.default_rng(528)
+        documents = [chain('spinless_fermion', 6), chain('boson', 5, cutoff=2)]
+        mixed = chain('hardcore_boson', 3)
+        mixed['local_spaces']['r'] = standard_local_space('boson', cutoff=2)
+        mixed['lattice']['basis'].append({'id': 'b', 'position': [{'rational': [1, 2]}]})
+        mixed['assignment']['b'] = 'r'
+        documents.append(mixed)
+        with patch.object(hamiltonian, '_COMPILED_CHARGE_SUPPORT_MIN_ROWS', 0):
+            for document in documents:
+                document['terms'] = [document['terms'][1]]
+                h = Hamiltonian(interpret(document))
+                digits = np.array(list(np.ndindex(*h.basis.dimensions)))
+                full_action = h.action() @ np.ones(h.basis.dimension)
+                for moduli in ([1], [1, 2], [3, 5], [1, 1, 7]):
+                    for trial in range(4):
+                        with self.subTest(dimensions=h.basis.dimensions, moduli=moduli, trial=trial):
+                            tables = [rng.integers(-4, 5, (d, len(moduli))) for d in h.basis.dimensions]
+                            # Repeated charge labels still label distinct physical states.
+                            tables[0][:] = tables[0][0]
+                            total = sum(table[digits[:, i]] for i, table in enumerate(tables))
+                            target = total[int(rng.integers(len(total)))].copy()
+                            valid = np.ones(len(digits), bool)
+                            for j, modulus in enumerate(moduli):
+                                if modulus == 1:
+                                    valid &= total[:, j] == target[j]
+                                else:
+                                    target[j] -= 4*modulus
+                                    valid &= (total[:, j]-target[j]) % modulus == 0
+                            expected = np.flatnonzero(valid)
+                            selection = {'charges': [t.tolist() for t in tables],
+                                         'target': target.tolist(), 'moduli': moduli}
+                            action, compiled = h.sector(**selection)
+                            np.testing.assert_array_equal(compiled, expected)
+                            self.assertFalse(compiled.flags.writeable)
+                            np.testing.assert_allclose(action @ np.ones(len(compiled)),
+                                                       full_action[expected], atol=1e-13)
+                            with patch.object(hamiltonian, '_compiled_charge_support', None), \
+                                 patch.dict(sys.modules, {'numba': None}):
+                                fallback_action, fallback = h.sector(**selection)
+                            np.testing.assert_array_equal(fallback, expected)
+                            np.testing.assert_array_equal(fallback_action @ np.ones(len(fallback)),
+                                                          action @ np.ones(len(compiled)))
+
+    def test_native_index_boundary_large_charge_labels_and_empty_support(self):
+        from autotqft.numerical import hamiltonian
+        with patch.object(hamiltonian, '_COMPILED_CHARGE_SUPPORT_MIN_ROWS', 0):
+            for length in (63, 64, 70):
+                document = chain(length=length)
+                document['terms'] = [document['terms'][1]]
+                h = Hamiltonian(interpret(document))
+                charges = [[0, 1]]*length
+                if length == 63:
+                    _, rows = h.sector(charges, [1])
+                    self.assertEqual(rows.dtype, np.int64)
+                else:
+                    with patch.object(hamiltonian, '_compile_charge_support',
+                                      side_effect=AssertionError('native integer overflow')), \
+                         patch.object(hamiltonian, '_compiled_charge_support', None):
+                        _, rows = h.sector(charges, [1])
+                    self.assertEqual(rows.dtype, object)
+                self.assertEqual(rows.tolist(), [1 << i for i in range(length)])
+                self.assertFalse(rows.flags.writeable)
+                _, full = h.sector(charges, [length])
+                self.assertEqual(full.tolist(), [(1 << length)-1])
+            h = Hamiltonian(interpret(chain(length=4)))
+            large = 2**63
+            _, rows = h.sector(np.array([[0, large]]*4, dtype=np.uint64), [2*large])
+            self.assertEqual(rows.tolist(), [3, 5, 6, 9, 10, 12])
+            for moduli in ([1], [3]):
+                with patch.object(hamiltonian, '_compile_charge_support',
+                                  side_effect=AssertionError('empty support compiled')):
+                    with self.assertRaisesRegex(ValueError, 'sector is empty'):
+                        h.sector([[0, 0]]*4, [1], moduli=moduli)
+
     def test_many_local_conditions_do_not_expand_unrelated_charge_targets(self):
         from autotqft.numerical import hamiltonian
         n = 70

@@ -1,0 +1,310 @@
+\subsection{All pure-$B$ inner neighbours, including their full groups}
+\label{roundsixpureb}
+Let $N_b$ be the lattice orbifold of $E_8^b$ by the product of the
+$b$ type-zero $B$ involutions. Thus $N_1\cong E_8$ and
+$N_2\cong D_{16}^+$. For every $b,u\geq0$ for which the notation
+applies,
+\begin{equation}\label{roundsixpurebexact}
+ r_2^0(V_{N_b}\otimes V_{E_8}^{\otimes u})=5(b+u).
+\end{equation}
+For $b\geq3$ this includes every full automorphism, not just those
+coming from the original product. It closes eighteen further records
+at $b+u=5,6,7,8$.
+
+Here is the glue and the central information used in the proof.
+In each $D_8$ discriminant group write $0,v,s,c=v+s$, choosing $s$
+for the original $E_8$ spinor. The glue of $N_b$ is
+\[
+ \{s^y:\textstyle\sum y_i=0\}
+ \ \cup\ 
+ \{(v+s y_i)_{i=1}^b:\textstyle\sum y_i=b\pmod2\}.
+\]
+For $b\geq3$ its roots are precisely $D_8^b$. A diagram flip in a
+nonempty set $F$ of components sends the two-spinor word supported
+on $\{i,j\}$ to a word with vector part $F\cap\{i,j\}$. The glue
+allows only the empty vector part or all $b$ positions. Varying
+$i,j$ rules out every nonempty $F$. The full group is consequently
+\[
+ G_b:S_b,\qquad
+ G_b=\operatorname{Spin}(16)^b/C_b,
+\]
+where, writing $\omega_i$ for volume and $-1_i$ for the spin kernel,
+\begin{equation}\label{roundsixpurebkernel}
+ C_b=\{(\omega_i^{x_i}(-1_i)^Y)_i:
+                         \textstyle\sum x_i=bY\}.
+\end{equation}
+The common image of every $\omega_i$ is the quantum involution $z$.
+Put $c_i=[-1_i]$. The residual center has rank $b$, is anomaly-free,
+and satisfies
+\[
+                    \prod_i c_i=z^b.
+\]
+In particular $z$ is central in the full group. The root types
+distinguish the $E_8$ spectators, so their only additional components
+are their own permutations.
+
+For a component-preserving elementary group, choose spin lifts and
+write their square functions as
+\begin{equation}\label{roundsixpurebsquares}
+ A_i(x)^2=\omega_i^{\mu_i(x)}(-1_i)^{\nu(x)},
+ \qquad \sum_i\mu_i=b\nu.
+\end{equation}
+These are quadratic functions; $\mu_i$ is the square function of
+the projective orthogonal image. The single common $\nu$ and the
+displayed relation follow directly from
+\eqref{roundsixpurebkernel}. The central anomaly derivatives are
+\begin{equation}\label{roundsixpurebderivatives}
+                 \Delta_{c_i}a=\mu_i,\qquad
+                 \Delta_z a=\nu.
+\end{equation}
+They can also be read as the lift-square identities for the inverse
+orbifolds. If a component $i$ is fixed by the permutation action,
+its two spin-square functions are defined on the entire elementary
+group. The same derivatives then hold on that entire group, even
+when it permutes other components: projection to the fixed spin
+factor still gives its squares in the central kernel. In particular,
+if $l=\dim\langle\mu_1,\ldots,\mu_b\rangle$ and
+$e_\nu=\dim\langle\mu_1,\ldots,\mu_b,\nu\rangle-l$, then an
+anomaly-free group's intersection with the residual center has rank
+\begin{equation}\label{roundsixpurebcenterloss}
+                         \kappa\leq b-l-e_\nu.
+\end{equation}
+
+Two exact inverse neighbours will be useful. Orbifolding by $z$
+returns $E_8^b$. Orbifolding by $zc_i$ gives
+\begin{equation}\label{roundsixpurebreduction}
+                   E_8\perp N_{b-1}.
+\end{equation}
+For the latter assertion represent $zc_i$ by the local conjugate
+spinor $c_i$. Its perpendicular glue has $y_i=0$ in the first
+displayed sector and $y_i=1$ in the second. Adjoining this norm-two
+spinor splits off its $E_8$ and leaves exactly the displayed glue
+for $N_{b-1}$. This proof works also when $b-1=1,2$, where the root
+system enhances. The resulting group may use that enhancement; the
+induction below bounds the full target group.
+
+\paragraph{A local spin-square lemma.}
+For an elementary $F\leq\operatorname{PSO}(16)$, let $2s$ be the
+polar rank of its square function $\mu$, let $\epsilon$ record a
+nonzero square function on its polar radical, and put
+$d=2^{s+\epsilon}$. If $d\geq4$, its other spin-square function
+satisfies
+\begin{equation}\label{roundsixpurebhigh}
+                         \nu=0\quad\hbox{or}\quad\nu=\mu.
+\end{equation}
+An orientation reversal exchanges these alternatives.
+
+For completeness, lift to the central-sign real representation of
+the projective group. Its irreducible dimension is $D=2^s$ in real
+plus type, $D=2^{s+1}$ in quaternion minus type, and $D=2^{s+1}$
+in complex-radical type. Every $D$ divides sixteen. Irreducibles
+with the same central sign differ only by scalar radical characters;
+the two complex orientations give equivalent real models. Here
+$D\geq d\geq4$. For a square-$+I$ element, a nonradical word has
+eight negative eigenvalues in the total representation, while a
+radical word has a negative eigenspace of dimension divisible by
+$D$. Thus its spin square is $+1$. For square-$-I$ words, the spin
+volume coefficient is the Pfaffian sign. If $D=4$ or $8$, the
+multiplicity $16/D$ is even. Scalar character changes do not change
+that sign, since $D/2$ is even, and the product Pfaffian is $+1$.
+The single-irreducible $D=16$ cases are exactly real plus rank eight,
+quaternion minus rank six, and complex-radical rank six. The standard
+four-Pauli, quaternion/two-Pauli, and complex/three-Pauli models have
+respectively 120, 36 and 64 square-$-I$ words, all of Pfaffian $+1$.
+These finite assertions are checked by two independent exact matrix
+calculations below. Choosing the opposite total orientation flips
+the volume coefficient on precisely the $\mu=1$ words, proving
+\eqref{roundsixpurebhigh} in either orientation.
+
+The same irreducible compression gives the ordinary estimate
+\begin{equation}\label{roundsixpurebhighordinary}
+ \rk F\leq 2s+\epsilon+16/d-1\leq8\qquad(d\geq4).
+\end{equation}
+Indeed the common radical square kernel acts as signs on $16/d$
+scalar blocks, modulo the common scalar sign. No anomaly assumption
+is used in this estimate.
+
+\paragraph{Removing large or high-compression permutation orbits.}
+Let $E$ be an arbitrary anomaly-free elementary group in the full
+target group. If $z\in E$, inverse regular transport already bounds
+its rank by $5(b+u)$. Assume $z\notin E$. For an orbit $O$ of $n$
+$D_8$ components, let $K$ fix their affine VOA pointwise. Its inverse
+lifts lie in the exact base pointwise centralizer
+\[
+                C_2^n\times(E_8^{b+u-n}:S_{b+u-n}).
+\]
+Each $C_2$ is the $B$ center of one original $E_8$ factor. Its
+individual character detects the gauged product. The split-character
+argument of Section~\ref{roundsixsplitcharacter} therefore gives
+\[
+                       \rk K\leq n+5(b+u-n)-1.
+\]
+On a transitive elementary permutation orbit $n=2^j$, one projective
+orthogonal projection determines the image of the permutation kernel;
+the permutation image contributes $j$. The ordinary bound is fourteen
+for $\operatorname{PSO}(16)$, improving to eight under
+\eqref{roundsixpurebhighordinary}. Thus
+\begin{equation}\label{roundsixpureborbit}
+                 \rk E\leq5(b+u-n)+n-1+R+j.
+\end{equation}
+With $R=14$ this is at most $5(b+u)$ whenever $n\geq4$.
+With $R=8$ it is at most $5(b+u)$ already at $n=2$.
+Consequently only singleton and pair orbits remain, and every pair
+has local compression $d\leq2$ on the permutation kernel.
+
+If a fixed component has $d\geq4$ on the entire $E$, the local
+lemma gives $\nu=0$ or $\nu=\mu_i$ on the entire group. In the
+first case adjoin $z$ anomaly-freely and transport to $E_8^{b+u}$.
+In the second case adjoin $zc_i$ and use
+\eqref{roundsixpurebreduction}. Induction on $b$ proves the bound,
+with the full $N_1$ and $N_2$ cases supplied by the $E_8$ and
+$D_{16}^+$ spectator bounds. It remains to handle the low-compression
+case on every component of the permutation kernel.
+
+\paragraph{The low-compression code argument.}
+Spectator permutations are removed first by the ordinary orbit bound
+$9+j\leq5\cdot2^j$ and induction on the number of spectator factors.
+For a spectator function-model projection, impose its $t=0$ condition
+and absorb its hyperbolic eight-space, at total cost at most five,
+again using induction. Thus it suffices to consider component-preserving
+spectator projections in the translation alternative. Adjoin their
+supported anomaly translations. The corresponding spin inverse images
+are elementary and supply the usual sixteen-coordinate sign codes.
+Their covering and spin-kernel ranks cancel. This is exactly the
+spectator reduction in Section~\ref{roundsixlinearcapacity}; it does
+not require the original projection to be anomaly-free by itself.
+
+Write $E_0$ for the kernel of the remaining $D_8$ permutations. Let
+$k$ be the number of pair orbits and $p$ their permutation-image
+rank, so $p\leq k$. Use the functions in
+\eqref{roundsixpurebsquares} on $E_0$. Suppose first that at least
+one $\mu_i$ is nonzero. Choose a basis of their function span from
+the $\mu_i$ themselves. A nonzero low-compression form has either
+polar rank two and zero radical square, or is linear. Imposing the
+polar-radical square kernel for all basis forms costs at most $2l$.
+Every $\mu_i$ then vanishes, and every originally nonzero-profile
+block acts by scalar signs with multiplicities divisible by two.
+On such a block the common $\nu=\operatorname{wt}/2$ is linear.
+Imposing $\nu=0$ therefore costs at most $e_\nu$: if $\nu$ was in
+the span of the $\mu_i$, it is already zero. Call the resulting
+subgroup $H$.
+
+All residual central elements can now be adjoined to $H$ without
+changing its anomaly. The full orthogonal sign code $D$ is triply
+even, contains each local sixteen-coordinate all-one word, and has
+\begin{equation}\label{roundsixpurebdimension}
+                        \dim D=\rk H+b-\kappa.
+\end{equation}
+This rank identity follows by taking the spin inverse image, then
+quotienting its spin-kernel signs; the spectator covers contribute
+net zero. It is essential that $\nu$ was imposed before adjoining
+the individual block-one words.
+
+Let $h_0$ be the number of nonzero-profile singleton blocks and
+$h_1$ the number of nonzero-profile pair orbits. On a pair orbit,
+the two orthogonal sign words are equal modulo their all-one word.
+The local projection in one block is doubly even, hence has dimension
+at most eight. Including the independent relative all-one word gives
+pair capacity nine. A nonzero-profile pair has two-fold repeated
+signs; its compressed eight-coordinate projection is even and has
+dimension at most seven. Its pair capacity is therefore eight.
+Removing these projections leaves a triply-even code on the fixed
+blocks and spectators, still containing each of their block-one words.
+
+Apply the supplied master induction, splitting along these disjoint
+block-one words. Exact additivity preserves $\dim P+\dim I$ from
+the initial pair $P=I=D$. More explicitly, for a splitting word
+$g\in I$ supported in the current support $y$, the pairs are
+$(gI+J,gI\cap J)$ on $g$, where $J=\{p\in P:gp=p\}$, and
+$((y+g)P,\{i\in I:gi=0\})$ on the complement. Their dimension
+sums add exactly to the original one, and they retain the master
+hypotheses; these are the pairs in \path{inputs/K10_REPORT.tex}.
+The remaining block-one words persist in the complementary $I$.
+An ordinary sixteen-coordinate block has
+capacity $\dim P+\dim I\leq10$. In a two-fold repeated block,
+compression to eight coordinates turns the intersection hypothesis
+into $I\subseteq P^\perp$, so its capacity is at most eight.
+Consequently
+\[
+              \dim D\leq5(b+u)-k-h_0-h_1.
+\]
+The rank of the square-function span satisfies $l\leq h_0+h_1$,
+since the two forms on a pair orbit agree. Restoring the restrictions,
+using \eqref{roundsixpurebcenterloss} and
+\eqref{roundsixpurebdimension}, gives
+\[
+ \begin{split}
+ \rk E
+ &\leq p+2l+e_\nu+5(b+u)-k-h_0-h_1-b+\kappa\\
+ &\leq5(b+u)+(p-k)+l-h_0-h_1
+ \leq5(b+u).
+ \end{split}
+\]
+
+It remains to treat $\mu_i=0$ for every $i$. If also $\nu=0$,
+all block-one words may again be adjoined. The same pair-capacity
+nine and ordinary fixed-block capacity five give
+$\rk E\leq5(b+u)-k+p\leq5(b+u)$.
+
+If $\nu\ne0$, equation \eqref{roundsixpurebsquares} forces $b$
+even, and $\kappa\leq b-1$. Take the spin inverse image of $E_0$
+without adjoining $z$. Its orthogonal sign code is triply even and
+contains precisely the available even-parity combinations of the
+$b$ block-one words; its dimension is
+\begin{equation}\label{roundsixpureboddcode}
+                      \dim D=\rk E_0+b-\kappa-1.
+\end{equation}
+The extra $-1$ is the diagonal spin-kernel element in $C_b$.
+On a pair orbit its words have form $(w,w+\alpha\mathbf1)$ with
+$w$ even of length sixteen. Its anomaly is
+\[
+                  (1+\alpha)q(w),\qquad
+                     q(w)=\operatorname{wt}(w)/2.
+\]
+The even sixteen-space modulo its all-one word is hyperbolic of
+dimension fourteen; the all-one direction is free. Impose
+$\alpha=0$ at cost at most one, absorb this hyperbolic fourteen-space
+at cost seven, and discard its one free direction at cost at most
+one. Each pair therefore costs at most nine, even when its anomaly
+cancels against the other blocks. Repeating for all $k$ pairs and
+applying the triply-even bound to the remaining projection gives
+$\dim D\leq5(b+u)-k$. Equation
+\eqref{roundsixpureboddcode} and $\kappa\leq b-1$ now imply
+\[
+                   \rk E\leq5(b+u)-k+p\leq5(b+u).
+\]
+This also covers $k=0$, without imposing any bound on the polar rank
+of $\nu$. The induction is complete. The already certified adapted
+transport witnesses supply the lower bound in
+\eqref{roundsixpurebexact}.
+
+\paragraph{A realized large reverse mixed defect.}
+The last case is not vacuous, and quantum centrality alone cannot
+replace it. In $N_4$, the diagonal spin map has its entire local
+center as kernel, so it embeds $\operatorname{PSO}(16)$. Its
+diagonal sign subgroup
+\[
+        W=\{w\in\mathbb F_2^{16}:\operatorname{wt}(w)\text{ even}\}
+                                               /\langle\mathbf1\rangle
+\]
+has rank fourteen and trivial intersection with the residual center.
+Adjoin the three independent $c_i$ directions. Every element of
+this rank-seventeen group is anomaly-free: a sign word of even
+weight $m$ has four-copy value $4\rho=m\equiv0$, and every $c_i$
+has zero derivative because $\mu_i=0$. Its mixed quantum form is
+$\nu(w)=\operatorname{wt}(w)/2$, hyperbolic of polar rank fourteen.
+Thus the reverse parameters are $d=0,s=7,\delta=0$ and its exact
+canonical inverse rank is eleven. Tensoring a rank-five $E_8$ action
+gives a charge-forty example with rank twenty-two and canonical
+inverse rank sixteen. Both endpoints obey B905. This is a realized
+obstruction to the sufficient condition $d+s+\delta\leq1$, not a
+KILL or a violation of the full compensation bound.
+
+The finite certificates are in \path{scripts/round6_pure_b.py} and
+\path{scripts/verify_round6_pure_b.py}. They check all glue kernels,
+diagram flips, conjugate-spinor neighbour identities, the local
+matrix/Pfaffian assertions, the complete numerical compression/orbit
+estimates, and the hyperbolic mixed form. Their output is
+\path{results/round6_pure_b.json} and
+\path{results/round6_pure_b_verification.json}. The code and regular
+orbifold theorems used above remain explicit retained inputs.

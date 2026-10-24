@@ -2920,3 +2920,33 @@ modules build unchanged. `#print axioms` for their 14 theorems lists only `prope
 `lattice_core_L` is still the only original `sorry`. Local Lean v4.35 verification: the module builds
 unchanged. `#print axioms` for `L_of_rankWeightedOddBoundTwo` lists only `propext`,
 `Classical.choice`, `Quot.sound`.
+
+## Campaign stopped (2026-10-24)
+
+The campaign was paused and then stopped at the user's request. B905 is neither proved nor
+refuted: `lattice_core_L` still carries its original `sorry`, and no counterexample was found.
+
+* **Lean (v4.35, standard axioms only):** Statement L holds for toral deficiency `δ ≤ 1`
+  (R64). It also holds for image rank `e ≤ 3`, and whenever `8(e − 1) ≤ c` (R59). It holds for
+  `c ≤ 16` and on `D24⁺`, `E8³`, `E8 ⊕ D16⁺` (several of these use `E8RankBound` as a
+  hypothesis), and for minus-rigid actions with `8t ≤ c` (R68). Any counterexample lies in the
+  window of R68–R69; at `c = 24` that window has 154 points, the smallest being
+  `(δ, e) = (2, 6)`.
+* **Routes refuted or reduced at `δ = 2`:** induction on the image rank (R60–R61), the pair
+  lemma and the sharpened class bound (R67), the half-projector Lagrangian (G1) (R72), a uniform
+  lattice level (R73). The rank-weighted mixed-split bound is equivalent to L at `δ = 2` (R75).
+  The missing ingredient is an image-rank bound at `δ ≥ 2` that handles exponent-4 glue between
+  eigenlattices.
+* **gpt-6-astra threads (not Lean-checked; reports in the sibling `K*` directories):**
+  - c = 32: the lattice census is closed at `r ≤ 20` (K12, `K12_uniform_proof`), and the
+    Barnes–Wall orbifold full rank is at most 20 (K14).
+  - c = 40: the Barnes–Wall census excludes rank 26 (K13, K18), and the universal rows are
+    bounded by 25 (K14).
+  - A1-type VOAs reach exactly `5c/8` at c = 32 and c = 40 (K20).
+  - c = 48–128: constructions attain exactly `5c/8`, and several exact maxima lie at or below
+    it, including E8⊗E8 = 40 and D16⁺⊗E8 = 80 (K22).
+  - c = 24, rank 16, integral bootstrap: 268 of 409 branches are excluded and 141 remain open
+    (K21).
+* **Lean verification:** Aristotle project `c157d505` stopped running after a sandbox update on
+  2026-10-24, and new projects could not compile the code, so rounds from R75 on were checked
+  locally only. `B905L_R74_QuarterTest` remains unverified on v4.35.

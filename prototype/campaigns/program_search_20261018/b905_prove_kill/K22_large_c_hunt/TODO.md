@@ -1,0 +1,302 @@
+- [x] Recover the interrupted K22 state and locate reusable K2/K13 certificates and the Lean TypeZero convention.
+- [x] Audit the saved extremal P48 exclusions and Barnes–Wall witnesses locally.
+- [x] Compute the 2-local obstruction for Nebe's extremal 72-dimensional lattice (image rank 3; all-lift upper bound 39).
+- [x] Exclude every diagonal quadratic-sign image on BW128 by an exterior-algebra/graph bound, independently enumerating all 2,097,152 graphs.
+- [x] Enumerate every elementary image class in the six full catalogue groups; attain exact maxima 25 for P48p/q/m, 26 for P48n, 33 for Uni64 and 39 for Nebe72, with independent witness verification.
+- [x] Construct an actual even unimodular BW64 overlattice retaining all 43 Sylow generators, with complete exact matrix data.
+- [x] Enumerate all 14 fixed-Sylow even unimodular BW64 overlattices and certify minimum four using an exact dual similarity and explicit short vectors.
+- [x] Exclude all 29,360,128 coordinate-monomial images on these 14 overlattices, allowing arbitrary lift phases.
+- [x] Independently replay all 2,606 explicit BW64 C++ leaves, including all 677 projected-polar checks via inverse fixed Grams.
+- [x] Exclude all arbitrary polynomial hyperplanes of RM(2,6) on all 14 BW64 overlattices.
+- [x] Exclude every scalar-inclusive codimension-two RM(2,6) subspace on all 14 BW64 overlattices: 10,262,093,845,850 images, with complete branch counts.
+- [x] Prove that BW64 cover indices 1 through 13 are indecomposable using connected short-vector spans, without asserting pairwise nonisometry.
+- [x] Prove low-weight generation and full quantum centralizers for the negation orbifolds of BW64 cover indices zero and three.
+- [x] Exclude every polynomial sign subgroup on all 14 fixed-Sylow BW64 overlattices, including all lift phases, using the quadratic-module degeneration, linear projected polars and maximal-toral projector theorem.
+- [x] Independently check all 14,680,064 coordinate initial kernels, 896 coordinate-linear subspaces, six joint-polar forms, 294 mixed-glue identities and 2,825 linear normalizations.
+- [x] Classify all 1,030 quadratic-sign-invariant coordinate BW64 glues in 14 S6 orbits, independently verify the orbit count in GAP, and exclude every polynomial sign subgroup on them with 29,360,128 independent initial-kernel checks.
+- [x] Exclude all subgroups of 40 of 42 standard affine families on the seven coordinate-glue BW64 cover lattices, verifying 42 Fourier transports, 637 generator identities and 24,099,264 initial kernels independently.
+- [x] Exclude all 14,680,064 coordinate-monomial images in the seven single-Fourier families; reject the rank-41 full-image screen by two independently checked inverse fixed Grams.
+- [x] Solve and independently check all six full-rectangle BW64 cocycle systems in GAP, closing every signed section in 33 coordinate-lattice rectangle instances.
+- [x] Close every polynomial subgroup in the cover-12 single-Fourier family using exact exterior phase forms, 30 GL(6,2) isometries, 75 matching-form ranks and all 32,767 graphs, independently verified by inverse fixed Grams and C++.
+- [x] Close every signed section over the full a=5 rectangle on all 14 cover lattices, including all 14,336 residual-section cases and ten additional product-lattice cubic conjugators; extend the elementary a=6 bound to all 14 as well.
+- [x] Close every polynomial subgroup in the cover-eight single-Fourier family using its distinguished-edge exterior forms, 64 high-rank linear spaces, all 32,767 graphs and the five-variable wedge lemma; independently verify all 868 rank-four double annihilators.
+- [x] Integrate all 42 coordinate-glue standard affine-family exclusions and all 56 completed full-rectangle instances, including every signed section.
+- [x] Close all 42 mixed-glue standard affine families using lowest glue pivots with highest parameter pivots; independently verify 637 transported generators, 8,388 linear spaces, 60 joint forms and 24,099,264 initial kernels.
+- [x] Integrate all 84 standard affine-family bounds and all 84 corresponding full-rectangle all-section bounds across the 14 BW64 cover lattices.
+- [x] Classify all 10,362 prefix-rectangle hyperplanes by polynomial-module normalizers, with 51 independently checked GAP cocycle ranks and 30 actual glue-preserving target-five orbits.
+- [x] Compute the invariant-sign socle bounds for all 362,880 target-five residual sections; close the 35 exceptional lattice/orbit cases by extra cubic isometries and an independent 527,362-section replay with 55 inverse fixed Grams.
+- [x] Finish the independent 362,880-case socle replay and integrate every prefix-rectangle hyperplane exclusion: all 145,068 lattice/hyperplane instances have all-phase upper bound 40.
+- [x] Screen all 5,938,114 codimension-two prefix-rectangle images in 193 abstract normalizer orbits, independently check all cocycle ranks in GAP, and exclude 5,762,268 images on every cover lattice.
+- [x] Close the 175,846 remaining codimension-two images, starting with the four target-four and twelve target-five abstract orbits.
+- [x] Refine those images into 700 actual glue-preserving normalizer orbits, independently check every orbit and cocycle rank in GAP, and reduce to 51,058 residual sections using exact cubic conjugators.
+- [x] Independently replay all 9,800 codimension-two socle cases and all 69,014 remaining target-five direct sections; close every target-five image and all codimension-two images on cover 12.
+- [x] Finish all 1,368 target-four profiles: independently verify 119,424 pruned branches covering 6,987,052,704 sections, including 37,632 projected-polar uses; integrate all 83,133,596 lattice/codimension-two image instances at rank at most 40.
+- [ ] Extend the complete prefix-rectangle exclusion to codimension three and beyond, beginning with the complete dual-three orbit cover.
+- [x] Enumerate all 829,389,810 codimension-three prefix-rectangle images in 4,343 abstract normalizer orbits and independently check every cocycle rank in GAP; the initial screen excludes 825,471,442 images on every lattice.
+- [x] Independently reproduce all 18 abstract orbit totals in codimensions one, two and three using rational canonical classes, Hall submodule counts and Burnside averaging.
+- [x] Close every rank-three translation image on all 14 BW64 covers: independently check all 1,395 translation spaces, 210 integral normalizer generators, 280 cocycle quotients and 14,624 residual sections by ambient projection Grams.
+- [x] Close all remaining codimension-three abstract classes, including the target-three class of size 98; all 829,389,810 images on each cover are now excluded.
+- [x] Refine the residual codimension-three images into 10,559 actual normalizer orbits; independently verify the nine target-three orbits, 126 cocycle quotients and their cubic derivatives.
+- [x] Independently screen all 3,680,712 target-three diagonal profiles with opposite-pivot enumeration, quotient fixed spaces and 16,128 ambient phase forms; 84,551 profiles require signed-section constraints.
+- [x] Reduce the 84,551 residual target-three diagonal profiles to 7,911 actual-isometry orbits, with GAP orbit covers, 294 independent atomic isometry checks and 54 literal normalizer actions.
+- [x] Complete and independently verify every target-three signed section on all 14 covers; finish both scalar and nonscalar cover-12 replays and all 16,485,060 final cover-6 branches.
+- [x] Add bounded-cache checkpointed branch verification and a faster independent low-pivot replay using ambient phase forms on individual fixed spaces.
+- [x] Add bounded action/socle caches and atomic stage publication with locks; compare five producer artifacts byte for byte and independently replay the complete retained first target-four batch after optimization.
+- [x] Finish every target-three branch cover and integrate the full 98-image class on all 14 lattices.
+- [x] Reduce every target-five codimension-three image to 3,861 actual normalizer orbits, independently check all orbit covers and cocycle ranks in GAP, and reduce to 136,254 residual sections using cubic isometries.
+- [x] Independently check the first 1,400 target-five lattice/orbit module cases, including literal cocycle systems; 133 cases require exact section refinements.
+- [x] Complete every target-five codimension-three batch: independently exclude all 3,861 actual orbits and 2,311,515 permutation images on each of the 14 lattices.
+- [x] Complete all 6,689 target-four orbit and cocycle checks in GAP, reducing to 220,772 residual sections.
+- [x] Independently screen the 158,200 exceptional target-four diagonal profiles, reduce 66,205 residual profiles to 4,580 actual-isometry orbits, and close every signed section on all 14 covers: 741,715 verified branches covering 33,987,696,812,948 quotient sections.
+- [x] Independently check the first 1,386 nonexceptional target-four module cases; preserve the 1,190 unresolved cases for exact quotient-section bounds.
+- [x] Complete all target-four module/section batches and integrate all 3,696 standard-parent conjugation cases omitted by branch generation; independently verify all 732 parent-orbit embeddings. All 829,389,810 codimension-three images are excluded on each of the 14 lattices.
+- [x] Classify the full cubic sign stabilizers of all 14 BW64 cover lattices and independently verify completeness by the HNF congruence module; full-image bounds are 33 or 34.
+- [x] Exclude all 28,991,029,248 coordinate-selected images in the enlarged cubic sign bases; independently replay every branch and all 5,820,144 explicit leaves, with 687 saturated inverse fixed-Gram checks.
+- [x] Exclude every arbitrary hyperplane and codimension-two subgroup of the enlarged cubic sign groups by the uniform fixed-space index lemma; also close codimension three on the eleven covers with one-dimensional full invariants.
+- [x] Classify all coordinate-sign isometries without a degree cutoff: every sign lies in the recorded cubic space, using an integral-dual upper cover and 449 independent primitive rational-entry equations with 447 exact isometry checks.
+- [x] Extend the arbitrary-sign high-rank exclusion on cover zero to every scalar-augmented image rank at least 27 using its RM(2,6) intersection; preserve the unresolved single/pair/triple initial-module screen separately.
+- [ ] Extend the complete coordinate-sign exclusion to arbitrary intermediate polynomial subspaces.
+- [ ] Extend to proper affine permutation subgroups with arbitrary signed sections, other affine positions and nonrectangular images.
+- [ ] Extend the BW64 exclusion to non-diagonal images and overlattices with smaller stabilizer; establish the scope of their full automorphism groups.
+- [x] Verify a rank-40 action on the non-product lattice E8 tensor E8 in every image coset.
+- [x] Close the 232-dimensional RM(2,7) root-phase family on Construction A of RM(3,7), with an independent GAP rank check.
+- [x] Extend the BW128 bound 78 uniformly to every subgroup of seven affine families.
+- [x] Sharpen the diagonal and seven affine BW128 bounds to 73 using all-phase projected polars; independently verify by inverse fixed Grams and certify all Pauli-subspace conjugacies.
+- [x] Retain the actual linear contraction constraints to sharpen all eight BW128 family bounds to 72; independently enumerate parity counts on every labelled seven-vertex graph.
+- [x] Verify the full BW128 monomial Sylow order in GAP; exclude every action with affine permutation-image rank at most eight and reduce the residual ranks to 9 through 16.
+- [x] Exclude all signed sections over every full rectangular BW128 affine group and all 139,259 hyperplanes, using complete cocycle systems independently checked in GAP.
+- [x] Enumerate every codimension-two rectangular affine subspace (1,079,264,599 total, 411 orbits), independently check all 443 cocycle ranks in GAP, and exclude all four residual section cases by exact lattice fixed spaces with a FLINT replay.
+- [x] Enumerate all 816,691,590 codimension-three subspaces for rectangular dimensions two and six; all 121 orbits pass, with 564 accumulated GAP cocycle checks, closing every subgroup of both affine parents.
+- [x] Exclude every subgroup of a nonrectangular rank-eleven affine group using the complete invariant-sign cover and exact cocycles for its four ordinary-rank exceptions.
+- [x] Close both rank-eleven affine realizations, independently check 35 cocycle ranks in GAP and 158 terminal fixed ranks in FLINT, then close all six nontrivial regular-V4-plus-four-trivial variants with a uniform restricted-polynomial bound.
+- [x] Exclude all full-BW128 actions with scalar-augmented diagonal rank at least nine at rank 74, leaving only diagonal ranks at most eight for possible violations.
+- [x] Reduce every nonrectangular affine image to 17 regular-module complement types and 49 affine pair centralizers; independently enumerate all 10,816 ordered complement pairs.
+- [x] Reduce the 49 pair-centralizer inputs to 22 representatives by explicit, independently replayed affine conjugating permutations.
+- [x] Close the first two completed pair-centralizer covers, including the rank-eleven parent and its 511 pair-containing hyperplanes in complement 8, orbit one.
+- [x] Complete all 22 fused affine pair-centralizer covers: 513 maximal elementary classes, 6,669 explicit pair-containing subspaces and 7,204 independent FLINT invariant-kernel checks.
+- [x] Close every rectangular affine subgroup with the filtered exterior argument, 78 independently checked lattice identities and all 10,369 bipartite graphs.
+- [x] Exclude the full BW128 lattice VOA above rank 80, including every diagonal kernel, non-product image, signed section and VOA lift phase.
+- [x] Exclude all 268,435,455 scalar-inclusive RM(2,7) hyperplanes on A(RM(3,7)), via seven complete affine orbits and independent GAP phase ranks.
+- [x] Prove the uniform rank-80 bound for every RM(2,7) image containing RM(1,7) and two independent quadratics, one of rank six; independently check seven GAP phase systems, 441 Boolean exterior products and 255 affine multipliers.
+- [x] Construct and independently verify a seven-dimensional constant-rank-six alternating space over F_128; close every RM(1,7)-containing image of rank at least 23, leaving only ranks 17 through 22 without a rank-six quadratic.
+- [x] Exclude every RM(1,7)-containing image with zero common quadratic wedge kernel: independently verify 23 pair orbits, 38 zero-kernel triple orbits and all 204 exceptional phase-extension obstructions.
+- [x] Reduce every remaining affine-containing image to fourteen compression representatives, independently covering all 700,075 subspaces and all fourteen complete phase systems of dimensions 155,164,173.
+- [x] Independently screen all 28,672 quotient phase classes modulo S-valued maps in those fourteen images; exclude 28,336 and retain the 336 unresolved classes explicitly.
+- [x] Resolve all 336 remaining compression phase classes using the kernel/image intersection and split-affine square bound; independently check 336 block systems, 520 fibers and all 84 canonical product types. Every RM(1,7)-containing RM(2,7) image is excluded above rank 80.
+- [x] Extend to every scalar-inclusive subspace D of RM(2,7), including every smaller affine intersection: prove the uniform kernel/image square-growth bound and classify the only possible code-multiplier dimensions as eight or nine; independently check all finite normal-form inputs.
+- [x] Extend the code-image exclusion to every scalar-omitting and higher-degree sign image, and beyond lattice normalizers, using the full connected quaternion/Kneser and permutation-group bounds.
+- [x] Exclude all 268,435,456 nonscalar RM(2,7) hyperplanes at rank 79, with four complete GAP phase systems, independent affine orbit masses and literal translation checks.
+- [x] Certify rank 80 on D16+ tensor E8 and the sharp bound for all first-factor image actions.
+- [x] Exclude all 234 profiles of independently selected root reflections in both tensor factors.
+- [x] Extend the tensor bound to every coupled coordinate-sign subgroup with arbitrary lift phases (1,340 dimension profiles).
+- [x] Close the full lattice-VOA tensor groups: exact maxima 40 for E8 tensor E8 and 80 for D16+ tensor E8, including projective factors and interchange.
+- [x] Independently enumerate all 228 elementary subgroup classes of W(E8) containing negation in GAP and check tensor fixed-space bounds.
+- [x] Exclude both tensor negation-orbifold quantum centralizers; prove the full E8 tensor E8 negation-orbifold maximum is 40.
+- [x] Close the full D16+ tensor E8 negation orbifold at rank 80 using generators through weight four, below the twisted threshold eight.
+- [x] Explain the uniform exact 5c/8 bound for the infinite D_(8k)+ tensor E8 family.
+- [x] Close full A(QR48), A(QR72), A(RM(3,7)) tensor E8 lattices and their negation orbifolds at (384,240), (576,360), (1024,640), via the scalar code-multiplier criterion.
+- [x] Inspect the cyclo-quaternionic source directly and preserve the supplied-subgroup scope for CQ64a/CQ72a.
+- [x] Exclude the full negation-orbifold automorphism groups of the six minimum-six extremal lattice inputs.
+- [x] Verify equality witnesses at c = 48, 56, 64, 72, 96, 128 and integrate the completed certificates in RESULT.md.
+- [x] Add a current claim ledger, certificate hashes and reproduction commands without overwriting historical results.
+- [x] Resolve the B905 exclusion for non-product BW128 lattice actions and distinguish BW64 from its unimodular overlattices.
+- [x] Prove exact minimum eight for BW128 using weighted Boolean polynomials and the Reed–Muller distance bound.
+- [x] Exclude the full BW128 standard negation orbifold at ordinary rank 80, allowing projective lifts; independently replay 7,207 projective sign kernels and all 62,307 critical rectangular parameters.
+- [ ] Sharpen the exact BW128 lattice maximum within [68,76] and standard negation-orbifold maximum within [68,80], and investigate other orbifolds.
+- [x] Exclude every elementary TypeZero subgroup in the full QR48, QR72 and RM(3,7) Construction A VOA groups, including arbitrary inner decorations and actions outside Cartan normalizers, at ranks 30,44,80.
+- [x] Identify the three full Construction A standard negation orbifolds with their certified neighbors by explicit momentum lattices and independent FLINT/parity checks; close every action containing a conjugate of negation as well.
+- [x] Prove the uniform connected bound n/2+floor(n/delta) via a maximal-support local-axis subspace and coding Kneser; independently audit all 2,897 small quaternion subspaces and 147,456 exact central shift norms.
+- [x] Close all high-rank RM outer images with the center coinvariant bound, independently replaying 46,664 rectangular graph/translation profiles and reusing the complete 883,642-subgroup nonrectangular cover with a rigorous bound comparison.
+- [ ] Check other tensor-lattice and orbifold routes, recording the precise scope of each exclusion.
+- [x] Construct the all-one even neighbors of QR48, QR72 and RM(3,7); independently exclude 42 selected sign images with 1,045 integral isometry checks and exact fixed quadratic spaces.
+- [x] Prove the neighbor code-multiplier intersection bound and use it to exclude every RM(2,7) sign subgroup on the RM(3,7) neighbor at rank 78, including images omitting scalar negation.
+- [x] Extend the neighbor bound to every arbitrary cubic sign image: all unital square-compatible RM(3,7) spaces have dimension at most 16, so all neighbor coordinate-sign actions have rank at most 80, or 79 when scalar negation is omitted.
+- [x] Independently certify twelve Schur-space seed obstructions, including all seven quadratic affine types, with 91,028 literal triple products.
+- [x] Audit all eleven published cubic top forms, document the printed f1 mass discrepancy, and independently exclude every one of the 2,097,152 normalized f9 lower-term polynomials.
+- [x] Complete and independently replay all 67,108,864 normalized cubic polynomials; exclude 67,098,008 and five entire top types, then fuse all 10,856 survivors into sixteen representatives with 10,840 independently checked affine edges.
+- [x] Bound spaces through all sixteen remaining cubic seed representatives: independently verify 1,093,713 branches in three complete forced-radical levels, ending with zero unresolved branches.
+- [x] Prove the exact Schur-compatible dimension maximum 14, with all 18,508,289 radical branches independently checked and a literal matching fourteen-space witness.
+- [x] Prove the uniform Kneser/phase sign bound n/2+floor(n/delta) for every Type II code neighbor; independently certify bounds 28,42,72 for QR48,QR72,RM(3,7) with 124 inverse fixed Grams and both QR distance checks.
+- [x] Close all RM-neighbor permutation-image ranks at most eight and every rectangular affine image, with arbitrary signed sections and all phases; independently check the filtered module and every bipartite graph.
+- [x] Finish the independent rectangular exception replay and all 883,642 nonrectangular pair-containing subgroup checks; exclude the full RM(3,7) neighbor lattice VOA above rank 80, with every signed section and lift phase.
+- [x] Exclude the full QR48/QR72 neighbor lattice VOAs at ranks 30 and 44 using the complete primitive-group library and independent PGL Sylow/involution checks.
+- [x] Exclude all three full code-neighbor standard negation orbifolds above B905 at ordinary ranks 30,45,80, using the characteristic Klein four and triality rather than assuming the quantum involution characteristic; exact maxima remain unproved.
+- [x] Prove the exact QR48 unital Schur-compatible dimension maximum four: independently screen every one of 8,388,607 seeds, replay 562,094 symmetry-tree edges and 17 escapes, and close all 1,077 forced-radical branches.
+- [x] Identify the characteristic Ising-axis Klein four in all three code-neighbor negation orbifolds, independently verify every root class and translation stabilizer, and use published Type II triality to reduce every full-group 2-subgroup to a quantum centralizer.
+- [x] Exclude the full QR48-neighbor standard negation orbifold at ordinary rank 30 using the complete Schur theorem and projective sign-kernel cancellation.
+- [x] Complete and independently replay all 536,870,911 QR72 hitting-slice seeds and all 230,352,183 radical branches through the 26,162,789 survivors; prove Schur dimension at most seven.
+- [x] Exclude the full QR72-neighbor standard negation orbifold at ordinary rank 45, without asserting attainment.
+- [x] Prove the exact RM(3,6) Schur-compatible dimension maximum twelve: independently cover all 1,048,575 cubic top forms, 425,990 normalized seeds, 56,967 affine edges, one escape and all 30,899 radical branches; verify a matching twelve-space.
+- [x] Complete the QR72 producer screen of all 536,870,911 hitting-slice seeds; retain 26,162,789 seeds explicitly and independently certify the first million-scale radical ranges without claiming the full theorem yet.
+- [x] Independently close all 176,339,225 nonrectangular RM-neighbor orbifold subgroup instances: audit 7,009 cover nodes and exclude the 39 remaining instances through all 32,767 seeds of their common invariant-code slice.
+- [x] Detect and correct the RM-neighbor rectangular code-degree orientation error; independently check all 10,369 corrected monomial graphs and reintegrate the full lattice-VOA bound 80 using corrected certificates.
+- [x] Close every rectangular RM-neighbor orbifold image via simultaneous invariant/product/coinvariant degeneration, 46,664 independently checked graph/translation profiles, 115 fiber bounds, all 512 exceptional affine decorations and an independent 131,071-seed Schur screen.
+- [x] Independently verify the strengthened root/code fixed-space bound on 41 exact fixed spaces and 443 lattice actions; enumerate all 7,828,354 six-variable monomial downsets independently for the shortening argument.
+- [x] Integrate the full RM-neighbor standard negation-orbifold ordinary rank bound 80, with every projective diagonal image and signed section.
+- [x] Construct all 1,024 coordinate Type II codes between RM(2,6) and RM(3,6), independently recover their thirteen S6 orbits, and prove exact connected rank 40 plus exclusion of every outer image of rank at most one.
+- [x] Compute all thirteen full length-64 code automorphism groups from complete minimum-word designs and the stabilizers of C/S in S-perp/S; independently check all literal actions and all quotient orbit masses, including the 65,536-point orbit.
+- [x] Prove exact full VOA rank 40 for mask 220 and its twelve-code S6 orbit, independently enumerating all 3,951 elementary Sylow subgroups and checking all 1,169 conjugacy-class module profiles.
+- [x] Independently exclude all 36,725 translation subgroup instances on the thirteen length-64 code representatives, allowing arbitrary inner decorations.
+- [x] Prove exact full VOA rank 40 for mask 126 and its twenty-code S6 orbit: independently cover 1,683,165 product-parent subgroup instances, refine Kneser using 7,828,354 independently enumerated downsets, and close all sixty final modules with 594,000 independent codeword checks.
+- [x] Prove exact full VOA rank 40 for mask 58 and its 120-code orbit: independently verify 184 centralizer nodes and 50,104 edges, cover all 488,203,755,285 subgroup instances, and close 82 residuals with 341,136 independent codeword checks.
+- [x] Independently verify the mask-28 cover of 406 centralizer nodes, 83,716 edges and 1,894,606,321 subgroup instances; retain all 272 residual bounds explicitly after 6,317,524 independent codeword checks.
+- [x] Close every remaining mask-28 case and prove exact full VOA rank 40 on its 180-code orbit: independently replay 54 multiplier partition DAGs, all 5,242,863 residual code hyperplanes and 2,040 octad-intersection hyperplanes.
+- [x] Compute quotient-centralizer covers of the mask-20 and mask-29 Sylow groups with 8,309 and 5,025 nodes, reusing saved 5,000-node prefixes after the unchanged memory ceiling defeated the ordinary mask-20 method.
+- [x] Independently verify the complete mask-20 cover, including 116,826 quotient edges and 17,510,251 involution instances; close all 1,854 parents numbered 19 through 1,872 by independent subgroup screens, support refinements and multiplier partitions.
+- [x] Independently verify literal conjugators fusing the eleven largest mask-20 parents to representatives 0,1,2,7, and the sixteen largest mask-29 parents to seven representatives.
+- [x] Finish the mask-20 parent-1 independent replay and all completed-parent residual refinements; independently close 75,885,445,434,275 subgroup instances and, using exact fusion, all 1,872 parents other than parent zero.
+- [x] Reduce every possible violation in mask-20 parent zero to a nonzero radical vector; independently verify all 65,535 vectors in 219 actual-automorphism orbits, 327,680 literal conjugations and 219 exact bilinear centralizers.
+- [x] Complete and independently replay all 219 mask-20 radical intervals: 977,313,407,057 subgroup instances and 1,007,087 matching residuals; resume interval 57 and stream integration under the unchanged memory ceiling.
+- [x] Independently reconstruct all 1,392 proposed residual representatives, close sixty multiplier-partition modules, replay 3,022,833 product-code hyperplanes, and prove the repeated-base hyperplane obstruction.
+- [x] Independently verify the complete 1,392-orbit reduction and integrate the full mask-20 group to fifteen outer images, comprising 744 coordinate subgroups.
+- [x] Independently exclude the fifteen permutation-plus-negation lattice images at bounds 33 or 34.
+- [x] Exclude the apparent rank-41 full-invariant-sign construction over mask-20 outer orbit 504: independently verify the five-word anomaly sum on all 2^334 lift phases, and retain an eight-sign core independently checked on all 2^288 phases.
+- [ ] Close the sole remaining mask-20 outer image 504: quaternion rank24, central rank8, total rank41, square span D=[32,24,4], no full-support word, axis codimension at least four.
+- [x] Independently verify the eight-sign/seven-permutation obstruction on all 2^273 phases and literal transports excluding the full invariant-sign images for outer orbits 408,491,504,508.
+- [x] Exclude 7,362,835 scalar-inclusive sign hyperplanes over orbit 504 by two independent counting methods; reduce the remaining 1,025,772 hyperplanes to 1,085 actual-normalizer orbits with independent complete action-group enumeration.
+- [x] Close all 8,388,607 scalar-inclusive sign hyperplanes over mask-20 outer orbit 504 using six independently verified anomaly cores, actual conjugators and independent direct/Walsh counts on every dual word.
+- [x] Independently extend the full-sign anomaly obstruction to outer orbits 514 and 650, bringing the excluded full invariant-sign images to six.
+- [ ] Extend the orbit-504 hyperplane exclusion to smaller sign spaces and arbitrary signed permutation sections.
+- [x] Independently cover 82,116,594 nontrivial mask-20 multiplier hyperplanes, with 433 FLINT multiplier spaces and 143,360 codewords; close orbit 18 and reduce the full group to fourteen outer images comprising 648 coordinate subgroups.
+- [x] Prove the invariant-pair primitive-product bound and close nine mask-20 integer profiles; integrate fourteen further hyperplane profiles using the active-support obstruction.
+- [x] Independently screen mask-29 large parents 7 and 15 and refine their modules with 264 negative multiplier partitions, 30,801,448 independent product-code hyperplanes and 4,080 octad hyperplanes; retain 228 residual instances explicitly.
+- [x] Integrate the mask-29 large-parent refinements, preserving original module numbers and all 228 remaining instances in 172 modules.
+- [x] Independently test all 47,193,940 hyperplanes in 172 mask-29 multiplier modules; verify 13,468 FLINT kernels and 8,513,536 multiplier words using a separate disjointness-graph search.
+- [x] Close the four free-support leaves by a five-block upper bound and all six codimension-two profiles by pair compression and the even distance-four Hamming bound; integrate all 228 instances and 234 profiles.
+- [x] Close mask-29 parents 7 and 15 and their three conjugates, giving 1,054 closed parents; retain five larger representatives 0,1,2,3,4.
+- [x] Replace the incomplete mask-29 parent-1 direct traversal by an independently checked 685-interval radical cover; preserve the original 100-million-node prefix and 9,909 residuals without treating them as an exclusion.
+- [x] Independently exclude every rank-at-least-thirteen outer image in mask 29's rank-sixteen translation parent by 65,536 leading subsets and literal operator filtrations; retain 2,750 lower-rank leading profiles.
+- [x] Independently reduce every possible mask-29 translation-parent violation to 106 radical intervals, checking all 65,536 first differences, 655,360 literal conjugations and 106 FLINT kernels.
+- [x] Independently close 83 mask-29 radical intervals, covering 11,764,073,445,869 subgroup instances and all 2,258 residual instances using 2,167 exact modules and 141,616 codewords.
+- [x] Independently validate the coordinate-orbit primitive-block refinement on radical interval 20; its small improvement alone does not resolve the larger intervals.
+- [x] Independently close the five additional rank-thirteen radical intervals 14 through 18; the 88 closed intervals cover 14,204,956,950,484 subgroup instances and all 2,690 residuals.
+- [x] Complete the independent subgroup traversals of mask-29 translation intervals 0 and 1, each covering 4,073,773,336,877,345 subgroup instances and matching all 23,163 residuals.
+- [x] Independently close translation intervals 0 and 1: all 46,326 residual instances, with 39,924,576 codeword checks; the entire 106-interval parent is now excluded.
+- [x] Prove and independently verify the mask-29 fiber-module formulas in 143,436 literal comparisons; reproduce interval 20's complete 9,970,622-node traversal exactly in the specialized engine.
+- [x] Resume and independently close radical intervals 25,34,40: the 91 closed intervals cover 126,881,926,376,062 subgroup instances with all 6,839 residuals excluded.
+- [x] Complete all sixteen rank-fourteen radical producer traversals; keep the remaining independent traversals and rank-fifteen searches separate from certified exclusions.
+- [x] Independently close all 104 rank-at-most-fourteen intervals, covering 615,148,793,886,900 subgroup instances and all 25,154 residuals, with 9,319,248 independent codeword checks.
+- [x] Complete the first rank-fifteen interval's 7,298,118,186-node producer traversal, retaining all 23,163 residuals for independent replay.
+- [x] Independently reduce mask-29 parent 1 to 685 quadratic-codeword radical intervals, checking 16,384 literal first differences, 131,072 conjugations and 685 FLINT kernels.
+- [x] Independently close all 685 parent-1 radical intervals and all 78,853 residual instances; 4,094 final multiplier hyperplanes and two active-support bounds close the last three instances.
+- [x] Transfer the full parent-1 exclusion to parent 9 by its checked conjugator; mask 29 now has 1,056 of 1,065 parents closed, with representatives 0,2,3,4 remaining.
+- [x] Independently complete all 685 original parent-1 interval traversals; retain the 2,402 residual instances from the two support-refinement batches pending independent checks and stronger exclusions.
+- [x] Prove and independently check stronger conditional covers for parents 1,2,3,4 with 188,685,685,678 intervals using more symmetric quadratic codewords.
+- [x] Independently close 1,392 parent-1 profiles by literal coordinate-pair compression; independently test 4,423,440 product-code hyperplanes and 376 multiplier partition modules.
+- [x] Add exact incremental dual-pair ranks to the independent literal-action tree and reproduce interval 20's complete subgroup mass and all residual profiles.
+- [x] Independently close the entire optimized parent-2 cover: 685 intervals, 233,691,274,371,478 subgroup instances and all 25,497 residuals; transfer the bound to parent 10, giving 1,058 closed parents and remaining representatives 0,3,4.
+- [x] Independently close the entire optimized parent-3 cover: 685 intervals, 233,691,274,371,478 subgroup instances and all 25,497 residuals; transfer the bound to parent 11, giving 1,060 closed parents and remaining representatives 0,4.
+- [x] Complete all 678 parent-4 independent interval traversals and close the 582 smaller intervals, covering 1,231,910,364,208 subgroup instances and all 24,842 residuals.
+- [x] Independently close all 678 parent-4 intervals and 123,132 residual instances; the last three instances share an eleven-dimensional module whose 2,047 hyperplanes and active-support obstruction are independently verified.
+- [x] Independently verify the complete mask-29 quotient cover, including 252,280 edges and 37,017,695 involution instances; close all 1,049 parents numbered 16 through 1,064 using 2,166,278,467 subgroup instances and 6,666,512 independent codeword checks.
+- [x] Prove exact full VOA TypeZero rank 40 for mask 29 and its 90-code orbit, closing all 1,065 outer parents with arbitrary inner decorations and lift phases; five representatives now cover 422 codes.
+- [ ] Complete the remaining mask-20 outer-image class 504; mask 29 is fully closed.
+- [x] Independently prove the negative-weight nonlinear-translation degeneration on 131,072 leading subsets; exclude every rank-at-least-eleven image in mask 20's largest translation parent, retaining 591 lower-rank leading profiles.
+- [x] Independently exclude three nonlinear pair-flip lattice images on mask 0, with all lift phases, at ranks 36,37,39 using HNF lattices and exact ambient phase polars.
+- [ ] Complete the remaining full elementary outer-image covers for the length-64 code representatives, beginning with the next smallest Sylow groups.
+- [x] Identify the full RM(3,7) neighbor isometry group as RM(3,7):AGL(7,2), verify Sylow order 2^92 in GAP and independently check its root frame, affine isometries and flat intersections.
+- [x] Independently complete the dimension-14 first screen, reduce to 35 affine seed representatives and replay all 16,861,665 first radical branches; retain 25,765 branches for further refinement without claiming the stronger theorem yet.
+- [ ] Investigate other minimum-four and rootful orbifold groups outside the closed tensor families.
+- [ ] If a counterexample occurs, independently verify every nonidentity involution by two methods before claiming KILLED.
+- [x] Validate the compact strong-generator/Schreier verifier against 28 literal group certificates covering 16,905,120 elements, with C++ RSS below 24 MiB.
+- [x] Add input-bound independent residual checkpoints and verify that a 40-row interruption plus 43-row continuation exactly reproduces the original 83-row certificate.
+- [x] Exclude the remaining five-block product profile over mask-20 orbit 80 by literal fixed-module pair compression; retain its three-block profile.
+- [x] Identify mask 15 exactly as RM(2,5) direct sum RM(2,5), and independently verify all 7,581 factor shortening downsets.
+- [x] Complete the auxiliary RM(2,5) full outer cover: 1,815 group nodes, 359 parents, 10,478,997 subgroup instances and 437 residuals; independent support refinements leave 43 full-group profiles.
+- [x] Independently exclude four explicit full-sign RM32 images on phase spaces of dimensions 97,97,97,100; retain arbitrary inner and tensor-cancellation cases.
+- [x] Independently verify the 4,092 scalar-inclusive RM32 sign hyperplane images: 28 actual normalizer orbits, 50,127 dual-action edges and 938,328 exact norm evaluations.
+- [x] Validate atomic GAP quotient-cover checkpoints by a five-node interruption and full independent continuation on the order-256 Sylow.
+- [x] Independently reconstruct all H8 quaternion models of ranks three, four and five and their Clifford-centralizer bounds.
+- [x] Close all 42 rank-four RM32 outer residuals with arbitrary inner decorations; exclude the fixed-coordinate case by all 127 toral hyperplanes.
+- [x] Independently classify all rank-eleven RM(2,4) quaternion spaces using 58,921 longitudinal spaces and 4,880 complete affine section families; explicitly check the omitted dimension-six cutoff.
+- [x] Independently exclude the last RM32 rank-five outer case with 2,048 inconsistent necessary phase systems and 1,915,067 direct norm evaluations.
+- [x] Integrate the exact full RM32 VOA TypeZero maximum 20 and check all 1,048,576 elements of its equality witness.
+- [x] Resolve all anomaly cancellation between the two RM32 factors of c = 64 mask 15 using the full rank-plus-anomaly-radical bound; prove exact full VOA rank 40.
+- [x] Preserve the mask-21 memory-failure log and restart with atomic completed-node checkpoints under the unchanged memory ceiling.
+- [x] Independently screen every RM32 outer subgroup for linear cyclic anomaly, including nonzero central parity; close all 2,487 initial residuals and prove rank at most 20.
+- [x] Independently check polar rigidity on D and all 2,047 hyperplanes: rank six on D and 1,984 hyperplanes, rank four on the other 63.
+- [x] Exclude all mask-15 tensor interchange actions above rank 38 by 1,951 independent involution-module checks, and all quadratic anomaly cancellation above rank 40 by the linear-anomaly theorem and Goursat reduction.
+- [x] Close genuinely cubic anomaly cancellation as well: the weighted factor theorem and Goursat argument make no polynomial-degree assumption.
+- [x] Save the first 1,000-node mask-21 quotient prefix and resume from it toward 1,500 nodes.
+- [x] Independently identify all 43 weighted residual outer modules and check every compatible full-D polar: one rank-six form for the full affine outer group, and 1,024 forms of rank six or eight for the fixed-point rank-four group.
+- [x] Integrate mask 15 and its six-code orbit, bringing the completed c = 64 coordinate-code family to six representatives and 428 codes.
+- [x] Independently reconstruct all 255 paired central neighbors of mask 20, including complete short-word profiles; record that none matches a completed code family.
+- [x] Validate fresh-group cache trimming by a complete independent 1,818-node RM32 cover and comparison with the original literal Sylow; resume mask 21 from its 2,000-node checkpoint with trimming.
+- [x] Check every image-element projected polar in twelve explicit BW128 star-quadratic images; their all-phase rank bounds are 55 through 57.
+- [x] Prove exact full BW128 rank 68 when the toral kernel has rank 64, excluding rank 69 by the forbidden trace 80; sharpen every diagonal and seven standard affine-family bound from 72 to 71.
+- [x] Add and validate independent verification of finished nodes in incomplete covers, preserving explicit incomplete scope and input-bound node caches.
+- [x] Independently stream the full mask-21 Sylow root: 268,435,456 elements, 877,055 involutions and 848 quotient branches, with peak C++ RSS 78,151,680 bytes.
+- [x] Independently verify mask-21 nodes zero through four: 738,197,504 group elements, 4,127,227 involution instances and 5,648 quotient edges.
+- [x] Add disk-streamed prefix continuation to keep prior node certificates out of GAP memory; preserve 500 old RM32 nodes exactly and independently verify its complete 1,818-node continuation.
+- [x] Continue the saved mask-21 prefix beyond 2,300 nodes with streamed batches and verify further finished nodes independently.
+- [x] Sharpen the full BW128 lattice-VOA upper bound to 79, including every signed section and lift phase; independently refine all 513 pair parents and 17 borderline polynomial profiles.
+- [x] Prove the full BW128 upper bound 78: independently compare 575,213 pair-containing subgroup instances, refine 7,582 polynomial profiles, and close all 17 residual images by exact graded fixed dimension 27; refine rectangular affine ranks at least eight to bound 77.
+- [x] Save 2,800 mask-21 nodes and independently verify node five, adding 67,108,864 group elements, 782,847 involutions and 1,587 quotient branches.
+- [x] Continue the streamed mask-21 cover from 2,800 nodes to a saved 3,300-node prefix.
+- [x] Sharpen the full BW128 lattice bound to 77 using independent graded defining-pair kernels, 45,234 additional subgroup comparisons and all 280 rectangular affine-rank profiles.
+- [x] Sharpen the full BW128 lattice bound to 76: independently compare 910,380 nonrectangular subgroups, close all 28 movement-six equality types, classify 32,768 cubic cohomology classes, and independently exclude all 66,560 last rectangular sections on two toral bases.
+- [x] Continue the streamed mask-21 cover from 3,300 to 3,800 nodes and independently verify the next eligible nodes.
+- [x] Prove full code-VOA rank-plus-anomaly-radical bounds 60,88,160 for QR48, QR72 and RM(3,7), reusing 883,642 independently covered nonrectangular subgroups and checking 46,664 pure-coinvariant profiles.
+- [x] Identify the full automorphism groups of all six two-factor code-VOA tensors by independent scalar-multiplier calculations and exclude arbitrary nonlinear anomaly cancellation and interchange at c = 96,120,144,176,200,256.
+- [x] Validate optional point-orbit bucketing of literal GAP group comparisons on a complete independently verified RM32 cover.
+- [x] Independently verify mask-21 node six, bringing the audited prefix to seven nodes, 838,860,800 elements, 5,684,729 involution instances and 9,679 quotient branches.
+- [x] Replace whole-file Python cover loading with bounded node streaming in the producer and verifier; check eight decoder boundary sizes and a complete 1,794-node continuation preserving 500 prior nodes, reusing 1,088 audits and independently checking 706 new nodes.
+- [x] Continue mask 21 from 3,800 to 4,300 nodes using orbit buckets and bounded Python/GAP streaming; independently verify nodes seven through nine, totaling 956,301,312 group elements, 8,012,790 involution instances and 16,038 branches.
+- [x] Prove the full standard negation-orbifold bound 30a+44b for every QR48^a tensor QR72^b Construction A VOA; independently reconstruct the c=96,120,144 neighbors, all norm-four vectors, 180 saturated fixed Grams and full dihedral wreath interchange cases.
+- [x] Extend the QR tensor argument to every original full rootful group (30a+44b), its weighted anomaly bound (60a+88b), and every neighbor negation orbifold (ordinary rank 30a+45b=5c/8); independently check 87,984 Ising-axis classes, all frame extensions, nine quadratic modules and Schur projections.
+- [x] Continue mask 21 from 4,300 to 4,800 nodes and independently verify nodes ten through fourteen, totaling 1,191,182,336 group elements, 11,914,737 involution instances and 24,324 branches.
+- [x] Continue mask 21 through 5,300 and 5,800 saved nodes; independently audit the first 27 nodes, 1,268,776,960 group elements, 13,565,925 involution instances and 30,530 branches.
+- [x] Continue mask 21 from 5,800 to 6,300 nodes and independently audit the first 48 finished nodes.
+- [x] Prove all odd-m>=9 Barnes--Wall lattice and negation-orbifold upper bounds 2^(m-1)+2m+floor((m+1)^2/4), including full non-product actions; independently verify BW512's 54 integral/exterior matrices, Sylow order 2^91 and rank-25 affine subgroup.
+- [x] Prove all odd-m>=9 self-dual Reed--Muller Construction A and standard negation-orbifold upper bounds 2^(m-1)+2^((m-1)/2)+floor((m+1)^2/4), and independently check RM(4,9)'s exact code and affine action.
+- [x] Independently exclude thirteen specified paired-axis toral models over seven mask-20 outer images, without claiming a classification of arbitrary quaternion kernels.
+- [x] Check exact finite full-code conjugacy fusions: nineteen merges among one hundred RM32 nodes and twelve among two hundred mask-21 nodes; keep these experiments separate from the live cover.
+- [x] Complete and independently verify all 16,777,215 longitudinal hyperplanes over mask-20 outer orbit 504: 17,635 dual orbits and 287 remaining inconsistent phase systems.
+- [x] Exclude every remaining mask-20 action with quaternion axis codimension at most one, without assuming that its full paired central kernel is contained; independently verify six additional phase systems.
+- [x] Extend the mask-20 exclusion to quaternion axis codimension two: independently check paired-code connectivity, all 62 affine hyperplanes, 32,385 dual-word pairs and four further inconsistent phase systems using 31,218 direct norms.
+- [x] Continue mask 21 from 6,300 to 6,800 saved nodes and independently audit the first 53 finished nodes.
+- [x] Classify all low-connectivity cuts of the standard paired norm code: exactly 408 weight-four cuts, each with multiplier dimension two. Independently verify all 8,388,608 unital leading-monomial sets and twelve complete fixed norm codes; force axis codimension at least four in the ten rank-eight/nine mask-20 images.
+- [x] Independently verify all 17,636 full-support section models (the full code plus all 16,777,215 hyperplanes in 17,635 orbits), and both rank-seven split-code models; every section is natural after local axis changes.
+- [x] Combine the full-support theorem, the retained Kneser epsilon and sharp two/three-block bounds to close eleven entire mask-20 outer-image classes. Retain exactly 80,504,1353, covering seventeen coordinate subgroups, with an exact necessary rank-41 profile for 504.
+- [x] Continue mask 21 from 6,800 to 7,300 saved nodes and independently audit further eligible nodes.
+- [x] Continue mask 21 from 7,300 through 7,800 and 8,300 saved nodes; independently audit the first 97 nodes, 1,428,684,800 group elements, 22,560,159 involution instances and 65,202 quotient branches.
+- [x] Continue mask 21 from 8,300 to 8,800 saved nodes and independently audit the first 125 nodes.
+- [x] Identify the shared [24,17,4] norm block in exceptional images 80 and 1353; check all 465 H8 rank-five common axes and every unital shadow set of the shared block.
+- [x] Prove quaternion rank <=18 for the shared block and classify equality: GAP gives an irreducible GF(4) pencil, and an independent explicit 256-word basis proves its algebra is Mat16(GF(4)).
+- [x] Close all of outer1353 by its H8 plus shared-block equality decomposition and the independently excluded axis-codimension-two phase systems.
+- [x] Independently enumerate all seven outer80 critical 8+8+48 product partitions and exclude all phase systems while leaving all sixteen stationary transverse decorations unrestricted; close the entire outer80 class.
+- [x] Integrate the full mask20 group to sole outer504, preserving its exact necessary rank41 profile and all unresolved scope.
+- [x] Continue mask 21 from 8,800 to 9,300 saved nodes and independently audit the first 148 nodes.
+- [x] Independently reduce the sole mask20 case to a full-support nonunital critical product with axis dimension3..20; exhaust all8,388,608 nonunital leading sets and retain15,607 necessary patterns, checking eight literal shared-block graph transports.
+- [x] Complete the axis-dimension20 critical-product SAT/CNF experiment, retaining unknown cases and requiring independent replay before any new exclusion.
+- [x] Z3 excludes all twenty necessary axis-dimension20 leading patterns after canonical row reduction and bounded retries; keep this producer result separate from the incomplete independent CNF/RUP replay.
+- [x] Finish independent Glucose CNF proofs for all twenty dimension20 patterns and check every proof core in RUP-only DRAT-trim; retain all archives and hashes, with 3,811,608 checked proof-core lemmas.
+- [x] Integrate the completed dimension20 exclusion: maximal axis dimension3..19, axis codimension>=5 and15,587 remaining necessary leading patterns; update the certificate index.
+- [x] Complete the independent critical-product search at axis dimension19, preserving all retries and checking all35 proof archives.
+- [x] Continue mask 21 from 9,300 to 9,800 saved nodes and independently audit the first168 nodes.
+- [x] Continue mask 21 from 9,800 through10,300,10,800 and11,300 saved nodes; independently audit the first269 nodes,1,628,962,816 group-element instances and40,789,427 involution instances.
+- [x] Continue mask21 through11,800,12,300,12,800 and13,300 saved nodes; independently audit the first363 nodes,1,684,570,112 group-element instances and48,523,477 involution instances.
+- [x] Complete the independent axis-dimension19 searches and checked proofs; integrate axis3..18, axis codimension>=6 and15,552 remaining leading patterns.
+- [x] Complete axis dimension18 by independent coordinate/Mobius Z3 and polynomial-shadow Glucose searches, with264,596 checked RUP proof-core lemmas; integrate axis3..17 and15,491 remaining patterns.
+- [x] Implement the exact fixed-shadow residual-rank reduction and independently audit all15,607 leading patterns,242 fixed-input rank controls and32 Boolean gadget assignments; preserve incomplete searches separately.
+- [ ] Complete the independent coordinate/Mobius search and checked shadow proofs for further axis dimensions; retain all unknown and satisfiable models.
+- [x] Independently audit the coordinate/Mobius encoder on30 exact input controls (15 feasible,15 infeasible) and a full-support positive control.
+- [x] Verify the packed coordinate encoder with30 fixed-input controls and64 sparse canonical-factor controls, including nonzero feasible residual ranks.
+- [x] Independently close all95 dimension17 patterns and check every proof; integrate axis3..16, axis codimension>=8 and15,396 remaining patterns.
+- [x] Close the dimension3 combined independent proof cover; all564 original Z3 cases are UNSAT.
+- [x] Finish the final dimension16 proof checks; all183 patterns are independently UNSAT.
+- [x] Validate the metered DRAT allocation wrapper against six complete saved proof cores and a forged-proof control without changing upstream checking code.
+- [x] Continue mask21 beyond13,800 saved nodes and independently audit the eligible prefix.
+
+- [x] Integrate checked critical dimensions 3, 12, 13, 14, 15, 16, 17, 18, 19, 20: axis4–11, codimension>=13 and12,413 remaining leading patterns. <!-- critical-dimension-integration -->
+- [x] Complete the independent dimension3 exclusion: all564 leading patterns, original coordinate Z3 plus mixed polynomial/coordinate CNF proofs; integrate axis4..15 and14,649 remaining patterns.
+- [x] Add optional canonical residual factors to the CNF encoder, independently recheck all15,607 patterns and64 sparse factor controls, and preserve five archived default CNF hashes exactly.
+- [x] Complete all1,016 dimension4 Z3 patterns; retain independent CNF gaps and unchecked archives outside the conclusion.
+- [x] Independently close all609 dimension13 and456 dimension14 leading patterns with checked proofs; integrate maximal-axis4..12 and13,325 remaining patterns.
+- [x] Preserve immutable completed proof snapshots so later partial replays cannot remove a completed dimension certificate.
+- [x] Add a guarded full-mask20 integrator; verify that it rejects the current incomplete cover.
+- [x] Diagnose CaDiCaL native proof buffering by a rejected original and independently checked recovered case437; preserve original archives and fix future extraction.
+- [x] Retain checked proof hashes across replays, try alternative archives and keep unchecked cases outside integration; verify case437 recovery and cache reuse.
+- [ ] Finish replaying repaired CaDiCaL archives and all remaining critical dimensions.
+
+- [x] Save14,800 mask21 nodes and independently check the first489: 1,750,007,808 group elements,58,874,711 involution instances and148,023 branches. <!-- mask21-prefix-progress -->

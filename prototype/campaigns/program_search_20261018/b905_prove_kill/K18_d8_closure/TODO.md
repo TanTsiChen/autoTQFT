@@ -1,0 +1,102 @@
+- [x] Read the BW40 branch descriptions and the D9 closure method.
+- [x] Separate the E7A2 orbit from the two E7A1 residue orbits.
+- [x] Construct and independently verify full outer Sylows for all three representatives.
+- [x] Construct full lattice Sylows, invariant frames, and finite phase groups.
+- [x] Certify the pure-sign rank bound on all three E7 frames.
+- [x] Exhaust and independently replay the BW and root permutation factor classes.
+- [x] Count all coupled permutation subgroups by Goursat's lemma.
+- [x] Cover every coupled permutation quotient by maximal product parents and exact fixed-module templates; replay without GAP. This replaces an unnecessary full conjugacy enumeration.
+- [x] Derive and independently replay toral bounds for every split quotient and every cyclic diagonal quotient.
+- [x] Exclude 787 additional quotient representatives for orbit 6 using phase-independent toral bounds.
+- [x] Generalize the frame-intersection bound to every coupled image, retaining the actual intersection e.
+- [x] Verify the anisotropic glue-line reduction: 8/12/12 maximal product parents and at most one exceptional hyperplane per projection pair.
+- [x] Independently verify all 382 transverse block gaugings, rejecting the one invalid orbit-8 partition.
+- [x] Construct and independently replay the fixed-axis saturated kernel-intersection ledger, retaining every coupled permutation image.
+- [x] Solve and independently replay all signed factor square/commutation equations; all 615 factor classes admit elementary sections.
+- [x] Apply conditional degree-two mixed-support and top multiplier constraints; produce the reduced dimension ledger.
+- [x] Finish the independent mixed-support replay and add middle centrality/cubic constraints to the remaining templates.
+- [x] Verify all-sign mixed-polar capacities and joint top/radical tests.
+- [x] Prove and independently verify the D6+D2 root Cartan normal forms, the length-12 pairing cover, and the actual center glue.
+- [x] Reduce the complete cover to 259/82/82 necessary rows using the same sign image in every constraint.
+- [x] Exclude all remaining rank-26 covers by exact codimension-two/three radical equations and independent opposite-chart replay.
+- [x] Close both E7 branches at rank at most 25, without assuming the base maximum.
+- [x] Retire the exact E7 attainment task from B905 scope as instructed; the verified upper bound 25 is sufficient.
+- [x] Construct explicit rank-23 actions on all three E7 representatives and verify all 8,388,607 nonidentity involutions per action by two methods.
+- [x] Search standard type-zero pure-sign images containing scalar negation in the saved frames; no rank-24 candidate survives the exploratory fixed-torus bounds. This does not cover arbitrary phases.
+- [x] Prove the base maximum is exactly 25, with independent upper-bound replay and an explicit attaining action.
+- [x] Independently verify physical signed lifts of all 25 generators of the base full affine permutation group.
+- [x] Replace the incomplete base conjugacy search by a complete 185,033-row affine cocycle cover and 3,588 representatives; independently replay every parameter and all 181,445 conjugation edges.
+- [x] Independently verify the base frame, all 95 transverse block gaugings, and fixed modules for every retained affine representative.
+- [x] Independently verify the base Spin(16) normal forms, seven length-16 pairing classes, 1,778 neighbor edges, and actual spin-center kernel.
+- [x] Solve and independently replay all 3,588 elementary signed-section spaces; every class remains liftable.
+- [x] Construct and independently replay the base saturated, mixed, middle, and joint ledgers, reducing 1,039,944 preliminary rows to 42,051.
+- [x] Independently replay the full base saturated ledger, all conditional mixed-support profiles, and all middle/sign capacities.
+- [x] Recompute mixed support in the same constrained sign space, reducing the base producer cover to 10,368 rows over 364 projection pairs.
+- [x] Finish the independent replay of the base joint and iterated-joint stages.
+- [x] Independently replay the 2,596 iterated-support queries; retain exactly 10,368 necessary rows.
+- [x] Extend the base radical search to every forced radical dimension: 9,476 cases reduce the producer cover to 6,705 rows over 338 projection pairs.
+- [x] Independently replay all 9,476 full-radical cases, including all 7,574 exclusions; 6,705 necessary rows remain.
+- [x] Extend the E7 transport restriction to the entire kernel of the BW lattice action and independently replay 245 physical filtration queries; exclude 216 more rows, leaving 6,489 rows over 324 projection pairs.
+- [x] Search direct extensions of the explicit E7 rank-23 seeds within their computed lattice Sylow centralizers; every added image fails a phase-independent toral mixed-polar condition. No full-group exclusion follows from this seed search.
+- [x] Check the archived BW rank-20 seed for an added lattice involution in the computed toral pointwise stabilizer; the stabilizer is its existing rank-four image, so this construction route gives no higher witness.
+- [x] Derive separately singular base toral projections from the E7 closure; independently replay 6,544 physical frame/middle polar queries against the saved joint ledger, leaving 11,058 rows over 365 projection pairs.
+- [x] Exclude the remaining signed images and VOA phases; all base anomaly ledgers and final exclusions have independent replay.
+- [x] Retain the physical frame/permutation polar kernel in the same top/radical search: independently replay 9,183 cases and reduce 6,489 rows to 3,158 rows over 321 projection pairs.
+- [x] Apply the intrinsic root-kernel normal form and replay its rank bounds, reducing the normal-form cover to 142 rows.
+- [x] Keep the same intrinsic BW sign image in centrality contractions; independently check 26,832 middle vectors and 576 contraction slices, leaving 26 rows over 11 projection pairs and no nontrivial root permutations.
+- [x] Test 2,053 simultaneous BW top-lift systems modulo the frame layer; all are consistent. This exploratory stage adds no exclusions and is not a full lift certificate.
+- [x] Keep the same intrinsic signs on both top and middle layers; independently replay 1,658 top spaces and 18,688 contraction slices, leaving 19 rows in four affine classes.
+- [x] Exclude all eligible top charts for affine classes 520, 2233 and 2236 by signed-section gauges and independent physical fixed-torus Gauss sums.
+- [x] Prove the class-3587 rank-15 signed image is unique up to conjugation and generator changes; independently replay its 25-row phase contradiction for arbitrary phases.
+- [x] Reconstruct explicit base rank-25 generators and verify all 33,554,431 nonidentity involutions by two methods.
+- [x] Join the base certificate chain and extend replay_base.sh through the final exclusions and lower witness; zero rank-26 rows remain.
+- [x] Broaden the E7 pure-sign search to arbitrary normalized phases with scalar negation and a 20-dimensional toral kernel: exact common-isotropic searches reject the 1,149 / 1,341 / 1,352 retained rank-four images. This restricted producer result does not improve the full-group upper bound.
+- [x] Remove the common mixed-polar toral direction from each rank-23 seed and compute its enlarged lattice Sylow centralizer of order 2,048. All 10,795 rank-five image extensions per representative fail necessary or full mixed-phase equations; no higher witness is obtained from these specific 19-spaces.
+- [x] Search the two rank-two outer permutation classes per representative allowed by the verified 20-dimensional toral bound, then every invariant-sign extension of their retained sections. The 10,101 / 2,556 / 1,278 tested extensions yield no rank-24 candidate; root decorations and other image types remain outside this search.
+- [x] Stop pursuing exact E7 maxima as instructed; retain the verified interval 23–25 without an exact-maximum claim.
+- [x] Update RESULT.md with the verified scope and explicit remaining obligations.
+
+D8 assignment:
+
+- [x] Read the K13 nonzero-square normal forms and isolate the certified type-5/type-4 input covers.
+- [x] Independently reproduce the type-5 and type-4 physical normal forms: exact neighbors, Sylows, frames, sign kernels, all 614 fixed-module contexts, and eleven nonzero-square root models with both orientations.
+- [x] Independently replay the type-5 scalar-top cover and all 172,923 physical normalizer edges, recovering 37,859 tuples in 4,800 orbits.
+- [x] Complete the type-5 actual-sign producer: 421,738,736 spaces covered, 301 candidate spaces over 574 tuples; independent replay remains required.
+- [x] Implement all-image-product polar bounds and scalar-normalized phase tests with separate signed-axis and direct phase replays; twelve physical comparison cases pass.
+- [x] Independently replay the entire type-5 joint cover: 37,237 tuples excluded and 622 remain.
+- [x] Independently replay the type-4 scalar-top cover and all 643,445 physical normalizer edges, recovering 71,179 tuples in 13,220 orbits.
+- [x] Independently replay all 421,738,736 type-5 sign spaces; 301 candidate spaces over 574 tuples remain (37,285 of the assigned tuples are closed).
+- [x] Physically verify all pure-root GL(r,2) normalizers for r=0,1,2,3 in both types, and prove the weighted graph-subspace cover including all coupling complements and orientations.
+- [x] Implement affine section-prefix pruning with exact continuation masses and a separate coefficient-nullspace replay; the physical prefix probe rejects 504 of 512 choices for one generator in the difficult type-5 row.
+- [x] Independently replay the section-prefix exclusion of type-5 row 45511: all 35,184,372,088,832 ordered continuations are covered; eight additional assigned tuples close.
+- [x] Independently compare BFS sign-space components with a physical DSU replay: all 301 type-5 sign candidates reduce to 270 representatives with no boundary exclusions; implement exact component weights for the type-4 continuation.
+- [x] Independently replay the first 77 completed type-5 image representatives and verify the exact exclusion union: 37,614 assigned tuples closed, 245 remaining.
+- [x] Complete the full independent type-4 joint replay: 70,239 assigned tuples close and 940 remain.
+- [x] Complete type-4 sign chart 32515: all 3,548,836,819 spaces are covered in 1,108,533 nodes, with 146 candidates; preserve the other 370 producer rows as an immutable seed.
+- [x] Recover the complete type-5 image producer after interruption: all rows are excluded over a weighted cover of 4,435,614,027,358,648,964 continuations; resume independent replay with the immutable 77-row proof.
+- [x] Make the continuation reuse hash-checked completed proofs without waiting for an absent interrupted seed certificate.
+- [x] Independently verify normalization of every scalar character on pure-root translations: 30 integral conjugators and 480 oriented translation checks, fixing the frame torus and complementary coupled translations; separately check all 38 projected non-root sign-conjugation gauges.
+- [x] Add atomic completed-row checkpoints to the independent type-4 image replay; the original, checkpointed, and resumed physical replays agree on all 3,145,728 continuations in the comparison case.
+- [x] Add already determined pure-root generators at every section prefix; independently replay all 16,384 and 16 ordered continuations in the two full-sign type-4 rows, without assuming an unfinished sign certificate.
+- [x] Independently replay the complete type-4 sign cover, including chart 32515: all 51,719,435,579 spaces pass, with 3,465 candidates over 856 tuples; combining the separate full-sign image exclusions leaves 854 tuples.
+- [x] Independently verify all type-4 sign-space normalizer components: 3,465 candidates reduce to 897 physical representatives, with no excluded boundary and all cover multiplicities retained.
+- [x] Replay all type-5 reductions and exclude every remaining rank-26 tuple, including compatible phases and proper images: 37,859 closed, zero remaining; terminal certificate PASS_D8_TYPE_CLOSED.
+- [x] Recover the interrupted type-4 image search as an immutable 364-row proposal, retaining 933 of 940 post-joint tuples for independent replay; resume the seven unfinished representatives without repeating completed production.
+- [x] Independently exclude type-4 representatives 87533, 87536, 87537, 87538 and 87539 using opposite root-graph charts and coefficient-space section fibres; preserve the complete ordered-image multiplicities.
+- [x] Finish the independent replay of the recovered type-4 image proposal and the remaining section/graph covers: 933 post-joint tuples, then five, then the final two; all ordered-image multiplicities agree.
+- [x] Join 369 identical independently checked image rows with source hashes and exact producer-row equality; reuse them in the final two-row replay.
+- [x] Replay all type-4 reductions and exclude every remaining rank-26 tuple, including compatible phases and proper images: 71,179 closed, zero remaining.
+- [x] Resolve the conditional KILL obligation: no rank-26 action survives, so no all-involution witness verification is applicable.
+- [x] Assemble the replay chain and update D8_RESULT.md with exact closed/remaining counts: type 5 has 37,859/0 and type 4 has 71,179/0.
+
+D8 type-1 continuation:
+
+- [x] Read the K18 certificates and K13's current type-1 union; recursively audit all 1,548 dependency edges with no missing files or hash mismatches.
+- [x] Freeze 737 required K13 inputs in a separate K18 work directory, preserving the type-4/5 certificate chain; validate the advancing replay checkpoint separately against its unchanged input hashes.
+- [x] Complete the independent replay of all 479 type-1 image rows: 473 graph-first rows and six interleaved rows, retaining compatible phases, proper images, root couplings, and both orientations.
+- [x] Independently reconstruct the type-1 physical normal form: Sylow order 2^31, frame rank 7, sign rank 23, and all 17,211 fixed-module contexts; reproduce K13's exact 57,595-to-1,421 tuple union.
+- [x] Audit the completed type-1 image exclusions and their exact union with the preceding certificates: weighted mass 649,451,692,584,730,514,533,217,176; all 57,595 scalar-top tuples and all 226,209 refined input tuples closed.
+- [x] Update the combined certificate audit and reproduction commands; verify 488 files and 1,682 dependency edges, with type-1 zero-square and extension-exchange closures included.
+- [x] Resolve the conditional KILL obligation: no type-1 rank-26 action survives, so no twice-verified witness is applicable.
+- [x] After closing type 1, inspect type 2's recorded union and active checkpoints; begin the independent physical-normal-form check without repeating K13's image replay.
+- [ ] Complete type 2's independent physical-normal-form check and audit its recorded union.

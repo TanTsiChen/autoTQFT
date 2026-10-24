@@ -1,0 +1,91 @@
+\subsection{A further split target: two D16 factors and E8}
+\label{roundfourteensplit}
+One additional split target is useful for the D8 frame gaugings.
+The earlier split-product proof explicitly allowed at most one
+$D_{16}^{+}$ factor; we do not silently extend that hypothesis.
+Here we prove the needed bound for
+$V_{D_{16}^{+}}^{\otimes2}\otimes V_{E_8}$.
+
+\paragraph{Linear anomalies on a D16 factor with sign spectators.}
+Let $H=\operatorname{HSpin}(32)$ and let the spectators be fixed
+sign models on $n$ real coordinates, with the usual weight anomaly.
+Suppose the anomaly of an elementary subgroup of the product is a
+linear function. Its rank is at most $10+5n/16$ when $16\mid n$.
+For zero orthogonal square function $\mu$ in $H$, adjoin the pure
+residual centers. The complete sign preimage has the same rank and
+a doubly-even code with linear weight-over-four anomaly. The supplied
+linear-code inequality gives the assertion directly.
+
+If $\mu\ne0$, the pure residual center is absent even under this
+linear-anomaly hypothesis: its own anomaly is zero, whereas its
+mixed derivative is $\mu$. Restrict to the radical square-kernel
+as in Section~\ref{roundsixsplit}, costing $2s+\epsilon$ ranks.
+For compression two, the local quotient is the hyperbolic
+fourteen-space. Add one formal coordinate with anomaly equal to
+the given global linear function. The resulting local quadratic
+space has dimension fifteen, polar rank fourteen, and nonzero
+quadratic value on its radical. Quadratic absorption costs at most
+eight, so the total cost is at most ten. This is an algebraic
+auxiliary coordinate, not an additional VOA factor.
+
+For compression at least eight, the local anomaly on the restricted
+group is zero; the costs $2s+\epsilon+32/2^{s+\epsilon}-1$ are all
+at most ten. For compression four with $\epsilon=1$, the ordinary
+seven-dimensional compressed quotient plus the restriction costs
+at most $7+3=10$.
+
+The only remaining profile is $s=2,\epsilon=0$. The compressed
+quotient has dimension seven and linear parity anomaly. Its pure
+kernel over the spectator projection cannot contain an odd word.
+Indeed choose a nonzero singular element of the symplectic
+four-space of projective orthogonal parameters. Its real orthogonal
+representative has trace zero on each irreducible constituent, hence
+sixteen negative real eigenlines in total. Multiplying it by a
+compressed sign word still has sixteen negative eigenlines. Both
+anomalies are therefore zero, whereas an odd compressed sign has
+anomaly one. This contradicts linearity on the full elementary group.
+If quaternionic multiplicities occur, they are even after compression
+and an odd compressed word is already impossible. Thus the pure
+kernel has dimension at most six. The spectator projection has
+linear anomaly, and the linear-code inequality gives the total
+cost $4+6=10$, as required. In particular every elementary subgroup
+of $H$ with linear anomaly has rank at most ten.
+
+\paragraph{Two factors and the charge-40 target.}
+For an anomaly-free subgroup of $H\times H$ preserving the factors,
+if both square functions vanish, use the combined triply-even code.
+Otherwise compress a nonzero-square factor. Compression two costs
+at most nine plus the already known anomaly-free bound ten on its
+spectator. Higher compressions cost at most ten. In the exceptional
+compression-four case, its pure kernel has dimension at most six
+by anomaly freeness, and its spectator projection has linear anomaly.
+The preceding bound gives $4+6+10=20$. An action exchanging the two
+factors has an inner kernel determined by one factor projection;
+the ordinary bound seventeen plus the exchange gives at most eighteen.
+Consequently the full anomaly-free rank on $V_{D_{16}^{+}}^{\otimes2}$
+is at most twenty.
+
+Include an $E_8$ factor. The audited function/translation dichotomy
+from Section~\ref{roundsixsplit} applies to its actual projection.
+A function model is absorbed at cost five, leaving an anomaly-free
+subgroup of the two D16 factors. A translation model is enlarged to
+its sign model without changing the anomaly. If both D16 square
+functions vanish, apply the combined code bound on eighty coordinates.
+If one does not vanish, the same compression argument applies, using
+the established one-D16/E8 bound in the quadratic case and the
+linear bound with sixteen sign-spectator coordinates in the exceptional
+case. Thus every case gives
+\[
+ r_2^0\bigl(V_{D_{16}^{+}}^{\otimes2}\otimes V_{E_8}\bigr)\le25.
+\]
+An exchange of the D16 factors costs at most $17+1$ ranks and leaves
+an anomaly-free subgroup on the singleton E8 factor, giving at most
+23. The argument includes cancellation between factor anomalies.
+
+The finite compression table, the two absorption indices and the
+trace/parity obstruction are independently replayed in
+\path{results/round14_split_targets_verification.json}. Together with
+the earlier split theorem and the supplied E8-product theorem, this
+bounds every orthogonal product of $D_{8m}^{+}$ factors of total
+rank forty by twenty-five. This conclusion is used only for the
+explicit transport targets, not for an arbitrary D8 neighbour.

@@ -1,0 +1,214 @@
+\subsection{Linear anomalies and the stronger supplied code bound}
+\label{roundsixlinearcodeinput}
+The supplied master inequality, not just its triply-even corollary,
+is useful here. If a binary code $P$ is doubly even and
+$\wt(x)/4\pmod2$ is linear on $P$, then
+\[
+ \wt(xy)=\frac{\wt(x)+\wt(y)-\wt(x+y)}2\equiv0\pmod4
+ \quad(x,y\in P).
+\]
+Taking $I=P$ in the supplied inequality
+$8(\dim P+\dim I)\le5N$ proves
+\begin{equation}\label{linearcodebound}
+ \dim P\le\lfloor5N/16\rfloor.
+\end{equation}
+This does not require every word of $P$ to have weight divisible by
+eight. The inherited input is Section W of
+\path{inputs/COMBINATORIAL_CORE.md}; this round does not independently
+prove that master inequality.
+
+\subsection{Split semispin targets, allowing cancellation and permutations}
+\label{roundsixsplit}
+Consider a product of $E_8$ factors and semispin factors
+$H_j=\operatorname{HSpin}(N_j)$, where $16\mid N_j$, $N_j\ge48$;
+allow also at most one factor with $N_j=32$. The corresponding lattice
+VOA has exact anomaly-free rank
+\begin{equation}\label{roundsixsplitbound}
+ 5u+\sum_j5N_j/16.
+\end{equation}
+In particular all twelve split targets in the semispin class list
+have exact rank $5c/8$.
+
+Here is a proof for arbitrary joint actions, including cancellation
+between projection anomalies. First preserve the factors. Use the
+audited $E_8$ function/translation dichotomy. A function-model factor,
+after imposing its one $t$ coordinate, is hyperbolic of dimension eight;
+hyperbolic absorption and induction cost at most $1+4=5$ ranks.
+Thus it remains to treat translation-model $E_8$ factors together
+with the semispin factors. Each $E_8$ translation can be adjoined
+without changing the anomaly and gives commuting orthogonal signs
+in its $\operatorname{HSpin}(16)$ centralizer.
+
+For a semispin projection write $\mu$ for the projective orthogonal
+square function, $2s$ for its polar rank, $\epsilon$ for its nonzero
+radical-square bit, and $d=2^{s+\epsilon}$. If all such functions
+vanish, adjoin every residual center. The complete simultaneous
+sign preimage then has the same rank as this enlarged elementary
+group and is triply even on $16u+\sum_jN_j$ coordinates. The code
+bound proves~\eqref{roundsixsplitbound}.
+
+Otherwise choose a factor with $\mu\ne0$. Its pure residual center
+$(z_j,1)$ cannot belong to the anomaly-free group: multiplication by
+it reverses the anomaly of an element with $\mu=1$, while leaving
+the spectator action unchanged. Restrict to the inverse image $K$
+of $\ker(\mu|_{\operatorname{rad}\operatorname{pol}\mu})$.
+This costs at most $2s+\epsilon$ ranks. The projective representation
+argument of the semispin theorem makes every simultaneous sign
+multiplicity divisible by $d$. Because the pure center is absent,
+$K$ embeds faithfully into the compressed sign quotient by its
+all-one word, times its actual spectator projection.
+
+For $d=2$, the compressed signs are even words on $m=N_j/2$
+coordinates, with anomaly $\wt/2$. The quotient
+$\operatorname{Even}(m)/\langle\mathbf1\rangle$ is hyperbolic of
+dimension $m-2$, since $8\mid m$. Absorption therefore costs
+$N_j/4-1$, giving a total cost at most $N_j/4+1$.
+For $d=4$, the quotient has ordinary dimension $N_j/4-1$, so
+projection onto it and induction on its anomaly-free spectator
+kernel cost at most $N_j/4+3$. For $d\ge8$ the analogous cost is
+\[
+ 2s+\epsilon+N_j/d-1.
+\]
+Each cost is at most $5N_j/16$ for $N_j\ge48$. These arguments
+apply induction to actual anomaly-free kernels or singular spectator
+subspaces; they do not assume that the original projection is
+anomaly-free.
+
+The only numerical exception for $N_j=32$ is $d=4,s=2,\epsilon=0$.
+Choose a larger nonzero-$\mu$ factor first if one exists. Otherwise
+all spectators are sign models. On $K$, the exceptional factor is
+the seven-dimensional quotient $\F_2^8/\langle\mathbf1\rangle$
+with its nonzero parity function. The kernel over the spectator
+projection has dimension at most six; the spectator anomaly must
+be linear. Adjoin its sign centers and apply
+\eqref{linearcodebound} to its combined sign code. The total cost
+is therefore $4+6=10$, exactly the allowance for this factor.
+Induction proves the asserted product bound also with one $D_{16}^+$.
+
+To allow factor permutations, let $E_0$ be the permutation kernel.
+On a nonsingleton orbit of size $2^v$, its factor actions are conjugate
+and determined by one representative, because $E$ is abelian. Their
+cyclic anomalies add to zero. Thus projection onto these representatives
+leaves an anomaly-free kernel on the singleton factors. The ordinary
+bounds are $9$ for $E_8$ and $N/2+1$ for $\operatorname{HSpin}(N)$.
+The latter follows from the same compression calculation with
+four-divisible weights: the compressed-code bounds are $N/2$ for
+$d=1$, $N/2-1$ for $d=2$, and $N/d$ for $d\ge4$, with at most one
+residual-center rank. The permutation image costs at most the sum
+of the $v$'s, and
+\[
+ 9+v\le5\,2^v,\qquad N/2+1+v\le(5N/16)2^v\quad(v\ge1).
+\]
+The simple weight-one factors and their levels recover these tensor
+factors intrinsically. A $D_n$ diagram involution exchanges its two
+half-spin modules and cannot extend to $V_{D_n^+}$. Hence these are
+full automorphism-group bounds. The previously verified adapted
+transport witnesses give equality for every listed split target.
+
+\subsection{All ten crossed-glue semispin targets}
+\label{roundsixcross}
+Put $a=k$, $b=c-k$, where $a,b\equiv4\pmod8$ and $a,b\ge12$.
+The lattice has roots $D_aD_b$ and glue
+$\langle(s,v),(v,s)\rangle$. Its full connected group is
+\begin{equation}\label{crossconnected}
+ G=(\operatorname{Spin}(2a)\times\operatorname{Spin}(2b))
+  /\langle(\omega_a,-1),(-1,\omega_b)\rangle.
+\end{equation}
+Here $-1$ is the scalar spin center and $\omega$ has character
+label $s$. The quotient kernel is the annihilator of the glue under
+the discriminant pairing; the glue is self-annihilating. No individual
+or simultaneous $D$ diagram flip preserves it. The only possible
+component is factor exchange when $a=b$, and that exchange does lift.
+An automorphism fixing the root affine VOA is a glue character and
+already lies in the connected center. This identifies the full group.
+
+Write $N_1=2a$, $N_2=2b$, $N=N_1+N_2=2c$. Each $N_i\equiv8\pmod{16}$.
+Let $E\le G$ be elementary and anomaly-free and let $\mu_1,\mu_2$
+be its two projective orthogonal square functions. The residual center
+$Z(G)$ has rank two. Its two generators have anomaly derivatives
+$\mu_1,\mu_2$, respectively: use shifts $v$ in the two factors and
+the equality of $\omega_1$ with $-1_2$ in~\eqref{crossconnected}.
+Thus, writing $l$ for the dimension of their span as functions,
+\begin{equation}\label{crosscenterloss}
+ \kappa:=\rk(E\cap Z(G))\le2-l.
+\end{equation}
+All central elements themselves have type zero.
+
+Restrict to $K$ in the radical square-kernel of each nonzero $\mu_i$.
+If they are equal use their common kernel. Let
+$d_i=2^{s_i+\epsilon_i}$ as above. Divisibility forces
+$d_i\in\{1,2,4,8\}$. The full sign preimage $D$ of the image of $K$
+contains the two block all-one words and satisfies
+\[
+ \dim D=\rk K-\kappa+2.
+\]
+Every separate uncompressed block weight is divisible by four:
+a pair of scalar spin squares can lie in the kernel
+of~\eqref{crossconnected} only when both squares are one.
+The sum of the two weights is divisible by eight by anomaly-freeness.
+Central decorations do not alter this last condition on $K$.
+
+If both $\mu_i$ vanish, adjoin the two centers and use the triply-even
+bound directly. Otherwise the compressed anomaly spaces for a nonzero
+block are
+\[
+\begin{array}{c|c|c}
+d_i&\text{space}&\text{anomaly}\\\hline
+2&\operatorname{Even}(N_i/2)&\wt/2\\
+4&\F_2^{N_i/4}&\wt\pmod2\\
+8&\F_2^{N_i/8}&0.
+\end{array}
+\]
+In the first line the radical is the all-one word and the
+nonsingular quotient has Arf invariant one, since $N_i/2\equiv4\pmod8$.
+
+If the two nonzero functions are independent,~\eqref{crosscenterloss}
+gives $\kappa=0$. Let $w$ be the singular index of the sum of the two
+displayed spaces. Then
+\begin{equation}\label{crossindependent}
+ \rk E\le2\log_2d_1+2\log_2d_2+w-2.
+\end{equation}
+The nine pairs $(d_1,d_2)\in\{2,4,8\}^2$ are checked individually
+for every listed $(c,k)$ in the certificate. Every bound is at most
+$5c/8$. If the functions agree and are nonzero, their common restriction
+and $\kappa\le1$ instead give the bounds
+\[
+ N/4+1\ (d=2),\qquad N/4+2\ (d=4),\qquad N/8+5\ (d=8),
+\]
+again all at most $5c/8$.
+
+Finally suppose only the first function is nonzero. In the second
+block every singular subspace of the actual sign projection is a
+triply-even code and has dimension at most $\lfloor5N_2/16\rfloor$.
+For $d_1=2$, quadratic absorption with the first block's anisotropic
+quotient costs at most one more than hyperbolic absorption. After
+the two scalar words and~\eqref{crosscenterloss} are counted, the
+result is
+\[
+ \rk E\le N_1/4+2+\lfloor5N_2/16\rfloor.
+\]
+For $d_1=4$, the second block's anomaly on its actual projection
+must be linear. Equation~\eqref{linearcodebound} bounds the whole
+projection, not only its singular kernel. The first block's parity
+kernel has dimension $N_1/4-1$, yielding the same bound
+$N_1/4+2+\lfloor5N_2/16\rfloor$.
+For $d_1=8$ the bound is
+$N_1/8+5+\lfloor5N_2/16\rfloor$.
+Interchange the blocks for the other case. All six expressions are
+at most $5c/8$ for the ten listed targets, including $a=12$.
+
+When $a=b$ (the cases $(c,k)=(40,20),(56,28)$), an elementary
+group with exchange has an inner kernel whose projective components
+are conjugate, so its square functions agree. If nonzero, the three
+equal-function bounds above still leave room for the one exchange
+rank. If zero, its diagonal sign code is doubly even of length $2a$;
+its projective image has rank at most $a-1$ and its central kernel
+at most two. Adding the exchange gives at most $a+2\le5c/8$.
+This includes decorated exchanges and does not assume a split lift.
+
+All ten full crossed-glue groups are therefore bounded by $5c/8$.
+Their adapted semispin transport witnesses attain that rank, so
+the ranks are exact. The producer and independent verifier check
+the discriminant annihilator, all diagram candidates, every numerical
+compression case, and the quadratic indices. The representation and
+VOA dependencies in this proof remain explicit.

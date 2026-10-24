@@ -1,0 +1,130 @@
+\subsection{The reverse-transport diagnostic for an arbitrary full-group action}
+\label{roundsixreverse}
+The canonical formula also yields a useful necessary condition on a
+putative violating group on the neighbour.  It does not require that
+the group centralize the quantum involution.
+\begin{proposition}
+Let $Y=X^{\mathrm{orb}(g)}$ have quantum involution $z$ and satisfy
+regular orbifold duality.  Let $E\leq\operatorname{Aut}(Y)$ be a
+faithful anomaly-free elementary group of rank $q$.  If $z\in E$,
+then $q\leq r_2^0(X)$.  Otherwise put
+\[
+ H=C_E(z),\qquad h=\rk H,\qquad
+ d=q-h=\log_2|z^E|.
+\]
+Write the mixed anomaly on $H\times\langle z\rangle$ as
+$a(x,t)=t f(x)$, and let $2s$ and $\delta$ be the polar rank and
+defect of $f$, with the conventions of Proposition~\ref{exactextension}.
+Then
+\begin{equation}\label{roundsixreversediagnostic}
+ 1+q-d-s-\delta\leq r_2^0(X),\qquad
+ q\leq r_2^0(X)+d+s+\delta-1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The case $z\in E$ is ordinary inverse transport.  Otherwise $z$ is
+outside $H$, commutes with $H$, and has type zero by regular duality.
+The canonical inverse extension of this particular $H$ has exact
+anomaly-free rank $1+h-s-\delta$ by
+Proposition~\ref{exactextension}.  It acts on $Y^{\mathrm{orb}(z)}=X$.
+Orbit--stabilizer for the conjugation action of $E$ on $z$ gives
+$|z^E|=2^{q-h}$, proving both inequalities.
+\end{proof}
+Consequently $d+s+\delta\leq1$ is a sufficient condition for
+$q\leq r_2^0(X)$.  If $r_2^0(X)\leq5c/8$ and $q>5c/8$, then necessarily
+\[
+ d+s+\delta\ \geq\ 2+5c/8-r_2^0(X).
+\]
+For an equality parent, a violating group must therefore have at least
+one of the following three properties: it centralizes $z$ but has
+$s+\delta\geq2$; its orbit of $z$ has size two and
+$s+\delta\geq1$; or its orbit has size at least four.  This is a
+reduction, not an exclusion of those alternatives.  In particular,
+even centrality of $z$ does not suffice without controlling the mixed
+anomaly.  The abstract quadratic form
+$f=x_1x_2+x_3x_4$ has $s=2$, $\delta=0$ and canonical rank $q-1$;
+this illustrates the remaining algebraic possibility, without claiming
+that it supplies a violating VOA. The obstruction is now also realized:
+Section~\ref{roundsixpureb} constructs an anomaly-free rank-seventeen
+group on $N_4$ with $d=0$, $s=7$, and $\delta=0$. Its canonical
+inverse rank is eleven. Tensoring with $E_8$ gives ranks twenty-two
+and sixteen at charge forty. Thus no universal proof can impose
+$d+s+\delta\leq1$ on every actual group; both endpoints of this
+example nevertheless satisfy B905. A proof of compensation must
+use further global structure or a direct endpoint bound.
+
+\subsection{Identical local data on the same charge-40 base}
+\label{roundsixsamebase}
+The local-data obstruction can be strengthened to the same parent VOA,
+the same specified elementary subgroup and the same canonical rank.
+First observe the following exact lattice fact.  If $a$ is a norm-four
+vector in an even unimodular lattice $M$, and $a\notin2M$, put
+$M_0=\{x\in M:(x,a)\in2\mathbb Z\}$.  Its type-zero inner neighbour
+is isometric to $M$ under the reflection
+\[
+ R_a(x)=x-\frac{(x,a)}2a.
+\]
+Indeed $R_a(M_0)=M_0$, while for $(x,a)$ odd its image belongs to
+$x+a/2+M_0$.  This is exactly the even coset in the shifted module:
+$(x+a/2)^2=x^2+(x,a)+1$ is even.  Thus
+$R_aM=M_0\cup(x+a/2+M_0)$, proving the assertion without a
+classification of neighbours.
+
+Take the already classified quarter-shift lattice $L=L(40,1)$, with
+$u=\mathbf1/4+e_1$, and let
+\[
+ a=e_1+e_2-e_3-e_4,\qquad w=4e_{40}.
+\]
+The $a$-neighbour is isometric to $L$ and has exact full rank $21$.
+The $w$-neighbour is $D_{40}^+$ and has exact full rank $25$.
+The residues of $a,w$ are independent, perpendicular and singular in
+the plus quadratic space $L/2L$.  Extend their span to a maximal
+singular space $K$ of dimension $20$.  Choose a hyperplane
+$H\subset K$ avoiding both residues; equivalently choose a linear
+functional with value one on each.  With $\theta$ a lift of negation,
+\[
+                  E=t_H\times\langle\theta\rangle
+                  \cong2^{20}
+\]
+is anomaly-free.  Its toral elements are singular; all its elements
+outside the torus are conjugate to negation and have lowest twisted
+weight $40/16=5/2$.  Both $t_a,t_w$ lie outside $E$, and
+\[
+ E\times\langle t_a\rangle
+ =E\times\langle t_w\rangle
+ =t_K\times\langle\theta\rangle
+\]
+is the same rank-$21$ anomaly-free group.  Thus both mixed polynomials
+are zero and both canonical extensions have rank $21$, while their
+full enlargements are respectively $0$ and $4$.
+
+There is also an equality-parent version.  On $D_{40}^+$ use
+\[
+ a'=e_2+e_3-e_4-e_5,\qquad v=2u=\mathbf1/2+2e_1.
+\]
+Again the residues are independent perpendicular singular vectors.
+The same construction supplies one common $E\cong2^{20}$ and zero
+mixed polynomials for both choices.  The $a'$-neighbour is isometric
+to $D_{40}^+$ with full rank $25$, whereas the $v$-neighbour is
+$L(40,1)$ with full rank $21$.  Both canonical ranks are $21$.
+Hence even a fixed equality parent and fixed retained rank do not
+determine the amount of enhancement.
+
+These examples are compatible with B905 and are not KILLs.  They
+also distinguish two assertions when the parent has slack:
+the correct endpoint inequality is
+\[
+ g\leq\ell+(5c/8-r_{\mathrm{start}}),
+\]
+whereas $g\leq\ell$ alone is false for the $L(40,1)\to D_{40}^+$
+example, whose maximal starting and retained ranks are both $21$.
+The latter has $\ell=0$, $g=4$, and benchmark slack four.
+
+The exact rational bases, fixed-index-two lattices and four neighbours
+are checked in \path{scripts/compensation_round6.py}.  For each asserted
+lattice equality it uses both canonical Hermite normal forms and
+bidirectional integral coordinate changes; the norm-four cases also
+check the rational reflection isometry.  The results are recorded in
+\path{results/compensation_round6.json}.  The full-rank inputs remain
+the previously proved quarter-shift and semispin bounds.  No universal
+full-group compensation theorem follows from these local certificates.

@@ -1,0 +1,185 @@
+\subsection{The pure eight-$A$ neighbour: the diagonal-center quotient}
+\label{roundsixpurea8}
+Let $Y_8$ be the orbifold of $V_{E_8}^{\otimes8}$ by eight
+type-one involutions. Then
+\begin{equation}\label{roundsixa8answer}
+                         r_2^0(Y_8)=40.
+\end{equation}
+This treats the remaining pure eight-$A$ record at charge sixty-four.
+Its connected kernel differs from the six-$A$ kernel, and the two
+extra ranks that can be lost on lifting are retained below.
+
+Write $z_i,u_i$ for the centers of the $i$th simply connected $E_7$
+and $\mathrm{SU}(2)$ factors. The complete glue and connected group
+are
+\[
+ C=\{(x,x+t\mathbf1):x\in\mathbb F_2^8,
+                           |x|\equiv0\pmod2,\ t\in\mathbb F_2\},
+ \qquad H=(E_{7,\mathrm{sc}}^8\times\mathrm{SU}(2)^8)/C.
+\]
+The fixed sector has $t=0$, and the integral twisted sector has
+$t=1$. Every nonzero glue word has minimum weight at least two,
+so the root system is exactly $E_7^8A_1^8$. The discriminant
+bilinear form is the ordinary binary dot product divided by two;
+the displayed rank-eight code is self-annihilating and is therefore
+also the central kernel.
+The full outer group is the simultaneous $S_8$: a relative
+permutation would have to preserve every weight-two $x$ up to its
+complement, and the latter has weight six. Hence it fixes every
+two-element subset and is the identity. Scalar glue characters
+already belong to the connected center. The quantum involution is
+\[
+             z=z_i u_i\quad\hbox{for every }i,
+ \qquad z_1z_2\cdots z_8=1\quad\hbox{in }H.
+\]
+Here the second equation concerns the eight exceptional centers,
+not the quantum involution. In particular $z$ is central in
+$H:S_8$, and the exact kernel is
+\begin{equation}\label{roundsixa8kernel}
+ K=\ker(H\longrightarrow\mathrm{SO}(3)^8)
+   \cong(E_{7,\mathrm{sc}}^8/\langle(z_1,\ldots,z_8)\rangle)
+                                          \times\langle z\rangle.
+\end{equation}
+The image of $C$ on the $\mathrm{SU}(2)$ centers is the even
+subspace; the remaining component is supplied by $z$, proving the
+splitting in \eqref{roundsixa8kernel}.
+
+Let $E\le H:S_8$ be anomaly-free. If $z\in E$, or if adjoining
+$z$ is anomaly-free, inverse regular transport into the full
+$E_8^8:S_8$ base gives $\rk E\le40$. In the remaining case write
+\[
+                a(ez^t)=t\lambda(e),\qquad \lambda\ne0.
+\]
+The same $\lambda$ is the lifting-square function of the inverse
+quantum extension. At a factor fixed by the permutation of $e$,
+let $q_i,q'_i$ be the $\mathrm{SU}(2)$ and $E_7$ lifting squares.
+On the permutation kernel these functions exist at every factor;
+on a globally fixed factor they exist on the whole $E$. As in
+Section~\ref{roundsixpurea6}, both are of type $\operatorname{OR}_d$,
+$0\le d\le2$, and
+\begin{equation}\label{roundsixa8squares}
+ q'_i=q_i+\lambda,\qquad
+ \Delta_{z_i}a=1+q'_i,\qquad
+ \Delta_z a=\lambda.
+\end{equation}
+The common square follows either from the inverse centralizer
+extension or from $z=z_i u_i$ and the two local center derivatives.
+Unlike the six-$A$ case, the glue imposes
+$\sum_iq_i=\sum_iq'_i=0$ on the permutation kernel; it does not
+identify either sum with $\lambda$.
+
+Let $P$ be the permutation image, $p=\rk P$, $f$ its number of
+fixed points and $q$ its number of nontrivial orbits. Put $E_0=\ker(E\to P)$,
+and let $J$ be the kernel of its $\mathrm{SO}(3)^8$ projection, whose
+image has rank $h$. On $J$, all $q_i$ vanish, so $\lambda|_J$ is
+one of the common exceptional square functions. Its zero set
+\[
+                  J_1=\{j\in J:\lambda(j)=0\}
+\]
+is a subgroup of codimension $k\le2$. The full inverse image of
+$J_1$ in $E_{7,\mathrm{sc}}^8\times\langle z\rangle$ is elementary
+and has one additional central rank. Its anomaly is precisely the
+sum of the eight level-one exceptional anomalies: $a(z)=0$, and
+its derivative on simply connected elementary elements is zero.
+Thus that inverse image is anomaly-free. This is the step that
+accounts for the actual diagonal-center quotient.
+
+Write $Z=J\cap Z(K)$. Every element of $Z$ has lifting square zero,
+so $Z\le J_1$. Modulo the exceptional centers, the projections of
+$J_1$ are conjugate on every $P$-orbit. Exact conjugacy of their
+simply connected lifts is unnecessary. One projection per nonfixed
+orbit has ordinary adjoint rank at most six: it is the image of
+an actual elementary simply connected projection, and adjoining
+its central involution gives rank at most seven. Remove these
+projections. The remaining nonfixed coordinates are central, and
+their anomaly is a linear function. The fixed exceptional factors
+therefore have linear total anomaly. The quotient capacity from
+Section~\ref{roundsixpurea6} remains valid for linear total anomaly:
+after deleting the local $t$ coordinates, the remaining anomaly
+is still linear. The same hyperbolic and Spin(8) argument gives
+$7f/2$. Consequently
+\begin{equation}\label{roundsixa8covercapacity}
+                   \rk J\le\rk Z+7f/2+6q+k.
+\end{equation}
+This argument permits central signs between conjugate lifts, and
+does not replace $K$ by a simply connected group without a cost.
+
+For each nonfixed orbit $O$, the center $c_O=\prod_{i\in O}z_i$
+has zero derivative on all of $E$. If $e$ moves that orbit, it acts
+without fixed points there, and multiplication by $c_O$ is
+conjugation by the product of one $z_i$ from each two-cycle.
+If $e$ fixes the orbit pointwise, the local projective squares
+agree by conjugacy, and their even number cancels. If $f>0$, a
+$P$-invariant exceptional center word modulo $\mathbf1$ must be
+constant on every orbit: a fixed point forbids its change by
+$\mathbf1$. Including the quantum center gives an invariant-center
+space of dimension $f+q$. Put
+\[
+ d=\dim\langle\lambda,1+q'_i:\ i\text{ is globally fixed}\rangle,
+\]
+with all functions evaluated on the whole $E$. The anomaly-free
+central intersection satisfies $\rk Z\le f+q-d$, so
+\begin{equation}\label{roundsixa8orbitbound}
+             \rk E\le h-d+9f/2+7q+k+p\qquad(f>0).
+\end{equation}
+
+If $\lambda|_{E_0}\ne0$, the OR-pair lemma of
+Section~\ref{roundsixpurea6}, applied on $E_0$, gives
+$h-d\le2+q$. Indeed each nonfixed orbit adds at most one derivative
+function to those on the fixed factors. With $k\le2$ the bound is
+\[
+                         4+9f/2+8q+p\le40.
+\]
+The inequality holds for every power-of-two orbit partition of eight,
+using $p\le\sum_O\log_2|O|$. If $\lambda|_{E_0}=0$, then $k=0$.
+Apply the OR-pair lemma on the whole $E$ to its globally fixed
+factors, and allow two $\mathrm{SO}(3)$ ranks per nonfixed orbit.
+This gives $h-d\le2+2q$ and the bound
+$2+9f/2+9q+p$. Its sole excessive orbit profile is three pairs and
+two fixed points with $p=3$. In fact every profile with $f=2$
+improves: the relation $\prod_i z_i=1$ and the zero derivatives
+of the $c_O$ give $q'_1=q'_2$ on all of $E$, hence also $q_1=q_2$.
+The two functions $1+q'_1$ and the nonzero $\lambda$ are independent
+because their values at zero differ. Therefore $d=2$ and
+$h-d\le2q$. The excessive profile drops from forty-one to
+thirty-nine. All profiles with $f>0$ are now bounded by forty.
+
+For completeness consider the fixed-point-free cases, where quotient
+centers can be invariant without having invariant representatives.
+For an orbit with point stabilizer $P_O$, put
+$U_O=\operatorname{Ann}(P_O)\le P^*$ and
+\[
+                         e=\dim\bigcap_O U_O.
+\]
+An invariant word modulo $\mathbf1$ satisfies
+$\sigma v-v=\epsilon(\sigma)\mathbf1$, where
+$\epsilon\in\bigcap_O U_O$. The invariant exceptional-center
+dimension is $q-1+e$, and adding the quantum center gives $q+e$.
+Since its derivative is the nonzero $\lambda$,
+\[
+                           \rk Z\le q+e-1.
+\]
+If $\lambda|_{E_0}\ne0$, the OR-pair lemma and one square function
+per orbit give $h\le q+2$; \eqref{roundsixa8covercapacity} yields
+\[
+                         \rk E\le8q+e+p+3.
+\]
+If $\lambda|_{E_0}=0$, use $h\le2q$ and $k=0$ instead, giving
+$\rk E\le9q+e+p-1$. The fixed-point-free orbit lists are
+$2^4$, $4\,2^2$, $4^2$, and $8$. For the four-pair list,
+$e=1$ forces all four orbit characters to agree and hence $p=1$;
+otherwise $e=0$ and $p\le4$. Both bounds are at most thirty-nine.
+For the other lists use $e\le\min_O\log_2|O|$ and
+$p\le\sum_O\log_2|O|$; the bounds are still smaller.
+Thus every component is covered, including the extra invariant
+center classes that arise only after quotienting by the diagonal
+center.
+
+The adapted transport witness already supplies rank forty. This
+proves \eqref{roundsixa8answer}. The files
+\path{scripts/round6_e8_purea8.py} and
+\path{scripts/verify_round6_e8_purea8.py} independently check the
+glue, exact central kernel, invariant quotient-center dimensions,
+all elementary permutation orbit actions, and the displayed rank
+bounds. Compact-group classification, cyclic-orbifold duality and
+the supplied code master bound remain explicit theorem inputs.

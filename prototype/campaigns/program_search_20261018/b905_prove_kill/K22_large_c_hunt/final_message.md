@@ -1,0 +1,21 @@
+STATUS: NOT-KILLED best=<48:30,56:35,64:40,72:45,96:60,128:80>
+
+No counterexample. These are verified constructions, not global maxima.
+
+**Mask 20 now has only one remaining outer-image class: 504.** Thirteen whole classes are excluded, using all 16,777,215 longitudinal hyperplanes, 8,388,608 unital leading sets, 408 connectivity cuts, the sharp Kneser correction and an independently explicit full GF(4) matrix algebra. The two exceptional classes are closed through their shared [24,17,4] block and seven phase systems with unrestricted stationary decorations. Orbit 504 has a necessary rank-41 profile with quaternion rank 24, center rank eight, no full-support word and axis codimension at least 13.
+
+Checked critical-product proofs exclude **3,194** leading patterns in axis dimensions **3, 12, 13, 14, 15, 16, 17, 18, 19, 20**, with **14,595,993** checked RUP proof-core lemmas. The sole remaining case has maximal-axis dimension **4–11** and **12,413** necessary leading patterns. The remaining searches are incomplete. No full mask-20 exclusion is claimed.
+
+**New full result: mask 15 has exact VOA TypeZero rank 40**, including factor interchange and all nonlinear anomaly cancellation. Its RM(2,5) factors satisfy the stronger bound rank plus anomaly-radical dimension at most 40; Goursat's lemma closes every coupled tensor action. The factor itself has exact TypeZero rank 20. See `results/rm64_mask15_full.json` and `results/rm32_weighted_bound.json`.
+
+Together with the completed mask-29 theorem, six length-64 representatives now cover **428 codes** at exact full rank 40: masks 220,126,58,28,29,15. The RM32 chain includes 10,478,997 outer subgroup instances, an independent classification of 58,921 longitudinal spaces, 2,048 inconsistent phase systems, and checks of all 1,048,576 elements of its equality witness.
+
+BW128 now has full lattice-VOA maximum in **[68,76]**, including every non-product image, signed section and lift phase. The latest refinement independently compares **910,380 subgroup instances**, classifies **32,768 cubic cocycle classes**, and excludes all **66,560** final signed sections using two toral bases and two matrix traversals. The toral-kernel-rank-64 stratum has exact maximum 68, and the diagonal/seven standard affine-family bound is 71. The negation-orbifold interval remains [68,80].
+
+For **every odd m>=9**, the full BW lattice and negation-orbifold bound is **2^(m-1)+2m+floor((m+1)^2/4)**. The full self-dual RM Construction A and standard negation-orbifold bound is **2^(m-1)+2^((m-1)/2)+floor((m+1)^2/4)**. The c=512 bounds are **299 and 297**, below 320; both upper slopes tend to one half. Independent checks include 54 BW512 matrices, 59 colex graphs, the complete saved seven-vertex graph archive, and the exact rank-25 affine subgroup.
+
+New weighted bounds also close **all six full two-factor tensor groups** from QR48, QR72 and RM(3,7), including nonlinear anomaly cancellation and interchange. Upper bounds are **96:60,120:74,144:88,176:110,200:124,256:160**; attainment is not asserted for these code tensors. **All QR48/QR72 tensor powers and both standard negation-orbifold constructions are now excluded**: at c=48a+72b, the original and neighbor VOA bounds are **30a+44b**, and the neighbor-orbifold ordinary bound is **30a+45b=5c/8**. Independent checks reconstruct the c=96,120,144 lattices, 180 saturated fixed Grams, all norm-four vectors, 87,984 axis classes, nine quadratic modules and the dihedral wreath groups.
+
+Seven code representatives remain: 0,1,3,7,19,20,21. Other gaps include BW64 full-group actions, exact BW128 maxima and additional orbifolds. Mask21 has **14,800** saved quotient-cover nodes. The first **489** nodes are independently verified, covering **1,750,007,808** group-element instances, **58,874,711** involution instances and **148,023** quotient branches. These are prefix counts; the full elementary-parent cover is incomplete. Continuation and bounded verification remain checkpointed separately.
+
+`RESULT.md`, `TODO.md`, `scripts/` and the certificate index record proofs, scope and reproduction commands. Tests use `instrMCPdev`; all writes remain in K22. No universal exclusion for every requested family is claimed.

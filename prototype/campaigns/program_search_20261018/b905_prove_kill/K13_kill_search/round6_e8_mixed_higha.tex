@@ -1,0 +1,213 @@
+\subsection{Mixed inner neighbours with four or six $A$ factors}
+\label{roundsixmixedhigha}
+Write $M_{a,b}$ for the inner neighbour of $E_8^{a+b}$ defined by
+$a$ type-one and $b$ type-zero involutions. In this subsection
+$a=4,6$, $b\geq1$, and $a+b+u\leq8$. We prove
+\begin{equation}\label{roundsixmixedhighaexact}
+ r_2^0(V_{M_{a,b}}\otimes V_{E_8}^{\otimes u})=5(a+b+u).
+\end{equation}
+There are thirteen such records at the four requested charges.
+
+Use discriminant labels $(x_i,y_i)$ on $E_7A_1$ and $(v_j,s_j)$
+on $D_8$, with $s_j$ the original $E_8$ spinor. The two glue sectors are
+\[
+ (y,v)=(x,0),\quad |x|+|s|=0\pmod2;
+ \qquad
+ (y,v)=(x+\mathbf1,\mathbf1),\quad
+ |x|+|s|=a/2+b\pmod2.
+\]
+Their minimum nonzero coset weight is at least two, so the roots are
+exactly $E_7^aA_1^aD_8^b$. The full group is the central quotient
+of $E_{7,\mathrm{sc}}^a\times\mathrm{SU}(2)^a\times
+\operatorname{Spin}(16)^b$, extended by simultaneous $S_a$ and by
+$S_b$. Indeed the discriminant support forces the $E_7$ and $A_1$
+permutations to agree. For $b\geq2$, mixed $A/B$ support words,
+together with the two-spinor words, rule out every $D_8$ diagram
+flip; for $b=1$, a compensating relative
+$A_1$ permutation would have matrix $S+\mathbf1\mathbf1^t$,
+whose columns have $a-1>1$ entries. Thus it is not a permutation.
+Glue characters already belong to the connected center.
+
+In spin notation the central kernel consists of parameters
+$v\in\mathbb F_2^a$, $X\in\mathbb F_2^b$, $T\in\mathbb F_2$
+with
+\[
+ (\text{$E_7$ exponents},\text{$\mathrm{SU}(2)$ exponents},
+       \text{volumes},\text{spin kernels})
+       =(v+T\mathbf1,v,X,T\mathbf1),\qquad
+ \sum v_i+\sum X_j=(a/2+b)T.
+\]
+Let $a_i$ be an exceptional center, $c_j$ a spin-kernel center,
+and $z$ the quantum center. The residual center has rank $a+b$ and
+the single relation
+\begin{equation}\label{roundsixhighacenter}
+           \prod_i a_i\prod_jc_j=z^{a/2+b}.
+\end{equation}
+On an elementary subgroup preserving a given factor, write $q_i$
+for its $\mathrm{SU}(2)$ square, $q'_i$ for its exceptional square,
+and $\mu_j$ for its projective orthogonal square. The common second
+spin square is $\nu$, and
+\begin{equation}\label{roundsixhighasquares}
+ q'_i=q_i+\nu,\qquad
+ \sum_iq_i+\sum_j\mu_j=(a/2+b)\nu,
+ \qquad
+ \Delta_{a_i}a=1+q'_i,\quad\Delta_{c_j}a=\mu_j,\quad
+ \Delta_z a=\nu.
+\end{equation}
+The square relations follow from the central kernel, and the
+derivatives are the same local coweight calculations as in the
+pure-$A$ and pure-$B$ proofs. In particular $z$ is central in the
+full group. If its derivative vanishes on the full group under
+consideration, adjoining $z$ and inverse transport finishes the proof.
+
+\paragraph{A strengthened square-function estimate.}
+Suppose $q_i$ and $q_i+\nu$ are OR functions on spaces of dimension
+at most two, with $\nu\ne0$. Let $h$ be the span dimension of the
+linear supports of the $q_i$. On their common zero subgroup $J$,
+let $k$ be the codimension of the zero subgroup of $\nu|_J$.
+It is at most two, because there $\nu=q'_i$. Put
+$d=\dim\langle\nu,1+q_i+\nu\rangle$. Then
+\begin{equation}\label{roundsixstrongor}
+                             h+k-d\leq2.
+\end{equation}
+Here repetitions among the $q_i$ are harmless. The classification
+in Section~\ref{roundsixpurea6} proves this with the following
+additional bookkeeping. For polar rank four, all supports lie in
+one four-space, $h+k\leq4$ and $d\geq2$. For rank two with nonzero
+radical restriction the corresponding bounds are three and two.
+For anisotropic rank two they are two and two. If $\nu$ is linear,
+all $q_i$ are linear; adjoining $\nu$ to their support spans adds
+exactly $k$ dimensions, and the affine derivative space has at
+least that dimension. Finally write the hyperbolic case as
+$\nu=(1+x)y$ and $q_i=x+(1+x)v_i$. Then
+\[
+ h+k\leq\dim\langle x,y,v_i\rangle.
+\]
+Restriction of the derivative space to $\ker x$ contains $y$ and
+$1+v_i+y$. Its constant-zero subspace spans all differences
+$v_i+v_j$ and $y$; adding one constant-one function shows that
+its dimension is at least $\dim\langle y,v_i\rangle$ modulo $x$.
+Thus this last case even gives $h+k-d\leq1$.
+
+\paragraph{Reduction to zero orthogonal squares.}
+The pointwise affine-kernel argument for pure-$B$ neighbours applies
+unchanged to a $D_8$ orbit of this mixed neighbour: its inverse
+pointwise centralizer is $C_2^n$ times a subgroup of the full
+$E_8^{a+b+u-n}$ group, and each supported $B$ character detects the
+gauged involution. Therefore all $D_8$ orbits of size at least four,
+and all high-compression pair orbits, have the required bound.
+A high-compression globally fixed $D_8$ factor has $\nu=0$ or
+$\nu=\mu_j$ on the whole elementary group. In the second case
+the inverse neighbour for $zc_j$ is
+$E_8\perp M_{a,b-1}$, by the same conjugate-spinor glue calculation.
+Induction on $b$ applies; the $b=0$ endpoints are the already proved
+$D_4E_7^4$ and six-$A$ bounds.
+
+Only singleton and low-compression pair $D_8$ orbits remain.
+Let $E_B$ be the kernel of the $D_8$ permutations. The mixed
+low-compression inverse-base lemma of Section~\ref{roundsixmixedlowb}
+handles the case where some $\mu_j|_{E_B}$ is nonzero. Its proof
+retains all $A$ permutations. We consequently need only treat
+\begin{equation}\label{roundsixhighazero}
+                          \mu_j|_{E_B}=0\quad\text{for all }j.
+\end{equation}
+Spectator permutations are removed by $9+s\leq5\cdot2^s$.
+Their remaining projections are retained in every capacity estimate
+below, allowing cancellation with the exceptional and spin anomalies.
+
+\paragraph{The actual central cover and its capacity.}
+Let $E$ be anomaly-free, with nonzero full quantum derivative $\nu$.
+Write $P$ for its combined $A$ and $B$ permutation image, of rank $p$,
+and $E_0$ for its kernel. Let $f_A,f_B$ count fixed components,
+and $q_A,q_B$ the respective numbers of nontrivial orbits. Every
+$B$ orbit here has size two. Let $h$ be the rank of the
+$\mathrm{SO}(3)^a$ image of $E_0$, and $J$ its kernel.
+Restrict $J$ to $\nu=0$, at codimension $k\leq2$.
+By \eqref{roundsixhighazero}, every square and commutator now
+vanishes in the full simply connected cover. The inverse image is
+elementary. Its central covering ranks cancel exactly against the
+increase in its central intersection.
+
+Modulo all local centers, the fixed exceptional factors have
+linear-anomaly capacity $7f_A/2$, while the fixed spin factors add
+$4f_B$. To see this jointly, let $n$ of the fixed exceptional
+projections use their $N$ model and the others their $T$ model.
+The latter cost three each by hyperbolic absorption. Realize each
+$N$ model by an eight-coordinate $\mathrm{RM}(1,3)$ sign block
+and two free coordinates. The $f_B$ spin blocks have length sixteen.
+Adjoining their separate all-one words and applying the master
+linear-anomaly inequality, then quotienting those words, gives
+\[
+ \left\lfloor\frac{3n}{2}\right\rfloor+2n
+              +3(f_A-n)+4f_B+5u
+              \leq\frac{7f_A}{2}+4f_B+5u.
+\]
+The same function-model peeling justifies the $5u$ spectator term.
+This argument allows a linear residual anomaly, including the
+$\mathrm{SU}(2)$ center coordinates.
+
+On each nonfixed exceptional orbit, one adjoint projection has
+rank at most six after removing its center. On each $B$ pair, one
+orthogonal sign projection is doubly even, hence has dimension at
+most eight; quotienting its all-one word leaves at most seven.
+Removing these projections leaves only central coordinates on the
+other entries of their orbits. Their anomaly is linear, even if
+the conjugate lifts differ by central signs. If
+$Z=J\cap Z(H)$, the resulting bound is
+\begin{equation}\label{roundsixhighacapacity}
+ \rk E\leq h+k+\rk Z+7f_A/2+6q_A+4f_B+7q_B+5u+p.
+\end{equation}
+All residual centers have square zero in the chosen cover, so they
+are contained in the restricted $J$ and no center rank is lost twice.
+
+The center invariants in \eqref{roundsixhighacenter} have dimension
+\[
+                  f_A+q_A+f_B+q_B+e.
+\]
+Here $e=0$ if $a/2+b$ is odd or any component is fixed.
+Otherwise $e$ is the dimension of the intersection of the dual
+spaces of the nontrivial regular orbit actions, exactly as in the
+eight-$A$ proof. Since there is a $B$ pair, $e\leq1$.
+Put $d=\dim\langle\nu,1+q'_i:\ i\text{ globally fixed}\rangle$,
+with functions on the whole $E$. Products of centers over any even
+orbit have zero derivative: for elements moving the orbit this is
+conjugation by a half-orbit center word, and for elements fixing it
+the equal local square functions cancel. Hence
+\[
+                \rk Z\leq f_A+q_A+f_B+q_B+e-d.
+\]
+Combining with \eqref{roundsixhighacapacity} yields
+\begin{equation}\label{roundsixhighaorbit}
+ \rk E\leq 9f_A/2+7q_A+5f_B+8q_B+e+p+h+k-d+5u.
+\end{equation}
+
+If $\nu|_{E_0}\ne0$, apply \eqref{roundsixstrongor} on $E_0$.
+Each nonfixed exceptional orbit adds at most one square derivative
+to those from the fixed factors, giving $h+k-d\leq2+q_A$.
+If $\nu|_{E_0}=0$, then $k=0$. When $f_A\geq4$, the OR-pair
+lemma on the whole $E$ at its fixed exceptional factors gives
+$h-d\leq2+2q_A$. When $f_A=2$, the sum relation in
+\eqref{roundsixhighasquares} on $E_0$ forces its two fixed $q_i$
+to agree. Their combined support therefore has dimension at most
+two. On the whole $E$, the functions $\nu$ and $1+q'_i$ are
+independent, so $d\geq2$ and $h-d\leq2q_A$.
+If $f_A=0$, use $h\leq2q_A$ and $d\geq1$, giving
+$h-d\leq2q_A-1$.
+
+For $a=4,6$, insert every power-of-two partition of $a$ and every
+singleton/pair partition of $b$ into \eqref{roundsixhighaorbit}.
+Use $p\leq\sum_O\log_2|O|$. Every bound is at most $5(a+b)+5u$.
+The only apparent exception in this coarse estimate is $a=4$,
+all $A$ orbits pairs, no fixed $B$ factor, and $e=1$. In that case
+all orbit characters agree, so faithfulness forces $p=1$; the
+bound again holds. This includes correlated permutation actions
+across the two root types. The finite profiles and their invariant
+centers are independently checked in the certificates below.
+
+The transported equality witnesses already give the reverse
+inequality, proving \eqref{roundsixmixedhighaexact}. The producer
+\path{scripts/round6_e8_mixed_higha.py} and its independent verifier
+check the exact glue and center quotient, the strengthened OR
+estimate, every permutation profile, and the capacity arithmetic.
+The compact-group, master-code and regular-orbifold results used
+above remain explicit theorem inputs.

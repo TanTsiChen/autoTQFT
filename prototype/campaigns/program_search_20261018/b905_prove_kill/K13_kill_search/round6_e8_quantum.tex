@@ -1,0 +1,158 @@
+\subsection{An intrinsic quantum involution in the unenhanced mixed classes}
+\label{roundsixmixedquantum}
+There are further full-group exclusions that do not require a new
+affine capacity estimate. Suppose $p\ge1$, $a+b>0$, and
+$p/2+a/4+b/2>1$. No twisted weight-one vectors occur, so the affine
+algebra of the orbifold is
+\[
+ E_{8,2}^p\,D_{8,1}^b\,E_{7,1}^a\,A_{1,1}^a\,E_{8,1}^i.
+\]
+Its intrinsic affine commutant is $I^{\otimes p}$, where
+$I=L(1/2,0)$. Indeed no twisted summand can have vacuum affine
+labels in every $A$ or $B$ factor, and the untwisted vacuum
+multiplicity is exactly $I^{\otimes p}$.
+
+The following complete branching support makes the finite component
+issue explicit. Let $j\in\{0,\psi,\sigma\}^p$, and let
+$x\in\mathbb F_2^a$, $y\in\mathbb F_2^b$. In the untwisted
+fixed sector the Ising labels equal $j$, the $E_7$ and $A_1$ labels
+are both $x$, and each $D_8$ label is $0$ or $s$ according to $y$.
+The parity condition is
+\[
+           |\{k:j_k=\sigma\}|+|x|+|y|\equiv0\pmod2.
+\]
+In the integral twisted sector, switch $0\leftrightarrow\psi$ on
+the Ising side, keep $\sigma$, take $E_7$ labels $x$ and $A_1$
+labels $1-x$, and take $D_8$ labels $v,c$ according to $y$.
+The parity condition is instead
+\[
+ |\{k:j_k=\sigma\}|+|x|+|y|
+                   \equiv p+b+a/2\pmod2.
+\]
+The local twisted weights giving this condition are $1/2,3/2,1$
+for the three swap labels, $1/4,3/4$ for an $A$ factor, and
+$1/2,1$ for a $B$ factor. These are the standard diagonal-coset
+and inner-lattice branching identities. Both sectors are
+multiplicity-free over the affine VOA times $I^{\otimes p}$, and
+their supports are disjoint because $a+b>0$.
+
+The $p$ Ising frame vectors are intrinsic up to permutation: they
+are the primitive weight-two idempotents of $I^{\otimes p}$.
+Moreover the affine multiplicity with $U_\psi$ at one level-two
+$E_8$ factor and vacuum at all other affine factors has Ising label
+$\psi$ at precisely that position. Therefore the affine and Ising
+permutations agree. Quotient out these simultaneous permutations,
+the $D_8$ permutations, the simultaneous $E_7/A_1$ permutations,
+and spectator permutations; each plainly preserves the two sectors.
+The only remaining possible component actions are a relative
+permutation of the $A_1$ labels and independent $D_8$ diagram flips
+$s\leftrightarrow c$.
+
+For every one of the 24 unenhanced mixed support types occurring in
+the charge-40--64 list, the finite certificate checks all
+$a!2^b$ such residual actions. Only the identity preserves the full
+branching support. Every rejected action has a saved source module
+whose proposed image is absent. Thus every full automorphism preserves
+the untwisted fixed sector; an automorphism trivial on the affine
+algebra and the coset acts by scalars on the multiplicity-free
+modules and cannot change this conclusion. The quantum involution
+$z$, equal to $+1$ on that sector and $-1$ on the twisted sector,
+is consequently central in the full automorphism group.
+This is a finite full-group certificate, not an inference from the
+weight-one dimension or a prior restriction to canonical lifts.
+
+\subsection{A split-character compensation lemma and 35 further exact classes}
+\label{roundsixsplitcharacter}
+Let $Y=X^{\mathrm{orb}(g)}$ satisfy the regular cyclic-orbifold
+hypotheses, with quantum involution $z$. Suppose there is a group
+character
+\[
+ \chi:C_{\operatorname{Aut}(X)}(g)\longrightarrow C_2,
+                         \qquad \chi(g)=1.
+\]
+Then every anomaly-free elementary subgroup of
+$C_{\operatorname{Aut}(Y)}(z)$ has rank at most $r_2^0(X)$.
+If such a subgroup omits $z$, its rank is at most $r_2^0(X)-1$.
+
+To prove this, a subgroup containing $z$ is bounded directly by
+inverse regular transport. Otherwise let $E$ be anomaly-free and
+omit $z$. Its elementary enlargement $E\times\langle z\rangle$
+has cyclic anomaly $t f(x)$. The exact inverse quantum-extension
+identities from Section~\ref{canonicalexact} give a group
+\[
+ 1\longrightarrow\langle g\rangle\longrightarrow\widetilde E
+                  \longrightarrow E\longrightarrow1
+\]
+inside $C_{\operatorname{Aut}(X)}(g)$, with lift squares
+$g^{f(x)}$. Restrict $\chi$ to this group. Its kernel maps
+isomorphically to $E$, since it intersects $\langle g\rangle$
+trivially and has index two. As $g$ is central, this makes
+$\widetilde E=\ker\chi\times\langle g\rangle$ elementary.
+Every lift square is therefore one and $f=0$. Cyclic detection
+shows that $E\times\langle z\rangle$ is anomaly-free; inverse
+transport then gives $\rk E+1\le r_2^0(X)$. This proves the lemma.
+In particular, the argument does not presume that an arbitrary
+target central extension splits: splitting is established for the
+inverse extension using the specified base character.
+
+For $X=V_{E_8}^{\otimes t}$, take the ordinary sign of the factor
+permutation in $S_t$. Its value on an involution with $p$ swaps is
+$p\pmod2$. Thus for odd $p$ it detects $g$ on the entire base
+centralizer. Combine the lemma with the intrinsic quantum
+involution just proved and the full base bound $r_2^0(X)=5t$.
+Every unenhanced mixed class with odd $p$ has full upper bound
+$5t$, attained by the adapted transport witness. There are exactly
+35 previously unresolved records of this kind in the requested
+list. All have exact rank $5c/8$ and zero gain over the equality
+base.
+
+\subsection{The pointwise affine kernel also closes the 17 even-swap records}
+\label{roundsixpointwisekernel}
+The oddness restriction disappears after taking the kernel of the
+action on the level-two affine VOA $U^{\otimes p}$. Let $E$ be any
+anomaly-free elementary subgroup of a target in
+Section~\ref{roundsixmixedquantum}, and let $K$ be its pointwise
+$U^{\otimes p}$ kernel. Write $m=t-2p$. The quantum involution
+$z$ fixes $U^{\otimes p}$ pointwise and centralizes the full group.
+Inverse lifts of $K$ fix this same VOA inside
+$Y^z=X^g$. They therefore belong to the exact base pointwise
+centralizer
+\[
+ C_{\operatorname{Aut}(X)}(U^{\otimes p})
+               =C_2^p\times(E_8^m:S_m).
+\]
+The $p$ binary factors independently swap each original pair.
+There are no other centralizing inner elements because $E_8$ is
+centerless, and a permutation of two diagonal affine factors does
+not fix them pointwise. An anomaly-free elementary group in this
+centralizer has rank at most $p+5m$: every pure pair swap has zero
+anomaly, so its actual spectator projection is anomaly-free.
+
+If $z\in K$, inverse regular transport bounds $\rk K$ by $p+5m$.
+If $z\notin K$, use the split-character proof on its inverse
+extension: the individual swap character of any chosen pair is
+defined on this pointwise centralizer and takes $g$ to one,
+regardless of the parity of $p$. Thus $K\times\langle z\rangle$
+is anomaly-free and inverse transport gives
+$\rk K+1\le p+5m$. In all cases $\rk K\le p+5m$.
+
+The image of $E$ on $U^{\otimes p}$ lies in $E_8^p:S_p$.
+If its elementary permutation image has $o$ orbits, the ordinary
+image rank is at most $9o+\rk P$, as one $E_8$ projection per
+orbit determines the others. Consequently
+\[
+ \rk E\le p+5m+9o+\rk P
+       \le p+5m+9o+(p-o)\le10p+5m=5t.
+\]
+Adapted transport attains this rank. This closes the 17 even-$p$
+records in addition to the 35 odd-$p$ records: all 52 unenhanced
+mixed classes with at least one swap are now exact. Together with
+the previously established self, enhanced, and pure-swap cases,
+there are no unresolved $E_8$ records with $p>0$.
+
+The module-support producer is
+\path{scripts/round6_e8_quantum.py}; a separate verifier reconstructs
+supports by multiplying local modules and selecting integral
+conformal weights, checks every forbidden-image witness, and checks
+the complete residual-action inventories. These checks retain the
+stated local branching and regular-orbifold theorems as inputs.

@@ -1,0 +1,229 @@
+\subsection{The pure six-$A$ neighbours, including every component}
+\label{roundsixpurea6}
+Let $Y_6$ be the orbifold of $V_{E_8}^{\otimes6}$ by six
+type-one involutions. Then
+\begin{equation}\label{roundsixa6answer}
+ r_2^0(Y_6\otimes V_{E_8}^{\otimes u})=30+5u.
+\end{equation}
+This proves the exact ranks of the three records
+$(p,a,b,i)=(0,6,0,u)$, $u=0,1,2$.
+The argument below treats the actual central quotient and simultaneous
+permutations; the simply connected cover alone is not sufficient.
+
+Write the $E_7$ and $A_1$ discriminant labels as $x,y\in\mathbb F_2^6$.
+The complete lattice glue is
+\[
+ C=\{(x,Mx):x\in\mathbb F_2^6\},\qquad
+ M=I+\mathbf1\mathbf1^{\mathsf T},\qquad M^2=I.
+\]
+Indeed the fixed sector has $y=x$, $|x|$ even, and the integral
+twisted sector has $y=x+\mathbf1$, $|x|$ odd. The root system is
+$E_7^6A_1^6$ because the twisted minimum is $3/2$.
+The connected group is consequently
+\[
+ H=(E_{7,\mathrm{sc}}^6\times\mathrm{SU}(2)^6)/C.
+\]
+Here the same binary code describes the central kernel: the
+discriminant bilinear forms on both kinds of factors are $1/2$
+modulo integers, and $C$ is self-annihilating.
+Since $M$ commutes with every coordinate permutation, independent
+$E_7$ and $A_1$ permutations preserve $C$ precisely when they agree.
+The full group is $H:S_6$. There are no diagram components of $E_7$
+or $A_1$, and a scalar automorphism of the lattice extension fixing
+the root VOA is a glue character, already in the connected center.
+The quantum involution is
+\[
+ z=z_1z_2\cdots z_6,
+\]
+where $z_i$ is the central involution of the $i$th simply connected
+$E_7$. It is central in the full group. The invertibility of $M$
+also proves the exact kernel statement
+\begin{equation}\label{roundsixa6kernel}
+ \ker(H\longrightarrow\mathrm{SO}(3)^6)=E_{7,\mathrm{sc}}^6.
+\end{equation}
+In particular, no diagonal exceptional center is divided out in
+\eqref{roundsixa6kernel}. This assertion is specific to six $A$
+factors and is not asserted for eight.
+
+We use two elementary capacity facts. First, let $J$ be an
+anomaly-free elementary subgroup of $E_{7,\mathrm{sc}}^f\times E_8^u$,
+and let $Z$ be its intersection with the exceptional centers. Then
+\begin{equation}\label{roundsixa6centercapacity}
+                 \rk J-\rk Z\le\lfloor7f/2\rfloor+5u.
+\end{equation}
+Adjoin the exceptional centers to each local projection and use the
+inherited $T_7=t+q_+(6)$ and $N_6=t+\operatorname{OR}_3+0^2$
+models. On the quotient of $J$ by $Z$, the sum of the functions
+with the $t$ coordinates deleted, together with the actual spectator
+anomaly, is linear: it equals the sum of the retained $t$ coordinates,
+which is independent of the chosen lift since $J$ has zero anomaly.
+Each $T_7$ quotient costs three ranks by hyperbolic absorption. Each
+$N_6$ quotient is the rank-five Spin(8) model: its sign code is
+$\mathrm{RM}(1,3)$, and its two free directions are the all-one
+sign and the spin kernel. For $n$ such factors
+and all-translation $E_8$ projections, the sign word has length
+$8n+16u$, linear weight-over-four anomaly, and at most $n$ net
+spin-center ranks after cancelling the $u$ spectator covering ranks.
+The master bound therefore gives $\lfloor7n/2\rfloor+5u$.
+Spectator function alternatives are peeled at cost five as in
+Section~\ref{roundsixlinearcapacity}. This proves
+\eqref{roundsixa6centercapacity}, including arbitrary cancellation
+with the spectator anomaly.
+
+Second, suppose $q_1,\ldots,q_m$ and $q'_i=q_i+\lambda$ are functions
+of type $\operatorname{OR}_d$, $0\le d\le2$, on one binary space,
+with $\lambda\ne0$. Let $h$ be the dimension of the span of the
+linear supports of the $q_i$, and let
+$d=\dim\langle1+q'_i:1\le i\le m\rangle$. Then
+\begin{equation}\label{roundsixa6formlemma}
+                              h-d\le2.
+\end{equation}
+Here OR on a two-plane is its unique anisotropic quadratic function.
+To prove the assertion, classify the sum of two such functions.
+If $\lambda$ is linear, every $q_i$ is linear, and its support lies
+in the span of $\lambda$ and the linear parts of $1+q'_i$.
+If $\lambda$ has polar rank four, all supports lie in its fixed
+four-space. One distinct $q_i$ has support dimension at most two;
+two distinct $q_i$ give two independent $1+q'_i$, since these
+functions both take value one at zero. Thus the bound is two.
+For rank two with nonzero radical restriction, the only possible
+pair consists of the unique anisotropic form on the polar plane
+and one linear form outside that plane; their supports span three
+dimensions. For rank two anisotropic with zero radical restriction,
+the only pair is $0,\lambda$. Both cases satisfy the claim directly.
+Finally, if $\lambda$ is rank-two hyperbolic, write
+$\lambda=(1+k)l$ with independent linear forms $k,l$.
+Every possible $q_i$ has the form
+\[
+ q_i=k+(1+k)v_i=\operatorname{OR}(k,v_i),
+\]
+including the linear case $v_i=0$. This follows either from the
+unique polar plane when one summand is linear, or from the common
+line of the two distinct anisotropic planes. Now
+$1+q'_i=(1+k)(1+v_i+l)$. Restricting to $\ker k$ gives the affine
+function $1+v_i+l$, whose linear part is $v_i+l$ modulo $k$.
+Hence all supports lie in the span of $k,l$ and a linear
+image of the space spanned by the $1+q'_i$. This proves
+\eqref{roundsixa6formlemma}. These cases exhaust sums of two
+zero-, one-, or two-dimensional OR functions.
+
+Let $E\le H\times E_8^u$ first preserve all exceptional factors.
+The cyclic anomaly on $E\times\langle z\rangle$ is
+$t\lambda(e)$, unless $z\in E$, in which case $\lambda=0$.
+The inverse quantum-extension identities give the same $\lambda$
+as the common lifting-square function in the base centralizer.
+Write $q_i$ for the SU(2) lifting square of the $i$th SO(3)
+projection and $q'_i$ for the $E_7$ lifting square. Then
+\[
+ q'_i=q_i+\lambda,\qquad \lambda=\sum_iq_i.
+\]
+The first identity follows in
+$C_{E_8}(A)/\langle A\rangle=E_{7,\mathrm{ad}}\times\mathrm{SO}(3)$;
+the second also follows from the displayed glue matrix $M$.
+Each $q_i$ is OR of dimension at most two. The same is true of
+$q'_i$ by Yu's square-zero-subgroup lemma for $E_{7,\mathrm{ad}}$.
+The central anomaly derivative is exactly
+\begin{equation}\label{roundsixa6derivative}
+                 \Delta_{z_i}a(e)=1+q'_i(e).
+\end{equation}
+For example, with central coweight $\omega$ of norm $3/2$ and
+$2h\in Q(E_7)+q'_i\omega$, the cross term is
+$4(h,\omega)\equiv q'_i\pmod2$, while $a(z_i)=1$.
+This computes the derivative on each cyclic element and does not
+assume that the whole projective group is toral.
+
+Let $J$ be the kernel of the SO(3)$^6$ projection of $E$, of image
+rank $h$. By \eqref{roundsixa6kernel}, $J$ lies in the simply
+connected exceptional product with spectators. Its central
+intersection has rank at most $6-d$, where
+$d=\dim\langle1+q'_i\rangle$, by
+\eqref{roundsixa6derivative}. If $\lambda\ne0$, the preceding
+two capacity facts give
+\[
+ \rk E\le h+21+5u+6-d\le29+5u.
+\]
+If $\lambda=0$, adjoin $z$ anomaly-freely and use inverse regular
+transport to the full $E_8^{6+u}$ base, giving $30+5u$.
+
+We now retain every simultaneous component permutation. Write
+$P$ for the elementary permutation image, $p=\rk P$, $f$ for its
+number of fixed points, and $q$ for its number of nontrivial orbits.
+Let $E_0$ be the permutation kernel and let $J$ be the kernel of
+the SO(3)$^6$ projection of $E_0$, whose image has rank $h$.
+The projections of $J$ in the simply connected $E_7$ factors are
+conjugate on each $P$-orbit, not merely conjugate modulo center:
+lift $J$ with all SU(2) entries equal to one. A commutator with a
+lift of $E$ has trivial SU(2) part, so it cannot be a nontrivial
+element of $C$, since $M$ is invertible.
+Consequently an even orbit contributes zero anomaly and at most
+six ranks after its exceptional center is removed. Applying
+\eqref{roundsixa6centercapacity} to the $f$ fixed factors gives
+\[
+ \rk J\le\rk Z+7f/2+6q+5u.
+\]
+
+For a nontrivial orbit $O$, the center $c_O=\prod_{i\in O}z_i$
+has zero anomaly derivative on every element of $E$. If an element
+moves $O$, it is fixed-point-free on that elementary regular orbit;
+multiplication by $c_O$ is conjugation by the product of the $z_i$
+on one half of its two-cycles. If it fixes $O$ pointwise, all local
+$E_7$ lifting squares agree by commutation with the transitive
+permutation group, and their even number cancels. In particular
+\[
+ \lambda=\sum_{i\text{ fixed}}q'_i
+         =\sum_{i\text{ fixed}}q_i
+\]
+on the \emph{whole} $E$; the number $f$ is even. The first equality
+uses $z=(\prod c_O)(\prod_{i\text{ fixed}}z_i)$ and the second
+uses the common inverse-extension square at each fixed factor.
+Put $d=\dim\langle1+q'_i:i\text{ fixed}\rangle$, with functions
+evaluated on all of $E$. The center of $J$ is constant on each orbit,
+so \eqref{roundsixa6derivative} gives
+$\rk Z\le f+q-d$. Altogether
+\begin{equation}\label{roundsixa6orbitbound}
+ \rk E\le h-d+9f/2+7q+p+5u.
+\end{equation}
+
+If the full $\lambda$ is zero, inverse transport again finishes the
+proof. Suppose it is nonzero. If $\lambda|_{E_0}\ne0$, apply
+\eqref{roundsixa6formlemma} to all six restricted square functions.
+Each nontrivial orbit supplies at most one additional derivative
+function beyond those on the fixed factors, so $h-d\le2+q$.
+Equation~\eqref{roundsixa6orbitbound} is then at most
+$2+9f/2+8q+p+5u$.
+If $\lambda|_{E_0}=0$, apply the form lemma on the whole $E$ only
+to the fixed factors. Each nontrivial orbit contributes at most two
+SO(3) image ranks, giving $h-d\le2+2q$ and the bound
+$2+9f/2+9q+p+5u$. The only profile where this estimate exceeds
+thirty is $(f,q,p)=(2,2,2)$. There the two fixed $q_i$ agree on
+$E_0$, so their combined restricted support has dimension at most
+two. On the whole $E$, the two functions $1+q'_i$ are independent:
+their sum is the nonzero $\lambda$, and each is one at zero.
+Thus $d=2$, $h-d\le2q$, and the bound improves to $29+5u$.
+The case $f=0$ has $\lambda=0$ and was already treated.
+
+The complete possible orbit-size lists are
+$1^6$, $2\,1^4$, $2^2\,1^2$, $4\,1^2$, $2^3$, and $4\,2$.
+Use $p\le\sum_{|O|>1}\log_2|O|$ in each. The two nonzero-square
+bounds just proved are at most $30+5u$ on every list.
+This covers inner twists of the permutations as well as pure
+coordinate permutations.
+
+Finally, $E_8$ spectator permutations cause no increase beyond
+$5u$. On their permutation kernel, an even spectator orbit has
+zero total anomaly and is determined by one ordinary elementary
+$E_8$ projection of rank at most nine. Remove those orbits and
+apply the preceding proof to the remaining fixed spectators; the
+permutation quotient costs at most $s$ on an orbit of size $2^s$.
+The inequality $9+s\le5\cdot2^s$ gives the claimed allowance.
+The already verified adapted-transport witnesses attain $30+5u$,
+which proves \eqref{roundsixa6answer}.
+
+The producer \path{scripts/round6_e8_purea.py} records the three
+rows, the full glue and component calculation, the OR-pair
+classification, and every permutation profile. The independent
+verifier reconstructs the discriminant annihilator by rational
+pairings, checks the OR-function argument in a larger ambient
+space, and enumerates the six-point elementary permutation groups.
+The arithmetic certificates retain the stated compact-group,
+master-bound and regular-orbifold theorems as explicit inputs.

@@ -1,0 +1,272 @@
+# K21 work list
+
+- [x] Recover K21 files and inspect the K1–K20 conclusions and current Lean status.
+- [x] Identify and reuse K2/K3's modular-character results and unresolved integral problem.
+- [x] Correct the twisted-twining normalization and state the precise hypotheses.
+- [x] Test the integral modular constraints in explicitly restricted symmetry classes beyond K3's charge-16 searches.
+- [x] Prove a precise new reduction: the unsymmetrized charge-24 Fourier normal form and bounded low-weight integer data.
+- [x] Check the result against E8 characters and the available Leech/Barnes–Wall benchmark data, with scope stated explicitly.
+- [x] Write RESULT.md, reproducible scripts, and exact verification evidence.
+- [x] Prove the exact rank-16 exclusion under O(H^5) x O(H^5) x O(H^6) symmetry.
+- [x] Complete the final consistency audit and update final_message.md.
+
+Research remaining (not claimed completed): unrestricted integer feasibility at ranks above 5c/8; the uniform sharp inequality; VOA reconstruction or an actual counterexample.
+
+Current round:
+
+- [x] Re-read the charge-24 normal form, restricted certificate, scripts, and saved evidence.
+- [x] Test projections that preserve integrality at the prime 2, including odd-order orthogonal subgroups.
+- [x] Construct an exact signed integral rank-16 vector and check both the normal form and all seven original modular equations; this rules out lifting the positivity-free congruence exclusion.
+- [x] Sharpen the unrestricted positive bound to 0 <= p(a) <= 32 using positive definiteness.
+- [x] Prove the exact all-order vacuum inequality 24 v(0) + w >= 2048, and the sharper all-order positive identity/cone R + 2 S1 >= 0.
+- [x] Prove the exact all-order odd inequality 44 z + w_o >= 62 p using theta duplication and a fourteen-to-one partition injection; remove the remaining infinite positivity test at ranks 16–21.
+- [x] Eliminate the integral constant correction modulo N before positive searches; calibrate on the genuine rank-15 cube and rank-10 square.
+- [x] Prove isotropic contraction: a positive exclusion at rank 16 would cover ranks 17–21; record the signed tensor consequence at c=32, r=21.
+- [x] Reconstruct signed integral rank-21 data and verify both formulations exactly; contraction rules out positivity-free congruence exclusions throughout ranks 16–21.
+- [x] Verify an all-order positive rational vector with integral sums on the original 27 orthogonal orbits, showing that this orbit-sum relaxation is insufficient.
+- [x] Derive and calibrate the positive charge-12 factor construction; test initial rank-eight models without claiming unrestricted infeasibility.
+- [x] Verify the simple bounded nonnegative p example with signed higher coefficients, in both modular formulations.
+- [x] Prove an exact exclusion for all 576 independent one-plane/three-plane coefficients under C3^16, without coordinate permutation symmetry.
+- [x] Reduce every integral positive C3^16 model to 48 odd incidence rows and two degree profiles; exclude the all-eight profile via an explicit triply even code and the published length-48 bound.
+- [x] Exclude the remaining fifteen-eight/one-forty profile; prove the full C3^16-invariant positive rank-16 exclusion without a support cutoff.
+- [x] Construct and independently check positive rational data with integer coefficient sums on every C3^16 orbit; this also defeats naive odd-order orbit-sum projection.
+- [ ] Search the remaining positive problem using the mass bound and exact Fourier inequalities.
+- [ ] Resolve unrestricted rank 16 by an exact obstruction or a twice-verified positive integral character vector.
+- [ ] Treat ranks 17–21 and determine the charge-32 consequence.
+- [x] Update the proof documentation and reproducible exact verification evidence; leave the unrestricted resolution explicitly open.
+
+Unrestricted-feasibility continuation:
+
+- [x] Recheck the normal form symbolically and on individual labels; confirm that the saved bound is already `p <= 32`.
+- [x] Add an integer construction-search driver with exact reconstruction of a nonnegative constant correction and independent binomial-expansion checks of all seven modular equations; calibrate on the rank-15 cube.
+- [x] Test permutation models that distinguish the three nonzero symbols in each anisotropic plane, and models on even subsets of 33 coordinates; retain solver statuses without treating them as certificates.
+- [x] Record a completely bounded unrestricted ILP, including the equivalence of the constant correction to a congruence modulo `N`.
+- [x] Prove the unrestricted bound of 48 on the `p` mass of every maximal-singular coset, and verify the exact integer hull of each odd-sector inequality at ranks 16–21.
+- [x] Prove the integral local-to-global positive-definiteness lemma and use it to sharpen the unrestricted bounds to `p <= 38-r` (22 at rank 16); verify the excluded branches and constructive local witnesses exactly.
+- [x] Apply the inherited cone under isotropic contraction to bound every nonsingular affine flat; prove `p(a)+p(b)<=23` for orthogonal nonsingular pairs at rank 16 and that at most 32 labels can have `p>=12`.
+- [x] Build a charge-12 factor search retaining all 65,536 individual labels at rank 8; verify the half-Fourier formulation and symmetry breaking on the known rank-6 factor by independent exact transforms and all four polynomial equations.
+- [x] Compress that factor model to 263,424 integer variables, calibrate again, and run unrestricted-factor and binary row-zero construction searches without claiming exclusions from time limits.
+- [ ] Exploit the new cuts and the individual-label factor formulation to obtain a verified point or a complete obstruction.
+- [ ] Produce an unrestricted exact certificate or a positive integral vector verified by two independent programs.
+
+Rooted-projection continuation:
+
+- [x] Replay the exact bounded-ILP, constant-correction, contraction, and multiplicity-cut checks in `instrMCPdev`.
+- [x] Implement and calibrate an affine Fourier projection for individual-label charge-12 factor discovery; complete two 300-second searches without a verified point.
+- [x] Implement necessary integer orbit-sum projections fixing a maximum-p label by a full-group isometry, retaining individual integer coefficients on a hyperbolic subspace.
+- [x] Verify feasible rank-one and rank-two rooted projections by integer-sum and independent rational-value Fourier calculations; these projections do not decide unrestricted integrality.
+- [x] Complete a 1,800-second individual-label factor ILP search with linearization enabled; retain its time limit as an undecided result (peak RSS 1.35 GB).
+- [x] Check all 22 maximum-p branches of the rank-one rooted projection and the binary rank-two projection; independently verify 25 rational witnesses against all seven polynomial equations.
+- [x] Run the rank-three rooted necessary projection; record its 300-second time limit without an exclusion.
+- [x] Calibrate coordinate-permutation charge-12 factor models on the full rank-six table and test rank-eight models, without promoting numerical statuses to certificates.
+- [x] Produce a seven-node exact branch certificate for the 15-rotated-plane/one-free-plane construction class; check it independently using finite residue sets.
+- [x] Apply the inherited affine-flat cuts directly to rotated-plane orbit values and mixed free-coordinate flats; independently verify their totally singular embeddings.
+- [x] Complete a 120-second exact branch test with two individually labelled planes; preserve its 1,346-node partial tree as incomplete, not an exclusion.
+- [ ] Decide unrestricted rank 16 with an independently checked exact certificate or twice-verified positive integral vector.
+
+Full-group frame continuation:
+
+- [x] Replay the bounded unrestricted ILP and exact constant-correction checks in `instrMCPdev`.
+- [x] Implement the pointwise-stabilizer orbit partition for arbitrary independent nonsingular frames, retaining individual coefficients on their entire span and integer sums elsewhere.
+- [x] Enumerate all 1,044 full-orthogonal-group classes of unordered independent seven-frames; certify the catalog by exact graph isomorphism and two independent Burnside calculations.
+- [x] Prove that every possible solution contains a positive seven-frame, including a maximum-p label; no symmetry invariance is assumed.
+- [x] Independently enumerate all 40,320 isometries of the split six-dimensional test space and check all seven frame types of dimensions one through three, including their actual stabilizer orbits and Fourier sums.
+- [x] Implement necessary frame ILPs with the constant correction and verify the first positive rational projection against all seven original modular equations in a second program.
+- [x] Extend the complete frame catalog to all 12,346 eight-frame classes by exhaustive vertex augmentation and exact canonicalization.
+- [x] Prove and verify the unrestricted cut `dim span(supp p) >= 14` by nonnegative exact Fourier row combinations, including both radical cases and both Arf types.
+- [x] Strengthen the unrestricted support-span bound to 16: exclude both nondegenerate dimension-14 types and all dimension-15 radical types by exact Fourier SOS and 28 integer-moment branches; independently replay every certificate.
+- [x] Enumerate all 409 support-subspace isometry classes of `O^+(32,2)` and independently check representatives by their Gram ranks and quadratic Gauss sums; exactly exclude 268 classes and retain 141 open classes.
+- [x] Write and independently audit an exact 409-branch full-group ILP cover, retaining all original sector variables and the integral constant correction; encode exact support span by finite integer linear inequalities and attach all 268 exact closures.
+- [x] Independently audit the subspace classification on every one of the 2,825 subspaces of `F2^6`, obtaining exactly 19 full-group orbits via explicit isometries.
+- [x] Exclude the nondegenerate plus dimension-16 class by the exact integral residual norm identity; retain four open dimension-16 classes.
+- [x] Exclude the nondegenerate minus dimension-16 class by a residual Fourier identity, the exact four-bin 32-weight contradiction, and seven integer-moment branches; independently replay the proof, leaving three open dimension-16 classes.
+- [x] Exclude the dimension-16 singular-radical minus-quotient class by an exact variance cut over 1,077 local patterns; independently check all 11,814 ordered patterns, leaving two open dimension-16 classes.
+- [x] Derive the seven possible masses and the sharper `p<=11` bound conditional on support dimension 14 or 15.
+- [x] Test both dimension-14 support-subspace classes modulo 65536 with the integral constant correction and odd-order averaging; record feasible congruences without a positivity claim.
+- [x] Implement an individual-label butterfly ILP on all 16,384 points of each dimension-14 support class, with independent dense integer-transform candidate verification and an explicit pending constant-correction check.
+- [x] Complete both 300-second dimension-14 searches without candidates; retain the time limits only as provenance, superseded by the exact dimension-14 proofs.
+- [x] Implement and calibrate a shared radix-16 integer Fourier circuit for all 65,536 individual labels in each smallest open support class.
+- [x] Recover from the solver setup memory stop by disabling preprocessing; complete a 180-second individual-label run below 2.1 GB, without using its time limit as an exclusion.
+- [x] Complete 180-second individual-label searches of the singular-radical plus and nonsingular-radical dimension-16 types; record time limits without candidates, at peaks below 2.46 GB.
+- [x] Prove and independently check the no-weight-64 cut for every support class with positive complement rank; retain both possible quadratic direction types and add the resulting exact Fourier gap to the individual-label models.
+- [x] Strengthen small totally singular-direction affine-flat masses to 15 in those support classes; exclude weight128 by pair/triple polarization and obtain the exact Fourier gap `Fp<=mass-384` on nontrivial support characters.
+- [x] Record both enlarged gap-model memory stops below 3.03 GB without exclusions; add fixed-mass branches that impose the new gap as variable domains and capture the executed source hash at startup.
+- [x] Complete all seven fixed-mass discovery models for each of the two remaining dimension-16 types, with no candidates and peaks below 1.86 GB; preserve all fourteen time limits as undecided outcomes.
+- [x] Audit the exact 409-branch cover, all attached certificates, all result hashes, the original constant-correction specification, and the process-memory records in `instrMCPdev`.
+- [ ] Complete and audit the seven-frame projection sweep, recording any surviving classes as requiring integral lifts.
+- [ ] Refine surviving classes while preserving individual integrality; obtain an unrestricted exact decision.
+- [x] Close the two remaining dimension-16 radical types with exact rational Farkas certificates for all 287 moment branches; independently check every ordered local pattern and the Fourier identities. The support-span minimum is now 17, with 270 closed classes and 139 open classes.
+- [x] Extend the moment certificates to every alternating-rank-14 support type, prove congruence completion for radical dimension at least seven, and independently audit the resulting 294 exact closures. All 115 open classes have alternating rank at least 16.
+- [x] Derive the norm-one quadratic-support obstruction and recursive two-row congruence cuts: in the uniform Fourier cone, nonsingular flat masses in dimensions 0 through 5 are at most 11, 12, 13, 14, 15, 16.
+- [x] Independently audit 227 partial mass/origin certificates for the three dimension-17 types, including the residual Fourier identities on all 65,536 quotient points; retain all three classes as open.
+- [x] Test six small dimension-17 construction models with all radical coordinates retained, and test dyadic feasibility of ten surviving joint-moment systems; obtain no character candidate and no further unrestricted exclusion.
+- [ ] Strengthen the surviving dimension-17 joint sum/difference moment systems, including integer histogram feasibility and additional code-weight constraints.
+- [x] Construct and independently verify nonnegative integer histograms in surviving plus/minus joint-moment systems, including all 1,265 nonnegative integral MacWilliams coefficients; record that these are necessary projections without label lifts.
+- [x] Add the common-neighbor bound for large-fibre cliques and independently verify 136 exact dual branches closing dimension-17 plus mass 1264; retain 115 support classes as open.
+- [x] Supersede the former `k=11, ell=0, heavy8=0` plus projection with exact stronger-flat exclusions. Histograms remain necessary projections, not character vectors.
+- [x] Strengthen the norm-one flat argument with inherited `z>=p`, yielding uniform-cone flat bounds 9, 10, 11, 12, 13, 14, 16 in dimensions 0 through 6 and pointwise `p<=9`.
+- [x] Independently verify 30 further exact joint-moment certificates closing dimension-17 plus masses `k=11,12,13`; the earlier `k=11` projection is superseded. The plus type now requires `14<=k<=28`.
+- [x] Complete three 120-second nonsymmetric searches on all 131,072 labels of dimension-17 supports; no candidate, no exclusion, peak below 169 MB.
+- [x] Independently replay the common-neighbor moment certificates excluding plus mass `k=14`; its remaining mass range is `15,...,28`.
+- [x] Prove the recursive triangle-free polar-graph cap of 116 on `P>=5` points and retain the unresolved `k=15` projection explicitly.
+- [x] Emit and independently replay exact coloring/branch certificates for the small common-neighbor graphs, improving the bounds at clique sizes 8, 9, 10 to 22, 18, 17. Check their spectral inequalities by rational positive-semidefinite elimination.
+- [x] Independently check all 537 nested-threshold moment leaves excluding plus mass `k=15`; the remaining plus range is `16,...,28`.
+- [x] Prove the norm-two quadratic-sign lemma using the ADE reduction and independently verify all 29,212 even length-eight codes, including 2,760 explicit binary contradictions. Strengthen uniform-cone flat bounds to 8, 9, 10, 11, 12, 13, 16.
+- [x] Apply the norm-two flat bounds to close plus masses `k=16,17,18` and independently replay all 125 new dual leaves; the plus type now requires `19<=k<=28`.
+- [x] Prove the full-group radical-origin normalization and the weight-32 intersection exclusion; verify the new signed even-restriction Gauss identity independently on all 65,536 quotient labels.
+- [x] Exactly exclude the dimension-17 nonsingular-radical support class with 2,230 independently replayed mass/origin branches. Update the full 409-branch cover and pass its audit at 295 closed / 114 open.
+- [x] Complete a new 60-second all-131,072-label construction search at plus `k=19,p<=8`, below 140 MB, without a candidate or exclusion.
+- [x] Check stronger necessary integer histograms at plus `k=19,ell=1` and minus `k=10,ell=1`, including all 2,417 and 1,265 MacWilliams coefficients. They remain without label lifts.
+- [x] Add support-specific integer orbit-sum projections with the full constant correction; independently verify all seven original equations for four rank-one/rank-two points. Complete initial rank-three time-limited searches below 819 MB without exclusions.
+- [x] Verify auxiliary norm-three sign examples of absolute mass 27 by two exact transforms, ruling out the naive mass-22 extension of the norm-two flat argument.
+- [x] Independently verify all 13,685 rooted hyperplane duals and eleven unrooted origin duals excluding plus mass `k=19`; the remaining plus range is `20,...,28`, with 295 closed / 114 open support classes.
+- [x] Prove and independently check the second-neighborhood triangle-free recurrence, improving the plus/minus `P>=4` caps to 109/125; retain the surviving next-mass projections explicitly.
+- [x] Choose a lexicographically maximal quotient root and independently verify 23,432 more root duals plus ten unrooted origin duals excluding plus mass `k=20`; the remaining plus range is `21,...,28`.
+- [x] Derive sixteen translated-pair Fourier identities and independently replay the complete 2,588-root cover excluding minus mass `k=10`, with the unrooted `ell=0` certificate; the remaining minus range is `11,...,15`.
+- [x] Replace dense pair-dual solves that hit the imported 1 GB guard with a bounded column exchange, checking every original integer column before accepting any certificate.
+- [x] Add common-dual root groups and a coarse maximum-P cover, with an independent root-by-root right-hand-side check and automatic splitting when a common dual does not close a group.
+- [x] Buffer large integer column tables in temporary K21 files; verify exact row roundtrips and independently replay a 128,277-column certificate. Keep affected processes under an explicit 2.5 GB guard.
+- [x] Independently replay the complete grouped/paired covers excluding plus masses `k=21,22,23` and minus mass `k=11`, and pass the full-group audit at 295 excluded / 114 open classes.
+- [x] Derive the eight translated-code-cell inequalities and all pairwise intersection-weight32 exclusions; check the coefficient identities and compare the discovery filter with 8,400 independent cell enumerations.
+- [x] Extend joint and translated-pair moments to a two-dimensional singular radical, retaining the omitted-slice variance bound; independently verify the complete plus dimension-18 mass `k=10` exclusion and leave the surviving minus projection open.
+- [x] Close plus dimension-17 masses `k=24,...,28` and minus masses `k=12,...,15`; independently replay 140 grouped origin covers and assemble both complete support-class exclusions.
+- [x] Regenerate and independently audit the 409-branch full-group cover at 297 excluded / 112 open, proving support span dimension at least 18.
+- [x] Independently replay the dimension-18 singular-radical upper mass exclusions (plus `k>=29`, minus `k>=18`) and the stronger global radical-slice variance bounds, retaining surviving projections explicitly.
+- [x] Independently verify the nondegenerate dimension-18 rooted/pair certificates excluding plus `k=56,...,64` and minus `k=38,...,64`; retain the lower masses and all 112 support classes as open.
+- [x] Extend the exact symplectic triangle-free bound to 170 in dimension 18 and replay the strengthened nondegenerate models; record that the certified mass ranges are unchanged.
+- [x] Independently replay the dimension-18 nonsingular-radical origin/root certificates excluding every mass `k=28,...,32`; record the guarded memory stop and successful fresh-process recovery.
+- [x] Check nonnegative integer pair histograms in six surviving nondegenerate dimension-18 cases; preserve their status as projections without individual-label lifts.
+- [x] Independently verify maximum-Fourier-value root covers excluding nondegenerate dimension-18 plus masses `k=42,...,55` and minus masses `k=34,...,37`; retain the lower masses as open.
+- [x] Derive all 21 parabolic translated quadratic identities and check 168 full-quotient correlations plus 9,000 direct code-cell comparisons; implement independent root-cover replay.
+- [x] Independently replay and assemble every parabolic dimension-18 origin at masses `k=26,27`, extending the complete mass exclusions to `k=26,...,32`.
+- [x] Independently replay the frozen two-dimensional singular-radical plus mass `k=24` cover.
+- [x] Add exact quadratic dual scans with checked integer bounds; replay and assemble the additional parabolic masses `k=10,24,25`, leaving `k=11,...,23` open.
+- [x] Independently replay all singular-radical plus mass covers `k=25,...,28`, and the parabolic mass `k=11`; update the exact mass ranges without claiming additional full support-class closures.
+- [x] Independently assemble the parabolic mass `k=23` exclusion and verify two four-slice leaves in the surviving `k=12,tau=0,ell=7` root; retain the incomplete root cover explicitly.
+- [x] Calibrate bounded implicit-pair discovery on 265,593 independently reconstructed columns and verify the four-slice transform, normalization, and sixteen-cell identities.
+- [x] Independently assemble parabolic mass `k=22`; verify the translated affine-three-flat cut, and retain the surviving four-slice leaf and its 60-second integer-search time limit without an exclusion.
+- [x] Assemble and audit the exhaustive integer-mass refinement of all five open dimension-18 support classes, preserving the original constant correction in every branch.
+- [x] Independently replay and assemble the parabolic dimension-18 mass `k=21` exclusion; narrow its remaining mass range to `k=12,...,20` without claiming a full support-class closure.
+- [x] Derive and independently verify the stronger symplectic triangle-free bounds 96, 126, 160 in dimensions 14, 16, 18, including radical-line extensions and 7,945 finite graph checks.
+- [x] Independently exclude the formerly surviving parabolic four-slice leaf `(0,1,0;0,1,0)` with the root-neighbor count, screening 9,028,033 ordered pairs exactly; retain the incomplete root cover explicitly.
+- [x] Independently exclude the next parabolic four-slice leaf `(0,1,0;0,1,1)` and the complete nondegenerate plus masses `k=10,11`; retain plus `k=12,...,41` and all 112 full support classes as open.
+- [x] Prove the exact symplectic triangle-free graph maxima 17 and 25 in dimensions six and eight by full stabilizer orbit covers and 67,256 independently replayed branch nodes; check matching witnesses and rational spectral SOS identities.
+- [x] Independently propagate the finite graph bounds to 88, 117, 150 in dimensions 14, 16, 18, including radical-line extensions; retain surviving nondegenerate projections without exclusions.
+- [x] Test restricted odd-order dimension-18 construction models; retain solver statuses as provenance and require full verification of any future candidate.
+- [x] Independently verify the refined grouped four-slice origin certificates; assemble all 579 admissible cases for the first surviving parabolic root, retain missing cases explicitly, and refresh the full-group audit at 297 excluded / 112 open.
+- [x] Close every one of the selected parabolic root's 579 cases across all 37 origins by independent exact replay; freeze its receipt dependencies and resume the remaining maximum-P roots without treating one root as a mass exclusion.
+- [x] Independently replay the refined complete root covers at parabolic `k=12,tau=0,ell=7,8`, assemble the entire mass exclusion, and pass the full-group audit with parabolic mass range `13,...,20`.
+- [x] Extend refined neighbor counts to the two-dimensional singular radical; independently check twelve full-quotient transforms, 42 translated correlations, and 208 partial root exclusions while retaining both surviving origins.
+- [x] Independently replay all remaining parabolic `k=13` origin covers and assemble the full mass exclusion; retain `k=14,...,20` and all 112 support classes as open.
+- [x] Independently replay 39 of 58 origins for the selected parabolic `k=14` root, covering 4,736 of 6,228 root-extra cases; retain its incomplete root cover explicitly.
+- [x] Exhaustively check the accelerated sixteen-cell filter on 215,048 ordered spectral pairs and calibrate bounded dyadic dual discovery against 265,593 independently reconstructed columns; retain independent exact certificate replay.
+- [x] Prove the weight-64 intersection multiplicity-one cut using the ADE spectral reduction; independently check all 278 sign tables and 170 integral repetition cases, without excluding mass-64 intersections themselves.
+- [x] Apply and independently replay the mass-64 incidence rule on three four-slice leaves and the aggregate parabolic root `(0,3,4,6)`; exclude that full root while retaining the next root `(0,3,4,7)`.
+- [x] Independently replay all sixteen leaves at the first mass-14 four-slice origin, checking 195,512,400 ordered pairs; retain its separate incomplete root assembly without a mass claim.
+- [x] Independently replay the mass-64 incidence cover excluding all 1,577 parabolic roots at `k=16,tau=0,ell=9`, using 406 exact duals and 199,689,769 ordered-pair checks; retain the other mass-16 origins.
+- [x] Independently replay further four-slice incidence and individual-component neighbor leaves; verify the slice involution and close all sixteen cases at the selected mass-14 origin `(0,1,1)`.
+- [x] Prove and independently check the further lexicographic origin normalization, reduce the selected root cover from 5,268 to 4,868 canonical cases, and replay its first new unpaired dual without claiming a root or mass exclusion.
+- [x] Calibrate broader implicit-pair column exchange against all 265,593 independently reconstructed columns under the 2.5 GB process guard.
+- [x] Prove the minimum-mass cell affine-flat lemma and independently check 680 polarization identities, 7,561 cell masks, and 120,000 affine-hull comparisons; include all fifteen three-word restrictions of four-word cells.
+- [x] Independently replay all 24 cases at canonical origin `(0,2,0)` for the selected mass-14 root; assemble 3,694 of 4,868 cases across 42 of 58 origins, retaining the root and mass as open.
+- [x] Refresh the complete full-group audit after the canonical-origin and minimum-cell changes; preserve 297 excluded / 112 open support classes and the original constant correction.
+- [x] Independently compare 80,000 known-zero affine-hull patterns and implement the corresponding additional minimum-cell cut with separate certificate domains.
+- [x] Independently replay the first minimum-cell and known-zero duals and additional larger-origin leaves; extend the canonical root cover to 3,800 of 4,868 cases, including eight involution images, without a full-root exclusion.
+- [x] Prove the orthogonal-anchor exclusion for minimum mass-16 cells; check 8,192 polarization cases, 960 own-character identities, and 1,600 independent spectral-pair comparisons. Retain the aggregate surviving root explicitly.
+- [x] Calibrate exact zero/equal/opposite field compression in the implicit-pair oracle on 4,290 products and all 265,593 original columns; retain independent certificate replay.
+- [x] Prove that a mass-32 three-word cell contained in an occupied anchor's perpendicular space has multiplicity one at that anchor; check 278 sign spectra, 74 integral repetition cases, 128 polarization cases, and 16,000 independent local/pair filter comparisons.
+- [x] Calibrate progressively batched exact pair pricing against all 265,593 original columns, and add nearby-leaf discovery warm starts with an exact full-domain scan and fallback to the original model.
+- [x] Calibrate optional BLAS discovery hints against all 265,593 original columns; check every proposed violation with integers and require a complete integer pricing pass plus independent replay before accepting a certificate.
+- [x] Independently replay all eighteen canonical `(0,2,2)` representatives, close its full 36-case involution cover, assemble 3,948 of 4,868 cases across 43 origins, and pass the complete full-group audit.
+- [x] Replay and assemble the anchored mass-32 searches, fixed-anchor certificates, and completed `(0,2,1)` and `(0,4,0)` searches; refresh dependent audits.
+- [x] Independently replay all 32 cases at `(0,2,1)` and 271 fixed-anchor duals, extending the canonical assembly to 4,201 of 4,868 cases across 44 origins; retain the root, mass, and support class as open.
+- [x] Check the independent canonical pair checker's explicit six-field formula on 12,800 integer products; keep older frozen checkers unchanged and retain direct fixed-anchor cell verification.
+- [x] Finish the updated canonical replay, assemble 4,451 of 4,868 cases across 51 origins, and refresh the full-group audit at 297 excluded / 112 open support classes.
+- [x] Finish the incremental canonical replay of later completed and frozen leaves, assemble 4,790 of 4,868 canonical cases across 57 origins, and refresh the dependent assemblies and audit.
+- [x] Extend orthogonal minimum-cell and anchored mass-32 discovery cuts to the two-dimensional singular-radical half-fibres; replay the unpaired certificates and retain the surviving plus/minus paired projections explicitly.
+- [x] Prove and independently check a further root-triple tie-break after the canonical slice origin at `tau=d=0`, with 960 basis shears, 360 orbit normalizations, and 15,760 pair comparisons; leave existing certificate domains unchanged.
+- [x] Apply the root-triple normalization to a separate 4,372-case domain and independently replay its first certificate on 428,512,640 ordered pairs, preserving all older certificate domains.
+- [x] Assemble 4,013 of 4,372 further normalized cases across 51 origins with refreshed canonical receipts; independently verify the first tied-root certificate and launch the remaining `(0,5,4)` cases.
+- [x] Prove simultaneous maximal-origin and tied-root normalization; independently check 36 complete small orbits, 158 local root comparisons, and 576 shear comparisons, with a separately scoped discovery flag.
+- [x] Independently replay 428 duals over 156,839,387 ordered pairs, reducing all 1,140 aggregate roots at `k=14,tau=0,ell=7` to exactly `(0,3,4,7)` and `(1,3,4,3)`; verify the separate finite origin assembly and refresh the full-group audit.
+- [x] Complete the first mass-14 origin-7 root cover and use its exact exclusion to certify the second root; complete the entire origin while retaining the other mass-14 roots explicitly.
+- [x] Independently replay all five mass-14 aggregate root domains: 4,761 of 4,781 roots excluded by 1,798 exact duals and 457,585,842 pair checks; assemble all twenty remaining roots explicitly and refresh the full-group audit.
+- [x] Prove the full-group transvection implication from certified aggregate-root exclusions; independently check 320 basis transformations, 48 normalized transforms, and 12,000 pair patterns.
+- [x] Independently replay eight further mass-14 root duals over 1,311,877 ordered pairs, complete the `ell=11` origin, and assemble the twelve remaining roots; retain mass 14 and all 112 support classes as open.
+- [x] Test a further acyclic round of certified-root implications, replaying every premise independently; retain its surviving aggregate projections explicitly.
+- [x] Independently replay all five mass-15 aggregate domains: 5,535 of 5,564 roots excluded by 1,771 duals and 523,039,443 ordered-pair checks.
+- [x] Independently exclude fourteen more mass-15 roots using certified-root implications, check 3,430,138 additional ordered pairs, and complete its `ell=8` origin; retain fifteen roots explicitly.
+- [x] Independently replay the final 47 first-root leaves over 19,575,298,647 ordered pairs, freeze the complete 4,372-case cover across 58 origins, and retain the completed assembly unchanged.
+- [x] Independently exclude the second origin-7 root using the first-root proof and 225,549 exact pair checks; assemble all 1,140 aggregate roots and refresh the full-group audit.
+- [x] Independently exclude two further mass-15 roots using tied-type implications, leaving thirteen aggregate roots; retain all full masses and support classes as open.
+- [ ] Close the two remaining aggregate mass-14 roots and four remaining mass-15 roots after the first cell-mass implication sweep; full masses and support classes remain open.
+- [x] Independently replay common unpaired duals on base-column supersets, checking every negative column against each leaf's declared filters, and retain a separately scoped grouped receipt.
+- [x] Independently verify 6,750 actual-label pair comparisons and 6,750 local patterns for simultaneous tied-root and origin-preserving-shear cuts; implement a separately scoped `--root-orbit-pairs` certificate domain.
+- [x] Supersede the incomplete second-root fine cover with a complete aggregate exclusion; stop redundant discovery and replay without promoting their unfinished cases.
+- [x] Independently replay the first 594 of 4,156 finer cases for mass-14 `ell=8` root `(0,3,4,6)`, closing eight origins including both smallest ones; retain its incomplete cover explicitly.
+- [x] Independently replay the complete mass-20 aggregate scan: 8,350 of 8,371 roots excluded by 1,184 duals and 384,791,042 ordered-pair checks.
+- [x] Independently exclude five further mass-20 roots using 1,180,798 exact ordered-pair checks, retaining sixteen survivors and the full mass as open.
+- [x] Replay the full aggregate scans at masses 16 through 19; close all 120 origins of parabolic mass index 17 using four final exact implication duals.
+- [ ] Close the remaining parabolic mass indices 14, 15, 18, 19; these partial mass covers still leave the support class open.
+- [x] Exclude the selected mass-14 `ell=8` root by a complete independently checked aggregate certificate, superseding its unfinished fine cover without promoting unverified leaves.
+- [x] Independently replay 1,569 of its 4,156 cases across 21 origins, including 2,160,936,174 ordered-pair checks; refresh the full-group audit without claiming a complete root or mass exclusion.
+- [x] Add discovery scheduling for checked missing cases and exhaustive unpaired scans; preserve complete declared certificate domains and the existing independent replay.
+- [x] Calibrate neighboring-dual discovery hints and invalid-hint recovery independently on all 265,593 materialized columns, retaining full integer pricing and independent replay.
+- [x] Independently replay 12,455 of 12,508 mass-19 aggregate roots and fifteen implication duals; close its `ell=10` origin and retain 38 aggregate roots explicitly.
+- [x] Prove the affine-two-flat mass-32 anchor lemma; independently check 32,768 graph patterns and 16,384 ordered-fibre hull comparisons. Keep the new aggregate cut in separately named certificate files and its own checker.
+- [x] Calibrate the anchor-hull checker on 225,549 pairs of an existing proof and test all 77 aggregate survivors at masses 14, 15, 19, and 20; retain every tested survivor without a new exclusion.
+- [x] Replay and assemble 3,828 of the mass-14 origin-8 root's 4,156 cases across 49 of 54 origins; retain 328 missing cases and pass the full-group audit at 297 excluded / 112 open classes.
+- [x] Complete and freeze all 2,458 fine cases across 40 origins for mass-14 `ell=10` root `(0,3,4,4)`; independently test its implication feedback and retain `(1,3,4,4)` as the only remaining root at that origin.
+- [x] Extend the mass-14 origin-8 fine assembly to 3,918 of 4,156 cases and create the origin-9 assembly at 2,027 of 3,656 cases; keep both roots and the full mass explicitly open.
+- [x] Independently replay 11,172 of 11,237 roots at all six mass-18 origins and sixteen implication duals; complete all 2,174 roots at origin 9, retain 49 aggregate roots across origins 10 through 14, and keep the full mass open.
+- [x] Independently check 550 singular-radical half-fibre hull patterns and 46,521 local norm patterns; reconstruct 46,821 paired columns and compare 74,340 discovery norm calculations, retaining both first surviving roots and zero new exclusions.
+- [x] Independently replay 4,762 of 4,779 mass-16 roots and eleven implication duals; complete origins 10 and 13 and retain six roots across origins 11 and 12.
+- [x] Assemble 1,580 of 1,584 cases for mass-15 origin-12 root `(1,3,4,4)`; retain four explicit surviving leaves, independently calibrate the fine anchor-hull and period filters, and record zero new exclusions from them.
+- [x] Prove the mass-64 orthogonal-anchor exclusion from the checked ADE spectrum; independently check 512 polarization cases, 16,000 pair patterns and 16,000 local rows, and calibrate the separate fine checker on 2,518,845 ordered pairs without claiming a new exclusion.
+- [x] Independently replay 15 new mass-64 anchor root certificates over 3,326,087 ordered pairs and one five-column model; integrate them into origin assemblies and pass the full-group audit while keeping every remaining full mass and support class open.
+- [x] Complete the first acyclic implication sweep using the 15 independently checked mass-64 anchor exclusions; retain every surviving projection and claim no further exclusion from that sweep.
+- [x] Independently reconstruct 27,380 singular-radical columns with matching full column hashes and 36,030 variance comparisons; replay 164 nondegenerate prefix-root certificates over 37,429 columns, retaining all tested full masses and support classes as open.
+- [ ] Extend mass-64 incidence cuts to the next parabolic root, other masses, and the nondegenerate and singular-radical support types.
+- [x] Recover the exact historical grouped receipt by its original SHA256, pin it read-only, snapshot subsequent grouped discoveries for independent replay, and pass the repaired full-group audit without changing completed proofs.
+- [x] Independently check 16,000 forced-period spectral patterns and calibrate 2,518,845 ordered pairs; replay the new receipt with zero exclusions and retain all four mass-15 fine survivors.
+- [ ] Independently replay aggregate and fine searches using the stronger mass-64 balance and common-period cut; accept only complete exact certificates.
+- [x] Prove the mass-64 balance/common-period condition, compare 24,000 local/pair patterns independently, and replay six aggregate root exclusions over 1,116,486 ordered pairs.
+- [x] Add explicit known-point lower bounds on Fourier cell masses; validate 840 actual labelled measures and 20,852 model columns, reject the first mismatched aggregate discoveries, and rerun with the corrected type-field adapter.
+- [x] Independently replay 74 corrected cell-mass root certificates over 15,112,181 ordered pairs, close all of parabolic mass 16, and pass the refreshed full-group audit.
+- [x] Independently replay all four formerly surviving mass-15 fine leaves and the first mass-14 origin-9 leaf over 30,364,441 ordered pairs; retain their complete aggregate exclusions as the simpler root proofs.
+- [x] Independently replay nine additional cell-mass implication certificates, close the entire parabolic mass 20, and pass the refreshed mass and full-group audits.
+- [x] Reconstruct 26,954 singular-radical columns and exclude its first plus root; replay 159 nondegenerate prefix-root certificates while retaining all tested full masses as open.
+- [x] Test a second acyclic cell-mass implication round; retain its zero new exact separations and all remaining roots explicitly.
+- [x] Independently replay the new mass-14 `(1,3,4,2)` fine leaf over 7,358,836 ordered pairs; validate a twelve-case grouped origin and freeze all checked fine inputs by content hash.
+- [x] Add a separately scoped normalized root assembler for fine and grouped cell-mass certificates without extending normalized leaves by unsupported slice involutions.
+- [x] Independently replay 37 fine leaves over 300,043,855 ordered pairs and 2,704 grouped leaves; assemble 1,492/3,092 and 1,244/3,664 cases of the two mass-14 roots while retaining both as open.
+- [x] Prove and independently check multiplicity-three balance in mass-32 cells, including 26 character cancellations and 12,000 patterns; retain the tested difficult leaf and its inconclusive integer probe without an exclusion.
+- [x] Prove the combined transvection/shear normalization when the selected root attains its certified W cap; verify 320 basis transformations, 12 small orbits, 16,000 patterns, and a 7,816,180-pair calibration without a new exclusion.
+- [x] Add fast unpaired discovery, grouped partitions, and scheduling of checked missing cases; freeze inputs of completed leaves even while their origin discovery continues.
+- [x] Split the difficult mass-14 origin `(0,1,1)` leaf into `p<=2` and a secondary multiplicity-three anchor; independently replay the 6,270-column conditional certificate and all 26 secondary cases, closing the leaf without imposing maximality on an arbitrary anchor.
+- [x] Verify the heavy-anchor shear and transvection normalizations on actual labels; combine the new conditional cover with eleven checked transvection/shear leaves to complete all twelve cases of root `(1,3,4,3)` at origin `(0,1,1)`.
+- [x] Implement exact rational-basis Gomory discovery on the complete 6,350-column unpaired histogram and add 240 floor cuts; retain the surviving projection without an exclusion.
+- [x] Independently replay all 240 Gomory cuts and 1,552,680 coefficients; refresh the root assemblies at 2,742/3,092 and 3,220/3,664 cases and pass the full-group audit without a new support-class closure.
+- [x] Freeze partial root-assembly inputs as well as completed proofs, and refresh the mass-32 heavy-balance calibration over 7,358,836 pairs.
+- [x] Derive and check `sum h^2>=1794` from the complete `L=1` origin exclusions; retain both stronger aggregate projections without a new exclusion.
+- [x] Validate common paired duals on two three-case unions by independent leaf replay; extend the checked root assemblies to 2,769/3,092 and 3,249/3,664 cases, including the complete W=3 origin `(0,2,0)`.
+- [x] Add bounded grouped-pair scheduling and warm starts with full integer pricing and a fresh-model fallback; complete the first warm-started three-case discovery in four iterations under the process guard.
+- [ ] Independently replay subsequent common paired duals and complete the remaining fine origins; unchecked discoveries do not change any cover count.
+- [x] Independently certify the dimension-ten triangle-free bound 40 using a maximum-degree orbit cover, 137,644 branch nodes and the exact degree-moment inequality; calibrate on dimension eight.
+- [x] Independently propagate the stronger dimension-ten bound to 61,86,115,148 in dimensions 12,14,16,18 with separately named immutable proof inputs.
+- [x] Recover the independently checked dimension-ten bound 39 and its propagated bounds 60,85,114,147; retain the saved aggregate searches as undecided.
+- [x] Add bounded-memory, streamed branch certificates and an independent set-based replay; calibrate the complete dimension-six bound 17 over 20 nodes and reuse all three completed dimension-ten bound-38 trees.
+- [x] Complete and independently replay all six bound-38 maximum-degree cases: 657,820 nodes, 522,753 adjacency pairs, and peak RSS below 77 MB. Prove the common-neighbor cutoff and propagate the checked bounds to 59,84,113,146.
+- [x] Add separately named fine projections using the streamed graph bounds and independently reconstruct all 12,665 columns, their multiset hash, and the exact right-hand side in the first calibration.
+- [x] Independently certify the next graph bound 37 over 611,814 nodes and propagate it to 58,83,112,145 without changing earlier proof inputs.
+- [x] Complete and independently replay graph bound 36 over 3,238,743 nodes at peak RSS below 104 MB; propagate it to 57,82,111,144 in dimensions 12,14,16,18.
+- [x] Independently replay the mass-14 root `(1,3,4,2)`, origin `(0,2,2)`, slice `(3,2,2)` certificate over 13,191 columns and 32,620,585 ordered pairs; assemble its complete origin in a separately frozen cover.
+- [x] Replay 105 transvection/shear leaves over 6,495,663,533 ordered pairs and refresh the corresponding partial root assembly to 3,314/3,664 cases; the root remains open.
+- [x] Recover and independently replay 223 ordinary fine leaves over 16,437,459,084 ordered pairs; refresh the other root to 2,890/3,092 cases, deduplicate the alternative origin-2 certificate, and pass the full-group audit at 297 excluded / 112 open classes.
+- [x] Independently replay the remaining ordinary leaves at origins `(0,4,3)` and `(0,4,4)`, reaching 244 leaves over 19,275,890,375 pairs and a 2,911/3,092-case cover with 43/47 origins complete.
+- [x] Independently replay 326 ordinary leaves over 23,483,223,819 pairs, complete origin `(0,3,1)`, and freeze the 2,993/3,092-case cover; retain the mass and support class as open.
+- [x] Replay 165 transvection/shear leaves over 14,231,580,859 pairs and assemble 3,374/3,664 cases; add optional wider discovery unions and per-origin scheduling locks without changing proof checkers.
+- [ ] Apply the stronger streamed graph bounds to remaining fine ILPs and independently check every complete-domain certificate; no floating status supplies an exclusion.
+- [ ] Finish grouped and paired fine covers for the two remaining mass-14 roots and four remaining mass-15 roots.
+- [ ] Apply the new identities and global radical-slice maximum bounds to the remaining dimension-18 and larger support classes, or lift a candidate with the full constant correction.
+- [ ] Strengthen the surviving alternating-rank-at-least-16 classes and decide unrestricted rank 16; partial mass separations alone are not class closures.

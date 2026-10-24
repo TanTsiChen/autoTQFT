@@ -1,0 +1,374 @@
+\subsection{A linear-anomaly spectator bound}
+\label{roundsixlinearcapacity}
+The stronger supplied master bound is useful here, not only its
+triply-even corollary. In its binary form it says
+\[
+ 8(\dim P+\dim I)\le5N
+\]
+when $P\le\mathbb F_2^N$ is doubly even, $I\le P$, and every
+intersection of a word of $I$ with a word of $P$ has weight divisible
+by four. This is the retained master-bound input in
+\path{inputs/COMBINATORIAL_CORE.md}, Section W. In particular, if
+$\operatorname{wt}/4$ is linear on a doubly-even code $D$, then
+polarization gives the required intersection divisibility for
+$P=I=D$, and
+\begin{equation}\label{roundsixe8linearcode}
+                    \dim D\le5N/16.
+\end{equation}
+
+Every elementary subgroup of $E_8^u:S_u$ on which the total cyclic
+anomaly is a linear function has rank at most $5u$. For an action
+preserving the factors, use the inherited function/translation
+dichotomy and induction. A function-model factor becomes the
+hyperbolic eight-space after imposing $t=0$, costing at most one
+dimension. Graph the restricted global linear anomaly as a new bit
+$z$. The resulting graph is a zero subspace for
+$q_+ + f_P + z$ on $H_8\oplus(P\oplus\mathbb F_2)$, where $P$ is
+the actual remaining-factor projection. A linear section onto the
+actual projection to $P\oplus\mathbb F_2$ identifies its restricted
+anomaly with a pulled-back quadratic form. Hyperbolic absorption produces
+a zero subspace $Q\le P\oplus\mathbb F_2$ of dimension at least the
+graph dimension minus four. Its projection to $P$ is injective,
+since $(0,1)$ has anomaly one. On that image $f_P$ is linear. Thus
+this branch costs at most five ranks and induction applies.
+If every projection has an anomaly translation, adjoin the supported
+translations. The total anomaly remains linear. The corresponding
+orthogonal representatives square to one: multiplying by the
+supported zero-anomaly center has zero derivative under a linear
+anomaly, whereas a quarter-turn representative would have derivative
+one. Anticommutation is consequently impossible as well. The sign
+code has the group rank, is doubly even, and has linear
+$\operatorname{wt}/4$; apply \eqref{roundsixe8linearcode}.
+
+For permutations, on the permutation kernel the equal local anomalies
+on every nonsingleton orbit cancel. The projection to the fixed
+factors still has linear anomaly. The usual orbit argument therefore
+gives $5f+\sum(9+s_j)\le5u$. In particular, if an actual projection
+$P$ to $E_8^u$ has quadratic anomaly of polar rank $2s$, then
+\begin{equation}\label{roundsixquadraticcapacity}
+                       \dim P-s\le5u.
+\end{equation}
+Indeed a maximal polar-isotropic subspace has dimension $\dim P-s$
+and its anomaly is linear, irrespective of its Arf invariant.
+
+\subsection{The exceptional $D_{16}^+$ factor with arbitrary $E_8$ spectators}
+\label{roundsixd16spectators}
+We have the sharp full-group bound
+\[
+ r_2^0(V_{D_{16}^+}\otimes V_{E_8}^{\otimes u})=10+5u
+ \qquad(u\ge0).
+\]
+The affine types distinguish the factors, so the full group is
+$\operatorname{HSpin}(32)\times(E_8^u:S_u)$. Permutation orbits in
+the spectator part are handled by $9+s\le5\cdot2^s$; it suffices
+to treat the spectator-preserving group.
+
+If the projective orthogonal square form $\mu$ of the semispin
+projection vanishes, adjoin its residual center. Function-model
+$E_8$ factors can be peeled at cost five by hyperbolic absorption
+and induction, leaving the known rank-ten semispin base. If all
+spectator projections use translations, adjoining their centers
+gives one triply-even sign code of length $32+16u$ and proves the
+bound directly.
+
+If $\mu\ne0$, the independent semispin center cannot belong to the
+anomaly-free product action: some projected quarter-turn would have
+its total anomaly reversed. Write the polar rank of $\mu$ as $2s$,
+let $\epsilon$ record its nonzero radical restriction, and put
+$d=2^{s+\epsilon}\mid32$. Restrict to the kernel of $\mu$ on the
+polar radical, at cost at most $2s+\epsilon$. The semispin sign
+multiplicities are divisible by $d$. Quotienting the scalar sign
+word embeds this restricted group into the compressed sign quotient
+times its actual spectator projection. No extra semispin central
+kernel is lost in this embedding.
+
+For $d=2$, the compressed words have even weight and the anomaly is
+$\operatorname{wt}/2$ on the length-16 even code modulo its all-one
+word. This is the hyperbolic 14-space; absorption costs seven, and
+$2s+\epsilon\le2$ gives at most $9+5u$.
+For $d=4$, the compressed quotient has dimension seven and its
+anomaly is the nonzero linear parity function. On an anomaly-free
+subgroup the actual spectator anomaly is therefore linear. Its rank
+is at most $5u$ by Section~\ref{roundsixlinearcapacity}; the sign
+kernel has dimension at most six. Restoring at most four ranks gives
+$10+5u$. For $d=8,16,32$, the compressed anomaly is zero; the bounds
+are respectively
+\[
+ (4-1)+6+5u=9+5u,\quad
+ (2-1)+8+5u=9+5u,\quad
+ (1-1)+10+5u=10+5u.
+\]
+This exhausts the real projective representation parameters. The
+independent semispin and $E_8$ equality actions attain the bound.
+It closes the four inner $E_8$ records $(p,a,b)=(0,0,2)$ at
+$t=5,6,7,8$; their targets are $D_{16}^+\perp E_8^{t-2}$.
+
+\subsection{The swap/two-$A$ enhancement with every spectator number}
+\label{roundsixswapaa}
+First strengthen the round-four joint affine bound to
+\begin{equation}\label{roundsixe7joint}
+ r_2^0(E_{7,\mathrm{sc}}^2\times(E_8^u:S_u))\le8+5u
+ \qquad(u\ge0).
+\end{equation}
+Use the inherited $T_7=t+q_+(\mathbb F_2^6)$ and
+$N_6=t+\operatorname{OR}_3$ with two free directions. In the
+$T_7+T_7$ case, the exceptional part is defective quadratic of
+singular index seven. Equation~\eqref{roundsixquadraticcapacity}
+therefore bounds the total by $7+5u$. For $T_7+N_6$, restrict the
+OR coordinates to a plane, costing at most one; the remaining
+defective quadratic form again has singular index seven, giving
+$8+5u$.
+
+For $N_6+N_6$, peel function-model $E_8$ factors at cost five by
+hyperbolic absorption. In the all-translation case, pass to the
+elementary inverse image in $\operatorname{Spin}(16)^u$, adding
+$u$ central ranks and preserving the anomaly. Represent the two
+OR blocks and their two free coordinates by the rank-five
+$\operatorname{Spin}(8)$ models from K7. The combined sign word has
+length $16u+16$, with each local weight divisible by four. The
+anomaly equation is
+\[
+              \operatorname{wt}(w)/4=t_1+t_2\pmod2.
+\]
+Consequently $\operatorname{wt}/4$ is a well-defined linear function
+on the projected sign code $D$: a zero sign word forces
+$t_1+t_2=0$. Equation~\eqref{roundsixe8linearcode} gives
+$\dim D\le5u+5$. The kernel of the sign map has at most $u+3$
+dimensions: the $u$ Spin(16) centers, the two Spin(8) centers, and
+the equal-$t$ direction. Subtracting the $u$ covering ranks yields
+$(5u+5)+(u+3)-u=8+5u$. This avoids any unproved short-code
+classification at lengths greater than forty. Spectator permutations
+are absorbed by the usual regular-orbit estimate, proving
+\eqref{roundsixe7joint} with the stated full permutation scope.
+
+The swap/two-$A$ orbifold has full inner group
+\[
+ E_{8,2}\times
+ ((E_{7,\mathrm{sc}}^2\times\operatorname{Spin}(5))
+                         /\langle(a,a,c)\rangle)
+ \times E_{8,1}^u,
+\]
+with only the already identified $E_7$ exchange and spectator
+permutations as components. The branching and scalar-kernel proof
+from round five is unaffected by the spectator number. Without
+the $E_7$ exchange, projection to $\operatorname{SO}(5)$ has
+elementary rank at most three, by the square-zero-set argument of
+round four. Its kernel is bounded by \eqref{roundsixe7joint}, giving
+$11+5u$ before the level-two $E_8$ factor.
+With the exchange, the two adjoint $E_7$ projections are determined
+by one of ordinary rank at most eight. Their kernel is
+$\mu_2\times\operatorname{Spin}(5)\times(E_8^u:S_u)$.
+The first two factors have a three-dimensional linear anomaly model
+with zero kernel of dimension two. The actual spectator projection
+must therefore have linear anomaly and contributes at most $5u$.
+The exchange adds one, giving $8+2+5u+1=11+5u$ again.
+The level-two $E_8$ ordinary bound nine proves the full upper bound
+$20+5u$, and adapted transport attains it. This closes the three
+remaining $(p,a,b)=(1,2,0)$ records with $u=2,3,4$.
+
+\subsection{The $D_{10}E_7^2$ enhancement with spectators}
+\label{roundsixd10e7}
+There is a second useful consequence of the master bound. If $D$ is
+triply even of length $N\equiv4\pmod8$, then $\mathbf1\notin D$.
+Take $P=D+\langle\mathbf1\rangle$ and $I=D$. Both required
+divisibilities hold, and the master bound gives
+\begin{equation}\label{roundsixshortcode}
+                16\dim D+8\le5N.
+\end{equation}
+In particular the maximum code dimensions at lengths $16u+20$ and
+$16u+36$ are at most $5u+5$ and $5u+10$, respectively.
+
+It follows, with anomaly cancellation retained, that
+\[
+ r_2^0(\operatorname{Spin}(20)\times(E_8^u:S_u))\le6+5u,
+ \qquad
+ \ell_2(\operatorname{Spin}(20)\times(E_8^u:S_u))\le7+5u,
+\]
+where $\ell_2$ denotes maximum elementary rank with linear cyclic
+anomaly. Function branches cost five by the preceding absorption
+arguments. In the all-translation branch, the Spin(20) and lifted
+Spin(16) signs give a code of length $20+16u$. For zero anomaly use
+\eqref{roundsixshortcode}; for linear anomaly use
+\eqref{roundsixe8linearcode}. The $u+1$ spin-center ranks minus the
+$u$ covering ranks leave exactly one additional rank. Permutations
+are again handled orbit by orbit.
+
+The K7 proof now extends to
+\begin{equation}\label{roundsixspin20e7}
+ r_2^0(\operatorname{Spin}(20)\times E_{7,\mathrm{sc}}^2
+                                  \times(E_8^u:S_u))\le15+5u.
+\end{equation}
+For $T_7+T_7$, the defective index seven plus the quadratic capacity
+$7+5u$ gives $14+5u$; for $T_7+N_6$, the plane restriction costs
+one more. In the $N_6+N_6$ all-translation branch, the unappended sign
+code has length $36+16u$ and linear $\operatorname{wt}/4=t_1+t_2$.
+Its dimension is at most $11+5u$ by
+\eqref{roundsixe8linearcode}. Its kernel has at most $u+4$ ranks,
+including the Spin(20) center; subtracting the $u$ covering ranks
+gives $15+5u$. Function branches and spectator permutations use
+the same induction and orbit argument.
+
+Here quadratic capacity at most $7+5u$ follows from the just-proved
+Spin(20)/spectator linear capacity: a polar-isotropic subspace of a
+quadratic projection of dimension $d$ and polar rank $2s$ has dimension
+$d-s$ and linear anomaly.
+
+Apply the K7 glue calculation to $N(D_{10}E_7^2)$ with spectators.
+When the vector square $Q_v$ vanishes, the common exceptional
+square-zero condition has codimension at most two. The simply
+connected inverse image adds two ranks, and
+\eqref{roundsixspin20e7} gives $15+5u$. In the remaining projective
+orthogonal cases, the $\operatorname{PSO}(20)$ image has ordinary
+rank at most eight. Its kernel is an anomaly-free subgroup of
+$E_{7,\mathrm{sc}}^2\times(E_8^u:S_u)$, of rank at most $8+5u$.
+Equality would force it to contain $(a,a)$: that central element
+has zero anomaly and zero derivative, so otherwise it could be
+adjoined, contradicting \eqref{roundsixe7joint}. This is the global
+spin vector center, forbidden when $Q_v\ne0$. The kernel bound is
+therefore $7+5u$, as required. For the $E_7$ exchange component,
+the ordinary adjoint $E_7$ image contributes at most eight and its
+kernel embeds in $\operatorname{Spin}(20)\times(E_8^u:S_u)$.
+The bound is $8+(6+5u)+1=15+5u$.
+All these structural glue, square-zero and component statements are
+the same K7 inputs used in the charge-24 proof; adding distinguished
+$E_8$ factors does not change them. Adapted transport gives equality.
+Thus the four inner records $(p,a,b)=(0,2,1)$ at $t=5,6,7,8$ have
+exact rank $5t$.
+
+\subsection{Three and four swaps: full ordinary bounds}
+\label{roundsixpureswaps}
+Let $X_p$ be the orbifold of $V_{E_8}^{\otimes 2p}$ by the product
+of the $p$ pair swaps, for $p=3,4$. Then
+\[
+ r_2(\operatorname{Aut}X_p)\le10p,
+ \qquad r_2^0(X_p\otimes V_{E_8}^{\otimes u})=10p+5u.
+\]
+Consequently the previously unresolved pure-swap records $(t,p)=$
+$(6,3),(7,3),(8,3),(8,4)$ all have exact rank $5t$.
+
+Here are the representation-theoretic details that distinguish this
+full bound from a bound on the transported subgroup. Write $U=E_{8,2}$
+and $I=L(1/2,0)$. Label the three simple modules of each by
+$0,\psi,\sigma$. Their conformal weights are respectively
+$(0,3/2,15/16)$ and $(0,1/2,1/16)$. The diagonal embedding branches as
+\[
+ V_{E_8}^{\otimes2}
+  =(U_0I_0)\oplus(U_\psi I_\psi)\oplus(U_\sigma I_\sigma),
+\]
+with pair-swap eigenvalues $+,+,-$. Its swap-twisted module branches
+as $(U_0I_\psi)\oplus(U_\psi I_0)\oplus(U_\sigma I_\sigma)$.
+These are the usual diagonal $E_8$ coset and swap-twisted branching
+identities; their nonzero fusion products are retained inputs, as in
+the double-swap argument in round five.
+
+In the untwisted fixed sector, the set $S$ of $\sigma$ positions
+has even size. In the integral twisted sector, $|S|\equiv p\pmod2$;
+the $0,\psi$ labels are switched on the Ising side. Thus $X_p$ has
+weight-one algebra $E_{8,2}^p$. Its affine commutant is
+\[
+ C_3=I^{\otimes3},\qquad
+ C_4=I^{\otimes4}\oplus I_\psi^{\otimes4}.
+\]
+In particular no extra weight-one factor has been discarded.
+
+An automorphism fixing the affine algebra pointwise fixes each
+Ising conformal vector. For $p=3$, the three weight-two primitive
+idempotents of $C_3$ can only be permuted, and the multiplicity module
+of $U_\psi$ in the $i$th affine factor distinguishes the $i$th one:
+its coset top has weight $1/2$ in precisely that factor.
+For $p=4$, write the weight-two space of $C_4$ as
+$\langle e_1,e_2,e_3,e_4,x\rangle$, where $x$ is the top vector
+of $I_\psi^{\otimes4}$. Normalize the Griess product by
+\[
+ e_i e_j=2\delta_{ij}e_i,\qquad e_i x=\tfrac12x,
+ \qquad xx=2\sum_i e_i.
+\]
+The multiplicity module attached to $U_\psi$ at position $i$ has
+one-dimensional top of weight $1/2$. Its zero-mode functional is
+$\lambda_i(e_j)=\delta_{ij}/2$, $\lambda_i(x)=0$; the other
+Ising summand of this multiplicity module starts at weight $3/2$.
+All four $\lambda_i$ must therefore be preserved. Their common
+kernel is $\mathbb Cx$, so an automorphism has
+$e_i\mapsto e_i+a_i x$, $x\mapsto\epsilon x$. The equations
+$e_i e_j=0$ for $i\ne j$ give $a_i+a_j=0$ and $a_ia_j=0$,
+hence every $a_i=0$; then $xx$ gives $\epsilon^2=1$.
+This recovers the individual Ising frame without assuming that a
+chosen frame is globally characteristic in an arbitrary code VOA.
+
+The kernel fixing the affine algebra pointwise now has elementary
+rank at most $p$. To see this, first restrict to the untwisted fixed
+VOA. Its multiplicity-free modules over $U^{\otimes p}I^{\otimes p}$
+are labelled by the even subsets $S$. Every module with two
+$\sigma$ positions has nonzero self-product channels in the vacuum
+and in each of the corresponding $U_\psi I_\psi$ modules. Thus the
+latter scalar characters are forced to be one. The remaining signs
+are characters of the even-subset space, of dimension $p-1$.
+This argument still applies at $p=4$: although the all-$\sigma$
+branch occurs twice in $X_4$, its untwisted copy is generated by
+products of the uniquely identified two-$\sigma$ branches.
+Consequently the untwisted fixed VOA is preserved. The integral
+twisted extension is an irreducible module for that VOA, and its
+scalar kernel has order at most two. The complete pointwise-affine
+kernel therefore has elementary rank at most $(p-1)+1=p$.
+
+Finally let $E$ be any elementary subgroup of $\operatorname{Aut}X_p$,
+let $P\le S_p$ be its permutation image on the affine factors, and
+let $o$ be the number of $P$-orbits. On the permutation kernel,
+one ordinary elementary $E_8$ projection per orbit determines all
+others, since $E$ is abelian. Inner decorations of the permutations
+only change the conjugating isomorphisms. Ordinary $E_8$ rank nine
+and the pointwise-affine kernel just proved give
+\[
+ \rk E\le p+9o+\rk P\le p+9o+(p-o)\le10p.
+\]
+The inequality $\rk P\le p-o$ follows orbit by orbit, since an
+elementary transitive orbit has size $2^s$ and image rank $s\le2^s-1$.
+The adapted transport witness supplies rank $10p$.
+
+In the product with $u$ level-one $E_8$ spectators, the affine levels
+distinguish the two parts. More explicitly the commutant of the
+spectator affine VOA is $X_p$, and its double commutant is the
+spectator tensor VOA; the scalar kernel on their tensor product is
+trivial. Hence the full group is their product, including spectator
+permutations. Projection onto $\operatorname{Aut}X_p$ costs at most
+$10p$ ordinary ranks; its kernel is an actual anomaly-free spectator
+action and costs at most $5u$. This permits cancellation between the
+two projections and proves the asserted upper bound. Transport gives
+the matching lower bound.
+
+The finite check in \path{scripts/round6_e8.py} lists all 27 and 82
+branching summands for $p=3,4$, checks their integral weights and
+the commutants, and enumerates every elementary subgroup of $S_3$
+and $S_4$. The separate verifier checks the same permutation bounds
+from regular orbit decompositions and checks the frame equations
+symbolically. Neither arithmetic check is a replacement for the
+stated VOA branching and fusion inputs.
+
+\subsection{The limitation of the initial $D_4E_7^4$ cover estimate}
+The master bound proves a simply connected cover bound
+\[
+ r_2^0(\operatorname{Spin}(8)\times E_{7,\mathrm{sc}}^4
+                         \times E_8^u)\le20+5u.
+\]
+For $k$ of the four exceptional projections in model $T_7$, absorb
+their $6k$ hyperbolic coordinates at cost $3k$, retaining all four
+linear $t$ bits. The remaining sign word has length
+$8(5-k)+16u$ and linear weight-over-four anomaly. The sign-center
+kernel and the three independent equal-total-$t$ bits contribute
+$8-k$ ranks after subtracting the $u$ spectator-cover ranks.
+The bounds for $k=0,1,2,3,4$ are respectively
+$20,20,19,19,18$, plus $5u$; spectator function alternatives are
+peeled as before.
+
+This estimate alone does not bound the actual central quotient or its outer
+group. Its glue kernel has rank three. The local square-zero
+constraints alone allow exceptional square functions
+$(q,q,r,r)$, where $q$ and $r$ are independent rank-two anisotropic
+quadratics: the common zero subgroup then has codimension four.
+These are admissible \emph{local constraint data}, not a claimed
+realized elementary action on the full glued VOA. Restricting to
+that subgroup and passing to the rank-three cover loses one rank,
+so this cover estimate only gives $21+5u$. The refined argument in
+Section~\ref{roundsixd4e7} retains the central intersection, obtains
+$20+5u$, and includes every coupled triality and component permutation.
+All four $(p,a,b)=(0,4,0)$ records are therefore closed by that later proof.

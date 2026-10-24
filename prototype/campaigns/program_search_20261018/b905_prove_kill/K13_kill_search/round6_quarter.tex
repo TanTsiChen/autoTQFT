@@ -1,0 +1,68 @@
+\subsection{Exact maxima for the two inherited quarter-shift intervals}
+\label{roundsixquarterexact}
+The two interval-only exclusions can also be sharpened:
+\[
+ r_2^0(V_{L(48,2)})=26,\qquad r_2^0(V_{L(64,0)})=34.
+\]
+These refine previously closed rows, rather than closing any of the
+142 initially unresolved classes.
+
+For the upper bound let $E_0$ be the connected part of an anomaly-free
+elementary group on $L(n,d)$, and let the scalar unitary commutator
+of its projective image have rank $2s$. If $s=0$, commuting unitary
+lifts diagonalize and $E_0$ is toral, of rank at most $n/2$.
+If $s=1$, the inverse image of a maximal isotropic subspace for this
+commutator has index at most two in $E_0$. Its unitary lifts commute
+and therefore lie in a maximal torus of the full connected group.
+The central fiber, including its finite scalar components, lies in
+the same torus. Consequently $\rk E_0\le n/2+1$. The component
+group has rank one, so $\rk E\le n/2+2$.
+For $s\ge2$ the established ordinary projective bound
+$2s+n/2^s+2$ is at most $n/2+2$ for every $2^s\mid n$ at
+$n=48,64$. This covers all full-group actions, not only the
+monomial witnesses below.
+
+For equality pair the $n$ coordinates and let $S$ interchange both
+entries of every pair. The lattice $L(n,d)$ is preserved, with the
+two distinguished coordinates of $L(48,2)$ paired together. Write
+\[
+ W=(L/2L)^S,\qquad
+ q(v)=v^2/2\pmod2,\qquad
+ q_+(v)=\left((v+Sv)/2\right)^2/2\pmod2.
+\]
+The fixed-space condition makes $(v+Sv)/2$ and $(v-Sv)/2$ lattice
+vectors. Both quadratic functions are well-defined on $W$, and
+$q_-=q+q_+$ is the analogous negative-projection function.
+The exact certificate gives $\dim W=n/2+2$; the common polar
+radical of $q,q_+$ has dimension $n/2-2$, and both functions
+vanish there. Its four-dimensional quotient has a common singular
+two-space. Lifting it gives $K\le W$ of dimension $n/2$ on
+which $q=q_+=q_-=0$.
+
+In the lattice cocycle model the certificate supplies a sign-phase
+lift $\widehat S$ commuting with canonical negation $\theta$.
+Both square to one, and $\widehat S$ and $\theta\widehat S$
+are standard on their respective saturated fixed lattices.
+Thus $t_K\times\langle\theta,\widehat S\rangle$ is elementary,
+faithful and has rank $n/2+2$. Its toral elements have type zero
+by $q|_K=0$. Every element with isometry $-1$ has twisted weight
+$n/16$ modulo $\tfrac12\mathbb Z$, and the other two cosets have
+\[
+ \rho(t_v\widehat S)\equiv n/32+q_+(v)/4,
+ \qquad
+ \rho(t_v\theta\widehat S)\equiv n/32+q_-(v)/4
+ \pmod{\tfrac12\mathbb Z}.
+\]
+Here $q_\pm(v)$ can be evaluated as the integral half-norm before
+reducing modulo two. Since $16\mid n$, all these types vanish.
+Cyclic anomaly detection proves the claimed anomaly-free action.
+
+\path{scripts/quarter_round6.py} records the rational lattice basis,
+toral generators, lift phases, projected Gram matrices, fixed lattices
+and four-dimensional quotient. The independent verifier checks
+integral inclusions, all lift equations and fixed characters directly;
+it also compares projected half-norms with the dual fixed-lattice
+quadratic form. These are two arithmetic implementations of the
+retained twisted-weight theorem, not a new proof of that theorem.
+The exact full gains to $D_{48}^+$ and $D_{64}^+$ are respectively
+$4$ and $6$.

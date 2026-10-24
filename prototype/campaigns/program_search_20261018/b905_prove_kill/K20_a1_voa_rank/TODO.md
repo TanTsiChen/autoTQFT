@@ -1,0 +1,43 @@
+- [x] Read the supplied K14, K17, and K19 reductions and distinguish their proved scopes.
+- [x] Verify the Clifford shears on the 64 complementary presentations.
+- [x] Give explicit affine current codes for A and all fourteen B gradings.
+- [x] Compute the permutation quotient for A and the three split E8-spectator B classes.
+- [x] Compute the remaining eleven B permutation quotient orders and explicit generators; verify all eleven orders independently in GAP.
+- [ ] Optional follow-up: classify the lifting extensions of the B permutation quotients; the completed full-rank proof does not require this classification.
+- [x] Reconstruct and classify the three possible charge-40 parent lattices.
+- [x] Analyze compatible charge-40 gradings: three E8-spectator, three D16-spectator, eight coupled classes.
+- [x] Construct explicit glues for both charge-32 central-neighbor lattice classes.
+- [x] Determine the full anomaly-free ranks, including arbitrary outer lifts: A = 20 and all fourteen B classes = 25, using the supplied inner lower bounds.
+- [x] Cover every elementary A outer image using GAP complement classes and the complete normal-translation closure search.
+- [x] Apply simultaneous fixed-center and quaternion-square bounds to every A outer image; full rank(A)=20.
+- [x] Exclude A outer images of ranks zero through three (1, 21, 411, and 3,679 conjugacy classes).
+- [x] Prove and certify the strict level-two kernel loss, including arbitrary central parity sections.
+- [x] Replace the slow rank-four-through-nine frontier with the proved closure reduction; independently audit all 14,371 checked groups in GAP.
+- [x] Apply fixed-center and quaternion-square bounds to all fourteen B quotients, using the proved parent bounds and justified central completions.
+- [x] Prove the full rank-25 bound for the D24+ + D16+ parent, allowing anomaly cancellation between its factors.
+- [x] Close the coupled-parent representation envelopes and its spectator-swap component using Spin-square compatibility and central-pair neighbors.
+- [x] Exclude all outer images for B_E8_full_phases and B_coupled_4, B_coupled_5, B_coupled_6, B_coupled_7.
+- [x] Complete and verify all 13,607 closed outer-image nodes for B_coupled_3; prove its full upper bound 25.
+- [x] Complete the 20,080-node B_coupled_1 cover and resolve all 158 initial residual bounds; full upper bound 25.
+- [x] Complete and recheck all 31,164 nodes of B_coupled_2; resolve its 88 initial residual bounds and prove full upper bound 25.
+- [x] Complete and recheck B_D16_nonaffine_central_0 (70,213 nodes), B_E8_distinct_kernels (36,879 nodes), and B_coupled_0 (44,536 nodes); all bounds are at most 25.
+- [x] Prove the even-factor-orbit central anomaly-radical lemma.
+- [x] Construct both D12^2 D16 pair-center neighbors and certify their restricted action bounds using the actual block permutation and orientation constraints.
+- [x] Resolve all 22 remaining B_D16_affine_central_8 cases by pair-center completion; full upper bound 25.
+- [x] Resolve the three remaining B_coupled_5 envelopes using exact square spans and the H8 rank-four centralizer certificate.
+- [x] Exhaust the 415 faithful rank-four H8 quaternion models and certify their Clifford centralizers and moment forms.
+- [x] Verify every rank-four H8 moment functional is zero, linear, or hyperbolic of polar rank two; certify all 465 rank-five models independently.
+- [x] Extend the small-moment bound to shortened spectator subspaces and to the four-fixed-block case.
+- [x] Prove the direct-component equality loss from nonzero moment polar maps.
+- [x] Derive and check the even-orbit anomaly-polar bound and the near-maximal repeated-plane centralizer lemma.
+- [x] Validate the vectorized bitset closure against direct linear algebra and an independent GAP audit on all 311 coupled-7 nodes.
+- [x] Complete the centralizer-center closure searches for the larger B quotients.
+- [x] Complete and independently audit all 2,508 nontrivial-complement intervals for B_E8_equal_kernels: 99,957 closed nodes, all bounded by 25.
+- [x] Complete B_D16_affine_central_0 (69,691 nodes) and resolve all 292 initial residual bounds; full upper bound 25.
+- [x] Independently audit every D16 affine-0 node in Python and GAP, including the exact commuting-involution counts.
+- [x] Complete and independently audit the purely translational B_E8_equal_kernels cover: 10,957 nodes; combined normal cover 110,914 nodes over all 2,509 complements.
+- [x] Make final certificate assembly check input hashes, the A audit count, current B bound sources, and completed independent GAP audit markers.
+- [x] Check and archive the primary-source finite-length coding theorems, including the length-56 equality case and length-48 maximal-code classification.
+- [x] Run reproducible checks in instrMCPdev and update RESULT.md with their precise scope.
+- [x] Pass strict full-certificate assembly for A and all fourteen B classes, with no unresolved cases or pending GAP audits; all 33 consolidated checks pass.
+- [x] Resume after the provider interruption: verify every recorded source/input hash and all transitive certificate links, reuse completed searches and audits, and freshly reproduce the strict full certificate unchanged in instrMCPdev.

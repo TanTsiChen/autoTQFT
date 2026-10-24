@@ -11,10 +11,10 @@
 \newcommand{\wt}{\operatorname{wt}}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}[proposition]{Lemma}
-\title{K13 round 12: the D9 neighbour search\\
-Proper-image exclusions and remaining anomaly problem}
+\title{K13 round 14: all four BW40 branches closed\\
+Exact D9 and base maxima, with full D8 and E7 rank bounds}
 \author{Lattice, code, and VOA construction investigation}
-\date{20 October 2026}
+\date{23 October 2026}
 \begin{document}
 \maketitle
 
@@ -23,7 +23,35 @@ Proper-image exclusions and remaining anomaly problem}
 with $r>5c/8$ was constructed. Best constructed ranks are $32:20$,
 $40:25$, $48:30$, $56:35$, $64:40$, $88:55$, $128:80$, and $512:320$.
 The preserved round-7 ledger has $175/175$ closed classes; the separate
-BW40 branch count is $0/4$. Round 12 excludes every pure-sign lattice
+BW40 branch count is $4/4$. Round 14 proves the full D9 maximum is
+25, including all proper images and arbitrary compatible phases.
+Fixed-frame saturation, an independently certified length-18 root
+pairing theorem, and joint top/radical constraints reduce the cover
+to one rank-seven case. All 35841 remaining signed images have
+toral kernel bound at most 16, below the required 19.
+Section~\ref{roundfourteend9} gives the proof. All six D8 parameter
+types have full-group upper bound 25, covering both square-function
+cases and every extension exchange. Independent signed-image replays
+close the final type-1 and type-2 covers; their exact terminal joins
+leave no necessary tuple open. Section~\ref{roundfourteend8} gives
+the full D8 proof; no exact D8 maximum is asserted.
+The saved independent K18 certificates close
+both E7 branches at rank 26 and prove the base maximum is exactly 25.
+Their source and dependency audit is recorded in
+Section~\ref{roundfourteenexternal}; E7 attainment remains in $[23,25]$.
+The supplied 20 October 2026
+E8-product theorem is used in a conditional lattice-gauging bridge;
+it is not claimed as a Lean verification performed here.
+The following round-13 account is historical.
+Round 13 closes eight further exact
+permutation classes: $9,16,24,26,29,32,33,34$.
+Section~\ref{roundthirteend9} combines the middle quadratic layer,
+conditional mixed support, four-plane semispin gaugings, and exhaustive
+root-sign capacities. Its independently audited ledger leaves 11539
+necessary parameter tuples; these are not claimed to be compatible
+actions. Non-sign image ranks 7--18 remain open, so D9 and the later
+branches are not closed. The following round-12 account is historical.
+Round 12 excludes every pure-sign lattice
 image and every non-sign image of rank at least 19 at action rank 26.
 A rank-balanced frame restriction and transverse $D_{40}^{+}$ gauging
 give the all-sign bound. Hereditary fixed-torus
@@ -32,7 +60,7 @@ phase certificates account for all remaining rank-19 containing-image
 families. A further frame-kernel bound closes exact permutation class 12.
 Only non-sign ranks 7--18 remain unresolved, with certified additional
 kernel-intersection constraints;
-Section~\ref{roundtwelved9} gives the current ledger. The following
+Section~\ref{roundtwelved9} gives that round's ledger. The following
 earlier-round statements retain their historical scopes.
 Round 11 excludes every image of rank at
 least 22 at action rank 26, including proper images, by polynomial-sign
@@ -145,7 +173,8 @@ Another 48 Kneser-neighbor images are excluded. We recover 102 Type II $\Z_4$ co
 The canonical outside-group commuting-orbifold extension has a mixed
 anomaly obstruction. Four-block Barnes--Wall actions attain ranks 68
 and 260 at charges 128 and 512, below the product benchmarks.
-Neither B905 nor Statement L is proved or refuted.
+Neither B905 nor Statement L for general lattices is proved or refuted.
+The E8-product case of Statement L is now a supplied verified input.
 At charge 48, the catalogue extremal lattices $P_{48p},P_{48q},P_{48n}$
 have all-phase bounds 26, 25, 27, conditional on their published full
 isometry groups. Forty new code/neighbor images are excluded. An
@@ -2833,6 +2862,10 @@ no unrestricted compensation theorem or KILL is established.
 \input{round10_d9.tex}
 \input{round11_d9.tex}
 \input{round12_d9.tex}
+\input{round13_d9.tex}
+\input{round14_d9.tex}
+\input{round14_d8.tex}
+\input{round14_external_closures.tex}
 
 \section{Barnes--Wall towers}
 For odd $m$ use
@@ -2894,24 +2927,76 @@ No exhaustive global exclusion or KILL is claimed.
 
 \section{Reproduction and artifacts}
 All generated code and outputs are in this directory. Inputs and GAP
-are reused read-only. Run
+are reused read-only. Rebuild the terminal index and audit the saved
+certificates with
 \begin{verbatim}
 source ~/miniforge3/etc/profile.d/conda.sh
 conda activate instrMCPdev
-python scripts/run_all.py
+python scripts/round14_d8_reduction.py
+python scripts/round14_status.py
+python scripts/compile_report.py
+python scripts/validate.py
 \end{verbatim}
-The detailed command order is in \path{USAGE.txt}. Public source URLs,
+A fresh independent replay of both local terminal image covers is
+\begin{verbatim}
+python -B scripts/replay_round14_terminal.py --jobs 3
+\end{verbatim}
+It writes fresh artifact names and preserves the canonical certificates.
+The detailed command order, including the historical rounds, is in
+\path{USAGE.txt}. Public source URLs,
 byte counts and SHA-256 hashes are archived. Downloaded Magma text is
 parsed only as data, never executed.
 
 \begin{longtable}{p{.41\textwidth}p{.53\textwidth}}
 \toprule
 Artifact&Contents\\\midrule
+\path{round14_d9.tex}, \path{results/round14_d9_verification.json}&
+Complete full-group D9 upper bound 25 and the preserved matching witness.\\
+\path{results/round14_d9_rank_kernel.csv}, \path{results/round14_status.json}&
+Current complete D9 exclusion ledger; all four BW40 branches closed.\\
+\path{results/round14_external_closures_verification.json}&
+Source audit and cover assembly for the saved E7 upper bounds and exact base maximum 25.\\
+\path{results/round14_root_pairing_verification.json}&
+Nine self-dual length-18 representatives, 4590 neighbor maps and root sign rank two.\\
+\path{results/round14_d9_middle_verification.json}&
+Independent joint top/radical cover: 36 of 37 normalized tuples excluded.\\
+\path{results/round14_d9_top_sections_verification.json},
+\path{results/round14_d9_last_images_verification.json}&
+The last top section is conjugate to unsigned permutations; all 35841 remaining signed images are excluded.\\
+\path{results/round14_d9_e8_gauging_verification.json}&
+44640 conditional gaugings into five E8 blocks, with explicit containment scope.\\
+\path{round14_d8.tex}, \path{results/round14_d8_reduction.json}&
+Complete D8 upper bound 25, with all six parameter types closed.\\
+\path{results/round14_d8_full_type_1_verification.json},
+\path{results/round14_d8_full_type_2_verification.json}&
+Terminal local type-1 and type-2 joins, with complete independent signed-image covers.\\
+\path{results/round14_d8_full_type_4_verification.json},
+\path{results/round14_d8_full_type_5_verification.json}&
+Audited K18 type-4 and type-5 covers, matched to the local physical parameter ledger.\\
+\path{results/round14_bw_residues_verification.json}&
+Eleven full BW32 residue orbits and six D8 parameter types; the later exchange and elementary-action certificates close all six.\\
+\path{results/round14_d8_monomial_verification.json},
+\path{results/round14_d8_frames_verification.json}&
+Six explicit residue-stabilizer Sylows with independent orders and commutant frames; all pure-sign actions on these frames have rank at most 25.\\
+\path{round13_d9.tex}, \path{results/round13_d9_verification.json}&
+Historical round-13 exact-quotient exclusions and kernel bounds.\\
+\path{results/round13_d9_rank_kernel.csv}, \path{results/round13_status.json}&
+Historical round-13 image/kernel ledger and zero-of-four BW40 branch status.\\
+\path{results/round13_d9_remaining_parameters.csv}&
+All 11539 remaining necessary $(b,Q,U,p)$ tuples, with explicit bounds;
+these are not asserted to be compatible actions.\\
+\path{results/round13_d9_support_verification.json}&
+3688 frame intersections, 1915 direct Fourier queries and 7227 joint
+top-residue subspaces.\\
+\path{results/round13_d9_gauging_verification.json}&
+All 31 natural four-plane gaugings into $D_{24}^{+}\perp D_{16}^{+}$.\\
+\path{results/round13_d9_root_capacity_verification.json}&
+Two complete implementations agree on all 417199 root subspaces.\\
 \path{round12_d9.tex}, \path{results/round12_d9_verification.json}&
 Every pure-sign image and every non-sign rank at least 19 excluded;
 only non-sign ranks 7--18 remain open.\\
 \path{results/round12_d9_rank_kernel.csv}, \path{results/round12_status.json}&
-Current image/kernel ledger and explicit zero-of-four BW40 branch status.\\
+Historical round-12 image/kernel ledger and zero-of-four BW40 branch status.\\
 \path{results/round12_d9_general_phase_verification.json}&
 Complete eighth-root phase module, 28 effective parameters,
 81 inverse-Gram polynomials and 123,689 RUP additions.\\

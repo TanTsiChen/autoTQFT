@@ -1,0 +1,62 @@
+\section{Saved E7 and base certificates joined in round 14}
+\label{roundfourteenexternal}
+The continuation reuses the completed independent calculations in the
+coordinator-designated K18 directory. The integrity and cover-assembly
+check is \path{results/round14_external_closures_verification.json}.
+It audits 39 independent arithmetic certificates, 154 JSON dependencies
+and 291 file hashes, including the saved proof and verifier sources.
+It also reconstructs the terminal base-cover join. This is a reuse audit;
+the earlier all-involution replays are retained with their original scope.
+
+\paragraph{Both E7 branches.}
+The complete finite reductions cover representatives 6 and 8 for E7A1,
+and representative 7 for E7A2. They retain the full central glue, all
+coupled permutation images, arbitrary signed sections and eighth-root
+phases. Root representation and pairing normal forms leave respectively
+259, 82 and 82 necessary dimension rows. The independent exact radical
+replay checks 302, 372 and 372 cases, with covered subspace masses
+610993938, 722239852 and 722239852. Every row is excluded at rank 26.
+The proof uses actual top spaces and the same sign space in the
+centrality and two-middle-variable cubic constraints. The opposite
+reduced-row charts account for their entire Gaussian-binomial masses.
+Consequently both branches have full-group rank at most 25, without
+assuming a bound on the BW32/E8 base.
+
+The complete derivation is \path{../K18/results/e7_reduction.tex};
+the final arithmetic certificate is
+\path{../K18/results/e7_radical_endgame_verification.json}.
+Separate explicit rank-23 witnesses have two-method verification of
+all $2^{23}-1$ nonidentity involutions for each representative.
+Thus the established E7 intervals are $[23,25]$; equality at 25 is
+not claimed or required for these rank-26 exclusions.
+
+\paragraph{The base maximum is exactly 25.}
+The E7 bounds force the intrinsic BW toral kernel of any putative
+rank-26 base action to be singular: an element with nonsingular BW
+projection would have a cancelling nonsingular E8 component, and its
+contained regular gauging would transport the action to a closed E7
+branch. This retains possible anomaly cancellation elsewhere in the
+action. The supplied E8 theorem bounds the actual anomaly-free E8
+kernel by five. Intrinsic root-kernel normal forms and simultaneous
+top/middle sign constraints then give the independently checked chain
+\[
+                  6489\longrightarrow3158\longrightarrow142
+                    \longrightarrow26\longrightarrow19\longrightarrow0.
+\]
+The final nineteen rows lie in affine classes 520, 2233, 2236 and
+3587. In the first three, every eligible signed section has a fixed
+BW torus with Witt index respectively 13, 12 and 12, strictly below
+its required singular dimension. The last class has one signed image;
+its 25-equation XOR contradiction excludes every normalized VOA phase.
+The joined certificate is
+\path{../K18/results/base_endgame_verification.json}; the full derivation
+is \path{../K18/results/base_reduction.tex}.
+An explicit attaining rank-25 action passed two independent methods on
+all $33554431$ nonidentity involutions. Its generators and verification
+are \path{../K18/results/base_lower_witness.json} and
+\path{../K18/results/base_lower_witness_verification.json}.
+
+The BW40 branch count is therefore $3/4$: D9 is exact at 25 and both
+E7 branches are excluded at rank 26. The base is exact at 25.
+D8's remaining nonzero-square cases retain their separate obligations.
+No rank-26 action or KILL is asserted.

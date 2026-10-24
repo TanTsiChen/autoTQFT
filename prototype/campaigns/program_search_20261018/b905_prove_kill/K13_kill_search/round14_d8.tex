@@ -1,0 +1,1682 @@
+\section{Round 14: the full D8 rank bound is 25}
+\label{roundfourteend8}
+Every anomaly-free elementary abelian 2-group in this charge-40 D8
+branch has rank at most 25. All six parameter types, both projective
+square-function cases, and all extension exchanges are covered.
+The terminal certificate index is
+\path{results/round14_d8_reduction.json}. An exact D8 maximum is not
+asserted. The following subsections retain the successive reductions;
+their intermediate open counts refer to those stages of the proof.
+
+The D8 branch starts after the preceding complete D9 exclusion.
+Its commutant is $M_b$, not the rank-31 lattice $M(b)$ used in D9.
+The full outer group remains $O(M_b)$, including its possible
+index-two exchange of the two even unimodular extensions. Thus the
+D9 frame, its 59 linear quotient classes, and its unsigned-section
+calculation cannot be transferred to this branch without a new argument.
+
+There is a useful first reduction on the root side. Let $z_0=-1$
+be the scalar spin center of $\operatorname{Spin}(16)$, which is
+fixed by the $D_8$ diagram automorphism. It has type zero. The mixed
+derivative of $z_0$ is the projective orthogonal square function
+$\mu$, by the root coweight computation used in the previous spin
+branches. If $\mu=0$, adjoining $z_0$ preserves elementary anomaly
+freeness and does not decrease rank. Orthogonal representatives of
+the full root image then commute and square to one.
+
+For the subgroup acting trivially on the commutant lattice, the same
+faithful central-gluing argument as in D9 makes its root real-line
+sign code self-orthogonal, now of length 16. A separate complete
+self-dual-code cover has seven representatives and 1778 explicit
+neighbor identifications. The independent verifier checks every
+neighbor and a pairing of each representative with pair-sum rank
+at most two. Consequently, in the $\mu=0$ subcase, one may choose
+a root Cartan with no root permutations and with root-only lattice
+sign rank at most two.
+
+This is a conjugacy reduction, not an anomaly-free rank bound for
+the full D8 branch. The cases $\mu\ne0$ still retain their projective
+orthogonal compression and central-square data. Even for $\mu=0$,
+the elementary commutant images, their compatible central gluing,
+and their mixed anomalies remain to be bounded. In particular the
+original base maximum 25 is not inserted as an assumption.
+The certificates are \path{results/round14_d8_pairing_verification.json}
+and \path{results/round14_d8_reduction.json}. At this initial stage
+the D8, E7 and base bounds were still separate obligations.
+
+\subsection{The D8 parameters reduce to six lattice orbits}
+There is now a complete independent orbit calculation on
+$M/2M$, with $M=BW_{32}$. It replaces the billions of parameters
+by six D8 representatives. This is a classification of neighbour
+parameters, not of their elementary automorphism groups.
+
+The calculation uses seven explicit rational isometries: a linear
+sign, a quadratic sign, a translation, a coordinate five-cycle,
+a coordinate swap, a shear, and a double Hadamard transform.
+The first six generate the full monomial subgroup. They contain
+the extraspecial group $2_+^{1+10}$; their action together with
+the last generator on its ten-dimensional quotient has order
+$23499295948800$, independently computed in its faithful permutation
+action on the 527 nonzero singular vectors. This is the order of
+$\Omega^+(10,2)$, so the physical generators give all of $O(M)$.
+
+The image sum of the ten Pauli generators minus identity is an
+invariant singular sixteen-space $U$. The quotient $(M/2M)/U$
+has three orbits of sizes $1,2295,63240$. Exact Schreier transport
+then reduces each fiber to 65536 points. There are eleven full
+residue orbits, whose masses sum to $2^{32}$. A separate verifier
+uses disjoint-set connectivity and direct edge transport, rather
+than the producer's explicit Schreier matrices. It checks all
+458752 quotient edges and 6653125192 fiber-vector comparisons.
+The six singular nonzero orbits other than the norm-four orbit are
+\[
+\begin{array}{c|r|r|c|c}
+\text{orbit}&\text{basis residue (hex)}&\text{mass}&
+ \text{roots of }M'&[O(M_b):O(M)_b]\\ \hline
+1&\mathtt{1}&2295&A_1^{32}&1\\
+2&\mathtt{240}&63240&\varnothing&\le2\\
+4&\mathtt{42}&11383200&A_1^8&1\\
+5&\mathtt{41002}&63745920&\varnothing&\le2\\
+9&\mathtt{800180}&1165639680&A_1^2&1\\
+10&\mathtt{8900180}&906608640&\varnothing&\le2
+\end{array}
+\]
+Here $M'$ is the other even unimodular extension of $M_b$.
+The binary residues use the basis of the archived BW witness.
+An orbit number refers to the new eleven-orbit ledger only.
+
+For the short-shell check the producer supplies distinct vectors in
+each representative coset. Independently multiplying their counts
+by the verified orbit masses gives exactly the three known theta
+coefficients
+\[
+ |M(4)|=146880,\qquad |M(6)|=64757760,\qquad
+ |M(8)|=4844836800.
+\]
+Thus the displayed lists exhaust these shells, independently of the
+producer's bounded enumeration. The norm-eight cosets in rows 1,
+4 and 9 have respectively 64, 16 and 4 vectors. Distinct pairs are
+orthogonal: otherwise the half-sum or half-difference contradicts
+the minimum four of $M$. Their halves give the displayed $A_1$
+root systems in $M'$. The other three extensions have no roots.
+An extension exchange is impossible in the three rootful cases,
+because $M$ is rootless. No such conclusion is asserted for the
+three remaining cases.
+
+The same shared parameter calculation identifies one norm-six orbit
+for E7A2 and two further nonsingular orbits for E7A1. It does not
+bound their actions. The D8 task still requires elementary images,
+central gluing and anomaly certificates for all six rows, including
+the nonzero root-square cases. The authoritative orbit artifact is
+\path{results/round14_bw_residues_verification.json}.
+
+\subsection{Explicit residue Sylows and physical norm-four frames}
+For the six rows above, the Sylow orders in $O(M)_b$ are respectively
+\[
+             2^{31},\quad2^{28},\quad2^{26},\quad
+             2^{24},\quad2^{17},\quad2^{17}.
+\]
+The producer computes the appropriate affine fiber stabilizers in
+faithful permutation representations, extracts their Sylow matrices,
+and lifts them through the real Clifford representation. An exact
+orthogonal Gaussian elimination uses coordinate permutations, controlled
+signs and Hadamard matrices. The resulting rational operators preserve
+the integral BW lattice. The scalar and Pauli kernel generators are
+retained, so this is a lift to the actual orthogonal group rather than
+only its quotient.
+
+Each resulting 2-group fixes a point in the odd orbit of 2295 pure
+residues. Its norm-eight coset consists of 32 orthogonal pairs.
+Transporting that residue to $8e_0$ therefore conjugates the group
+to signed permutations of the actual 32 coordinate axes. A common
+fixed direction of its affine linear permutation parts gives a
+preserved norm-four frame $4(e_x\pm e_{x+u})$. In every saved case
+these frame vectors belong to $M_b$, not merely to its extension $M$.
+
+The independent verifier uses neither GAP nor Clifford synthesis.
+It checks the integral isometric conjugators and all signed permutation
+matrices, then computes the generated orders by deterministic Schreier
+recursion on the 64 signed axes. The orders equal the full two-parts
+of $|O(M)|/|b^{O(M)}|$, proving that these are Sylows. They are full
+commutant Sylows in rows 1, 4 and 9. Rows 2, 5 and 10 still require
+the possible additional extension exchange. This distinction is retained
+in \path{results/round14_d8_monomial_verification.json}.
+
+\subsection{All pure-sign actions on the six frames are excluded}
+Adjoin a norm-four frame of the root $D_8$ to each commutant frame.
+Exact neighbour bases give six full rank-40 frames. In row order
+$1,2,4,5,9,10$, their binary residue dimensions are
+\[
+                    7,8,8,8,8,8,
+\]
+and the dimensions of their full coordinate-sign isometry groups are
+\[
+                   23,20,20,18,17,17.
+\]
+The producer checks the actual outer Sylow actions and the generators
+of these complete sign kernels in the integral neighbour bases.
+
+The rank-balanced sign argument extends without change to any
+rank-40 even unimodular lattice with a norm-four frame. Write the
+frame as $2e_i$, let $A$ be the binary residue code, and let $Z$ be
+the toral frame group of dimension $d=\dim A$. For an elementary
+action fixing every unoriented frame line, phase normalization gives
+linear characters $s_i,p_i$ on the whole group, with mixed derivative
+$(1+s_i)p_i$. Choose $d-h$ actual frame classes spanning
+$Z/(E\cap Z)$ and restrict their phase characters to zero. Adjoining
+$Z$ then preserves anomaly freeness and changes the rank by at least
+$-(d-h)+(d-h)=0$. All terms with two frame classes vanish by their
+orthogonality and norm four.
+
+For completeness, the target gauging is also general. The torsion
+code is $A^\perp$, and evenness of the lattice implies that it is
+an even code. Hence $\mathbf1\in A$. The fixed lattice of $Z$ is
+\[
+ L_0=N\cap\mathbb Z^{40}
+     =\{x\in\mathbb Z^{40}:x\bmod2\in A^\perp\}.
+\]
+There is an all-half-integral coset in $N$, with a well-defined parity
+of its integer part. Choose $D_{40}^{+}$ with the opposite parity.
+The integer intersection is $L_0$, and the two half-integral cosets
+are disjoint. Thus $N$ and this $D_{40}^{+}$ are transverse even
+unimodular extensions of $L_0$, each of index $2^d$.
+The retained regular abelian-orbifold argument giving
+\eqref{roundtwelverankbalance} transports the enlarged elementary
+action without losing rank. The full semispin bound then gives
+\[
+  \rk E\le25
+  \quad\text{for every pure-sign action on each of the six frames}.
+\]
+
+The independent replay reconstructs the physical frame torus and the
+two binary glue spaces in $L_0^*/L_0$. Their dimensions are $d,d$,
+and their sum has dimension $2d$. It also checks both unimodular
+bases, the opposite half-coset parities, the complete sign-kernel
+dimensions and all 53 rank-balance cases. The certificate is
+\path{results/round14_d8_frames_verification.json}.
+This does not exclude non-sign images. In the zero-square,
+extension-preserving subcases the preceding root and Sylow reductions
+place every action in one of the displayed frame normalizers, so
+the next finite problems are their nontrivial permutation images.
+The nonzero-square root cases and three possible extension exchanges
+remain separate obligations.
+
+\input{round14_split_targets.tex}
+
+\subsection{5540 conditional split-block gaugings}
+For each of the six residue codes, enumerate every partition of the
+forty axes into blocks whose indicator words belong to the code and
+whose sizes are divisible by eight. On each block choose either
+spinor parity of $D_{8m}^{+}$. With $M$ the resulting orthogonal
+product, direct physical lattice calculations give
+\[
+ 2M\subset N,\qquad 2N\subset M,\qquad
+ H=(2M+2N)/2N\le Z,\qquad N^H=N\cap M.
+\]
+For a block, the generators of $H$ are the frame differences
+$f_i-f_j$ and its half-sum $\frac12\sum_i f_i$, with a frame-vector
+correction for the other spinor parity. The certified counts are
+\[
+\begin{array}{c|rrrrrr|r}
+\text{orbit}&1&2&4&5&9&10&\text{total}\\\hline
+\text{targets}&502&1350&1350&758&822&758&5540\\
+\text{distinct actual }H&267&600&610&427&455&427&2786
+\end{array}
+\]
+Distinct subgroup bases are reduced canonically before counting;
+multiple bases of the same subgroup are not separate gaugings.
+Types 2 and 4 each have 32 targets $E_8^5$, giving 64 direct
+applications of the supplied theorem. The other targets use the
+split bounds, including the repeated-D16 argument just proved.
+
+If $H\le E$, regular abelian gauging transports the anomaly-free
+elementary action at the same rank, so $\rk E\le25$. Containment
+is essential; the existence of these targets alone does not close
+any parameter type. The independent replay enumerates partitions in
+a different order, reconstructs the physical toral generators and
+checks both spinor parities and every actual subgroup. Its certificate
+is \path{results/round14_d8_block_gaugings_verification.json}.
+
+\subsection{Types 9 and 10: the zero-square extension-preserving cases close}
+The two smallest frame permutation groups have order 128. Complete
+subgroup enumeration gives 241 elementary subgroups in type 9 and
+161 in type 10. Their rank distributions are respectively
+\[
+ (1,43,133,60,4),\qquad(1,35,89,34,2).
+\]
+No conjugacy reduction is needed in these two groups.
+
+Retain the hypothesis $\mu=0$ and remove root permutations using the
+proved root pairing normal form. For an exact permutation image $Q$,
+let $R_Q\le Z$ be the span of actual fixed frame axes. The same phase
+restriction used in D9 saturates $R_Q$ without decreasing rank.
+If the quotient drops, repeat with its new fixed axes. Thus a
+counterexample has a representative with
+\[
+ R_Q\le U=E\cap Z\le Z^Q.
+\]
+This operation may change $Q$; it is a normal-form reduction. All
+eight root axes are fixed, so $U$ contains their common scalar class.
+
+Write $d=\dim Z=8$, $\delta=\dim[Q,Z]$, $h=\dim U$,
+$e=\dim(U\cap[Q,Z])$, $q=\rk Q$, and let $p$ and $t\le2$ be the
+non-root and root-only sign ranks. The initial necessary bounds are
+\[
+ r\le25+q-\delta+e,\qquad
+ k\le\min\{20,w_Q(t)+d-\delta+e\},\qquad
+ k=26-q-p-t.
+\]
+Here $w_Q(t)$ retains the full quadratic form on the fixed middle
+space. The 2825 subspaces of
+$\operatorname{Even}(8)/\langle\mathbf1\rangle$ give its root
+capacities through $t\le8-\dim\langle\mathbf1,Y*Y\rangle$.
+Exclude also every $U$ containing an actual split-gauging subgroup.
+The resulting covers have 16412 and 318 rows, with $p$ specified as
+an interval. They leave 191 and 48 quotients, respectively.
+
+The same sign image must satisfy all remaining constraints. The
+binary code splits as $A=A_B\perp\langle\mathbf1_8\rangle$.
+For each invariant non-root sign space
+$P\le(A_B*A_B)^\perp$, let $C_Q$ be the non-root fixed middle
+space and set
+\[
+ X_P=\{x\in C_Q:\ \sum_i s_i a_i x_i=0
+                \text{ for all }s\in P,\ a\in A_B\}.
+\]
+Centrality forces the non-root middle projection into $X_P$.
+The root capacities bound the singular middle kernel in $X_P\perp Y$.
+On its pure non-root kernel, every bilinear form
+\[
+ (x,y)\longmapsto\sum_i s_i x_i y_i\quad(s\in P)
+\]
+vanishes, as does the ordinary toral polar form. Every combination
+therefore bounds that kernel by dimension minus half the polar rank.
+Adding the largest permitted root-projection dimension gives a further
+middle bound. We also use $\dim X_P+\rho(t)$ from the singular
+root-only kernel. Denote the minimum of these bounds by $m_Q(P,t)$.
+
+Let $L=\operatorname{Ann}(U+[Q,Z])\le A$. The mixed frame map on
+the permutation kernel takes values in $L$. If $J$ is the actual
+top toral residue, its phase translation identity gives
+$sJ\subseteq L$. Removing unknown root-sign decorations yields
+the necessary condition
+\[
+ P J_B\subseteq L_B,
+\]
+where the subscript denotes projection onto the 32 non-root axes.
+Let $a(P,L,t)$ be the dimension of the space of vectors in $L$
+satisfying these simultaneous multiplier conditions. For $t\ge2$
+the top residue must also vanish on the root block: multiplication
+by a nonconstant root-only sign cannot lie in the one-dimensional
+root residue code. In the present saturated cover that vanishing
+already follows from the scalar root frame class in $U$.
+Every tuple consequently satisfies
+\[
+ k\le\min\{20,h+a(P,L,t)+m_Q(P,t)\}.
+\]
+
+Exhausting the invariant sign subspaces gives no surviving tuple.
+Type 9 has 33925 explicit $(Q,U,p,t)$ tuples and type 10 has 679.
+The producer and independent replay each check 804158 sign subspaces
+across the required fixed-space profiles. The replay imports no
+producer or shared binary-algebra routines: it uses breadth-first
+subgroup closure, the opposite subspace charts, quadratic Gauss sums,
+direct physical sign words for the polar forms, and a census of
+admissible top vectors. The certificate is
+\path{results/round14_d8_small_verification.json}.
+
+Thus neither type has a rank-26 action with $\mu=0$ whose commutant
+image preserves the chosen unimodular extension. Type 9 already has
+no extension exchange; type 10 still has that separate possibility.
+Nonzero-square root actions remain open in both types. This result
+does not close the full D8 branch.
+
+\subsection{Physical quotient covers for the four larger types}
+For types 1, 2, 4 and 5, the saved Sylow permutations lie in explicit
+affine subgroups on the 32 non-root axes. Code automorphisms alone
+are insufficient: some do not lift to the neighbour lattice.
+For every generator retained here, a binary sign solve supplies an
+actual integral orthogonal lift in the forty-dimensional lattice.
+Independent Schreier recursion verifies the quotient orders and
+membership of every saved Sylow permutation. The resulting orders are
+\[
+\begin{array}{c|rrrr}
+\text{type}&1&2&4&5\\\hline
+\text{physical quotient cover order}&10321920&688128&516096&368640.
+\end{array}
+\]
+These need not be the full frame permutation groups. Containment of
+the saved Sylow suffices for the normalized elementary-action cover.
+
+Complete elementary conjugacy covers have been independently replayed
+for all four groups:
+\[
+\begin{array}{c|rrrr}
+\text{type}&1&2&4&5\\\hline
+\text{representatives}&18835&15266&13413&5829\\
+\text{nonidentity ambient involutions}&15391&5535&4063&3391\\
+\text{extension checks}&8892573&5580277&5623589&1347083.
+\end{array}
+\]
+The producer explicitly enumerates the finite affine group and
+conjugacy orbits of its elementary subgroups. The independent replay
+instead enumerates all 59551 involutions in $\operatorname{AGL}(5,2)$
+using square-zero linear maps of ranks zero, one and two. It filters
+them by its own Schreier membership test. For every representative,
+every centralizing involution outside that subgroup has an explicit
+extension conjugator to a recorded representative of the next rank.
+Induction from the trivial group proves completeness. This verifies
+a cover; it does not require an independent inequivalence test between
+the representatives.
+
+Applying the preceding fixed-axis, split-gauging and middle bounds
+leaves respectively 1783469, 2128395 and 22330 initial parameter rows
+in types 2, 4 and 5. These are necessary ranges, not elementary actions.
+Their independent initial replays are recorded separately from the
+finite-group cover certificates.
+
+For type 5, a further certified cardinality screen leaves 8964
+explicit $(Q,U,p,t)$ tuples across 27 quotient representatives.
+For each $x\in C_Q$, compute the rank of
+\[
+ P_Q\longrightarrow A_B^*,\qquad
+ s\longmapsto\bigl(a\longmapsto\sum_i x_i s_i a_i\bigr).
+\]
+If the actual sign image has dimension $p$, its non-root middle
+projection belongs to the set where this rank is at most
+$\dim P_Q-p$. The binary logarithm of that set's size bounds its
+projection dimension. Similarly, count $a\in L$ for which the map
+$s\mapsto sa\bmod L$ has rank at most $\dim P_Q-p$; this bounds the
+dimension of the top space. The independent replay contracts the
+transposed tensors and counts all 106448 middle vectors. It checks
+all 52102 explicit tuples in the initial type-5 ranges, excluding
+every tuple in 640 of the 667 initially surviving representatives.
+The certificate is
+\path{results/round14_d8_large_verification_5.json}.
+The same independent polynomial replay leaves 5665 necessary tuples
+in 105 representatives for type 1, after 66612 tuple checks and
+420208 middle-vector checks. The corresponding remaining counts
+for types 2 and 4 are 3127441 and 3852192, in 8823 and 10861
+representatives. These covers still require further action bounds.
+Joint constraints on the remaining 27 type-5 representatives are
+treated separately; the full D8 obligation remains open.
+
+\input{round14_d8_root_models.tex}
+
+\subsection{Type 10: the nonzero-square subcase also closes}
+For each of the 161 non-root elementary quotients and each root
+translation rank $v=1,2,3$, retain all combined permutation ranks
+$\max(q_B,v)\le q\le q_B+v$. Saturate the actual fixed non-root
+frame axes. The frame intersection $U$ cannot contain the scalar
+root class when $\mu\ne0$. The root-only sign rank is $t=0$ or $1$;
+when $t=1$, the root middle projection has zero polar form.
+These are necessary conditions on all signed sections, not a choice
+of unsigned sections.
+
+The complete initial screen tests 327760 tuples and leaves 1250.
+For each, impose the non-root centrality, mixed-polar and top
+multiplier constraints on the same sign space, using the effective
+dimension $\max(p,v+\mathbf1_{t>0}-q_B)$ proved above. Reject this
+dimension if it exceeds $p+q-q_B$. All 1250 tuples are excluded.
+The independent replay reconstructs all 483 quotient/root pairs,
+counts 307120 middle vectors by transposed contractions, and checks
+63240 sign subspaces using opposite subspace charts, quadratic
+Gauss sums and a direct census of admissible top vectors. Its
+certificate is
+\path{results/round14_d8_nonzero_verification_10.json}.
+
+Thus every extension-preserving type-10 action has rank at most 25,
+for both square-function cases. The following independent lattice
+argument removes the remaining extension-exchange qualification.
+
+\subsection{No D8 commutant exchanges its even extensions}
+The earlier root census excludes exchange in types 1, 4 and 9.
+For the three rootless cases, use the isometry invariant
+\[
+ \nu_8(L,x)=|\{v\in x+2L:v^2=8\}|.
+\]
+The complete BW32 residue and shell certificate shows that every
+nonempty norm-eight coset has cardinality 4, 16 or 64. The zero
+coset contains no norm-eight vector, since BW32 has minimum four.
+
+Put $M=BW_{32}$ and let $N$ be the other even unimodular extension
+of $M_c$. The certified physical bases give $2N\subset M$ and
+$(2N+2M)/2M=\langle c\rangle$. Choose $x\in M_c$ of norm eight.
+Every vector of $x+2N$ lies in one of the two $M$-residue cosets
+$x+2M$ and $x+c+2M$. In each of the three cases, an explicit word
+in the seven verified BW isometries transports the second residue
+to a residue with no norm-eight vectors. The first coset is an
+explicit isometric image of a complete saved shell. For a vector
+$v$ in it, membership in $x+2N$ is equivalent to
+\[
+ (v-x)/2\in M_c,
+ \quad\text{or equivalently}\quad ((v-x)/2,c)\equiv0\pmod2.
+\]
+The resulting exact counts are
+\[
+\begin{array}{c|rrr}
+ \text{type}&2&5&10\\\hline
+ |(x+2M)(8)|&16&64&64\\
+ \nu_8(N,x)&8&32&32.
+\end{array}
+\]
+None occurs in $M$. Therefore $N\not\simeq M$ and no isometry of
+$M_c$ exchanges them. The independent replay verifies both even
+unimodular bases, their common index-two lattice, all physical
+isometry words, the complete source shells and the displayed parity
+counts. It uses the defining pairing equation rather than the
+producer's inverse-basis membership test. The certificate is
+\path{results/round14_d8_exchange_obstruction_verification.json}.
+
+Consequently $O(M_c)=O(M)_c$ in all six D8 parameter types. The saved
+residue-stabilizer Sylows are full commutant Sylows, and type 10 is
+fully excluded at action rank 26. Type 9 is closed when $\mu=0$;
+the following argument also closes type 5 when $\mu=0$.
+The full D8 branch is not declared closed.
+
+\subsection{Actual elementary signed sections remove most larger quotients}
+An elementary lattice image splits over its elementary permutation
+quotient as an abstract vector space. Its quotient generators therefore
+have commuting involutory signed lifts. For $g_i=(s_i,\pi_i)$ the
+necessary equations are
+\[
+ (1+\pi_i)s_i=0,\qquad
+ (1+\pi_j)s_i=(1+\pi_i)s_j.
+\]
+Retain also the exact physical lattice integrality equations. If $B$
+is the lattice basis in frame coordinates, $C=2B$ and $R=2B^{-1}$,
+these say that $C\operatorname{diag}(1-2s_i)R_{\pi_i}$ is divisible
+by four. They are affine binary equations in the actual coordinate
+signs, including the root coordinates.
+
+Independent elimination and physical lift checks exclude 8593 of
+the 8823 remaining type-2 quotients and 10769 of the 10861 type-4
+quotients. The necessary tuple counts fall to 66214 and 20808,
+in 230 and 92 quotients. Type 1 retains its 5665 tuples in 105
+quotients. The certificate is
+\path{results/round14_d8_elementary_sections_verification_1_2_4.json}.
+A consistent system is only a necessary lattice-image condition;
+it is not a VOA action or an anomaly certificate.
+
+\subsection{The entire zero-square type-5 case closes}
+Actual signed normalizers reduce the 8964 type-5 tuples to 1348
+parameter orbits. Let $C_Q$ be the non-root fixed middle space and
+$R_Q$ its singular radical. For an actual top space $J\le L$ of
+dimension $a$, the middle kernel has dimension at least $k-h-a$.
+If its singular capacity, including the allowed root projection, is
+$w$, its intersection with $R_Q$ has dimension at least
+\[
+ \max\{0,k-h-a-w+\dim R_Q\}.
+\]
+For a subspace $D$ of that intersection, the same non-root sign
+space must annihilate $A_BD+D D$ and satisfy $PJ\subseteq L$.
+The complete joint replay excludes 1312 parameter orbits, leaving
+37 tuples in 36 orbits. These include 18 search-limit rows, which
+are retained as open at this stage.
+
+Reverse the enumeration order for the 14 high-sign rows whose
+full sign-space cover has only 1023 members. For the other four
+search-limit rows, grow a reduced-echelon radical basis one vector
+at a time, pruning only when its accumulated annihilator has
+dimension less than the required sign rank. That condition persists
+under extension, so the pruned cover is complete. Independent
+opposite-chart enumeration verifies all 18 further exclusions.
+The remaining 19 tuples, in 18 orbits, have non-root sign image
+zero or the scalar sign.
+
+For each possible top space $J$, choose lattice representatives
+$w_a$ of its basis residues. A toral lift with that residue differs
+from $w_a$ by an integer vector of parity in $A_B^\perp$.
+The condition $g_iw-w\in2N$, reduced modulo the residue code,
+is affine linear jointly in these integer parities and the section
+signs. Combining it with the preceding elementary-section equations
+gives 103 distinct systems covering 206 top-space uses. Independent
+physical reconstruction verifies 102 explicit contradictions.
+
+The sole consistent system is quotient 4262 with
+\[
+ q=4,\quad p=1,\quad t=2,\quad h=4,\quad
+ a=4,\quad k=19.
+\]
+Its five-dimensional projected section freedom is exactly generated
+by actual sign conjugations and multiplication of quotient generators
+by the scalar non-root sign. Hence the non-root section is unsigned
+after these operations. The fixed non-root middle space is a
+totally singular nine-space. Equality in the remaining capacity bound
+forces the middle kernel to be its direct sum with a singular root
+two-plane $Y\le\operatorname{Even}(8)/\langle\mathbf1\rangle$.
+
+There are 105 such root two-planes, all conjugate under the actual
+root-coordinate permutations. Choose $Y=\langle\mathtt{0f},
+\mathtt{33}\rangle$. Every root sign then belongs to
+\[
+ T_Y=\operatorname{Ann}\langle\mathbf1,Y Y\rangle,
+ \qquad \dim T_Y=4.
+\]
+There are 35 choices for the root-only two-space $T\le T_Y$.
+The scalar non-root generator and four quotient generators each
+have an arbitrary decoration in $T_Y/T$, giving
+$35\cdot4^5=35840$ signed images. For every one, the independently
+computed bilinear singular bound of its fixed torus is 16, strictly
+below the required 19. No choice of VOA phases can overcome this
+necessary central-kernel bound.
+
+The complete certificate is
+\path{results/round14_d8_type5_final_verification.json}. Its final
+replay reduces integral matrix entries modulo two explicitly; the
+earlier verification-side encoding error was corrected and the
+entire replay rerun before this result was integrated. Type 5 is
+therefore closed for $\mu=0$ over the full group. Its nonzero-square
+case remains open. The unfinished D8 obligations are the zero-square
+cases of types 1, 2 and 4, and the nonzero-square cases of types
+1, 2, 4, 5 and 9.
+
+\subsection{Joint physical top and middle lifts in the larger covers}
+The type-5 argument extends to the other signed elementary sections.
+For each actual quotient normalizer orbit of $(U,p,t)$, impose the
+sign centrality, mixed-polar and top multiplier conditions on one
+common sign space. Retain the affine physical top-lift equations
+for one common signed section. The producer projects out the
+integer corrections by augmented-row elimination. The independent
+replay instead takes the left nullspace of their coefficient map;
+it also verifies every normalizer and its complete parameter orbit.
+For type 1 this reduces 5665 tuples in 1762 normalizer orbits to
+43 tuples in 13 orbits. The certificate is
+\path{results/round14_d8_more_joint_1_verification.json}.
+
+There is a further exact condition on the middle lifts. Let $x$ be
+an integer representative of a pure non-root middle class and let
+$R=2B^{-1}$ for the physical lattice basis $B$. Every lift of that
+middle class differs from $x$ by a frame-torus class, represented
+by $2z$ with integer $z$. For $g_i=(s_i,\pi_i)$, centrality is
+\[
+ \tfrac12(\pi_i x-x)R
+ -\sum_j s_{ij}x_j R_{\pi_i(j)}
+ +\sum_j z_j(R_{\pi_i(j)}-R_j)=0\pmod2.
+\]
+The omitted term involving $s_{ij}z_j$ is even. Thus these are
+affine linear equations in the same section signs and in the frame
+corrections. The corrections for different middle generators are
+independent; the section signs are shared with every top equation.
+
+Let $R_Q$ be the singular radical of $C_Q$, and let $w$ be the
+singular capacity of the full middle space with the specified
+root-sign constraint. A middle kernel of dimension $m$ intersects
+$R_Q$ in dimension at least $m-w+\dim R_Q$: adjoining $R_Q$ cannot
+violate singularity or change its root projection. Enumerate the
+necessary subspaces $D$ of this intersection and impose the exact
+middle-lift equations along with $PD D=0$ and $PA_BD=0$.
+When $C_Q$ is totally singular, this lower bound is $m-\rho(t)$.
+
+In type 1 these equations exclude both residual orbits of quotient
+16690, covering 32 tuples. The independent replay uses all forty
+frame corrections instead of a chosen frame basis, then takes their
+left nullspace. It leaves eleven necessary tuples and proves no
+action exists in the two removed orbits. Its certificate is
+\path{results/round14_d8_remaining_middle_1_verification.json}.
+Remaining tuples and search-limit rows are not actions.
+
+\subsection{Coupled toral polars and the last type-1 eigenframe}
+The top and middle corrections must also make the toral kernel
+singular. Write a top lift as $w_a+n_a$ and a pure non-root middle
+lift as $x+2z_x$. Their pairing modulo two is
+\[
+ (w_a,x)+(n_a,x)+(a,z_x)=0.
+\]
+The term $2(n_a,z_x)$ vanishes and $2w_a\equiv a\pmod2$.
+Thus these equations are affine linear in the same corrections
+used in the centrality equations, without multiplying unknowns.
+The full independent replay constructs the physical lattice pairing
+and retains all forty frame coordinates for each $z_x$.
+
+For the eleven residual type-1 tuples, the complete sign, top and
+radical cover gives 2117 coupled systems. Of these, 2115 are
+inconsistent, excluding nine tuples. Both remaining tuples have
+quotient 18833, with $q=8$, $p=7$, $t=1$ or $2$, and zero top
+dimension. Their 57-dimensional non-root section freedom is exactly
+the space of actual coordinate-sign conjugations and changes of
+quotient generators by the actual seven-dimensional sign image.
+The affine particular section is zero. Hence every remaining action
+has unsigned non-root permutation generators after these operations.
+This is certified in
+\path{results/round14_d8_coupled_1_verification.json}.
+
+The non-root permutation group has eight orbits of size four.
+On each orbit its regular elementary action has four Walsh
+eigenvectors with entries $\pm1$. These 32 vectors have norm four,
+are mutually orthogonal, and belong to the actual neighbour lattice.
+The invariant non-root sign image is scalar on each orbit, so it
+also preserves every eigenline. Adjoin the original eight root
+frame vectors. Every root-sign decoration preserves these same
+forty eigenlines, independently of its choice or rank.
+
+The independent physical replay verifies the new frame, the
+eigenaction of every non-root generator and of all eight individual
+root flips, and the transverse even extension $D_{40}^{+}$.
+The frame residue rank is seven, so its two transverse binary glue
+spaces each have rank seven and their sum has rank fourteen.
+The rank-balanced pure-sign gauging argument applies to every
+remaining action, including all compatible VOA phases, and gives
+$\rk E\le25$. The certificate
+\path{results/round14_d8_type1_final_verification.json}
+therefore closes the full zero-square type-1 case. Its nonzero-square
+case remains open; the remaining zero-square types are 2 and 4.
+
+\subsection{The zero-square type-4 case also closes}
+The complete normalizer/joint replays reduce the type-2 and type-4
+section covers to 12582 and 94 necessary tuples, respectively.
+For type 4, exact middle-lift centrality excludes 88 tuples and
+leaves six. Two are in quotient 2660; the coupled top/middle
+polar equations contradict in both cases.
+
+The four remaining tuples have quotient 192, permutation rank two,
+frame intersection dimension six, non-root sign rank four or five,
+and root-only sign rank one or two. Their non-root middle space
+has dimension twelve, polar rank six and singular radical dimension
+six. A direct sign-space census exceeds the producer's limit, so
+these rows remain open until a separate radical-first cover is run.
+
+For each top space enumerate the necessary radical subspace before
+the sign space, using the same proven intersection bound. Impose
+the physical coupled lift equations on it first. The four cases
+have respectively 1, 1, 64 and 64 systems; every one contradicts.
+The independent opposite-chart replay reconstructs the full physical
+affine systems and confirms all 130 exclusions. The certificate is
+\path{results/round14_d8_radical_lifts_4_verification.json}.
+Thus type 4 is closed for $\mu=0$ over the full group. Type 2 is
+the only remaining zero-square case.
+
+For the nonzero-square work, the signed-section test is also applied
+to every larger quotient before using any zero-square action bound.
+In type 5 it excludes 5191 of the complete 5829 representatives,
+leaving 638 consistent necessary sections. This independent full
+cover is recorded in
+\path{results/round14_d8_all_sections_5_verification.json}.
+
+\subsection{Physical top constraints for nonzero square}
+The complete type-9 nonzero-square initial and joint replay leaves
+19516 tuples in 83 quotient/root pairs. Although root axes may be
+permuted, the non-root lattice projection extends by the identity
+on roots: extension exchange has been excluded. Its elementary
+image therefore has an elementary signed section. The non-root
+coordinates of the top centrality equations remain necessary for
+this section, including top words with a nonzero root component.
+Independent left-nullspace elimination excludes another 1678 tuples,
+leaving 17838. The certificate is
+\path{results/round14_d8_nonzero_top_9_verification.json}.
+These arguments do not yet close D8 or change the branch count.
+
+\subsection{A non-root eigenframe suffices, for either square function}
+There is a useful strengthening of the pure-sign reduction. Suppose
+the non-root lattice image preserves every line of a norm-four
+frame $f_1,\ldots,f_{32}$ in the commutant. Retain the original
+eight root frame vectors, and let $H$ be the toral span of the
+non-root frame. The frame phase characters on these 32 fixed lines
+are linear even when root axes are permuted. Restrict the actual
+characters on a complement of $E\cap H$ in $H$ and adjoin $H$.
+Exactly as in the full-frame argument, this loses at most
+$\dim H-\dim(E\cap H)$ ranks and adds that many. Two-frame mixed
+polars vanish on the non-root frame, so the enlarged action is
+elementary and anomaly-free. This uses no assumption on $\mu$.
+
+Let $Z$ be the toral span of the entire new frame. The eight root
+classes coincide, since $f_i-f_j\in2D_8$ on the root coordinates.
+Thus either $H=Z$ or $H$ has codimension one in $Z$. In the first
+case, the transverse $D_{40}^{+}$ gauging applies directly. It
+does not require the root permutations to be trivial once $Z$ is
+already in the action.
+
+In the second case, use unit frame coordinates and write $A$ for
+the binary half-residue code. The annihilator of $H$ in $A$ is
+the pure root word $\mathbf1_8$, so
+$A=A_B\perp\langle\mathbf1_8\rangle$. The fixed lattice $N^H$
+has integer non-root coordinates and root coordinates either all
+integer or all half-integer. Its integer part has even coordinate
+sum separately on the two blocks. Choose the spinor parity of
+$D_8^+=E_8$ to contain the root-half coset of $N^H$. Evenness of
+$N^H$ forces the accompanying integer non-root vector to have even
+sum. Therefore
+\[
+             N^H\subset D_{32}\perp E_8.
+\]
+For a vector of $N$ whose non-root half-residue is $\mathbf1_{32}$,
+the parity of its integer non-root part is fixed whenever such
+vectors exist. Indeed differences with the same root half-residue
+are in the integer part, and changing the root half-residue adds
+the preceding even-sum non-root vector. Choose the opposite spinor
+parity for $D_{32}^{+}$. No vector of $N$ with nonzero non-root
+half-residue then lies in $D_{32}^{+}\perp E_8$: other half-residue
+patterns cannot lie there at all. Hence
+\[
+ N\cap(D_{32}^{+}\perp E_8)=N^H,
+ \qquad [N:N^H]=[D_{32}^{+}\perp E_8:N^H]=2^{\dim H}.
+\]
+The two even unimodular extensions are transverse. The proved split
+bound from Section~\ref{roundsixsplit}, including cross-factor
+anomaly cancellation, is $20+5=25$. Regular abelian gauging therefore
+proves the non-root eigenframe criterion $\rk E\le25$ in both cases.
+
+This criterion covers a whole quotient without solving its signed
+sections if every non-root permutation orbit has size one or four,
+and the indicator of every four-orbit belongs to $A_B^\perp$.
+For an elementary signed image, its stabilizer on a transitive
+four-orbit consists of scalar signs. Extend that scalar character
+to the elementary group and remove it. The resulting regular
+Klein-four representation is conjugate by coordinate signs to its
+unsigned regular representation. Its four Walsh eigenvectors have
+entries $\pm1$ on that orbit, hence norm four. All sixteen sign
+patterns belong to the lattice: their common parity is the orbit
+indicator, and changing one sign adds an original frame vector.
+On a one-orbit keep the original norm-four vector. Thus arbitrary
+elementary signed sections have a common non-root lattice frame.
+
+The finite cover and independent replay are
+\path{results/round14_d8_eigenframe_cover.json} and
+\path{results/round14_d8_eigenframe_cover_verification.json}.
+The replay checks signed eigenvector membership using inverse
+physical lattice coordinates, and obtains permutation orbits by
+merging generator edges instead of the producer's orbit search.
+The subgroup saturation in this argument explicitly establishes
+containment before gauging; it is not inferred from existence of a
+split target alone.
+
+\subsection{Integer eigenvectors of norm divisible by four}
+The same rank accounting applies to orthogonal non-root lattice
+vectors $f_i$ whose norms are positive multiples of four, provided
+the lattice image preserves each of their lines. Normalize the
+actual phases on these lines as in the norm-four argument. The
+mixed derivative on $t_{f_i}$ is $(1+s_i)p_i$; the terms involving
+two frame classes vanish, by orthogonality and the divisibility of
+the squared norms by four. Restrict the phase characters on a
+complement of $E\cap H$ in $H=\langle f_i\bmod2N\rangle$, and
+adjoin $H$. Rank does not decrease.
+
+Here the vectors have integer coordinates in the original unit
+frame. Thus $(f_i,2e_j)$ is even for every original frame vector.
+The restrictions consequently preserve the original intersection
+$U=E\cap Z$. Any verified gauging subgroup contained in $U+H$
+therefore belongs to the enlarged action. This establishes the
+containment required for rank-preserving transport.
+
+Signed sections are reduced modulo actual coordinate-sign
+conjugations and translations by the full invariant sign image.
+The latter image may strictly contain the actual sign kernel.
+This is legitimate here because the construction only asks for
+common eigenlines of a containing lattice image. No anomaly bound
+on a containing action is used. Coordinate-sign conjugations fix
+the original frame torus pointwise, so they preserve $U$.
+
+In type 2, quotient 2760 has sixteen fixed non-root axes and two
+eight-orbits. Quotient 14242 has four eight-orbits. Both have 64
+signed-section normal forms. Their eigenvectors have norm four or
+eight and belong to the actual lattice. For the respective original
+intersections
+\[
+ U_{2760}=\langle1,2,4,8,16,32\rangle,\qquad
+ U_{14242}=\langle1,6,10,16,34\rangle,
+\]
+every section admits a verified gauging subgroup in $U+H$.
+The targets are $D_{16}^{+}\perp E_8^3$ and $E_8^5$.
+The latter uses the user-supplied 2026-10-20 Statement L; there is
+no local Lean replay. The independent certificate checks all 128
+sections, physical eigenvectors, target inclusions, transverse glue
+and target identifications:
+\path{results/round14_d8_type2_eigen8_verification.json}.
+
+Testing the original split-block targets and these two additional
+targets against the entire certified type-2 joint cover excludes
+3526 of its 12582 tuples. All claimed exclusions are independently
+replayed in
+\path{results/round14_d8_eigen_saturation_2_verification.json}.
+Separately, quotient 3437, parameter orbit 49, has 1023 possible
+sign spaces. The exact middle and top conditions leave one coupled
+system, which contradicts. Its independent certificate is
+\path{results/round14_d8_type2_last_verification.json}.
+
+\subsection{Further nonzero-square certificates}
+The signed-section test now covers every larger quotient for either
+square function. In types 1, 2, 4 and 5, respectively, the numbers
+of consistent quotients are $18835,4755,462,638$. The independent
+initial nonzero-square covers of types 1, 4 and 5 test respectively
+$79188869,15239437,13794448$ tuples, leaving
+$1012986,2843360,1426623$ necessary tuples.
+
+For type 9, the exact coupled top/middle constraints reduce 17838
+tuples to 13154. In using the non-root section extended by the
+identity on roots, note that root permutations and scalar signs
+change a root frame correction by an element of $2D_8$. The exact
+centrality equations for pure non-root middle vectors are therefore
+still necessary. The top equations retain the necessary non-root
+coordinates, and their mutual polar equations retain the root
+components of top words and frame corrections.
+
+The non-root norm-four eigenframe criterion reduces the 13154
+tuples to 12191. Integer eigenvector saturation then leaves 3095.
+Besides the split targets, the latter test allows $U+H$ to contain
+the scalar root class $z_0$. The enlarged action then has zero
+root square function and is excluded by the already proved
+zero-square bound of the same parameter type. This implication
+is used only for types with a certified zero-square closure.
+The independent certificates are
+\path{results/round14_d8_nonzero_coupled_9_verification.json} and
+\path{results/round14_d8_nonzero_eigen_9_verification.json}.
+These remaining tuples are necessary ranges, not constructed actions.
+
+\subsection{Maximal frame intersections and refined eigenvectors}
+For a further necessary normal form, suppose a rank-26 counterexample
+exists and maximize $h=\dim(E\cap Z)$ among its normalized forms and
+the rank-preserving enlargements under consideration. Root inner
+conjugations fix $Z$ pointwise: its non-root generators commute with
+the root group and its root generator is the scalar spin center.
+The monomial conjugations used for the non-root quotient cover
+preserve $Z$. Renormalization therefore preserves this comparison.
+
+If an orthogonal integer eigenvector torus $H$ has a class in
+$H\cap Z$ outside $U$, the preceding saturation preserves $U$ and
+strictly increases $h$. If the resulting rank exceeds 26, take a
+rank-26 subgroup containing its enlarged intersection with $Z$;
+this is possible because $\dim Z\le8$. If the new root square
+function is zero, the zero-square bound applies instead. Hence a
+maximal-intersection counterexample must satisfy
+\[
+                         H\cap Z\subseteq U.
+\]
+This excludes nonmaximal parameter choices. It does not exclude
+every action with such an original parameter choice individually.
+
+In addition to the non-root eigenvectors, use the root vector
+$w=(1,\ldots,1)$ on the eight root coordinates. It has norm eight
+and is a common eigenvector for the root translations and scalar
+signs. The two orientations give the toral classes $\omega$ and
+$\omega+z_0$. The odd orientation conjugates translations by one
+axis sign change. Both cases are retained, separately; these two
+nonorthogonal root vectors are not adjoined simultaneously.
+They are orthogonal to all non-root eigenvectors and have even
+pairings with the original frame. Their classes lie in $Z$.
+The independent replay checks all eight translations and both scalar
+signs in each orientation.
+
+The resulting type-9 maximal-intersection cover has 809 tuples,
+down from 3095. There is a further explicit refinement within a
+common eigenspace. If orthogonal vectors $f,g$ have the same action
+character, equal norm divisible by eight, and both
+$(f+g)/2,(f-g)/2$ are integer lattice vectors, replace them by this
+orthogonal pair. Their norms halve and remain divisible by four.
+The independent verifier checks the final vectors directly rather
+than replaying the producer's pairing choices. A complete norm-four
+non-root frame invokes the preceding eigenframe criterion; otherwise
+the verifier checks a split target or strict growth of $U$ for each
+section and each root orientation. All 59 signed sections are checked.
+The final necessary type-9 cover has 161 tuples:
+\[
+ 19516\longrightarrow17838\longrightarrow13154
+ \longrightarrow12191\longrightarrow3095
+ \longrightarrow809\longrightarrow161.
+\]
+The last two certificates are
+\path{results/round14_d8_maximal_frame_9_verification.json} and
+\path{results/round14_d8_refined_eigen_9_verification.json}.
+The same independently replayed maximal-intersection screen leaves
+101926 and 58018 tuples in types 4 and 5, respectively. Type 2's
+completed independent initial nonzero-square replay tests 176119855
+tuples and leaves 7359448. The five nonzero-square parameter types
+remain open; no rank-26 action is supplied by these covers.
+
+\subsection{All zero-square D8 cases now close}
+The type-2 closure has a complete direct independent cover of the
+12582 joint tuples. Its three disjoint parts are
+\[
+ 3526\ \text{integer-eigenvector gaugings},\qquad
+ 9055\ \text{exact middle-lift exclusions},\qquad
+ 1\ \text{coupled polar contradiction}.
+\]
+For the middle part, fix a candidate top subspace $J$ and the same
+elementary signed section. For every vector $x$ in the necessary
+singular middle radical, test whether the physical top equations
+for $J$ and the exact centrality equations for $x$ have a common
+solution. Every actual middle subspace lies entirely in the set of
+individually feasible vectors, hence in its linear span. If the
+cardinality of this set or the dimension of its span is too small,
+the required middle subspace is impossible. This implication does
+not assume that the feasible set is a subspace, or that its separate
+solutions share a section. It is a necessary condition only.
+
+The independent replay tests 1278024 sign spaces and 33024 distinct
+individual middle systems. In this cover the resulting cardinality
+and span conditions already exclude every required middle space.
+It uses the independently implemented physical left-nullspace
+equations and opposite binary subspace charts. The complete
+certificates are
+\path{results/round14_d8_type2_cover_verification.json} and
+\path{results/round14_d8_type2_final_verification.json}.
+The separate, slower unconditioned middle census is unnecessary
+for this closure. The full type-2 zero-square upper bound is 25,
+including proper sign subimages and arbitrary compatible phases.
+Together with the other five types and the extension-exchange
+obstruction, every zero-square D8 action is now excluded at rank 26.
+
+The remaining D8 obligation is precisely the nonzero-square case
+in types 1, 2, 4, 5 and 9. The latest independently certified
+necessary ranges for types 1, 4 and 5 are 229610, 96260 and 56869,
+respectively. The first is a maximal-frame-intersection cover;
+the latter two also use refined eigenvectors. D8 itself remains
+open, so the branch count remains one of four.
+
+The subsequent completed replays reduce the nonzero-square type-2
+cover from 7359448 to 4248337 by eigenvector gaugings and then to
+437874 by maximal-intersection normal forms. Refined type-1
+eigenvectors leave 226209 tuples. The current necessary ranges are
+therefore
+\[
+\begin{array}{c|rrrrr}
+\text{type}&1&2&4&5&9\\\hline
+\text{remaining normal-form tuples}&226209&429455&96260&56869&161.
+\end{array}
+\]
+These counts refer to the latest certified covers and do not
+assert that their residual actions exist. Their independent
+certificates are included in
+\path{results/round14_d8_reduction.json}.
+Here the latest type-2 refinement also uses the independently verified
+half-sum eigenvectors. For type 9, explicit signed lifts of all 128
+permutations in the saved Sylow quotient act on the physical lattice
+and on the original frame torus. Their conjugation edges partition
+the 161 residual tuples into 56 orbits, of masses
+$1^7,2^{23},4^{25},8^1$. The notation records seven singleton orbits,
+23 of size two, 25 of size four and one of size eight.
+The certificate
+\path{results/round14_d8_residual_conjugacy_9_verification.json}
+contains all signed conjugators and the transporter for every member.
+This is a partition of necessary parameter tuples, not a classification
+of their compatible elementary actions.
+
+\subsection{The full type-9 parameter orbit closes}
+For a pure scalar root sign, use its actual fixed torus in $N/2N$,
+rather than only its action on the half-residue code. In type 9 the
+fixed torus has dimension 38 and its top image has dimension six.
+Every word of this image vanishes on the root block; there is also
+one additional non-root linear condition. The actual top image of
+the toral kernel must satisfy these conditions.
+
+For each of the 56 parameter representatives, enumerate the actual
+sign kernel of the combined permutation projection. Its top space
+must satisfy the inherited upper bound, the simultaneous multiplier
+equations, the scalar fixed-top condition when applicable, and the
+physical section equations. Its middle capacity is computed using
+the same sign space. The independent replay of all 190718 sign
+spaces leaves 108 candidate sign spaces, distributed among 50 of
+the 56 representatives. The other six have no candidates. This is
+a necessary cover and makes no existence assertion.
+
+There are three residual image configurations:
+\[
+\begin{array}{c|r|r|r}
+\text{configuration}&\text{tuples}&\text{representatives}&
+ \text{signed-image cover mass}\\\hline
+\text{scalar sign, full permutation product}&117&40&3275864840\\
+\text{scalar sign, coupled permutation product}&19&7&3160064\\
+\text{no pure scalar sign, full product}&25&9&588251136.
+\end{array}
+\]
+For the full product, retain every elementary non-root signed section,
+modulo actual sign conjugations and changes by the chosen sign kernel,
+and every non-root sign decoration of the root translations. For the
+coupled product the root translation kernel has rank $v-1$; all nonzero
+functionals from the non-root permutation image to the complementary
+root translation are retained. In the last case, enumerate the scalar
+root character on the sign kernel and on the non-root quotient
+generators. Scalar decorations on pure root translations can be
+removed by an even root sign conjugation. Both orientations of the
+root Cartan are retained in all three covers. The projective root
+rank constraint is applied to the full non-root image, including
+the signs carried by root translations.
+
+The exclusion itself is independent of the VOA lift phases. For an
+actual signed lattice involution $g$ and $u\in U$, every toral kernel
+vector $x$ satisfies centrality and
+\[
+ (x,u)=0\pmod2,\qquad
+ (x,(u+gu)/2)=0\pmod2.
+\]
+On the resulting fixed space, both the ordinary polar form and the
+mixed polar forms
+\[
+ (x,y)\longmapsto
+ \big((x+gx)/2,(y+gy)/2\big)\pmod2
+\]
+must vanish on the kernel. Each alternating form of rank $2a$ on
+a space of dimension $n$ gives the upper bound $n-a$. Partial image
+generators already exclude whole remaining decoration families
+whenever this upper bound is too small.
+
+The producer computes the ordinary bound through the dual constraint
+space. The independent replay instead constructs the actual fixed
+space, its Gram matrix and the projected mixed Gram matrices, using
+opposite binary pivots. All three complete covers pass. Their total
+mass is 3867276040; it includes harmless repeated image covers and
+is not a count of inequivalent actions. Every bound is strictly below
+the required toral kernel rank of its parameter row. Physical
+conjugacy then covers all 161 residual tuples.
+
+The final assembly certificate is
+\path{results/round14_d8_type9_final_verification.json}.
+Together with the zero-square and extension-exchange certificates,
+it proves the full type-9 upper bound 25. No matching lower-bound
+witness is asserted here. Types 9 and 10 are now fully excluded at
+rank 26. The nonzero-square cases of types 1, 2, 4 and 5 remain open;
+therefore the D8 branch is still open and the branch count stays
+\texttt{1/4}.
+
+\subsection{Scalar-fixed top bounds in the four larger cases}
+Apply the actual scalar-root fixed-torus condition to types 1, 2,
+4 and 5 as well. For each residual tuple, let $L$ be its allowed
+top space, let $L_B$ be its non-root projection, and put
+\[
+ p_{\rm eff}=\max\{p,v+\mathbf1_{t>0}-q_B\},\qquad
+ a_0=\max\{0,k-h-\mu\},
+\]
+where $\mu$ is the inherited middle upper bound. Every necessary
+top image contains an $a_0$-space $J$. If $t=1$, require $J$ to
+lie in the actual top image of the scalar-root fixed torus. Require
+also that the common multiplier space
+\[
+ \{s\in P_Q:sJ_B\subseteq L_B\}
+\]
+have dimension at least $p_{\rm eff}$, and that the non-root physical
+section equations admit all vectors of $J$ simultaneously.
+Failure for every $a_0$-space excludes the tuple.
+
+The independent replay contracts the multiplier equations against
+the dual of $L_B$, instead of the producer's quotient-image matrix.
+It uses independent physical left-nullspace equations for the signed
+sections and opposite subspace charts. The certified reductions are
+\[
+\begin{array}{c|r|r|r}
+\text{type}&\text{input tuples}&\text{remaining tuples}&
+ \text{physical parameter orbits}\\\hline
+1&226209&57595&9269\\
+2&429455&318515&48086\\
+4&96260&71179&13220\\
+5&56869&37859&4800.
+\end{array}
+\]
+For the last column, normalizing permutations are lifted to actual
+integral signed lattice isometries fixing the root block pointwise.
+Their conjugation on the original frame torus is computed from the
+physical matrices. Every parameter edge is checked. Neither the full
+normalizer order nor completeness of the supplied normalizer generators
+is needed: any such subgroup gives a valid cover by its orbits.
+All these parameter orbits remain necessary ranges, not constructed
+actions. Their certificates are the four
+\path{results/round14_d8_residual_top_*_verification.json} and
+\path{results/round14_d8_residual_normalizers_*_verification.json}
+files.
+
+\subsection{Joint radical and sign-space pruning}
+The next finite covers retain the same sign space in every condition.
+Let $R_Q$ be the singular part of the radical of the non-root fixed
+middle space $C_Q$, and put $d_R=\dim R_Q$. For a top space $J$ of
+dimension $a$, a necessary middle kernel of dimension at least
+$k-h-a$ has intersection with $R_Q$ of dimension at least
+\[
+             \max\{0,k-h-a-w+d_R\},
+\]
+where $w$ is the inherited singular capacity including the allowed
+root projection. Every vector in this intersection must admit a
+physical middle lift with the same top space $J$. The individually
+feasible set need not be linear; its cardinality and span nevertheless
+give valid necessary dimension bounds. Candidate subspaces are then
+tested against one shared section and all top/middle pairings.
+
+The common sign space annihilates $A_BD+D D$ for the selected radical
+space $D$, and satisfies the simultaneous top multiplier equations.
+Grow its canonical subspace charts one basis vector at a time.
+Every partial sign space imposes a necessary middle upper bound on
+all its extensions: additional signs only add centrality and mixed
+polar constraints. Thus, if $a+\operatorname{cap}(S,D,t)<k-h$ already
+for a partial sign space $S$, its whole extension family is excluded.
+The independent replay uses opposite charts, direct quadratic Gauss
+sums and the full physical correction variables. Search limits remain
+explicitly open and do not count as exclusions.
+
+For the subsequent actual-sign cover the same pruning applies before
+choosing $J$: compute the middle upper bound of the partial sign space,
+the resulting necessary top dimension, and every simultaneous top
+constraint. A pruned chart contributes the product of its remaining
+row-choice counts to the covered mass. Completeness requires the
+total mass to equal the Gaussian binomial and independent recovery
+of every retained actual sign space.
+
+The general signed-image stage also retains all permutation couplings.
+If $q$ is the combined permutation rank, set
+$d=q_B+v-q$ and $v_0=v-d$. After a root permutation conjugation,
+the kernel over the non-root projection is the first $v_0$ root
+translations. A subdirect product is then given by a surjection
+\[
+                  Q_B\longrightarrow\F_2^d.
+\]
+Enumerating all ordered independent $d$-tuples of functionals gives
+$\prod_{i=0}^{d-1}(2^{q_B}-2^i)$ maps; duplicate conjugate covers are
+harmless. Non-root sign graphs on the $v_0$ pure root translations,
+scalar root characters when no pure scalar sign is present, and
+both root orientations are retained. The fixed-torus and mixed-polar
+bounds used for type 9 apply to every resulting signed image.
+The implementations of these later stages are recorded in the usage
+instructions; their partial logs alone do not enlarge the certified
+closure claims above.
+
+\subsection{Retaining the exact frame intersection in physical bounds}
+There is an additional bound for the expensive sign and image covers.
+Let $F$ be any computed binary space containing the actual toral kernel
+$K$, with its ordinary alternating lattice form, and set
+\[
+             A=Z\cap\operatorname{rad}(F).
+\]
+Since $K\cap Z=U$ is the \emph{exact} frame intersection, adjoining
+$A$ to $K$ gives an isotropic space of dimension
+$k+\dim A-\dim(U\cap A)$. Hence
+\[
+ \boxed{\quad k\le
+ \dim F-\tfrac12\operatorname{rank}(B|_F)-\dim A+h.\quad}
+\]
+Using only $U\subseteq K$ would not justify the subtraction of
+$\dim A-h$. All retained parameter rows specify the exact intersection,
+so the displayed bound applies to them, also when $F$ is formed using
+only a partial signed image.
+
+One may further impose $K\perp[Q,Z]$ before specifying the signed
+section, because $K$ is fixed by the whole image. When the inherited
+top bound is zero, impose $K\subseteq Z^\perp$ instead. In the pure
+scalar-root-sign case, every partial non-root sign space has actual
+root-trivial representatives after multiplication by the scalar sign;
+its physical constraints therefore give a valid $F$ for this test.
+For fully specified signed images the same bound applies with or
+without a pure scalar root sign.
+
+The producer computes $Z\cap F\cap F^\perp$ through the dual
+constraint space. The independent implementation constructs $F$,
+its Gram matrix, $Z\cap F$, and the pairing of that intersection
+with $F$ directly. The scripts with suffix
+\texttt{residual\_sign\_fixed} and \texttt{residual\_images\_fixed}
+use this stronger bound. Their completion is determined by their
+independent cover replays, not by the preliminary comparison tests.
+
+The first completed application closes a type-1 subset of 21614 tuples.
+Joint lifts exclude 21303 of them. The corrected physical sign-space
+replay covers 2751823221 actual sign spaces and excludes another 308,
+leaving one necessary sign space representing three tuples. All 524288
+signed images over that last space are independently excluded. The
+complement in the complete top-screened type-1 ledger therefore has
+35981 tuples in 8205 parameter orbits. This is a closed subset, not a
+full type-1 bound. The assembly certificate is
+\path{results/round14_d8_type1_partial_verification.json}.
+
+\subsection{Accelerated replays and stronger optional image bounds}
+The accelerated coupled routines retain precisely the preceding affine
+systems but return only consistency, without constructing solution bases
+that these cover tests never use. The independent replay still retains all
+physical correction coordinates and uses opposite pivots. Its compiled
+middle routine directly counts the quadratic Gauss sum and reconstructs
+mixed forms from the sign truth tables. It does not import the producer's
+Witt algorithm or its compressed pencil calculation. Comparison checks
+cover 140 small affine systems, 12 physical coupled systems and 120 middle
+capacities. These checks validate the implementation changes; only the
+completed independent cover artifacts certify new exclusions.
+
+For optional stronger image tests, the ordinary singular index of $F$
+can replace its bilinear index in the exact-intersection bound, since
+$Z\cap\operatorname{rad}(F)$ is singular for the ordinary quadratic form.
+Also let $C$ be any alternating form in the span of the ordinary form
+and the projected mixed forms of a specified image. The same argument gives
+\[
+ k\le\dim F-\tfrac12\rk C
+       -\dim\bigl(Z\cap\operatorname{rad}(C|_F)\bigr)+h.
+\]
+The mixed forms all use the same physical fixed space $F$. Each is zero
+on the actual kernel, so every linear combination is zero there as well.
+The optional producer compresses this pencil; its replay constructs
+physical radicals and their actual frame intersections. The ordinary
+quadratic replay sums a variable and substitutes its resulting linear
+constraint to compute the Gauss sum. Comparison checks alone do not
+enlarge the closure claims in this section.
+
+\subsection{Root-graph orbits for full permutation products}
+When the permutation coupling rank is zero, let $V=\F_2^v$ be the
+pure root translation group and let $P/S$ be the non-root sign quotient,
+of dimension $d$. Its decorations are a linear map
+$\gamma:V\to P/S$. A linear root-coordinate permutation fixing zero
+normalizes the translation group and changes the basis of $V$.
+For $v=1,2,3$, these permutations are even on the eight root axes;
+they therefore lie in the actual $D_8$ Weyl group. They fix $Z$
+pointwise and commute with the sign flip at the zero coordinate used
+to distinguish the two root orientations.
+
+Consequently two maps with the same image are conjugate by such a
+root transformation. For an $a$-dimensional image $G\le P/S$, choose
+any basis of $G$, assign it to the first $a$ root generators, and assign
+zero to the others. Its ordered-graph multiplicity is
+\[
+ m(v,a)=\prod_{i=0}^{a-1}(2^v-2^i),\qquad
+ \sum_{a=0}^{\min(d,v)}{d\brack a}_2m(v,a)=2^{dv}.
+\]
+Thus the original mass is retained while testing one representative
+per image subspace. Partial subspace charts already specify the zero
+decorations on the last $v-a$ root generators, so their fixed-torus
+bounds prune all remaining extensions with the same rank $a$.
+
+The physical certificate
+\path{results/round14_d8_root_graph_orbits_verification.json}
+checks 48 integral conjugating generators across all six frames, their
+actions on $Z$, and the generated root group orders $1,6,168$.
+It checks the mass identity in every sign-quotient dimension up to 20.
+The image replay uses opposite subspace charts and actual fixed Gram
+matrices. This reduction applies only when the permutation product is
+full; coupled products continue to use the preceding complete cover.
+
+\subsection{A complete type-2 subset closes}
+The tested type-2 subset contains 26111 tuples. Its independently
+verified joint cover leaves 337; the completed actual-sign cover leaves
+262. The latter includes the formerly limited chart, which is now fully
+covered and retains 146 sign spaces. All remaining signed images are
+independently excluded by the physical fixed-torus bounds. The complete
+chain therefore reads
+\[
+             26111\longrightarrow337\longrightarrow262\longrightarrow0.
+\]
+The sign-space mass is 43488647378 and the signed-image mass is
+2317739992576. These are complete cover masses, with possible duplicate
+image covers, rather than inequivalent actions. This closure does not
+depend on the optional mixed-pencil or root-graph orbit improvements.
+The assembly certificate is
+\path{results/round14_d8_type2_partial_progress_verification.json}.
+The exact complement in the full type-2 ledger has 292404 tuples in
+45800 physical parameter orbits. The full type remains open.
+
+\subsection{Signed normalizers on the actual sign spaces}
+For a fixed residual tuple retain the previously verified signed
+normalizers of $Q$ whose actual action on the frame torus preserves $U$.
+They fix the root block and preserve all remaining rank parameters.
+Their conjugation on pure non-root signs is their coordinate permutation.
+Partition the retained actual sign spaces by these permutations. It
+suffices to test one space in each component: conjugation transports its
+entire signed-image and VOA-phase problem to those of the other spaces.
+If an edge leaves the complete necessary sign cover, the whole component
+is excluded by that conjugate. This argument requires neither the full
+normalizer nor a transitivity claim beyond the checked finite graph.
+
+The physical verifier reconstructs the integral signed isometries and
+their frame actions, checks $U$ preservation, and checks every sign-space
+edge. In the completed type-2 and extended type-4 partial inputs it
+reduces 848 and 1073 spaces to 113 and 155 representatives, respectively.
+Neither graph has an excluded boundary. The independent type-2 image
+replay using these representatives is complete and again excludes the
+whole tested subset. Its image mass counts covers over representatives;
+the other sign spaces are covered by the certified conjugators, so this
+mass differs from the uncompressed image mass stated above.
+The scripts with suffix \texttt{residual\_images\_conjugacy} combine
+this reduction with the root-graph reduction for full products.
+
+The extended type-4 subset also has a complete independent image replay.
+Its chain is $25177\to302\to265\to0$, covering 43843480814 actual sign
+spaces and an image-cover mass of 1083666371584 over the verified sign
+representatives. The full type-4 ledger retains 46002 tuples in 11169
+parameter orbits. The exact complement and its certificate dependencies
+are recorded in
+\path{results/round14_d8_type4_partial_progress_verification.json}.
+
+For a coupled permutation product, the same root-graph normalization
+also applies to the pure root translation kernel $V_0$, of rank $v-d$.
+Extend $GL(V_0)$ by the identity on the chosen root translation
+complement. These root permutations commute with every complementary
+translation, preserve both orientations, and leave every coupling
+functional unchanged. Apply the graph-image argument with domain $V_0$.
+The additional certificate
+\path{results/round14_d8_root_kernel_graphs_verification.json}
+checks this commuting condition in all 54 type/rank configurations,
+including the zero-dimensional kernel. The image-cover variants with
+suffix \texttt{kernel} use this extension; a completed independent image
+replay is still required for every exclusion they produce.
+
+\subsection{Complete joint replays in types 4 and 5}
+The independent joint replay now covers every residual parameter orbit
+in types 4 and 5. The respective necessary covers shrink as follows:
+\[
+ 71179\longrightarrow940,\qquad37859\longrightarrow622.
+\]
+Taking the exact complement of the already closed type-4 subset in the
+first cover leaves 638 tuples in 305 parameter orbits. Type 5 retains
+622 tuples in 156 parameter orbits. The ledger assembly checks the
+previously verified normalizer components and certificate dependencies;
+it does not subtract overlapping exclusions twice. These are necessary
+normal-form tuples, with actual-sign and signed-image obligations still
+open. The assembly certificates are
+\path{results/round14_d8_type4_joint_progress_verification.json} and
+\path{results/round14_d8_type5_joint_progress_verification.json}.
+
+The later \texttt{incremental} arithmetic variants precompute physical
+column masks and retain the eliminated top equations while testing
+different middle vectors. The producer still uses projected section
+variables and high pivots; the independent replay keeps all forty
+physical correction coordinates and low pivots. Comparisons with both
+archived solvers check 100 raw middle systems, 280 section basis vectors,
+800 further section vectors and 96 coupled physical systems. The
+certificate is \path{results/round14_d8_incremental_verification.json}.
+Top and middle lift consistency does not depend on the root translation
+rank, so those caches are shared after checking that the middle bases
+agree. The producer counts individual middle tests in its work limit;
+reaching the limit leaves the whole parameter row open. These arithmetic
+comparisons alone give no new exclusion.
+
+The full type-5 actual-sign replay also completes without a limited chart.
+It covers 421738736 sign spaces and leaves 574 tuples in 153 parameter
+orbits, down from 622. There are 301 candidate sign spaces. The physical
+signed-normalizer replay checks 65 integral conjugators and 1564 edges,
+reducing these candidates to 270 representatives without an excluded
+boundary. The certificates are
+\path{results/round14_d8_residual_sign_paired_5_verification.json} and
+\path{results/round14_d8_residual_sign_paired_5_orbits_verification.json}.
+Their signed-image cover remains a separate obligation.
+
+The \texttt{batch} variants further process all individual middle vectors
+for one fixed top basis in compiled binary arithmetic. Their independent
+implementations retain opposite pivots and different section coordinates.
+Every vector in sixteen physical batches, comprising 14336 systems in
+four residual quotients, agrees with both scalar solvers. This includes
+top ranks zero through three and both empty and nonempty eligibility
+sets. The reproducible arithmetic certificate is
+\path{results/round14_d8_batch_lifts_verification.json}; its comparison
+count is separate from the complete-cover certificates.
+
+\subsection{Changing the basis of the root coupling}
+For a subdirect product write the root translation space as
+$V_0\oplus V_c$, where $\dim V_c=d$ is the coupling rank. In addition
+to the preceding $GL(V_0)$ graph reduction, the block subgroup
+$GL(V_c)$ extends by the identity on $V_0$. Its physical root
+conjugations fix the original frame torus pointwise, preserve both
+spinor orientations, and leave the non-root signed section, scalar
+characters and pure-root sign graph unchanged. They send the ordered
+coupling functionals to another basis of the same $d$-space in $Q^*$.
+Thus it suffices to enumerate those row spaces, retaining multiplicity
+\[
+       |GL(d,2)|=\prod_{i=0}^{d-1}(2^d-2^i)
+                  =1,1,6,168\quad(d=0,1,2,3).
+\]
+The physical certificate
+\path{results/round14_d8_root_coupling_orbits_verification.json}
+checks 60 integral conjugators in all 54 type/rank configurations,
+their pointwise action on $Z$, the fixed pure-root translations, both
+orientation signs, and the ordered-functional mass identity for domain
+ranks up to 16. The image variants with suffix \texttt{coupling} combine
+this reduction with the previously checked graph cover. Their producer
+and replay use opposite subspace charts and retain the ordered cover
+mass. This prepares a further complete cover, without by itself
+excluding an additional parameter tuple.
+
+\subsection{Exact equation compression in the image replays}
+For each physical action retain the integral matrix and replace its
+binary fixed-space equations by a basis of the same row space. This
+preserves the common fixed torus, the fixed Gram form and every mixed
+form used by the image bounds. The frame-intersection bound depends only
+on that common equation row space, so its value can also be cached by a
+canonical basis. The producer uses high pivots and the independent
+fixed-Gram replay uses low pivots. Both cache sizes are bounded.
+
+The comparison certificates
+\path{results/round14_d8_compressed_bounds_check_5_45511.json} and
+\path{results/round14_d8_memoized_bounds_check_5_45511.json}
+check 512 physical prefixes against the archived implementations,
+including equality of the action matrices and equation spans. There
+are sixteen distinct equation spaces in this comparison. This changes
+the cost of the arithmetic, not its bound or the scope of the cover.
+
+The compressed image producer saves completed rows as provisional
+checkpoints. Completed rows of an earlier producer log can likewise be
+frozen as unverified claims, with every unprocessed row explicitly open.
+The independent replay still checks each claimed exclusion, its cover
+mass and its physical sign-orbit inputs. Its partial checkpoints certify
+only the rows actually replayed and cannot close a type. Reuse checks all
+source hashes; a full type certificate still requires the complete
+independent image replay.
+
+\subsection{Recovery after the provider interruption}
+The completed type-1 joint producer retains 1861 necessary tuples:
+1404 have necessary joint witnesses and 457 reached its work limit.
+These are provisional results until their independent replay finishes.
+The independent joint replay now checkpoints completed parameter rows,
+binding its producer, physical inputs and replay source files by SHA-256.
+It accepts a complete cover only after matching every physical normalizer
+component and all tuple totals. A recovery check on 2286 previously
+certified type-2 rows gives identical results before and after resumption;
+a checkpoint with a changed source hash is rejected. The arithmetic
+continues to use the archived full-coordinate, low-pivot implementation.
+Provisional sign production can proceed concurrently, but its independent
+replay still requires a completed joint certificate and exact agreement
+with the residual representative set.
+
+\subsection{A contraction bound for the same sign image}
+Let $C$ be the non-root middle space, $P$ the invariant non-root sign
+space, and $S\le P$ the actual sign image, of dimension at least $p$.
+For every residue codeword $a$, define
+\[
+ T_a:C\longrightarrow P^*,\qquad T_a(x)(s)=\langle asx\rangle.
+\]
+Centrality puts the same actual middle projection in
+$T_a^{-1}(S^\perp)$. Therefore its dimension is at most
+\[
+ \dim C-\mathop{\rm rank}(T_a)+\dim P-p.
+\]
+We maximize the contraction rank over all residue words, retain the
+earlier projection bound, and add the pure-root singular capacity.
+Together with the actual frame intersection $h$ and the top bound,
+this gives a necessary toral-kernel bound. Here the subdirect-product
+condition also gives $p\ge v+t-q$, where $v$ is the root translation
+rank, $t$ the scalar root-sign rank and $q$ the non-root permutation rank.
+
+The independent replay reconstructs the residue code from the physical
+lattice and frame, contracts transposed maps, and uses low pivots. It
+checks 102976 slices across types 1, 2, 4 and 5. These exclude respectively
+27264, 42462, 28798 and 19853 tuples of the full normalizer ledgers,
+with substantial overlap with earlier exclusions. In type 1, quotient
+18, representative 32762 has $\dim C=\dim P=11$, contraction rank 10,
+$p=6$, $h=4$, zero top bound and root capacity 3. Its kernel rank is
+at most 13, below the required 14. The certificates are
+\path{results/round14_d8_slice_bound_*_verification.json}.
+
+Conditioning further on the actual top $J\le L$ replaces $P$ by
+$G=\{s\in P:sJ\subseteq L\}$ and uses $\dim J$ in the kernel bound.
+Physical top lifts remain required. Independent enumeration of 8406
+top charts excludes fifteen further type-1 tuples in
+\path{results/round14_d8_top_slices_1_verification.json}.
+These tests retain arbitrary compatible phases and both root orientations.
+Their exclusions must be joined by representative sets, not by adding
+their overlapping counts.
+
+\subsection{Compiled independent radical charts}
+The independent radical replay now prunes low-pivot charts using direct
+physical contractions. Every surviving leaf still receives the full
+coupled top/middle lift and terminal sign tests. The comparison
+certificate \path{results/round14_d8_radical_charts_verification.json}
+checks 1323 chart comparisons with 9765 full candidates and eight
+physical comparisons against the archived replay. Source-bound
+checkpoints retain independently checked rows after interruptions.
+These arithmetic comparisons do not themselves close a parameter cover.
+
+\subsection{The full type-5 parameter orbit closes}
+The coordinator-designated independent type-5 chain in K18 covers
+\[
+             37859\longrightarrow622\longrightarrow574\longrightarrow0.
+\]
+Its actual-sign replay checks 421738736 subspaces, retaining 301 sign
+spaces. The terminal signed-image replay covers weighted mass
+$4435614027358648964$, including all proper images, compatible phases,
+root couplings, scalar characters and both Cartan orientations.
+This is a cover multiplicity, not a count of distinct actions.
+
+The local audit matches the external parent ledger and physical
+normalizer components exactly, checks the complete cover joins and
+59 file hashes, and combines the nonzero-square closure with the local
+zero-square and exchange certificates. Its result is
+\path{results/round14_d8_full_type_5_verification.json}.
+Thus types 5, 9 and 10 have rank upper bound 25; no exact maximum is
+claimed for these D8 types. Only nonzero-square types 1, 2 and 4 remain.
+Together with the separately audited E7 and base results, the current
+branch count remains $3/4$ until these last D8 covers close.
+
+\subsection{The completed type-1 joint replay and exact union}
+The accelerated independent joint replay is complete. All 57595
+source tuples are accounted for, and 1861 remain. Joining its exact
+physical normalizer components with the contraction, conditioned-top
+and earlier signed-image certificates gives
+\[
+ 57595\longrightarrow1861\longrightarrow1747\longrightarrow1732
+       \longrightarrow1421.
+\]
+The final set comprises 479 parameter orbits. The union verifier matches
+quotient identifiers, representatives, every source-index component and
+its mass; it never adds overlapping exclusion counts. Its certificate is
+\path{results/round14_d8_union_1_verification.json}. Work-limit rows
+remain explicitly open.
+
+The type-5 endgame root normalizations also have physical checks for
+types 1 and 2. Across types 1, 2, 4 and 5 these check 60 integral
+diagonal conjugators, 960 oriented translation identities and 81
+projected non-root sign gauges, each fixing the frame torus pointwise.
+The separate linear check exhausts the root normalizers of orders
+$1,1,6,168$. The certificates
+\path{results/round14_endgame_root_characters_verification.json} and
+\path{results/round14_endgame_root_linear_verification.json} enable
+the corresponding signed-image covers without alone closing a tuple.
+
+\subsection{Recovered type-2 joint and type-1 image certificates}
+The completed type-2 independent joint replay accounts for all 318515
+source tuples and retains 4604. The contraction bound gives no further
+exclusion outside that replay. The exact union with the previously closed
+subset excludes another 337 tuples, leaving 4267 in 1131 parameter orbits.
+The certificate is
+\path{results/round14_d8_union_2_verification.json}.
+
+For type 1, the independently replayed image prefix has weighted cover
+mass $690167424761856$ and excludes 123 further tuples from the merged
+1421-tuple cover. Its exact complement has 1298 tuples in 456 orbits,
+as checked in
+\path{results/round14_d8_endgame_progress_1_verification.json}.
+The assembly checks disjoint closed and remaining representative sets,
+their physical normalizer masses, and containment of every earlier
+exclusion. Neither incomplete producer checkpoints nor unreplayed sign
+rows enter these counts.
+
+The full type-1 actual-sign replay subsequently completes: it covers
+$13670806427$ sign spaces over all 479 parameter orbits, retaining
+1542 candidates. Physical signed conjugators fixing the exact frame
+intersection reduce these to 743 representatives, with no boundary
+exclusions. The certificates are
+\path{results/round14_d8_residual_sign_merged_1_verification.json} and
+\path{results/round14_d8_residual_sign_merged_1_orbits_verification.json}.
+The complete signed-image obligation remains separate.
+
+For a small sign complement, the image traversal may choose the root
+graph before the non-root sections. The verified $GL(r_v,2)$ action
+reduces an ordered $r_v$-tuple of complement vectors to its row space;
+a $d$-space retains multiplicity
+$\prod_{i=0}^{d-1}(2^{r_v}-2^i)$. All determined root generators are
+then present at every section prefix. Summing these multiplicities gives
+$2^{r_v\dim(P/S)}$, as in the original ordered graph cover. The
+independent traversal uses opposite charts and coefficient-space fibres.
+At incomplete prefixes it may omit optional product tests, keeping the
+ordinary and mixed pencil bounds; complete leaves still receive the
+full product and phase tests. Omitting a necessary condition cannot
+exclude an additional action. Neither this change of traversal nor
+its provisional output alone closes a parameter tuple.
+
+The complete type-2 sign replay covers $7921430167$ actual sign spaces,
+reducing 4267 tuples to 3968 and retaining 14187 candidate spaces.
+The first enlarged independently replayed type-1 image cover has weighted
+mass $45747927052330196437164$ and leaves 663 tuples. Both complete
+ledger complements are recorded in
+\path{results/round14_d8_endgame_progress_1_verification.json} and
+\path{results/round14_d8_endgame_progress_2_verification.json}.
+
+For larger complements, section fibres and root-graph charts can also
+be interleaved. A partial node of graph dimension $d$, with $g$ graph
+rows and $s$ section generators assigned, retains multiplicity
+\[
+ \left(\prod_{i=0}^{d-1}(2^{r_v}-2^i)\right)
+ \left(\prod_{i=g}^{d-1}|\mathcal C_i|\right)
+ 2^{\dim\ker(\text{assigned section projections})}
+ \begin{cases}1&t=1,\\2^{q-s}&t=0.\end{cases}
+\]
+Here $\mathcal C_i$ are the remaining reduced-basis graph charts.
+All zero root generators are inserted immediately. Eight complete
+Cartesian comparisons verify the partition and ordered masses in both
+implementations; 64 physical prefix comparisons check the bound in
+type-1 representative 194874. The certificate is
+\path{results/round14_endgame_interleaved_verification.json}; it is an
+arithmetic check, not a completed image cover.
+
+\subsection{The completed external type-4 cover}
+The coordinator-designated K18 computation also completes type 4.
+Its independently checked chain is
+$71179\longrightarrow940\longrightarrow856\longrightarrow0$.
+The actual-sign replay covers $51719435579$ subspaces; the final
+signed-image replay has weighted mass $7617898013508884120$.
+The local exact-component and source audit checks 81 files and combines
+this nonzero-square result with the existing zero-square and exchange
+exclusions. The certificate is
+\path{results/round14_d8_full_type_4_verification.json}.
+Only the two local nonzero-square types 1 and 2 remain at this stage.
+
+\subsection{The full type-1 parameter orbit closes}
+The graph-first independent image replay leaves precisely six tuples,
+represented by 194874, 194864, 194863, 194841, 194819 and 103994.
+All six are then excluded by the independent interleaved traversal.
+Its opposite charts check the complete ordered cover masses, including
+the largest remaining search, with 4887120 independently visited nodes.
+The two certificates have identical physical sign inputs and exact
+producer-row matches, so their union closes every one of the 479
+post-joint parameter orbits.
+
+The terminal signed-image mass is
+$649451692584730514533217176$. This remains an ordered cover
+multiplicity, not a count of distinct actions. The local assembly checks
+94 source files, joins the zero-square and exchange certificates, and
+proves the full type-1 rank bound 25 in
+\path{results/round14_d8_full_type_1_verification.json}.
+No exact type-1 maximum is asserted. Only type 2 remains at this stage.
+
+\subsection{The final type-2 cover and the complete D8 bound}
+The complete independent type-2 signed-image replay excludes every one
+of the 1131 post-joint parameter orbits, including the rows already
+excluded by the sign cover. It checks the weighted image mass
+$85258066172378267614$. The exact ledger join is
+\[
+ 318515\longrightarrow4604\longrightarrow4267\longrightarrow3968
+ \longrightarrow0.
+\]
+The terminal assembly checks 76 source files and combines this result
+with the zero-square and extension-exchange certificates. Its result is
+\path{results/round14_d8_full_type_2_verification.json}.
+
+For the four larger nonzero-square types the terminal ledger is
+\[
+\begin{array}{c|r|r|r|r}
+\text{type}&\text{source tuples}&\text{after joint and prior bounds}
+ &\text{after actual signs}&\text{after signed images}\\\hline
+1&57595&1421&1421&0\\
+2&318515&4267&3968&0\\
+4&71179&940&856&0\\
+5&37859&622&574&0
+\end{array}
+\]
+Types 9 and 10 were already closed. These are complete necessary
+parameter covers with their actual signs, proper images, root couplings,
+scalar characters, both root orientations and arbitrary compatible
+phases retained. Every work-limited row from the intermediate runs now
+has a complete independent exclusion. The full-type certificates and
+their exact joins leave no D8 parameter row open at rank 26.
+
+A higher-rank elementary action would restrict to an anomaly-free
+rank-26 action. Thus these exclusions prove the full upper bound 25.
+Together with D9, both E7 bounds and the exact base maximum, the requested
+charge-40 task is complete. The status is
+\texttt{classes\_closed=175/175; bw40\_branches\_closed=4/4}.
+No rank-at-least-26 action was constructed, and no KILL is claimed.

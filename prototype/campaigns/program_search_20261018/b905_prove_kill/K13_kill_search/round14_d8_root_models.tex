@@ -1,0 +1,112 @@
+\subsection{Nonzero square functions have a smaller root normal form}
+\label{roundfourteend8nonzero}
+There is a further representation-theoretic reduction, separate from
+the zero-square covers. Let the full projective orthogonal root image
+have nonzero square function $\mu$. Its inverse image in $O(16)$ is
+a finite central extension with squares and commutators in
+$\{I,-I\}$. Write $2s$ for the polar rank. The real irreducible
+representation types are those used in the spin compression argument:
+\[
+\begin{array}{c|c|c|c}
+\text{type}&\text{range}&\text{real degree}&v\\\hline
+\text{real, plus type}&1\le s\le4&2^s&s-1\\
+\text{quaternionic, minus type}&1\le s\le3&2^{s+1}&s\\
+\text{nonzero radical square}&0\le s\le3&2^{s+1}&s.
+\end{array}
+\]
+In the last row, multiplication by a radical element of square $-I$
+allows a hyperbolic choice of the nondegenerate generators. Radical
+elements of square $I$ act by scalar characters after simultaneous
+decomposition of the multiplicity space. Thus arbitrary multiplicities
+and radical characters are covered by identical irreducible blocks
+and independent block signs. This is the standard real extraspecial
+representation argument, not an enumeration of VOA actions.
+An orthogonal change of real basis can have either orientation. If
+necessary, reverse one Cartan-axis orientation to realize the same
+unoriented planes by an inner root conjugation. This changes signed
+sections by a diagonal sign conjugation, but preserves the permutation
+projection, the root-only sign kernel, and all binary frame data used
+below. Both orientation choices must be retained when actual signed
+sections, rather than these invariant necessary bounds, are used.
+
+For the real plus model, take the tensor Pauli matrices $X_i,Z_i$ on
+$\mathbb R^{2^s}$ and pair the real lines differing in their first
+bit. The induced Cartan permutations are translations on
+$\mathbb F_2^{s-1}$; the only possible Cartan sign is the simultaneous
+negation of all eight axes. For the quaternionic model, regard the
+four-dimensional quaternion module as two complex lines, using a
+commuting right complex structure. Left quaternion multiplication is
+complex monomial; tensoring the other Pauli factors gives translations
+on $\mathbb F_2^s$ and no Cartan signs. The radical-square model is
+complex monomial on $2^s$ complex lines and has the same conclusion.
+Independent scalar signs on the irreducible blocks preserve these
+planes and induce no Cartan signs.
+
+All real orthogonal generators have determinant one. A noncentral
+Pauli generator has eight negative real eigenlines when its square is
+$I$, and rotations of determinant one when its square is $-I$.
+A block scalar changes an even number of real lines. In particular
+an orientation-reversing diagram automorphism cannot occur anywhere
+in a root image with $\mu\ne0$. The discriminant gluing then rules
+out exchange of the two unimodular commutant extensions in this
+subcase, for all six parameter types.
+
+After a root conjugation, the Cartan permutation projection is a
+translation group of rank $v\le3$, repeated uniformly on the eight
+axes, and the root-only Cartan sign image has rank at most one.
+Its possible nontrivial sign is the all-one word. A proper translation
+projection is again a regular translation action repeated on its
+orbits. Thus the reduction also covers images omitting some of the
+displayed generators.
+
+If $v=0$, every root axis is fixed. Restrict its actual phase character
+and adjoin the common scalar frame class $z_0$. This costs at most
+one rank and adds one, unless the class was already present. The
+result remains anomaly-free and has $\mu=0$, by the mixed derivative
+of $z_0$. Hence a rank-26 counterexample reduces either to a zero-square
+case already under consideration, or to one of the three translation
+ranks $v=1,2,3$ with scalar root signs only. This does not itself give
+a rank bound in the latter cases.
+
+There is a useful coupling constraint. Let $B_B$ be the entire
+non-root lattice image, and $H$ its kernel in $E$. In the preimage of
+$H$ in $\operatorname{Spin}(16)\times T_{32}$, the spin components
+commute: the diagonal discriminant kernel has injective projection to
+the torus, whose commutators are trivial. Hence the polar form of
+$\mu$ vanishes on $H$. A form of polar rank $2s$ has no isotropic
+subspace of codimension less than $s$, so $\dim B_B\ge s$.
+
+Write $q_B$ for the non-root permutation rank and $p_B$ for the full
+non-root sign-kernel rank. If $p$ is only the sign projection of the
+kernel of the \emph{combined} permutation image of rank $q$, then
+\[
+ p\le p_B\le p+q-q_B,\qquad q_B+p_B\ge s.
+\]
+The full root image in each canonical model has the translation rank
+shown in the table. Thus $s\ge v$; if the root-only scalar Cartan sign
+is present, the model must be real plus and $s=v+1$.
+
+The non-root top and middle constraints may use this larger sign
+space of dimension $p_B$. On the subgroup with trivial non-root
+permutations, the non-root frame phases are linear characters, even
+when root axes are permuted. The anomaly derivative on the frame
+torus is still linear in that torus: all two-frame-variable mixed
+polars vanish, since projected pairings in a signed permutation
+involution are even. It annihilates $U+[Q,Z]$. Consequently the same
+non-root identity gives $P_BJ_B\subseteq L_B$. Centrality against
+$A_B$ and the mixed polars on the pure non-root middle kernel also
+apply to every sign in $P_B$. One may therefore impose all these
+constraints using any subspace of $P_B$ of dimension
+\[
+ \max\{p,v+\mathbf1_{t>0}-q_B\},
+\]
+while retaining $p$, rather than $p_B$, in the total-rank equation.
+This retains possible root-permutation sections carrying additional
+non-root signs; it does not assume those sections are unsigned.
+
+The eleven explicit real models, their projective square forms,
+positive determinants and both orientations of their Cartan signed
+permutations are independently
+checked in \path{results/round14_d8_root_models_verification.json}.
+These finite checks support the representation reduction; they do not
+replace the argument accounting for arbitrary radical multiplicities.

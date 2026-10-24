@@ -1,0 +1,260 @@
+\section{Round 14: the D9 maximum is 25}
+\label{roundfourteend9}
+The full $D_9$ branch is closed. Every anomaly-free elementary
+2-group on this charge-40 lattice VOA has rank at most 25. The
+explicit rank-25 action and its two all-involution verifications in
+Section~\ref{roundeightd9} give equality. The proof below applies
+to proper images and arbitrary phases; it does not extend an action
+to a containing lattice image.
+
+\subsection{Saturating the fixed frame without losing rank}
+Let $E$ be an anomaly-free elementary action, with exact permutation
+image $Q$ and $U=E\cap Z$. Write $F=Z^Q$ and $f=\dim F$.
+The important extra observation is that $F$ is spanned by classes
+of \emph{actual frame axes fixed by every permutation in $Q$}.
+Indeed, the frame columns are $(1,x)$ for $x\in\F_2^5$, with zero
+repeated nine times, and $Q$ acts linearly on $x$. Its fixed columns
+span $\langle(1,0)\rangle\oplus(\F_2^5)^Q=F$.
+
+Normalize the frame phases as in Section~\ref{bwsylowroundsix}.
+On each of these fixed axes the sign and exponential phase are
+linear characters $s_i,p_i$ on the \emph{whole} group $E$.
+Choose $f-h$ such axes giving a basis of $F/U$, where $h=\dim U$,
+and set
+\[
+ E'=\left(E\cap\bigcap_i\ker p_i\right)+F.
+\]
+The chosen toral classes commute with $E$, and $p_i|_U=0$.
+The frame derivative $(1+s_i)p_i$ vanishes on the restricted group.
+All terms involving two adjoined frame classes vanish as well,
+since their projected pairings are zero or divisible by four.
+Thus $E'$ is elementary and anomaly-free, and
+\[
+                 \rk E'\ge\rk E-(f-h)+(f-h)=\rk E.
+\]
+Its permutation image is a subgroup $Q'\le Q$. If $Q'=Q$, it
+already contains its entire fixed frame. Otherwise repeat: the
+permutation rank strictly decreases. At most seven steps suffice.
+If the resulting rank exceeds 26, take a rank-26 subgroup containing
+the fixed frame and chosen lifts of the permutation generators.
+This is possible since $f+\rk Q\le12$. Consequently a counterexample
+would have a representative satisfying
+\begin{equation}\label{roundfourteenframe}
+                         U=Z^Q.
+\end{equation}
+The quotient class can change during this procedure. Discarding an
+unsaturated parameter row is a normal-form reduction, not a hereditary
+exclusion of that particular image.
+
+The producer checks all 59 fixed spaces from their six-dimensional
+column action. The verifier reconstructs the forty toral frame residues
+from the physical lattice and checks their entire 64-element span.
+It also checks 775 rank-accounting cases. Class 1 is now excluded
+directly: its fixed frame has dimension five, so its natural part
+has dimension four and the round-13 split gauging applies. If its
+quotient drops, the pure-sign theorem applies instead.
+
+\subsection{A root conjugacy reduction to sign rank at most two}
+The fixed frame contains the common root-frame class
+$z_0=t_{2e_i}$, the scalar spin center $-1$ of $\operatorname{Spin}(18)$.
+For the projective root image in $PO(18)$ let $\mu(g)$ be the square
+of an orthogonal representative, with values in $\{\pm I\}$.
+In a preserved root rotation plane, a reflection squares to $I$;
+for a rotation the phase on $e^{2e_i}$ is its squared eigenvalue.
+Thus, in binary notation,
+\[
+                 \mu(g)=(1+s_i(g))p_i(g)
+                         =a(gz_0)+a(g).
+\]
+Both $g$ and $gz_0$ lie in the anomaly-free group, so $\mu=0$.
+Its polar form is the scalar orthogonal commutator. All orthogonal
+representatives therefore commute and square to one. They admit a
+simultaneous decomposition into eighteen real character lines.
+
+Let $H$ be the kernel of the lattice action on the intrinsic
+31-dimensional commutant. Its root action is orientation preserving:
+a $D_9$ diagram flip acts nontrivially on the discriminant and cannot
+match an identity commutant isometry. The inverse image of $H$ in
+$\operatorname{Spin}(18)\times T_{31}$ has commuting spin components.
+Indeed the torus commutator is one, and the diagonal discriminant
+kernel has injective projection to that torus. The resulting real-line
+sign code $C_H\le\F_2^{18}$ is therefore even and self-orthogonal,
+by the Clifford commutator formula.
+
+Extend $C_H$ to a self-dual binary code of length 18. A complete
+finite certificate proves the following pairing statement:
+\begin{quote}
+Every self-dual binary code of length 18 has a partition of its
+coordinates into nine pairs such that the pair-sum map on the code
+has rank at most two.
+\end{quote}
+There are nine representatives in the certificate. Each has 510
+codimension-one self-dual neighbors; all 4590 neighbors have explicit
+coordinate permutations into the saved cover. Completeness follows
+from connectedness of the Lagrangian neighbor graph of
+$\operatorname{Even}(18)/\langle\mathbf1\rangle$.
+The independent verifier checks every neighbor, every permutation and
+every displayed pairing, without a graph-isomorphism routine or
+automorphism-group orders.
+
+Pair the simultaneous real character lines accordingly and conjugate
+the associated Cartan by an inner root automorphism. The full $E$
+still preserves each resulting rotation plane. On $H$, the new root
+Cartan signs are exactly the pair sums. The non-root action and $Z$
+are unchanged, including $z_0$. Hence the normal form retains
+\eqref{roundfourteenframe} and satisfies
+\begin{equation}\label{roundfourteenroot}
+                    t=\dim(\text{root-only sign image})\le2.
+\end{equation}
+This changes the root Cartan; it is not a claim that an arbitrary
+original frame already has $t\le2$.
+
+\subsection{The same polynomial image must satisfy both constraints}
+The round-13 ledger has 722 tuples satisfying
+\eqref{roundfourteenframe}, of which 37 also satisfy
+\eqref{roundfourteenroot}. We retain the actual polynomial image
+when combining the top multiplier and the middle radical.
+
+Write the fixed middle space as $C_Q\perp R$, where
+$R=\operatorname{Even}(9)$, and let $D_Q$ be the singular part of
+the radical of $C_Q$. Its representatives can be chosen to vanish
+on every root coordinate. Set $d_0=\dim D_Q$.
+If the top image has dimension $a$ and the middle kernel dimension
+is $m$, then $m\ge26-b-h-a$. Quotienting by the singular radical
+and using the root-sign capacity $w_Q(t)$ gives
+\[
+ \dim(K_{\rm mid}\cap D_Q)\ge m-w_Q(t)+d_0.
+\]
+The root constraints are unchanged by adjoining $D_Q$, so this
+inequality also holds when the original middle kernel does not
+contain the whole radical.
+
+Choose a subspace $D'$ of this required dimension and an actual top
+space $J\le L$. Centrality and the two-middle-variable mixed polar
+give, for every polynomial sign $P$,
+\[
+ \sum_iP_i x_i a_i=0\quad(x\in D',\ a\in A),\qquad
+ \sum_iP_i x_i y_i=0\quad(x,y\in D').
+\]
+Root decorations contribute zero because these representatives vanish
+on the root coordinates. These equations constrain the same polynomial
+space as $PJ\subseteq L$. Enumerate all eligible $J,D'$ and intersect
+their polynomial spaces before testing whether dimension $p$ is
+possible. Thirty-six of the 37 tuples fail this necessary condition.
+The independent replay uses opposite subspace charts, independently
+written binary elimination, and direct truth-table products; it checks
+355675 radical subspaces and 61952 polynomial/top tests.
+\input{results/round14_d9_rank_kernel_table.tex}
+
+The sole remaining tuple is
+\begin{equation}\label{roundfourteenlastrow}
+ (b,k,Q,q,h,p,t,a,m)=(7,19,48,4,2,1,2,4,13).
+\end{equation}
+For this class $C_Q$ is a singular ten-space. Equality in the middle
+bound forces $K_{\rm mid}=C_Q\oplus Y$ for a singular root three-space
+$Y\le R$. To justify the equality: if $C_Q$ were not contained, adding
+it would increase the singular middle dimension beyond the certified
+capacity 13 without changing the root projection or its constraints.
+The full four-dimensional top space is also forced.
+
+\subsection{Top centrality removes every non-root section parameter}
+For class 48 use affine labels $(\alpha,y)\in\F_2\oplus\F_2^4$.
+The four permutations have the form
+$\alpha\mapsto\alpha+l_i(y)$, with $l_i$ a basis of the linear
+functions on $\F_2^4$. Invariant polynomial signs are the eleven
+quadratic functions of $y$. Write their sections as $f_i(y)$.
+
+For each of the four forced top residues, choose a lattice lift.
+An arbitrary alternative adds an integer vector with parity in
+$A^\perp$. The parity of its centrality equation is linear in these
+integer parities and the coefficients of the $f_i$: changing a sign
+on a half-residue contributes $f_i a$, while its product with the
+unknown integer part has even parity. Requiring the difference to lie
+in $2N$ means that parity lies in $A$.
+
+The exact system has 180 variables, 544 equations and rank 75. Its
+projection onto the 44 section variables is a linear nine-space,
+with zero canonical affine offset. It is precisely the span of
+four constant generator changes and five actual sign conjugations
+\[
+ h(\alpha,y)=\alpha m(y),\qquad
+ f_i\longmapsto f_i+l_i m,\qquad \deg m\le1.
+\]
+The constant changes multiply a permutation generator by the existing
+polynomial-constant sign generator. All five conjugating signs are
+integral lattice isometries. Thus every remaining image can be taken
+to have \emph{unsigned non-root permutation sections}. Root decorations
+are retained. The independent verifier reconstructs all 544 equations
+from the physical lattice, checks the complete affine solution space,
+and verifies all five conjugating isometries.
+
+\subsection{The final 35841 signed images have too small a toral kernel}
+The singular root three-spaces have exactly two $S_9$ orbits. Their
+coordinate-column multisets, orbit masses, and allowed even sign
+dimensions are
+\[
+\begin{array}{c|r|r}
+\text{columns in }\F_2^3&\text{mass}&
+\dim\operatorname{Ann}(\mathbf1,Y*Y)\\\hline
+0,0,1,2,3,4,5,6,7&1080&2\\
+0,1,1,2,2,4,4,7,7&945&4.
+\end{array}
+\]
+The independent replay traverses all 97155 root three-spaces,
+finds the 2025 singular ones, and checks their column equivalences.
+It also verifies that the root coordinate permutations used here
+are actual integral lattice isometries.
+
+Put $A_Y=\operatorname{Ann}(\mathbf1,Y*Y)$. The root-only image is
+a two-space $T\le A_Y$. The four now-unsigned permutation generators
+have root decorations in $A_Y/T$. The polynomial-constant generator
+has root mask $\mathbf1+v$ with $v\in A_Y/T$.
+These restrictions follow from the mixed polar form on the actual
+root middle space $Y$; frame lift changes do not alter that form.
+There is one image in the first orbit, and
+\[
+             \genfrac{[}{]}{0pt}{}{4}{2}_2\,2^{5(4-2)}=35\cdot1024=35840
+\]
+in the second. Arbitrary lifts of these lattice images are still allowed.
+
+For each image the verifier rebuilds the forty-dimensional integral
+isometries and their common fixed torus $F_B\le N/2N$. It uses only
+the polar bound
+\[
+             \dim K\le\dim F_B-\tfrac12\rk((\cdot,\cdot)|_{F_B}).
+\]
+The bound is 15 for the first image and 16 for all 35840 images in
+the second orbit. Both are strictly below the required 19.
+The producer independently obtains bounds 15 or 16 using its full
+quadratic and mixed-polar calculation. No phase or cubic-anomaly
+assumption is needed beyond the necessary singularity of $K$.
+This excludes \eqref{roundfourteenlastrow} and completes the D9 proof.
+
+\subsection{The supplied E8 input and its precise transport scope}
+The user supplied, on 20 October 2026, the Lean-verified statement
+that an anomaly-free elementary action on an orthogonal product
+of $t$ rank-eight even unimodular lattice VOAs has rank at most $5t$.
+This is retained as an external theorem, not described as a Lean
+verification performed in this workspace.
+
+A separate exact bridge partitions the 32 affine coordinates into
+four parallel affine three-flats and takes the other eight root
+coordinates as a fifth block. There are $155\cdot9=1395$ block
+configurations, with 32 spinor-parity choices each. For every target
+$M=E_8^5$ the checks establish $2M\subset N$ and $2N\subset M$.
+Thus $H=(2M+2N)/2N$ is a singular toral subgroup and
+$N^H=N\cap M$. If $H\le E$, the rank-preserving gauging argument
+transports $E$ to $V_M$, and the supplied theorem gives $\rk E\le25$.
+
+Containment in $E$ remains a real hypothesis. In particular these
+targets cover only one or two of the sixteen possible lift graphs
+over a given non-natural frame four-space, rather than all sixteen.
+The D9 closure above does not rely on such an unsupported containment
+claim or on this additional E8 bridge.
+
+The authoritative certificate index is
+\path{results/round14_d9_verification.json}. The status is now
+\texttt{classes\_closed=175/175; bw40\_branches\_closed=1/4}.
+The D8 branch, the two E7 branches, and the base maximum required
+separate arguments. Their completed bounds are recorded in the
+subsequent round-14 sections and in the current status index.

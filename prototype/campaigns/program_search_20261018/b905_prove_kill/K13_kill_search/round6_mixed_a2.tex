@@ -1,0 +1,101 @@
+\subsection{Structural reductions for the remaining two-$A$ classes}
+\label{roundsixmixeda2structure}
+Write $M_{2,b}$ for the inner neighbour with two $A$ factors and $b$
+$B$ factors, with $b\geq2$. The following exact glue reductions do
+not by themselves constitute a full-rank exclusion for this family.
+
+In the $E_7^2A_1^2D_8^b$ discriminant group, write $x,y\in\mathbb F_2^2$
+for the exceptional and rank-one labels, and $v,w\in\mathbb F_2^b$
+for the vector and spinor labels in the $D_8$ factors. The glue is
+\begin{equation}\label{roundsixa2bglue}
+ \begin{split}
+ H_0&=\{(x,x;0,w):|x|+|w|\equiv0\pmod2\},\\
+ H_1&=\{(x,x+\mathbf1;\mathbf1,w):
+                                  |x|+|w|\equiv1+b\pmod2\}.
+ \end{split}
+\end{equation}
+The root system is precisely the displayed one. The full outer group
+is the simultaneous $S_2$ on the $E_7,A_1$ pairs times $S_b$ on the
+$D_8$ factors. No $D_8$ diagram flip preserves the glue: use an odd
+$x$ and a singleton $w$ to rule out every proposed flipped position.
+Once these flips are absent, the two exceptional permutations must
+agree on the even-parity untwisted glue.
+
+The connected group is a quotient of
+$E_{7,\mathrm{sc}}^2\times\mathrm{SU}(2)^2\times\operatorname{Spin}(16)^b$.
+Its central kernel consists of exponent tuples
+\[
+ (a_i^{v_i+T},\ b_i^{v_i},\
+                  \omega_j^{X_j}(-1_j)^T),\qquad
+             \sum_i v_i+\sum_jX_j=(1+b)T.
+\]
+Here $a_i,b_i$ denote the simply connected exceptional and rank-one
+centers. In the quotient put $c_j=[-1_j]$ and let $z$ be the common
+image of the $\omega_j$. The center has rank $b+2$, with relations
+\[
+            b_i=a_i z,\qquad
+              a_1a_2\prod_jc_j=z^{1+b}.
+\]
+The involutions $a_i$ have cyclic anomaly one; $c_j$ and $z$ have
+cyclic anomaly zero. The quantum involution is $z$, which is central
+in the full group.
+
+For a component-preserving elementary group, let $q_i$ be the
+$\mathrm{SU}(2)$ lifting square, $q'_i$ its $E_7$ lifting square,
+and $\mu_j$ the vector-square function in the $j$th projective
+orthogonal factor. There is one common spin-scalar square $\nu$,
+and the exact relations are
+\begin{equation}\label{roundsixa2bsquares}
+ q'_i=q_i+\nu,\qquad
+ \sum_iq_i+\sum_j\mu_j=(1+b)\nu.
+\end{equation}
+The central anomaly derivatives are
+\[
+ \Delta_{a_i}a=1+q_i+\nu,\qquad
+ \Delta_{c_j}a=\mu_j,\qquad \Delta_z a=\nu.
+\]
+In particular, the coefficient $b\nu$ in
+\eqref{roundsixa2bsquares} cannot be dropped with this convention
+for $\mu_j$; at zero exceptional factors it recovers
+$\sum_j\mu_j=b\nu$ from the pure-$B$ calculation.
+
+There are two useful exact inverse neighbours:
+\begin{equation}\label{roundsixa2bneighbours}
+ M_{2,b}^{\mathrm{orb}(zc_j)}\cong E_8\perp M_{2,b-1},\qquad
+ M_{2,b}^{\mathrm{orb}(za_1a_2)}\cong E_8^2\perp N_b.
+\end{equation}
+The first follows by taking the local conjugate spinor: the fixed
+glue has $w_j$ equal to the sector indicator, and adjoining this
+norm-two spinor splits off its $E_8$. For the second, the fixed
+condition is $|x|$ equal to the sector indicator. Thus its exceptional
+labels obey $y=Px$, where $P$ exchanges the two coordinates, while
+its $D_8$ part is exactly the pure-$B$ glue. Adjoin the norm-two
+crossed root with exceptional label $(x,y)=(e_1,e_2)$ and zero
+$D_8$ label. This removes the parity coupling and splits the two
+crossed $E_8$ factors. These are lattice-neighbour identities,
+including all enhancement, rather than bounds on only the original
+root subgroup.
+
+Consequently, a fixed $B$ component with high compression is
+handled by the spin-square lemma of Section~\ref{roundsixpureb}:
+$\nu=0$ gives inverse transport to the original product and
+$\nu=\mu_j$ gives the first reduction in
+\eqref{roundsixa2bneighbours}. The endpoint $b=1$ is the already
+bounded $D_{10}E_7^2$ enhancement. A nontrivial $B$ orbit of size at
+least four, or a pair orbit with high compression, is bounded by
+the same pointwise-affine kernel argument as in
+\eqref{roundsixpureborbit}. This argument remains valid with the
+two $A$ factors among the unselected base factors.
+
+For component-preserving actions, the second reduction applies
+whenever $\nu=q_1+q_2$, since then $za_1a_2$ has zero mixed anomaly.
+Its full endpoint is bounded by the pure-$B$ theorem with two more
+$E_8$ spectators. The exceptional rank-four support case in the
+two-function OR lemma has exactly this identity: a hyperbolic
+four-space has a unique unordered decomposition into two anisotropic
+planes. Thus, outside this reduction, the two-function support
+estimate improves from $h-d\leq2$ to $h-d\leq1$.
+The remaining low-compression coupled anomaly and the exceptional
+pair permutation still require a complete rank argument before
+these class records may be closed.
+

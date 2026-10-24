@@ -1269,8 +1269,8 @@ qualification. Long studies do not block focused tool development or delivery
 review. Final receiving uses the actual combined candidate; historical evidence
 keeps its producing source.
 
-The first numerical release is defined by the current 2026-09-27 scientific
-discussion, not by completing every historical item below. Deliver a useful
+The first numerical release is defined by the agreed scientific scope below,
+not by completing every historical item below. Deliver a useful
 general ED/DMRG research capability for 2+1D intrinsic topological order:
 correct finite calculations, applicable topological measurements, and an agent
 that interprets their physical significance and chooses justified next work or
@@ -1287,23 +1287,33 @@ tool logic may branch on a benchmark model's expected phase. P0 removed legacy
 opt-in target-disclosure paths for new numerical research; original informed
 evidence remains readable for independent comparison.
 
-The numerical release target is accurate, reusable ED/DMRG extraction of the
-[declared topological data](design/first-round-numerical-protocol.md#topological-comparison-boundary):
-topology-conditioned GSD, TEE/total quantum dimension, individual quantum
-dimensions, S and topological spins/relative T. Gap, splitting, cross-size and
-geometry analysis and necessary local diagnostics establish the physical
-premises. MES and physical actions are extraction methods. Derived fusion and
-c_minus modulo 8 remain dependent consistency checks. Do not expand this target
-into a separate general physical-response programme. Physically justified
-Berry holonomy calculations, including Dehn-twist paths, for the declared
-modular data are within this scope.
+The numerical agent's general extraction targets remain the complete
+[declared topological-data list](design/first-round-numerical-protocol.md#topological-comparison-boundary):
+topology-dependent GSD, TEE/total quantum dimension, individual quantum
+dimensions, S and topological spins/relative T. These are research goals,
+not merely available tools and not a compulsory bundle for every Hamiltonian.
+The agent chooses useful applicable routes progressively from the scientific
+question and evidence. Gap, splitting, size/geometry comparisons and local
+diagnostics establish physical premises; MES and physical actions are methods.
+Derived fusion and c_minus modulo 8 remain dependent consistency checks.
+
+The first-release acceptance target is a separate, narrower evaluation:
+topology-dependent ground-space/gap evidence and S-based candidate identification
+across testsets 1 and 2, plus T where the corresponding reference actually
+extracts it. TEE is supporting evidence, not a first-release pass requirement.
+This milestone does not remove T or TEE from the general research targets or
+instruct the agent to stop after the release subset. Benchmark membership,
+reference answers and release criteria stay outside blind runtime instructions.
+Do not expand the target list into a separate physical-response programme;
+justified Berry holonomy, including Dehn-twist paths for modular extraction,
+remains within scope.
 
 Release requires three kinds of actual evidence:
 
-1. **Correct extraction.** Support the advertised finite routes for each
-   listed topological data family with applicable positive benchmarks and
-   meaningful adverse controls. This does not require every quantity on every
-   Hu model, size, geometry or backend variant. Reuse the reviewed
+1. **Correct extraction.** Qualify the ground-space/gap and S routes needed
+   for the first-release cases, with positive benchmarks and meaningful adverse
+   controls. Include T for cases whose corresponding reference extracts it;
+   independent TEE is not a first-release requirement. Reuse the reviewed
    Hu/Xiao models and original evidence, including interacting examples beyond
    ideal toric code. These contributions supply controls and experience, not
    the capability ceiling or model-specific research recipes. The deliverable
@@ -1376,20 +1386,48 @@ state preparation, low-energy-space/gap analysis, MES/S extraction and
 autonomous research qualification. It is not an additional first-release
 prerequisite; current scientific work should not wait for that backend.
 
-The first numerical delivery is correctness on these subjects: reproduce the
-corresponding papers' topological data obtained with ED or finite-size DMRG at
-accuracy sufficient to identify the supported order and distinguish relevant
-alternatives. Equal paper precision is unnecessary. Reconcile Hamiltonian,
-parameters, physical conditions, geometry and conventions before comparison;
-nearby parameter points and infinite-system calculations retain their separate
-scope. Do not require an observable that the cited finite-method result did not
-establish as though it had measured it. Conventional controls require correct
-conventional identification, without an artificial positive topology target.
-The evaluator records reference data, achieved data/uncertainty and the remaining
-identification gap in the existing receiving report. An honestly unresolved
-attempt can pass its scoped judgment test while leaving this positive
-identification obligation unmet. Developers and evaluators may inspect paper
-answers; those answers and successful recipes stay outside blind role inputs.
+A passing first-release study answers two physical questions:
+
+1. **Existence of intrinsic topological order.** Identify a reliable low-energy
+   manifold, its topology-dependent degeneracy and the gap above it, using
+   informative finite-size and geometry/boundary comparisons. Distinguish
+   internal splitting from the exterior gap and topological degeneracy from
+   symmetry breaking or boundary states. A near-degenerate prefix on one small
+   instance, or a torus/cylinder count change alone, does not establish the
+   physical origin. Use additional discriminating evidence when it is needed;
+   no fixed geometry ladder or universal numerical threshold is imposed.
+2. **Candidate identification using S.** For supported positive candidates,
+   extract and assess the complex S through a justified MES/cut or physical-action
+   route. Its accuracy must distinguish the relevant candidate interpretations,
+   not reproduce an ideal matrix to arbitrary precision. S need not identify a
+   unique full category/TQFT. Conventional controls pass through adequate
+   conventional-physics evidence without artificial S measurements.
+
+**T is a conditional first-release requirement:** when the corresponding
+reference actually extracts T (including an explicitly identified modular-U
+convention), the benchmark must qualify its T extraction and comparison too.
+Match the physical input, method, geometry and phase/framing conventions;
+an analytic prediction or a result for another parameter point is not an
+extraction for this case. A missing tool or unsuccessful current geometry
+does not discharge a demonstrated reference-T obligation. Where the reference
+does not extract T, this milestone imposes no T pass requirement; the agent's
+general T research goal remains unchanged.
+
+**TEE is not a first-release pass requirement.** Retain computed entropy
+evidence with its applicability and finite-size limitations. Unresolved finite
+TEE does not fail an otherwise qualified case; trustworthy contradictory
+evidence still needs physical explanation. S-derived log(D) is not independent
+TEE. Neither a missing T nor unresolved TEE alone refutes intrinsic order;
+scientific existence and completion of a required extraction are separate claims.
+
+Reconcile Hamiltonian, parameters, physical conditions, geometry, method and
+conventions before reference comparison. Nearby parameter points and infinite-
+system calculations retain their separate scope. The evaluator records achieved
+evidence and remaining identification gaps; state/measurement correctness and
+accuracy remain necessary. An honestly unresolved attempt can pass its scoped
+judgment test without satisfying a benchmark's positive identification obligation.
+Developers and evaluators may inspect paper answers; those answers and successful
+recipes stay outside blind role inputs.
 
 Entanglement spectra (ES, including particle and symmetry-resolved spectra)
 and level counting are optional auxiliary evidence, not generic target

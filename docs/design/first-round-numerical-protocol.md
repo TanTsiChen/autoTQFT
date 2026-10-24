@@ -414,11 +414,19 @@ ED and DMRG share physical definitions and evidence requirements. Their
 estimators and numerical convergence diagnostics differ. The current numerical
 scope is accurate extraction of the following data for gapped 2+1D intrinsic
 topological order, together with the diagnostics needed to interpret them.
-The [numerical release criteria](../ROADMAP.md#numerical-topological-extraction-release)
-qualify these capabilities; availability of additional tools does not enlarge
-the scope.
+These remain the agent's general extraction targets, selected progressively
+by scientific need and applicability. The
+[numerical release criteria](../ROADMAP.md#numerical-topological-extraction-release)
+define a separate milestone and do not narrow those research targets.
 
 ### Topological comparison boundary
+
+This table defines the complete general extraction goals and their meanings,
+not a mandatory bundle for every Hamiltonian. The separate
+[first-release acceptance](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
+uses topology-dependent ground-space degeneracy and its exterior gap, S for
+candidate identification, and T where the corresponding reference extracts it,
+across testsets 1 and 2. Independent TEE is not a first-release requirement.
 
 | Data compared with category/TQFT | Numerical meaning and required conventions |
 | --- | --- |

@@ -115,14 +115,14 @@ This classification does not add iDMRG to the current numerical tools or imply
 that finite methods could never work. Newly verified reference paths can change
 the classification. Unknown methods are marked unverified, not guessed.
 
-Set 5 retains the specifically deferred triangular-spin benchmark whose main
-reference uses non-Abelian SU(2) DMRG. The current TeNPy route uses Abelian
-charges; it does not implement SU(2)-multiplet tensors. This is an evaluator
-capability distinction, not a solver restriction or an automatic rule moving
+Set 5 retains the specifically deferred triangular-spin and kagome J2=J3=0.5
+benchmarks whose selected references use non-Abelian SU(2) DMRG. The current
+TeNPy route uses Abelian charges; it does not implement SU(2)-multiplet tensors.
+This is an evaluator capability distinction, not a solver restriction or an automatic rule moving
 every paper that uses SU(2) into set 5. Other set memberships remain as agreed.
 Sets 1 and 2 now contain seventeen inputs; sets 3, 4 and 5 are outside that
 first-release denominator. The original nineteen inquiries remain evidence
-under their original scope, including the relocated case's unresolved result.
+under their original scope, including the relocated cases' unresolved results.
 
 Sizes distinguish physical sites, unit cells and projected band orbitals.
 Bond counts preserve the paper's symmetry convention: SU(2) multiplets are not
@@ -197,20 +197,36 @@ size/geometry/bond recipe.
 The [roadmap](../../../docs/ROADMAP.md) owns the scientific release scope.
 Full E2E acceptance covers every model in testsets 1 and 2 under the
 [release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
-Numerical correctness requires the applicable literature ED/finite-size-DMRG
-topological data at accuracy sufficient for identification, not identical
-paper precision. The evaluator reconciles the physical subject, finite method,
-observable and conventions; runtime numerical inputs remain target-blind.
-Selected cases can qualify a focused repair but cannot stand for that complete
+First-release acceptance uses topology-dependent ground-space degeneracy and
+a gap above the identified space to assess intrinsic order, with suitable
+finite-size/boundary comparisons and discrimination from conventional or edge
+origins. Supported positive candidates then need a justified complex S
+extraction sufficient for candidate identification. Conventional controls need
+adequate evidence for their conventional explanation, not artificial S data.
+
+T is also required where the corresponding reference actually extracts it;
+record that reference's method, geometry and modular conventions. The retained
+references establish this obligation for [102](set-1/literature.md) and
+[209](set-2/literature.md), using their identified modular-U conventions.
+A currently missing route does not waive this obligation. Independent TEE is
+supporting evidence, not a first-release pass requirement. Assess meaningful
+contradictory evidence rather than ignoring it.
+
+The complete declared topo-data list remains the agent's general extraction
+goal. This narrower release evaluation neither removes T/TEE from that list
+nor prescribes a stopping rule. Keep release criteria and reference answers
+outside blind numerical instructions; research chooses useful applicable routes.
+
+The evaluator reconciles the physical subject, finite method, observable and
+conventions; runtime numerical inputs remain target-blind. Selected cases can
+qualify a focused repair but cannot stand for the complete seventeen-input
 scope. Repairs develop general capabilities; benchmark-specific hints and
 implementation recipes remain prohibited by the
 [shared validation rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
 Review actual state accuracy, low-energy coverage, geometry and gap reasoning,
-degeneracy origin, applicable TEE/MES/S/T, useful finite judgment and stopping.
-Literature expectations are references, not values to fit. Opposing controls
-need sufficient conventional-physics evidence, not compulsory expensive
-topological measurements. A missing T or unclassified TQFT is not by itself
-evidence against intrinsic order.
+degeneracy origin, MES/S, useful finite judgment and stopping. Literature
+expectations are references, not values to fit. Supported intrinsic order and
+unique full-TQFT identification remain different claims.
 
 Scientific qualification is documented under each set and in the
 [receiving report](../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#physical-input-and-qualification).

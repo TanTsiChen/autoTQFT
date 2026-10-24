@@ -738,7 +738,12 @@ all 11 set-2 entries and both set-5 entries are prepared. The triangular model
 moves unchanged from set-2/209 to set-5/501 as a deferred SU(2)-DMRG reference
 capability study. The kagome J2=J3=0.5 point moves to set-5/502;
 J2=J3=0.6 remains in set 2 as 210. Ring exchange becomes 209.
-Current testsets 1 and 2 contain seventeen physical inputs. The completed
+Current testsets 1 and 2 contain seventeen physical inputs. Their
+[first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+is reliable topology-dependent ground-space/gap evidence and S-based candidate
+identification, plus T for cases whose corresponding reference extracts it,
+with justified conventional controls. TEE is not a first-release requirement;
+the agent's complete general topological-data goals remain unchanged. The completed
 nineteen-input campaign at `50ae45a97`, including both new A inputs, retains
 its original IDs and unresolved findings; see [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
 Input preparation, relocation and report completion are not phase qualification.

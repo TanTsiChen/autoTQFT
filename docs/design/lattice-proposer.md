@@ -324,10 +324,9 @@ their existing dependency obligations.
 
 The material-ownership implementation replaces the task -> run ->
 calculation -> check -> feedback materialization path together. The
-[joint implementation map](fullchain-p1r-replacement-plan.md#product-operation-and-invocation-ownership)
-names each affected caller and the condition for retiring its old responsibility;
-the [acceptance controls](fullchain-p1r-replacement-plan.md#implementation-baseline-and-qualified-boundary)
-close the complete path on the isolated lattice line. The
+[joint implementation map](fullchain-p1r-replacement-plan.md#owner-decisions-and-replacement-map)
+owns responsibility boundaries and [receiving order](fullchain-p1r-replacement-plan.md#execution-and-receiving-order).
+The original
 [qualification report](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-material-ownership-2026-10-04.md)
 records direct candidate/check, original and changed-input method reuse,
 hosted recovery, mutable-input isolation and missing-evidence refusal, plus a
@@ -351,9 +350,11 @@ The lattice proposer is one role in the
 [agent boundary design](realization-protocol.md#agent-roles-and-information-boundaries).
 It owns microscopic proposal and revision, not numerical study design, program
 management or initial data analysis. Those belong to the numerical side,
-which receives no target answers by default. Explicitly selected hypothesis
-packets may inform a numerical question; their current and historical exposure
-is retained separately from the physical model. Expected multiplicity cannot
+which receives no preset target answers, including through continuation or
+feedback. Research questions may identify a physical uncertainty but must not
+supply category predictions or benchmark solutions; the [numerical input](numerical-input.md#separate-numerical-session)
+has no target-disclosure override. Historical exposure remains recorded.
+Expected multiplicity cannot
 establish spectral coverage, define a measured manifold or relax accuracy.
 A separate comparison agent compares frozen numerical evidence with the target.
 The lattice proposer must analyze the original
@@ -859,8 +860,9 @@ does not refute the Hamiltonian or become a universal eligibility rule.
 | Which low-energy claims are supported? | Apply the declared observation and comparison rules with finite-size limitations and competitors. Neither the proposer nor a successful solver run assigns the phase by assertion. |
 
 Mechanism arguments remain available for lattice research and later comparison.
-Numerical tasks withhold target answers by default; a selected argument may
-address a concrete hypothesis-assisted question. The numerical agent
+Numerical tasks withhold preset target answers. The numerical role may form
+physical hypotheses from its input, general knowledge and observations; the
+proposer does not pass its desired TQFT answer as a research hint. The numerical agent
 owns proposed measurement/analysis code under its numerical contract, with
 separate conformance and quality checks. Scratch calculations by the proposer
 can support proposed algebra or mechanisms but do not supply qualified phase
@@ -1457,7 +1459,7 @@ require a particular model vendor. Scientific information and checking
 boundaries remain separate regardless of the number of agent instances.
 Deterministic dispatch suffices for routine artifact delivery. Whether a
 full-chain agent adds useful reasoning remains an open choice under the
-[joint workflow boundary](fullchain-p1r-replacement-plan.md#target-structure-and-dependencies);
+[joint workflow boundary](fullchain-p1r-replacement-plan.md#resulting-scientific-responsibilities);
 no such role may inject its full context into a blind numerical session.
 
 ## Incremental review and delivery

@@ -1,7 +1,7 @@
 {
   "format": "lattice-model@v2",
   "units": {
-    "energy": "J0",
+    "energy": "J1",
     "length": "a"
   },
   "lattice": {
@@ -34,46 +34,10 @@
     ],
     "basis": [
       {
-        "id": "A",
+        "id": "s",
         "position": [
           0,
           0
-        ]
-      },
-      {
-        "id": "B",
-        "position": [
-          {
-            "rational": [
-              1,
-              2
-            ]
-          },
-          0
-        ]
-      },
-      {
-        "id": "C",
-        "position": [
-          {
-            "rational": [
-              1,
-              4
-            ]
-          },
-          {
-            "multiply": [
-              {
-                "rational": [
-                  1,
-                  4
-                ]
-              },
-              {
-                "sqrt": 3
-              }
-            ]
-          }
         ]
       }
     ]
@@ -214,9 +178,7 @@
     }
   },
   "assignment": {
-    "A": "spin",
-    "B": "spin",
-    "C": "spin"
+    "s": "spin"
   },
   "domains": {
     "J1": {
@@ -229,16 +191,16 @@
           "id": "p0",
           "members": {
             "a": {
-              "basis": "A",
+              "basis": "s",
               "offset": [
                 0,
                 0
               ]
             },
             "b": {
-              "basis": "C",
+              "basis": "s",
               "offset": [
-                0,
+                1,
                 0
               ]
             }
@@ -248,17 +210,17 @@
           "id": "p1",
           "members": {
             "a": {
-              "basis": "C",
+              "basis": "s",
               "offset": [
                 0,
                 0
               ]
             },
             "b": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
                 0,
-                0
+                1
               ]
             }
           }
@@ -267,74 +229,17 @@
           "id": "p2",
           "members": {
             "a": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
                 0,
                 0
               ]
             },
             "b": {
-              "basis": "A",
+              "basis": "s",
               "offset": [
-                0,
-                0
-              ]
-            }
-          }
-        },
-        {
-          "id": "p3",
-          "members": {
-            "a": {
-              "basis": "A",
-              "offset": [
-                0,
-                0
-              ]
-            },
-            "b": {
-              "basis": "C",
-              "offset": [
-                0,
+                1,
                 -1
-              ]
-            }
-          }
-        },
-        {
-          "id": "p4",
-          "members": {
-            "a": {
-              "basis": "C",
-              "offset": [
-                0,
-                -1
-              ]
-            },
-            "b": {
-              "basis": "B",
-              "offset": [
-                -1,
-                0
-              ]
-            }
-          }
-        },
-        {
-          "id": "p5",
-          "members": {
-            "a": {
-              "basis": "B",
-              "offset": [
-                -1,
-                0
-              ]
-            },
-            "b": {
-              "basis": "A",
-              "offset": [
-                0,
-                0
               ]
             }
           }
@@ -351,17 +256,17 @@
           "id": "p0",
           "members": {
             "a": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
                 0,
                 0
               ]
             },
             "b": {
-              "basis": "C",
+              "basis": "s",
               "offset": [
                 1,
-                0
+                1
               ]
             }
           }
@@ -370,17 +275,17 @@
           "id": "p1",
           "members": {
             "a": {
-              "basis": "A",
+              "basis": "s",
               "offset": [
-                1,
+                0,
                 0
               ]
             },
             "b": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
-                0,
-                1
+                2,
+                -1
               ]
             }
           }
@@ -389,101 +294,52 @@
           "id": "p2",
           "members": {
             "a": {
-              "basis": "C",
+              "basis": "s",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "b": {
+              "basis": "s",
               "offset": [
                 1,
-                0
-              ]
-            },
-            "b": {
-              "basis": "A",
-              "offset": [
-                0,
-                1
-              ]
-            }
-          }
-        },
-        {
-          "id": "p3",
-          "members": {
-            "a": {
-              "basis": "B",
-              "offset": [
-                0,
-                1
-              ]
-            },
-            "b": {
-              "basis": "C",
-              "offset": [
-                0,
-                0
-              ]
-            }
-          }
-        },
-        {
-          "id": "p4",
-          "members": {
-            "a": {
-              "basis": "A",
-              "offset": [
-                0,
-                1
-              ]
-            },
-            "b": {
-              "basis": "B",
-              "offset": [
-                0,
-                0
-              ]
-            }
-          }
-        },
-        {
-          "id": "p5",
-          "members": {
-            "a": {
-              "basis": "C",
-              "offset": [
-                0,
-                0
-              ]
-            },
-            "b": {
-              "basis": "A",
-              "offset": [
-                1,
-                0
+                -2
               ]
             }
           }
         }
       ]
     },
-    "J3": {
+    "K": {
       "members": [
         "a",
-        "b"
+        "b",
+        "c"
       ],
       "patterns": [
         {
           "id": "p0",
           "members": {
             "a": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
                 0,
                 0
               ]
             },
             "b": {
-              "basis": "B",
+              "basis": "s",
               "offset": [
                 0,
                 1
+              ]
+            },
+            "c": {
+              "basis": "s",
+              "offset": [
+                1,
+                0
               ]
             }
           }
@@ -492,36 +348,24 @@
           "id": "p1",
           "members": {
             "a": {
-              "basis": "A",
+              "basis": "s",
               "offset": [
                 1,
                 0
               ]
             },
             "b": {
-              "basis": "A",
+              "basis": "s",
               "offset": [
                 0,
                 1
               ]
-            }
-          }
-        },
-        {
-          "id": "p2",
-          "members": {
-            "a": {
-              "basis": "C",
+            },
+            "c": {
+              "basis": "s",
               "offset": [
                 1,
-                0
-              ]
-            },
-            "b": {
-              "basis": "C",
-              "offset": [
-                0,
-                0
+                1
               ]
             }
           }
@@ -645,10 +489,15 @@
       ]
     },
     {
-      "id": "J3_x",
-      "domain": "J3",
+      "id": "K0",
+      "domain": "K",
       "coefficient": {
-        "parameter": "J3"
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
       },
       "operators": [
         [
@@ -658,35 +507,113 @@
         ],
         [
           "spin",
+          "y",
+          "b"
+        ],
+        [
+          "spin",
+          "z",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K1",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ],
+        [
+          "spin",
+          "x",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K2",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "z",
+          "a"
+        ],
+        [
+          "spin",
           "x",
           "b"
-        ]
-      ]
-    },
-    {
-      "id": "J3_y",
-      "domain": "J3",
-      "coefficient": {
-        "parameter": "J3"
-      },
-      "operators": [
-        [
-          "spin",
-          "y",
-          "a"
         ],
         [
           "spin",
           "y",
-          "b"
+          "c"
         ]
       ]
     },
     {
-      "id": "J3_z",
-      "domain": "J3",
+      "id": "K3",
+      "domain": "K",
       "coefficient": {
-        "parameter": "J3"
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "x",
+          "a"
+        ],
+        [
+          "spin",
+          "z",
+          "b"
+        ],
+        [
+          "spin",
+          "y",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K4",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
       },
       "operators": [
         [
@@ -696,16 +623,50 @@
         ],
         [
           "spin",
-          "z",
+          "y",
           "b"
+        ],
+        [
+          "spin",
+          "x",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "K5",
+      "domain": "K",
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "parameter": "K"
+          }
+        ]
+      },
+      "operators": [
+        [
+          "spin",
+          "y",
+          "a"
+        ],
+        [
+          "spin",
+          "x",
+          "b"
+        ],
+        [
+          "spin",
+          "z",
+          "c"
         ]
       ]
     }
   ],
   "instance": {
     "shape": [
-      2,
-      2
+      3,
+      4
     ],
     "periodic": [
       true,
@@ -715,13 +676,13 @@
       "J1": 1,
       "J2": {
         "rational": [
-          3,
-          5
+          1,
+          10
         ]
       },
-      "J3": {
+      "K": {
         "rational": [
-          3,
+          1,
           5
         ]
       }
@@ -733,9 +694,7 @@
       0
     ],
     "basis": [
-      "A",
-      "B",
-      "C"
+      "s"
     ]
   }
 }

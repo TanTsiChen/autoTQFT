@@ -2,8 +2,13 @@
 
 This evaluator catalog contains the two fermionic filling-1/3 cases moved
 from set 2. Their current identities are set-3/case-301 and set-3/case-302;
-the shared catalog maps the original 008/009 identifiers. See [all four sets](../README.md)
+the shared catalog maps the original 008/009 identifiers. See [all testsets](../README.md)
 for the shared input and qualification boundary.
+
+Projected-Hamiltonian input preparation and computation are future capability
+development, excluded from both the first-release development plan and
+acceptance. This set retains references for that later work; see the
+[release scope](../../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 
 These are **lowest-flat-band-projected interacting models**, with the
 reference taking an infinite band-gap limit. The many-body Hilbert space

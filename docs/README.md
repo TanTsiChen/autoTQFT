@@ -10,6 +10,7 @@ It is not a second status page.
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
 | What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
+| What must the first numerical release deliver, and which capabilities are deferred? | [Numerical development and acceptance scope](ROADMAP.md#first-release-benchmark-and-publication-boundary); [current scientific qualification](../STATUS.md#numerical-capability-and-qualification) |
 | How does theory research serve framework development? | [P1-A capability allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation) |
 | What reconstruction does P1-R cover, and when is it complete? | [Scientific and architectural reconstruction](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R scope and acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
 | What closes the theory reconstruction, and what design rules remain? | [Published unit closeout](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08), [construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor), [semantic obligations](design/theory-development-execution-plan.md#semantic-reconstruction-acceptance) and [check coverage](INSTALL_AND_OPERATE.md#theory-reconstruction-development-checks) |
@@ -61,7 +62,7 @@ or execution history.
 
 - [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
   human and AI proposal-to-numerics handoff, useful theory information,
-  cost-staged ED requirements, and concrete choices to confirm incrementally.
+  progressively selected numerical studies, and concrete choices to confirm incrementally.
 - [Category input for realization proposals](design/category-proposal-input.md):
   reusable public-reader export of complete N/F or N/F/R, parameters, origin and scoped
   evidence, with matching JSON/Markdown views and a separate physical interpretation.
@@ -127,8 +128,13 @@ or execution history.
   complete-pilot planning, reviewed D window growth, original partial archives,
   blind history, persistent computation and qualified consumer controls.
 - [Numerical research and evidence](design/first-round-numerical-protocol.md):
-  independent experiments, spectral/local/entanglement observations, explicit
-  size analysis and the frozen evidence boundary.
+  scientific requirements, general topological-data goals and evidence boundaries;
+  embedded Study interfaces apply only to original records/admitted jobs.
+- [Independent numerical operations](../prototype/autotqft/numerical/README.md):
+  current ordinary-file ED/finite-DMRG research and method help. The
+  [release criterion](ROADMAP.md#first-release-benchmark-and-publication-boundary)
+  and [benchmark catalog](../harness/benchmarks/numerical/README.md) are evaluator
+  material, distinct from the numerical role's general goals.
 - [Independent numerical ED/MPS closeout](reports/numerical-ed-mps-developer-closeout-2026-09-22.md):
   supported capabilities, unified consumer qualification, original research
   evidence and the boundary between numerical completion and later integration.

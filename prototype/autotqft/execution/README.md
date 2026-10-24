@@ -191,7 +191,32 @@ the ambient environment. The command must remain in the
 foreground, wait for its compute children and keep them in its process group.
 Deliberately detached services or remote workers need their own execution backend.
 
-One detached driver owns the job's process group and runtime state. Its identity
+On a qualified Linux installation, `configure(..., bubblewrap="bwrap")` selects
+PID-namespace ownership for new commands. The executable is resolved at
+configuration, outside the command's working-directory change; a missing or
+unusable selection never authorizes a group-only or unconfined retry. This
+selection is retained when only allocation sizes are reconfigured. Existing
+originals keep their recorded execution choice and are never migrated or
+restarted by configuration. A new pool without this selection retains the
+cooperative process-group contract above; that contract does not enforce
+ownership of descendants which create a different group or session.
+
+The Linux owner is a registered namespace init. Its host-visible identity and
+namespace are published before the payload gate is released, and occupation
+includes that identity even after driver/launcher loss. Necessary native
+children can create groups or sessions inside it. A gentle stop signals the
+owned namespace's processes and retains occupation while computation survives;
+a force stop kills its init, which terminates the remaining namespace processes.
+An early foreground return with surviving children remains interrupted and
+charged. The original command's native return status is recorded separately
+from the owner: ordinary exit 137 is not relabelled as SIGKILL, and an unavailable
+command status is not reconstructed from the launcher's shell encoding.
+This is a command-lifetime boundary, not a file/network grant, an OS resource
+quota or ownership of work delegated to an external service. Files/PBS consumers
+retain their own confinement and actual backend qualification. It does not
+qualify arbitrary macOS descendants or a site's PBS termination semantics.
+
+In cooperative mode, a detached driver owns the job's process group and runtime state. Its identity
 is registered before a scientific child can start. The exec bootstrap inherits
 that group and checks cancellation/driver loss immediately before native exec;
 it takes no pool lock and writes no job state. No inherited lease or second
@@ -217,10 +242,11 @@ The pool lock serializes allocation changes, submissions and admission. Inspecti
 and stop do not acquire it or rewrite running state, so a suspended lock owner
 cannot prevent its own cancellation. Inspection reads atomic records and current
 liveness; it is an observation, not a transactional admission decision. Normally
-the recorded driver's liveness answers occupation directly. At foreground exit
+the recorded driver's liveness answers occupation directly; a configured Linux
+namespace owner is also checked by its registered process identity. At foreground exit
 or after driver loss, C checks OS group membership using PID, group and process
 status only. Zombies count as exited, while surviving computation remains
-charged. This adds no process-tree watcher, RSS sampler or scheduling service.
+charged. These liveness checks add no process-tree watcher, RSS sampler or scheduling service.
 
 A host restart or interrupted driver needs inspection before an explicit
 replacement; C does not automatically retry science. Repeated submissions do

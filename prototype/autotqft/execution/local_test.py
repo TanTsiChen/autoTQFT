@@ -858,6 +858,139 @@ class LocalCommandTest(unittest.TestCase):
         self.assertEqual((job/'output.log').read_text().splitlines(),
                          ['not-a-python-home','not-a-python-path','1'])
 
+    def test_owner_selection_does_not_change_originals_or_disappear_on_resize(self):
+        job = self.submit('original-owner', 'print("original")')
+        before = self.until(job, lambda x: not x['resources_held'] and not x['driver_alive'])
+        # Configuration/old-original semantics are portable. Native namespace
+        # execution is exercised separately on an actual qualified Linux host.
+        with patch.object(local.sys, 'platform', 'linux'):
+            local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=sys.executable)
+        selected = json.loads((self.pool/'execution.json').read_text())
+        local.configure(self.pool, memory_bytes=200, threads=2)
+        self.assertEqual(json.loads((self.pool/'execution.json').read_text()), selected)
+        repeated = self.submit('original-owner', 'print("original")')
+        self.assertEqual(repeated, job)
+        after = local.inspect(job)
+        self.assertEqual(after['driver'], before['driver'])
+        self.assertEqual(after['request'], before['request'])
+        self.assertFalse(after['driver_alive'])
+        self.assertEqual((job/'output.log').read_text(), 'original\n')
+
+    def namespace_pool(self):
+        if sys.platform != 'linux':
+            self.skipTest('Actual PID-namespace qualification requires Linux.')
+        launcher = shutil.which(os.environ.get('AUTOTQFT_TEST_BWRAP', 'bwrap'))
+        if launcher is None:
+            self.skipTest('No selected bubblewrap runtime for native namespace qualification.')
+        local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=launcher)
+
+    def test_unknown_owner_refuses_new_work_but_keeps_original_access(self):
+        job = self.submit('retained-original', 'print("retained")')
+        before = self.until(job, lambda x: not x['driver_alive'] and not x['resources_held'])
+        for execution in [{'ownership':'unsupported-owner'},
+                          {'ownership':'pid_namespace','bubblewrap':'bwrap'},
+                          {'ownership':'pid_namespace','bubblewrap':None}]:
+            with self.subTest(execution=execution):
+                (self.pool/'execution.json').write_text(json.dumps(execution))
+                with self.assertRaisesRegex(ValueError, 'ownership'):
+                    self.submit('unstarted', "from pathlib import Path;Path('unwanted').touch()")
+                self.assertFalse((self.pool/'jobs/unstarted').exists())
+                self.assertFalse((self.root/'unwanted').exists())
+        repeated = self.submit('retained-original', 'print("retained")')
+        self.assertEqual(repeated, job)
+        self.assertEqual(local.inspect(job)['driver'], before['driver'])
+
+    def test_namespace_owner_preserves_signals_and_ordinary_large_exit(self):
+        self.namespace_pool()
+        for index, (code, expected) in enumerate([
+            ('raise SystemExit(137)', 137),
+            ('import os,signal;os.kill(os.getpid(),signal.SIGKILL)', -signal.SIGKILL),
+            ('import os,signal;os.kill(os.getpid(),signal.SIGTERM)', -signal.SIGTERM),
+        ]):
+            with self.subTest(expected=expected):
+                job = self.submit('native-exit-'+str(index), code)
+                state = self.until(job, lambda x: not x['driver_alive'] and not x['resources_held'])
+                self.assertEqual(state['status'], 'failed')
+                self.assertEqual(state['returncode'], expected)
+                self.assertEqual(state['owner_returncode'], 0)
+
+    def test_namespace_owner_charges_detached_child_until_force_stop(self):
+        self.namespace_pool()
+        child = ('import signal,time;from pathlib import Path;'
+                 'signal.signal(signal.SIGTERM,signal.SIG_IGN);'
+                 "Path('namespace-child-ready').touch();time.sleep(60)")
+        code = ('import subprocess,sys;p=subprocess.Popen([sys.executable,"-c",'
+                +repr(child)+'],start_new_session=True);p.wait()')
+        job = self.submit('namespace-parent', code)
+        self.wait_file('namespace-child-ready')
+        before = local.inspect(job)
+        identities = [(p.pid, p.create_time()) for p in
+                      psutil.Process(before['owner']['pid']).children(recursive=True)]
+        self.assertGreaterEqual(len(identities), 2)
+        local.stop(job)
+        retained = self.until(job, lambda x: x['status'] == 'interrupted')
+        self.assertTrue(retained['resources_held'])
+        successor = self.submit('namespace-successor', "from pathlib import Path;Path('successor-ready').touch()")
+        self.until(successor, lambda x: x.get('waiting_for') == 'occupied_resources')
+        self.assertFalse((self.root/'successor-ready').exists())
+        local.stop(job, force=True)
+        self.until(job, lambda x: not x['resources_held'] and not x['driver_alive'])
+        self.complete(successor)
+        for pid, created in identities:
+            try:
+                process = psutil.Process(pid)
+                self.assertTrue(process.create_time() != created or process.status() == psutil.STATUS_ZOMBIE)
+            except psutil.NoSuchProcess:
+                pass
+
+    def test_namespace_payload_does_not_start_before_owner_publication(self):
+        self.namespace_pool()
+        launcher = json.loads((self.pool/'execution.json').read_text())['bubblewrap']
+        wrapper = self.root/'delayed-owner'
+        wrapper.write_text('#!'+sys.executable+'\nimport os,sys,time\nfrom pathlib import Path\n'
+            "Path('launcher-ready').touch()\n"
+            "while not Path('allow-launch').exists():time.sleep(.01)\n"
+            'os.execv('+repr(launcher)+',['+repr(launcher)+',*sys.argv[1:]])\n')
+        wrapper.chmod(0o700)
+        local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=wrapper)
+        job = self.submit('before-publication', "from pathlib import Path;Path('forbidden-payload').touch()")
+        self.wait_file('launcher-ready')
+        driver = local.inspect(job)['driver']
+        owned = []
+        try:
+            # Admission is finished. Hold only the next state-publication lock
+            # while the real runtime creates its gated namespace.
+            with local._lock(self.pool):
+                (self.root/'allow-launch').touch()
+                deadline = time.monotonic()+10
+                while not owned:
+                    for process in psutil.Process(driver['pid']).children(recursive=True):
+                        try:
+                            if os.readlink('/proc/'+str(process.pid)+'/ns/pid') != os.readlink('/proc/self/ns/pid'):
+                                owned.append((process.pid, process.create_time()))
+                        except (FileNotFoundError, psutil.NoSuchProcess):
+                            pass
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.01)
+                self.assertNotIn('owner', local.inspect(job))
+                self.assertFalse((self.root/'forbidden-payload').exists())
+                os.kill(driver['pid'], signal.SIGKILL)
+            self.until(job, lambda x: not x['driver_alive'] and not x['resources_held'])
+            self.assertFalse((self.root/'forbidden-payload').exists())
+            repeated = self.submit('before-publication', "from pathlib import Path;Path('forbidden-payload').touch()")
+            self.assertEqual(repeated, job)
+            self.assertEqual(local.inspect(job)['driver'], driver)
+        finally:
+            (self.root/'allow-launch').touch()
+            local.stop(job, force=True)
+            for pid, created in owned:
+                try:
+                    process = psutil.Process(pid)
+                    if process.create_time() == created:
+                        process.kill()
+                except psutil.NoSuchProcess:
+                    pass
+
     def test_scientific_startup_hook_runs_only_in_the_selected_program(self):
         site=self.root/'science-site'; site.mkdir()
         marker=self.root/'scientific-starts'

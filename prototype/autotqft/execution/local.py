@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import shutil
 import signal
 import subprocess
 import sys
@@ -62,19 +63,48 @@ def _launcher(job, *mode):
             json.dumps(os.environ.get('LC_CTYPE')), *mode, str(job)]
 
 
-def configure(directory, *, memory_bytes, threads):
+def _owner_selection(value):
+    if (not isinstance(value, dict)
+            or value.get('ownership') not in {'process_group', 'pid_namespace'}):
+        raise ValueError('Unknown local execution ownership selection.')
+    if value['ownership'] == 'pid_namespace' and (
+            not isinstance(value.get('bubblewrap'), str) or not value['bubblewrap']
+            or not os.path.isabs(value['bubblewrap']) or '\0' in value['bubblewrap']):
+        raise ValueError('PID-namespace ownership requires its selected executable.')
+    return value
+
+
+def configure(directory, *, memory_bytes, threads, bubblewrap=None):
     """Explicitly set this local pool's allocation; never resize running work.
 
     Choose it from the host and user authorization, not a repository-wide cap.
     Changing it can unblock pending jobs. Lowering it does not kill any process.
     threads counts declared CPU slots; this accounting is not an OS CPU quota.
+    On Linux, explicitly selecting a qualified bubblewrap executable gives new
+    commands PID-namespace ownership. Omission preserves an existing selection;
+    a new pool otherwise retains the cooperative process-group contract.
+    Reconfiguration never changes an original command's execution owner.
     """
     limits = _requirements(memory_bytes, threads)
     pool = Path(directory).resolve()
     pool.mkdir(parents=True, exist_ok=True)
     with _lock(pool):
+        try:
+            execution = _read(pool/'execution.json')
+        except FileNotFoundError:
+            execution = {'ownership': 'process_group'}
+        if bubblewrap is not None:
+            if sys.platform != 'linux':
+                raise ValueError('PID-namespace ownership requires Linux.')
+            launcher = shutil.which(os.fspath(bubblewrap))
+            if launcher is None:
+                raise ValueError('Select an executable, qualified bubblewrap installation.')
+            execution = {'ownership': 'pid_namespace',
+                         'bubblewrap': str(Path(launcher).resolve(strict=True))}
+        _owner_selection(execution)
         (pool/'jobs').mkdir(exist_ok=True)
         _write(pool/'allocation.json', limits)
+        _write(pool/'execution.json', execution)
         if not (pool/'active.json').exists():
             _write(pool/'active.json', [])
     return pool
@@ -154,7 +184,9 @@ def _group_alive(identity, *, exclude=None):
 
 
 def _occupation_alive(job):
-    return _group_alive(_read(job/'state.json').get('driver'))
+    state = _read(job/'state.json')
+    return (_group_alive(state.get('driver'))
+            or _process(state.get('owner')) is not None)
 
 
 def _stop_signal(job):
@@ -180,6 +212,12 @@ def _observation(job):
         # The final record is written before the driver exits. Do not report
         # complete release while that process is still finalizing the job.
         state = dict(state, status='stopping' if requested else 'running')
+    if state.get('owner') and held:
+        try:
+            if _read(job/'command-exit.json')['children_outlived_foreground']:
+                state = dict(state, status='interrupted')
+        except FileNotFoundError:
+            pass
     if requested:
         state = dict(state, stop_requested=int(requested))
     try:
@@ -228,10 +266,18 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
             if any(old[key] != request[key] for key in requirements):
                 if _observation(job)['status'] != 'waiting' or _stop_signal(job):
                     raise ValueError('Only a waiting command can revise its requirements.')
-                _write(job/'request.json', request)
+                # Resource corrections do not select a new lifetime owner.
+                _write(job/'request.json', dict(old, **requirements))
             return job
         if not working.is_dir():
             raise ValueError('Working directory must be a directory.')
+        try:
+            request['execution'] = _owner_selection(_read(pool/'execution.json'))
+        except FileNotFoundError:
+            # Reading/re-entering originals never changes their lifetime. Old
+            # pools retain their documented cooperative group semantics until
+            # their operator explicitly configures the stronger owner.
+            request['execution'] = {'ownership': 'process_group'}
         job.mkdir()
         _write(job/'request.json', request)
         state = {'status': 'waiting', 'submitted_at': time.time()}
@@ -304,6 +350,22 @@ def stop(job, *, force=False):
 
 def _send_stop(job, identity, requested):
     """Signal the pre-registered job group without taking its pool lock."""
+    owner = _process(_read(job/'state.json').get('owner'))
+    if owner is not None:
+        try:
+            os.kill(owner.pid, requested)
+        except ProcessLookupError:
+            pass
+        except PermissionError as error:
+            _write(job/'stop-error.json', {'signal': int(requested), 'error': str(error)})
+            return
+        else:
+            (job/'stop-error.json').unlink(missing_ok=True)
+        if requested != signal.SIGKILL:
+            # The namespace init broadcasts TERM inside its own namespace and
+            # waits. Killing the outer launcher here would force-kill children
+            # that legitimately handle or ignore a gentle request.
+            return
     if _group_alive(identity):
         try:
             os.killpg(identity['pid'], requested)
@@ -313,6 +375,14 @@ def _send_stop(job, identity, requested):
             _write(job/'stop-error.json', {'signal': int(requested), 'error': str(error)})
         else:
             (job/'stop-error.json').unlink(missing_ok=True)
+
+
+def _command_environment(request):
+    environment = os.environ.copy()
+    environment.update(request['env'])
+    environment.update({key: str(request['threads']) for key in THREAD_ENV})
+    environment['PYTHONUNBUFFERED'] = '1'
+    return environment
 
 
 def _command(job):
@@ -329,11 +399,53 @@ def _command(job):
     for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.SIG_DFL)
-    environment = os.environ.copy()
-    environment.update(request['env'])
-    environment.update({key: str(request['threads']) for key in THREAD_ENV})
-    environment['PYTHONUNBUFFERED'] = '1'
-    os.execvpe(request['command'][0], request['command'], environment)
+    os.execvpe(request['command'][0], request['command'], _command_environment(request))
+
+
+def _owned_command(job):
+    """The selected Linux PID namespace's init; no scheduler or resource policy.
+
+    C publishes this exact owner before releasing the launch gate. Namespace
+    init cannot disappear while its remaining namespace processes survive.
+    Its wait status is distinct from the original command's native status.
+    """
+    state = _read(job/'state.json')
+    namespace = os.readlink('/proc/self/ns/pid')
+    if (os.getpid() != 1 or namespace != state.get('owner', {}).get('namespace')
+            or namespace == state.get('driver_namespace')):
+        raise RuntimeError('The command has no registered independent PID-namespace owner.')
+    if _stop_signal(job):
+        return
+
+    def terminate(*_):
+        # In this verified child namespace, -1 reaches owned processes even
+        # after they change process group/session. Linux excludes init itself.
+        try:
+            os.kill(-1, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+
+    signal.signal(signal.SIGTERM, terminate)
+    request = _read(job/'request.json')
+    child = subprocess.Popen(request['command'], env=_command_environment(request))
+    if _stop_signal(job):
+        terminate()
+    child.wait()
+    # Reap adopted children without guessing a process tree. A foreground
+    # return is not resource release while its computation remains alive.
+    outlived = False
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            break
+        if pid == 0:
+            outlived = True
+            _write(job/'command-exit.json', {'returncode': child.returncode,
+                                            'children_outlived_foreground': True})
+            os.waitpid(-1, 0)
+    _write(job/'command-exit.json', {'returncode': child.returncode,
+                                    'children_outlived_foreground': outlived})
 
 
 def _drive(job):
@@ -354,6 +466,7 @@ def _drive(job):
                     result = dict(status='stopped', finished_at=time.time())
                     return
                 request = _read(job/'request.json')
+                execution = _owner_selection(request.get('execution', {'ownership': 'process_group'}))
                 limits = _read(pool/'allocation.json')
                 active, occupied = _occupied(pool)
                 fits = all(occupied[key]+request[key] <= limits[key] for key in limits)
@@ -368,13 +481,39 @@ def _drive(job):
             time.sleep(1)
         with (job/'output.log').open('ab', buffering=0) as output:
             started = time.monotonic()
-            process = subprocess.Popen(_launcher(job, '--command'), cwd=request['cwd'],
-                stdout=output, stderr=subprocess.STDOUT)
-            # Same pre-registered group throughout startup, exec and computation.
-            # The child never acquires the pool lock or writes this state.
-            with _lock(pool):
-                state = dict(state, status='running', pid=process.pid, started_at=time.time())
-                _write(job/'state.json', state)
+            namespace_owner = execution['ownership'] == 'pid_namespace'
+            if namespace_owner:
+                info_read, info_write = os.pipe()
+                gate_read, gate_write = os.pipe()
+                with (os.fdopen(info_read, 'rb') as info, os.fdopen(info_write, 'wb') as info_child,
+                      os.fdopen(gate_read, 'rb') as gate_child, os.fdopen(gate_write, 'wb') as gate):
+                    command = [request['execution']['bubblewrap'], '--unshare-pid',
+                        '--as-pid-1', '--die-with-parent', '--new-session', '--cap-drop', 'ALL',
+                        '--bind', '/', '/', '--proc', '/proc',
+                        '--info-fd', str(info_child.fileno()), '--block-fd', str(gate_child.fileno()),
+                        '--', *_launcher(job, '--owned-command')]
+                    process = subprocess.Popen(command, cwd=request['cwd'], stdout=output,
+                        stderr=subprocess.STDOUT, pass_fds=(info_child.fileno(), gate_child.fileno()))
+                    info_child.close()
+                    gate_child.close()
+                    native = json.load(info)
+                    owner = _identity(native['child-pid'])
+                    owner['namespace'] = os.readlink('/proc/'+str(owner['pid'])+'/ns/pid')
+                    driver_namespace = os.readlink('/proc/self/ns/pid')
+                    if owner['namespace'] == driver_namespace:
+                        raise RuntimeError('The selected owner did not create a PID namespace.')
+                    with _lock(pool):
+                        state = dict(state, status='running', pid=process.pid, owner=owner,
+                                     driver_namespace=driver_namespace, started_at=time.time())
+                        _write(job/'state.json', state)
+                    gate.write(b'1')
+                    gate.flush()
+            else:
+                process = subprocess.Popen(_launcher(job, '--command'), cwd=request['cwd'],
+                    stdout=output, stderr=subprocess.STDOUT)
+                with _lock(pool):
+                    state = dict(state, status='running', pid=process.pid, started_at=time.time())
+                    _write(job/'state.json', state)
             sent = None
             observer = nullcontext()
             if sys.platform == 'linux':
@@ -389,20 +528,39 @@ def _drive(job):
                         _send_stop(job, state['driver'], requested)
                         sent = requested
                     time.sleep(.1)
+            code = process.returncode
+            details = {}
+            if namespace_owner:
+                details['owner_returncode'] = code
+                code = None
+                try:
+                    native_exit = _read(job/'command-exit.json')
+                except FileNotFoundError:
+                    details['execution_error'] = 'The lifetime owner ended without a command exit record.'
+                else:
+                    code = native_exit['returncode']
+                    if type(code) is not int:
+                        raise ValueError('Invalid original command exit status.')
+                    if native_exit['children_outlived_foreground']:
+                        details['execution_error'] = 'The foreground command exited before its compute children.'
             status = ('stopped' if _stop_signal(job)
-                      else 'completed' if process.returncode == 0 else 'failed')
+                      else 'interrupted' if 'execution_error' in details
+                      else 'completed' if code == 0 else 'failed')
             usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-            result = dict(status=status, returncode=process.returncode, finished_at=time.time(),
+            result = dict(status=status, finished_at=time.time(), **details,
                 usage={'elapsed_seconds': time.monotonic()-started,
                        'user_cpu_seconds': usage.ru_utime,
                        'system_cpu_seconds': usage.ru_stime,
                        'max_rss_bytes': int(usage.ru_maxrss)*(1 if sys.platform == 'darwin' else 1024),
                        'rss_scope': 'OS child high-water mark; not a sum of concurrent descendants.'})
+            if code is not None:
+                result['returncode'] = code
     except Exception as error:
         result = dict(status='interrupted' if process is not None and process.poll() is None else 'failed',
                       execution_error=str(error), finished_at=time.time())
     finally:
-        remaining = _group_alive(state['driver'], exclude=os.getpid())
+        remaining = (_group_alive(state['driver'], exclude=os.getpid())
+                     or _process(state.get('owner')) is not None)
         with _lock(pool):
             state = dict(state, **result)
             if remaining:
@@ -422,5 +580,7 @@ if __name__ == '__main__':
     job = Path(sys.argv[-1]).resolve()
     if sys.argv[2:-1] == ['--command']:
         _command(job)
+    elif sys.argv[2:-1] == ['--owned-command']:
+        _owned_command(job)
     else:
         _drive(job)

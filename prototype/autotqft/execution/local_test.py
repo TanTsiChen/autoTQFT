@@ -876,6 +876,59 @@ class LocalCommandTest(unittest.TestCase):
         self.assertFalse(after['driver_alive'])
         self.assertEqual((job/'output.log').read_text(), 'original\n')
 
+    def test_waiting_corrections_keep_original_owner_after_pool_reconfiguration(self):
+        for key, before, corrected in [('memory_bytes', 101, 102), ('threads', 3, 4)]:
+            with self.subTest(requirement=key):
+                with patch.object(local.sys, 'platform', 'linux'):
+                    local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=sys.executable)
+                requirements = {'memory_bytes': 60, 'threads': 1, key: before}
+                job = self.submit('keep-owner-'+key, 'print(1)', **requirements)
+                initial = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+                original = local.request(self.pool, job.name)
+                # The pool's next-job selection changes, not this original's.
+                with patch.object(local.sys, 'platform', 'linux'):
+                    local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap='/bin/sh')
+                self.assertEqual(self.submit(job.name, 'print(1)', **requirements), job)
+                self.assertEqual(local.request(self.pool, job.name), original)
+                requirements[key] = corrected
+                self.assertEqual(self.submit(job.name, 'print(1)', **requirements), job)
+                self.assertEqual(local.request(self.pool, job.name), dict(original, **requirements))
+                self.assertEqual(local.inspect(job)['driver'], initial['driver'])
+
+    def test_legacy_waiting_correction_does_not_adopt_new_pool_owner(self):
+        job = self.submit('legacy-owner', 'print("legacy")', memory_bytes=101)
+        initial = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        with local._lock(self.pool):
+            original = json.loads((job/'request.json').read_text())
+            original.pop('execution')  # Retained request from before owner selection existed.
+            local._write(job/'request.json', original)
+        with patch.object(local.sys, 'platform', 'linux'):
+            local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=sys.executable)
+        self.assertEqual(self.submit(job.name, 'print("legacy")', memory_bytes=90), job)
+        completed = self.complete(job)
+        self.assertEqual(completed['request'], dict(original, memory_bytes=90))
+        self.assertEqual(completed['driver'], initial['driver'])
+        self.assertEqual((job/'output.log').read_text(), 'legacy\n')
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Actual rejecting namespace owner requires Linux.')
+    def test_waiting_corrections_cannot_bypass_rejecting_owner(self):
+        reject = self.root/'reject-owner'
+        reject.write_text('#!/bin/sh\nexit 73\n')
+        reject.chmod(0o700)
+        for key, value in [('memory_bytes', 101), ('threads', 3)]:
+            with self.subTest(requirement=key):
+                local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap=reject)
+                code = "from pathlib import Path;Path('unwanted-"+key+"').touch()"
+                job = self.submit('reject-'+key, code, **{key: value})
+                initial = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+                local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap='/bin/sh')
+                self.assertEqual(self.submit(job.name, code), job)
+                ended = self.until(job, lambda x: not x['driver_alive'] and not x['resources_held'])
+                self.assertEqual(ended['status'], 'failed')
+                self.assertEqual(ended['request']['execution'], initial['request']['execution'])
+                self.assertEqual(ended['driver'], initial['driver'])
+                self.assertFalse((self.root/('unwanted-'+key)).exists())
+
     def namespace_pool(self):
         if sys.platform != 'linux':
             self.skipTest('Actual PID-namespace qualification requires Linux.')
@@ -915,24 +968,41 @@ class LocalCommandTest(unittest.TestCase):
                 self.assertEqual(state['owner_returncode'], 0)
 
     def test_namespace_owner_charges_detached_child_until_force_stop(self):
+        self.check_namespace_child_occupation('initial')
+
+    def test_corrected_namespace_owner_charges_detached_child_until_force_stop(self):
+        for key, value in [('memory_bytes', 101), ('threads', 3)]:
+            with self.subTest(requirement=key):
+                self.check_namespace_child_occupation(key, **{key: value})
+
+    def check_namespace_child_occupation(self, label, **initial_requirements):
         self.namespace_pool()
         child = ('import signal,time;from pathlib import Path;'
                  'signal.signal(signal.SIGTERM,signal.SIG_IGN);'
-                 "Path('namespace-child-ready').touch();time.sleep(60)")
+                 "Path('namespace-child-ready-"+label+"').touch();time.sleep(60)")
         code = ('import subprocess,sys;p=subprocess.Popen([sys.executable,"-c",'
                 +repr(child)+'],start_new_session=True);p.wait()')
-        job = self.submit('namespace-parent', code)
-        self.wait_file('namespace-child-ready')
+        job = self.submit('namespace-parent-'+label, code, **initial_requirements)
+        if initial_requirements:
+            pending = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+            local.configure(self.pool, memory_bytes=100, threads=2, bubblewrap='/bin/sh')
+            self.assertEqual(self.submit(job.name, code), job)
+            self.assertEqual(local.request(self.pool, job.name)['execution'], pending['request']['execution'])
+        self.wait_file('namespace-child-ready-'+label)
         before = local.inspect(job)
+        if initial_requirements:
+            self.assertEqual(before['driver'], pending['driver'])
+            self.namespace_pool()  # Restore the qualified choice for the successor.
         identities = [(p.pid, p.create_time()) for p in
                       psutil.Process(before['owner']['pid']).children(recursive=True)]
         self.assertGreaterEqual(len(identities), 2)
         local.stop(job)
         retained = self.until(job, lambda x: x['status'] == 'interrupted')
         self.assertTrue(retained['resources_held'])
-        successor = self.submit('namespace-successor', "from pathlib import Path;Path('successor-ready').touch()")
+        marker = 'successor-ready-'+label
+        successor = self.submit('namespace-successor-'+label, "from pathlib import Path;Path("+repr(marker)+").touch()")
         self.until(successor, lambda x: x.get('waiting_for') == 'occupied_resources')
-        self.assertFalse((self.root/'successor-ready').exists())
+        self.assertFalse((self.root/marker).exists())
         local.stop(job, force=True)
         self.until(job, lambda x: not x['resources_held'] and not x['driver_alive'])
         self.complete(successor)

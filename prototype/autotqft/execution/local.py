@@ -266,7 +266,8 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
             if any(old[key] != request[key] for key in requirements):
                 if _observation(job)['status'] != 'waiting' or _stop_signal(job):
                     raise ValueError('Only a waiting command can revise its requirements.')
-                _write(job/'request.json', request)
+                # Resource corrections do not select a new lifetime owner.
+                _write(job/'request.json', dict(old, **requirements))
             return job
         if not working.is_dir():
             raise ValueError('Working directory must be a directory.')

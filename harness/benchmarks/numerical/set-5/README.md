@@ -2,7 +2,9 @@
 
 This evaluator set retains benchmarks explicitly deferred because the
 reference calculation uses non-Abelian SU(2) DMRG beyond the current numerical
-backend. It is outside the [first-release testset-1/2 scope](../../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
+backend. Native SU(2) DMRG development and this set's qualification are future
+capability work, excluded from both the first-release development plan and
+acceptance under the [testset-1/2 scope](../../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 It does not implement that backend, forbid ED or U(1) DMRG, or automatically
 reclassify other entries whose papers use SU(2).
 
@@ -27,7 +29,7 @@ while the B ED reference remains set-2/case-210. Use the [identifier mapping](..
 Their unresolved intrinsic-order/S conclusions remain unresolved; relocation
 neither changes scientific evidence nor claims a successful phase extraction.
 
-Further work should qualify a transferable capability with a stated scientific
+Post-first-release work should qualify a transferable capability with a stated scientific
 question. SU(2)-multiplet support would require separate backend selection and
 validation. The absence of that optimization is not proof that the Hamiltonian
 cannot be studied correctly with finite ED or U(1) DMRG. ES remains optional

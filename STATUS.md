@@ -755,8 +755,10 @@ Thus the demonstrated tools and finite positive decisions are available, while
 integrated first-release acceptance under #136 is still open. Current gaps
 include the adequacy of difficult low manifolds, autonomous MES/search-domain
 choices and matched reference/convention interpretation. #442 retains a
-specific reference-correspondence question. Optional ES (#463), native SU(2)
-DMRG (#532) and iDMRG (#534) remain distinct extensions. The
+specific reference-correspondence question. Optional ES (#463) remains auxiliary.
+Flat-band-projected Hamiltonian computation (set 3), iDMRG (#534, set 4) and
+native SU(2) DMRG (#532, set 5) are future capabilities outside both first-release
+development and acceptance. The
 [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) owns their
 priority and the handoff order, rather than the age of an issue or report.
 

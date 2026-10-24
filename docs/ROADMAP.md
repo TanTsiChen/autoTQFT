@@ -1180,9 +1180,11 @@ integration prerequisites. Scientific operations retain no execution/Worker
 or method-mode dependency. Full-chain owns the actual research/comparison/
 feedback join and receives numerical increments at their declared scopes.
 
-Native SU(2) DMRG #532 and iDMRG #534 are lower-priority extensions, not
-prerequisites for current ED/U(1) work or this release. Set 3's projected inputs
-remain separate capability work. Optional ES #463 is a diagnostic opportunity,
+Development of flat-band-projected Hamiltonian computation (set 3), iDMRG
+(set 4) and native SU(2) DMRG (set 5) is deferred beyond the first numerical
+release. All three are outside both its development plan and acceptance,
+as defined in the [release boundary below](#first-release-benchmark-and-publication-boundary).
+Optional ES #463 is a diagnostic opportunity,
 not a general target observable or release gate. TEE remains a general research
 goal and useful independent cross-check; its absence does not create a new
 first-release task after the acceptance rule below has been met.
@@ -1289,7 +1291,8 @@ preparing the new A inputs does not qualify their autonomous studies, and a
 result at B does not discharge A. This user-selected scope replaces the earlier
 six-model and selected-nine-input release scopes. The manifests identify the
 inputs; neither those historical subsets nor passing a majority discharges
-the complete scope. Testsets 3, 4 and 5 remain outside this acceptance definition.
+the complete scope. Testsets 3, 4 and 5 and their corresponding capability
+development remain outside the first-release scope, as specified below.
 The triangular-spin case formerly numbered 209 is explicitly deferred to
 [set-5/case-501](../harness/benchmarks/numerical/set-5/README.md): its reference
 uses non-Abelian SU(2) DMRG, which the current finite TeNPy route does not
@@ -1306,11 +1309,22 @@ receiving report; do not silently omit an unsuccessful or temporarily
 unavailable case. Publication of a bounded repair remains separate from full
 E2E acceptance.
 
-Native SU(2) DMRG ([#532](https://github.com/TanTsiChen/autoTQFT/issues/532))
-is a deferred, lower-priority capability extension, after current ED/U(1)
-state preparation, low-energy-space/gap analysis, MES/S extraction and
-autonomous research qualification. It is not an additional first-release
-prerequisite; current scientific work should not wait for that backend.
+**Deferred development, not just deferred acceptance:** the following are
+post-first-release capability extensions. Their implementation, integration
+and autonomous qualification are excluded from the first-release development
+plan as well as its acceptance requirements.
+
+| Reference set | Future capability |
+| --- | --- |
+| [Set 3](../harness/benchmarks/numerical/set-3/README.md) | Computation with flat-band-projected many-body Hamiltonians, including preparation of the projected physical input. |
+| [Set 4](../harness/benchmarks/numerical/set-4/README.md) | iDMRG and extraction paths based on infinite MPS ([#534](https://github.com/TanTsiChen/autoTQFT/issues/534)). |
+| [Set 5](../harness/benchmarks/numerical/set-5/README.md) | Native non-Abelian SU(2) DMRG ([#532](https://github.com/TanTsiChen/autoTQFT/issues/532)). |
+
+Retain these catalogs, reference data and historical results for future work;
+their presence creates no current implementation task or release dependency.
+The first release concentrates on general ED/finite-DMRG research and the
+testset-1/2 studies above. Its scope does not narrow the agent's general
+topological-data goals.
 
 A passing first-release study answers two physical questions:
 

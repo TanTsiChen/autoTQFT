@@ -120,8 +120,14 @@ benchmarks whose selected references use non-Abelian SU(2) DMRG. The current
 TeNPy route uses Abelian charges; it does not implement SU(2)-multiplet tensors.
 This is an evaluator capability distinction, not a solver restriction or an automatic rule moving
 every paper that uses SU(2) into set 5. Other set memberships remain as agreed.
-Sets 1 and 2 now contain seventeen inputs; sets 3, 4 and 5 are outside that
-first-release denominator. The original nineteen inquiries remain evidence
+Sets 1 and 2 now contain seventeen inputs. Under the
+[release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary),
+flat-band-projected Hamiltonian computation for set 3, iDMRG for set 4 and
+native SU(2) DMRG for set 5 are post-first-release capability development.
+All three sets and these capabilities are excluded from both the first-release
+development plan and acceptance; retaining their inputs and references does
+not create an implementation or qualification requirement for that release.
+The original nineteen inquiries remain evidence
 under their original scope, including the relocated cases' unresolved results.
 
 Sizes distinguish physical sites, unit cells and projected band orbitals.

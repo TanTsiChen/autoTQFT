@@ -183,12 +183,16 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
       expect(isOperation(pending)).toBe(true)
       await ctx.fiber.dispose()
       await waitFor(() => child.exitCode !== null)
+      const closure = JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8')).closure
+      expect(closure.reason).toBe('connection_released')
+      expect(closure.connection.released).toBe(true)
       receiver = await context(root)
       const result = await invoke(receiver, 'later', 'autotqft_operation', { operation: pending.operation, action: 'wait' })
       expect(value(result).candidates).toHaveLength(1)
       expect(receiver.autotqftPolicy.budget.proposal_slots_used).toBe(1)
       await invoke(receiver, 'again', 'autotqft_operation', { operation: pending.operation, action: 'status' })
       expect(receiver.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+      expect(JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8')).closure).toEqual(closure)
     } finally { await cleanup(receiver ?? ctx, child, root) }
   }, 15_000)
 
@@ -203,6 +207,8 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
       const completed = await ctx.autotqftWorker.observe((pending as Operation).operation, 5000)
       expect(completed.state).toBe('completed')
       expect(completed.reply?.error).toBeUndefined()
+      expect(JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8'))).toMatchObject({ state: 'running' })
+      expect(JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8')).closure).toBeUndefined()
     } finally { await cleanup(ctx, child, root) }
   }, 15_000)
 

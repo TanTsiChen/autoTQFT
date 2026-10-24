@@ -375,3 +375,132 @@ result and original DBs are unchanged. This correction remains confined to
 experimental source and its checks. It does not extend the rank-eleven solve,
 adopt the method into the core, launch a new agent or remote job, or qualify a
 release. Independent review of the corrected head and merge remain separate.
+
+## Two-hexagon preparation and generator-pair reconstruction -- 24 October
+
+This local follow-through starts from received main `5c94e0383`, where #506
+and its #505/#509 corrections are merged. It investigates necessary structure
+before nonlinear solving, rather than extending the unfinished rank-eleven
+basis calculation. The source remains experimental; maintained acceptance,
+execution, category records and downstream contracts are unchanged.
+
+The isolated review branch is assembled on published main `51cd206f3`, which
+also includes the separately owned numerical #504/#508 changes. Mathematical
+source and tests match the qualified local unit `9222f6593`; unrelated local
+history and the session checkpoint are not included. Focused and actual
+consumer checks are repeated on the assembled source before review publication.
+
+### Fixed-F polynomial second hexagon
+
+With the preceding source-row conventions, put `C=F(a,c,b)`,
+`S=R(a,c)` and `T=R(b,c)` on their full path spaces. The inverse-braiding
+hexagon is `S^-1 C T^-1 = A D^-1 B`, where `D` is spectator-diagonal
+`R(f,c)`. Inverting that equality and multiplying by the fixed associators
+gives
+
+```text
+B T C^-1 S A - D = 0.
+```
+
+This is the ordinary second hexagon, not a new theorem; see
+[EGNO, Section 8.1](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+The implementation inverts only supplied F. For invertible braiding the two
+matrix equalities are equivalent. For arbitrary candidate R, the polynomial
+equality is necessary but does not establish invertibility. Every spectator
+copy and off-diagonal entry is included, with no determinant division,
+entrywise inverse, transpose or unitarity assumption.
+
+The seed search now imposes both hexagons before solving. Unknowns live in a
+sparse polynomial ring, instead of repeatedly normalizing rational functions.
+Fixed F inverses are computed in the coefficient field and embedded back;
+nonconstant entries cannot be converted to that field. Affine elimination,
+algebraic-field sparse lex, strict root extraction and complete independent
+verification retain their existing duties. Incomplete/unsupported solving
+remains a nonresult. The experimental statuses now name hexagon constraints,
+not forward-only equations; this is not a production protocol migration.
+
+### A smaller supplied seed, not a default smaller polynomial search
+
+The same second hexagon propagates the *first* argument from `R(g,h)` for
+generator pairs. The existing first-hexagon construction then propagates the
+second argument. This determines at most one compatible complete R from
+generator-pair data with complete F fixed; it neither finds those data nor
+certifies compatibility. The existing confined method explicitly selects
+`seed_scope="pairs"` for this input. Its ordinary side-seed operation remains
+available. One exact coefficient/unit lookup and the same tensor composition
+serve both methods and the search; there is no new framework tool or registry.
+
+For the known rank-11/multiplicity-3 control, **9 supplied coordinates** now
+reconstruct all **132 R coordinates**, rather than supplying 26 side entries.
+Either generator, spectator copies 1/3 and a nonsymmetric, non-diagonal basis
+agree exactly with the independently constructed held-out R. The actual
+confined 9-entry input produces complete N/F/R, passes the unchanged native
+verifier, cold-exports identical data, and reuses recorded method source and
+inputs without another verification. The incompatible-seed control is rejected.
+The final consumer takes 36.902 s in total: 0.860 s confined completion and
+18.427 s verification/cold reading, with 113,704,960 B peak parent RSS. Native
+child peak memory is not separately measured.
+
+**This smaller supplied seed is not adopted as the default search
+parameterization.** Substituting every side entry by its pair-seed polynomial
+raises degrees. The exploratory rank-eleven preparation did not finish in its
+40-second bound, and a non-diagonal A4 solve stalled in basis computation and
+was stopped. These are unresolved cost observations, not nonexistence or a
+universal complexity comparison. The attempted parameterization is obtained
+by using generator-pair keys and `reconstruct_from_pairs` at both reconstruction
+calls; it is not retained as another solver mode. Ordinary search keeps side
+variables. No larger solve follows automatically.
+
+### Actual consumers, limits and next decision
+
+- Gauged C3 now yields **3 candidates instead of 9**, preserving exactly the
+  earlier three complete braidings. All three pass original-NF binding,
+  native verification and cold export, including the original known R. The
+  complete consumer takes 58.998 s; it no longer submits six forward-only
+  false candidates to native verification. This is not a controlled ratio
+  against the earlier 164.354-second run.
+- A4 retains all **4 complete braidings**, including its non-diagonal-basis
+  control. Full native/cold/adverse receiving passes in 78.748 s. These four
+  presentations are not claimed inequivalent, novel or modular.
+- The final **30 focused tests** pass in 22.170 s. They compare the entire
+  polynomial block identity with independent inverse-braiding contractions
+  on arbitrary noncoherent but invertible matrices, not only positive zero
+  residuals. They also cover singular R without inversion, unknown-dependent
+  F refusal, exact embeddings, strict root failures and both supplied-seed
+  modes. The final pair consumer was repeated after sharing unit lookups;
+  unchanged search outputs retain the preceding native checks.
+- Rank-eleven preparation retains 26 variables and adds the full reverse
+  constraints. It supplies no new affine elimination or completed solve.
+  The bounded preparation check deliberately stops before basis computation.
+  A sequential comparison loads both mathematical sources from received main
+  `5c94e0383` and compares them with this source on the same exact N/F input:
+  preparation takes **31.472 s before and 9.613 s after**. All 805 original
+  monic polynomials occur among the 1,723 combined constraints. The comparison
+  intercepts the basis call in each arm; neither performs nonlinear solving.
+  This shows reduced preparation overhead for this input, not a complete-solve
+  speedup or a general complexity bound.
+
+The bounded common development gate, source-lifecycle inventory, task-ledger
+validation and whitespace checks pass. The full release/theory regression
+battery and live-agent validation were not rerun for this experimental unit.
+
+Reproduce the new actual method consumer with the existing qualified environment:
+
+```sh
+PYTHONPATH=prototype:docs/reports/evidence/generator-braiding-2026-10-22 \
+  "$AUTOTQFT_PYTHON" -B -m unittest seed_search_test controls
+PYTHONPATH=prototype \
+  "$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/controls.py --pair-consumer
+```
+
+The two seed-search consumer commands above remain valid. No live model,
+remote job, new category, general completion algorithm or trusted shortcut is
+claimed. One deterministic caller executed the decided reconstruction, field
+search and A4 consumer stages; no model decision was inserted between them.
+This is useful caller evidence, **not closure of #426** or proof of model-token
+savings. Temporary inputs, method histories and test proofs are removed by
+their existing owners; original DBs and historical receipts are unchanged.
+#352's remaining historical disposition, author-side #430, independent review
+and publication, and joint release acceptance remain separate. Reassess the
+next substantive capability question instead of automatically extending the
+known rank-eleven elimination or expanding this method into a core solver.

@@ -137,17 +137,24 @@ The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding
 finds four fixed-basis complete R candidates from N/F alone on known
 Rep(A4), rank four with multiplicity two. Each passes independent complete
 N/F/R verification and cold export; incompatible R is rejected. Exact affine
-elimination reduces nine seed variables to seven and 68 equations to 38;
-sparse solving avoids dense multivariate conversion. The [number-field correction](docs/reports/theory-generator-braiding-2026-10-22.md#number-field-solving-correction--23-october)
-also preserves exact coefficients through root extraction: on known gauged C3,
-nine forward candidates yield three full proofs/cold exports and six hexagon
-rejections. All 24 focused controls pass. The representation cost and field
-boundary are tracked in #505/#509. The rank-eleven probe remains unfinished
-and has no affine reduction. This is experimental method source, not a
-new-category result, a general R solver or core adoption. Two independent
-reviews of corrected PR #506 source `b25bd06d1` pass, including both actual
-native-verifier/cold-export consumers; publication and core adoption remain
-distinct responsibilities.
+elimination and sparse solving avoid dense multivariate conversion. The
+[number-field correction](docs/reports/theory-generator-braiding-2026-10-22.md#number-field-solving-correction--23-october)
+preserves exact coefficients through root extraction. PR #506 merged at
+`5c94e0383` after independent review and actual native/cold consumers, closing
+#505/#509 at their experimental representation and field-solving scopes.
+
+The [two-hexagon follow-through](docs/reports/theory-generator-braiding-2026-10-22.md#two-hexagon-preparation-and-generator-pair-reconstruction--24-october)
+adds inverse-free second-hexagon constraints and polynomial coefficient
+arithmetic to the experimental search. Gauged C3 retains the same three full
+braidings with three rather than nine candidates; A4 retains four. A separate
+generator-pair method reconstructs all 132 R values from nine supplied values
+on the known rank-11/multiplicity-three nonsymmetric/non-diagonal control,
+through actual confinement, complete native verification, cold reading and
+recorded-source reuse. Thirty focused controls pass. Fewer supplied seeds do
+not imply a faster polynomial solve: the pair-only search variation is not
+adopted, and the rank-eleven solve remains unresolved. No maintained verifier,
+core API or downstream contract changes; independent review/publication and
+broader #426/#352 obligations remain separate.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.

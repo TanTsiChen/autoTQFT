@@ -1,9 +1,9 @@
 """Finite experimental seed search, not a maintained solver or verifier.
 
 Complete supplied F fixes all dependent R as polynomials in generator-side R.
-All forward hexagons give necessary equations in those seed variables. A finite
-solution of that system is only a candidate: invertibility, the other hexagon,
-full F coherence and every extra physical claim still need independent checks.
+Both hexagons give necessary equations without inverting unknown R matrices.
+A finite solution is only a candidate: invertibility, complete coherence and
+every extra physical claim still need independent checks.
 Positive-dimensional/unsolved systems do not refute the input fusion category.
 """
 from itertools import product
@@ -18,7 +18,17 @@ from sympy.polys.rings import ring
 
 from autotqft.backends import exact_algebraic as ALG
 from autotqft.completion.hexagon import hexagon_coordinates, hexagon_terms
-from method import reconstruct
+from method import coefficients, reconstruct, reverse_composites
+
+
+def reverse_hexagon_blocks(labels, fusion, value, K):
+    """All inverse-free second-hexagon residuals, including spectator copies."""
+    for coordinate,rows,columns,forced in reverse_composites(labels,fusion,value,K):
+        a,b,c,d = coordinate
+        D = DM([[value('R',(f,c,d,i,j)) if f==g and spectator==other else K.zero
+                 for g,other,j in columns] for f,spectator,i in rows],
+               (len(rows),len(columns)),K)
+        yield coordinate,forced-D
 
 
 def polynomial_expression(polynomial):
@@ -92,7 +102,9 @@ or acceptance authority. Its execution limit belongs to the caller.
             for c in labels for i,j in product(
                 range(1,fusion.get((a,g,c),0)+1), repeat=2)]
     variables = symbols('r:'+str(len(keys)))
-    K = base.frac_field(*variables)
+    # F is fixed. Unknown braiding coordinates need polynomial arithmetic,
+    # not rational-function gcd/cancellation at every matrix operation.
+    K = base.poly_ring(*variables)
     F = {key: K.convert(field(value),base) for key,value in expressions.items()}
     R = reconstruct(labels,unit,fusion,F,dict(zip(keys,K.gens)),generators,steps,K,copy=copy)
     statistics = dict(seed_variables=len(keys), complete_R_coordinates=len(R))
@@ -102,16 +114,16 @@ or acceptance authority. Its execution limit belongs to the caller.
 
     progress('symbolic_propagation')
 
-    def value(table,key):
-        if table == 'R':
-            return K.convert(int(key[3] == key[4])) if unit in key[:2] else R[key]
-        a,b,c,d,e,f,i,j,k,l = key
-        if a == unit: return K.convert(int(e == b and f == d and j == k))
-        if b == unit: return K.convert(int(e == a and f == c and j == l))
-        if c == unit: return K.convert(int(e == d and f == b and i == l))
-        return F[key]
+    value = coefficients(F,R,unit,K)
 
     polynomials, count = set(), 0
+
+    def include(residual):
+        if residual:
+            # fixed_inverse admits only coefficient-field F entries. The
+            # polynomial domain cannot introduce or silently clear R poles.
+            polynomials.add(residual.monic())
+
     for coordinate in hexagon_coordinates(labels,fusion):
         residual = K.zero
         for sign,terms in hexagon_terms(labels,fusion,coordinate):
@@ -120,17 +132,19 @@ or acceptance authority. Its execution limit belongs to the caller.
                 term *= value(table,key)
             residual += term
         count += 1
-        if residual:
-            # Only fixed F matrices were inverted. No seed-dependent pole may
-            # be silently cleared and mistaken for an ordinary polynomial root.
-            if any(any(monomial) for monomial in residual.denom):
-                raise ValueError('unexpected seed-dependent denominator')
-            polynomials.add(residual.numer.monic())
-    statistics.update(forward_rows=count, distinct_polynomials=len(polynomials))
+        include(residual)
+    statistics.update(forward_rows=count, forward_polynomials=len(polynomials))
+    progress('forward_equations')
+    reverse_rows = 0
+    for _,block in reverse_hexagon_blocks(labels,fusion,value,K):
+        reverse_rows += block.shape[0]*block.shape[1]
+        for residual in block.to_dok().values():
+            include(residual)
+    statistics.update(reverse_rows=reverse_rows, distinct_polynomials=len(polynomials))
     progress('necessary_equations')
-    reduced = eliminate_linear(polynomials,K.field.ring)
+    reduced = eliminate_linear(polynomials,K.ring)
     if reduced is None:
-        return dict(statistics,status='inconsistent_forward_equations',candidates=[])
+        return dict(statistics,status='inconsistent_hexagon_equations',candidates=[])
     reduced_ring, polynomials, lift, rounds = reduced
     free = reduced_ring.symbols
     statistics.update(reduced_variables=len(free),reduced_polynomials=len(polynomials),
@@ -145,9 +159,9 @@ or acceptance authority. Its execution limit belongs to the caller.
         ordered_ring = reduced_ring.clone(order='grevlex' if base.is_QQ else 'lex')
         basis = groebner([p.set_ring(ordered_ring) for p in polynomials],ordered_ring)
         statistics['basis_size'] = len(basis)
-        progress('forward_ideal')
+        progress('hexagon_ideal')
         if basis == [ordered_ring.one]:
-            return dict(statistics,status='inconsistent_forward_equations',candidates=[])
+            return dict(statistics,status='inconsistent_hexagon_equations',candidates=[])
         # The standard monomials are finite iff the leading ideal contains a
         # pure power of every variable. Use the sparse basis, not dense Poly.
         bounded = {next(i for i,e in enumerate(p.LM) if e) for p in basis
@@ -174,7 +188,7 @@ or acceptance authority. Its execution limit belongs to the caller.
             for key,value in full_R.items()}))
     statistics.update(candidate_count=len(candidates),seconds=time.monotonic()-began)
     progress('finite_candidates')
-    return dict(statistics,status='finite_forward_candidates',candidates=candidates,
+    return dict(statistics,status='finite_hexagon_candidates',candidates=candidates,
                 seed_keys=[list(key) for key in keys],
                 reduced_variables_names=[str(v) for v in free],
                 seed_lift=[str(polynomial_expression(p)) for p in lift],

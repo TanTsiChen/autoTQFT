@@ -512,31 +512,39 @@ class FiniteDMRGComposition(unittest.TestCase):
                     site = SpinHalfSite(conserve='Sz' if conserved else None)
                     dtype = np.complex128 if complex_values else np.float64
                     phase = np.exp(.37j) if complex_values else 1.
-                    vectors = [np.array([0., np.sqrt(.8), phase*np.sqrt(.2), 0.], dtype=dtype),
-                               np.array([0., np.sqrt(.3), -phase*np.sqrt(.7), 0.], dtype=dtype)]
+                    vectors = [np.array([0., np.sqrt(.73), phase*np.sqrt(.27), 0.], dtype=dtype),
+                               np.array([0., np.sqrt(.41), -phase*np.sqrt(.59), 0.], dtype=dtype)]
                     blocks = [MPS.from_full([site]*2,
                         npc.Array.from_ndarray(v.reshape(2, 2), [site.leg]*2,
                             labels=['p0', 'p1']),
                         bc='finite', cutoff=0., normalize=True, unit_cell_width=2)
                         for v in vectors]
                     before = [dense_mps(block).copy() for block in blocks]
-                    expected = np.kron(*vectors)
-                    state = MPS.from_product_mps_covering(blocks, [[0, 1], [2, 3]],
-                        bc='finite', unit_cell_width=2)
-                    np.testing.assert_allclose(dense_mps(state), expected, atol=1e-13, rtol=0)
+                    prepared = [block.copy() for block in blocks]
+                    for block, original in zip(prepared, before):
+                        block.canonical_form()
+                        np.testing.assert_allclose(dense_mps(block), original, atol=1e-13, rtol=0)
+                    product = np.kron(*vectors)
+                    for positions in ([[0, 1], [2, 3]], [[0, 2], [1, 3]]):
+                        with self.subTest(positions=positions):
+                            expected = product.reshape([2]*4).transpose(
+                                np.argsort(np.array(positions).ravel())).reshape(-1)
+                            state = MPS.from_product_mps_covering(prepared, positions,
+                                bc='finite', unit_cell_width=2)
+                            np.testing.assert_allclose(dense_mps(state), expected, atol=1e-13, rtol=0)
+                            with tempfile.TemporaryDirectory() as directory:
+                                path = Path(directory)/'blocks.h5'
+                                mps.save(path, state, basis)
+                                loaded, coordinates = mps.load(path)
+                                np.testing.assert_allclose(dense_mps(loaded), expected, atol=1e-13, rtol=0)
+                                self.assertEqual(loaded.dtype, np.dtype(dtype))
+                                np.testing.assert_array_equal(loaded.get_total_charge(), state.get_total_charge())
+                                for region in ([0], [0, 1], [0, 2]):
+                                    measured = mps.entropy(loaded, coordinates, region=region)
+                                    self.assertAlmostEqual(measured['entropy_nats'],
+                                        independent_schmidt(expected, basis, region), places=12)
                     for block, original in zip(blocks, before):
                         np.testing.assert_array_equal(dense_mps(block), original)
-                    with tempfile.TemporaryDirectory() as directory:
-                        path = Path(directory)/'blocks.h5'
-                        mps.save(path, state, basis)
-                        loaded, coordinates = mps.load(path)
-                        np.testing.assert_allclose(dense_mps(loaded), expected, atol=1e-13, rtol=0)
-                        self.assertEqual(loaded.dtype, np.dtype(dtype))
-                        np.testing.assert_array_equal(loaded.get_total_charge(), state.get_total_charge())
-                        for region in ([0], [0, 1]):
-                            measured = mps.entropy(loaded, coordinates, region=region)
-                            self.assertAlmostEqual(measured['entropy_nats'],
-                                independent_schmidt(expected, basis, region), places=12)
                     # Actual research failure: from_full can return mixed forms.
                     # Relabeling its raw tensors changes the ray even after
                     # canonicalization; canonical quality is not input fidelity.
@@ -546,7 +554,23 @@ class FiniteDMRGComposition(unittest.TestCase):
                     wrong = MPS([site]*4, raw, singular, bc='finite', form='B', unit_cell_width=2)
                     wrong.canonical_form()
                     self.assertLess(np.linalg.norm(wrong.norm_test()), 1e-12)
-                    self.assertLess(abs(np.vdot(expected, dense_mps(wrong)))**2, .99)
+                    self.assertLess(abs(np.vdot(product, dense_mps(wrong)))**2, .99)
+
+    def test_block_covering_uses_explicit_coordinate_reordering(self):
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import SpinHalfSite
+        site = SpinHalfSite(conserve='Sz')
+        block = MPS.from_product_state([site]*3, [0, 1, 0], bc='finite', unit_cell_width=3)
+        before = dense_mps(block).copy()
+        positions = [1, 2, 0]  # A three-cycle; a reversal alone cannot expose inversion.
+        expected = before.reshape([2]*3).transpose(np.argsort(positions)).reshape(-1)
+        ordered, _, _ = mps.reorder(block, basis_for([2]*3), np.argsort(positions),
+            trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+        state = MPS.from_product_mps_covering([ordered], [sorted(positions)],
+            bc='finite', unit_cell_width=3)
+        np.testing.assert_allclose(dense_mps(state), expected, atol=1e-13, rtol=0)
+        np.testing.assert_array_equal(dense_mps(block), before)
+        self.assertEqual(state.expectation_value('Sz').tolist(), [.5, .5, -.5])
 
     def test_explicit_checkpoint_stop_save_continue_and_measure(self):
         model, initial, basis, h, indices, values, _ = fermion_problem(complex_hopping=True)

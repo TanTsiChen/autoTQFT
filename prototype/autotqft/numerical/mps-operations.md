@@ -38,12 +38,21 @@ fixed initialization recipe. A useful retained MPS can pass directly to
 stability still needs comparison with the physical energy and relevant evidence.
 
 For a product of normalized, internally entangled finite blocks, native
-`MPS.from_product_mps_covering(blocks, index_map, bc='finite')` combines the local
-MPS and handles their canonical forms. Supply each block's positions in the
-current ordered tensor chain. Do not concatenate raw `_B` buffers and relabel
-their forms: subsequent canonicalization normalizes the represented ray but
-does not restore a different intended ray. Check a newly constructed
-representation against its intended small-block amplitudes.
+`MPS.from_product_mps_covering(blocks, index_map, bc='finite')` combines the blocks
+at their specified positions in the current tensor chain. Prepare native copies
+with `canonical_form()` first; in TeNPy 1.1.1, form conversion alone can leave
+charge-leg ordering incompatible when blocks occupy nonadjacent sites.
+Each block's sites must already follow its increasing target positions. If
+reordering is needed, use the existing [explicit reorder operation](#regional-entropy-and-rearrangement)
+with selected truncation parameters and retain its diagnostics, then supply the
+sorted positions. Do not rely on this constructor's implicit permutation:
+TeNPy 1.1.1 can map an unsorted block incorrectly, and that path does not expose
+truncation controls. No new constructor is needed.
+
+Do not concatenate raw `_B` buffers and relabel their forms: subsequent
+canonicalization normalizes the represented ray but does not restore a different
+intended ray. Check a newly constructed representation against its intended
+small-block amplitudes.
 
 ## Solve progress and retained states
 

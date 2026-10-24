@@ -82,6 +82,8 @@ class FileMock extends LlmAdapter {
     } else if (!resumed && this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
       if (eligible) args.eligible_destinations = eligible
+      if (process.env.AUTOTQFT_MOCK_FILES_WALLTIME)
+        args.walltime_seconds = JSON.parse(process.env.AUTOTQFT_MOCK_FILES_WALLTIME)
     } else if (!inventory) {
       operation = 'job'; args = {}
     } else if (!inspected) {

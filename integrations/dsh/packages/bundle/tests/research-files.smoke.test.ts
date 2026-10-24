@@ -94,7 +94,7 @@ sys.exit(153)
       '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
       '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Exercise ordinary file delivery.'],
     { cwd: root, env: { ...env, AUTOTQFT_MOCK_FILES_INPUT: input,
-      ...(usesPBS ? { AUTOTQFT_MOCK_FILES_ELIGIBLE: '["default"]' } : {}),
+      ...(usesPBS ? { AUTOTQFT_MOCK_FILES_ELIGIBLE: '["default"]', AUTOTQFT_MOCK_FILES_WALLTIME: '900' } : {}),
       ...(backend === 'remote-pbs' ? { AUTOTQFT_MOCK_FILES_CONTEXT: 'pbs-timeout' } : {}),
       AUTOTQFT_COMPARISON_TASK: '/unexposed/target' }, timeout: 120000 })
     expect(result.stderr).toContain('exiting disposed host after shutdown grace')
@@ -106,6 +106,10 @@ sys.exit(153)
       const request = JSON.parse(readFileSync(join(root, 'pbs-jobs', originals[0], 'request.json'), 'utf8'))
       expect(request.compute_hosts).toEqual([request.compute_host.toLowerCase().split('.')[0]])
       expect(request.compute_hosts).not.toContain('alternate')
+      expect(request.walltime_seconds).toBe(900)
+      const calls = readFileSync(join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line) as string[])
+      expect(calls.filter(args => args[0] === 'qsub')).toHaveLength(1)
+      expect(calls.find(args => args[0] === 'qsub')).toContain('walltime=00:15:00')
     }
     const receipt = JSON.parse(readFileSync(join(run, 'delivered.json'), 'utf8'))
     if (isRemote) {

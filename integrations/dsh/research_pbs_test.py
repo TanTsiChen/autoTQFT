@@ -722,6 +722,48 @@ print(identifier)
         return [json.loads(s) for s in (self.root/'calls.jsonl').read_text().splitlines()
                 if json.loads(s)[0] == 'qsub']
 
+    def test_command_walltime_survives_hosted_submission_and_cold_reentry(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'with open("executions", "a") as f: f.write("once\\n")\n')
+        submitted = self.files.run('duration', 'work.py', 64*1024**2, 1, walltime_seconds=900)
+        self.assertEqual(self.wait(submitted['name'])['status'], 'completed')
+        job = self.directory(submitted['name'])
+        original = (job/'request.json').read_bytes()
+        self.assertEqual(json.loads(original)['walltime_seconds'], 900)
+        self.assertIn('walltime=00:15:00', self.submissions()[0])
+        self.assertEqual(self.config['pbs']['walltime_seconds'], 600)
+        changed_default = {**self.config, 'pbs': {**self.config['pbs'], 'walltime_seconds': 3600}}
+        reopened = Files(changed_default).run('duration', 'work.py', 64*1024**2, 1,
+                                             walltime_seconds=900)
+        self.assertEqual(reopened['name'], submitted['name'])
+        self.assertEqual(reopened['requirements']['walltime_seconds'], 900)
+        for override in ({'walltime_seconds': 901}, {}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                Files(self.config).run('duration', 'work.py', 64*1024**2, 1, **override)
+        self.assertEqual((job/'request.json').read_bytes(), original)
+        self.assertEqual((self.workspace/'executions').read_text(), 'once\n')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_command_walltime_uses_shared_default_and_validation(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
+        self.files.write('work.py', 'print("duration control")\n')
+        for value in (0, -1, True, 1.5, '900'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'walltime_seconds'):
+                self.files.run('invalid', 'work.py', 64*1024**2, 1, walltime_seconds=value)
+        self.assertEqual(list(self.files.pool.iterdir()), [])
+        self.files.run('default', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('default')['status'], 'completed')
+        self.assertEqual(json.loads((self.directory('default')/'request.json').read_text())['walltime_seconds'], 600)
+        without_default = {**self.config, 'pbs': {**self.config['pbs'], 'walltime_seconds': None}}
+        Files(without_default).run('explicit', 'work.py', 64*1024**2, 1, walltime_seconds=900)
+        self.assertEqual(self.wait('explicit')['status'], 'completed')
+        self.assertEqual(json.loads((self.directory('explicit')/'request.json').read_text())['walltime_seconds'], 900)
+        self.assertEqual(len(self.submissions()), 2)
+
     def test_failed_name_lookup_preserves_retry_identity(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

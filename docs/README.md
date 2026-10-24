@@ -10,6 +10,7 @@ It is not a second status page.
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
 | What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
+| What must the first numerical release deliver, and which capabilities are deferred? | [Numerical development and acceptance scope](ROADMAP.md#first-release-benchmark-and-publication-boundary); [current scientific qualification](../STATUS.md#numerical-capability-and-qualification) |
 | How does theory research serve framework development? | [P1-A capability allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation) |
 | What reconstruction does P1-R cover, and when is it complete? | [Scientific and architectural reconstruction](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R scope and acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
 | What closes the theory reconstruction, and what design rules remain? | [Published unit closeout](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08), [construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor), [semantic obligations](design/theory-development-execution-plan.md#semantic-reconstruction-acceptance) and [check coverage](INSTALL_AND_OPERATE.md#theory-reconstruction-development-checks) |
@@ -61,7 +62,7 @@ or execution history.
 
 - [Category-to-lattice contract and numerical study design](design/realization-protocol.md):
   human and AI proposal-to-numerics handoff, useful theory information,
-  cost-staged ED requirements, and concrete choices to confirm incrementally.
+  progressively selected numerical studies, and concrete choices to confirm incrementally.
 - [Category input for realization proposals](design/category-proposal-input.md):
   reusable public-reader export of complete N/F or N/F/R, parameters, origin and scoped
   evidence, with matching JSON/Markdown views and a separate physical interpretation.

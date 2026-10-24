@@ -225,6 +225,9 @@ scope.
 
 The [full E2E release scope](ROADMAP.md#first-release-benchmark-and-publication-boundary)
 covers all models in testsets 1 and 2 under the roadmap's evidence requirements.
+That owner also defers the set-3/4/5 capabilities beyond first-release
+development and acceptance; retained catalogs or references do not create
+implementation, integration or qualification duties for this release.
 The full topological-data list remains the agent's general research goal;
 release acceptance is a separate evaluator responsibility. Numerical research
 owns evidence and physical assessment; the target-aware comparison role owns

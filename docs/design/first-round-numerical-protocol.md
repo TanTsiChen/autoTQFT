@@ -2285,16 +2285,17 @@ A release-node review is required; a fresh expensive campaign for every commit,
 model or previously uncomputed size is not.
 
 The current first-release acceptance is a specifically requested exception to
-reusing earlier whole-study episodes: run all six testset-1 and thirteen testset-2
-physical inputs from H on one clean common candidate revision, with the same
+reusing earlier whole-study episodes. The
+[roadmap acceptance boundary](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
+owns the current testset-1/2 inputs, required identification and observables,
+deferred capabilities and separate historical-proposal obligation. Run that
+release scope from H on one clean common candidate revision, with the same
 general role and no prior states, researcher history or evaluator answers.
-The [roadmap acceptance boundary](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
-owns the identification requirement, literature finite-method comparison and
-separate historical-proposal obligation. Older studies and focused controls
-remain method/evaluator evidence, not nineteen fresh complete episodes.
-Record every case's actual scope, omissions and independent assessment. A
-missing required identification or feasible key extraction fails the relevant
-acceptance claim even when the report honestly calls it unresolved. Do not
+Older studies and focused controls remain method/evaluator evidence; they do
+not substitute for those fresh complete episodes. Record every required case's
+actual scope, omissions and independent assessment. Missing identification or
+extraction required by that release criterion fails the relevant acceptance
+claim even when the report honestly calls it unresolved. Do not
 splice trajectories from different scientific implementations to claim this
 common-head qualification. This campaign does not introduce a permanent
 per-commit E2E rule; see the release acceptance owner in the roadmap.

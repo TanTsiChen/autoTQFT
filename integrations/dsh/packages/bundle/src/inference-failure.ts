@@ -12,8 +12,8 @@ function identifier(value: unknown, limit: number): string | undefined {
     && /^[A-Za-z0-9][A-Za-z0-9_.:-]*(?![\s\S])/.test(value) ? value : undefined
 }
 
-// providerCode is optional in newer DSH failures. Keep compatibility with the
-// pinned runtime while receiving this fact without reclassifying its value.
+// Receive an optional adapter providerCode without changing the pinned DSH
+// type or reclassifying its value.
 export function inferenceFailure(failure: LlmFailure & { providerCode?: unknown }) {
   const legacyUnclassified = failure.code === 'PI_AI_ERROR' && failure.status === undefined
     && !Object.hasOwn(failure, 'providerCode')

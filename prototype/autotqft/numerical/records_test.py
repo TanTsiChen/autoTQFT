@@ -2,8 +2,10 @@
 
 import json
 import math
+from contextlib import chdir
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +17,58 @@ from autotqft.numerical.states_test import basis_for, independent_schmidt
 
 
 class DiagnosticRecords(unittest.TestCase):
+    def test_documented_retention_handles_native_empty_partial_and_full_returns(self):
+        from autotqft.numerical import ed
+        from autotqft.numerical.solving_test import spin_problem
+
+        document = Path(__file__).with_name('ed-operations.md')
+        example = document.read_text().split('```python\n', 1)[1].split('```', 1)[0]
+        example = compile(example, str(document), 'exec')
+        action, _, basis = spin_problem(np.dtype('float64'))
+        for method in ('lobpcg', 'gd'):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as temporary:
+                previous = {}
+                for outcome in ('full', 'empty', 'partial'):
+                    events = []
+                    options = {'method': method, 'residual_tolerance': 1e-10}
+                    if outcome == 'empty':
+                        options.update(max_iterations=1, residual_tolerance=1e-13)
+                    elif outcome == 'partial':
+                        options.update(observer=events.append, stop_requested=lambda: any(
+                            0 < e.get('native_converged', 0) < 4 for e in events))
+                    energies, columns, diagnostic = ed.solve(action, 4, **options)
+                    returned = columns.shape[1]
+                    if outcome == 'full':
+                        self.assertEqual(returned, 4)
+                    elif outcome == 'empty':
+                        self.assertEqual(returned, 0)
+                        self.assertEqual(diagnostic['native']['status'], 'native_partial_return')
+                    else:
+                        self.assertGreater(returned, 0)
+                        self.assertLess(returned, 4)
+                        self.assertEqual(diagnostic['native']['status'], 'stopped_by_caller')
+                    directory = Path(temporary)/outcome
+                    directory.mkdir()
+                    with chdir(directory):
+                        exec(example, {'energies': energies, 'columns': columns,
+                            'diagnostic': diagnostic, 'H': SimpleNamespace(basis=basis),
+                            'indices': None})
+                    saved = json.loads((directory/'spectrum.json').read_text())
+                    self.assertEqual(saved['energies'], energies.tolist())
+                    self.assertEqual(saved['diagnostic'], records.json_values(diagnostic))
+                    self.assertEqual(saved['diagnostic']['native']['requested_count'], 4)
+                    self.assertEqual(saved['diagnostic']['native']['returned_count'], returned)
+                    archive = directory/'states.npz'
+                    self.assertEqual(archive.exists(), returned > 0)
+                    if returned:
+                        retained, coordinates, indices = vectors.load(archive)
+                        np.testing.assert_array_equal(retained, columns)
+                        self.assertEqual(coordinates, basis)
+                        self.assertIsNone(indices)
+                    for path, original in previous.items():
+                        self.assertEqual(path.read_bytes(), original)
+                    previous.update({p: p.read_bytes() for p in directory.iterdir()})
+
     def test_strict_values_preserve_components_scalars_and_nonfinite_diagnostics(self):
         matrix = np.array([[1., 2j], [-3.5j, -0.0]], dtype=np.complex128)
         original = matrix.copy()

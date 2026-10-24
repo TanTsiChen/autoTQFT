@@ -1,0 +1,90 @@
+Optional category properties: producer and receiving correction
+Date: 2026-10-24
+Scope: #537; #538 remains a separately owned consumer bridge and PR.
+
+Purpose and mathematical boundary
+
+Complete positive N/F and N/F/R remain general FC and BFC products. An explicit
+optional assessment checks supplied exact Gram matrices, supplied twists and
+braided degeneracy. No missing structure is synthesized, no complete-category
+coherence is repeated, and no failed extra property rejects the parent.
+
+The implementation reuses the existing positive-metric, balanced/Drinfeld-
+lineage, compatible-unitary-ribbon and complete double-braiding predicates.
+Successful matrix balancing supplies its already checked channel scalars to
+transparency rather than repeating matrix products. Unsupported arithmetic and
+operational failures remain unknown. A failed candidate Gram is not proof of
+non-unitarizability; an incompatible chosen ribbon child is not a refutation of
+parent unitarizability. Classifications neither compute S/T nor predict a phase.
+
+Confirmed receiving defects and common cause
+
+The two P1 findings on #537 were real. The unpublished writer accepted an
+editable assessment dictionary and minted a binding only at retention time.
+That allowed (1) a summary inconsistent with its recorded predicates and (2)
+changed witnesses associated with old check results. Shape checking and a new
+envelope digest could not supply either scientific connection.
+
+Review sources:
+https://github.com/TanTsiChen/autoTQFT/issues/537#issuecomment-6390265068
+https://github.com/TanTsiChen/autoTQFT/issues/537#issuecomment-6390386730
+
+The affected chain was traced from native predicates and local transparency to
+the Python assessment, public writer, cold reader and classification tags. The
+same correction covers missing-metric promotion, sVec-to-UMTC promotion,
+negative-ribbon promotion, same-parent twist substitution and empty-Gram reuse.
+It is not a change to the original category proof or numerical implementation.
+
+Resulting chain
+
+1. Read the original positive category and snapshot the supplied witnesses.
+2. Check selected properties and freeze the exact witnesses, original parent
+   references and outcomes into one immutable PropertyRecord at the producer.
+3. Retain those original bytes. The writer accepts the record, not an editable
+   view, and never constructs a new binding for modified checks or witnesses.
+4. Cold-read the original association and derive the summary/tags from the
+   recorded predicates through the same consequence rule used by live checks.
+
+No independent property summary is stored. Positive/composite labels require
+their corresponding checked premises. Inspection produces detached views;
+changing witnesses requires a new assessment, not editing a view. The existing
+single evidence binding is made when the check completes, not by the writer.
+This detects alteration of the original record; it does not authenticate an
+arbitrary producer or turn an arbitrary newly authored result into a proof.
+There are no signatures, current-source locks or generic proof graph. Cold reads
+perform no native algebra. The supplement copies neither N/F/R nor source trees.
+
+Validation after the correction
+
+- All 26 tests in autotqft.verification.properties_test passed, no skips
+  (251.649 seconds). All native controls ran, including semion, sVec,
+  nonunitary Yang-Lee NF, the two ribbon choices on the same C2 parent,
+  a nonorthonormal gauge, algebraic-field witnesses and multiplicity-2 Rep(A4).
+- The five receiving failures are covered by public writer/cold-reader adverse
+  controls. Additional controls reject stored summaries even with a new outer
+  binding, check missing/conflicting predicate premises, preserve witness
+  snapshots under observer mutation, and forbid subprocesses on cold reads.
+  Original category and property bytes remain unchanged; a record can be
+  retained again byte-for-byte without promoting its claims.
+- All 61 adjacent tests passed, no skips (28.492 seconds): CategoryCoreTest,
+  CategoryRecordConsumerTest, PointedInterpretationTest,
+  FermionicPointedInterpretationTest and ExplicitInterpretationScopeTest.
+- The unchanged native mathematical implementation had already passed all 169
+  assertions in prototype/jl/unitary_witness_test.jl during this work unit.
+  The evidence repair changed no Julia predicates or native driver code.
+
+These are scoped executable checks, not a full release suite, live-agent
+research qualification, exhaustive refinement solver or independent approval
+of the repaired head. The native Git pre-push gate separately qualifies the
+exact publication head. No original DB has been rewritten or activated.
+
+Separate receiving obligation
+
+#538 has no implementation in this batch. Full-chain owns its interpreter,
+category-input and task consumers, with theory review of mathematical scope.
+Receiving must match the exact original presentation and supplied structures;
+it must not substitute a category tag for a predicate or silently weaken an
+identity-metric profile to mere existence of some positive Gram matrix.
+General FC/BFC must remain usable when this optional supplement is absent or
+unresolved. Code completion, independent review and consumer acceptance are
+different states; publication of #537 does not claim any of them for #538.

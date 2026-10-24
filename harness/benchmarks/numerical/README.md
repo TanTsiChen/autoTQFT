@@ -194,15 +194,12 @@ must also avoid disclosing the developer's directory names and annotations.
 Reusing a physical input does not disclose a target TQFT or a successful
 size/geometry/bond recipe.
 
-The [roadmap](../../../docs/ROADMAP.md) owns the scientific release scope.
-Full E2E acceptance covers every model in testsets 1 and 2 under the
+The roadmap owns the complete
 [release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
-First-release acceptance uses topology-dependent ground-space degeneracy and
-a gap above the identified space to assess intrinsic order, with suitable
-finite-size/boundary comparisons and discrimination from conventional or edge
-origins. Supported positive candidates then need a justified complex S
-extraction sufficient for candidate identification. Conventional controls need
-adequate evidence for their conventional explanation, not artificial S data.
+Evaluate every model in testsets 1 and 2 for topology-dependent ground-space/gap
+evidence and S-based candidate identification, with justified conventional
+controls. This is a capability milestone, separate from the agent's full general
+research targets and evidence-driven stopping decisions.
 
 T is also required where the corresponding reference actually extracts it;
 record that reference's method, geometry and modular conventions. The retained
@@ -212,10 +209,10 @@ A currently missing route does not waive this obligation. Independent TEE is
 supporting evidence, not a first-release pass requirement. Assess meaningful
 contradictory evidence rather than ignoring it.
 
-The complete declared topo-data list remains the agent's general extraction
-goal. This narrower release evaluation neither removes T/TEE from that list
-nor prescribes a stopping rule. Keep release criteria and reference answers
-outside blind numerical instructions; research chooses useful applicable routes.
+Keep release criteria and reference answers outside blind numerical instructions.
+The report records the original scientific judgment separately from required
+measurements that remain unqualified; a supported intrinsic-order conclusion
+and an incomplete T obligation can coexist.
 
 The evaluator reconciles the physical subject, finite method, observable and
 conventions; runtime numerical inputs remain target-blind. Selected cases can

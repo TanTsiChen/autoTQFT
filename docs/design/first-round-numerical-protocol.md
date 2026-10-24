@@ -424,9 +424,9 @@ define a separate milestone and do not narrow those research targets.
 This table defines the complete general extraction goals and their meanings,
 not a mandatory bundle for every Hamiltonian. The separate
 [first-release acceptance](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
-uses topology-dependent ground-space degeneracy and its exterior gap, S for
-candidate identification, and T where the corresponding reference extracts it,
-across testsets 1 and 2. Independent TEE is not a first-release requirement.
+specifies the benchmark evidence required for that milestone; it is neither
+a reduction of this list nor an agent stopping rule. Gap and splitting are
+physical premises/diagnostics; MES and physical actions are extraction methods.
 
 | Data compared with category/TQFT | Numerical meaning and required conventions |
 | --- | --- |

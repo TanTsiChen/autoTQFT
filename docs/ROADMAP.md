@@ -1297,23 +1297,31 @@ question and evidence. Gap, splitting, size/geometry comparisons and local
 diagnostics establish physical premises; MES and physical actions are methods.
 Derived fusion and c_minus modulo 8 remain dependent consistency checks.
 
-The first-release acceptance target is a separate, narrower evaluation:
-topology-dependent ground-space/gap evidence and S-based candidate identification
-across testsets 1 and 2, plus T where the corresponding reference actually
-extracts it. TEE is supporting evidence, not a first-release pass requirement.
-This milestone does not remove T or TEE from the general research targets or
-instruct the agent to stop after the release subset. Benchmark membership,
-reference answers and release criteria stay outside blind runtime instructions.
+The [first-release criterion](#first-release-benchmark-and-publication-boundary)
+is a separate evaluation of the delivered capability:
+
+| Boundary | General numerical research | First-release evaluation |
+| --- | --- | --- |
+| Scope | Given Hamiltonian and physical conditions; the complete declared topological-data targets. | All current testset-1/2 inputs and the required evidence defined below. |
+| Decisions | The agent chooses methods, sizes, precision, applicable measurements and stopping from evidence and scientific value. | The evaluator checks results and trajectories against the agreed requirements and matched references. |
+| Information | Physical inputs, general guidance, tools and the agent's own observations and hypotheses. | Benchmark identities, literature answers and release criteria; none is a preset answer or recipe for the blind numerical role. |
+
+The release subset does not narrow research goals or prescribe stopping.
+Conversely, the complete target list does not require every observable on every
+Hamiltonian or make every unmeasured quantity a release failure. Scientific
+conclusions and release completion remain separate: missing evidence is not
+negative phase evidence, and a justified unresolved result is not automatically
+a pass of the required positive extraction. Correctness and necessary accuracy
+apply to every calculation, whether or not it is a release requirement.
 Do not expand the target list into a separate physical-response programme;
 justified Berry holonomy, including Dehn-twist paths for modular extraction,
 remains within scope.
 
 Release requires three kinds of actual evidence:
 
-1. **Correct extraction.** Qualify the ground-space/gap and S routes needed
-   for the first-release cases, with positive benchmarks and meaningful adverse
-   controls. Include T for cases whose corresponding reference extracts it;
-   independent TEE is not a first-release requirement. Reuse the reviewed
+1. **Correct extraction.** Qualify the routes required by the
+   [first-release criterion](#first-release-benchmark-and-publication-boundary),
+   with positive benchmarks and meaningful adverse controls. Reuse the reviewed
    Hu/Xiao models and original evidence, including interacting examples beyond
    ideal toric code. These contributions supply controls and experience, not
    the capability ceiling or model-specific research recipes. The deliverable
@@ -1409,9 +1417,10 @@ convention), the benchmark must qualify its T extraction and comparison too.
 Match the physical input, method, geometry and phase/framing conventions;
 an analytic prediction or a result for another parameter point is not an
 extraction for this case. A missing tool or unsuccessful current geometry
-does not discharge a demonstrated reference-T obligation. Where the reference
-does not extract T, this milestone imposes no T pass requirement; the agent's
-general T research goal remains unchanged.
+does not discharge a demonstrated reference-T obligation. A different validated
+extraction path can satisfy it; reproducing the paper's algorithm or largest
+size is not required. Where the reference does not extract T, this milestone
+imposes no T pass requirement; the agent's general T research goal is unchanged.
 
 **TEE is not a first-release pass requirement.** Retain computed entropy
 evidence with its applicability and finite-size limitations. Unresolved finite
@@ -1479,12 +1488,13 @@ the evaluator's expected route. Full-chain receiving follows actual numerical
 evidence through independent target comparison, lattice proposer feedback and
 the consequential next decision, including a justified stop or revision.
 
-The following original set-1 families retain their evaluator checks and
-qualified evidence. They do not enumerate the full release scope; the
+The following original set-1 families retain their method controls and
+qualified evidence. They do not add release requirements beyond the
+[first-release criterion](#first-release-benchmark-and-publication-boundary); the
 [set-2 evaluator catalog](../harness/benchmarks/numerical/set-2/README.md)
 supplies the remaining physical inputs and reference qualifications.
 
-| Original set-1 family | Required scientific test scope | Qualified evidence and limits |
+| Original set-1 family | Method-control scope | Qualified evidence and limits |
 | --- | --- | --- |
 | Toric code | Low-energy manifold/gap, appropriate entropy/MES and full complex S/relative T; adverse state, region and action controls. | Existing exact ED/native-MPS controls provide the baseline. They cannot alone qualify interacting-model extraction or agent autonomy. |
 | Honeycomb hard-core bosons | Interacting finite-state accuracy, useful complex S and relative T with justified action/cut conventions, applicable entropy and size interpretation. | Reuse the original finite 4x4 ED reference and retained ED/MPS refinements. The completed general study and independent receiving qualify useful finite extraction and a conditional endpoint; no automatic 6x6 or higher-bond obligation. |
@@ -1514,14 +1524,14 @@ physical conclusion and whether the next calculation addresses that uncertainty.
 
 Use focused actual tool/integration tests, unprescribed decision tests and
 complete general-task studies for their respective claims. Full acceptance
-requires qualified general-research coverage for all required cases on the
-delivered behavior. Evaluate coverage quantity by quantity: applicable TEE,
-dimensions, S and relative T cannot be silently omitted after a successful
-subset. A concrete method or geometry limitation may justify an omission;
-generic finite-size uncertainty or an untried feasible route does not. Earlier
-screening may justify stopping the conventional controls. A scoped judgment
-test, reused old endpoint or developer-ended campaign does not supply this
-fresh whole-study evidence.
+requires qualified general-research coverage of all required cases and
+measurements under the [first-release criterion](#first-release-benchmark-and-publication-boundary).
+Review other useful routes as research decisions without turning the complete
+target list into a compulsory bundle. Preserve concrete method/geometry limits
+and any unmet required extraction; generic uncertainty does not discharge it.
+Earlier screening may justify stopping conventional controls. A scoped judgment
+test, reused old endpoint or developer-ended campaign does not supply fresh
+whole-study evidence.
 Every size/backend/observable combination need not receive a new full E2E.
 The existing report records each family's pass/open scope and actual source,
 without another release controller or permanent duplicate archives.
@@ -1695,7 +1705,7 @@ not an overall acceptance of the current candidate or coverage of set 2.
 Gapless adverse models are deferred from this work unit. The gapped controls
 do not qualify gapless-phase recognition.
 
-| Benchmark | Required applicable scientific scope | Retained common-head evidence; overall acceptance withdrawn |
+| Benchmark | Scope of the historical qualification | Retained common-head evidence; overall acceptance withdrawn |
 | --- | --- | --- |
 | Toric code | Actual entropy/TEE calculation and its region/scale interpretation, low-energy/gap evidence, MES, complete complex S and relative T in the fresh autonomous study. | The fresh `f8968e17` endpoint passes independent receiving of all nineteen computed measurements, including actual finite KP and S/relative T, plus independent spectral and microscopic-action checks. Earlier no-TEE and retained-state controls remain at their original scopes. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE; see the P1 receiving report. |
 | Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | The fresh `f8968e17` study completes twelve solves and thirty-three measurements. It benchmarks warm-refined MPS with ED, resolves four symmetry-related momentum families, measures finite KP regions and two C3/MES cuts, and retains every complex S/relative-T branch. All twenty-nine ED measurements check independently, as do both native comparison records. The finite semion-type hypothesis retains unresolved bulk TEE, vacuum/chirality and thermodynamic scope. |
@@ -1704,16 +1714,15 @@ do not qualify gapless-phase recognition.
 | Gapped ordered Ising | Separate tunneling splitting from exterior gap; use non-vacuous local-subspace/order evidence to identify conventional degeneracy and justify scoped stopping. | The fresh `f8968e17` endpoint passes independent spectra/span, full local-matrix and finite-pair checks, and supports conventional-order stopping. Original cold and retained-state controls remain references. |
 | Gapped disordered Ising | Assess finite uniqueness, gap and conventional polarization without inventing a TQFT or a bulk exclusion; avoid unnecessary expensive extraction. | The fresh `f8968e17` endpoint passes independent full small spectra/spans, retained large-vector residuals and all nine local/product measurements. It supports a scoped high-field screening stop and preserves empirical large-size coverage and the failed archive attempt. Earlier controls remain references. |
 
-These rows name model-specific evaluator obligations, not researcher recipes or
-an exhaustive per-model measurement list. Every promising candidate must
-assess the same declared comparison quantities: topology-conditioned GSD,
-entropy/TEE-derived D, individual dimensions, complete complex S and applicable
-relative T/spins. Execute useful feasible routes, including independent entropy
-evidence; keep concrete state, region/scale, geometry and physical-operation
-limitations explicit. An S-derived D does not discharge an entropy obligation.
-Earlier contrary screening can justify stopping a conventional-order control
-without the expensive bundle. Never require a positive asymptotic TEE or force
-agreement with the evaluator's expected TQFT from unsuitable finite clusters.
+These rows preserve historical evaluator scope, not additional current release
+requirements or researcher recipes. The complete declared comparison quantities
+remain general research goals; choose useful applicable routes from the evidence.
+Independent entropy evidence and S-derived D retain different meanings.
+Conventional screening can justify stopping without an expensive bundle.
+Current acceptance follows the
+[first-release criterion](#first-release-benchmark-and-publication-boundary);
+do not turn a historical TEE test into a new pass requirement or force agreement
+with an expected TQFT from unsuitable finite clusters.
 
 The following execution and acceptance obligations remain in force, with the
 corrective priorities above applied first. Reuse qualified evidence at its
@@ -1727,8 +1736,10 @@ actual scope; missing requirements cannot be closed by relabelling an endpoint:
 2. **Close necessary focused method questions.** Reuse the quantity-level
    table above and qualified seven-local-space, chain/JW, joint-sector and
    small full-ED controls. Verify low-k/window/manifold distinctions, competing
-   q and sector completeness, plus ED/native entropy/TEE, MES, complete S,
-   relative T and derived dimensions. Use positive and adverse full-state,
+   q and sector completeness, and the affected ED/native measurement routes.
+   The release criterion determines which extractions are required; optional
+   measurements still need correctness checks when changed or used.
+   Use positive and adverse full-state,
    subspace and complete-complex-data comparisons. Add a method change only
    for an actual capability, correctness or measured whole-cost need.
 3. **Qualify physical precision and planning.** Test independent choices of
@@ -1744,10 +1755,11 @@ actual scope; missing requirements cannot be closed by relabelling an endpoint:
    [acceptance boundary](#first-release-benchmark-and-publication-boundary),
    without past state archives or researcher history in fresh studies. Use the
    same general question, actual ED/DMRG and independent evaluation. Each case
-   needs spontaneous planning, applicable extraction or warranted early
+   needs spontaneous planning, required extraction or warranted conventional
    stopping, useful interpretation and an agent-chosen endpoint. Assess every
-   applicable comparison quantity; a successful subset is not whole-study
-   completion. A scientifically justified finite mismatch or unresolved
+   required measurement and the agent's selection of other useful routes;
+   a successful subset of required cases is not whole-study completion.
+   A scientifically justified finite mismatch or unresolved
    endpoint can pass judgment, but an incorrect/unimplemented required route
    or an overlooked feasible key calculation does not. If a consequential
    repair changes the candidate, retain old runs as diagnostic evidence and
@@ -1853,9 +1865,10 @@ received lifecycle. The remaining order is:
 
 1. Validate the integrated spectral, ED/MPS, measurement, cross-size and
    comparison consumers while preserving original evidence and execution.
-2. Close demonstrated MES/S and applicable relative-T delivery gaps. Qualify
-   independent TEE as selected supporting evidence and a cross-check, without
-   making it compulsory in every numerical study. Retain useful finite
+2. Close demonstrated delivery gaps needed by the
+   [first-release criterion](#first-release-benchmark-and-publication-boundary).
+   Validate supporting measurements when used, without turning optional TEE
+   into a release prerequisite. Retain useful finite
    conclusions and real unresolved conventions; do not make a bulk-limit or
    general sewing proof a prerequisite.
 3. Qualify general research choices with focused actual-agent tests. Leave
@@ -1865,12 +1878,11 @@ received lifecycle. The remaining order is:
    [full testset-1-plus-testset-2 acceptance](#first-release-benchmark-and-publication-boundary)
    on one clean common candidate. Use the same general instruction, starting from physical H
    without retained research states, supplied model names or evaluator answers.
-   Positive cases must demonstrate qualified complex S and applicable relative-T
-   extraction across the suite. Exact entropy controls separately qualify TEE;
-   an autonomous case need not repeat it when it adds no useful information.
-   Promising cases address applicable useful comparison quantities, with MES/S
-   normally prioritized; an untried or unimplemented key route cannot
-   pass as inapplicable. Ising can end with justified conventional screening.
+   Apply that criterion's ground-space/gap, S and reference-conditional T
+   requirements. The complete general target list is not a second acceptance
+   checklist. Review useful route selection, with MES/S normally prioritized;
+   an untried or unimplemented required route cannot pass as inapplicable.
+   Ising can end with justified conventional screening.
 5. Independently check correctness, physical applicability, planning and
    stopping, then downstream comparison/feedback and local release closeout.
 

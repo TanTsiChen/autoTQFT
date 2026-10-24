@@ -77,7 +77,7 @@ a broader question.
 
 Entanglement spectra (including particle or symmetry-resolved spectra) and
 their level counting are optional auxiliary evidence, not generic target
-topological data or acceptance requirements. Select them for a concrete
+topological data. Select them for a concrete
 scientific question; an unresolved MES/S result does not itself require ES.
 Retain their physical interpretation and limitations; an ES counting pattern
 alone is not a phase verdict or a substitute for the requested topological data.

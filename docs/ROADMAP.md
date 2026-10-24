@@ -486,22 +486,56 @@ pointed interpretation without reopening numerical implementation. The
 
 ## Parallel category-to-lattice development
 
-PRs #41 and #42 publish the theory/full-chain receiving and finite ED P1
-qualification separately. The [publication review](reports/fullchain-publication-baseline-2026-09-16.md)
-records their exact heads and the distinct open-research and known-model E2E
-outcomes. Continue useful lattice construction and consequential experience
-reuse under the priorities below. PR #39's original author history is preserved. The
-[subsequent scientific review](reports/symbolic-closeout-review-2026-09-15.md)
-retires its dedicated fixed-field producer and receives optional mathematical
-research through the existing lattice research and check interfaces.
+Full-chain development prioritizes useful general interacting-lattice search
+through the existing construction/check/study/comparison/decision loop. Known
+verified categories and qualified execution routes are sufficient to start new
+inquiries while independent numerical and theory capability work continues.
+The [publication baseline](reports/fullchain-publication-baseline-2026-09-16.md),
+[symbolic receiving](reports/symbolic-closeout-review-2026-09-15.md) and
+[precision correction](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
+retain their producing scopes; they are not uncompleted publication prerequisites.
 
-The [PR #64 precision receiving](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
-closes reproduced coordinate-conditioning failures in the existing numerical
-consumers. Publish and independently review that repair before the next
-consequential lattice research allocation. Newer native-permutation and
-relative-twist capabilities remain a separate numerical delivery; preserve this
-shared precision correction when receiving them. Do not enlarge the repair
-into another framework or repeat already answered physical controls.
+The full-chain milestone covers its owned construction, independent-check,
+blind-input, interpretation/comparison, feedback and common execution consumers.
+Theory retains category mathematics and scientific co-review; numerical methods
+retains solvers, state/manifold preparation, MES and measurements. Receiving those
+deliveries does not transfer their development queues. The current seventeen-input
+[numerical release criterion](#first-release-benchmark-and-publication-boundary)
+and theory's [first matrix research release](#first-matrix-research-release) remain
+separate parts of joint acceptance. A completed full-chain development unit,
+an honest unresolved study or passing CI does not establish the whole release.
+
+Select work in this order, with affected-route repairs and other-owner receiving
+in parallel rather than as a whole-repository serial queue:
+
+1. Pursue distinct new construction questions using shared historical results,
+   failures and experimental methods when relevant. At each scientific checkpoint
+   compare the information expected from continuing with useful alternatives.
+   More computation can be justified; uniformly smaller budgets, process counts
+   and stored methods do not establish efficient search or consequential reuse.
+   Existing retrieval and role interfaces support this work. Add general tools
+   only for a demonstrated scientific or execution need, without a new controller.
+2. Repair reproducible shared defects on their affected paths and adopt reviewed
+   capabilities in new callers. #519 retains deployment adoption of the merged
+   Linux owner; #531 retains supported upstream error preservation. #514 retains
+   its scoped diagnosis. The remaining exclusive-placement check in #346 does
+   not block ordinary shared searches or justify whole-node reservation.
+3. Receive numerical state/manifold/measurement improvements and their actual
+   comparison/feedback consequences under #328/#136. Numerical owns algorithms,
+   method selection and state quality; full-chain owns the input, execution and
+   consumer boundaries. No fixed ED-first or compulsory DMRG route is introduced.
+4. Receive the concrete theory-owned bridge review under #336 where that
+   correspondence is used. Explicit interpretation and finite consequences are
+   already received; missing broader classification does not prevent exploratory
+   construction or make a general fusion/braided category a modular bulk target.
+5. Complete defensible historical dispositions and missing original consequences
+   under #333. Historical products are evidence, methods and possible consumers,
+   not an automatically renewed experiment queue. A further calculation needs
+   its own scientific value and ending condition; preserve unresolved questions.
+
+The earlier finite #462/#464/#326/#327/#495 and one-method #298 obligations remain
+closed at their accepted scopes. The [current #336 reconciliation](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
+distinguishes qualified finite reuse from unqualified broad autonomous selection.
 
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
@@ -590,7 +624,7 @@ improvements follow reviewed acceptance, not a permanent interface freeze.
 | C / P0, minimal local job tool qualified | Preserve usable allocation, observation and durable execution | The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md) qualifies explicit CPU/memory admission, private resident-memory credit, deferred requests, independent job lifetime, controls and unchanged collection through the shared consumers. Agents/harnesses own reviews and drivers or existing batch backends own cross-job dependencies. Future behavior needs qualification for its actual workload; a generic scheduler or inference service is not a pending milestone. |
 | D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
-| F / P1 physical-evidence milestone; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
+| F / P1 physical-evidence milestone; can use retained candidates | Obtain and assess scientifically useful finite evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using applicable qualified local/correlation/entropy and modular evidence. ES/counting is outside first-release standard measurements. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
 The [post-qualification capability audit](reports/fullchain-post-qualification-capability-audit-2026-09-13.md)
@@ -759,10 +793,12 @@ The [explicit-scope handoff](reports/theory-interpretation-scope-2026-10-23.md)
 removes implicit interpretation from fresh category-run preparation. Direct
 mathematical callers select a profile; existing subject-bound interpretations
 remain reusable. The finite pointed-fermionic comparison in #495 is adopted
-through #498/#502. Next, #336 requires actual general-category construction
-choices and consequences. Physical comparison and original-proposer
-receiving #464/#462 are closed at their demonstrated finite scopes. These duties neither restrict theory to UMTCs nor
-require a general category classifier or complete spin-TQFT reconstruction.
+through #498/#502; finite #495/#464/#462 receiving is closed. The original
+category-driven construction consequences are received under #336, whose concrete
+remaining bridge co-review applies to the dependent rank-11 inquiry. Broader
+construction and method-selection usefulness is continuing research. These duties
+neither restrict theory to UMTCs nor require a general category classifier or
+complete spin-TQFT reconstruction.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.

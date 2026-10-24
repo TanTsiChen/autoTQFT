@@ -954,6 +954,12 @@ review interval or cost forecast. Select a generous duration from the operation'
 known behavior and site policy. Neither a forecast nor agent review should be
 converted into a short hidden deadline. The adapter requires an explicit request
 or private site default and does not silently clip it to a site's maximum.
+Hosted `research_run` accepts the same optional `walltime_seconds` as direct
+`submit`; omission uses the operator profile. Repeat the chosen duration when
+re-entering that command. A different duration is a changed request, not an
+instruction to alter or replace the original job. The local executor rejects
+this PBS-only option because it does not enforce a walltime limit. Selecting a
+duration does not change the configured queue or qualify a different queue.
 Queue/server limits and site hooks can still affect acceptance or effective
 resources. Read the accepted `resources.walltime` in `inspect` and compare it
 with `request.walltime_seconds`; the latter remains the original request.

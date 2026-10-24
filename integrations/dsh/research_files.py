@@ -249,7 +249,10 @@ class Files:
                 raise ValueError('Job belongs to another research workspace.')
         return dict(directory=directories[0], status='absent')
 
-    def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None, sharing=None):
+    def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
+            sharing=None, walltime_seconds=None):
+        if self.pbs is None and walltime_seconds is not None:
+            raise ValueError('walltime_seconds applies to PBS commands; the local executor does not enforce it.')
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -278,6 +281,7 @@ class Files:
                 execution_name = PurePosixPath(original['directory']).name
                 pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
                            memory_bytes=memory_bytes, threads=threads, env=env,
+                           walltime_seconds=walltime_seconds,
                            compute_hosts=[self.pbs_hosts[key] for key in eligible],
                            destination=destination, sharing=sharing)
             except pbs.PlacementUnavailable as error:

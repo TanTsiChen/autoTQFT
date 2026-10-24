@@ -127,6 +127,13 @@ class FileResearchTest(unittest.TestCase):
             usage={'elapsed_seconds': 4, 'user_cpu_seconds': 1, 'system_cpu_seconds': 0})))
         check_optional_telemetry_replies(self, job, None)
 
+    def test_local_walltime_is_not_silently_accepted(self):
+        self.files.write('work.py', 'from pathlib import Path; Path("unexpected").touch()\n')
+        with self.assertRaisesRegex(ValueError, 'local executor does not enforce'):
+            self.files.run('duration', 'work.py', 64*1024**2, 1, walltime_seconds=900)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+        self.assertFalse((self.workspace/'unexpected').exists())
+
     def test_same_workspace_submission_waits_for_original_publication(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

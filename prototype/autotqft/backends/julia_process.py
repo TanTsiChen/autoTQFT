@@ -151,72 +151,154 @@ def remaining_seconds(deadline: float | None) -> float | None:
     return remaining
 
 
+class _WorkerCancelled(BaseException):
+    """Unwind an owned Python worker without producing a scientific result."""
+
+
+_cancel_depth = 0
+_cancel_pending = False
+_cancel_consumed = False
+
+
+def _raise_worker_cancellation():
+    global _cancel_pending, _cancel_consumed
+    if _cancel_pending and not _cancel_depth:
+        _cancel_pending = False
+        _cancel_consumed = True
+        raise _WorkerCancelled()
+
+
+@contextmanager
+def defer_worker_cancellation():
+    """Finish acquiring or releasing a child before unwinding its owner."""
+    global _cancel_depth
+    _cancel_depth += 1
+    try:
+        yield
+    finally:
+        _cancel_depth -= 1
+        _raise_worker_cancellation()
+
+
+@contextmanager
+def worker_cancellation():
+    """SIGTERM cleanup for our dedicated Python entry, never its importer.
+
+    A second stop must not interrupt the first stop's child cleanup. Unlike
+    blocking or ignoring SIGTERM, deferral leaves exec'ed children with their
+    normal signal disposition. This is not arbitrary descendant supervision.
+    """
+    global _cancel_pending, _cancel_consumed
+    if os.name != "posix":
+        yield
+        return
+
+    def cancel(_signal, _frame):
+        global _cancel_pending
+        if not _cancel_consumed:
+            _cancel_pending = True
+            _raise_worker_cancellation()
+
+    previous = signal.signal(signal.SIGTERM, cancel)
+    try:
+        yield
+    except _WorkerCancelled:
+        raise SystemExit(128 + signal.SIGTERM) from None
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+        _cancel_pending = _cancel_consumed = False
+
+
+def stop_process(child, *, new_session, cooperative=False):
+    """Join cleanup before returning; never signal the caller's shared group.
+
+    Only our Python worker opts into cooperative termination. It unwinds its
+    native child first; a leaf native process is killed and reaped directly.
+    Closing the abandoned pipes avoids blocking cleanup on unread output.
+    """
+    with defer_worker_cancellation():
+        try:
+            if os.name == "posix" and new_session:
+                # A dead immediate owner can still have children in its group.
+                os.killpg(child.pid, signal.SIGKILL)
+            elif os.name == "posix" and cooperative:
+                child.terminate()
+            else:
+                child.kill()
+        except ProcessLookupError:
+            pass
+        for stream in (child.stdin, child.stdout, child.stderr):
+            if stream is not None:
+                stream.close()
+        child.wait()
+
+
 def capture_process(command, *, repo, environment, deadline=None, text=False,
                     stderr=subprocess.PIPE, observe_stderr_line=None,
-                    new_session=True):
+                    new_session=True, cooperative=False):
     """Capture one process under one deadline, optionally observing stderr live.
 
     Observation receives original byte lines and is verdict-inert. Both pipes
     are drained together; a silent child and a child writing large output obey
     the same deadline. The returned stdout/stderr remain complete. A nested
     process may remain in its owning runner's group so that runner's deadline
-    kills the whole calculation; local failure cleanup kills only that child.
+    kills the whole calculation. A retained Python owner opts into cooperative
+    cleanup; native leaves do not. No timeout result precedes child cleanup.
     """
     if observe_stderr_line is not None and (not callable(observe_stderr_line) or stderr != subprocess.PIPE):
         raise ValueError("live observation needs a callable and captured stderr")
     remaining_seconds(deadline)
-    with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=stderr, text=text,
-                          start_new_session=(os.name == "posix" and new_session)) as child:
-        try:
-            if observe_stderr_line is None:
-                stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
-            else:
-                chunks = {child.stdout: [], child.stderr: []}
-                pending = b""
+    child = None
+    try:
+        with defer_worker_cancellation():
+            child = subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=stderr, text=text,
+                start_new_session=(os.name == "posix" and new_session))
+        if observe_stderr_line is None:
+            stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
+        else:
+            chunks = {child.stdout: [], child.stderr: []}
+            pending = b""
 
-                def observe(line):
-                    try:
-                        observe_stderr_line(line)
-                    except Exception:
-                        pass
+            def observe(line):
+                try:
+                    observe_stderr_line(line)
+                except Exception:
+                    pass
 
-                with selectors.DefaultSelector() as selected:
-                    for stream in chunks:
-                        selected.register(stream, selectors.EVENT_READ)
-                    while selected.get_map():
-                        for key, _ in selected.select(remaining_seconds(deadline)):
-                            stream = key.fileobj
-                            raw = os.read(stream.fileno(), 65536)
-                            if not raw:
-                                selected.unregister(stream)
-                                continue
-                            chunks[stream].append(raw)
-                            if stream is child.stderr:
-                                lines = (pending + raw).split(b"\n")
-                                pending = lines.pop()
-                                for line in lines:
-                                    observe(line + b"\n")
-                    if pending:
-                        observe(pending)
-                child.wait(timeout=remaining_seconds(deadline))
-                stdout, stderr = (b"".join(chunks[stream]) for stream in (child.stdout, child.stderr))
-                if text:
-                    stdout = stdout.decode(child.stdout.encoding, child.stdout.errors).replace('\r\n', '\n').replace('\r', '\n')
-                    stderr = stderr.decode(child.stderr.encoding, child.stderr.errors).replace('\r\n', '\n').replace('\r', '\n')
-        except BaseException:
-            # The sysimage resolver can itself start Julia. Killing only its
-            # shell would leave that probe running after the caller's deadline.
-            try:
-                if os.name == "posix" and new_session:
-                    os.killpg(child.pid, signal.SIGKILL)
-                else:
-                    child.kill()
-            except ProcessLookupError:
-                pass
-            child.wait()
-            raise
+            with selectors.DefaultSelector() as selected:
+                for stream in chunks:
+                    selected.register(stream, selectors.EVENT_READ)
+                while selected.get_map():
+                    for key, _ in selected.select(remaining_seconds(deadline)):
+                        stream = key.fileobj
+                        raw = os.read(stream.fileno(), 65536)
+                        if not raw:
+                            selected.unregister(stream)
+                            continue
+                        chunks[stream].append(raw)
+                        if stream is child.stderr:
+                            lines = (pending + raw).split(b"\n")
+                            pending = lines.pop()
+                            for line in lines:
+                                observe(line + b"\n")
+                if pending:
+                    observe(pending)
+            child.wait(timeout=remaining_seconds(deadline))
+            stdout, stderr = (b"".join(chunks[stream]) for stream in (child.stdout, child.stderr))
+            if text:
+                stdout = stdout.decode(child.stdout.encoding, child.stdout.errors).replace('\r\n', '\n').replace('\r', '\n')
+                stderr = stderr.decode(child.stderr.encoding, child.stderr.errors).replace('\r\n', '\n').replace('\r', '\n')
         return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+    except BaseException:
+        if child is not None:
+            stop_process(child, new_session=new_session, cooperative=cooperative)
+        raise
+    finally:
+        if child is not None:
+            for stream in (child.stdin, child.stdout, child.stderr):
+                if stream is not None:
+                    stream.close()
 
 
 def resolve_package_sysimage(

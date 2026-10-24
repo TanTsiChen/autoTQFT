@@ -651,6 +651,13 @@ Path('cold-outcomes.json').write_text(json.dumps(outcomes))
 
     @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
     def test_runner_stop_reaches_single_and_batch_native_verification(self):
+        self._native_verification_cleanup(stop=True)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
+    def test_native_deadlines_release_work_without_killing_the_runner(self):
+        self._native_verification_cleanup(stop=False)
+
+    def _native_verification_cleanup(self, *, stop):
         checkout = Path(__file__).resolve().parents[2]
         self.files.write('native-wait', '#!' + sys.executable + '\n' + f'''import json, os, time
 from pathlib import Path
@@ -658,6 +665,7 @@ marker = Path({str(self.workspace/'native-pid.json')!r})
 marker.with_suffix('.tmp').write_text(json.dumps(
     {{'pid': os.getpid(), 'parent': os.getppid(), 'group': os.getpgrp()}}))
 marker.with_suffix('.tmp').replace(marker)
+print(os.getpid(), flush=True, file=__import__('sys').stderr)
 time.sleep(30)
 ''')
         (self.workspace/'native-wait').chmod(0o700)
@@ -665,17 +673,32 @@ time.sleep(30)
             'environment': {**self.config['environment'], 'PYTHONPATH': str(checkout/'prototype'),
                 'TMPDIR': str(self.workspace), 'JULIA_BIN': str(self.workspace/'native-wait'),
                 'JULIA_VERIFY_PROJECT': str(self.workspace)}})
-        for mode in ('single', 'batch'):
-            with self.subTest(mode=mode):
-                self.files.write(mode + '.py', '''from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
+        for mode, observed in (('single', False), ('single', True), ('batch', False), ('batch', True)):
+            with self.subTest(mode=mode, observed=observed, stop=stop):
+                name = mode + ('-observed' if observed else '-silent')
+                options = 'progress=events.append' if observed else 'progress=None'
+                if not stop:
+                    options += ', deadline=time.monotonic()+1.5'
+                call = ('result = verify_record(raw, braided=True, new_session=False, ' + options + ')'
+                        if mode == 'single' else 'with CategoryVerificationSession(new_session=False) as session:\n'
+                        '    result = session.verify_many([raw, raw], braided=True, ' + options + ')')
+                self.files.write(name + '.py', '''import json, os, subprocess, time
+from pathlib import Path
+from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
 from autotqft.verification.category_test import matrix_c2, input_bytes
 raw = input_bytes(matrix_c2())
-''' + ('''verify_record(raw, braided=True, new_session=False)
-''' if mode == 'single' else '''with CategoryVerificationSession(new_session=False) as session:
-    session.verify_many([raw], braided=True)
-'''))
+events = []
+try:
+''' + ''.join('    ' + line + '\n' for line in call.splitlines()) + '''except (TimeoutError, subprocess.TimeoutExpired, RuntimeError):
+    pass
+else:
+    assert not isinstance(result, tuple), 'timed-out batch returned a prefix'
+    assert result.outcome == 'UNRESOLVED', result.outcome
+# This foreground process must survive the verification deadline.
+Path('returned.json').write_text(json.dumps({'group': os.getpgrp(), 'observed': len(events)}))
+''')
                 marker = self.workspace/'native-pid.json'
-                submitted = self.files.run(mode, mode + '.py', 128*1024**2, 1)
+                submitted = self.files.run(name, name + '.py', 128*1024**2, 1)
                 native = None
                 owned = []
                 try:
@@ -688,17 +711,23 @@ raw = input_bytes(matrix_c2())
                     facts = self.files.job(submitted['name'])
                     self.assertEqual(native['group'], facts['driver']['pid'])
                     self.assertEqual(os.getpgid(native['parent']), native['group'])
-                    self.files.job(submitted['name'], stop=True)
+                    if stop:
+                        self.files.job(submitted['name'], stop=True)
                     while time.monotonic() < deadline:
                         facts = self.files.job(submitted['name'])
-                        if facts['status'] == 'stopped' and not facts['resources_held']:
+                        if facts['status'] in local.TERMINAL and not facts['resources_held']:
                             break
                         time.sleep(.02)
-                    self.assertEqual(facts['status'], 'stopped', facts)
+                    self.assertEqual(facts['status'], 'stopped' if stop else 'completed', facts)
                     self.assertFalse(facts['resources_held'], facts)
+                    if not stop:
+                        returned = json.loads((self.workspace/'returned.json').read_text())
+                        self.assertEqual(returned['group'], facts['driver']['pid'])
+                        self.assertEqual(returned['observed'] > 0, observed)
+                        (self.workspace/'returned.json').unlink()
                     for process in owned:
-                        self.assertTrue(not process.is_running() or
-                                        process.status() == psutil.STATUS_ZOMBIE)
+                        self.assertTrue(not process.is_running() or (stop and
+                                        process.status() == psutil.STATUS_ZOMBIE))
                 finally:
                     self.files.job(submitted['name'], stop=True)
                     # A failed regression must not leave its deliberately slow

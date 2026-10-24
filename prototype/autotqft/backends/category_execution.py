@@ -11,7 +11,6 @@ import json
 import os
 from pathlib import Path
 import selectors
-import signal
 import subprocess
 import sys
 import tempfile
@@ -140,7 +139,8 @@ def verify_record(raw, *, braided, fusion_parent=None, environment=None,
                    "NFR" if braided else "NF", str(_REPO),
                    "" if deadline is None else str(deadline)]
         process = PROCESS.capture_process(command, repo=root, environment=env,
-            deadline=deadline, observe_stderr_line=progress, new_session=new_session)
+            deadline=deadline, observe_stderr_line=progress, new_session=new_session,
+            cooperative=True)
     if process.returncode:
         raise RuntimeError("category proof execution failed: " +
                            PROCESS.process_failure_detail(process.returncode, process.stderr))
@@ -156,13 +156,21 @@ def verify_record(raw, *, braided, fusion_parent=None, environment=None,
 class _LineWorker:
     """Serial process transport only; no verdicts, recovery or proof cache."""
 
-    def __init__(self, command, *, root, environment, new_session):
+    def __init__(self, command, *, root, environment, new_session, cooperative=False):
         self.new_session = new_session and os.name == "posix"
-        self.process = subprocess.Popen(command, cwd=root, env=environment,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            bufsize=0, start_new_session=self.new_session)
+        self.cooperative = cooperative
+        self.process = None
         self.failed = False
         self.ordinal = 0
+        try:
+            with PROCESS.defer_worker_cancellation():
+                self.process = subprocess.Popen(command, cwd=root, env=environment,
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    bufsize=0, start_new_session=self.new_session)
+        except BaseException:
+            if self.process is not None:
+                self.close(abort=True)
+            raise
 
     def request(self, document, *, deadline=None, progress=None):
         if self.failed or self.process.poll() is not None:
@@ -227,30 +235,22 @@ class _LineWorker:
 
     def close(self, *, abort=False):
         child = self.process
-        try:
-            if child.poll() is None and not abort:
-                child.stdin.close()
-                try:
-                    child.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    abort = True
-            # A crashed owning process can leave a native child in its group.
-            # Kill that group even if the immediate process has already exited.
-            if (abort and self.new_session) or child.poll() is None:
-                if self.new_session:
+        with PROCESS.defer_worker_cancellation():
+            try:
+                if child.poll() is None and not abort:
+                    child.stdin.close()
                     try:
-                        os.killpg(child.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                else:
-                    try:
-                        child.kill()
-                    except ProcessLookupError:
-                        pass
-                child.wait()
-        finally:
-            for stream in (child.stdin, child.stdout, child.stderr):
-                stream.close()
+                        child.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        abort = True
+                # A crashed owning process can leave a native child in its group.
+                # Kill that group even if the immediate process has already exited.
+                if (abort and self.new_session) or child.poll() is None:
+                    PROCESS.stop_process(child, new_session=self.new_session,
+                                         cooperative=self.cooperative)
+            finally:
+                for stream in (child.stdin, child.stdout, child.stderr):
+                    stream.close()
         if not abort and child.returncode:
             raise RuntimeError("category worker did not close normally: " +
                                PROCESS.process_failure_detail(child.returncode))
@@ -278,8 +278,9 @@ class _NativeSession:
                 self.root = Path(self.stack.enter_context(PROCESS.staged_julia_inputs(
                     self.sources, prefix="autotqft-category-kernel-")))
                 runtime = PROCESS.JuliaProcessRuntime.from_environment(environment)
-                self.worker = _LineWorker(runtime.command(self.root / "prototype/jl/category_verify.jl", "worker"),
-                    root=self.root, environment=environment, new_session=False)
+                with PROCESS.defer_worker_cancellation():
+                    self.worker = _LineWorker(runtime.command(self.root / "prototype/jl/category_verify.jl", "worker"),
+                        root=self.root, environment=environment, new_session=False)
             with PROCESS.staged_julia_inputs({"input.json": raw}, prefix="autotqft-category-input-") as path:
                 args = ["R" if dependent else "NFR" if braided else "NF", str(Path(path) / "input.json"), "", "", ""]
                 result = self.worker.request(dict(args=args, reset=self.reset), deadline=deadline, progress=progress)
@@ -335,7 +336,8 @@ class CategoryVerificationSession:
                 env = dict(self.environment, PYTHONPATH=str(self.root / "prototype"),
                            PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(self.root))
                 self.worker = _LineWorker([sys.executable, "-B", "-m", "autotqft.backends.category_execution",
-                    "worker", str(_REPO)], root=self.root, environment=env, new_session=self.new_session)
+                    "worker", str(_REPO)], root=self.root, environment=env,
+                    new_session=self.new_session, cooperative=True)
             with tempfile.TemporaryDirectory(prefix="batch-", dir=self.root) as temporary:
                 path = Path(temporary)
                 for ordinal, raw in enumerate(inputs):
@@ -447,4 +449,5 @@ def _main():
 
 
 if __name__ == "__main__":
-    _main()
+    with PROCESS.worker_cancellation():
+        _main()

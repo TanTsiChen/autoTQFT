@@ -6,6 +6,7 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -351,6 +352,93 @@ class NativeFieldInputTest(unittest.TestCase):
 
 
 class CategoryBatchTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "cooperative worker cancellation is POSIX-specific")
+    def test_cancellation_during_child_acquisition_reaps_both_transports(self):
+        original = subprocess.Popen
+        previous = signal.getsignal(signal.SIGTERM)
+        for transport in ('capture', 'line'):
+            children = []
+
+            def launch(*args, **options):
+                child = original(*args, **options)
+                children.append(child)
+                # The process exists, but Popen has not returned its handle.
+                os.kill(os.getpid(), signal.SIGTERM)
+                return child
+
+            try:
+                with self.subTest(transport=transport), self.assertRaises(SystemExit) as caught:
+                    with EXECUTION.PROCESS.worker_cancellation(), mock.patch.object(subprocess, 'Popen', launch):
+                        command = [sys.executable, '-B', '-c', 'import time; time.sleep(30)']
+                        if transport == 'capture':
+                            EXECUTION.PROCESS.capture_process(command,
+                                repo=EXECUTION._REPO, environment=os.environ, new_session=False)
+                        else:
+                            EXECUTION._LineWorker(command,
+                                root=EXECUTION._REPO, environment=os.environ, new_session=False)
+                self.assertEqual(caught.exception.code, 128 + signal.SIGTERM)
+                self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
+                self.assertEqual(len(children), 1)
+                self.assertIsNotNone(children[0].poll())
+                self.assertTrue(all(stream is None or stream.closed for stream in
+                                    (children[0].stdin, children[0].stdout, children[0].stderr)))
+            finally:
+                for child in children:
+                    child.kill()
+                    child.wait()
+                    for stream in (child.stdin, child.stdout, child.stderr):
+                        if stream is not None:
+                            stream.close()
+
+    @unittest.skipUnless(os.name == "posix", "cooperative worker cancellation is POSIX-specific")
+    def test_cancellation_waits_for_cleanup_and_ignores_a_repeated_stop(self):
+        child = subprocess.Popen([sys.executable, '-B', '-c', 'import time; time.sleep(30)'],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        wait = child.wait
+        waited = []
+
+        def cancelled_wait():
+            os.kill(os.getpid(), signal.SIGTERM)
+            waited.append(wait())
+
+        try:
+            with self.assertRaises(SystemExit):
+                with EXECUTION.PROCESS.worker_cancellation():
+                    try:
+                        with mock.patch.object(child, 'wait', cancelled_wait):
+                            EXECUTION.PROCESS.stop_process(child, new_session=False)
+                    finally:
+                        # Cleanup already owns this cancellation. A second
+                        # signal cannot interrupt the rest of its finally path.
+                        os.kill(os.getpid(), signal.SIGTERM)
+            self.assertEqual(len(waited), 1)
+            self.assertIsNotNone(child.poll())
+        finally:
+            child.kill()
+            child.wait()
+            child.stdout.close()
+            child.stderr.close()
+
+    @unittest.skipUnless(os.name == "posix", "cooperative worker cancellation is POSIX-specific")
+    def test_cancellation_during_normal_close_finishes_native_cleanup(self):
+        worker = EXECUTION._LineWorker([sys.executable, '-B', '-c', 'import sys; sys.stdin.read()'],
+            root=EXECUTION._REPO, environment=os.environ, new_session=False)
+        original = worker.process.wait
+
+        def closing(*args, **options):
+            os.kill(os.getpid(), signal.SIGTERM)
+            return original(*args, **options)
+
+        try:
+            with self.assertRaises(SystemExit):
+                with EXECUTION.PROCESS.worker_cancellation(), mock.patch.object(worker.process, 'wait', closing):
+                    worker.close()
+            self.assertEqual(worker.process.returncode, 0)
+            self.assertTrue(all(stream.closed for stream in
+                                (worker.process.stdin, worker.process.stdout, worker.process.stderr)))
+        finally:
+            worker.close(abort=True)
+
     def test_worker_releases_written_records_and_idle_parent(self):
         records, parents = [], []
         build, reopen, verify = RECORD.CategoryRecord.build, RECORD.reopen, CATEGORY.verify
@@ -574,13 +662,16 @@ def check_fusion_data(**data):
         ACTION
     return _original_batch_check(**data)
 '''
-        for action, expected in ((b"__import__('time').sleep(60)", TimeoutError),
-                                 (b"raise SystemExit(17)", RuntimeError)):
+        for action, expected, new_session in (
+                (action, expected, new_session)
+                for action, expected in ((b"__import__('time').sleep(60)", TimeoutError),
+                                         (b"raise SystemExit(17)", RuntimeError))
+                for new_session in (True, False)):
             selected = dict(sources, **{name: sources[name] + wrapper.replace(b"ACTION", action)})
-            with self.subTest(action=action), EXECUTION.PROCESS.staged_julia_inputs(
+            with self.subTest(action=action, new_session=new_session), EXECUTION.PROCESS.staged_julia_inputs(
                     selected, prefix="autotqft-batch-failure-") as root, \
                     mock.patch.object(EXECUTION, "_REPO", Path(root)), \
-                    EXECUTION.CategoryVerificationSession() as session:
+                    EXECUTION.CategoryVerificationSession(new_session=new_session) as session:
                 record, = session.verify_many([good], braided=False)
                 self.assertEqual(record.sources, selected)
                 process = session.worker.process
@@ -932,10 +1023,12 @@ class CategoryCoreTest(unittest.TestCase):
         def stalled_input(path, *args, **kwargs):
             raw = original(path, *args, **kwargs)
             return raw.replace(needle, needle + b"    import time; time.sleep(10)\n", 1) if path == EXECUTION._REPO / name else raw
-        started = time.monotonic()
-        with mock.patch.object(Path, "read_bytes", stalled_input), self.assertRaises(subprocess.TimeoutExpired):
-            check(c2(), deadline=started + 0.7)
-        self.assertLess(time.monotonic() - started, 4)
+        for new_session in (True, False):
+            started = time.monotonic()
+            with self.subTest(new_session=new_session), mock.patch.object(Path, "read_bytes", stalled_input), \
+                    self.assertRaises(subprocess.TimeoutExpired):
+                check(c2(), deadline=started + 0.7, new_session=new_session)
+            self.assertLess(time.monotonic() - started, 4)
 
     @unittest.skipUnless(os.name == "posix", "POSIX process-group lifecycle")
     def test_record_deadline_cleans_nested_native_process_and_staging(self):

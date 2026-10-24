@@ -144,3 +144,52 @@ current guidance. Keep #519 open for shared C lifecycle ownership. Do not
 migrate or restart existing research, change blind-role exposure, replace DSH,
 force every scientific finding through a category record, or turn a finish
 receipt/verified known control into a research-success claim.
+
+Independent-review correction: #521
+
+Both independent reports on bb8238376 confirmed a different P1: a shared-group
+single or batch call could expire in the outer transport before the retained
+Python worker cleaned its native child. Killing just that Python process left
+native work alive in the original runner group. No descendant detached; this
+was a regression in this patch, not the disclosed #519 limitation. Existing
+external-stop controls did not exercise the internal-deadline/progress race.
+
+The correction keeps one responsibility chain. Only the dedicated retained
+Python entry handles SIGTERM cooperatively; its native child is killed and
+reaped before that entry exits. Both single and batch transports join that
+cleanup before returning an operational failure. Abandoned output pipes close
+so unread output cannot block this join. Default independent process groups
+retain group termination; no shared caller group is killed by local timeout.
+Child acquisition/assignment, normal close and abort cleanup defer cancellation
+until their owned handles are safe; a repeated stop cannot interrupt cleanup.
+Importing the verifier does not install signal handlers in the caller.
+
+The same absolute calculation deadline remains, including Python input algebra.
+Cleanup is not another computation allowance or a fixed grace-period race.
+No partial batch, mathematical negative, additional scheduler, descendant
+scanner, automatic retry, or public research-policy setting is introduced.
+This relies on our retained worker's cooperative entry, not arbitrary user
+executables. Abrupt owner loss and arbitrary detached descendants remain common
+execution concerns; #519 is still open.
+
+Regression controls now include real macOS Files.run single/batch calls with
+and without live observation, internal expiry and external stop, cleanup during
+child launch and normal close, repeated cancellation, input-algebra deadlines
+and failed-batch no-prefix checks in both process-group modes. The first local
+test run exposed a test-only PID assertion: the runner's group leader is not
+the foreground Python script. It was corrected to compare process groups; the
+production cleanup had already released the jobs. No private task input or
+result is used by these controls. No new live-model campaign is claimed.
+
+Correction validation: all 176 selected file-host, Host/invocation and category
+core/batch tests pass (113.174 seconds). After strengthening the test cleanup
+and requiring actual reaping rather than accepting zombies on internal expiry,
+all 54 affected category/lifecycle tests pass again (29.906 seconds). These
+include eight confined stop/expiry combinations and the real public native
+C2/A4/adverse/unavailable-runtime retention/cold-reader test in the larger run.
+The separate Julia-process suite, source-lifecycle inventory, privacy scan and
+diff checks also pass. Tests terminate their own deliberate slow children even
+on assertion failure. Independent re-review is required before merge. Linux,
+remote PBS, arbitrary process escape, a new live-model run and the full release
+suite are not qualified by this correction; the existing exact-tip common
+pre-push hook remains mandatory for publication.

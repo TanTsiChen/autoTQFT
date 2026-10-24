@@ -1163,6 +1163,15 @@ own process group survives the parent's terminal. Give exact backends their
 own descriptors, reassert the parent's mode before reads, and stop process
 groups, not sessions.
 
+For foreground verification sharing its runner's group, an internal deadline
+must not kill only the Python owner and strand its native child. Cancel the
+owned Python worker cooperatively, let it kill and reap its native work, then
+return the timeout; never kill the caller's shared group. Protect child-handle
+acquisition and cleanup from that cancellation. Keep calculation deadlines
+separate from the obligation to finish cleanup, and test internal expiry as
+well as external stop. This does not enforce ownership against arbitrary code
+that detaches into another session; that remains the common executor's scope.
+
 ### Keep physical-node observation and native allocation distinct
 
 Per-command selection belongs in the common executor. Every new task needs

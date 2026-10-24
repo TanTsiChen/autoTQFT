@@ -228,6 +228,45 @@ def _reduce_charge(values, moduli):
     return tuple(v if m == 1 else v % m for v, m in zip(values, moduli))
 
 
+_compiled_charge_support = None
+_COMPILED_CHARGE_SUPPORT_MIN_ROWS = 262144
+
+
+def _compile_charge_support():
+    """Compile ordered integer path traversal, not charge or solver decisions."""
+    from numba import njit
+
+    @njit(cache=True)
+    def materialize(starts, children, root, length, count):
+        rows = np.empty(count, np.int64)
+        nodes = np.empty(length, np.int64)
+        edges = np.empty(length, np.int64)
+        prefixes = np.empty(length, np.int64)
+        nodes[0], edges[0], prefixes[0] = root, starts[root], 0
+        depth, written = 0, 0
+        while depth >= 0:
+            node, edge = nodes[depth], edges[depth]
+            if edge == starts[node+1]:
+                depth -= 1
+                continue
+            edges[depth] += 1
+            child = children[edge]
+            if child < 0:
+                continue
+            digit = edge-starts[node]
+            value = prefixes[depth]*(starts[node+1]-starts[node])+digit
+            if depth == length-1:
+                rows[written] = value
+                written += 1
+            else:
+                depth += 1
+                nodes[depth], edges[depth], prefixes[depth] = child, starts[child], value
+        assert written == count
+        return rows
+
+    return materialize
+
+
 def _prepare(model, hermiticity_tolerance):
     """Lower the physical input and check the current Hermitian-method premise.
 
@@ -359,7 +398,7 @@ class Hamiltonian:
         for table in tables:
             prefix_bounds.append([(low+min(values), high+max(values))
                                   for (low, high), values in zip(prefix_bounds[-1], zip(*table))])
-        suffix = [{zero} for _ in range(len(tables)+1)]
+        suffix = [{zero: 1} for _ in range(len(tables)+1)]
         for i in reversed(range(len(tables))):
             # Every valid suffix must be completable by the preceding prefix.
             # These componentwise bounds are necessary, not a replacement for
@@ -368,15 +407,50 @@ class Hamiltonian:
             # the integer interval; negative and noncanonical targets are valid.
             limits = [(t-high, t-low, m) for t, (low, high), m
                       in zip(target, prefix_bounds[i], moduli)]
-            suffix[i] = set()
+            suffix[i] = {}
             for local in tables[i]:
-                for tail in suffix[i+1]:
+                for tail, count in suffix[i+1].items():
                     total = _reduce_charge([a+b for a, b in zip(local, tail)], moduli)
                     if all(low <= q <= high if m == 1 else (q-low) % m <= high-low
                            for q, (low, high, m) in zip(total, limits)):
-                        suffix[i].add(total)
+                        suffix[i][total] = suffix[i].get(total, 0)+count
         if target not in suffix[0]:
             raise ValueError('The requested charge sector is empty.')
+
+        count = suffix[0][target]
+        dtype = product_indices.dtype(self.basis.dimension)
+        # Materialize each normal index directly into its final array. Exact
+        # charge arithmetic stays in Python; the compiled walk only sees the
+        # small graph of allowed local digits. Small or arbitrary-width
+        # supports keep their Python path without loading a compiler.
+        compiled = None
+        global _compiled_charge_support
+        if count >= _COMPILED_CHARGE_SUPPORT_MIN_ROWS and dtype is np.int64:
+            if _compiled_charge_support is None:
+                try:
+                    _compiled_charge_support = _compile_charge_support()
+                except ModuleNotFoundError as error:
+                    if error.name != 'numba':
+                        raise
+            compiled = _compiled_charge_support
+        if compiled is not None:
+            levels, offset = [], 0
+            for states in suffix:
+                levels.append({q: offset+j for j, q in enumerate(states)})
+                offset += len(states)
+            starts, children = [], []
+            for i, states in enumerate(levels):
+                for q in states:
+                    starts.append(len(children))
+                    if i < len(tables):
+                        children.extend(levels[i+1].get(
+                            _reduce_charge([a-b for a, b in zip(q, local)], moduli), -1)
+                            for local in tables[i])
+            starts.append(len(children))
+            rows = compiled(np.asarray(starts, np.int64), np.asarray(children, np.int64),
+                            levels[0][target], len(tables), count)
+            rows.setflags(write=False)
+            return rows
 
         def enumerate_rows(i, prefix, remaining):
             if i == len(tables):
@@ -387,7 +461,7 @@ class Hamiltonian:
                     if rest in suffix[i+1]:
                         yield from enumerate_rows(i+1, prefix*len(tables[i])+digit, rest)
 
-        rows = product_indices.array(list(enumerate_rows(0, 0, target)), self.basis.dimension)
+        rows = np.fromiter(enumerate_rows(0, 0, target), dtype=dtype, count=count)
         rows.setflags(write=False)
         return rows
 

@@ -51,6 +51,7 @@ class CompiledRows(unittest.TestCase):
             set_num_threads(original_threads)
 
     def test_plain_charge_action_matches_full_tensor_action_without_translation(self):
+        from autotqft.numerical import product_rows
         rng = np.random.default_rng(815)
         for family, hopping, boundary in product(
                 ('spinless_fermion', 'hardcore_boson', 'spin_half'), (False, True), (False, True)):
@@ -71,6 +72,7 @@ class CompiledRows(unittest.TestCase):
                 np.testing.assert_allclose(actual, expected, atol=4e-12, rtol=0)
                 np.testing.assert_allclose(operator@values[:, 0], expected[:, 0], atol=4e-12, rtol=0)
             with patch.object(binary_rows, '_compiled', None), \
+                 patch.object(product_rows, '_compiled', None), \
                  patch.dict(sys.modules, {'numba': None}):
                 fallback, fallback_rows = h.sector([[0, 1]]*14, [7])
                 np.testing.assert_array_equal(fallback_rows, rows)

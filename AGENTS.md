@@ -46,9 +46,12 @@ not activity counts; do not add a framework, reviewer agent or per-edit gate.
   Single, half, reduced-mantissa and mixed-precision kernels are prohibited;
   widening their output does not make it acceptable. Exact symbolic,
   integer/rational proof arithmetic and integer indices remain exact.
-- Use real arithmetic for a Hamiltonian proved real symmetric. Use complex
+- Use real arithmetic for eigensolves of a Hamiltonian proved real symmetric. Use complex
   double arithmetic when its represented Hermitian action is complex. Archive
   conventions must not force real diagonalization into complex arithmetic.
+  A finite-bond MPS search has a separate trial-state dtype choice: a real MPO
+  can act on complex tensors, and restricting those tensors to real values can
+  change the variational space at the same bond dimension. Preserve that choice.
   Non-Hermitian inputs require a separately qualified method and are refused
   by the current Hermitian ED consumers.
 - Configure standard-library threading through each job's environment before

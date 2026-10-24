@@ -25,8 +25,17 @@ in the finite MPO; open tensor-chain ends do not imply open physical boundaries.
 The carrier's artificial unit cell has no physical ring width. Independently
 constructed native lattice models can also be passed directly to `mps.solve`.
 
-For a cold DMRG start, native `MPS.from_product_state` can use the constructed
-MPO's ordered sites and dtype. The chosen local digits determine the physical
+For a cold DMRG start, native `MPS.from_product_state` uses the constructed
+MPO's ordered sites. Choose its `dtype` independently: `float64` for a real
+trial state or `complex128` to allow complex tensors, including with a real MPO.
+At fixed bond dimension these trial spaces can have different variational
+accuracy. A real start with real updates also cannot reveal a nonzero expectation
+of a purely imaginary Hermitian observable; that zero alone does not exclude
+symmetry breaking. Consider the representation when the observed preparation
+or physical question warrants it, without making complex starts compulsory.
+This choice does not change the Hamiltonian or its real storage, and
+`mps.solve` preserves the supplied trial dtype or promotes it when needed.
+The chosen local digits determine the physical
 charge sector; native `chargeL` only sets a virtual-boundary convention. For an
 explicit alternative seed, `MPS.perturb` accepts a finite `N_steps` and a
 `trunc_params.chi_max` ceiling without requiring that bond to be reached. It

@@ -296,7 +296,7 @@ An already rounded single-precision result cannot be repaired by upcasting.
 A future backend must qualify its actual kernel arithmetic as well as its
 input/output types; a double output buffer alone is insufficient evidence.
 
-The dtype follows the represented Hamiltonian. Complete exact real symmetric
+The ED dtype follows the represented Hamiltonian. Complete exact real symmetric
 actions use `float64` matrices, starts and eigensolves. Complex Hermitian
 actions use `complex128`. In particular, products of locally complex operators
 can define a real Hamiltonian; local operator spelling does not select the

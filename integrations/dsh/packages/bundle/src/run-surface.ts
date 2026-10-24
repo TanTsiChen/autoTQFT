@@ -47,8 +47,8 @@ export interface Config {
   profile: string
   /** `$DSH_HOME` of this run, where the installed bundle patches are digested from. */
   dshHome: string
-  /** Wall-clock budget recorded into the manifest (seconds); informational in this version. */
-  wallSeconds: number
+  /** Optional caller-declared wall allowance (seconds), informational, not enforced here. */
+  wallSeconds: number | null
   /** Empty string means not inside tmux. */
   tmuxSession: string
   /** Base dsh tools that may stay registered (hidden by `restrict()`) without counting as profile drift. */
@@ -62,7 +62,7 @@ export const Config: z<Config> = z.object({
   bundleVersion: z.string().default('0.1.0'),
   profile: z.string().default('autotqft-run'),
   dshHome: z.string().default(''),
-  wallSeconds: z.number().min(1).default(3600),
+  wallSeconds: z.union([z.number().min(1), z.const(null)]).default(null),
   tmuxSession: z.string().default(''),
   permittedBaseTools: z.array(z.string()).default([]),
 })
@@ -562,7 +562,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
-        slots: lattice || numerical || comparison || checking || symbolic ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        slots: lattice || numerical || comparison || checking || symbolic ? 0 : policy.slots, max_model_calls: 0, max_output_tokens: 0, wall_seconds: config.wallSeconds == null ? null : Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: lattice || numerical || comparison || checking || symbolic ? 0 : policy.maxValidations, max_verifier_cpu_seconds: 0,
         proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
         ...policy.allocation === null ? {} : {
           allocation: {

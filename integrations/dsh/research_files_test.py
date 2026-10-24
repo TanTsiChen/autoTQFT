@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import chdir, contextmanager
 from unittest.mock import patch
+
+import psutil
 
 from research_files import Files
 from autotqft.execution import local
@@ -522,6 +525,190 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(first['submitted_at'], again['submitted_at'])
         shutil.rmtree(self.pool)
         self.assertEqual((self.workspace/'state.dat').read_bytes(), b'original')
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
+    def test_child_cleanup_does_not_grant_signals_to_external_processes(self):
+        self.files.write('cleanup.py', f'''import os, subprocess, sys
+child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(1)'])
+try:
+    child.terminate()
+    child.wait(timeout=.5)
+finally:
+    child.wait(timeout=2)
+try:
+    os.kill({os.getpid()}, 0)
+except PermissionError:
+    pass
+else:
+    raise AssertionError('Signals to an ungranted external process were permitted')
+''')
+        env = self.config['environment']
+        result = subprocess.run(self.files.command(self.workspace/'cleanup.py', env),
+            cwd=self.workspace, env=env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
+    def test_granted_children_keep_file_network_and_execution_confinement(self):
+        listener = socket.socket()
+        self.addCleanup(listener.close)
+        listener.bind(('127.0.0.1', 0))
+        listener.listen()
+        self.files.write('child.py', f'''import json, socket, subprocess, sys
+from pathlib import Path
+original = Path({str(self.input)!r})
+assert json.loads(original.read_text())['physical']
+checks = {{}}
+for name, operation in [
+    ('private_read', lambda: Path({str(self.target)!r}).read_text()),
+    ('original_write', lambda: original.write_text('changed')),
+    ('runtime_write', lambda: Path(sys.executable).open('ab')),
+    ('network', lambda: socket.create_connection({listener.getsockname()!r}, timeout=1)),
+    ('ungranted_execution', lambda: subprocess.run(['/usr/bin/true'], check=True)),
+]:
+    try:
+        operation()
+    except PermissionError:
+        checks[name] = 'denied'
+    else:
+        raise AssertionError(name)
+Path('child-observation.json').write_text(json.dumps(checks))
+''')
+        self.files.write('parent.py', 'import subprocess, sys\n'
+            'subprocess.run([sys.executable, "-B", "child.py"], check=True)\n')
+        self.files.run('confined-child', 'parent.py', 96*1024**2, 1)
+        self.wait('confined-child')
+        self.assertEqual(json.loads((self.workspace/'child-observation.json').read_text()),
+                         dict.fromkeys(['private_read', 'original_write', 'runtime_write',
+                                        'network', 'ungranted_execution'], 'denied'))
+        self.assertIn('physical', self.input.read_text())
+
+    @unittest.skipUnless(sys.platform == 'darwin' and os.environ.get('JULIA_VERIFY_PROJECT'),
+                         'Requires the selected native exact runtime on macOS')
+    def test_native_matrix_verification_retention_and_cold_read(self):
+        checkout = Path(__file__).resolve().parents[2]
+        binary_dir = subprocess.check_output([os.environ.get('JULIA_BIN', 'julia'),
+            '--startup-file=no', '-e', 'print(Sys.BINDIR)'], text=True, timeout=30)
+        binary = Path(binary_dir)/'julia'
+        environment = {key: os.environ[key] for key in ('JULIA_VERIFY_PROJECT', 'JULIA_DEPOT_PATH')
+                       if key in os.environ}
+        environment.update(JULIA_BIN=str(binary), JULIA_NUM_THREADS='1',
+            PYTHONPATH=str(checkout/'prototype'), PYTHONDONTWRITEBYTECODE='1',
+            HOME=str(self.workspace), TMPDIR=str(self.workspace))
+        config = {**self.config, 'read_paths': [str(checkout/'prototype')],
+                  'environment': {**self.config['environment'], **environment},
+                  'runtime_paths': [*self.config['runtime_paths'], str(binary.parent.parent),
+                      *[environment[k] for k in ('JULIA_VERIFY_PROJECT', 'JULIA_DEPOT_PATH')
+                        if k in environment]]}
+        local.configure(self.pool, memory_bytes=4*1024**3, threads=1)
+        self.files = Files(config)
+        self.files.write('verify.py', '''import copy, json, os, subprocess, sys
+from pathlib import Path
+from autotqft.backends.category_execution import verify_record as verify
+from autotqft.verification.category_test import matrix_c2, input_bytes
+from autotqft.evidence.category_record import retain
+cases = {'matrix-c2': matrix_c2(),
+         'multiplicity-a4': json.loads((Path(os.environ['PYTHONPATH'])/'fixtures/mult_control_a4.spec.json').read_bytes())}
+bad = copy.deepcopy(cases['matrix-c2'])
+bad['R']['x|x|1|1|1'] = {'rat': [2, 1]}
+cases['invalid-braiding'] = bad
+outcomes = {}
+for name, data in cases.items():
+    result = verify(input_bytes(data), braided=True, new_session=False)
+    retain(result, Path(name + '.json'))
+    outcomes[name] = result.outcome
+    print(name, result.outcome, flush=True)
+unavailable = verify(input_bytes(cases['matrix-c2']), braided=True, new_session=False,
+    environment=dict(os.environ, JULIA_BIN='/unavailable/native-verifier'))
+retain(unavailable, Path('unavailable-runtime.json'))
+outcomes['unavailable-runtime'] = unavailable.outcome
+assert outcomes == {'matrix-c2': 'PROVED', 'multiplicity-a4': 'PROVED',
+                    'invalid-braiding': 'DISPROVED', 'unavailable-runtime': 'UNRESOLVED'}, outcomes
+subprocess.run([sys.executable, '-B', 'cold.py'], check=True,
+               env=dict(os.environ, JULIA_BIN='/unavailable/native-verifier'))
+''')
+        self.files.write('cold.py', '''import json
+from pathlib import Path
+from autotqft.evidence.category_record import reopen
+expected = {'matrix-c2': 'PROVED', 'multiplicity-a4': 'PROVED',
+            'invalid-braiding': 'DISPROVED', 'unavailable-runtime': 'UNRESOLVED'}
+outcomes = {name: reopen(Path(name + '.json')).outcome for name in expected}
+assert outcomes == expected, outcomes
+Path('cold-outcomes.json').write_text(json.dumps(outcomes))
+''')
+        submitted = self.files.run('native-categories', 'verify.py', 3*1024**3, 1)
+        self.addCleanup(lambda: self.files.job(submitted['name'], stop=True)
+                        if self.files.job(submitted['name'])['status'] not in local.TERMINAL else None)
+        deadline = time.monotonic()+180
+        while time.monotonic() < deadline:
+            result = self.files.job(submitted['name'])
+            if result['status'] in local.TERMINAL:
+                break
+            time.sleep(.1)
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(json.loads((self.workspace/'cold-outcomes.json').read_text()),
+            {'matrix-c2': 'PROVED', 'multiplicity-a4': 'PROVED',
+             'invalid-braiding': 'DISPROVED', 'unavailable-runtime': 'UNRESOLVED'})
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Actual macOS confinement')
+    def test_runner_stop_reaches_single_and_batch_native_verification(self):
+        checkout = Path(__file__).resolve().parents[2]
+        self.files.write('native-wait', '#!' + sys.executable + '\n' + f'''import json, os, time
+from pathlib import Path
+marker = Path({str(self.workspace/'native-pid.json')!r})
+marker.with_suffix('.tmp').write_text(json.dumps(
+    {{'pid': os.getpid(), 'parent': os.getppid(), 'group': os.getpgrp()}}))
+marker.with_suffix('.tmp').replace(marker)
+time.sleep(30)
+''')
+        (self.workspace/'native-wait').chmod(0o700)
+        self.files = Files({**self.config, 'read_paths': [str(checkout/'prototype')],
+            'environment': {**self.config['environment'], 'PYTHONPATH': str(checkout/'prototype'),
+                'TMPDIR': str(self.workspace), 'JULIA_BIN': str(self.workspace/'native-wait'),
+                'JULIA_VERIFY_PROJECT': str(self.workspace)}})
+        for mode in ('single', 'batch'):
+            with self.subTest(mode=mode):
+                self.files.write(mode + '.py', '''from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
+from autotqft.verification.category_test import matrix_c2, input_bytes
+raw = input_bytes(matrix_c2())
+''' + ('''verify_record(raw, braided=True, new_session=False)
+''' if mode == 'single' else '''with CategoryVerificationSession(new_session=False) as session:
+    session.verify_many([raw], braided=True)
+'''))
+                marker = self.workspace/'native-pid.json'
+                submitted = self.files.run(mode, mode + '.py', 128*1024**2, 1)
+                native = None
+                owned = []
+                try:
+                    deadline = time.monotonic()+15
+                    while not marker.exists() and time.monotonic() < deadline:
+                        time.sleep(.02)
+                    self.assertTrue(marker.exists(), self.files.job(submitted['name']))
+                    native = json.loads(marker.read_text())
+                    owned = [psutil.Process(native[key]) for key in ('pid', 'parent')]
+                    facts = self.files.job(submitted['name'])
+                    self.assertEqual(native['group'], facts['driver']['pid'])
+                    self.assertEqual(os.getpgid(native['parent']), native['group'])
+                    self.files.job(submitted['name'], stop=True)
+                    while time.monotonic() < deadline:
+                        facts = self.files.job(submitted['name'])
+                        if facts['status'] == 'stopped' and not facts['resources_held']:
+                            break
+                        time.sleep(.02)
+                    self.assertEqual(facts['status'], 'stopped', facts)
+                    self.assertFalse(facts['resources_held'], facts)
+                    for process in owned:
+                        self.assertTrue(not process.is_running() or
+                                        process.status() == psutil.STATUS_ZOMBIE)
+                finally:
+                    self.files.job(submitted['name'], stop=True)
+                    # A failed regression must not leave its deliberately slow
+                    # transport control running outside the runner's group.
+                    for process in owned:
+                        try:
+                            process.kill()  # psutil checks the original PID identity.
+                        except psutil.NoSuchProcess:
+                            pass
+                    marker.unlink(missing_ok=True)
 
     def test_linux_waiting_threads_are_applied_at_actual_start(self):
         launcher = linux_arguments_fixture(self.root)

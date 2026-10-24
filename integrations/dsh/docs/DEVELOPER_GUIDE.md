@@ -421,16 +421,17 @@ tool), then:
   the canary, any tool outside the allowlist, and any verb above its
   program's firewall class;
 - admits a `propose` call only within the run's remaining proposal slots
-  (`slots`, the task's slot count from `AUTOTQFT_SLOTS`; the largest verb
-  `slots` maximum is the fallback) and charges it on `tools/result` for the
+  when explicitly configured (`slots` from `AUTOTQFT_SLOTS`); omission adds no
+  total count limit. It charges each admitted call on `tools/result` for the
   candidates the worker wrote, or the explicit `slots_charged` returned for
   method experiments, including nonresults. A pre-admission refusal spends no
   slot; a failed admitted experiment is not a free attempt;
-  with an `autotqft-dsh-allocation@v1` document (`allocation`) it also caps
+  with an `autotqft-dsh-allocation@v1` document (`allocation`, requiring an
+  explicit total slots allowance) it also caps
   deterministic and model-selected proposals separately (a call is model
   selection when any argument is an array);
 - charges `validate` calls against the validation budget
-  (`maxValidationRequests`, default one per slot) and denies beyond it as
+  (`maxValidationRequests`, independent and absent by default) and denies beyond it as
   `budget_exhausted`, recording the refused candidate id;
 - in `ask` mode (browser surface) returns `ask` for `validate`, which dsh
   routes to the approval panel;

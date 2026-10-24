@@ -59,11 +59,13 @@ provide is accepted only together with `--dsh-patch`, whose overlay must
 register the adapter.
 
 **Every `propose` after the first is denied `budget_exhausted` although no
-candidate was written.** Before decision 72 the proposal budget was charged
-when a call was admitted, so a malformed first call spent the run's slots;
-the policy now charges on the tool result for the candidates the worker
-wrote. An empty `matrix_codes`/`parameter_codes`/`pairs` list means
-deterministic enumeration (decision 72).
+candidate was written.** Inspect the explicitly selected `--slots`/allocation
+and the Worker's retained settlement. An admitted method experiment counts
+even if it returns a report or a nonresult rather than a category; a refusal
+before admission does not count. An omitted total allowance is `null` and must
+not reject a later call because a per-call batch maximum was reached. Validation
+has its own optional limit, not one request per proposal. Do not create cosmetic
+method versions to work around a caller-selected run allowance.
 
 **`patch: name mismatch for <row> ... skipping`** in the boot output. A
 non-insert patch row named a different plugin than the row it targets; dsh

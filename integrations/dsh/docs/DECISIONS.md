@@ -153,6 +153,12 @@ edited. The repository-level acceptance is
 |---|---|---|---|
 | 103 | Remove the extra method/version/per-version experiment quotas; existing run allocations, execution grants and explicit withdrawal remain. This supersedes the per-version budget in 89. List the existing run index once, inspect selected source/feedback on demand, and keep explanatory notes separate from execution inputs. Scientific reuse does not require a changed source or a dedicated memory/continuation demonstration. | theory implementation of the current user directive | cosmetic revisions to reset quotas; catalogue-wide source parsing; missing narrative as an execution veto; a compulsory common agent architecture |
 
+## 2026-10-24
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 104 | Following the project-scope research-entry audit (#518), omitted total experiment and validation allowances impose no count cap. Explicit finite allowances remain independently enforced; allocation splitting requires an explicit total. Per-call batch bounds do not become run budgets, and admitted report-only work remains counted. This supersedes the implicit default/fallback and one-validation-per-slot portions of 72, not execution grants or source-blind isolation. The source-blind category roster is one exposure of the package; ordinary-file and external direct-tool research remain valid alternatives. | theory implementation under review | invisible four-attempt stopping; a per-call schema maximum as research policy; profile restrictions presented as the whole framework |
+
 ## Open
 
 None.

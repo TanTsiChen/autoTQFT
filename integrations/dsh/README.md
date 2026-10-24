@@ -207,9 +207,21 @@ node packages/bundle/lib/launch.js --mode run --program finite-symmetry \
 ```
 
 Category runs require an explicit question; the closed calibration's
-`--s1-task` switch is rejected. `--slots` sets the run's proposal budget (default 4), and
-`--allocation <file>` applies an `autotqft-dsh-allocation@v1` split written
-by `scripts/dsh_allocation_controller.py`.
+`--s1-task` switch is rejected. `--slots` optionally sets a total experiment
+allowance; omission imposes no total count limit. The policy's optional
+`maxValidationRequests` setting independently limits verification/comparison
+requests, not one request per proposal. Per-call bounds and execution grants
+still apply. Both omitted limits are recorded as `null`, not as a zero budget
+or a scientific denominator. `--allocation <file>` selects an
+`autotqft-dsh-allocation@v1` split written by
+`scripts/dsh_allocation_controller.py` and requires an explicit total `--slots`.
+
+This category profile retains its source-blind, programme-tool exposure; it is
+not a universal research entrance. Ordinary-file research or an external host
+can directly use the independent theory package with selected inputs/runtimes.
+Literature-informed research needs an authorized literature-capable host or
+supplied sources; a missing search tool is not evidence of novelty. Do not
+silently open a source-blind profile or funnel every method through its catalogue.
 
 The launcher creates a fresh `DSH_HOME` under the run root, installs the
 bundle into the profile with startup-only patches, copies the selected program

@@ -105,13 +105,16 @@ def native_check(raw, *, braided, dependent, environment, source_root=None,
 
 
 def verify_record(raw, *, braided, fusion_parent=None, environment=None,
-                  deadline=None, progress=None, splitting_basis=None, coefficient_coordinates=None,
+                  deadline=None, progress=None, new_session=True,
+                  splitting_basis=None, coefficient_coordinates=None,
                   near_group_source=None):
     """Execute once on retained source and return a complete scientific record.
 
     Source/transport failures raise operational exceptions, not input rejection.
     The deadline covers the entire child process, including input algebra. The
     parent is read once by that process; retaining the result never reruns math.
+    Inside an owning command runner, use new_session=False so its stop reaches
+    the proof process and native children. Standalone calls own their group.
     """
     from autotqft.evidence.category_record import CategoryRecord
     if not isinstance(raw, bytes) or type(braided) is not bool:
@@ -137,7 +140,7 @@ def verify_record(raw, *, braided, fusion_parent=None, environment=None,
                    "NFR" if braided else "NF", str(_REPO),
                    "" if deadline is None else str(deadline)]
         process = PROCESS.capture_process(command, repo=root, environment=env,
-            deadline=deadline, observe_stderr_line=progress)
+            deadline=deadline, observe_stderr_line=progress, new_session=new_session)
     if process.returncode:
         raise RuntimeError("category proof execution failed: " +
                            PROCESS.process_failure_detail(process.returncode, process.stderr))
@@ -302,10 +305,13 @@ class CategoryVerificationSession:
     Each batch returns all records in input order or fails without publishing a
     prefix. No verdict is carried across batches; all F and R checks run. The
     native kernel may share the exact N check within a single batch only.
+    Set new_session=False when an external runner owns termination of this
+    entire foreground command, as with verify_record.
     """
 
-    def __init__(self, *, environment=None):
+    def __init__(self, *, environment=None, new_session=True):
         self.environment = dict(os.environ if environment is None else environment)
+        self.new_session = new_session
         self.stack = ExitStack()
         self.worker = None
         self.closed = False
@@ -329,7 +335,7 @@ class CategoryVerificationSession:
                 env = dict(self.environment, PYTHONPATH=str(self.root / "prototype"),
                            PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(self.root))
                 self.worker = _LineWorker([sys.executable, "-B", "-m", "autotqft.backends.category_execution",
-                    "worker", str(_REPO)], root=self.root, environment=env, new_session=True)
+                    "worker", str(_REPO)], root=self.root, environment=env, new_session=self.new_session)
             with tempfile.TemporaryDirectory(prefix="batch-", dir=self.root) as temporary:
                 path = Path(temporary)
                 for ordinal, raw in enumerate(inputs):

@@ -133,6 +133,22 @@ locally qualified research source, not core adoption, independent review,
 new-category/UMTC discovery, a general R solver or measured whole-path speedup.
 Only source and a compact result remain; temporary duplicate proofs are removed.
 
+The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding-2026-10-22.md#no-supplied-r-feasibility-study--23-october)
+finds four fixed-basis complete R candidates from N/F alone on known
+Rep(A4), rank four with multiplicity two. Each passes independent complete
+N/F/R verification and cold export; incompatible R is rejected. Exact affine
+elimination reduces nine seed variables to seven and 68 equations to 38;
+sparse solving avoids dense multivariate conversion. The [number-field correction](docs/reports/theory-generator-braiding-2026-10-22.md#number-field-solving-correction--23-october)
+also preserves exact coefficients through root extraction: on known gauged C3,
+nine forward candidates yield three full proofs/cold exports and six hexagon
+rejections. All 24 focused controls pass. The representation cost and field
+boundary are tracked in #505/#509. The rank-eleven probe remains unfinished
+and has no affine reduction. This is experimental method source, not a
+new-category result, a general R solver or core adoption. Two independent
+reviews of corrected PR #506 source `b25bd06d1` pass, including both actual
+native-verifier/cold-export consumers; publication and core adoption remain
+distinct responsibilities.
+
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.
 Known rank-11/multiplicity-three controls recover all 2,408 F from 676 seeds,

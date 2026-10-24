@@ -147,3 +147,231 @@ The method is usable as ordinary experimental source; it is not installed as
 an automatic braiding route. The next choice must assess actual research value
 and dependencies, not automatically enlarge this known control or promise that
 generator seeds exist for a desired UMTC. A complete F input remains required.
+
+## No-supplied-R feasibility study — 23 October
+
+After receiving main `1e3790a83b8`, the next finite question is **finding**
+compatible seeds, rather than propagating supplied answers. This addresses a
+missing step in the previous method; it is selected over another known-category
+tail expansion, interpreter extension or prompt-only #426 experiment. The
+study does not install a route or impose an agent research plan.
+
+The experimental [seed search](evidence/generator-braiding-2026-10-22/seed_search.py)
+composes existing exact arithmetic, generator reconstruction and hexagon terms.
+It receives only N/F (omitted or empty R), introduces all generator-side R
+coordinates as unknowns, and substitutes their forced polynomial extensions
+into every forward hexagon. Fixed F inverses introduce no seed-dependent poles.
+Exact polynomial solving produces candidates, not acceptance. Singular roots,
+the other hexagon and F validity are still the complete verifier's obligations.
+A positive-dimensional or unfinished solve is not a nonexistence conclusion.
+
+On the known rank-four, multiplicity-two Rep(A4) control, nine unknown seeds
+determine fifteen R coordinates. The 178 forward rows reduce to 68 distinct
+nonzero polynomials. Exact elimination gives four candidate presentations in
+5.164 s. In the recorded seed order, the solution is
+`r0=r1=1`, `r2=r3=r4=r6*r7`, `r5=r8=0`, `r6^2=r7^2=1`.
+No pre-existing R values enter that solve. These are four fixed-basis solutions,
+not four proved inequivalent categories, new UMTCs or a novelty result.
+
+Four focused tests check both complete hexagon orientations, the entire
+solution set after a non-diagonal basis change, missing F, refusal of supplied
+R answers and exact extension of a rational input field to the semion roots
+`+i/-i`. The independent [consumer](evidence/generator-braiding-2026-10-22/seed_search_test.py)
+proves complete N/F once and binds each of the four complete R verifications
+to that same positive parent. All four N/F/R products pass the native verifier
+and cold export, with subprocess creation forbidden during reading. Altering
+one still-invertible R channel is independently rejected at a matrix hexagon.
+The complete consumer takes 92.072 s, with 114,081,792 B peak parent RSS; native
+child peak is not separately measured. This is not a whole-path speedup comparison.
+The final combined selection passes all twelve new/existing controls in 23.489 s.
+The bounded common development suite, lifecycle/reference checks and diff
+checks pass; a full release suite and live-model research were not rerun.
+An initial consumer draft omitted the required empty `R` object from canonical
+NF input and was refused at intake. The driver now supplies `R: {}`; no core
+schema or scientific acceptance rule was weakened to accommodate it.
+
+A separate rank-eleven, multiplicity-three Rep(H27) probe constructs all 132
+R expressions from 26 unknown seeds in 16.603 s. It forms 2,835 forward rows,
+805 distinct polynomials, by 32.515 s. Its one-off 45-second exploratory limit
+expires during Gröbner elimination, at 228,147,200 B peak parent RSS. This does
+not prove infeasibility, absence of braidings or a verifier defect. It identifies
+the unsolved stage; the arbitrary exploratory limit is not a production policy.
+No original research pool or remote job was restarted.
+
+The [compact result](evidence/generator-braiding-2026-10-22/seed-search-result.json)
+retains the actual checks, equation counts and limits. Replay with the existing
+configured environment and the earlier directory on `PYTHONPATH`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v seed_search_test controls
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --consumer
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --scale-probe
+```
+
+The finite study closes at this capability/limit, not at a high-rank completion
+claim. Retain the small research sources/result; temporary duplicate records
+are removed on success or failure. No permanent known-category DB copy is added.
+Independent review/publication remains pending. Before any larger solve,
+compare useful exact constraint reductions or a different input against the
+known-family value and cost; do not automatically enlarge this benchmark or
+promote the experimental solver into the core. #426/#352 and downstream
+receiving keep their existing scopes.
+
+## Exact reduction and sparse solving review — 23 October
+
+The follow-up reviewed the complete seed-search chain, rather than increasing
+the previous time limit. An interrupted diagnostic located a concrete cost in
+the initial implementation: conversion of the sparse 26-variable equations
+to SymPy's recursive dense `Poly` representation, before the actual basis
+algorithm. The earlier phrase "during Gröbner elimination" names the caller
+stage, not evidence that the basis algorithm itself consumed that probe.
+This experimental representation cost is tracked in
+[#505](https://github.com/TanTsiChen/autoTQFT/issues/505); its closure does not
+claim that rank-eleven completion is solved.
+
+The experimental method now retains sparse polynomials through the existing
+SymPy Gröbner and FGLM algorithms. Before that solve, exact RREF eliminates
+available affine equations and substitutes their expressions into **every**
+remaining equation. It repeats only when substitution exposes more linear rows.
+All original seeds have a retained reconstruction map. Division uses nonzero
+coefficient-field constants, never unknown values; no root branch is discarded.
+No parallel solver, core interface, validity owner or automatic research route
+is added. Finite-root extraction still uses the existing strict SymPy solver;
+unsupported roots or unfinished solving remain nonresults.
+
+On the same Rep(A4) N/F input, this reduces nine seed variables to seven and
+68 equations to 38. A sequential before/after replay of the original
+`7597b8948` method and the revised method takes 5.083 s and 2.814 s respectively.
+The four complete R solution sets agree exactly, including zero coordinates.
+This is one measured search-stage comparison, not a whole research/verifier
+speedup or evidence of novelty. The earlier raw result remains unchanged.
+
+The rank-eleven case does **not** admit that affine reduction. Its 805 sparse
+equations contain 5,809 monomials with maximum degree six; the maximum
+degrees of individual equations are two through six. Ordering monomials by
+decreasing total degree and row-reducing the full coefficient matrix gives
+rank 692 and **zero** rows of degree at most one (diagnostic total 31.890 s).
+Thus even constant linear combinations do not expose an affine constraint.
+This does not rule out nonlinear ideal consequences or other mathematics.
+The sparse Gröbner probe still stops at its original 45-second limit after
+equation formation at 30.168 s and affine inspection at 30.565 s; peak parent
+RSS is 240,828,416 B. No rank-eleven root or completion has been obtained.
+
+Five added exact controls compare original and reduced ideals, test newly
+linear constraints, inconsistency, full determination, free variables,
+algebraic coefficients and both branches of a zero product. A 32-variable
+control forbids dense polynomial conversion during affine elimination.
+The first combined seventeen tests pass in 20.109 s. Additional caller controls
+exercise finite, free, affine-inconsistent and nonlinear-inconsistent systems,
+and preserve unsupported root extraction as an error, not a false refutation.
+The final combined nineteen tests pass in 24.710 s.
+
+The actual revised consumer verifies N/F once, then all four complete R results
+against that exact parent. Each passes both native matrix hexagons on 94
+path-space blocks; all four cold exports preserve complete N/F/R with subprocess
+creation forbidden. An altered invertible R channel is rejected at
+`matrix hexR (1p,3,3,1) entry (1,1)`. The whole consumer takes 86.203 s with
+111,624,192 B peak parent RSS; this separate run is not a controlled speedup of
+verification. Temporary duplicate proofs are removed. The common development
+suite passes. No complete release suite, live-agent experiment or new remote
+job ran, and `prototype`, `integrations` and `harness` remain identical to the
+received main. This is the author's self-review, not independent approval.
+
+The finite endpoint remains method review and measured limits, not resolving
+the known rank-eleven family. Do not start a longer solve automatically or
+install this experimental source into the maintained core. A next scientific
+choice needs a substantive new input or a justified nonlinear reduction;
+independent review/publication and the existing #426/#352 duties are separate.
+
+## Isolated seed-study publication — 23 October
+
+This follow-up is isolated from the accumulated theory branch on received main
+`1e3790a83`. The first publication commit `7597b8948` retains the original
+seed-search source for the before/after comparison; the second carries the
+exact reduction and sparse-solving correction. The final mathematical source
+and controls match the locally qualified correction. No maintained core,
+adapter, runtime, scheduler, interpretation contract or existing DB changes.
+
+On this publication checkout, the original twelve controls pass in 22.833 s
+and the corrected nineteen controls pass in 22.245 s. The corrected actual
+consumer passes again in 88.135 s (search 2.875 s, peak parent RSS 111,935,488 B):
+one complete N/F proof, four complete R proofs bound to it, exact cold exports
+with subprocess creation forbidden, and the adverse matrix-hexagon rejection.
+Temporary duplicate proof records are removed. These are repeatability checks,
+not independent review or a controlled whole-path performance comparison.
+The common development gate, 83 registered reference checks, lifecycle, changed
+documentation links/stale paths and outbound privacy review pass. The ordinary
+push hook checks the final committed head separately. No longer rank-eleven
+solve, full release suite, new model session or remote computation was run.
+Review and merge remain separate; #505 closes only the representation defect,
+not the unsolved rank-eleven case or the broader #426/#352 work.
+
+## Number-field solving correction — 23 October
+
+Independent review of PR #506 found [#509](https://github.com/TanTsiChen/autoTQFT/issues/509):
+the existing gauged C3 input, represented with matrix coordinates over Q(i),
+passes the complete verifier but the experimental seed search raises
+`NotInvertible: zero divisor` during FGLM. The caller uses SymPy 1.14's
+domain coefficients; its FGLM pivot test compares an algebraic-field element
+with Python `0`, which does not recognize that domain's zero. A small
+two-variable cubic control reproduces the rational/algebraic-field difference.
+This is a seed-solving failure, not a false category rejection or a defect in
+the unchanged complete verifier.
+
+Tracing the whole path found an adjacent boundary: bypassing only FGLM reaches
+root extraction, but opaque `AlgebraicNumber` coefficients can leave `re`/`im`
+expressions that the subsequent exact common-field construction cannot accept.
+The correction therefore uses existing sparse lexicographic solving directly
+for algebraic coefficient fields, while retaining the tested rational
+grevlex/FGLM path. One exact expression conversion exposes embedded coefficients
+both in the root equations and in the original-variable reconstruction map.
+It performs no numerical approximation and preserves the selected embedding.
+Strict root extraction, all equations, the full original-variable lift and
+the final complete verification remain required. Unsupported roots still raise
+a nonresult; they are not converted to an empty solution set or nonexistence.
+No external package is patched, no algorithm is privately copied, and no
+version lock or second acceptance path is added. The algebraic-field lex route
+is not claimed to be efficient for every larger system.
+
+The prior nineteen tests included algebraic affine reduction and a rational
+input extending to semion roots, but lacked this end-to-end gauged-field input.
+Rep(A4) itself also uses an algebraic field: its earlier successful pivot
+pattern did not qualify FGLM for all algebraic inputs. Five added controls
+cover the actual C3 search, changed generators, a conjugate coefficient
+embedding, unsupported field root extraction, and exact equation/lift
+conversion for real and complex coefficients. All **24** focused tests pass
+in 17.891 s. An inspection of the nearby maintained and experimental solving
+paths found no other direct FGLM caller needing this correction.
+
+The actual gauged C3 consumer starts from complete N/F with no supplied R.
+It obtains nine forward candidates in 0.148 s; complete native verification
+accepts exactly three and rejects the other six at the reverse hexagon.
+All three positives bind to the same verified N/F parent, check both hexagons
+on 27 path-space blocks and cold-export the identical complete N/F/R while
+subprocess creation is forbidden. The original known braiding is retained.
+Total consumer time is 164.354 s, with 94,453,760 B peak parent RSS. These are
+known-category controls, not nine complete categories or a novelty claim.
+
+The A4 consumer also passes after the correction: four full R proofs, each
+with 94 hexagon path-space blocks, exact cold exports and the unchanged
+corrupted-invertible-R rejection. Its total time is 89.263 s (search 2.907 s;
+99,827,712 B peak parent RSS). A separate sequential comparison with reviewed
+source `bbed21d4e` gives exactly the same complete four-candidate set; search
+times are 3.011 s and 2.946 s. The lex basis now has seven elements instead of
+the earlier grevlex basis's ten. The native consumers ran concurrently; these
+observations do not establish a controlled whole-path speedup, and native
+child peak memory was not separately measured.
+
+Replay using the earlier `PYTHONPATH` and configured native environment:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v seed_search_test controls
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --field-consumer
+"$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py --consumer
+```
+
+Temporary proofs are removed on success or failure; the earlier recorded
+result and original DBs are unchanged. This correction remains confined to
+experimental source and its checks. It does not extend the rank-eleven solve,
+adopt the method into the core, launch a new agent or remote job, or qualify a
+release. Independent review of the corrected head and merge remain separate.

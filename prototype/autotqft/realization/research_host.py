@@ -134,22 +134,28 @@ def retain_candidate(root, candidate):
         materials.retain(root, ref['resource'], raw)
 
 
+def runtime_locations(runtime):
+    """Bind operator paths before an invocation changes the working directory."""
+    result = dict(runtime)
+    for key in ('read_paths', 'runtime_paths'):
+        result[key] = [str(Path(p).resolve()) for p in runtime[key]]
+    if 'pool' in runtime:
+        result['pool'] = str(Path(runtime['pool']).resolve())
+    # Dereferencing a venv's executable can silently select system Python.
+    result['python'] = os.path.abspath(runtime['python'])
+    if sys.platform == 'linux' or 'bubblewrap' in runtime:
+        launcher = runtime.get('bubblewrap', 'bwrap')
+        if launcher is not None and not os.path.dirname(launcher):
+            launcher = shutil.which(launcher)
+        result['bubblewrap'] = None if launcher is None else str(Path(launcher).resolve())
+    return result
+
+
 class Host:
-    def __init__(self, runtime, *, launch=None):
-        self.runtime = dict(runtime)
-        # Local paths acquire their meaning at this entry, before an invocation
-        # changes cwd. Episodes retain these locations for later continuation.
-        for key in ('read_paths', 'runtime_paths'):
-            self.runtime[key] = [str(Path(p).resolve()) for p in runtime[key]]
-        if 'pool' in runtime:
-            self.runtime['pool'] = str(Path(runtime['pool']).resolve())
-        # Dereferencing a venv's executable can silently select system Python.
-        self.runtime['python'] = os.path.abspath(runtime['python'])
-        if sys.platform == 'linux' or 'bubblewrap' in runtime:
-            launcher = runtime.get('bubblewrap', 'bwrap')
-            if launcher is not None and not os.path.dirname(launcher):
-                launcher = shutil.which(launcher)
-            self.runtime['bubblewrap'] = None if launcher is None else str(Path(launcher).resolve())
+    def __init__(self, runtime, *, comparison_runtime=None, launch=None):
+        self.runtime = runtime_locations(runtime)
+        self.comparison_runtime = (None if comparison_runtime is None
+                                   else runtime_locations(comparison_runtime))
         self.launch = launch or self.launch_native
         self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
         self._lock_fd = None
@@ -218,10 +224,15 @@ class Host:
                 with path.open('xb') as stream:
                     stream.write(materials.data(raw))
                 settings[name] = {'kind': kind, **selected_file(path)}
+        comparison = {}
+        if self.comparison_runtime is not None:
+            store(root / 'comparison-runtime.json', self.comparison_runtime)
+            comparison['comparison_runtime'] = selected_file(root / 'comparison-runtime.json')
         store(root / 'episode.json', {'candidate': candidate['reference'],
             'category_root': str(Path(category_root).resolve(strict=True)),
             'inputs': text_files(inputs), 'history': history,
-            'checks': [selected_file(p) for p in checks], 'lattice_settings': settings})
+            'checks': [selected_file(p) for p in checks], 'lattice_settings': settings,
+            **comparison})
         # Runtime paths and credentials never enter scientific products or prompts.
         store(root / 'runtime.json', self.runtime)
         return root
@@ -249,6 +260,10 @@ class Host:
         return None
 
     def _files_role(self, root, role, reads, prompt):
+        runtime = (self.comparison_runtime if role == 'comparison' and self.comparison_runtime is not None
+                   else self.runtime)
+        review_seconds = (self.review_seconds if runtime is self.runtime else
+                          research_invocation.interval(runtime.get('review_interval_seconds', 300)))
         receipt = root / (role + '-report.json')
         if receipt.exists():
             result = json.loads(receipt.read_bytes())
@@ -277,7 +292,7 @@ class Host:
             context = file_context(previous)
             handoff = next((p / 'pending.json' for p in reversed(previous)
                             if (p / 'pending.json').is_file()), None)
-            pending = None if handoff is None else research_invocation.read_pause(handoff, self.review_seconds)
+            pending = None if handoff is None else research_invocation.read_pause(handoff, review_seconds)
             # A pause can outlive a caller that exits before checkpointing.
             # Honor the latest committed time before launching another model.
             if (pending is not None and handoff.parent == context
@@ -289,9 +304,9 @@ class Host:
                 prompt = ('Continue the same research task with your retained conversation. '
                           'Inspect current original job output and act on the next unresolved question. '
                           'Earlier observations remain dated evidence, not the current job state.')
-            config = {**self.runtime, 'workspace': str(workspace),
-                      'review_interval_seconds': self.review_seconds,
-                      'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
+            config = {**runtime, 'workspace': str(workspace),
+                      'review_interval_seconds': review_seconds,
+                      'read_paths': [*runtime['read_paths'], *map(str, reads)]}
             while True:
                 grants = root / (run.name + '-grants.json')
                 if not grants.exists():
@@ -346,7 +361,7 @@ class Host:
             result, disposition = research_invocation.invoke(run,
                 lambda: self.launch('research-files', grants, run, prompt=prompt,
                                     **({'resume': context} if context is not None else {})),
-                lambda: read_delivery(run / 'delivered.json'), self.review_seconds)
+                lambda: read_delivery(run / 'delivered.json'), review_seconds)
             if disposition['status'] != 'delivered':
                 return {**disposition, 'stage': role}
         else:
@@ -419,6 +434,11 @@ class Host:
         # explicitly replace only the transport, retaining its original route.
         if not continuing_grants(json.loads((root / 'runtime.json').read_bytes()), self.runtime):
             raise ValueError('Continue with the episode original runtime grants.')
+        selected_comparison = selection.get('comparison_runtime')
+        if ((selected_comparison is None) != (self.comparison_runtime is None)
+                or (selected_comparison is not None and not continuing_grants(
+                    json.loads(checked_file(selected_comparison).read_bytes()), self.comparison_runtime))):
+            raise ValueError('Continue with the episode original comparison runtime grants.')
         candidate = study_handoff.selected_proposal(selection['candidate'],
             category_root=selection['category_root'],
             read=lambda ref: materials.select(root / 'candidate', ref['resource'], ref))
@@ -548,6 +568,7 @@ def main():
     start.add_argument('--continue-research', help='Previous caller output at an allocation boundary; explicitly grant additional work while preserving its latest decision, candidate and blind study history.')
     parser.add_argument('--category-root', required=True)
     parser.add_argument('--runtime', required=True, help='Local research-files grants without workspace; never commit credentials.')
+    parser.add_argument('--comparison-runtime', help='Optional separate research-files grants for target-aware comparison; retain the same selection on re-entry.')
     parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')
     parser.add_argument('--max-studies', type=int, required=True, help='Additional episodes, not a scientific criterion.')
     parser.add_argument('--max-check-rounds', type=int, default=1)
@@ -567,7 +588,8 @@ def main():
     if min(args.max_studies, args.max_check_rounds, args.max_research_rounds) < 0:
         parser.error('Research allocations must be nonnegative; they are not scientific stopping rules.')
     root.mkdir(parents=True, exist_ok=False)
-    host = Host(json.loads(Path(args.runtime).read_bytes()))
+    host = Host(json.loads(Path(args.runtime).read_bytes()), comparison_runtime=(
+        None if args.comparison_runtime is None else json.loads(Path(args.comparison_runtime).read_bytes())))
     history = []
     selected = None
     question, question_subject = None, None

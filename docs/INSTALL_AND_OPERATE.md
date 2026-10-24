@@ -3201,7 +3201,9 @@ new execution cannot discover a replacement in the research directory. Missing
 confinement still permits existing-file, report and job inspection. For
 `research_host` continuation from another directory, use the episode's saved
 `runtime.json` as `--runtime`. Its resolved locations preserve the original
-workspace, inputs and execution pool.
+workspace, inputs and execution pool. If the episode selected a separate
+comparison runtime, also pass its saved `comparison-runtime.json` as
+`--comparison-runtime`; both selections are checked before continuing work.
 
 The selected Python environment can use `.pth` files, editable installs or
 native libraries outside its own prefix, including symlink targets. Grant those
@@ -3515,6 +3517,28 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
+
+`--runtime` supplies the numerical role's ordinary-file grants. By default the
+comparison uses that runtime with its own local workspace and additional
+target read grants. Select `--comparison-runtime <local-config.json>` (or
+`Host(runtime, comparison_runtime=...)`) when comparison needs a different
+file owner or environment. For example, remote blind numerical research can
+deliver its completed text locally, followed by local target-aware comparison
+of those original reports. The separate comparison configuration contains the
+same ordinary-file grant fields; it applies only to comparison. Each role keeps
+its own invocation grants, workspace, reports and review interval. A failed
+comparison resumes without another numerical solve or changes to numerical
+permissions. Re-entry must retain both runtime selections; an explicitly
+qualified transport replacement follows the existing owner-handoff rules.
+
+A remote owner enforces its own grants. Additional local read paths do not
+change them. Keep numerical remote grants target-blind; granting the target to
+a shared remote owner exposes it to every role using that owner. Separate
+remote comparison requires its own prepared workspace, read grants and staged
+original inputs. This option does not deploy environments, transfer inputs or
+add PBS scheduling. Local comparison can read already received text without
+copying state arrays or exposing the target to numerical research.
+
 At a completed caller's explicit study/research/check limit, use
 `--continue-research <previous-output>` instead. The new explicit allowances are
 additional work, not a reset of the scientific inquiry. This entry reads the

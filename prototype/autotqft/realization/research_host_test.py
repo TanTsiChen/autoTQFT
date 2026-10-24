@@ -297,6 +297,148 @@ class ResearchHostTest(unittest.TestCase):
             self.assertNotIn('pool', grants)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
+    def test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(self):
+        remote_workspace = self.root/'remote-workspace'; remote_workspace.mkdir()
+        remote_inputs = self.root/'remote-inputs'; remote_inputs.mkdir()
+        owner_path = self.root/'remote-owner.json'
+        endpoint = ['/usr/bin/env', 'PYTHONPATH='+str(REPO/'prototype'),
+                    'PYTHONDONTWRITEBYTECODE=1', sys.executable, '-B',
+                    str(REPO/'integrations/dsh/research_files.py'), str(owner_path)]
+        owner = {**self.runtime, 'python': sys.executable, 'workspace': str(remote_workspace),
+                 'read_paths': [str(remote_inputs)]}
+        owner_path.write_text(json.dumps(owner))
+        remote = {'workspace': str(remote_workspace), 'read_paths': owner['read_paths'], 'command': endpoint}
+        numerical = {**self.runtime, 'python': sys.executable, 'remote': remote,
+                     'review_interval_seconds': 90}
+        comparison = {**self.runtime, 'python': sys.executable, 'review_interval_seconds': 20}
+        self.host = research_host.Host(numerical, comparison_runtime=comparison)
+        root = self.prepare()
+        for path in (root/'input').iterdir():
+            (remote_inputs/path.name).write_bytes(path.read_bytes())
+        target = materials.select(root/'candidate',
+            self.candidate['proposal']['category_resource']['resource']).path
+
+        def call(grants, operation, **arguments):
+            # Actual local adapter and subprocess remote owner; only inference
+            # and the fixture's mathematical reader are substituted.
+            result = subprocess.run([sys.executable, '-B', str(REPO/'integrations/dsh/research_files.py'),
+                str(grants)], input=json.dumps({'operation': operation, 'arguments': arguments}),
+                text=True, capture_output=True, check=False,
+                env={**os.environ, 'PYTHONPATH': str(REPO/'prototype'), 'PYTHONDONTWRITEBYTECODE': '1'})
+            return json.loads(result.stdout)
+
+        observed = []
+        def launch(program, task, run, **options):
+            if program != 'research-files':
+                return self.launch(program, task, run, **options)
+            role = run.name.split('-')[0]
+            observed.append(role)
+            grants = json.loads(task.read_bytes())
+            target_read = call(task, 'read', path=str(target))
+            if role == 'numerical':
+                self.assertEqual(grants['remote'], remote)
+                self.assertEqual(grants['review_interval_seconds'], 90)
+                self.assertIn('error', target_read)
+                self.assertIn('lattice-model@v2', call(task, 'read',
+                    path=str(remote_inputs/'model.json'))['result']['text'])
+            else:
+                self.assertNotIn('remote', grants)
+                self.assertEqual(grants['review_interval_seconds'], 20)
+                self.assertIn('TARGET_CONTEXT', target_read['result']['text'])
+                self.assertIn('Transport only', call(task, 'read',
+                    path=str(root/'numerical/assessment.md'))['result']['text'])
+                # A distinct comparison workspace cannot rewrite the blind result.
+                self.assertIn('error', call(task, 'write',
+                    path=str(root/'numerical/assessment.md'), text='changed'))
+                if observed.count('comparison') == 1:
+                    run.mkdir()
+                    return 17
+            for name, text in [('assessment.md', 'Transport only; no scientific conclusion.\n'),
+                               ('record.json', '{"scope":"transport only"}')]:
+                self.assertIn('result', call(task, 'write', path=name, text=text))
+            delivery = call(task, 'finish', report='assessment.md', files=['record.json'])['result']
+            research_host.store(run/'delivered.json', delivery)
+            return 0
+
+        self.host.launch = launch
+        result = self.host.episode(root, follow=False)
+        self.assertEqual((result['status'], result['stage']), ('stage_incomplete', 'comparison'))
+        originals = {p: p.read_bytes() for p in [owner_path, root/'runtime.json',
+            root/'comparison-runtime.json', root/'numerical-report.json',
+            root/'numerical-0001-grants.json', root/'numerical/assessment.md',
+            root/'hosts/numerical-0001/delivered.json']}
+        args = ['research_host', '--continue-episode', str(root), '--category-root', str(self.category),
+            '--runtime', str(root/'runtime.json'), '--comparison-runtime', str(root/'comparison-runtime.json'),
+            '--output', str(self.root/'continued'), '--max-studies', '0', '--once']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=launch):
+            self.assertEqual(research_host.main(), 0)
+        self.assertEqual(observed, ['numerical', 'comparison', 'comparison'])
+        self.assertEqual(self.calls, ['lattice'])
+        self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
+        self.assertNotIn('comparison', (remote_workspace/'assessment.md').read_text())
+        with patch.object(self.host, 'file_access', side_effect=AssertionError('Already delivered')):
+            self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+        self.assertEqual(observed, ['numerical', 'comparison', 'comparison'])
+
+    def test_comparison_owner_handoff_preserves_blind_originals_and_prepared_grants(self):
+        route = ['/operator/original-comparison']
+        comparison = {**self.runtime, 'remote': {'workspace': '/shared/comparison',
+            'read_paths': ['/shared/comparison-inputs'], 'command': route}}
+        self.host = research_host.Host(self.runtime, comparison_runtime=comparison, launch=self.launch)
+        root = self.prepare()
+        def unavailable(grants):
+            return 'Connection unavailable' if grants.name.startswith('comparison') else None
+        with patch.object(self.host, 'file_access', side_effect=unavailable):
+            self.assertFalse(self.host.episode(root, follow=False)['inference_attempted'])
+        originals = {p: p.read_bytes() for p in [root/'runtime.json', root/'comparison-runtime.json',
+            root/'numerical-report.json', root/'numerical-0001-grants.json', root/'comparison-0001-grants.json']}
+        moved = {**self.host.comparison_runtime, 'remote': {**comparison['remote'],
+            'command': ['/operator/recovered-comparison'], 'previous_commands': [route]}}
+        for changed in (None, {**moved, 'read_paths': [str(self.check)]},
+                        {**moved, 'remote': {k: v for k, v in moved['remote'].items()
+                                             if k != 'previous_commands'}}):
+            host = research_host.Host(self.runtime, comparison_runtime=changed, launch=self.launch)
+            with self.assertRaisesRegex(ValueError, 'original comparison runtime grants'):
+                host.episode(root, follow=False)
+        self.assertEqual(self.calls, ['numerical'])
+        host = research_host.Host(self.runtime, comparison_runtime=moved, launch=self.launch)
+        with patch.object(host, 'file_access', return_value=None):
+            self.assertEqual(host.episode(root, follow=False)['status'], 'feedback_ready')
+        current = json.loads((root/'comparison-0002-grants.json').read_bytes())
+        self.assertEqual(current['remote'], moved['remote'])
+        self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_comparison_selection_cannot_be_added_or_removed_during_reentry(self):
+        root = self.prepare()
+        host = research_host.Host(self.runtime, comparison_runtime=self.runtime, launch=self.launch)
+        with self.assertRaisesRegex(ValueError, 'original comparison runtime grants'):
+            host.episode(root, follow=False)
+        separate = host.prepare(self.root/'separate', self.candidate, None, self.category)
+        (separate/'comparison-runtime.json').unlink()
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            host.episode(separate, follow=False)
+        self.assertEqual(self.calls, [])
+
+    def test_separate_comparison_resolves_paths_without_replacing_venv_entry(self):
+        runtime = self.root/'comparison-environment'; runtime.mkdir()
+        python = runtime/'python'; python.symlink_to(sys.executable)
+        declared = {**self.runtime, 'python': 'comparison-environment/python',
+                    'read_paths': ['check.json'], 'runtime_paths': ['comparison-environment'],
+                    'pool': 'comparison-pool'}
+        with chdir(self.root):
+            host = research_host.Host(self.runtime, comparison_runtime=declared, launch=self.launch)
+        root = host.prepare(self.root/'separate', self.candidate, None, self.category)
+        frozen = json.loads((root/'comparison-runtime.json').read_bytes())
+        self.assertEqual(frozen['python'], str(python))
+        self.assertEqual(frozen['read_paths'], [str(self.check)])
+        self.assertEqual(frozen['runtime_paths'], [str(runtime)])
+        self.assertEqual(frozen['pool'], str(self.root/'comparison-pool'))
+        with chdir(runtime):
+            resumed = research_host.Host(host.runtime, comparison_runtime=frozen, launch=self.launch)
+            self.assertEqual(resumed.episode(root, follow=False)['status'], 'feedback_ready')
+
     def test_relative_runtime_is_bound_before_launch_and_reused_from_another_directory(self):
         # Runtime availability is checked by execution, not by report reuse.
         # Preserve the configured executable even when it is a symlink.

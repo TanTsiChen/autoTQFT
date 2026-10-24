@@ -1602,6 +1602,16 @@ host/invocation tests and the full-chain development selection pass. The
 independently reviewed delivery #422 is merged at `72260feba`; this is entry
 preflight qualification, not a new numerical phase result.
 
+The separate comparison-runtime increment for
+[#540](https://github.com/TanTsiChen/autoTQFT/issues/540) gives the existing Host
+and CLI an explicit comparison file owner while preserving numerical grants,
+jobs and deliveries. Actual file-owner controls cover remote blind reads,
+local target-aware comparison, comparison failure/CLI re-entry, and approved
+comparison transport replacement after a failed access probe. All 71 affected
+Host/grant controls pass after building the native launcher. Independent review,
+main adoption and actual research receiving remain pending; no new solver,
+staging service or scheduling layer is introduced.
+
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator

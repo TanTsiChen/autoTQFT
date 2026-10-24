@@ -1165,6 +1165,51 @@ class FiniteDMRGComposition(unittest.TestCase):
         self.assertEqual(initial.dtype, np.dtype('float64'))
         self.assertEqual(state.dtype, np.dtype('complex128'))
 
+    def test_real_mpo_preserves_complex_finite_bond_trial_states(self):
+        from tenpy.models.spins import SpinChain
+        from tenpy.networks.mps import MPS
+
+        model = SpinChain({'L': 4, 'S': .5, 'Jx': 0., 'Jy': -4., 'Jz': 0.,
+                           'hz': 0., 'bc_MPS': 'finite', 'conserve': None})
+        self.assertEqual(model.H_MPO.dtype, np.dtype('float64'))
+        y = np.array([[0., -1j], [1j, 0.]], dtype=np.complex128)
+        full = np.zeros((16, 16), dtype=np.complex128)
+        for bond in range(3):
+            term = np.ones((1, 1), dtype=np.complex128)
+            for site in range(4):
+                term = np.kron(term, y if site in (bond, bond+1) else np.eye(2))
+            full -= term
+        np.testing.assert_array_equal(full.imag, 0.)
+        self.assertAlmostEqual(eigh(full, eigvals_only=True)[0], -3., places=12)
+        plus_y = np.array([1., 1j], dtype=np.complex128)/np.sqrt(2.)
+        basis = basis_for([2]*4)
+        # Every real product state has <Y_i Y_j> = 0. Complex products can
+        # reach the ground energy; a real entangled state needs bond two here.
+        for dtype, product, cap, expected in (
+                (np.float64, ['up']*4, 1, 0.),
+                (np.complex128, [plus_y]*4, 1, -3.),
+                (np.float64, ['up']*4, 2, -3.)):
+            with self.subTest(dtype=dtype, bond=cap), tempfile.TemporaryDirectory() as temp:
+                initial = MPS.from_product_state(model.lat.mps_sites(), product,
+                    bc='finite', dtype=dtype, unit_cell_width=1)
+                original = dense_mps(initial).copy()
+                options = {'max_sweeps': 6, 'min_sweeps': 1, 'mixer': False,
+                           'diag_method': 'lanczos', 'trunc_params': {'chi_max': cap}}
+                energy, state, _ = mps.solve(model, initial, options=options)
+                self.assertEqual(state.dtype, np.dtype(dtype))
+                self.assertAlmostEqual(energy, expected, places=11)
+                column = dense_mps(state)
+                self.assertAlmostEqual(np.vdot(column, full @ column).real, expected, places=11)
+                np.testing.assert_array_equal(dense_mps(initial), original)
+                path = Path(temp)/'state.h5'
+                mps.save(path, state, basis)
+                loaded, loaded_basis = mps.load(path)
+                self.assertEqual(loaded.dtype, np.dtype(dtype))
+                self.assertAlmostEqual(abs(np.vdot(column, dense_mps(loaded))), 1., places=11)
+                self.assertAlmostEqual(model.H_MPO.expectation_value(loaded).real, expected, places=11)
+                measured = mps.entropy(loaded, loaded_basis, region=[1, 2])['entropy_nats']
+                self.assertAlmostEqual(measured, independent_schmidt(column, basis, [1, 2]), places=11)
+
 
 if __name__ == '__main__':
     unittest.main()

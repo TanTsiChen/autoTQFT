@@ -20,6 +20,19 @@ from pathlib import Path
 from autotqft import dshworker, worker_transport
 original = dshworker.Worker.dispatch
 original_close = dshworker.Worker.close
+original_checkpoint = dshworker.Worker.checkpoint
+original_create_time = worker_transport.psutil.Process.create_time
+def create_time(self):
+    root = Path(os.environ['AUTOTQFT_RUN_ROOT'])
+    if self.pid != os.getpid() and (root/'fail-client-observation').exists():
+        raise worker_transport.psutil.AccessDenied(self.pid)
+    return original_create_time(self)
+worker_transport.psutil.Process.create_time = create_time
+def checkpoint(self):
+    if (self.run_root/'fail-checkpoint').exists():
+        raise OSError('controlled checkpoint failure')
+    original_checkpoint(self)
+dshworker.Worker.checkpoint = checkpoint
 def close(self):
     if (self.run_root/'slow-close').exists():
         (self.run_root/'closing').touch()
@@ -136,6 +149,10 @@ class TransportTest(unittest.TestCase):
         self.assertEqual(reply['state'], 'completed')
         self.assertIn('result', reply['reply'])
         self.assertEqual(self.process.returncode, 0)
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+        self.assertEqual(closure['reason'], 'connection_released')
+        self.assertEqual(closure['connection']['connection'], self.connection)
+        self.assertTrue(closure['connection']['released'])
 
     def test_reconnect_during_computation_keeps_one_writer(self):
         self.submit('one')
@@ -153,6 +170,7 @@ class TransportTest(unittest.TestCase):
         (self.root/'slow-close').touch()
         self.request(action='detach', pid=os.getpid())
         self.until(lambda: (self.root/'closing').exists())
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
         self.connection = 'late-reader'
         self.request(action='attach', pid=os.getpid())
         refused = self.submit('never-dispatched', seconds=0)
@@ -163,6 +181,8 @@ class TransportTest(unittest.TestCase):
         result = self.request(action='status')['result']
         self.assertEqual(result['owner_state'], 'closed')
         self.assertEqual(result['reply'], original)
+        self.assertEqual(json.loads((self.root/'worker/owner.json').read_text())['closure'], closure)
+        self.assertNotEqual(closure['connection']['connection'], self.connection)
 
     def test_replaced_connection_cannot_stop_the_new_connections_operation(self):
         self.submit('original', seconds=1)
@@ -199,6 +219,57 @@ class TransportTest(unittest.TestCase):
         status = self.request(action='status')['result']
         self.assertEqual(status['owner_state'], 'failed')
         self.assertFalse(status['owner_alive'])
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+        self.assertEqual(closure['reason'], 'connection_released')
+        self.assertEqual(closure['cleanup_error'], 'RuntimeError')
+
+    def test_identity_change_retains_the_rejected_client_before_later_attach(self):
+        self.submit('finished', seconds=0)
+        original = self.completed('finished')['reply']
+        with worker_transport.lock(self.root/'worker'):
+            connection = worker_transport.read(self.root/'worker/connection.json')
+            rejected = dict(connection, created_at=connection['created_at']-1)
+            worker_transport.write(self.root/'worker/connection.json', rejected)
+        self.process.wait(timeout=3)
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+        self.assertEqual(closure['reason'], 'client_unavailable')
+        self.assertEqual(closure['connection'], rejected)
+        self.assertEqual(closure['observation'], dict(created_at=connection['created_at'], state='identity_changed'))
+        self.assertIsNotNone(worker_transport.process(connection))
+        self.connection = 'later-reader'
+        self.request(action='attach', pid=os.getpid())
+        self.assertEqual(self.request(action='status')['result']['reply'], original)
+        self.assertEqual(json.loads((self.root/'worker/owner.json').read_text())['closure'], closure)
+        self.assertIn('error', self.submit('never-dispatched'))
+
+    def test_client_observation_failure_retains_its_cause_and_completed_reply(self):
+        self.submit('finished', seconds=0)
+        original = self.completed('finished')['reply']
+        (self.root/'fail-client-observation').touch()
+        self.process.wait(timeout=3)
+        self.assertNotEqual(self.process.returncode, 0)
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'failed')
+        self.assertEqual(status['reply'], original)
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+        self.assertEqual(closure['reason'], 'client_observation_failed')
+        self.assertEqual(closure['error'], 'AccessDenied')
+        self.assertFalse(closure['connection']['released'])
+        self.assertIsNotNone(worker_transport.process(closure['connection']))
+        self.assertIn('error', self.submit('never-dispatched'))
+
+    def test_worker_failure_keeps_the_interrupted_operation_without_a_completed_reply(self):
+        (self.root/'fail-checkpoint').touch()
+        self.submit('unfinished', seconds=0)
+        self.process.wait(timeout=3)
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'failed')
+        self.assertEqual(status['state'], 'interrupted')
+        self.assertNotIn('reply', status)
+        self.assertFalse((self.root/'worker/operations/unfinished.json').exists())
+        closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+        self.assertEqual(closure['reason'], 'worker_failed')
+        self.assertEqual(closure['error'], 'OSError')
 
     def test_closed_record_does_not_claim_process_exit(self):
         self.submit('retained', seconds=0)
@@ -351,6 +422,11 @@ class TransportTest(unittest.TestCase):
             self.assertEqual(result['operation'], 'survivor')
             self.assertEqual(result['reply']['result']['integer'], 59604644775390625)
             self.assertEqual(self.process.returncode, 0)
+            closure = json.loads((self.root/'worker/owner.json').read_text())['closure']
+            self.assertEqual(closure['reason'], 'client_unavailable')
+            self.assertEqual(closure['connection']['pid'], host.pid)
+            self.assertIn(closure['observation']['state'], {'absent', 'zombie', 'not_running'})
+            self.assertFalse(closure['connection']['released'])
         finally:
             if host.poll() is None:
                 host.kill()

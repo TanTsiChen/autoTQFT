@@ -2529,6 +2529,16 @@ The read-only `owner_alive` observation separately reports whether the recorded
 process identity is still alive. A terminal cleanup record alone does not prove
 process exit. Final joining waits for actual exit, including after failed cleanup,
 without replacing that observation with a fixed sleep or a second PID-only check.
+
+The local `worker/owner.json` closure record retains the deciding observation:
+connection release, unavailable client identity, client-observation failure or
+Worker failure. It preserves the connection at that point and distinguishes
+an absent process, a changed creation time, a non-running process and a zombie;
+cleanup failure is recorded separately. A later attach/detach does not replace
+this evidence. These are process observations, not inferred upstream causes or
+scientific conclusions. An absent closure record does not establish a cause;
+a successful fresh invocation cannot establish why an earlier owner closed.
+
 The accounted surface settles accepted work before numerical supervision,
 including follow-up turns, and joins the writer before sealing its manifest.
 If status observation is unavailable it waits rather than freezing a potentially

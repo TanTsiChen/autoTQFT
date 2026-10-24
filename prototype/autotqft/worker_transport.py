@@ -46,14 +46,26 @@ def lock(root):
         yield
 
 
-def process(identity):
+def _observe_process(identity):
+    """Return the original identity check and the observation that decided it."""
+    facts = {}
     try:
         observed = psutil.Process(identity['pid'])
-        if observed.create_time() == identity['created_at'] and observed.is_running() and observed.status() != psutil.STATUS_ZOMBIE:
-            return observed
+        facts['created_at'] = observed.create_time()
+        if facts['created_at'] != identity['created_at']:
+            return None, dict(facts, state='identity_changed')
+        if not observed.is_running():
+            return None, dict(facts, state='not_running')
+        facts['status'] = observed.status()
+        if facts['status'] == psutil.STATUS_ZOMBIE:
+            return None, dict(facts, state='zombie')
+        return observed, dict(facts, state='running')
     except psutil.NoSuchProcess:
-        pass
-    return None
+        return None, dict(facts, state='absent')
+
+
+def process(identity):
+    return _observe_process(identity)[0]
 
 
 def operation_path(root, identifier):
@@ -178,6 +190,7 @@ def serve(worker_factory, run_root):
         current = None
         interruptible = False
         orderly = False
+        closure = None
 
         def interrupt(_signum, _frame):
             nonlocal interruptible
@@ -198,10 +211,22 @@ def serve(worker_factory, run_root):
                     else:
                         if (root/'connection.json').exists():
                             connection = read(root/'connection.json')
-                            if connection['released'] or process(connection) is None:
+                            if connection['released']:
+                                closure = dict(reason='connection_released', observed_at=time.time(), connection=connection)
+                            else:
+                                try:
+                                    client, observation = _observe_process(connection)
+                                except Exception as error:
+                                    closure = dict(reason='client_observation_failed', observed_at=time.time(),
+                                                   connection=connection, error=type(error).__name__)
+                                    raise
+                                if client is None:
+                                    closure = dict(reason='client_unavailable', observed_at=time.time(),
+                                                   connection=connection, observation=observation)
+                            if closure is not None:
                                 # Fence admission before releasing the lock: cleanup
                                 # can take time, but the dispatch loop is finished.
-                                write(root/'owner.json', dict(read(root/'owner.json'), state='closing'))
+                                write(root/'owner.json', dict(read(root/'owner.json'), state='closing', closure=closure))
                                 orderly = True
                                 return 0
                         record = None
@@ -229,17 +254,24 @@ def serve(worker_factory, run_root):
                     write(root/'owner.json', dict(read(root/'owner.json'), last_operation=identifier))
                     (root/'active.json').unlink()
                     current = None
+        except BaseException as error:
+            if closure is None:
+                closure = dict(reason='worker_failed', observed_at=time.time(), error=type(error).__name__)
+            raise
         finally:
             interruptible = False
             with lock(root):
-                write(root/'owner.json', dict(read(root/'owner.json'), state='closing'))
+                write(root/'owner.json', dict(read(root/'owner.json'), state='closing', closure=closure))
             closed = False
             try:
                 worker.close()
                 closed = orderly
+            except BaseException as error:
+                closure = dict(closure, cleanup_error=type(error).__name__)
+                raise
             finally:
                 with lock(root):
-                    write(root/'owner.json', dict(read(root/'owner.json'), state='closed' if closed else 'failed'))
+                    write(root/'owner.json', dict(read(root/'owner.json'), state='closed' if closed else 'failed', closure=closure))
                 signal.signal(signal.SIGINT, previous)
 
 

@@ -46,7 +46,10 @@ mathematics. Current owners and supported domains are in
 
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
 confirms the coupled category-to-lattice objective, readiness of individual
-targets, independent evidence boundaries, and ED-first development. It
+targets and independent evidence boundaries, and records the initial ED-led
+development sequence. Current research selects among implemented ED and finite
+DMRG methods under the [numerical research contract](design/first-round-numerical-protocol.md#research-scale-method-choice-and-stopping);
+that historical sequence is not an ED-first runtime requirement. The ADR
 supersedes the global theory-complete realization gate and overly general
 numerical-protocol rules. Concrete interfaces, algorithms, observations, and
 thresholds remain proposals until jointly confirmed during development with

@@ -1,6 +1,8 @@
 Optional category properties: producer and receiving correction
 Date: 2026-10-24
 Scope: #537; #538 remains a separately owned consumer bridge and PR.
+Theory implementation: 62a481645. Receiving baseline: main 0965f62f5;
+the merge preserves the tested theory source and the numerical scope update.
 
 Purpose and mathematical boundary
 

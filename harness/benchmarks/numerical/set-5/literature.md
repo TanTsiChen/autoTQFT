@@ -1,0 +1,50 @@
+# Published calculations for testset 5
+
+These are evaluator references for selected SU(2)-DMRG capability studies.
+They do not prescribe an algorithm, numerical parameters or a target phase
+for a blind numerical agent. See the [set scope](README.md).
+
+| Case and paper | Method, geometry and reported bond dimension | Reported topological evidence and scope |
+| --- | --- | --- |
+| 501: triangular J1-J2-Jchi; Gong et al., PRB 96, 075116 | Finite SU(2) DMRG on XC/YC cylinders, mainly Ly=6,8,10, up to 4000 SU(2) states. Additional Ly=12 nematicity study keeps 6000. Representative CSL ES/gap system YC8-24: 192 sites; gap optimization sweeps its middle 8 x 16 sites. | Two sectors, chiral edge ES counting, width dependence and triplet gaps at/around J2=0.1, Jchi=0.2. No extracted S/T or TEE fit. [Section II, Figs. 5-10](https://arxiv.org/pdf/1705.00510). |
+| 502: kagome J1-J2-J3, J1=1, J2=J3=0.5; Gong, Zhu and Sheng, Scientific Reports 4, 6317 | Finite SU(2) DMRG: N=3LxLy, e.g. Lx=24 with Ly=4,6 (288,432 sites); generally 3000/4600 multiplets. Finite U(1) flux pump: 3 x 24 x 4, up to 5000 states. | ES, C=1/2 and TEE gamma=0.34+/-0.04 from Ly=4,5,6; widest entropy extrapolated. No S/T reported at this point. [Main Figs. 2-4 and supplemental Fig. 5](https://arxiv.org/pdf/1312.4519v2). The supplement's separate convergence control up to 6144 multiplets is at J'=0.2. |
+
+The reference is Gong et al., *Global phase diagram and quantum spin liquids
+in a spin-1/2 triangular antiferromagnet*, PRB 96, 075116 (2017),
+[arXiv:1705.00510](https://arxiv.org/pdf/1705.00510).
+Its Eq. (1) defines
+`H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + Jchi sum_clockwise_triangles Si.(Sj x Sk)`.
+The retained input uses J1=1, J2=0.1, Jchi=0.2, including both elementary
+triangle orientations, with unrestricted physical magnetization. The initial
+finite example is a 3 x 4 periodic triangular lattice with one spin per cell;
+it is not the paper's large-cylinder calculation or a required size schedule.
+
+The representative CSL study uses finite SU(2) DMRG, not iDMRG. The additional
+Ly=12, 6000-multiplet nematicity study has its own scope; it is not the stated
+CSL reference's default setting. The paper's separate 36-spin torus ED energy
+study does not supply a modular S/T benchmark. No independent TEE fit or S/T
+extraction is reported in the inspected reference.
+
+The current project route uses finite TeNPy DMRG with Abelian charges, including
+U(1) total Sz, and has no non-Abelian SU(2)-multiplet backend. A retained
+SU(2) multiplet count is not a U(1) bond dimension and has no fixed conversion
+factor. This capability difference does not invalidate correctly computed
+U(1) results or imply that finite ED/U(1) DMRG could never identify the phase.
+
+## Kagome Heisenberg parameter correspondence
+
+Case 502 follows Gong, Zhu and Sheng, *Emergent Chiral Spin Liquid:
+Fractional Quantum Hall Effect in a Kagome Heisenberg Model*,
+Scientific Reports 4, 6317 (2014), [arXiv:1312.4519v2](https://arxiv.org/pdf/1312.4519v2),
+Eq. (1): `H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + J3 sum_opposite_hexagon Si.Sj`.
+It retains J1=1, J2=J3=0.5 and unrestricted physical magnetization.
+There is no explicit scalar-chirality term. The initial finite example is a
+2 x 2 periodic kagome lattice with three spins per cell, not a prescribed
+simulation size or the reference's large-cylinder calculation.
+
+The selected finite-cylinder evidence uses SU(2) DMRG for ES/entropy and
+U(1) DMRG for flux insertion; the table preserves both methods. The paper's
+36-spin ED MES/S calculation is at J2=J3=0.6, retained separately as
+[set-2/case-210](../set-2/README.md). Neither S at 0.6 nor TEE at 0.5 is
+a measurement at the other point, even when they are expected in one phase.
+No S/T extraction is reported at the selected 0.5 point.

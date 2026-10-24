@@ -350,6 +350,17 @@ Negative fixtures must distinguish the quantified scope of a refutation:
 
 ## Numerical challenge coverage
 
+The [current numerical catalog](../harness/benchmarks/numerical/README.md) retains
+physical inputs, matched literature and historical identifier mappings. The
+[first-release criterion](ROADMAP.md#first-release-benchmark-and-publication-boundary)
+owns the required testset-1/2 coverage and observables; the general research
+target list is broader. Benchmark identities, reference answers and this release
+checklist stay with evaluators, outside blind numerical research inputs.
+Completed studies, correct finite measurements, useful autonomous decisions and
+release completion must be assessed separately. Select focused repairs from
+actual failed or limited trajectories, then validate the affected chain and
+useful transfer; do not substitute already successful cases for the failure.
+
 Known exactly solvable Hamiltonians are useful for compiler and backend
 conformance, but do not test the hard inference problem. The numerical corpus
 should eventually include:
@@ -369,9 +380,10 @@ should eventually include:
   creates a controlled winner's-curse false positive;
 - incomplete, conflicting, and out-of-distribution cases.
 
-An evidence engine is evaluated on calibration, sensitivity reporting,
-abstention, conflict detection, and next-computation proposals, not only forced
-classification accuracy.
+These broader challenges are not additional first-release prerequisites.
+Evaluate calibration, sensitivity, conflict detection, justified stopping and
+actual useful continuations together with positive extraction where required.
+Neither forced classification nor universal abstention is successful research.
 
 ## Design and LLM-strategy experiments
 

@@ -14,5 +14,9 @@
   {
     "set": "set-4",
     "cases": "set-4/cases.json"
+  },
+  {
+    "set": "set-5",
+    "cases": "set-5/cases.json"
   }
 ]

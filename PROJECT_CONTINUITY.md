@@ -17,12 +17,16 @@ topological order described by a low-energy TQFT**. Scientific progress must
 increase evidence about two-dimensional candidates: candidate ground manifolds,
 bulk-gap and splitting trends, local indistinguishability, robustness, topology
 and geometry dependence, and applicable entanglement or modular measurements.
-The numerical delivery is autonomous, reliable ED/DMRG extraction of the
+The general numerical research goal is autonomous, reliable ED/DMRG extraction
+of the
 [declared TQFT comparison data](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary),
-with the necessary low-energy and physical diagnostics. Qualify accurate
-observables and useful agent judgment; a larger tool catalogue is not the
-release target. Here small ED sizes are relative to DMRG, tensor-network
-and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+with the necessary low-energy and physical diagnostics. The
+[first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+evaluates a specified subset on the agreed benchmarks; it neither narrows those
+general goals nor becomes an instruction to measure every observable on every
+candidate. Qualify accurate observables and useful agent judgment; a larger
+tool catalogue is not the release target. Here small ED sizes are relative to
+DMRG, tensor-network and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
 cycle's correctness and scientific usefulness, with size growth chosen to
 resolve its physical questions. The largest reachable dimension alone is not
 the acceptance criterion.

@@ -2,12 +2,12 @@
 
 The numerical agent chooses experiments from the physical Hamiltonian, general
 knowledge and retained evidence. Preset low-energy TQFT answers must not enter
-numerical research. `numerical_program` binds each selected instance,
-method and allocation, exposes independent observations and size analysis,
-and freezes the interpretation for separate target-aware comparison.
-[`observables.py`](../../prototype/autotqft/realization/observables.py) owns
-local/pair projections and ordinary EE/ES. C executes selected jobs and exposes
-progress; it does not choose a research strategy.
+numerical research. The independent
+[`autotqft.numerical` operations](../../prototype/autotqft/numerical/README.md)
+consume physical inputs and ordinary ED/native-MPS state files. The research
+role selects instances, methods and measurements, then retains observations
+and its interpretation for separate target-aware comparison. C executes
+selected commands and exposes progress; it does not choose a research strategy.
 
 The former `first_round` recipe and its CLI/policy are retired. This document
 keeps its historical URL for existing scientific references. The
@@ -15,14 +15,18 @@ keeps its historical URL for existing scientific references. The
 the removed behavior and historical reading boundary. No fixed shape sequence,
 mandatory measurement bundle or first-round stage gates fresh research.
 Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#independent-numerical-session).
+This document owns scientific requirements. Its Study-specific request,
+collection and history descriptions apply to original evidence and already
+submitted work under the [retired-producer boundary](../ARCHITECTURE.md#full-chain-and-numerical-owners).
+They are not fresh-operation APIs or dependencies of the independent package.
 
 ## Inputs and ownership
 
-The numerical task contains the normalized physical model and numeric research
-limits. Individual `create_experiment` calls select shapes, boundary conditions, declared
-parameters and dense or qualified iterative options. Definitions and local
-operators remain the supplied physical model. Optional `research.json` carries
-a selected question and resources. Target predictions and benchmark solutions
+The numerical task contains the normalized physical model, explicit physical
+research conditions and the selected question/resources. Research selects
+shapes, boundaries, parameters and applicable solver options through ordinary
+numerical operations. Definitions, local operators and imposed physical
+conditions remain the supplied problem. Target predictions and benchmark solutions
 belong to independent evaluation/comparison, not numerical research inputs,
 history or continuation feedback. The agent may form hypotheses from its own
 Hamiltonian analysis, general physics and observations. Those hypotheses do
@@ -105,9 +109,9 @@ authorized total cost limit constrains new work and any separately authorized
 intervention; the agent must not silently renew that limit. Reuse original
 states and results at supported boundaries.
 
-DMRG sweep policy remains a design question. The current interface requests
-explicit `max_sweeps` and `trunc_params.chi_max`; it has no agreed change to
-adopt a library default. A sweep limit is a solver setting, not evidence of
+DMRG uses explicit `max_sweeps` and `trunc_params.chi_max`; there is no
+mandatory sweep ladder or automatic adoption of a library default. The
+researcher selects these settings from evidence. A sweep limit is not evidence of
 convergence or a walltime termination rule. A completed compatible MPS can
 initialize a refinement, but its native environments are rebuilt. Compare
 longer native runs and warm-started segments by observable accuracy, convergence
@@ -414,11 +418,19 @@ ED and DMRG share physical definitions and evidence requirements. Their
 estimators and numerical convergence diagnostics differ. The current numerical
 scope is accurate extraction of the following data for gapped 2+1D intrinsic
 topological order, together with the diagnostics needed to interpret them.
-The [numerical release criteria](../ROADMAP.md#numerical-topological-extraction-release)
-qualify these capabilities; availability of additional tools does not enlarge
-the scope.
+These remain the agent's general extraction targets, selected progressively
+by scientific need and applicability. The
+[numerical release criteria](../ROADMAP.md#numerical-topological-extraction-release)
+define a separate milestone and do not narrow those research targets.
 
 ### Topological comparison boundary
+
+This table defines the complete general extraction goals and their meanings,
+not a mandatory bundle for every Hamiltonian. The separate
+[first-release acceptance](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
+specifies the benchmark evidence required for that milestone; it is neither
+a reduction of this list nor an agent stopping rule. Gap and splitting are
+physical premises/diagnostics; MES and physical actions are extraction methods.
 
 | Data compared with category/TQFT | Numerical meaning and required conventions |
 | --- | --- |
@@ -2273,16 +2285,17 @@ A release-node review is required; a fresh expensive campaign for every commit,
 model or previously uncomputed size is not.
 
 The current first-release acceptance is a specifically requested exception to
-reusing earlier whole-study episodes: run all six testset-1 and thirteen testset-2
-physical inputs from H on one clean common candidate revision, with the same
+reusing earlier whole-study episodes. The
+[roadmap acceptance boundary](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
+owns the current testset-1/2 inputs, required identification and observables,
+deferred capabilities and separate historical-proposal obligation. Run that
+release scope from H on one clean common candidate revision, with the same
 general role and no prior states, researcher history or evaluator answers.
-The [roadmap acceptance boundary](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
-owns the identification requirement, literature finite-method comparison and
-separate historical-proposal obligation. Older studies and focused controls
-remain method/evaluator evidence, not nineteen fresh complete episodes.
-Record every case's actual scope, omissions and independent assessment. A
-missing required identification or feasible key extraction fails the relevant
-acceptance claim even when the report honestly calls it unresolved. Do not
+Older studies and focused controls remain method/evaluator evidence; they do
+not substitute for those fresh complete episodes. Record every required case's
+actual scope, omissions and independent assessment. Missing identification or
+extraction required by that release criterion fails the relevant acceptance
+claim even when the report honestly calls it unresolved. Do not
 splice trajectories from different scientific implementations to claim this
 common-head qualification. This campaign does not introduce a permanent
 per-commit E2E rule; see the release acceptance owner in the roadmap.

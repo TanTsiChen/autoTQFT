@@ -1,20 +1,24 @@
 # Project status
 
-Theory state reconciled: 2026-10-16 UTC; scientific qualifications and other-owner
+Full-chain state reconciled: 2026-10-24 UTC. Theory qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
-The common execution baseline includes the independently reviewed command-process
-sampling corrections, original identity-result separation, UTF-8 text delivery
-and bounded provider-overload recovery. Their code and receiving increments are
-merged; physical accounting (#246) and remaining original-context recovery (#335)
-retain their scoped obligations. An original directed numerical context has now
-resumed on the current Host with its scientific source and grants unchanged, then
-delivered through the original native session. All twenty original commands are
-terminal; numerical scientific receiving remains separate from recovery.
+The common execution baseline includes per-command PBS placement, original-job
+recovery, text delivery and bounded inference recovery. Actual hosted concurrent
+callers now retain exactly two workspace-owned originals from three calls,
+execute concurrently on independently selected destinations, and receive their
+outputs through the public file owner. This qualifies the declared shared pool,
+not scientific throughput or every site. [Issue #346](https://github.com/TanTsiChen/autoTQFT/issues/346#issuecomment-6387163355)
+retains the separate justified-exclusive distribution check. Ordinary shared
+research can proceed. [PR #523](https://github.com/TanTsiChen/autoTQFT/pull/523)
+fixes the selected Linux execution-owner preservation defect; actual deployment
+adoption remains under #519. Physical accounting #246, structured upstream
+inference errors #531 and the original premature-Worker diagnosis #514 retain
+their distinct limits. These issues do not invalidate unrelated received science.
 
 The [general-entry integration](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 is adopted through #496, combining reviewed #485/#489 method-choice guidance and
@@ -28,10 +32,10 @@ preserves the actual 206/208-A comparison, distinct numerical trajectories and
 development questions. A separate [210 retained-space comparison](docs/reports/fullchain-retained-space-comparison-210-2026-10-23.md)
 receives positive finite ED/MES evidence without declaring the unresolved native
 DMRG preparation successful; its S2 defect change is reconciled through retained
-ray order and phase anchors. Receiving review under #464 and actual caller/proposer
-consequences under #462/#326/#327 remain open. Supported pointed-
-fermionic prediction consumption is tracked in #495; the original interpreter and
-category proofs retain their existing scopes.
+ray order and phase anchors. Receiving #464 and finite caller/proposer obligations
+#462/#326/#327 are closed at their recorded scopes. Supported pointed-fermionic
+prediction consumption #495 is also received and closed; the original interpreter
+and category proofs retain their existing scopes.
 
 The limited ordinary-array fermion-orbit comparison now has actual file-role
 receiving on source `df6ac7160`: two original numerical assessments yield eighteen
@@ -42,6 +46,26 @@ No new solve, MES or twist measurement ran. Physical correspondence and complete
 phase identification remain conditional. The comparison is adopted through #498;
 #501 corrects its rejection of valid opaque category labels. Original-proposer
 receiving and its scientific limits are recorded in #495. This does not close #136.
+
+Explicit interpretation selection/omission is adopted through #500. The three
+original category-driven inquiries and six later construction lines have actual
+scoped construction, checking, numerical comparison and proposer consequences.
+They establish useful finite research, not nine target-phase realizations.
+[Issue #336](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
+receives existing consequential method reuse while preserving its developer-selected
+transfer question. Broader autonomous selection and search yield remain unqualified.
+Its concrete remaining bridge co-review belongs to the original rank-11 input;
+it does not gate unrelated construction research. Complete historical dispositions
+remain under #333, with the original results and reopening conditions preserved.
+
+Independently reviewed numerical guidance/performance PRs #525, #527 and #529
+are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
+binary-row controls. Existing actual-role receiving supports their preparation,
+storage/measurement and ED-support consumers; it does not qualify difficult
+positive manifold preparation #328 or release #136. Full-chain consumes these
+capabilities in new work without modifying frozen scientific sessions. Theory
+entry PR #520 remains blocked by #521/#522. The numerical release still covers
+nineteen distinct testset-1/2 entries, with ES/counting outside its standard scope.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
@@ -99,7 +123,7 @@ and publication is separate from receiving and release #136.
 | Campaign assimilation | Every delivered session/version has a disposition. All 15 S16 rank-22/multiplicity-one subjects have complete validity and positive compatible metrics; eight braided classes are proved within that finite set. Individual literature identity and novelty remain unresolved. [Campaign attribution and scope](#agentic-theory-research-campaign-2026-09). |
 | Further scientific structures | The original D(A4), A2 and near-group parents support the [scoped results below](#selected-high-multiplicity-structures). A tensor autoequivalence, coherent action, metric, half-braiding or partial associator is not by itself a new complete category or physical TQFT. |
 | Supplied matrix TQFT interpretation | The theory-owned F-R2 producer and automatic witness/budget entries are independently reviewed and published through #125/#143. Original A2/affine controls preserve complete category access, conditional predictions and role isolation. [Receiving](#receiving-and-shared-baseline) distinguishes this integrated interface from witness discovery and physical realization. |
-| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; actual construction choices (#336) and remaining physically justified comparison/feedback (#464/#462) retain separate acceptance. |
+| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; finite construction choices and comparison/feedback (#464/#462) are received; #336 retains the concrete rank-11 bridge co-review and broader research limits. |
 | Optional pointed fermionic interpretation | #158 is independently reviewed and merged at `8ae22bbf`. Complete pointed unitary super-modular inputs supply local-fermion orbits, reduced S and squared twists. Independent mathematical/consumer checks and scoped full-chain real-agent receiving pass; spin TQFT, modular extension, GSD, TEE and phase identification remain unclaimed. [Evidence and limits](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08). |
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 

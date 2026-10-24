@@ -50,13 +50,8 @@
     "physical_conditions": "case-209/physical_conditions.json"
   },
   {
-    "case": "case-210-A",
-    "model": "case-210-A/model.json",
-    "physical_conditions": "case-210-A/physical_conditions.json"
-  },
-  {
-    "case": "case-210-B",
-    "model": "case-210-B/model.json",
-    "physical_conditions": "case-210-B/physical_conditions.json"
+    "case": "case-210",
+    "model": "case-210/model.json",
+    "physical_conditions": "case-210/physical_conditions.json"
   }
 ]

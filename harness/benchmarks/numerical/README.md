@@ -5,10 +5,10 @@ The benchmark catalog has five testsets, listed in [sets.json](sets.json):
 | Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
-| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 12 | 12 | 0 | Ten model families, including two A/B parameter pairs and case-209's received local constraints. Fresh campaign qualification remains incomplete. |
+| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 11 | 11 | 0 | Ten model families, including the 208-A/B parameter pair and case-209's received local constraints. Fresh campaign qualification remains incomplete. |
 | set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
 | set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
-| set-5 | [Selected SU(2)-DMRG capability studies](set-5/README.md) | [cases.json](set-5/cases.json) | 1 | 1 | 0 | Triangular chiral spin, previously set-2/case-209; reference-scale non-Abelian SU(2) DMRG is not implemented by the current tools. Deferred from the first-release benchmark. |
+| set-5 | [Selected SU(2)-DMRG capability studies](set-5/README.md) | [cases.json](set-5/cases.json) | 2 | 2 | 0 | Triangular chiral spin and kagome Heisenberg at J2=J3=0.5; their selected SU(2)-DMRG reference studies are deferred from the first-release benchmark. |
 
 Each set owns its catalog and manifest. Prepared inputs consist of
 `model.json` and `physical_conditions.json`; pending entries have no placeholder
@@ -27,8 +27,8 @@ numerical/
 
 The catalog contains 22 parameter entries in 20 model families, with 20
 prepared physical-input pairs and two pending projected models. The triangular
-spin case moved from set 2 to set 5 on 2026-10-24; set 2 closes the numbering
-gap. Set 1 is unchanged. Within each set, related models are grouped by
+spin case and the kagome Heisenberg J2=J3=0.5 parameter point moved from set 2
+to set 5 on 2026-10-24. The J2=J3=0.6 ED reference stays in set 2. Set 1 is unchanged. Within each set, related models are grouped by
 primary paper and physical family. IDs start with the testset number; A/B
 suffixes distinguish the agreed parameter points, not repeated measurements.
 
@@ -52,8 +52,8 @@ is insufficient when comparing records across this transition.
 | --- | --- | --- |
 | set-2/case-209 | set-5/case-501 | Triangular chiral spin |
 | set-2/case-210 | set-2/case-209 | Constrained kagome ring exchange |
-| set-2/case-211-A | set-2/case-210-A | Kagome Heisenberg, J2=J3=0.5 |
-| set-2/case-211-B | set-2/case-210-B | Kagome Heisenberg, J2=J3=0.6 |
+| set-2/case-211-A | set-5/case-502 | Kagome Heisenberg, J2=J3=0.5 |
+| set-2/case-211-B | set-2/case-210 | Kagome Heisenberg, J2=J3=0.6 |
 
 The older identifiers preceding that campaign map directly to the current
 catalog as follows.
@@ -77,8 +77,8 @@ catalog as follows.
 | set-2/case-005 | set-2/case-208-B | Square spin: J1=1, J2=0, Jchi=1, clockwise triangles |
 | set-2/case-006 | set-5/case-501 | Triangular chiral spin |
 | set-2/case-014 | set-2/case-209 | Constrained kagome ring exchange |
-| New parameter entry | set-2/case-210-A | Kagome Heisenberg: J1=1, J2=J3=0.5 |
-| set-2/case-017 | set-2/case-210-B | Kagome Heisenberg: J1=1, J2=J3=0.6 |
+| New parameter entry | set-5/case-502 | Kagome Heisenberg: J1=1, J2=J3=0.5 |
+| set-2/case-017 | set-2/case-210 | Kagome Heisenberg: J1=1, J2=J3=0.6 |
 | set-3/case-008 | set-3/case-301 | Projected kagome fermion, filling 1/3; pending input |
 | set-3/case-009 | set-3/case-302 | Projected honeycomb fermion, filling 1/3; pending input |
 | set-4/case-004 | set-4/case-401 | Kagome exchange/chirality; iDMRG-derived reference modular data |
@@ -120,7 +120,7 @@ reference uses non-Abelian SU(2) DMRG. The current TeNPy route uses Abelian
 charges; it does not implement SU(2)-multiplet tensors. This is an evaluator
 capability distinction, not a solver restriction or an automatic rule moving
 every paper that uses SU(2) into set 5. Other set memberships remain as agreed.
-Sets 1 and 2 now contain eighteen inputs; sets 3, 4 and 5 are outside that
+Sets 1 and 2 now contain seventeen inputs; sets 3, 4 and 5 are outside that
 first-release denominator. The original nineteen inquiries remain evidence
 under their original scope, including the relocated case's unresolved result.
 

@@ -32,8 +32,7 @@ TEE, and a MES entropy difference is not automatically a disk subtraction.
 | 208-A: square J1-J2-Jchi; Yang, Liu and Wang, PRB 110, 224404 | ED: 32-site tilted torus. Finite SU(2) DMRG: 2L x L cylinders with L=4,6,8 (32,72,128 sites before boundary-spin removal). Kept bond count not reported in the inspected text. | ED MES/S at J1=1, J2=Jchi=0.5, counterclockwise triangles in Eq. (1) (PDF p. 2); finite-DMRG even/odd sector ES, including L=8. No T or independent TEE fit reported. [Sections IV-V, Figs. 4-5, Eq. (7)](https://arxiv.org/pdf/2401.03434v2). |
 | 208-B: square J1-J2-Jchi; Zhang et al., PRB 109, 125146 | Finite SU(2) DMRG: cylinders of width Ly<=12, up to 6000 SU(2) multiplets (paper estimates about 24000 U(1) states); TEE fit uses Ly=6,8,10. Separately, iDMRG on Ly<=8 uses up to 3000 U(1) states. | Clockwise triangles in Eq. (1) (PDF p. 2). Finite calculation: gap, ES, TEE near ln(2)/2 at J1=1, J2=0, Jchi=1 or 1.2; the input selects Jchi=1. iDMRG: flux-pump response C=1/2, with chi=1000/3000 in Fig. 4. No S/T extraction in this paper. [Sections II-III and Figs. 3-4](https://arxiv.org/pdf/2401.07461v2). |
 | 209 reference, separate Hamiltonian Eq. (13); Zhu, Gong and Sheng, J. Stat. Mech. P08012 | Finite cylinder, open along L1 and periodic along L2; Ly=4, up to 3000 U(1) states, discarded weight below about 1e-6. Longitudinal size is not specified in the inspected section. | At Jz=Jperp=1, chiral entanglement spectrum and sector evolution under flux insertion. Sz exchange includes first/second/third neighbors; XY includes nearest neighbors only. This is not the constrained Eq. (3) Z2 TEE/S/U benchmark. [Section 4, Eq. (13) and Fig. 5](https://doi.org/10.1088/1742-5468/2014/08/P08012). |
-| 210-A: kagome J1-J2-J3, J1=1, J2=J3=0.5; Gong, Zhu and Sheng, Scientific Reports 4, 6317 | Finite SU(2) DMRG: N=3LxLy, e.g. Lx=24 with Ly=4,6 (288,432 sites); generally 3000/4600 multiplets. Finite U(1) flux pump: 3 x 24 x 4, up to 5000 states. | ES, C=1/2 and TEE gamma=0.34+/-0.04 from Ly=4,5,6; widest entropy extrapolated. No S/T reported at this point. [Main Figs. 2-4 and supplemental Fig. 5](https://arxiv.org/pdf/1312.4519v2). The supplement's separate convergence control up to 6144 multiplets is at J'=0.2. |
-| 210-B: same Hamiltonian, J1=1, J2=J3=0.6 | ED: 36-site torus; no bond dimension. | Four low states (two chiralities x two topological sectors), MES and S. No T. [Supplemental Figs. 11-12 and Eq. (10)](https://arxiv.org/pdf/1312.4519v2). The finite-DMRG TEE/ES/pump quoted for 210-A are not measurements at this parameter point. |
+| 210: kagome J1-J2-J3, J1=1, J2=J3=0.6; Gong, Zhu and Sheng, Scientific Reports 4, 6317 | ED: 36-site torus; no bond dimension. | Four low states (two chiralities x two topological sectors), MES and S. No T. [Supplemental Figs. 11-12 and Eq. (10)](https://arxiv.org/pdf/1312.4519v2). The finite-DMRG TEE/ES/pump quoted for 502 are not measurements at this parameter point. |
 
 The square-spin articles define separate entries: 208-A follows Yang et al.'s
 counterclockwise J2=Jchi=0.5 point, whereas 208-B retains the clockwise J2=0,
@@ -42,10 +41,10 @@ matching Hamiltonian parameters and chirality. The iDMRG pump in the B paper
 keeps its method attribution; the independently reported finite-DMRG evidence
 is why B remains in this set.
 
-Cases 210-A/B share one paper and exchange geometry but select different
-couplings. A carries the finite-DMRG comparison; B carries the finite-ED
-modular comparison. None of these literature results is a new project run or
-upgrades the new A inputs' pending autonomous qualification.
+Case 210 and [set-5/case-502](../set-5/literature.md) share the same paper and
+exchange geometry, at J2=J3=0.6 and 0.5 respectively. The former carries the
+finite-ED modular comparison; the latter carries the deferred SU(2)-DMRG
+comparison. Neither literature result qualifies this project's autonomous studies.
 
 ## Directed Hamiltonian conventions
 

@@ -3,5 +3,10 @@
     "case": "case-501",
     "model": "case-501/model.json",
     "physical_conditions": "case-501/physical_conditions.json"
+  },
+  {
+    "case": "case-502",
+    "model": "case-502/model.json",
+    "physical_conditions": "case-502/physical_conditions.json"
   }
 ]

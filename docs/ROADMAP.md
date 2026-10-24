@@ -1347,8 +1347,8 @@ Release requires three kinds of actual evidence:
 
 **Full E2E acceptance requires every distinct model in testsets 1 and 2:**
 currently six entries in [set 1](../harness/benchmarks/numerical/set-1/cases.json)
-and twelve parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
-eighteen physical inputs in total. This includes both 208-A/B and 210-A/B;
+and eleven parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
+seventeen physical inputs in total. This includes both 208-A/B;
 preparing the new A inputs does not qualify their autonomous studies, and a
 result at B does not discharge A. This user-selected scope replaces the earlier
 six-model and selected-nine-input release scopes. The manifests identify the
@@ -1357,10 +1357,14 @@ the complete scope. Testsets 3, 4 and 5 remain outside this acceptance definitio
 The triangular-spin case formerly numbered 209 is explicitly deferred to
 [set-5/case-501](../harness/benchmarks/numerical/set-5/README.md): its reference
 uses non-Abelian SU(2) DMRG, which the current finite TeNPy route does not
-implement. This selection does not forbid studying the model with ED/U(1)
+implement. The kagome J2=J3=0.5 point formerly numbered 211-A likewise moves
+to [set-5/case-502](../harness/benchmarks/numerical/set-5/README.md); its
+selected reference uses finite SU(2) DMRG, with separate U(1) flux insertion.
+The J2=J3=0.6 finite-ED modular reference remains set-2/case-210.
+This selection does not forbid studying either deferred model with ED/U(1)
 DMRG or automatically move other SU(2)-using references. The completed
 nineteen-input campaign keeps its original denominator, identifiers and
-unresolved findings; moving one case does not qualify the remaining eighteen.
+unresolved findings; relocation does not qualify the remaining seventeen.
 Record every required case's scientific coverage and open gaps in the existing
 receiving report; do not silently omit an unsuccessful or temporarily
 unavailable case. Publication of a bounded repair remains separate from full
@@ -1402,7 +1406,7 @@ and condition with an assessed physical subject or explicit pending input/
 research obligation. Numerical owns accuracy, coverage, physical interpretation
 and checkpoint judgment; full-chain owns input repair, dispatch, comparison and
 actual proposer follow-through. Adequate retained evidence may be reused at its
-producing scope. The historical denominator is separate from these 18 inputs,
+producing scope. The historical denominator is separate from these 17 inputs,
 whose missing identification capabilities have first numerical priority.
 
 At every research checkpoint assess remaining uncertainty, observed progress,

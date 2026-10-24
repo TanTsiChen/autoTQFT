@@ -9,6 +9,7 @@ reclassify other entries whose papers use SU(2).
 | Case | Physical model and input | Reference | Current scope |
 | --- | --- | --- | --- |
 | case-501 | Spin-1/2 triangular J1-J2-Jchi, J1=1, J2=0.1, Jchi=0.2; clockwise up/down triangles; unrestricted physical magnetization | [Gong et al., PRB 96, 075116 (2017), Eq. (1)](https://arxiv.org/pdf/1705.00510) | Prepared finite contract, moved unchanged from set-2/case-209. Reference finite SU(2) DMRG supplies sector/ES/gap evidence, without extracted S/T. |
+| case-502 | Spin-1/2 kagome J1-J2-J3, J1=1, J2=J3=0.5; same-hexagon J3; unrestricted physical magnetization | [Gong, Zhu and Sheng, Scientific Reports 4, 6317 (2014), Eq. (1)](https://arxiv.org/pdf/1312.4519v2) | Prepared finite contract, moved unchanged from historical set-2/case-211-A. Reference finite SU(2) DMRG supplies ES/entropy and separate U(1) DMRG supplies flux-pump evidence. No S/T is reported at this point. |
 
 [cases.json](cases.json) is the ordinary physical-input manifest. The
 Hamiltonian and conditions are byte-for-byte unchanged. New studies use the
@@ -17,10 +18,12 @@ expected phases and successful parameter recipes stay outside blind inputs.
 The [literature table](literature.md) retains methods, sizes, symmetry and
 observable attribution. No new runtime mode or case-specific policy is added.
 
-Historical studies retain case-006 or case-209 at their producing source.
+Historical triangular studies retain case-006 or case-209; kagome studies
+retain case-211-A at their producing source.
 The completed nineteen-input campaign's triangular study and its later finite
 U(1) continuations belong to this model, not the renumbered set-2/case-209
-ring-exchange model. Use the [identifier mapping](../README.md#current-and-historical-identifiers).
+ring-exchange model. The historical kagome A inquiry belongs to case-502,
+while the B ED reference remains set-2/case-210. Use the [identifier mapping](../README.md#current-and-historical-identifiers).
 Their unresolved intrinsic-order/S conclusions remain unresolved; relocation
 neither changes scientific evidence nor claims a successful phase extraction.
 

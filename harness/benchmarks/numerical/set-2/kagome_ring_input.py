@@ -12,7 +12,7 @@ from pathlib import Path
 
 def physical_input():
     root = Path(__file__).resolve().parent
-    original = json.loads((root/'case-210-B/model.json').read_text())
+    original = json.loads((root/'case-210/model.json').read_text())
     model = {key: deepcopy(original[key]) for key in
              ('format', 'units', 'lattice', 'assignment', 'reference_order')}
     spin = deepcopy(original['local_spaces']['spin'])

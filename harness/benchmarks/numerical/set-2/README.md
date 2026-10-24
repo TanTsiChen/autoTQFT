@@ -1,10 +1,12 @@
 # Numerical testset 2: finite-system literature models
 
-This evaluator catalog contains 12 parameter entries in 10 model families.
+This evaluator catalog contains 11 parameter entries in 10 model families.
 The order groups checkerboard models, magnetic boson models, and spin models
-by primary reference and physical family. Square-spin 208-A/B and kagome
-Heisenberg 210-A/B distinguish two parameter points each. A and B have separate
-completed autonomous inquiries in the nineteen-input campaign at `50ae45a97`; completion is distinct from positive scientific
+by primary reference and physical family. Square-spin 208-A/B distinguish two
+parameter points. Kagome Heisenberg retains the J2=J3=0.6 ED reference as 210;
+the J2=J3=0.5 SU(2)-DMRG reference is now set-5/502. Both parameter pairs have
+separate completed autonomous inquiries in the nineteen-input campaign at
+`50ae45a97`; completion is distinct from positive scientific
 qualification. See [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
 The physical inputs remain unchanged.
 
@@ -17,9 +19,9 @@ original case labels and unchanged historical studies.
 
 The triangular chiral-spin model, previously case-209, is now
 [set-5/case-501](../set-5/README.md), a deferred SU(2)-DMRG reference capability
-study. Ring exchange moves from 210 to 209; kagome Heisenberg 211-A/B moves to
-210-A/B. Completed reports retain their original identifiers and scientific
-conclusions. These moves change neither Hamiltonians nor physical conditions.
+study. Ring exchange moves from 210 to 209; kagome Heisenberg 211-A moves to
+set-5/502 and 211-B becomes 210. Completed reports retain their original
+identifiers and scientific conclusions. These moves change neither Hamiltonians nor physical conditions.
 
 The model and phase names below describe literature candidates, not conclusions
 of our numerical studies. This file and the manifests stay outside blind agent
@@ -31,9 +33,9 @@ catalog name, expected phase, literature answers or successful parameter recipes
 ## Entries and input preparation
 
 [cases.json](cases.json) uses paths relative to this directory. Null paths identify pending
-inputs, not failed physics or skipped passing tests. Twelve entries have prepared
+inputs, not failed physics or skipped passing tests. Eleven entries have prepared
 physical inputs, including case-209's repeated local hexagon constraints.
-Input preparation is not a claim that all 12 have completed autonomous
+Input preparation is not a claim that all 11 have completed autonomous
 scientific qualification.
 
 [Published calculations](literature.md) records the methods, sizes, retained
@@ -51,8 +53,7 @@ bond dimensions and actual topological observables, with source locations.
 | case-208-A | Chiral spin liquid, square | Spin-1/2 | [Yang, Liu and Wang, PRB 110, 224404, Eq. (1)](https://arxiv.org/pdf/2401.03434v2) | Newly prepared: J1=1, J2=Jchi=0.5; four counterclockwise triangles per square. |
 | case-208-B | Chiral spin liquid, square | Spin-1/2 | [Zhang et al., PRB 109, 125146, Eq. (1)](https://arxiv.org/pdf/2401.07461v2) | Existing input: J1=1, J2=0, Jchi=1; four clockwise triangles per square. |
 | case-209 | Z2 spin liquid, kagome | Constrained spin-1/2 | [J. Stat. Mech. (2014) P08012](https://doi.org/10.1088/1742-5468/2014/08/P08012) | Prepared: Eq. (3) bow-tie ring exchange, with Sz=0 on each hexagon; 12/18-site ED and physical-coordinate measurements independently checked. No phase claim. |
-| case-210-A | Kagome J1-J2-J3 Heisenberg | Spin-1/2 | [Gong, Zhu and Sheng, Scientific Reports 4, 6317, Eq. (1)](https://arxiv.org/pdf/1312.4519v2) | Newly prepared: J1=1, J2=J3=0.5; same-hexagon J3. |
-| case-210-B | Kagome J1-J2-J3 Heisenberg | Spin-1/2 | [Gong, Zhu and Sheng, Scientific Reports 4, 6317, Eq. (1)](https://arxiv.org/pdf/1312.4519v2) | Existing input: J1=1, J2=J3=0.6; same-hexagon J3. |
+| case-210 | Kagome J1-J2-J3 Heisenberg | Spin-1/2 | [Gong, Zhu and Sheng, Scientific Reports 4, 6317, Eq. (1)](https://arxiv.org/pdf/1312.4519v2) | Existing input: J1=1, J2=J3=0.6; same-hexagon J3. |
 
 The square-lattice citation in case-204 describes Kapit and Mueller's
 longer-range parent Hamiltonian. It should not be silently replaced by a
@@ -144,16 +145,17 @@ The A reference reports finite-ED S; the B reference reports finite-DMRG
 TEE/ES and a separate iDMRG pump, without S/T. The literature table keeps
 those calculations separate. Both entries remain in the finite-system set.
 
-Both kagome entries use
+The kagome entries in sets 2 and 5 use
 `H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + J3 sum_hexagon_opposites Si.Sj`
 with J1=1, following Gong et al., Eq. (1) (PDF p. 1). J3 connects opposite
 vertices of the same elementary hexagon; it does not include every pair at
 that distance. There is no explicit scalar-chirality term. This is a separate
 Hamiltonian from [set-4/case-401](../set-4/README.md).
-Case 210-A has J2=J3=0.5, matching the finite-DMRG ES, entropy and flux-pump
-examples. Case 210-B retains J2=J3=0.6, matching the 36-site ED modular example.
+The deferred [set-5/case-502](../set-5/README.md) has J2=J3=0.5, matching
+the finite-DMRG ES, entropy and flux-pump examples. Case 210 retains
+J2=J3=0.6, matching the 36-site ED modular example.
 That ED calculation has two topological sectors and two opposite chiralities,
-not four distinct anyon types. The TEE at A is not a measurement at B.
+not four distinct anyon types. The TEE at J2=J3=0.5 is not a measurement at J2=J3=0.6.
 
 These distinctions identify physical inputs and evaluator comparisons, not
 agent instructions. The new A inputs have small independent spin-action and
@@ -178,7 +180,7 @@ using the same real-space signs as [set-1/case-102](../set-1/README.md). See
 [the microscopic model](https://arxiv.org/pdf/1110.4980) and
 [the MES reference](https://arxiv.org/pdf/1308.3878).
 
-Cases 208-A/B and 210-A/B have unrestricted physical charge lists; a
+Cases 208-A/B and 210 have unrestricted physical charge lists; a
 computational symmetry sector is an agent choice requiring evidence, not an injected
 assumption about the ground state. Initial instances contain 12 sites for
 these spin-model families. The particle cases start with 8, 12, 8 and 20 sites
@@ -238,7 +240,7 @@ Prepare pending cases individually, checking their physical action and study
 conditions before autonomous use. Evaluate the actual trajectory and retained
 numerical evidence against each study's stated scope. Membership does not
 require every run to obtain every topological observable, prescribe ED versus
-DMRG, or make all 12 parameter entries a mandatory development gate. Applicable observables,
+DMRG, or make all 11 parameter entries a mandatory development gate. Applicable observables,
 unresolved results and stopping decisions still need scientific explanations.
 
 The constrained case-209 input is generated by `kagome_ring_input.py`. Its

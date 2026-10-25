@@ -76,6 +76,16 @@ changes coordination records only; implementation and test bytes remain those
 reviewed. #426 stays open for actual research-loop efficiency and longer-work
 qualification, not another model run by default.
 
+The foreground verification stages of both theory CLIs now explicitly share
+their command owner's process group. The existing APIs retain their caller
+choice; no kernel, scheduler, evidence format or global process default changes.
+The [execution report](docs/reports/theory-execution-efficiency-2026-10-21.txt)
+records the two reproduced omissions, stop/deadline and actual native consumers,
+and a real native-phase stop with no surviving work or false proof. This is a
+bounded theory-caller repair under #519/#426, independently reviewed and merged
+through #551 at `594d09223`; it does not close broader shared-platform or
+research-efficiency work.
+
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
 callers now retain exactly two workspace-owned originals from three calls,
@@ -160,6 +170,32 @@ transfer question. Broader autonomous selection and search yield remain unqualif
 Its concrete remaining bridge co-review belongs to the original rank-11 input;
 it does not gate unrelated construction research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
+
+The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
+tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
+separates a general record/query core from literature and project-product
+receiving. Selected original-data receiving contains 141 records from 122
+literature descriptions and 19 project descriptions; these are not counts of
+distinct physical models or established phases. Public scripted Worker lookup,
+proposal writeback and cold continuation are qualified alongside role isolation.
+Independent publication review, campaign adoption and live-agent use remain
+separate. The initial literature assets and two excluded topological-asset
+controls are described in the [seed inventory](harness/benchmarks/numerical/literature-assets/README.md).
+The subsequent history/material/index refinement defers optional catalogue
+validation to lookup and receives run outputs without recursively importing
+available index context. Unindexed material and original research history keep
+their independent access paths; actual agent bias remains a receiving question.
+Author review also corrected selection-iterator metadata loss and non-finite
+snapshot metadata reaching JSON consumers. The final affected selection passes
+187 tests, including the four literature-inventory controls. Independent reviews
+of PR #558 subsequently reproduced a study-decision regression for ordinary
+JSON references with object/array-valued schema fields. String-only catalogue
+tag recognition repairs that boundary. Follow-up review then reproduced lost
+catalogue access during pre-candidate continuation. That task builder now uses
+the shared standing-context definition. The 190 affected tests and full-chain
+selection pass, including repeated continuation with and without citations,
+invalid candidates and optional-index failure controls. Independent review of
+this continuation repair remains pending.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
@@ -321,9 +357,21 @@ on the known rank-11/multiplicity-three nonsymmetric/non-diagonal control,
 through actual confinement, complete native verification, cold reading and
 recorded-source reuse. Thirty focused controls pass. Fewer supplied seeds do
 not imply a faster polynomial solve: the pair-only search variation is not
-adopted, and the rank-eleven solve remains unresolved. No maintained verifier,
-core API or downstream contract changes; independent review/publication and
-broader #426/#352 obligations remain separate.
+adopted. This increment was independently reviewed and merged through #515.
+No maintained verifier, core API or downstream contract changes.
+
+The [scalar-relation method](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
+now completes a selected rank-11/multiplicity-three braiding search from fixed
+N/F with no supplied R. Reversible nonzero-scalar elimination removes 14 of
+17 scalar unknowns; checked finite ratio branches and affine matrix elimination
+produce 27 complete presentations without a multivariate ideal solve. Original
+and non-diagonal bases each pass all native checks, original-NF-bound cold
+exports and an adverse R control. Forty-seven focused tests include independent
+localized-ideal comparisons. Independent reviews of #552 pass all 47 controls
+and the complete 27-candidate original-basis consumer; main adoption is pending.
+This remains an optional research method, not a maintained solver, proof of
+inequivalence/novelty/UMTC structure, general completion or controlled speedup.
+Broader #426/#352 duties stay separate.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.

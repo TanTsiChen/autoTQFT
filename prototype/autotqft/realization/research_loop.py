@@ -19,7 +19,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
-from autotqft.realization.lattice_task import binding, candidate_check_subjects, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES
+from autotqft.realization.lattice_task import binding, candidate_check_subjects, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES, STANDING_CONTEXT
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -570,11 +570,12 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     selected['checks'] = [path for path, report in zip(selected['checks'], reports)
                                           if not answered or not definition_or_source_defects(report['report'])]
                     selected['checks'].extend(path for path, _ in rechecked)
-                # Preserve the standing scientific task and installed reference tools.
+                # Use the same standing context as candidate retention even before
+                # a valid candidate exists; keep installed reference tools too.
                 # Research context is explicitly selected below, not recursively imported.
                 candidate_context = any(e['kind'] == 'predecessor' for e in manifest['files'])
                 files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']
-                         if candidate_context or e['kind'] in {'category', 'brief', 'physical_interpretation', 'research_policy', 'research_preference'}
+                         if candidate_context or e['kind'] in STANDING_CONTEXT | {'brief'}
                          or e['name'] in REFERENCES}
                 if (selected is not None and category_root is not None and
                         (rechecked or not candidate_context or intent.get('revision') not in {None, 'previous'})):

@@ -92,6 +92,14 @@ aliases or rewritten evidence.
 
 ## Published methods and topological evidence
 
+The [literature asset database](literature-assets/README.md) and its
+[linked model index](literature-assets/INDEX.md) retain the current testsets'
+topological orders, lattice constructions, source versions and scoped
+method/size/evidence records. Its initial asset view contains the 20 topological
+parameter entries in 18 families; the two Ising controls remain in inventory
+statistics but are excluded from that view. Prepared inputs, source-reported
+physics and this project's reproductions remain separate facts.
+
 Each set records the corresponding papers' methods, geometries, sizes, bond
 dimensions and extracted observables: [set 1](set-1/literature.md),
 [set 2](set-2/literature.md), [set 3](set-3/literature.md),

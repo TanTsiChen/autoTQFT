@@ -1,30 +1,37 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-PROVIDER-FACTS-531-20261024",
-  "base_commit": "ae30d6382f53035fdd2c89ed97b507afa5689f9e",
+  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
+  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
   "done": [
-    "Normally integrate accepted mainae30d6382 after546 through Files13cefce69 and Host4c67e41b3. Receiver implementation, schema and tests remain byte-identical to02030af22; its operating guidance remains alongside the prerequisite documentation. Incoming theory implementation is accepted-main baseline, not receiver work.",
-    "Resolve only STATUS/checkpoint/ledger conflicts. The canonical writer preserves the complete first-parent ledger byte prefix and both parent semantic histories, replaying eight missing incoming events.",
-    "Previous8b6e complete composition passed64 inference controls and eight adjacent Files controls. Earlier f41982ff also passed11 selected Worker recovery/admission controls; the other73 Worker cases were not selected. Qualify the new composition before publication.",
-    "Previous build/full-chain controls and their initial unconfigured-launcher failure are preserved with their sources. Original scientific sources, grants, jobs and the production dependency pin remain unchanged.",
-    "The unchanged receiver also passed26 actual SDK/adapter protocol cases through compiled/file/Worker/Python receiving, totaling78 checks. The adapter proposal remains local, and event dispatch used a scoped context double; native/live-provider deployment is not claimed.",
-    "Independent numerical-consumer review6394090717 accepted8b6e with133Python passes/5platformoptional skips and72DSH passes. Compose this unchanged receiver after4c67e41b3 for sequential549-to541-to539 adoption. New-head receiving and applicable merge authority remain separate.",
-    "Filtered historical receiving completed on frozen55b with36 comparison objects,53 original-source bindings and25 decision/source bindings; actual public tools returned both full reports. The proposed accuracy/coverage continuation is retained without automatic dispatch. The original rung inquiry continues at its own checkpoint.",
-    "Current Host predecessor4c67e41b3 passes101 Host controls and full-chain checks; Files13cefce69 passes32portable/5skips and full-chain checks on accepted mainae30. Prior native Linux/scientific qualifications retain their original sources; no new campaign is claimed.",
-    "On this completeae30-main/13cef-Files/4c67-Host composition, all64 inference-failure and8 adjacent Files controls pass, as do the TypeScript build and full-chain selection. Lifecycle, ledger, diff and incremental privacy checks pass. Receiver, Host, Files and accepted theory implementation/test bytes remain unchanged."
+    "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
+    "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
+    "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
+    "Combined affected selection passes182tests; final five receiving controls also pass after strengthening actual Host isolation. TypeScript build and common/full-chain gates pass. The report records fixture/environment failures and their correction without changing Host behavior.",
+    "Inspect active theory work at2eb98b4d6 and its qualification checkpoint. No pending theory implementation, numerical algorithm or running campaign is adopted or modified.",
+    "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
+    "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
+    "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
+    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
+    "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
+    "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition.",
+    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes.",
+    "Receive subsequently accepted main28459bb20 after552 with its claim-scoped theory research and coordination records unchanged. The runtime, integration and harness bytes remain identical to the already qualified repair; preserve both ledger histories through canonical replay.",
+    "Receive independent follow-up on PR558 at bede581f2: the schema repair passes, but an actual pre-candidate continuation drops catalogue capability. Reproduce all four absent/invalid-candidate and cited/uncited combinations before repair.",
+    "Reuse the task owner standing-context definition in the pre-candidate router. Two successive public-Worker continuations retain catalogue type, binding, original material owner and queries without the live DB. Absent/unreadable catalogue controls preserve unindexed reads and proposal creation.",
+    "All190affected tests and the full-chain selection pass, including21Worker transport controls. Author review traces adjacent candidate/check/numerical-feedback routes. Inspect active theory receiving0086deaa1 without adopting unpublished bytes; category and numerical scientific scopes remain unchanged."
   ],
   "remaining": [
-    "Validate and publish this new current-main composition through the native exact-head common gate and receive scoped independent integration review. After predecessors are adopted, retarget to main before any merge; never merge into a prerequisite review branch.",
-    "Keep #531 supported upstream capture, actual provider receiving and production deployment separate. The locally qualified upstream proposal is not an upstream publication or deployed dependency.",
-    "Adopt reviewed shared changes in order549,541,539 within explicit branch-protection authority. Earlier unanswered administrator questions name old commits and do not apply to new heads. Preserve frozen scientific work.",
-    "Receive original rung scientific checkpoints and qualified numerical deliveries.207/202 and matched original24 diagnostics are received without adopting experimental guidance; the newly delivered208-B original-question continuation is received, while210 and545 causal disposition stay with numerical."
+    "Publish the continuation repair on PR558 and receive independent follow-up under557. This bounded repair does not authorize merging the PR into main; actual-agent adoption remains separate under553.",
+    "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
+    "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
+    "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
+    "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Sequential adoption preparation for shared Files cleanup, separate comparison owner and structured provider-failure receiving",
-    "expected_value": "Make the completed shared receiver repair reviewable and adoptable without changing retry authority, dependency pins or scientific research policy.",
-    "alternative": "Another theory preparation or historical scientific rerun would not resolve this merge conflict or improve the affected live receiving boundary.",
-    "ending_condition": "Checked normal descendant, focused implementation diff against541, exact-head publication and independent receiving; preserve original scientific and upstream deployment boundaries.",
-    "boundary": "Full-chain shared inference receiving only. No theory or numerical algorithm change, third-party publication, new research controller, frozen-task migration or whole-release claim."
-  },
-  "dependency_head": "4c67e41b391323a642b7a6f9bd852dbf9410d2b4"
+    "selected_unit": "Repair the reproduced pre-candidate catalogue-continuation loss in PR558",
+    "expected_value": "Keep optional shared research retrieval available across ordinary research continuation before a valid model exists, without making indexing a research prerequisite.",
+    "alternative": "More catalogue fields or new campaigns would leave the reproduced public-Worker/router context loss unresolved.",
+    "ending_condition": "The public router preserves typed catalogue access across repeated uncited/cited and invalid-candidate continuations, optional failures remain local, affected checks pass and the fix is published for independent follow-up.",
+    "boundary": "Full-chain task-context selection and its consumers only; no DB schema, numerical method, category meaning, running campaign, paused goal or main-merge change."
+  }
 }

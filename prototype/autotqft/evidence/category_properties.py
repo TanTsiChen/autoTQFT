@@ -37,6 +37,9 @@ class PropertyRecord:
 
     raw: bytes
 
+    def __repr__(self):
+        return f"{type(self).__name__}(bytes={len(self.raw)})"
+
     @classmethod
     def _from_raw(cls, raw):
         result = object.__new__(cls)

@@ -44,10 +44,15 @@ Choose geometry, size and state count for the uncertainty they can resolve, and
 keep useful states. Consult the [ED research notes](ed-research.md) or
 [native finite-MPS notes](mps-operations.md) for the selected method; operation
 help owns computational defaults.
-When a finite study leaves a consequential question unresolved, compare useful
-geometry, state-preparation and measurement alternatives, then execute a selected
-feasible continuation or explain why to stop. An ED scale limit, a method's name,
-an allocation estimate or a generic claim of expense does not decide this.
+Reassess the original physical question after each selected investigation.
+Separate state accuracy and spectral coverage from finite-size/geometry effects
+and measurement limitations. When a consequential uncertainty remains, compare
+informative feasible alternatives addressing its cause, then execute a selected
+step or explain why the alternatives do not justify continuing. Accurate
+small-system states and a list of future work alone do not settle an unresolved
+physical question. Conversely, adequate finite evidence can justify stopping
+without larger systems or ideal modular data. An ED scale limit, a method's
+name, an allocation estimate or a generic claim of expense does not decide this.
 Inspect initialization and revisit numerical output, including quiet or waiting
 work. Elapsed time prompts review, not an automatic scientific rejection or stop.
 Choose the next review interval from the observed stage, iteration/sweep/sector

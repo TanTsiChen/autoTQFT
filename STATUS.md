@@ -9,7 +9,7 @@ remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
 The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
-is implemented under #537, pending independent re-review and integration.
+is independently reviewed and merged through #542 at `77d094e65`, closing #537.
 It reuses exact Gram, ribbon and transparency checks and retains their results
 separately from the complete NF/NFR proof. True/false/unknown properties and their
 supplied-structure scopes produce queryable tags; unknown or negative properties
@@ -30,13 +30,16 @@ selected exposure from the independent theory package. Public native, adverse,
 cold-read and shared-consumer controls pass. A bounded live DSH delivery also
 passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
-review and integration remain pending. #519's arbitrary detached-descendant
+review and integration are complete through #520 at `9aa697575`.
+#519's arbitrary detached-descendant
 ownership is still a shared C obligation, not solved by a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
 proof scope, source binding and cold reads are unchanged. The affected deadline
-and confined-caller controls pass locally; independent re-review remains required.
+and confined-caller controls pass, including the independently reviewed
+cleanup-transition and C-backed input cases. This closes the theory caller repair,
+not arbitrary descendant ownership or shared-platform qualification.
 
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery
@@ -1246,6 +1249,16 @@ observed method revision does not establish a new model, a general learning
 advantage or a qualified verifier.
 
 ## Scientific state by lane
+
+The optional scalar pentagon presolve now uses the existing sparse arithmetic
+directly, avoiding full native polynomial materialization before elimination
+(#530). The [bounded qualification](docs/reports/theory-sparse-pentagon-presolve-2026-10-24.txt)
+passes exact ordered generator comparisons, complete positive solving and
+independent verification, and the full positive/negative C4 certificate
+regression. Public A1 level-8 preparation returns an explicit unresolved
+statistics-only result without the previous preparation failure. Independent
+review and publication remain pending. This is not a general completion result,
+whole-solve speedup or new high-multiplicity capability claim.
 
 ### Rapid LLM-compatible symmetry lane
 

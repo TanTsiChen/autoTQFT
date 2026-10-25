@@ -214,9 +214,10 @@ class Files:
             # than freezing mutable requirements into the command's identity.
             # Paths and operator values remain literal argv, never shell code.
             forward = ' '.join(f'--setenv {key} "${{{key}}}"' for key in THREAD_ENV)
-            return ['/bin/sh', '-c',
+            return _confinement_command(['/bin/sh', '-c',
                     'confinement=$1; shift; exec "$confinement" --clearenv '+forward+' "$@"',
-                    'research-confinement', *command, '--', str(self.python), '-B', str(source)]
+                    'research-confinement', *command, '--', str(self.python), '-B', str(source)],
+                    self.workspace)
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
     def _original(self, name, *, submitting=False):
@@ -806,6 +807,47 @@ def check_execution(config):
             'scope': 'Control and observation routes only; no capacity reservation or runtime qualification.'}
 
 
+def _confinement_command(command, workspace):
+    # The bootstrap runs outside the file namespace. Neither its interpreter nor
+    # its code may be redirected through the writable scientific workspace.
+    python = operator_path(sys.executable, workspace)
+    script = operator_path(__file__, workspace)
+    return [str(python), '-I', str(script), '--wait-confinement', *command]
+
+
+def _wait_confinement(command):
+    """Join this launcher's namespace cleanup before returning its native status.
+
+    Bubblewrap's monitor returns when the payload exits; its namespace init can
+    still be finishing wait/reap. Adopt and wait for that process here, at the
+    Files boundary, so C does not mistake it for an unjoined compute child.
+    No process-name exception, observation grace period or resource release is
+    introduced. Bubblewrap's confinement and parent-death behavior are unchanged.
+    """
+    if sys.platform != 'linux' or not command:
+        raise RuntimeError('Confinement joining requires Linux and a command.')
+    import ctypes
+    import signal
+    library = ctypes.CDLL(None, use_errno=True)
+    library.prctl.argtypes = [ctypes.c_int, *([ctypes.c_ulong] * 4)]
+    library.prctl.restype = ctypes.c_int
+    if library.prctl(36, 1, 0, 0, 0):  # PR_SET_CHILD_SUBREAPER
+        raise OSError(ctypes.get_errno(), 'Cannot own confinement cleanup.')
+    child = subprocess.Popen(command)
+    code = child.wait()
+    while True:
+        try:
+            os.waitpid(-1, 0)
+        except ChildProcessError:
+            break
+    if code < 0:
+        signum = -code
+        if signum not in (signal.SIGKILL, signal.SIGSTOP):
+            signal.signal(signum, signal.SIG_DFL)
+        os.kill(os.getpid(), signum)
+    return code
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
     config = read_config(sys.argv[1])
@@ -824,6 +866,8 @@ def main():
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--wait-confinement']:
+        sys.exit(_wait_confinement(sys.argv[2:]))
     try:
         print(json.dumps({'result': main()}))
     except (ValueError, OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:

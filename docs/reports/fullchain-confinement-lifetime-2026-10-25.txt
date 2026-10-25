@@ -1,0 +1,69 @@
+Files confinement completion under the shared Linux owner
+2026-10-25; follow-up to issue #519
+
+Problem and receiving scope
+
+An original, explicitly selected numerical text audit exited zero and produced
+all three expected outputs under the shared Linux PID-namespace owner. The
+owner nevertheless retained interrupted/children_outlived_foreground. Its
+resources were ultimately released. Scientific outputs and the interruption
+were received separately, with the original researcher informed of both.
+The one-off outer receiver also read the wrong native-return field; its own
+nonzero result alone was therefore not evidence of the shared defect.
+
+Three paired process-only controls established the shared failure: direct
+commands completed, while the same Files confinement reported interrupted.
+A separate bounded trace recorded the adopted process's original identity,
+namespace position and wait result. It was bubblewrap's nested namespace init,
+which exited zero, not a remaining scientific process. The trace only added a
+record after the existing wait; it did not change any lifetime decision. No
+scientific solve, saved state, measurement or original command was repeated.
+
+Mechanism and ownership
+
+Bubblewrap reports its initial payload's exit to the outer monitor before its
+namespace init has necessarily finished reaping. The upstream monitor_child
+and do_init implementations describe this ordering:
+https://github.com/containers/bubblewrap/blob/1fb0aa26d3eb66254f7742e704add7f82f41a582/bubblewrap.c
+The installed consumer's process trace independently confirms the ordering.
+C correctly refuses to equate foreground return with disappearance of children;
+the Files launcher must include its own control teardown in that foreground.
+
+Files now invokes an isolated operator-owned bootstrap before its unchanged
+confinement command. Linux PR_SET_CHILD_SUBREAPER assigns orphaned descendants
+of this launch to that bootstrap, which waits until they are reaped, then
+preserves the command's native return or signal. Direct foreground SIGKILL stays
+distinct from ordinary exit 137; bubblewrap's own payload-status convention is
+preserved, including its 137 result for a killed inner payload. The interpreter and script are pinned
+outside writable workspace aliases. Failure to acquire adoption prevents launch.
+
+File/network mounts, bubblewrap parent-death behavior, scientific argv and
+actual-start thread forwarding are unchanged. Scripts remain responsible for
+joining scientific children; the bootstrap does not extend bubblewrap's payload
+lifetime or grant background computation. C retains admission, descendant
+occupation, interruption and cancellation. There is no process-name exemption,
+sleep allowance, rewritten receipt, additional scheduler or scientific policy.
+Existing requests and frozen consumers retain their original command bytes.
+
+Validation
+
+Portable file-owner tests pass: 37 tests, with four Linux-only controls and one
+optional native exact-runtime control skipped on that platform. The Linux
+qualification separately exercises native adoption, return/signal preservation,
+normal and failed nested Files completion, cancellation and driver loss, the
+three existing argv/environment controls, and unchanged C detached-child
+occupation/resource-correction controls. An initial test incorrectly required
+occupation after killing the driver; the selected outer namespace's parent-death
+contract actually terminates the owned processes. That assertion was corrected
+to require interrupted status and actual complete release, without changing C.
+
+All 12 selected Linux tests passed without skips. Three further process-only
+controls reused the affected consumer's exact confinement argv/environment,
+with the new bootstrap and unchanged C. Each completed with return zero,
+children_outlived_foreground=false and resources_held=false. Remote source hashes
+matched the submitted selection; the enclosing PBS command completed with exit
+zero. The full-chain check selection also passed.
+
+Independent review and current-main adoption remain open. Deployment evidence
+qualifies only the selected supported Linux consumer and its explicit runtime;
+it does not establish arbitrary-platform support or complete release #136.

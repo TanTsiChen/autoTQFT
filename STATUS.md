@@ -48,8 +48,15 @@ cold-read and shared-consumer controls pass. A bounded live DSH delivery also
 passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
 review and integration are complete through #520 at `9aa697575`.
-#519's arbitrary detached-descendant
-ownership is still a shared C obligation, not solved by a theory caller option.
+#519's selected Linux PID-namespace ownership is delivered in shared C. An actual
+Files consumer exposed a separate completion defect: bubblewrap's remaining
+init process was mistaken for unjoined computation. The
+[Files lifetime correction](docs/reports/fullchain-confinement-lifetime-2026-10-25.txt)
+joins that launcher's own cleanup before foreground return, preserving C's
+occupation and cancellation rules. Twelve Linux controls and three controls
+using the affected consumer's original confinement pass; independent review and
+adoption of this correction remain open. Other platform qualifications remain
+scoped obligations, not a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
@@ -79,11 +86,17 @@ retains the separate justified-exclusive distribution check. Ordinary shared
 research can proceed. [PR #523](https://github.com/TanTsiChen/autoTQFT/pull/523)
 is merged and fixes the selected Linux execution-owner preservation defect.
 An actual confined consumer subsequently exposed completed foreground work being
-classified as interrupted; its local completion repair and supported-consumer
-deployment adoption remain under #519. Separate
-receiver PR #539 and blind-numerical/comparison-owner PR #541 need reconciliation
-with current main and review of the resulting integration. Their qualifications do not
-change existing scientific sources or deploy an external inference dependency.
+classified as interrupted. Its #549 repair at `119a9ede7` has independent
+consumer review, 32 portable passes with five platform/optional skips, twelve
+Linux controls and three original-consumer controls. Normal reconciliation
+with main after #546 preserves that Files implementation and its tests;
+reviewed integration and supported-consumer deployment remain under #519.
+Separate receiver #539 and blind-numerical/comparison-owner #541 received
+independent composed-head review at `8b6e3d1fa` and `5abcf2a2f`, with 133 Python
+passes, five platform/optional skips and 72 DSH passes on the full composition.
+They must follow the current-main reconciliation before adoption. These
+qualifications do not change existing scientific sources or deploy an external
+inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.

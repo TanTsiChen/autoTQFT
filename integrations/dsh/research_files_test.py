@@ -13,12 +13,12 @@ import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import chdir, contextmanager
-from unittest.mock import patch
+from contextlib import chdir, contextmanager, nullcontext
+from unittest.mock import Mock, patch
 
 import psutil
 
-from research_files import Files
+from research_files import Files, _confinement_command, _wait_confinement
 from autotqft.execution import local
 
 
@@ -92,6 +92,156 @@ os.execve(command[0], command, environment)
 ''')
     launcher.chmod(0o700)
     return launcher
+
+
+@contextmanager
+def linux_arguments_platform():
+    # On other platforms these controls exercise argv/env forwarding only.
+    # The real Linux tests below separately qualify subreaping and namespaces.
+    joiner = (nullcontext() if sys.platform == 'linux' else
+              patch('research_files._confinement_command', side_effect=lambda command, workspace: command))
+    with joiner, patch('research_files.sys.platform', 'linux'):
+        yield
+
+
+class ConfinementLifetimeTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.workspace = self.root/'science'; self.workspace.mkdir()
+
+    def test_bootstrap_is_operator_owned_and_isolated(self):
+        command = ['/bin/sh', '-c', 'exit 17']
+        wrapped = _confinement_command(command, self.workspace)
+        self.assertEqual(wrapped[0], str(Path(sys.executable).resolve()))
+        self.assertEqual(wrapped[1], '-I')
+        self.assertEqual(wrapped[3:], ['--wait-confinement', *command])
+        alias = self.workspace/'operator-alias'
+        alias.symlink_to(wrapped[2])
+        with patch('research_files.__file__', str(alias)):
+            with self.assertRaisesRegex(ValueError, 'mutable alias'):
+                _confinement_command(command, self.workspace)
+        with patch('research_files.sys.executable', str(alias)):
+            with self.assertRaisesRegex(ValueError, 'mutable alias'):
+                _confinement_command(command, self.workspace)
+
+    def test_unavailable_subreaping_does_not_launch(self):
+        library = Mock(); library.prctl.return_value = -1
+        with patch('research_files.sys.platform', 'linux'), \
+                patch('ctypes.CDLL', return_value=library), \
+                patch('ctypes.get_errno', return_value=22), \
+                patch('research_files.subprocess.Popen') as launch:
+            with self.assertRaisesRegex(OSError, 'Cannot own confinement cleanup'):
+                _wait_confinement(['/bin/sh', '-c', 'exit 0'])
+            launch.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Actual subreaping requires Linux.')
+    def test_native_status_and_signal_are_preserved(self):
+        import signal
+        for code, expected in [('print("native")', 0), ('raise SystemExit(17)', 17),
+                               ('raise SystemExit(137)', 137),
+                               ('import os,signal;os.kill(os.getpid(),signal.SIGKILL)', -signal.SIGKILL),
+                               ('import os,signal;os.kill(os.getpid(),signal.SIGTERM)', -signal.SIGTERM)]:
+            with self.subTest(expected=expected):
+                result = subprocess.run(_confinement_command([sys.executable, '-c', code], self.workspace),
+                                        capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, expected, result)
+                self.assertEqual(result.stdout, 'native\n' if expected == 0 else '')
+                self.assertEqual(result.stderr, '')
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Actual subreaping requires Linux.')
+    def test_foreground_waits_for_its_adopted_cleanup(self):
+        child = ('import os,time;from pathlib import Path;'
+                 'Path("child-ready").write_text(str(os.getpid()));'
+                 '\nwhile not Path("release-child").exists():time.sleep(.01)\n')
+        code = ('import subprocess,sys;from pathlib import Path;'
+                'p=subprocess.Popen([sys.executable,"-c",'+repr(child)+'],start_new_session=True);'
+                'Path("parent-pid").write_text(str(__import__("os").getpid()));'
+                'raise SystemExit(17)')
+        process = subprocess.Popen(_confinement_command([sys.executable, '-c', code], self.workspace),
+                                   cwd=self.workspace, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic()+15
+            while not (self.workspace/'child-ready').exists():
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.01)
+            parent = int((self.workspace/'parent-pid').read_text())
+            while psutil.pid_exists(parent):
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.01)
+            self.assertIsNone(process.poll(), 'The foreground must join its remaining child.')
+            (self.workspace/'release-child').touch()
+            output = process.communicate(timeout=15)
+            self.assertEqual(process.returncode, 17, output)
+            self.assertFalse(psutil.pid_exists(int((self.workspace/'child-ready').read_text())))
+        finally:
+            (self.workspace/'release-child').touch()
+            process.communicate(timeout=15)
+
+    def namespace_files(self):
+        if sys.platform != 'linux':
+            self.skipTest('Actual Files/PID-namespace composition requires Linux.')
+        launcher = shutil.which(os.environ.get('AUTOTQFT_TEST_BWRAP', 'bwrap'))
+        if launcher is None:
+            self.skipTest('No selected bubblewrap runtime for native namespace qualification.')
+        pool = local.configure(self.root/'pool', memory_bytes=128*1024**2, threads=1, bubblewrap=launcher)
+        self.files = Files({'workspace': str(self.workspace), 'read_paths': [],
+            'python': sys.executable, 'pool': str(pool), 'bubblewrap': launcher,
+            'runtime_paths': [sys.prefix, sys.base_prefix],
+            'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}})
+
+    def until(self, name, predicate):
+        deadline = time.monotonic()+20
+        while time.monotonic() < deadline:
+            observed = self.files.job(name)
+            if predicate(observed):
+                return observed
+            time.sleep(.02)
+        self.fail('Confinement did not reach the expected state: '+repr(observed))
+
+    def test_namespace_confinement_completion_and_failure(self):
+        self.namespace_files()
+        for index, (code, expected) in enumerate([
+            ('print("confined")', 0), ('print("confined")', 0), ('print("confined")', 0),
+            ('raise SystemExit(17)', 17), ('raise SystemExit(137)', 137),
+            ('import os,signal;os.kill(os.getpid(),signal.SIGKILL)', 137)]):
+            with self.subTest(expected=expected):
+                name = 'native-'+str(index)
+                self.files.write(name+'.py', code+'\n')
+                submitted = self.files.run(name, name+'.py', 128*1024**2, 1)
+                job = Path(submitted['job'])
+                self.addCleanup(lambda job=job: local.stop(job, force=True))
+                observed = self.until(name, lambda x: not x['driver_alive'] and not x['resources_held'])
+                self.assertEqual(observed['status'], 'completed' if expected == 0 else 'failed', observed)
+                self.assertEqual(observed['returncode'], expected)
+                self.assertFalse(json.loads((job/'command-exit.json').read_text())['children_outlived_foreground'])
+
+    def test_namespace_confinement_stop_and_driver_loss(self):
+        import signal
+        self.namespace_files()
+        for lose_driver in (False, True):
+            with self.subTest(driver_loss=lose_driver):
+                name = 'stop-'+str(lose_driver)
+                self.files.write(name+'.py', 'import time\nfrom pathlib import Path\n'
+                    'Path('+repr(name+'-ready')+').touch()\ntime.sleep(60)\n')
+                submitted = self.files.run(name, name+'.py', 128*1024**2, 1)
+                job = Path(submitted['job'])
+                self.addCleanup(lambda job=job: local.stop(job, force=True))
+                observed = self.until(name, lambda x: (self.workspace/(name+'-ready')).exists())
+                processes = psutil.Process(observed['owner']['pid']).children(recursive=True)
+                if lose_driver:
+                    os.kill(observed['driver']['pid'], signal.SIGKILL)
+                    interrupted = self.until(name, lambda x: not x['driver_alive'])
+                    self.assertEqual(interrupted['status'], 'interrupted')
+                    # C's outer namespace is tied to its driver's lifetime.
+                    # Wait for actual release; never call a replacement success.
+                else:
+                    self.files.job(name, stop=True)
+                ended = self.until(name, lambda x: not x['driver_alive'] and not x['resources_held'])
+                self.assertEqual(ended['status'], 'interrupted' if lose_driver else 'stopped', ended)
+                for process in processes:
+                    self.assertTrue(not process.is_running() or process.status() == psutil.STATUS_ZOMBIE)
 
 
 class FileResearchTest(unittest.TestCase):
@@ -796,7 +946,7 @@ with Path('observed.json').open('x') as output:
     json.dump(dict(os.environ), output)
 ''')
         self.files.write('different.py', 'raise SystemExit(17)\n')
-        with patch('research_files.sys.platform', 'linux'), \
+        with linux_arguments_platform(), \
                 patch.dict(sys.modules, {'autotqft.execution.pbs': None}), \
                 patch.dict(os.environ, {'UNGRANTED_CONTROL_SENTINEL': 'private', 'OMP_NUM_THREADS': '77'}):
             first = self.files.run('threads', 'thread control.py', 64*1024**2, 4)
@@ -848,7 +998,7 @@ with Path('observed.json').open('x') as output:
                 if selection != 'default':
                     config['bubblewrap'] = {'relative': 'runtime/bwrap', 'path': 'bwrap',
                         'alias': 'runtime/bwrap', 'absolute': str(launcher)}[selection]
-                with patch('research_files.sys.platform', 'linux'):
+                with linux_arguments_platform():
                     with chdir(root), patch.dict(os.environ, {'PATH': 'runtime'}):
                         self.files = Files(config)
                     if selection == 'alias':
@@ -871,7 +1021,7 @@ with Path('observed.json').open('x') as output:
         libraries = Path(sys.base_prefix).resolve()
         config = {**self.config, 'python': str(python), 'bubblewrap': str(launcher),
                   'runtime_paths': [str(environment/'bin'), str(environment), str(libraries)]}
-        with patch('research_files.sys.platform', 'linux'):
+        with linux_arguments_platform():
             self.files = Files(config)
             self.files.write('work.py', 'import json, sys\nfrom pathlib import Path\n'
                 'Path("python.json").write_text(json.dumps({"prefix":sys.prefix,"executable":sys.executable}))\n')

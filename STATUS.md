@@ -61,7 +61,10 @@ The [direct-result receiving increment](docs/reports/theory-research-entry-2026-
 returns existing retained predicate diagnostics through both complete-category
 CLIs, without adding another reader or changing scientific evidence. Positive,
 negative, operational-nonresult and native matrix consumers pass. Independent
-review and integration remain pending; #426 stays open for actual research-loop
+re-review exposed the #548 diagnostic-encoding defect and #550's progress-reader
+mismatch. The corrected ordinary-JSON path passes actual emitter/watcher,
+CLI and native consumers; independent re-review and integration remain pending.
+#426 stays open for actual research-loop
 efficiency and longer-work qualification, not another model run by default.
 
 The common execution baseline includes the independently reviewed command-process

@@ -297,3 +297,36 @@ strict exact-JSON controls and actual A4 native NF/dependent-NFR/cold-export
 consumer pass. Independent re-review remains
 required; #426's broader qualification and the original scientific scopes
 remain unchanged.
+
+Progress-consumer correction (#550, related #548)
+
+Both independent re-reviews of 391491e68 confirm the CLI-summary repair but
+reproduce the same remaining producer/consumer regression: the escaped event
+encoder is incompatible with the watcher's canonical UTF-8 byte comparison.
+Ordinary non-ASCII messages are discarded. The previous progress test decoded
+with json.loads rather than using the actual watcher, so it did not qualify
+this integration. #550 tracks this bounded regression; #548 also records it.
+
+The existing watcher now uses loads_source_json once, then applies its existing
+event/schema, integer-counter and false-authority checks. Its duplicate JSON
+decoder and reserialization comparison are removed. No mathematical codec,
+producer format, proof record or new progress service changes. Inspection covers
+live tail/rendering, persisted analysis, mixed transcript summaries and the
+other canonical-output producers, whose ordinary UTF-8 events remain readable.
+
+The actual emitter-to-watcher regression fails before correction and passes
+afterward. It covers 18 events across STARTED/RETURNED/FAILED, ASCII, composed
+and decomposed Unicode, supplementary characters, high/low surrogates, newline
+and terminal escapes. Actual watcher CLI output uses strict UTF-8, preserves
+read values, safely displays controls, and leaves source bytes unchanged.
+Online partial-escape and offline-analysis consumers pass. Equivalent raw and
+escaped JSON, finite metadata, large exact counters, duplicate/escaped-duplicate
+keys, malformed UTF-8/JSON, non-finite numbers and forged authority controls
+also pass, alongside the complete existing watcher regression script.
+
+All 29 affected CLI/source-retention/nonresult tests pass without skips
+(31.371 seconds). Actual A4 native NF/dependent-NFR/cold-export consumers and
+strict exact-JSON controls pass unchanged. These controls qualify the repaired
+transport, not new science, autonomous efficiency or full release acceptance.
+No retained data or private research material is changed. Independent re-review
+of this correction and integration remain pending.

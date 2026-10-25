@@ -4176,6 +4176,11 @@ The read-only progress renderer is:
 
 Use its exact options recorded by the owning task. One watcher observes one
 worker; it does not launch, supervise, resume, stop, or validate that worker.
+Progress lines use ordinary JSON: raw UTF-8 and escaped text have the same
+meaning, without Unicode normalization or a canonical-byte requirement. The
+reader still rejects duplicate keys, non-finite numbers and malformed event
+fields; counters remain typed integers and authority flags must remain false.
+Opaque messages are preserved on read and control characters escaped for display.
 The same command owns offline analysis; the separate analyzer is retired:
 
 ```sh

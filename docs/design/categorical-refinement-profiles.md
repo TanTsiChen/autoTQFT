@@ -1,16 +1,18 @@
 # Categorical refinement profiles — accepted design scope
 
 **Audience:** theory-track builders and rule-evolution reviewers
-**Status:** accepted claim-scoped design under ADRs 0018 and 0022;
-implementation remains partial and non-product-authoritative. Current priority
+**Status:** optional properties of complete NF/NFR are the bounded current
+delivery. The broader claim-scoped catalogue under ADRs 0018 and 0022 remains
+partial research design, not an admission or first-release gate. Current priority
 and completion state are owned by the [roadmap](../ROADMAP.md).
 **Owner:** `T-UNIT-RIB`
-**Authority:** ADR 0017 fixes the semantic separations; ADR 0018 accepts the
-release quantifiers. This document owns their implementation design.
+**Authority:** ADR 0017 fixes the semantic separations. ADR 0018 records the
+historical exhaustive-catalogue quantifiers, not a requirement on each general
+FC/BFC product. This document owns the refinement design.
 
-Current-consumer review: 2026-09-27. The equations and finite-window completeness
-requirements below remain scientific obligations; they do not assert that every
-research NF/NFR result already supplies every refinement. The current owners
+Current-consumer review: 2026-10-24. The equations and finite-window completeness
+requirements below apply when that exhaustive catalogue is claimed; they do not
+require every research NF/NFR result to supply every refinement. The current owners
 and open limits are separated from retired proposal protocols in the
 [implementation snapshot](#retained-claim-scoped-implementation-snapshot).
 
@@ -41,7 +43,60 @@ Parent records remain valid even when no refinement has yet been found. Converse
 refinement exists” is a quantified negative claim: it requires an exhaustive exact
 refinement solver and certificate, not a failed search.
 
-## Accepted completeness quantifiers
+## Current optional property supplement
+
+The bounded implementation in [#537](https://github.com/TanTsiChen/autoTQFT/issues/537)
+does not activate the exhaustive catalogue below. Complete general NF/NFR acceptance
+and original-record reading remain independent of classification. In particular,
+nonunitary, degenerate and unassessed categories remain scientific products.
+
+`verification.properties.assess` checks extra mathematical properties conditional on
+the complete parent. `evidence.category_properties.assess` supplies that premise through
+the original public proof reader and returns an immutable `PropertyRecord`. It snapshots
+the actual witnesses before checking, then binds the original proof/presentation,
+witnesses and predicate outcomes together. `retain(record, path)` writes those original
+bytes; it does not accept an edited assessment or mint a new binding for it. Inspection
+returns detached views, not writable evidence.
+
+The supplement stores no independent property summary. One shared consequence rule
+derives properties and tags from the retained predicate outcomes and checks their
+premises on both live and cold paths. The cold reader performs no native work or new
+algebra. It checks original evidence association, not authenticity of an arbitrary
+producer. No signatures or current-source locks are introduced. The supplement does
+not duplicate N/F/R or rewrite a completed record. Classification tags are a view,
+not another identity, acceptance authority or DB writer.
+
+| Property | Current evidence and scope |
+| --- | --- |
+| `unitarizable` | A complete positive fusion-space Gram witness in the original basis, checked by the existing exact metric predicate. Rejection leaves existence unknown, not false. |
+| `nondegenerate`, `symmetric`, `center_is_svec` | Complete N/R double braiding in the existing supported exact domain; a successful balancing check supplies the same channel scalars without repeating matrix products. The entire center, and the nontrivial invertible object's self-exchange, qualify sVec. |
+| `ribbon`, `unitary_ribbon` | The supplied twists, exact balancing/Drinfeld lineage and the existing compatible-unitarity predicate. Parent unitarizability never qualifies every ribbon child. |
+| `modular`, `unitary_modular`, `unitary_super_modular` | Conjunctions of matching properties of this parent and these supplied twists. They are not standalone producer tags. |
+
+Each property has `value: true`, `false` or `null`, its mathematical scope and a reason.
+Null includes missing structure, unsupported arithmetic and operational failure. A
+failed supplied witness is retained as such, not silently promoted to a negative
+existence theorem. A negative exact dimension may refute compatibility of the selected
+ribbon child while leaving the unitary parent intact. A known nontrivial center rules
+out modularity for the given braiding, not validity of that BFC.
+
+This explicit optional call does not synthesize metrics, solve refinement equations,
+select physical profiles or compute S/T, GSD or TEE. With no braiding proved, braided
+properties remain unknown, not false. The mathematical predicates support scalar and
+multiplicity coordinates; an unavailable optional route cannot invalidate the parent.
+No source-version lock, general proof graph, automatic profile loop or mandatory
+classification stage is introduced.
+
+Updating the TQFT interpreter, category-input view and downstream task bridge belongs
+to [#538](https://github.com/TanTsiChen/autoTQFT/issues/538), in an independent PR.
+This supplement changes none of those interfaces or their physical claims. Theory
+co-reviews the mathematical join; full-chain owns downstream receiving. See the
+[direct operation](../INSTALL_AND_OPERATE.md#optional-category-properties).
+
+## Exhaustive-catalogue quantifiers (separate research scope)
+
+These obligations govern an explicit exhaustive-catalogue claim. They do not
+apply to general complete-category admission or to the optional property call.
 
 For every fusion-category parent in the declared ring/F window:
 

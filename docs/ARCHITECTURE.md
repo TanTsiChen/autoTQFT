@@ -331,6 +331,15 @@ the original category and required extra structure, not an expansion of the
 category proof. The [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
 keeps their derivation with theory and observation comparison with full-chain.
 
+Optional [category-property supplements](design/categorical-refinement-profiles.md#current-optional-property-supplement)
+reuse exact metric, ribbon and transparency checks through `verification.properties`.
+`evidence.category_properties` binds their results to the original complete proof and
+checked witnesses, returning an immutable record for byte-preserving retention.
+A shared consequence rule derives property summaries and tags from those original
+predicates; no independent summary is stored or accepted by the writer. Cold reads
+perform no native algebra. This is not a new category store or an NF/NFR admission condition. The
+TQFT/category-input bridge is separately scoped in #538; it is not changed by #537.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

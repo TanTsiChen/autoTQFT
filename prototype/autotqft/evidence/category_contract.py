@@ -27,6 +27,141 @@ SPEC_V1 = "spec@v1"
 SPEC_V3 = "spec@v3"
 VERDICTS_V1 = "verdicts@v1"
 FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
+
+# Optional property vocabulary, not complete-category admission conditions.
+CATEGORY_PROPERTY_SCOPES = {
+    "unitarizable": "fusion_parent",
+    "nondegenerate": "given_braiding",
+    "symmetric": "given_braiding",
+    "center_is_svec": "given_braiding",
+    "ribbon": "supplied_twists",
+    "unitary_ribbon": "supplied_twists",
+    "modular": "given_braiding_and_supplied_twists",
+    "unitary_modular": "given_braiding_and_supplied_twists",
+    "unitary_super_modular": "given_braiding_and_supplied_twists",
+}
+
+
+def category_property_summary(spec, *, braided, witnesses, checks):
+    """Derive optional properties from recorded predicates, without algebra.
+
+    This is the shared live/cold consequence rule, not a verifier or producer
+    authentication. Checks and their exact inputs must come from the same
+    retained assessment. In particular, a failed witness is not nonexistence.
+    """
+    allowed = {"metric", "ribbon", "unitary_ribbon", "transparency", "central_exchange", "structure_execution"}
+    outcomes = {"PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE", "UNSUPPORTED", "UNRESOLVED"}
+    if (type(braided) is not bool or type(witnesses) is not dict or set(witnesses) - {"gram", "twists"}
+            or type(checks) is not dict or set(checks) - allowed):
+        raise ValueError("invalid category property predicates")
+    for name, row in checks.items():
+        if type(row) is not dict or row.get("outcome") not in outcomes:
+            raise ValueError("invalid property predicate outcome")
+        if name in {"transparency", "central_exchange", "structure_execution"} and row["outcome"] not in {"PROVED", "UNRESOLVED"}:
+            raise ValueError("invalid property execution outcome")
+        if name == "structure_execution" and row["outcome"] != "UNRESOLVED":
+            raise ValueError("execution diagnostics cannot prove properties")
+        if name in {"metric", "ribbon", "unitary_ribbon"}:
+            required = "gram" if name == "metric" else "twists"
+            if required not in witnesses or witnesses[required] is None:
+                raise ValueError("property predicate lacks its supplied witness")
+        if not braided and name in {"ribbon", "unitary_ribbon", "transparency", "central_exchange"}:
+            raise ValueError("NF evidence cannot classify an unsupplied braiding")
+
+    properties = {name: {"value": None, "scope": scope, "reason": "not_checked"}
+                  for name, scope in CATEGORY_PROPERTY_SCOPES.items()}
+
+    def put(name, value, reason):
+        properties[name].update(value=value, reason=reason)
+
+    def proved(name):
+        return checks.get(name, {}).get("outcome") == "PROVED"
+
+    def data(name):
+        value = checks[name].get("data")
+        if type(value) is not dict:
+            raise ValueError("proved property lacks its predicate data")
+        return value
+
+    if proved("metric") and (type(witnesses["gram"]) is not dict or not witnesses["gram"]
+                              or data("metric").get("compatible_unitarity") is not True):
+        raise ValueError("positive metric predicate lacks its witness or check data")
+    put("unitarizable", True if proved("metric") else None,
+        "positive_metric_witness" if proved("metric") else
+        "metric_not_supplied" if "gram" not in witnesses else "supplied_metric_not_proved")
+    if not braided:
+        for name in CATEGORY_PROPERTY_SCOPES.keys() - {"unitarizable"}:
+            put(name, None, "braiding_not_supplied_or_verified")
+        return properties
+
+    center = None
+    if proved("transparency"):
+        center = data("transparency").get("transparent_simple_objects")
+        if (type(center) is not list or any(type(a) is not str for a in center)
+                or len(set(center)) != len(center) or spec["unit"] not in center
+                or any(a not in spec["labels"] for a in center)):
+            raise ValueError("invalid complete transparency result")
+        put("nondegenerate", center == [spec["unit"]], "complete_double_braiding")
+        put("symmetric", set(center) == set(spec["labels"]), "complete_double_braiding")
+        # scientific-ref: Bruillard_et_al_super_modular@arxiv_1603_09294v3
+        # The entire center, not just an object with twist -1, must be sVec.
+        if len(center) != 2:
+            put("center_is_svec", False, "complete_center_has_other_rank")
+        else:
+            f = next(a for a in center if a != spec["unit"])
+            square = [(c,n) for a,b,c,n in spec["N"] if a == b == f and n]
+            if square != [(spec["unit"], 1)]:
+                put("center_is_svec", False, "center_generator_is_not_an_involution")
+    if proved("central_exchange"):
+        row = checks["central_exchange"]
+        if (center is None or len(center) != 2 or properties["center_is_svec"]["value"] is False
+                or row.get("object") not in center or row.get("object") == spec["unit"]
+                or row.get("exchange") not in ({"rat": [-1,1]}, {"rat": [1,1]})):
+            raise ValueError("fermion exchange does not match the complete involutive center")
+        put("center_is_svec", row["exchange"] == {"rat": [-1,1]}, "complete_center_and_fermion_exchange")
+
+    if proved("ribbon"):
+        lineage = data("ribbon")
+        if (lineage.get("balanced") is not True or type(lineage.get("ribbon")) is not bool
+                or type(witnesses["twists"]) is not dict or set(witnesses["twists"]) != set(spec["labels"])):
+            raise ValueError("ribbon predicate lacks its complete selected twists or lineage")
+        put("ribbon", lineage["ribbon"], "exact_balancing_and_drinfeld_lineage")
+    else:
+        put("ribbon", None, "twists_not_supplied" if "twists" not in witnesses else "supplied_twists_not_proved")
+    if proved("unitary_ribbon"):
+        if (not proved("metric") or properties["ribbon"]["value"] is not True
+                or data("unitary_ribbon").get("unitary_ribbon_compatibility") is not True):
+            raise ValueError("unitary ribbon predicate lacks its positive metric and ribbon premises")
+        put("unitary_ribbon", True, "positive_metric_and_same_positive_ribbon_child")
+    elif checks.get("unitary_ribbon", {}).get("outcome") == "DISPROVED":
+        rejected = checks["unitary_ribbon"].get("data")
+        obstruction = rejected.get("obstruction") if type(rejected) is dict else None
+        if obstruction in {"not_a_ribbon_child", "exact_nonreal_ribbon_quantum_dimension", "exact_nonpositive_ribbon_quantum_dimension"}:
+            if not proved("ribbon"):
+                raise ValueError("ribbon-child obstruction lacks its checked lineage")
+            put("unitary_ribbon", False, obstruction)
+    for name, terms in (("modular", ("ribbon", "nondegenerate")),
+                        ("unitary_modular", ("unitary_ribbon", "nondegenerate")),
+                        ("unitary_super_modular", ("unitary_ribbon", "center_is_svec"))):
+        values = [properties[p]["value"] for p in terms]
+        value = False if any(v is False for v in values) else True if all(v is True for v in values) else None
+        put(name, value, "same_subject_conjunction:" + ",".join(terms))
+    return properties
+
+
+def category_property_tags(properties, *, braided):
+    """View of proved properties on a complete parent, not a validity gate."""
+    tags = ["FC"] + (["BFC"] if braided else [])
+    if properties["unitarizable"]["value"] is True:
+        tags += ["UFC"] + (["UBFC"] if braided else [])
+    for name, tag in (("symmetric", "symmetric"), ("ribbon", "ribbon"),
+                      ("modular", "MTC"), ("unitary_modular", "UMTC"),
+                      ("unitary_super_modular", "unitary_super_modular")):
+        if properties[name]["value"] is True:
+            tags.append(tag)
+    return tags
+
+
 # Recorded result tags are explicit; never extend them from observed strings.
 CURRENT_BRAIDED_TERMINAL_VERDICTS = frozenset({
     "MTC_pseudounitary",

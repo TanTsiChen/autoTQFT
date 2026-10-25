@@ -171,6 +171,18 @@ Its concrete remaining bridge co-review belongs to the original rank-11 input;
 it does not gate unrelated construction research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
+The task-entry correction under [#569](https://github.com/TanTsiChen/autoTQFT/issues/569)
+distinguishes revisable initial implementation assignments from explicit physical
+constraints and replaces all-peer reading obligations with relevant consultation.
+The existing lattice design, role skill and operating entry preserve pending
+numerical ownership, receiving and blind history. Eight selected role-mounting
+controls pass; a direct launcher probe checks the complete revised skill bytes
+and five excluded roles, including ordinary-file research. Six successor task
+texts are prepared separately, with original assignment inputs unchanged.
+These are entry/guidance checks, not actual adoption by the running searches,
+a live-agent behavioral qualification or a measured efficiency improvement.
+Those remaining responsibilities stay in #553/#561/#569.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product

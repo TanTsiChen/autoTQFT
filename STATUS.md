@@ -27,12 +27,12 @@ predicates can be reused without changing profile premises or adding physical
 claims. Original implementation `4e0b4e068` passed 146 focused controls and the
 common/full-chain selections. An actual lattice proposer retained unknown NF predicates and selected
 analytical checks; 33 cited resource bindings and original-property inheritance
-were received. Independent PR review, theory semantic co-review of predicate
-reuse and adoption remain open. The subsequent independent review of `9326be9fe`
+were received. The subsequent independent review of `9326be9fe`
 reproduced a coefficient-field witness decoding defect. The correction binds the
 existing decoder to the original field for both reuse and explicit witnesses;
-all 18 affected tests pass with native checks and no skips. Re-review and theory
-semantic co-review remain required. The correction does not change mathematical
+all 18 affected tests pass with native checks and no skips. Independent re-review
+and designated theory semantic co-review of `413a17f47` are received, and #544 is
+adopted through `cf7f909b7`, whose tree equals that reviewed head. The correction does not change mathematical
 formulas or relax structure premises. Two composed
 file-owner controls and 72 adjacent checks also receive the combination with
 separate PR #541, using scripted role decisions and unchanged original records.
@@ -46,8 +46,15 @@ cold-read and shared-consumer controls pass. A bounded live DSH delivery also
 passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
 review and integration are complete through #520 at `9aa697575`.
-#519's arbitrary detached-descendant
-ownership is still a shared C obligation, not solved by a theory caller option.
+#519's selected Linux PID-namespace ownership is delivered in shared C. An actual
+Files consumer exposed a separate completion defect: bubblewrap's remaining
+init process was mistaken for unjoined computation. The
+[Files lifetime correction](docs/reports/fullchain-confinement-lifetime-2026-10-25.txt)
+joins that launcher's own cleanup before foreground return, preserving C's
+occupation and cancellation rules. Twelve Linux controls and three controls
+using the affected consumer's original confinement pass; independent review and
+adoption of this correction remain open. Other platform qualifications remain
+scoped obligations, not a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original

@@ -1,30 +1,23 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-PROVIDER-FACTS-531-20261024",
-  "base_commit": "ae30d6382f53035fdd2c89ed97b507afa5689f9e",
+  "task": "theory-scalar-reduction-publication-20261025",
+  "base_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
   "done": [
-    "Normally integrate accepted mainae30d6382 after546 through Files13cefce69 and Host4c67e41b3. Receiver implementation, schema and tests remain byte-identical to02030af22; its operating guidance remains alongside the prerequisite documentation. Incoming theory implementation is accepted-main baseline, not receiver work.",
-    "Resolve only STATUS/checkpoint/ledger conflicts. The canonical writer preserves the complete first-parent ledger byte prefix and both parent semantic histories, replaying eight missing incoming events.",
-    "Previous8b6e complete composition passed64 inference controls and eight adjacent Files controls. Earlier f41982ff also passed11 selected Worker recovery/admission controls; the other73 Worker cases were not selected. Qualify the new composition before publication.",
-    "Previous build/full-chain controls and their initial unconfigured-launcher failure are preserved with their sources. Original scientific sources, grants, jobs and the production dependency pin remain unchanged.",
-    "The unchanged receiver also passed26 actual SDK/adapter protocol cases through compiled/file/Worker/Python receiving, totaling78 checks. The adapter proposal remains local, and event dispatch used a scoped context double; native/live-provider deployment is not claimed.",
-    "Independent numerical-consumer review6394090717 accepted8b6e with133Python passes/5platformoptional skips and72DSH passes. Compose this unchanged receiver after4c67e41b3 for sequential549-to541-to539 adoption. New-head receiving and applicable merge authority remain separate.",
-    "Filtered historical receiving completed on frozen55b with36 comparison objects,53 original-source bindings and25 decision/source bindings; actual public tools returned both full reports. The proposed accuracy/coverage continuation is retained without automatic dispatch. The original rung inquiry continues at its own checkpoint.",
-    "Current Host predecessor4c67e41b3 passes101 Host controls and full-chain checks; Files13cefce69 passes32portable/5skips and full-chain checks on accepted mainae30. Prior native Linux/scientific qualifications retain their original sources; no new campaign is claimed.",
-    "On this completeae30-main/13cef-Files/4c67-Host composition, all64 inference-failure and8 adjacent Files controls pass, as do the TypeScript build and full-chain selection. Lifecycle, ledger, diff and incremental privacy checks pass. Receiver, Host, Files and accepted theory implementation/test bytes remain unchanged."
+    "Separate the optional scalar-relation method from foreground CLI ownership and unrelated storage/coordination work. Preserve the qualified implementation and tests from local bd022a0c0 and 2eb98b4d6.",
+    "Method consumes ordinary complete-NF seed equations, eliminates only justified nonzero scalar channels, retains all mixed equations and lifts, and explicitly declines unresolved scalar or nonlinear matrix cases.",
+    "Original and changed-basis rank-11/multiplicity-three consumers each return27complete NFR presentations, native-proved and original-NF-bound cold-exported with an adverse R control. These are known-construction method qualifications, not novelty or inequivalence.",
+    "Forty-seven original focused controls include eighteen independent polynomial-ideal comparisons with explicit nonzero premises; earlier denser consumer is known roughly eleven-minute work, not a per-edit gate.",
+    "Separated publication reruns all47focused tests and the original-basis complete consumer:27native PROVED/original-NF-bound cold records, both references and adverse DISPROVED pass in111.165s; temporary duplicate records removed. No algorithm/test byte changes."
   ],
   "remaining": [
-    "Validate and publish this new current-main composition through the native exact-head common gate and receive scoped independent integration review. After predecessors are adopted, retarget to main before any merge; never merge into a prerequisite review branch.",
-    "Keep #531 supported upstream capture, actual provider receiving and production deployment separate. The locally qualified upstream proposal is not an upstream publication or deployed dependency.",
-    "Adopt reviewed shared changes in order549,541,539 within explicit branch-protection authority. Earlier unanswered administrator questions name old commits and do not apply to new heads. Preserve frozen scientific work.",
-    "Receive original rung scientific checkpoints and qualified numerical deliveries.207/202 and matched original24 diagnostics are received without adopting experimental guidance; the newly delivered208-B original-question continuation is received, while210 and545 causal disposition stay with numerical."
+    "Review scoped outbound content, pass the normal exact-head pre-push gate and open an independent method PR. No merge or maintained-core adoption.",
+    "Receive independent review of the separate CLI ownership PR and this method. Keep #426, selected #352 and whole-release acceptance distinct."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Sequential adoption preparation for shared Files cleanup, separate comparison owner and structured provider-failure receiving",
-    "expected_value": "Make the completed shared receiver repair reviewable and adoptable without changing retry authority, dependency pins or scientific research policy.",
-    "alternative": "Another theory preparation or historical scientific rerun would not resolve this merge conflict or improve the affected live receiving boundary.",
-    "ending_condition": "Checked normal descendant, focused implementation diff against541, exact-head publication and independent receiving; preserve original scientific and upstream deployment boundaries.",
-    "boundary": "Full-chain shared inference receiving only. No theory or numerical algorithm change, third-party publication, new research controller, frozen-task migration or whole-release claim."
-  },
-  "dependency_head": "4c67e41b391323a642b7a6f9bd852dbf9410d2b4"
+    "selected_unit": "Publish a completed optional nonzero-scalar/affine-matrix research method",
+    "expected_value": "Provide an inspectable exact reduction and usable complete-data consumer without extending a solver registry or mandating a research route.",
+    "alternative": "A larger known-family calculation would not establish a better release capability or clarify this finished method.",
+    "ending_condition": "Focused checks, actual complete consumer, outbound review and native push gate pass; independent PR is available.",
+    "boundary": "Claim-scoped mathematical source and necessary preparation refactor only; full exact verifier remains mandatory and unchanged."
+  }
 }

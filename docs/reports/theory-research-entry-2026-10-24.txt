@@ -276,3 +276,24 @@ are added. Independent review/publication remain separate. #426 stays open:
 its earlier negative paired trial is unchanged, and equivalent inference-inclusive
 efficiency and long-job receiving still need qualification. No research pool or
 new model trial was started for this correction.
+
+Review correction: diagnostic text encoding (#548)
+
+Both independent PR546 reviews identify the same regression on aa3c88a4e:
+canonical identity encoding rejects surrogate-containing diagnostics after the
+original record was retained. No-mock direct, reopen and structured controls
+confirm that base cf7f909b7 returns INPUT_INVALID/exit2 while that head exits1
+with empty stdout. The records remain readable and unchanged. The adjacent
+operational progress encoder also silently drops such text; Worker replies and
+the optional-property CLI already use ordinary escaped JSON.
+
+The three text-output sites now reuse source_bytes. Affected test receivers
+also decode ordinary JSON. No replacement character, text normalization,
+exception fallback, new codec or change to exact mathematical encoding is
+introduced. All 29 focused CLI/source-retention/nonresult controls pass without
+skips (30.038 seconds), including high/low surrogates, decomposed text, actual
+invalid-input responses, retained UNRESOLVED reopening and progress loss. The
+strict exact-JSON controls and actual A4 native NF/dependent-NFR/cold-export
+consumer pass. Independent re-review remains
+required; #426's broader qualification and the original scientific scopes
+remain unchanged.

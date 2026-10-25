@@ -576,7 +576,7 @@ def _exercise_matrix_cli():
         complete = subprocess.run(command + ["verify", str(nf_spec), str(root / "verified"), "--scope", "NF"],
                                   check=False, capture_output=True)
         assert complete.returncode == 0, complete.stdout + complete.stderr
-        summary = CI.loads_exact_json(complete.stdout.decode("utf-8"))
+        summary = CI.loads_source_json(complete.stdout)
         assert summary == {"category_record": RECORD.FILE, "verification_outcome": "PROVED", "scope": "NF",
                            "checks": RECORD.reopen(root / "verified" / RECORD.FILE).checks}
         events = [CI.loads_source_json(line)
@@ -586,14 +586,14 @@ def _exercise_matrix_cli():
                    and event["completed"] == event["total"] == 1846 for event in events)
         replay = subprocess.run(command + ["reopen", str(root / "verified")],
                                 check=True, capture_output=True)
-        replayed = CI.loads_exact_json(replay.stdout.decode("utf-8"))
+        replayed = CI.loads_source_json(replay.stdout)
         assert replayed == summary
         assert not replay.stderr and spec.read_bytes() == raw
         assert RECORD.reopen(root / "verified" / RECORD.FILE).scope == "NF"
         braided = subprocess.run(command + ["verify", str(spec), str(root / "braided"),
             "--scope", "NFR", "--fusion-parent", str(root / "verified")], check=True, capture_output=True)
         record = RECORD.reopen(root / "braided" / RECORD.FILE)
-        assert CI.loads_exact_json(braided.stdout.decode("utf-8")) == {
+        assert CI.loads_source_json(braided.stdout) == {
             "category_record": RECORD.FILE, "verification_outcome": "PROVED", "scope": "NFR",
             "checks": record.checks}
         assert record.scope == "NFR" and len(record.checks) == 3
@@ -618,7 +618,7 @@ def _exercise_matrix_cli():
         assert failure.returncode == 2
         invalid = RECORD.reopen(root / "invalid" / RECORD.FILE)
         assert invalid.outcome == "INPUT_INVALID"
-        assert CI.loads_exact_json(failure.stdout.decode("utf-8"))["checks"] == invalid.checks
+        assert CI.loads_source_json(failure.stdout)["checks"] == invalid.checks
         rejects(lambda: CATEGORY_INPUT.export_category_input(root / "invalid"), "nonproof as a category")
 
 

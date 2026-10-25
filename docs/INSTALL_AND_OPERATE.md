@@ -617,11 +617,12 @@ the new record includes the whole original positive parent and checks the N/F
 binding before R. `reopen` reads an original `CATEGORY.json`, including typed
 nonpositive outcomes, without importing a verifier or launching a process.
 Both this adapter and the structured construction CLI return the retained
-`checks` (stage, outcome and detail) in their stdout JSON alongside scope and
+`checks` (stage, outcome and detail) in ordinary escaped stdout JSON alongside scope and
 overall outcome. Use these original diagnostics for the next research decision;
 the complete inputs, witnesses and proof remain in `CATEGORY.json` for detailed
 inspection. This response neither repeats verification nor proves novelty or
-nonexistence. Operational progress stays on stderr.
+nonexistence. Diagnostic text is not a canonical mathematical identity value;
+decode it as ordinary JSON without normalization. Operational progress stays on stderr.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
 

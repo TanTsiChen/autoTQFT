@@ -20,12 +20,12 @@ from autotqft.verification import category as CATEGORY
 from autotqft.backends import category_execution as EXECUTION
 
 
-def c2(*, braided=True):
-    return dict(schema="spec@v3", indexing="scalar@v1", labels=["1", "x"], unit="1",
-        N=[["1", "1", "1", 1], ["1", "x", "x", 1],
-           ["x", "1", "x", 1], ["x", "x", "1", 1]],
-        F={"x|x|x|x|1|1": {"rat": [1, 1]}},
-        R={"x|x|1": {"rat": [1, 1]}} if braided else {},
+def c2(*, braided=True, label="x"):
+    return dict(schema="spec@v3", indexing="scalar@v1", labels=["1", label], unit="1",
+        N=[["1", "1", "1", 1], ["1", label, label, 1],
+           [label, "1", label, 1], [label, label, "1", 1]],
+        F={"|".join((label, label, label, label, "1", "1")): {"rat": [1, 1]}},
+        R={"|".join((label, label, "1")): {"rat": [1, 1]}} if braided else {},
         unrecognised=[], multiplicity_free=True)
 
 
@@ -1458,6 +1458,45 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
         record = RECORD.reopen(target / RECORD.FILE)
         self.assertEqual(record.outcome, "UNRESOLVED")
         self.assertEqual(json.loads(result.stdout)["checks"], record.checks)
+
+    def test_input_diagnostics_preserve_escaped_labels_in_verify_and_reopen(self):
+        for index, label in enumerate(("\udcff", "e\u0301\ud800")):
+            with self.subTest(label=ascii(label)):
+                spec = c2(label=label)
+                spec["F"]["|".join(("1", label, label, "1", label, "1"))] = {"rat": [2, 1]}
+                raw = JSON.source_bytes(spec)
+                self.input.write_bytes(raw)
+                target = self.root / ("escaped-label-%d" % index)
+                result = self.invoke("verify", self.input, target, "--scope", "NFR")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                record = RECORD.reopen(target / RECORD.FILE)
+                self.assertEqual(record.outcome, "INPUT_INVALID")
+                self.assertIn(label, record.checks[-1]["detail"])
+                self.assertEqual(record.input_bytes, raw)
+                self.assertTrue(result.stdout.isascii())
+                self.assertEqual(json.loads(result.stdout)["checks"], record.checks)
+                original = (target / RECORD.FILE).read_bytes()
+                reopened = self.invoke("reopen", target)
+                self.assertEqual(reopened.returncode, 2, reopened.stderr)
+                self.assertEqual(reopened.stdout, result.stdout)
+                self.assertEqual((target / RECORD.FILE).read_bytes(), original)
+
+    def test_retained_nonresult_diagnostics_reopen_as_ordinary_json(self):
+        diagnostic = 'backend text: e\u0301 \udcff \ud800 "quoted"\nnext line'
+        record = RECORD.CategoryRecord.build(raw=b"{}", braided=False,
+            checks=[dict(stage="intake", outcome="UNRESOLVED", detail=diagnostic)],
+            runtime={}, sources={})
+        target = self.root / "escaped-nonresult"
+        target.mkdir()
+        RECORD.retain(record, target / RECORD.FILE)
+        original = (target / RECORD.FILE).read_bytes()
+        reopened = self.invoke("reopen", target, environment={})
+        self.assertEqual(reopened.returncode, 2, reopened.stderr)
+        summary = json.loads(reopened.stdout)
+        self.assertEqual(summary["verification_outcome"], "UNRESOLVED")
+        self.assertEqual(summary["checks"], record.checks)
+        self.assertTrue(reopened.stdout.isascii())
+        self.assertEqual((target / RECORD.FILE).read_bytes(), original)
 
     def test_supplied_witness_files_are_original_proposals_not_authority(self):
         witnesses = {}

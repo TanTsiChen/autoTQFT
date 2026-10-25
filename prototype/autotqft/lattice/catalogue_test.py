@@ -1,0 +1,143 @@
+"""Research data semantics and atomic shared indexing; fixtures assert no physics."""
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+
+from autotqft.lattice import catalogue
+from autotqft.realization.research_catalogue import record
+
+
+def item(title='Unknown construction', source='research-a', kind='model', **changes):
+    value = record(kind, title, raw=b'original fixture', source=source, resource='record.json',
+        scope={'domain': 'transport fixture, no phase claim'}, data={'mechanism': 'unfamiliar mechanism'},
+        authority='unqualified_fixture')
+    value.update(changes)
+    return value
+
+
+class CatalogueTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.db = Path(self.temp.name)/'research.sqlite'
+
+    def put(self, rows, **coverage):
+        return catalogue.ingest(self.db, rows, coverage=coverage or {'selection': 'test fixtures only'})
+
+    def test_unknown_identity_and_failed_idea_are_first_class_records(self):
+        self.put([item(), item('Failed mediator idea', kind='research',
+                              data={'attempt': 'No Hamiltonian formed; obstruction at one expansion order.'})])
+        value = catalogue.read_snapshot(catalogue.snapshot(self.db))
+        self.assertEqual(catalogue.search(value)['total'], 2)
+        self.assertEqual(catalogue.query(self.db, query='mediator')['matches'][0]['kind'], 'research')
+        self.assertTrue(all(not row['statements'] for row in value['records']))
+        self.assertTrue(all('order_id' not in row['data'] for row in value['records']))
+
+    def test_scoped_existence_identity_target_and_novelty_do_not_collapse(self):
+        model = item()
+        mid = catalogue.identifier(model)
+        evidence = item('Synthetic observations', kind='evidence', relations=[{'relation': 'studies', 'record': mid}])
+        eid = catalogue.identifier(evidence)
+        def statement(aspect, status, region):
+            return {'aspect': aspect, 'status': status, 'subject': mid,
+                    'scope': {'parameter_region': region, 'qualification': 'synthetic transport control'},
+                    'reasoning': 'Fixture statement, no scientific assertion.', 'evidence': [eid]}
+        positive = item('Partial identification', kind='assessment', statements=[
+            statement('existence', 'supported', 'A'), statement('identity', 'unresolved', 'A'),
+            statement('target_match', 'unresolved', 'A'), statement('novelty', 'unassessed', 'A')])
+        adverse = item('Other parameter region', kind='assessment', statements=[statement('existence', 'undermined', 'B')])
+        self.put([model, evidence, positive, adverse])
+        self.assertEqual(catalogue.query(self.db, aspect='existence', status='supported')['total'], 1)
+        self.assertEqual(catalogue.query(self.db, aspect='identity', status='unresolved')['total'], 1)
+        self.assertEqual(catalogue.query(self.db, aspect='existence', status='undermined')['matches'][0]
+                         ['statements'][0]['scope']['parameter_region'], 'B')
+        self.assertEqual(catalogue.query(self.db, kind='model')['matches'][0]['statements'], [])
+        with self.assertRaises(ValueError):
+            catalogue.query(self.db, status='supported')
+
+    def test_closure_export_and_corrections_keep_original_evidence(self):
+        model = item()
+        old = item('Earlier scoped claim', kind='assessment', relations=[{'relation': 'subject', 'record': catalogue.identifier(model)}])
+        corrected = item('Corrected interpretation', kind='assessment',
+            relations=[{'relation': 'corrects', 'record': catalogue.identifier(old)}],
+            data={'reason': 'Correction is not deletion or a fresh independent measurement.'})
+        self.put([model, old, corrected])
+        exported = catalogue.read_snapshot(catalogue.snapshot(self.db, selected=[catalogue.identifier(corrected)]))
+        self.assertEqual(catalogue.snapshot(self.db, selected=iter([catalogue.identifier(corrected)])), exported)
+        self.assertEqual(exported['selection'], [catalogue.identifier(corrected)])
+        self.assertEqual({r['id'] for r in exported['records']}, {catalogue.identifier(r) for r in (model, old, corrected)})
+        self.assertEqual(catalogue.query(self.db, kind='assessment')['total'], 2)
+        corrupted = deepcopy(exported)
+        corrupted['records'][0]['title'] += ' changed'
+        with self.assertRaises(ValueError):
+            catalogue.read_snapshot(corrupted)
+
+    def test_distinct_origins_are_not_physical_distinctness_or_new_evidence(self):
+        a, b = item(source='line-a'), item(source='line-b')
+        self.assertEqual(a['origin']['binding'], b['origin']['binding'])
+        first = self.put([a,b])
+        second = self.put([b,a])
+        self.assertEqual((first['added'], second['added']), (2,0))
+        self.assertEqual(first['import_id'], second['import_id'])
+        self.assertEqual(len(catalogue.snapshot(self.db)['coverage']), 1)
+        self.assertTrue(all(not r['statements'] for r in catalogue.snapshot(self.db)['records']))
+
+    def test_concurrent_writers_keep_all_origins_without_duplicate_imports(self):
+        shared = item('Shared historical input')
+        def write(i):
+            return self.put([shared, item(source='line-'+str(i))], selection='line-'+str(i))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(write, list(range(12))*2))
+        self.assertEqual(catalogue.query(self.db)['total'], 13)
+        self.assertEqual(len(catalogue.snapshot(self.db)['coverage']), 12)
+        self.assertEqual(sum(result['added'] for result in results), 13)
+
+    def test_interrupted_transaction_keeps_previous_complete_view(self):
+        self.put([item('Original')])
+        before = catalogue.snapshot(self.db)
+        with sqlite3.connect(self.db) as db:
+            db.execute("CREATE TRIGGER fail_insert BEFORE INSERT ON records WHEN NEW.title='Reject' BEGIN SELECT RAISE(ABORT,'failure control'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.put([item('Would be partial'), item('Reject')], selection='failed batch')
+        self.assertEqual(catalogue.snapshot(self.db), before)
+        with self.assertRaises(ValueError):
+            self.put([item(relations=[{'relation':'subject','record':'r'+'0'*64}])])
+        self.assertEqual(catalogue.snapshot(self.db), before)
+
+    def test_live_and_snapshot_query_keep_pagination_and_scoped_claims(self):
+        self.put([item('Mixed CASE '+str(i), source=str(i)) for i in range(7)])
+        value = catalogue.read_snapshot(catalogue.snapshot(self.db))
+        ids = []
+        offset = 0
+        while True:
+            stored = catalogue.query(self.db, query='mixed case', offset=offset, count=2)
+            frozen = catalogue.search(value, query='mixed case', offset=offset, count=2)
+            self.assertEqual([r['id'] for r in stored['matches']], [r['id'] for r in frozen['matches']])
+            self.assertEqual(stored['next_offset'], frozen['next_offset'])
+            ids.extend(r['id'] for r in frozen['matches'])
+            if frozen['next_offset'] is None:
+                break
+            offset = frozen['next_offset']
+        self.assertEqual(len(set(ids)), 7)
+        self.assertEqual(catalogue.query(self.db, query="%' OR 1=1")['total'], 0)
+        for term in ('"id"', value['records'][0]['id'], 'unknown term'):
+            self.assertEqual(catalogue.query(self.db, query=term)['total'],
+                             catalogue.search(value, query=term)['total'])
+
+    def test_nonfinite_records_and_unrelated_database_are_refused(self):
+        with self.assertRaises(ValueError):
+            self.put([item(data={'invalid': float('nan')})])
+        with sqlite3.connect(self.db) as db:
+            db.execute('CREATE TABLE other(value TEXT)')
+        with self.assertRaises(ValueError):
+            self.put([item()])
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [('other',)])
+
+
+if __name__ == '__main__':
+    unittest.main()

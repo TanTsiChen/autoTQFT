@@ -1,30 +1,30 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-PROVIDER-FACTS-531-20261024",
-  "base_commit": "ae30d6382f53035fdd2c89ed97b507afa5689f9e",
+  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
+  "base_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
   "done": [
-    "Normally integrate accepted mainae30d6382 after546 through Files13cefce69 and Host4c67e41b3. Receiver implementation, schema and tests remain byte-identical to02030af22; its operating guidance remains alongside the prerequisite documentation. Incoming theory implementation is accepted-main baseline, not receiver work.",
-    "Resolve only STATUS/checkpoint/ledger conflicts. The canonical writer preserves the complete first-parent ledger byte prefix and both parent semantic histories, replaying eight missing incoming events.",
-    "Previous8b6e complete composition passed64 inference controls and eight adjacent Files controls. Earlier f41982ff also passed11 selected Worker recovery/admission controls; the other73 Worker cases were not selected. Qualify the new composition before publication.",
-    "Previous build/full-chain controls and their initial unconfigured-launcher failure are preserved with their sources. Original scientific sources, grants, jobs and the production dependency pin remain unchanged.",
-    "The unchanged receiver also passed26 actual SDK/adapter protocol cases through compiled/file/Worker/Python receiving, totaling78 checks. The adapter proposal remains local, and event dispatch used a scoped context double; native/live-provider deployment is not claimed.",
-    "Independent numerical-consumer review6394090717 accepted8b6e with133Python passes/5platformoptional skips and72DSH passes. Compose this unchanged receiver after4c67e41b3 for sequential549-to541-to539 adoption. New-head receiving and applicable merge authority remain separate.",
-    "Filtered historical receiving completed on frozen55b with36 comparison objects,53 original-source bindings and25 decision/source bindings; actual public tools returned both full reports. The proposed accuracy/coverage continuation is retained without automatic dispatch. The original rung inquiry continues at its own checkpoint.",
-    "Current Host predecessor4c67e41b3 passes101 Host controls and full-chain checks; Files13cefce69 passes32portable/5skips and full-chain checks on accepted mainae30. Prior native Linux/scientific qualifications retain their original sources; no new campaign is claimed.",
-    "On this completeae30-main/13cef-Files/4c67-Host composition, all64 inference-failure and8 adjacent Files controls pass, as do the TypeScript build and full-chain selection. Lifecycle, ledger, diff and incremental privacy checks pass. Receiver, Host, Files and accepted theory implementation/test bytes remain unchanged."
+    "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
+    "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
+    "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
+    "Combined affected selection passes182tests; final five receiving controls also pass after strengthening actual Host isolation. TypeScript build and common/full-chain gates pass. The report records fixture/environment failures and their correction without changing Host behavior.",
+    "Inspect active theory work at2eb98b4d6 and its qualification checkpoint. No pending theory implementation, numerical algorithm or running campaign is adopted or modified.",
+    "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
+    "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
+    "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
+    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending."
   ],
   "remaining": [
-    "Validate and publish this new current-main composition through the native exact-head common gate and receive scoped independent integration review. After predecessors are adopted, retarget to main before any merge; never merge into a prerequisite review branch.",
-    "Keep #531 supported upstream capture, actual provider receiving and production deployment separate. The locally qualified upstream proposal is not an upstream publication or deployed dependency.",
-    "Adopt reviewed shared changes in order549,541,539 within explicit branch-protection authority. Earlier unanswered administrator questions name old commits and do not apply to new heads. Preserve frozen scientific work.",
-    "Receive original rung scientific checkpoints and qualified numerical deliveries.207/202 and matched original24 diagnostics are received without adopting experimental guidance; the newly delivered208-B original-question continuation is received, while210 and545 causal disposition stay with numerical."
+    "Publish the reviewed code/data increment as a PR for issue557, then receive independent implementation review. Campaign adoption remains separate and no merge is authorized by this publication request.",
+    "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
+    "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
+    "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
+    "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Sequential adoption preparation for shared Files cleanup, separate comparison owner and structured provider-failure receiving",
-    "expected_value": "Make the completed shared receiver repair reviewable and adoptable without changing retry authority, dependency pins or scientific research policy.",
-    "alternative": "Another theory preparation or historical scientific rerun would not resolve this merge conflict or improve the affected live receiving boundary.",
-    "ending_condition": "Checked normal descendant, focused implementation diff against541, exact-head publication and independent receiving; preserve original scientific and upstream deployment boundaries.",
-    "boundary": "Full-chain shared inference receiving only. No theory or numerical algorithm change, third-party publication, new research controller, frozen-task migration or whole-release claim."
-  },
-  "dependency_head": "4c67e41b391323a642b7a6f9bd852dbf9410d2b4"
+    "selected_unit": "Review and publish the thin shared lattice research index under issue557",
+    "expected_value": "Make literature and selected project experience reusable without replacing research history, original materials or open construction choices.",
+    "alternative": "Further historical backfill or another campaign would not make the implemented common receiving boundary reviewable.",
+    "ending_condition": "Reproduce and repair implementation findings, pass the affected consumer checks, and publish an exact-source PR for independent review.",
+    "boundary": "Full-chain indexing, receiving and optional proposer access only; no scientific acceptance change, numerical method, running-task migration or merge."
+  }
 }

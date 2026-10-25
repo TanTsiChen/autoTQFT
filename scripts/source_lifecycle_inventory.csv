@@ -38,6 +38,8 @@ docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method.py,claim-scope
 docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method_consumer.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/retained_value_probe.jl,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-scoped
+harness/benchmarks/numerical/literature_assets.py,claim-scoped
+harness/benchmarks/numerical/literature_assets_test.py,claim-scoped
 harness/benchmarks/numerical/nonbinary_action_comparison.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
@@ -175,6 +177,8 @@ prototype/autotqft/identity/spine.py,live-core
 prototype/autotqft/identity/spine_canonical_layout_test.py,claim-scoped
 prototype/autotqft/lattice/__init__.py,live-core
 prototype/autotqft/lattice/__main__.py,live-core
+prototype/autotqft/lattice/catalogue.py,live-core
+prototype/autotqft/lattice/catalogue_test.py,claim-scoped
 prototype/autotqft/lattice/checks.py,live-core
 prototype/autotqft/lattice/couplings.py,live-core
 prototype/autotqft/lattice/expressions.py,live-core
@@ -319,6 +323,8 @@ prototype/autotqft/realization/quspin_qualification.py,claim-scoped
 prototype/autotqft/realization/quspin_topological_controls.py,claim-scoped
 prototype/autotqft/realization/reference_study.py,claim-scoped
 prototype/autotqft/realization/reference_study_test.py,claim-scoped
+prototype/autotqft/realization/research_catalogue.py,live-core
+prototype/autotqft/realization/research_catalogue_test.py,claim-scoped
 prototype/autotqft/realization/research_host.py,live-core
 prototype/autotqft/realization/research_host_test.py,claim-scoped
 prototype/autotqft/realization/research_invocation.py,live-core

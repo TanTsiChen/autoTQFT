@@ -196,7 +196,7 @@ class LatticeProgramTest(unittest.TestCase):
                 self.task, category_root=self.category_root, brief=self.root / "brief.md",
                 resources=[("blind.json", "blind_feedback", self.root / "blind.json"),
                            ("aware.json", "target_aware_analysis", self.root / "aware.json")])
-            reader.assert_called_once_with(self.category_root)
+            reader.assert_called_once_with(self.category_root, properties=None)
         self.worker = Worker(self.root / "run", "lattice-proposal", self.task)
 
     def call(self, verb, **params):

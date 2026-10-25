@@ -149,7 +149,8 @@ if [ "$theory" -eq 1 ]; then
     "$PY" -B -m unittest -v \
         autotqft.verification.category_test.CategoryCoreTest \
         autotqft.verification.category_test.CategoryBatchTest \
-        autotqft.verification.category_test.CategoryCommandTest
+        autotqft.verification.category_test.CategoryCommandTest \
+        autotqft.verification.properties_test
 
     if [ "$theory_regressions" -eq 1 ]; then
         echo "suite: complete Worker and method-development regressions"

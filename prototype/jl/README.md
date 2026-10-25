@@ -98,6 +98,15 @@ They are not an alternate current framework. In particular:
 - independent replays must remain separate when that separation is part of
   the evidence.
 
+The optional pentagon presolve path builds the common generator body directly
+in its sparse monomial representation. It does not first allocate a full
+Singular system merely to convert it back to sparse input. Native algebra is
+still used when the selected subsequent solve requires it; direct native
+solving and independent witness replay remain separate paths. This removes
+representation overhead, not the intrinsic cost of general completion. The
+bounded control is `julia --project=prototype/jl prototype/jl/pentagon_presolve_test.jl`;
+`c4_test.jl` exercises the affected positive and negative certificate consumers.
+
 Adding one of these files to a live source closure requires a proposition-level
 review, exact differential, lifecycle update, and focused performance/resource
 measurement. Reuse by proximity is not sufficient.

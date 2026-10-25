@@ -237,6 +237,11 @@ confirm release.
 Lost exit status is not reconstructed as success or
 invented cost data. A parent's exit with surviving compute children is likewise
 reported as interrupted and remains controllable and charged.
+If the final process observation fails, C retains any already observed native
+exit status, usage and earlier execution error, records a separate
+`finalization_error`, and reports `interrupted`. These retained facts do not
+establish resource release or complete cost coverage; later inspection and
+admission still require the ordinary liveness checks.
 
 The pool lock serializes allocation changes, submissions and admission. Inspection
 and stop do not acquire it or rewrite running state, so a suspended lock owner

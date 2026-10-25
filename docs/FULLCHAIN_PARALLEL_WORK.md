@@ -136,6 +136,38 @@ work that requires it. Known defects retain their restrictions; an older
 acceptance does not make an affected operation safe. Receiving remains a
 bounded responsibility alongside lattice proposer research, not its replacement.
 
+### Incremental numerical receiving and adoption
+
+Receive usable numerical deliveries alongside construction research and valuable
+candidate studies. At a work-unit checkpoint and before selecting or launching
+a new numerical inquiry, review relevant owner deliveries against the concrete
+scientific question. A correctness finding affecting active work or retained
+conclusions needs earlier impact review, even while its repair is pending.
+
+Separate notice of a finding, qualification of a delivery and actual consumer
+adoption in the existing handoff. Review the changed semantics, tested source,
+applicability, affected callers and whether original states or measurements
+remain usable. Scientific-core acceptance follows the
+[real E2E rule](#real-e2e-acceptance-of-numerical-scientific-deliveries); a promising
+diagnostic or guidance experiment is not yet a qualified repair. Reuse unaffected
+evidence and run the checks warranted by the changed responsibility.
+
+Adopt a reviewed usable baseline in a new inquiry or explicitly recorded
+continuation. Running work retains its frozen source and original receipts.
+If a confirmed defect invalidates an active operation, assess and stop or repair
+the affected work through its owning caller at a safe boundary. Preserve valid
+completed evidence; do not hot-patch the running source or restart unaffected
+studies merely to synchronize versions. Different-source continuations keep
+their attribution and do not become one fresh common-source release campaign.
+
+Receive completed numerical results through independent comparison and actual
+original-proposer consequences where that proposer exists. Review whether a
+caller-supplied subquestion still carries the original scientific objective;
+finishing the selected investigation alone need not answer it. Numerical owns
+within-inquiry scientific judgment, while full-chain owns this delegation and
+receiving boundary. A reasoned finite conclusion or unresolved stop remains
+valid. No new controller, report schema or fixed continuation quota is required.
+
 For actual F studies, isolated numerical roles select concrete sizes and
 methods, schedule solves and perform initial analysis using permitted physical
 inputs, numerical policy/resources and original history. Qualified deterministic

@@ -1,0 +1,90 @@
+Full-chain receiving of bounded larger-manifold capability
+2026-10-25 UTC; issue #328
+
+Outcome and ownership
+
+The numerical delivery and actual independent comparisons support the bounded
+positive preparation/coverage and useful-measurement qualification in #328.
+Full-chain receives that result and its physically distinct transfer control.
+This publishes the receiving decision; documentation adoption remains in #533.
+Numerical retains solver, state, MES and measurement development. No numerical
+implementation, runtime, original source, state or job is changed by this report.
+
+Original 30-spin result
+
+The retained-evidence continuation uses scientific source
+9236b3e99b38c8003c7578518dd4a099bd21d0fe. Its researcher chose accurate compact
+30-spin ED after measuring an accuracy obstruction in the original 36-spin MPS
+span. Fifteen accurately checked representatives and conjugate momentum partners
+support the stated numerical low window; the largest direct residual is 9.97e-9.
+Returned-vector precision, numerical lowest-window coverage and physical rank
+remain separate. No formal spectrum certificate or measured triplet gap follows.
+
+The lowest quartet has width 0.03744439 and observed exterior separation
+0.09223040. Local chirality measurements motivate two time-reversed two-dimensional
+branches. The positive branch has useful raw three-cut complex S, with unitarity
+defect 0.01953678 and symmetry defect 0.00989512. The actual independent comparison
+accepts a substantive finite chiral semion-type candidate on this torus. It
+compares the same-chirality construction in arXiv:1312.4519v2, Supplementary F,
+without importing that reference's states, geometry or phase verdict.
+
+The contrary controls remain: microscopic widths, unchanged shortest circumference
+from 24 spins, nonzero local defects, unrestricted minimum counts 4/4/3, different
+unrestricted cross-cut spans, and imperfect branch separation. The matrices are
+not fitted or unitarized. No thermodynamic phase, unique TQFT, full framed T or
+independent universal TEE is claimed. The original 36-spin residual floor about
+0.482756 remains unresolved. Complete unrestricted quartet MES is a diagnostic,
+not a newly imposed universal gate for a physically justified chirality branch.
+
+Transfer and actual consequence
+
+The physically distinct fresh 206 inquiry uses source
+0965f62f51c8785817983a91525571bbd7dc573f. Its generic numerical role recognized
+that three returned states did not answer the requested exterior-state question.
+It reused those same-Hamiltonian columns in native generalized Davidson, obtained
+all four requested states, checked direct residuals below 9.73e-9 and compared
+the old/new span before reusing measurements. Exterior separation is 0.06818497.
+Old partial returns and failed residual flags remain unchanged. Its independent
+comparison receives a finite Ising-fusion candidate and useful S, preserving the
+cut, entropy-objective and finite-geometry qualifications.
+
+These are actual scientific choices and computations, not scripted success
+examples. They qualify evidence-based selection among existing methods and
+concretely validated research operations. No demonstrated general correctness
+defect requires another production patch. The specialized complete-population
+Schmidt implementation remains research code with its checked applicability;
+it is not silently adopted for arbitrary supports, local spaces or grading.
+These fixed benchmarks have no originating lattice proposer. Actual comparisons
+are received; no proposer feedback is manufactured. Further wider-state research
+needs its own value relative to other searches, rather than automatic renewal.
+
+Evidence identity and receiving checks
+
+Original 210 report:
+f2c58b53db0579c3694339019d32023105dbb387ab92b32438adaa5ccb40f35c
+Original 210 independent comparison:
+95e5d26e8b801809edf368d73c7813843beb445ff234635aeef5812ab31b7457
+206 numerical report:
+4845e088311ea03e65bb64a8b6b7959af3caa9a5247127e60aae1063ecb8a2d2
+206 independent comparison:
+ef48280dfc885f94f4797cf9c2927474833ff1ee6646cf6af3afb31ca372c94e
+
+Full-chain read the original 210 report, both independent comparisons and the
+selected transfer script/call records. It verified 46+22+41+6 delivered objects
+(6,887,389 bytes), 42 original internal manifest entries and eight transfer
+source bindings. The fourteen original 210 commands are terminal; two failed
+commands remain recorded. This receiving did not rerun large measurements,
+solves or independent numerical-owner arithmetic, or transfer state arrays.
+
+9236 is a combined qualification branch, not a direct ancestor of 0965. Exact
+numerical source-tree comparison finds only the already adopted charge-support
+materialization change in production Python; repository solver adapters and
+MES/entropy/modular code bytes are unchanged. Documentation and tests also differ.
+This association preserves original qualification sources; it does not relabel
+the older computation as a fresh common-head inquiry.
+
+The owner's independent arithmetic and scientific receiving are recorded at
+https://github.com/TanTsiChen/autoTQFT/issues/328#issuecomment-6391996653
+The scope of acceptance remains #328's bounded general capability. The current
+seventeen-input release #136, its outstanding 208-B receiving and historical
+nineteen-input findings remain separate. No first-release completion is claimed.

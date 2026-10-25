@@ -22,6 +22,7 @@ JULIA_ROOTS = {
     "prototype/jl/algebraic_products.jl",
     "prototype/jl/category_verify.jl",
     "prototype/jl/category_compare.jl",
+    "prototype/jl/category_properties.jl",
     "prototype/jl/unitary_modular_driver.jl",
     "prototype/jl/scalar_identity_driver.jl",
     "prototype/jl/exact_runtime_probe.jl",

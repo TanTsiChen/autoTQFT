@@ -51,6 +51,14 @@ Complete N/F alone does not supply braiding or physical qualification.
 A positive category remains usable when identity is unresolved; it cannot then
 count as a proved distinct class or novelty.
 
+The optional theory property supplement (#537) keeps unitarizability, supplied
+ribbon compatibility and braided degeneracy separate from general NF/NFR
+admission. The bounded direct assess/retain/read path is adopted through #542.
+The separate #538 consumer candidate in PR #544 still requires its relevant
+independent review, theory semantic co-review and full-chain integration. Do not
+turn either step into exhaustive refinement search or a new FC/BFC admission
+requirement.
+
 Symmetry/structured construction and bounded enumeration are complementary
 coordinates; LLM, deterministic, literature-informed and human proposals are
 methods, not validity authorities. Existing `category_coordinate` identifiers

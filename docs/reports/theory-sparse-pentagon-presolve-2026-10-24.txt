@@ -1,0 +1,91 @@
+Sparse-first optional pentagon preparation
+Date: 2026-10-24
+Issue: #530
+Receiving baseline: main 77d094e65144c54ce886021299ce4ccc614764ed
+
+Problem and scope
+
+The optional generic scalar pentagon solver constructed the entire native
+Singular polynomial system before converting it to the existing sparse
+presolver. Native monomial representation imposed avoidable preparation cost
+before any Groebner search. This is a representation defect, not evidence
+against the fusion ring or an intrinsic lower bound for completion.
+
+The selected public A1 level-8 preparation has 5,636 nonunit F variables,
+271,198 ordered generators and 764,976 terms. The original issue records an
+OOM during preparation under a selected 4-GiB diagnostic allocation. That
+allocation is not a repository-wide limit or a requirement for later solving.
+
+Resulting implementation and affected-chain review
+
+- Keep the existing backend-generic _pentagon_gens as the one equation builder.
+  A small arithmetic view uses Presolve's existing exact sparse monomials and
+  operations; it introduces no second equation builder or certificate checker.
+- The presolve branch builds those sparse generators directly. Native
+  polynomials are created only when a later solve actually requires them.
+  The direct native branch keeps its original construction and solving route.
+- _presolve_reduce has two consumers. The ordinary preparation supplies sparse
+  input. Localized pivot-zero stratum checking already owns a native system
+  needed by its certificate paths, and converts at that explicit boundary.
+- The other native-to-sparse boundaries operate on already reduced/localized
+  systems. They retain their required exact-algebra and certificate roles;
+  this correction does not introduce a general backend migration.
+- Arithmetic does not mutate generator operands retained for deduplication.
+  Ordered equations, rational coefficients, gauge rows, nonzero conditions,
+  reconstruction traces and omitted-stratum obligations are unchanged.
+  Complete category verification and independent witness arithmetic are unchanged.
+
+Validation on the receiving baseline
+
+1. All 36 controls in prototype/jl/pentagon_presolve_test.jl pass:
+   sparse arithmetic and operand preservation; exact ordered native/sparse
+   equality for public A1 levels 1-4 under three gauge selections; empty
+   generator handling; equal complete Fibonacci solutions through direct and
+   presolved calls; independent complete-category verification of both outputs.
+   Elapsed 29.75 seconds; peak process RSS 1,681,457,152 bytes; no swaps.
+
+2. The complete prototype/jl/c4_test.jl regression passes, including positive
+   and negative certificates, localized and zero-stratum replay, changed and
+   malformed evidence, alternate gauge proposals and the retained exact
+   counterexamples to former unsupported nonexistence assertions.
+   Elapsed 84.39 seconds; peak process RSS 1,614,348,288 bytes; no swaps.
+
+3. The actual A1 level-8 solve caller, with statistics-only mode and one
+   presolve queue pop, prepares all 271,198 generators and 764,976 terms.
+   Sparse generation takes 4.431 seconds; the whole command including loading
+   takes 21.85 seconds with peak process RSS 2,770,845,696 bytes (2.58 GiB).
+   It returns PentagonUnresolved as expected: no complete solve was attempted.
+   This fresh local observation is not a controlled cross-host speed ratio
+   against the earlier issue measurement or a new enforced-memory experiment.
+
+Reproduction
+
+  julia --startup-file=no --history-file=no --project=prototype/jl prototype/jl/pentagon_presolve_test.jl
+  julia --startup-file=no --history-file=no --project=prototype/jl prototype/jl/c4_test.jl
+
+For the preparation control, use the public A1 level-8 ring:
+labels 0 through 8, unit 0, and N(a,b,c)=1 exactly when a+b+c is even and
+abs(a-b) <= c <= min(a+b,16-a-b). Call Solve.solve_pentagon with
+AUTOTQFT_PENTAGON_ENGINE=singular, AUTOTQFT_PENTAGON_PRESOLVE=1,
+AUTOTQFT_PRESOLVE_STATS_ONLY=1, AUTOTQFT_PRESOLVE_MAX_POPS=1,
+AUTOTQFT_C4_GAUGE_BASIS=default and AUTOTQFT_C4_TORIC_FULL_DETERMINANT=0.
+This observes preparation, not full solution enumeration.
+
+Claims and closeout boundary
+
+The correction removes a demonstrated redundant representation step. It does
+not solve arbitrary N, provide a general high-multiplicity completion method,
+prove a whole-solve speedup or establish a new category. The complete positive
+and adverse small consumers qualify correctness beyond generation-only checks.
+
+Original categories, proofs and research sources are untouched. Temporary
+proofs use the tests' existing cleanup owners; only compact validation logs
+are retained locally. No expanded category DB or new source snapshot is made.
+The existing theory worktree carries the isolated publication; unrelated
+development work stays in its original worktree.
+
+#538 remains a separate full-chain consumer change with theory mathematical
+review. #426's real native-research efficiency qualification, #352's selected
+storage obligations and #430's prior-art correction remain open.
+Independent review and publication acceptance are separate from these local
+checks; this report does not claim whole-repository release acceptance.

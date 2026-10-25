@@ -1,20 +1,48 @@
 # Project status
 
-Theory, full-chain and numerical state reconciled: 2026-10-24 UTC. Scientific
+Theory, full-chain and numerical state reconciled: 2026-10-25 UTC. Scientific
 qualifications retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
+is independently reviewed and merged through #542 at `77d094e65`, closing #537.
+It reuses exact Gram, ribbon and transparency checks and retains their results
+separately from the complete NF/NFR proof. True/false/unknown properties and their
+supplied-structure scopes produce queryable tags; unknown or negative properties
+do not reject a general FC/BFC. No metric or ribbon search, category coherence
+replay, original-record rewrite or automatic physical interpretation is added.
+The receiving-review corrections replace editable evidence with a check-owned
+immutable record and derive summaries from predicates rather than storing them
+independently; the writer cannot rebind edited witnesses or summaries.
+The [scoped report](docs/reports/theory-category-properties-2026-10-24.txt) records
+the confirmed defects, correction and 87 passing property/consumer controls.
+The separate full-chain consumer candidate is published in PR #544 under #538.
+Its original-property receiving and corrected coefficient-field decoding remain
+subject to independent re-review and theory semantic co-review before adoption.
+This documentation integration does not import that implementation. The independently
+reviewed sparse-presolve repair #543 is separately adopted at `adb698ce8`; it adds
+no category/physical target premise to this bridge.
+
 The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
-is merged through #520. It preserves granted native-child confinement, explicit
-optional limits, original proof scope and cold reads. The independently reviewed
-#521/#522 correction makes the original caller own and reap the Python and
-native processes, including C-backed input deadline failures. The retained live
-DSH delivery includes a documented operator docstring edit and recovery; it does
-not qualify autonomous research efficiency or discovery. Arbitrary detached-
-descendant ownership remains the separate shared execution obligation #519.
+addresses #517/#518: granted native children retain confinement, optional count
+limits no longer invent a research budget, and host guidance distinguishes
+selected exposure from the independent theory package. Public native, adverse,
+cold-read and shared-consumer controls pass. A bounded live DSH delivery also
+passes original-evidence receiving, with a documented operator docstring edit
+and recovery; this does not qualify research efficiency or discovery. Independent
+review and integration are complete through #520 at `9aa697575`.
+#519's arbitrary detached-descendant
+ownership is still a shared C obligation, not solved by a theory caller option.
+Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
+deadline failure. Their correction replaces cooperative signal unwinding with
+direct caller ownership of the retained Python and native processes; original
+proof scope, source binding and cold reads are unchanged. The affected deadline
+and confined-caller controls pass, including the independently reviewed
+cleanup-transition and C-backed input cases. This closes the theory caller repair,
+not arbitrary descendant ownership or shared-platform qualification.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -24,8 +52,12 @@ outputs through the public file owner. This qualifies the declared shared pool,
 not scientific throughput or every site. [Issue #346](https://github.com/TanTsiChen/autoTQFT/issues/346#issuecomment-6387163355)
 retains the separate justified-exclusive distribution check. Ordinary shared
 research can proceed. [PR #523](https://github.com/TanTsiChen/autoTQFT/pull/523)
-fixes the selected Linux execution-owner preservation defect; actual deployment
-adoption remains under #519. Physical accounting #246, structured upstream
+is merged and fixes the selected Linux execution-owner preservation defect;
+actual supported-consumer deployment adoption remains under #519. Separate
+receiver PR #539 and blind-numerical/comparison-owner PR #541 are published against
+current main and awaiting their integration reviews. Their qualifications do not
+change existing scientific sources or deploy an external inference dependency.
+Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.
 Original-context recovery #335 is closed at its received scope; the original
@@ -83,13 +115,18 @@ seventeen distinct testset-1/2 inputs under the agreed numerical scope; the
 historical nineteen-input campaign keeps its original IDs, denominator and
 findings. ES/counting remains outside standard first-release measurements.
 
-Two fresh microscopic construction inquiries have received three original
-check products and actual proposer responses through the public research loop.
-They selected different connected-generation and finite-penalty questions for
-further research; neither has selected a numerical candidate. The original
-checks remain separately unqualified, and their conditional algebra does not
-establish a target phase. Subsequent decisions are evaluated at their own
-checkpoints rather than renewed automatically.
+Two distinct general lattice inquiries have progressed from microscopic
+construction/checks through blind numerical reports, separate comparisons and
+actual lattice proposer decisions. Each selected a concrete followup in its
+unchanged physical model: fixed-flux growth for the magnetic hard-core model,
+and state-selection reliability versus geometry for the full four-state rung
+model. Original check claims retain their qualification limits; no target phase
+is established. Both followups use the same frozen numerical source `0965f62f5`
+and their original numerical owners. The rung followup has now delivered a finite
+assessment; its new comparison and lattice consequence remain to be received.
+The wire followup continues its original momentum coverage before selecting
+measurements. Current reports and decisions, rather than a fixed budget or a
+historical case's next subproblem, determine continuation.
 
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
@@ -1261,6 +1298,16 @@ observed method revision does not establish a new model, a general learning
 advantage or a qualified verifier.
 
 ## Scientific state by lane
+
+The optional scalar pentagon presolve now uses the existing sparse arithmetic
+directly, avoiding full native polynomial materialization before elimination
+(#530). The [bounded qualification](docs/reports/theory-sparse-pentagon-presolve-2026-10-24.txt)
+passes exact ordered generator comparisons, complete positive solving and
+independent verification, and the full positive/negative C4 certificate
+regression. Public A1 level-8 preparation returns an explicit unresolved
+statistics-only result without the previous preparation failure. Independent
+review and publication remain pending. This is not a general completion result,
+whole-solve speedup or new high-multiplicity capability claim.
 
 ### Rapid LLM-compatible symmetry lane
 

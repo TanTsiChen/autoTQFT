@@ -6,7 +6,7 @@ include(joinpath(@__DIR__, "src", "Verify.jl"))
 using .Verify, Nemo
 
 function main()
-    length(ARGS) == 2 || error("usage: unitary_modular_driver.jl SPEC WITNESS")
+    length(ARGS) in (2,3) || error("usage: unitary_modular_driver.jl SPEC WITNESS [CHECKED_STRUCTURE]")
     progress(event) = (println(stderr, Verify.SpecIO.canonical_json(Dict(
         string(key)=>value for (key,value) in pairs(event)))); flush(stderr))
     result = try
@@ -31,7 +31,23 @@ function main()
             G[channel] = matrix(Verify.QQBAR, [decode(rows[i][j]) for i in 1:m, j in 1:m])
         end
         theta = Dict(a=>decode(v) for (a,v) in witness["twists"])
-        verify_unitary_modular_witness_v2(labels,unit,N,F,R,G,theta; progress=progress)
+        if length(ARGS) == 2
+            verify_unitary_modular_witness_v2(labels,unit,N,F,R,G,theta; progress=progress)
+        else
+            # The public receiver has joined the original checked child and
+            # the exact same parent/Gram/twists. Decode its already calculated
+            # dimensions, then run the existing modular derivation/checks.
+            checked = Verify.SpecIO.load_spec_document(ARGS[3])
+            child = checked["unitary_ribbon"]
+            child["quantum_dimensions"] = Dict(a=>decode(v) for (a,v) in child["quantum_dimensions"])
+            result = Verify.derive_unitary_modular_data_v2(labels,unit,N,theta,child;
+                transparent=checked["transparent_simple_objects"], progress=progress)
+            if length(result) > 2 && haskey(result[3], "checks")
+                result[3]["checks"]["structure_predicates_reused"] = true
+                result[3]["checks"]["transparency_reused"] = checked["transparent_simple_objects"] !== nothing
+            end
+            result
+        end
     catch error
         if error isa Verify.SpecIO.SpecificationInputError || error isa Verify.Exact.ExactInputError
             (:INPUT_INVALID, sprint(showerror,error))

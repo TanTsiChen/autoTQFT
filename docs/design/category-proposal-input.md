@@ -479,6 +479,51 @@ separate from immutable completed category evidence. Generated programs retain
 the existing execution and adoption boundary. No supplement dictates an exact
 parent, a lattice geometry, a numerical allocation or a physical outcome.
 
+### Explicit original property evidence
+
+The optional `category-properties@v1` record is selected independently of the
+complete NF/NFR parent. `category_input` and `lattice_task` accept
+`--category-properties`; Python category consumers accept an original
+`PropertyRecord`. With no selection, ordinary category input is unchanged.
+Unknown, unsupported, nonunitary or nonmodular results do not prevent general
+construction research. A malformed or mismatched selected record is a receiving
+error, not a refutation of the independently readable parent.
+
+The category view exposes a derived `mathematical_properties` summary and its
+original reference. The task retains the exact check/witness bytes as
+`retained-category_properties.json`, indexed with the existing readable
+resources. Candidate selection, inherited context and cold reopening preserve
+that original. Reopening checks its proof, presentation, braiding scope and
+derived view. A display tag or edited inspection dictionary cannot substitute
+for this record. The binding establishes association, not authentication of an
+arbitrary producer.
+
+Recorded complete transparency supplies the center without repeating
+double-braiding contractions. It need not supply every pairwise centralizer or
+monodromy entry; the exported `transparent_objects` structure says exactly what
+was received. Scalar interpretation can reuse a positive metric predicate only
+when its original Gram is the profile's identity metric on every fusion
+space. A nonorthonormal positive Gram does not meet that premise. Scalar
+profiles still derive their own positive structure and check their remaining
+profile-specific equations.
+
+For the explicitly selected matrix interpretation, the original record can
+supply its exact Gram and twists. Reuse of its positive unitary-ribbon child
+requires the same complete presentation and exactly those selected witnesses.
+Another supplied twist or Gram takes the ordinary structure-check path.
+The mathematical owner derives S/T from the checked child using the existing
+formulas and still checks modular relations, complete Verlinde consequences
+and the stated surface predictions. Unknown structure predicates take the
+ordinary interpretation path; no missing structure is searched. Consumers
+select a profile explicitly and never traverse all profiles to read a category.
+
+This bridge changes neither mathematical category admission nor the first
+release's scientific scope. In particular, super-modular properties do not
+supply a spin TQFT or modular extension, and mathematical predictions do not
+establish lattice realization, an absolute central charge or a numerical phase.
+Full-chain owns receiving and task exposure; changes to predicate reuse and
+the mathematical interface require theory semantic co-review before integration.
+
 ## Category evidence is not yet a physical target
 
 Coherent N/F/R and a scoped braided identity are useful proposal input. They

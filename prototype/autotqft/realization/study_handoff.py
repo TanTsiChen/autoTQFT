@@ -426,7 +426,11 @@ def selected_proposal(reference, *, read, category_root):
             context.originals[name] = (item[0], originals[ref['resource']])
     selected.update(files=files, context=context)
     category = json.loads(selected['context']['category.json'][1])
-    uncomputed = check_category_input(category, export_category_input(category_root))
+    from autotqft.realization.category_input import selected_properties
+    properties = selected_properties(category, {name: materials.data(item[1])
+                                                for name, item in context.items()})
+    selection = {'properties': properties} if properties is not None else {}
+    uncomputed = check_category_input(category, export_category_input(category_root, **selection))
     return {**selected, 'physical': prepare_numerical_input(selected['model']),
             'origin': {'revision': selected['record']['revision'],
                        'record_binding': {k: reference[k] for k in ('sha256','byte_count')}},
@@ -481,7 +485,10 @@ def reopen_proposal(run, revision, category_root, *, reference=None):
         if record[field] != proposal[name.split(".")[0]]["binding"]:
             raise ValueError("Proposal source/model binding differs.")
     category = json.loads(inputs["category.json"])
-    current_category = export_category_input(category_root)
+    from autotqft.realization.category_input import selected_properties
+    properties = selected_properties(category, {name: materials.data(raw) for name, raw in inputs.items()})
+    selection = {'properties': properties} if properties is not None else {}
+    current_category = export_category_input(category_root, **selection)
     uncomputed = check_category_input(category, current_category)
     # Read the assertion in the recorded proposal without rewriting old archives.
     category_ref = {"resource": "inputs/category.json", **binding(inputs["category.json"])}

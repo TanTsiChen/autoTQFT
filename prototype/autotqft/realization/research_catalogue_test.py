@@ -12,8 +12,8 @@ from autotqft.lattice import catalogue, materials, products
 from autotqft.lattice.checks import binding
 from autotqft.lattice.expressions import loads
 from autotqft.lattice.numerical_input import prepare_numerical_study
-from autotqft.realization import research_catalogue as receiving, research_host, study_handoff
-from autotqft.realization.lattice_task import freeze_task, inherited_context
+from autotqft.realization import research_catalogue as receiving, research_host, research_loop, study_handoff
+from autotqft.realization.lattice_task import freeze_task, inherited_context, read_task
 from autotqft.realization.research_question import validate_research
 
 
@@ -124,6 +124,114 @@ class ResearchCatalogueTest(unittest.TestCase):
         received = second.dispatch('lattice-proposal.catalogue', {'resource':'inputs/'+second_resource, 'kind':'model'})
         self.assertEqual(received['total'], 1)
         self.assertEqual(received['matches'][0]['origin']['source'], 'first-research-origin')
+
+    def test_pre_candidate_continuation_preserves_catalogue_access(self):
+        value = self.initial()
+        self.db.unlink()  # Continuation needs only the selected frozen resource.
+        for invalid_candidate in (False, True):
+            for cite in (False, True):
+                with self.subTest(invalid_candidate=invalid_candidate, cite=cite):
+                    name = 'continue-%s-%s' % (invalid_candidate, cite)
+                    worker, task, resource = self.worker(name, value)
+                    key = 'inputs/' + resource
+                    original = materials.select(worker.run_root/'lattice', key)
+                    described = worker.dispatch('lattice-proposal.describe', {})['research_catalogues']
+                    self.assertEqual(worker.dispatch('lattice-proposal.catalogue',
+                        {'resource':key, 'query':'unsuccessful'})['total'], 1)
+                    choice = {'action':'research', 'reason':'Investigate another mechanism before a valid model.',
+                              'sources':['inputs/brief.md'] + ([key] if cite else [])}
+                    if invalid_candidate:
+                        worker.dispatch('lattice-proposal.write', {'name':'model.json', 'text':'{}'})
+                        worker.dispatch('lattice-proposal.write', {'name':'source.md', 'text':'Incomplete definition.'})
+                        proposed = worker.dispatch('lattice-proposal.propose', {'model':'model.json',
+                            'source':'source.md', 'assembly_notes':['Retain an unsuccessful attempt.']})
+                        self.assertEqual(proposed['status'], 'definition_invalid')
+                        candidates = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['candidates']
+                        choice['candidate'] = next(iter(candidates))
+                    worker.dispatch('lattice-proposal.decide', choice)
+                    worker.checkpoint()
+                    visits = []
+
+                    def launch(program, next_task, run):
+                        self.assertEqual(program, 'lattice-proposal')
+                        next_worker = Worker(run, program, next_task)
+                        self.addCleanup(next_worker.close)
+                        description = next_worker.dispatch('lattice-proposal.describe', {})
+                        manifest, inputs, _ = read_task(next_task)
+                        visits.append((description['research_catalogues'], manifest, inputs, next_worker))
+                        next_worker.dispatch('lattice-proposal.decide', {
+                            'action':'research' if len(visits) == 1 else 'stop',
+                            **({} if len(visits) == 1 else {'stop_kind':'complete_episode'}),
+                            'reason':'Retain the available context without requiring catalogue use.',
+                            'sources':['inputs/brief.md'] + description['decision_guidance']['required_sources']})
+                        next_worker.checkpoint()
+                        return 0
+
+                    result = research_loop.run_lattice_research(self.root/(name+'-loop'),
+                        research_run=worker.run_root, max_rounds=2, launch=launch)
+                    self.assertEqual(result['status'], 'research_episode_completed', result)
+                    self.assertEqual(result['rounds_completed'], 2)
+                    self.assertIsNone(result['candidate'])
+                    for catalogues, manifest, inputs, next_worker in visits:
+                        self.assertEqual(catalogues, described)
+                        entry = next(e for e in manifest['files'] if e['name'] == resource)
+                        self.assertEqual(entry['kind'], 'research_catalogue')
+                        self.assertEqual({k:entry[k] for k in ('sha256','byte_count')}, binding(original.raw))
+                        self.assertEqual(inputs.selected(resource).path, original.path)
+                        selected = next_worker.dispatch('lattice-proposal.catalogue', {'resource':key, 'query':'unsuccessful'})
+                        self.assertEqual(selected['total'], 1)
+                        read = next_worker.dispatch('lattice-proposal.read',
+                            {'resource':key, 'json_path':selected['matches'][0]['json_path']})
+                        self.assertIn('no unrestricted no-go', read['text'])
+                    if cite:
+                        feedback = visits[0][3].dispatch('lattice-proposal.describe', {})['research_feedback']
+                        cited = next(r for r in feedback['materials'] if r['original_resource'] == key)
+                        self.assertEqual(cited['sha256'], binding(original.raw)['sha256'])
+
+    def test_pre_candidate_continuation_keeps_optional_index_failures_local(self):
+        for label, index in [('absent', None), ('unreadable', b'{"records":null}')]:
+            with self.subTest(index=label):
+                files = {'category.json':('category',b'{"fixture":"transport only"}'),
+                         'brief.md':('brief',b'Research the physical question.'),
+                         'idea.md':('reference',b'An unindexed construction remains usable.')}
+                if index is not None:
+                    files['index.json'] = ('research_catalogue', index)
+                task = self.root/(label+'-task')
+                freeze_task(task, role='lattice_proposer', files=files)
+                worker = Worker(self.root/label, 'lattice-proposal', task)
+                self.addCleanup(worker.close)
+                worker.dispatch('lattice-proposal.decide', {'action':'research',
+                    'reason':'Continue using original material.', 'sources':['inputs/idea.md']})
+                worker.checkpoint()
+                received = []
+
+                def launch(program, next_task, run):
+                    next_worker = Worker(run, program, next_task)
+                    self.addCleanup(next_worker.close)
+                    call = lambda verb, **args: next_worker.dispatch('lattice-proposal.'+verb, args)
+                    description = call('describe')
+                    received.append(description['research_catalogues'])
+                    if index is not None:
+                        with self.assertRaises(WorkerRefused):
+                            call('catalogue', resource='inputs/index.json')
+                    material = next(r for r in description['research_feedback']['materials']
+                                    if r['original_resource'] == 'inputs/idea.md')
+                    self.assertIn('unindexed construction', call('read', resource=material['resource'])['text'])
+                    call('write', name='model.json', text=EXAMPLE.read_text())
+                    call('write', name='source.md', text='A construction without a usable index; fixture only.')
+                    proposal = call('propose', model='model.json', source='source.md', assembly_notes=['No DB prerequisite.'])
+                    self.assertEqual(proposal['status'], 'definition_valid_proposal')
+                    call('decide', action='stop', stop_kind='complete_episode', reason='Finish the transport control.',
+                         sources=['inputs/brief.md'] + description['decision_guidance']['required_sources'])
+                    next_worker.checkpoint()
+                    return 0
+
+                result = research_loop.run_lattice_research(self.root/(label+'-loop'),
+                    research_run=worker.run_root, max_rounds=1, launch=launch)
+                self.assertEqual(result['status'], 'research_episode_completed', result)
+                self.assertEqual(len(received), 1)
+                self.assertEqual([row['resource'] for row in received[0]],
+                                 [] if index is None else ['inputs/index.json'])
 
     def test_failed_submissions_and_withdrawn_ideas_retain_scope(self):
         worker, _, _ = self.worker('attempts', self.initial())

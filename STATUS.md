@@ -190,8 +190,12 @@ snapshot metadata reaching JSON consumers. The final affected selection passes
 187 tests, including the four literature-inventory controls. Independent reviews
 of PR #558 subsequently reproduced a study-decision regression for ordinary
 JSON references with object/array-valued schema fields. String-only catalogue
-tag recognition repairs that boundary; the composed main integration passes
-188 affected tests. Independent follow-up review of the repair remains pending.
+tag recognition repairs that boundary. Follow-up review then reproduced lost
+catalogue access during pre-candidate continuation. That task builder now uses
+the shared standing-context definition. The 190 affected tests and full-chain
+selection pass, including repeated continuation with and without citations,
+invalid candidates and optional-index failure controls. Independent review of
+this continuation repair remains pending.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and

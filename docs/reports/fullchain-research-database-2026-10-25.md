@@ -208,3 +208,39 @@ could observe `child.pid` after creation but before its buffered contents were
 written. The fixture now writes a temporary file and atomically publishes it.
 Production transport, timing limits and stop/retry assertions are unchanged.
 The final full-chain selection passes, including all 21 transport controls.
+
+## Pre-candidate continuation repair
+
+The [follow-up report](https://github.com/TanTsiChen/autoTQFT/pull/558#pullrequestreview-5645299552)
+on `bede581f2` confirms the schema repair but reproduces a separate P2 under
+#557. Before a valid candidate exists, the research router selected the next
+task using a second input-kind list. It omitted `research_catalogue`; explicitly
+citing the snapshot kept its bytes only as an ordinary reference. Candidate
+cold-reopening controls did not cover this earlier research path. A separate
+no-finding report on the same head does not override the reproduced failure.
+
+The added public-Worker/router control fails before repair in all four
+combinations of absent/invalid candidate and uncited/cited catalogue. The
+continuation builder now uses the task owner's existing `STANDING_CONTEXT`,
+also used for candidate retention and inheritance, instead of duplicating it.
+The brief, installed reference tools and selected research evidence retain their
+existing rules. No new context registry, eager catalogue parsing or DB requirement
+is introduced.
+
+Two consecutive continuations now advertise the same catalogue and preserve its
+kind, byte binding and original material owner. Public queries and record reads
+succeed with the SQLite DB removed; an explicit citation also retains its
+feedback reference. A second router control covers absent and unreadable
+catalogues: reading cited unindexed material and creating a valid proposal still
+work after a lookup refusal. Existing numerical-input refusal and Host-isolation
+controls remain in the affected selection.
+
+All 190 tests in the six-module selection pass, as does the full-chain selection,
+including all 21 Worker transport controls. Author review traced candidate,
+construction-check and numerical-feedback task preparation through their existing
+owners; no additional actionable defect was found in this repair. The active
+theory worktree at `0086deaa1` contains local receiving after accepted #551/#552;
+this repair adopts none of its unpublished changes and alters no category meaning.
+Independent follow-up review of the new repair remains pending. These scripted
+engineering controls do not qualify actual-agent retrieval, search yield or
+scientific results. Running campaigns and completed research products are unchanged.

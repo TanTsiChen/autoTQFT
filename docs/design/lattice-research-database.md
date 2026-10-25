@@ -179,7 +179,9 @@ Database popularity and novelty alone do not determine continuation.
 task owner freezes it, and `lattice-proposal.catalogue` exposes query and read
 locations. Ordinary `read` retrieves a full selected record. Candidate retention
 and cold continuation preserve the bound catalogue context; adopting a newer
-snapshot does not overwrite an earlier one. Search exposure is explicit and
+snapshot does not overwrite an earlier one. Research/check continuation also
+preserves that typed context before a valid candidate exists, whether or not
+the current decision cites the catalogue. Search exposure is explicit and
 does not establish autonomous rediscovery or use of every available record.
 
 Catalogue parsing and validation occur on an explicit lookup, not on proposer
@@ -202,7 +204,9 @@ Qualify unknown-identity candidates, pre-Hamiltonian failures, known models with
 new evidence, distinct parameter scopes, correction history, origin retention,
 shared-data dependencies, concurrent import and transaction failure. Exercise
 public Worker lookup, original-product ingestion, writeback and cold continuation
-with the DB file unavailable after export. Check numerical input isolation and
+with the DB file unavailable after export. Cover repeated pre-candidate
+continuation with and without catalogue citations, including invalid proposals.
+Check numerical input isolation and
 actual historical products separately from synthetic scientific assertions.
 Exercise absent, empty and unreadable indexes while reading unindexed materials,
 forming proposals and receiving their outputs. Inspect actual agent use for

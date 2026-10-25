@@ -316,7 +316,9 @@ class StructuredProofCLITest(unittest.TestCase):
             status, summary = run_cli(source, output)
             self.assertEqual(status, 2, summary)
             self.assertEqual(summary["verification_outcome"], "DISPROVED")
-            self.assertEqual(RECORD.reopen(output / RECORD.FILE).outcome, "DISPROVED")
+            record = RECORD.reopen(output / RECORD.FILE)
+            self.assertEqual(record.outcome, "DISPROVED")
+            self.assertEqual(summary["checks"], record.checks)
             with self.assertRaises(ValueError):
                 export_category_input(output)
             with patch.object(VERIFICATION, "verify_record", side_effect=TimeoutError("operational limit")), \
@@ -348,6 +350,7 @@ assert not any(name in sys.modules for name in (
             self.assertEqual(summary["verification_outcome"], "PROVED")
             self.assertFalse(summary["category_identity_computed"])
             proof = RECORD.reopen(output / RECORD.FILE)
+            self.assertEqual(summary["checks"], proof.checks)
             spec = CI.loads_source_json(proof.input_bytes)
             self.assertEqual(spec, BICHARACTER.construct(parameter)["body"]["spec"])
             information, _ref, _raw = construction.read(output, CATEGORY_PROOF.read(output)["complete_presentation_reference"])
@@ -454,6 +457,7 @@ assert not any(name in sys.modules for name in (
             self.assertEqual(status, 0, summary)
             proof = RECORD.reopen(output / RECORD.FILE)
             self.assertEqual(proof.scope, "NF")
+            self.assertEqual(summary["checks"], proof.checks)
             self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
             self.assertFalse(summary["category_identity_computed"])
             original = {p.name: p.read_bytes() for p in output.iterdir()}

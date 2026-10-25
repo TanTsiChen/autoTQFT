@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-24 UTC; numerical and associated consumer state
+Theory state reconciled: 2026-10-25 UTC; numerical and associated consumer state
 reconciled: 2026-10-24 UTC. Scientific qualifications and other-owner scopes
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
@@ -27,12 +27,13 @@ predicates can be reused without changing profile premises or adding physical
 claims. Original implementation `4e0b4e068` passed 146 focused controls and the
 common/full-chain selections. An actual lattice proposer retained unknown NF predicates and selected
 analytical checks; 33 cited resource bindings and original-property inheritance
-were received. Independent PR review, theory semantic co-review of predicate
-reuse and adoption remain open. The subsequent independent review of `9326be9fe`
+were received. The subsequent independent review of `9326be9fe`
 reproduced a coefficient-field witness decoding defect. The correction binds the
 existing decoder to the original field for both reuse and explicit witnesses;
-all 18 affected tests pass with native checks and no skips. Re-review and theory
-semantic co-review remain required. The correction does not change mathematical
+all 18 affected tests pass with native checks and no skips. Independent re-review
+and theory semantic co-review are complete: 150 focused tests and two additional
+mixed-field controls pass. PR #544 is merged at `cf7f909b7`, closing #538; its tree
+matches reviewed correction `413a17f47`. The correction does not change mathematical
 formulas or relax structure premises. Two composed
 file-owner controls and 72 adjacent checks also receive the combination with
 separate PR #541, using scripted role decisions and unchanged original records.
@@ -55,6 +56,13 @@ proof scope, source binding and cold reads are unchanged. The affected deadline
 and confined-caller controls pass, including the independently reviewed
 cleanup-transition and C-backed input cases. This closes the theory caller repair,
 not arbitrary descendant ownership or shared-platform qualification.
+
+The [direct-result receiving increment](docs/reports/theory-research-entry-2026-10-24.txt)
+returns existing retained predicate diagnostics through both complete-category
+CLIs, without adding another reader or changing scientific evidence. Positive,
+negative, operational-nonresult and native matrix consumers pass. Independent
+review and integration remain pending; #426 stays open for actual research-loop
+efficiency and longer-work qualification, not another model run by default.
 
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery

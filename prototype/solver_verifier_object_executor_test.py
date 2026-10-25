@@ -577,7 +577,8 @@ def _exercise_matrix_cli():
                                   check=False, capture_output=True)
         assert complete.returncode == 0, complete.stdout + complete.stderr
         summary = CI.loads_exact_json(complete.stdout.decode("utf-8"))
-        assert summary == {"category_record": RECORD.FILE, "verification_outcome": "PROVED", "scope": "NF"}
+        assert summary == {"category_record": RECORD.FILE, "verification_outcome": "PROVED", "scope": "NF",
+                           "checks": RECORD.reopen(root / "verified" / RECORD.FILE).checks}
         events = [CI.loads_source_json(line)
                   for line in complete.stderr.splitlines()
                   if line.startswith(b"{")]
@@ -591,9 +592,11 @@ def _exercise_matrix_cli():
         assert RECORD.reopen(root / "verified" / RECORD.FILE).scope == "NF"
         braided = subprocess.run(command + ["verify", str(spec), str(root / "braided"),
             "--scope", "NFR", "--fusion-parent", str(root / "verified")], check=True, capture_output=True)
-        assert CI.loads_exact_json(braided.stdout.decode("utf-8"))["verification_outcome"] == "PROVED"
         record = RECORD.reopen(root / "braided" / RECORD.FILE)
-        assert record.scope == "NFR" and len(record.body["checks"]) == 3
+        assert CI.loads_exact_json(braided.stdout.decode("utf-8")) == {
+            "category_record": RECORD.FILE, "verification_outcome": "PROVED", "scope": "NFR",
+            "checks": record.checks}
+        assert record.scope == "NFR" and len(record.checks) == 3
         assert record.fusion_parent.raw == (root / "verified" / RECORD.FILE).read_bytes()
         spec.unlink()
         nf_spec.unlink()
@@ -615,6 +618,7 @@ def _exercise_matrix_cli():
         assert failure.returncode == 2
         invalid = RECORD.reopen(root / "invalid" / RECORD.FILE)
         assert invalid.outcome == "INPUT_INVALID"
+        assert CI.loads_exact_json(failure.stdout.decode("utf-8"))["checks"] == invalid.checks
         rejects(lambda: CATEGORY_INPUT.export_category_input(root / "invalid"), "nonproof as a category")
 
 

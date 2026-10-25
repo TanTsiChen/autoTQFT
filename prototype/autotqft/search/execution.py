@@ -204,6 +204,7 @@ def main(argv=None):
         CONSTRUCTION.retain(target, RECORD.input_reference(record), information)
     print(CI.canonical_json({
         "category_record": RECORD.FILE, "verification_outcome": outcome, "scope": record.scope,
+        "checks": record.checks,
         "category_identity_computed": False, "release_authority": False,
     }))
     return 0 if outcome == "PROVED" else 2

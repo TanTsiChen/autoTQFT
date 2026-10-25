@@ -247,3 +247,32 @@ No private task data is used. #519 remains a separately owned common execution
 issue; this correction is not arbitrary descendant supervision or abrupt-owner-
 loss recovery. No new live-agent campaign, Linux namespace/PBS qualification or
 full release suite was run. Independent review is still required before merge.
+
+Direct-result receiving, 2026-10-25 (#426)
+
+On merged main cf7f909b7, both complete-category CLIs omitted the retained
+predicate checks from stdout. A direct caller had to separately read the proof
+to distinguish the failed stage and its reason; the Python record and Worker
+already exposed these checks. Before correction, focused direct tests reproduce
+missing diagnostics for DISPROVED, INPUT_INVALID, INPUT_INCOMPLETE and UNRESOLVED;
+the structured CLI independently reproduces the same omission.
+
+Both existing summaries now return CategoryRecord.checks, preserving the exact
+stage/outcome/detail. No new diagnostic owner, protocol envelope, mathematical
+predicate or proof is introduced. The summaries do not expand the input/witness
+payloads, reread the proof or rerun verification. Complete original evidence and
+progress remain available through their existing paths; exit codes and typed
+nonresults are unchanged.
+
+All 23 affected CLI tests pass without skips (29.884 seconds), including native
+genuine multiplicity, a scripted bad-R diagnosis/correction, unavailable runtime,
+deadline and cold-reader isolation. The separate actual A4 NF/dependent-NFR
+consumer checks native progress, returned diagnostics and unchanged cold-export
+data. The common development gate, ledger and diff checks pass. These are public
+known-case controls, not autonomous research, a new
+category, or a measured model-cost improvement. Ordinary temporary test outputs
+are cleaned by their existing owners; no trajectory or scientific-data copies
+are added. Independent review/publication remain separate. #426 stays open:
+its earlier negative paired trial is unchanged, and equivalent inference-inclusive
+efficiency and long-job receiving still need qualification. No research pool or
+new model trial was started for this correction.

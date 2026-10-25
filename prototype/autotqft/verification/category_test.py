@@ -1404,11 +1404,12 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
             self.input.write_bytes(submitted)
             result = self.invoke("verify", self.input, target, "--scope", scope, *options)
             self.assertEqual(result.returncode, 0, result.stderr)
-            summary = dict(category_record=RECORD.FILE, verification_outcome="PROVED", scope=scope)
-            self.assertEqual(json.loads(result.stdout), summary)
             self.assertEqual({p.name for p in target.iterdir()}, {RECORD.FILE, RECORD.FILE + ".id"})
             raw = (target / RECORD.FILE).read_bytes()
             record = RECORD.CategoryRecord.load(raw)
+            summary = dict(category_record=RECORD.FILE, verification_outcome="PROVED",
+                           scope=scope, checks=record.checks)
+            self.assertEqual(json.loads(result.stdout), summary)
             self.assertEqual(record.input_bytes, submitted)
             if scope == "NFR":
                 self.assertEqual(record.fusion_parent.raw, (parent / RECORD.FILE).read_bytes())
@@ -1442,7 +1443,9 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
                 result = self.invoke("verify", self.input, target, "--scope", "NFR")
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertEqual(json.loads(result.stdout)["verification_outcome"], expected)
-                self.assertEqual(RECORD.reopen(target / RECORD.FILE).input_bytes, raw)
+                record = RECORD.reopen(target / RECORD.FILE)
+                self.assertEqual(record.input_bytes, raw)
+                self.assertEqual(json.loads(result.stdout)["checks"], record.checks)
                 reopened = self.invoke("reopen", target)
                 self.assertEqual(reopened.returncode, 2, reopened.stderr)
                 self.assertEqual(reopened.stdout, result.stdout)
@@ -1452,7 +1455,9 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
         target = self.root / "missing-runtime"
         result = self.invoke("verify", self.input, target, "--scope", "NFR", environment={})
         self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertEqual(RECORD.reopen(target / RECORD.FILE).outcome, "UNRESOLVED")
+        record = RECORD.reopen(target / RECORD.FILE)
+        self.assertEqual(record.outcome, "UNRESOLVED")
+        self.assertEqual(json.loads(result.stdout)["checks"], record.checks)
 
     def test_supplied_witness_files_are_original_proposals_not_authority(self):
         witnesses = {}
@@ -1469,6 +1474,44 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
         record = RECORD.reopen(target / RECORD.FILE)
         self.assertEqual(record.outcome, "UNSUPPORTED")
         self.assertEqual(record.witnesses, witnesses)
+        self.assertEqual(json.loads(result.stdout)["checks"], record.checks)
+
+    def test_returned_diagnostics_support_revision_without_an_extra_proof_read(self):
+        wrong = c2()
+        wrong["R"]["x|x|1"] = {"rat": [2, 1]}
+        self.input.write_bytes(input_bytes(wrong))
+        rejected = self.root / "wrong-r"
+        response = self.invoke("verify", self.input, rejected, "--scope", "NFR")
+        self.assertEqual(response.returncode, 2, response.stderr)
+        checks = json.loads(response.stdout)["checks"]
+        self.assertEqual([row["stage"] for row in checks], ["intake", "fusion", "braiding"])
+        self.assertEqual([row["outcome"] for row in checks], ["PROVED", "PROVED", "DISPROVED"])
+        self.assertTrue(checks[-1]["detail"])
+        # This is a scripted known-case revision, not autonomous research or a
+        # rule that the failing stage determines how to solve a new problem.
+        before = (rejected / RECORD.FILE).read_bytes()
+        self.input.write_bytes(input_bytes(c2()))
+        accepted = self.invoke("verify", self.input, self.root / "correct-r", "--scope", "NFR")
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertTrue(all(row["outcome"] == "PROVED"
+                            for row in json.loads(accepted.stdout)["checks"]))
+        self.assertEqual((rejected / RECORD.FILE).read_bytes(), before)
+
+    def test_cli_receives_checks_without_expanding_the_proof_or_reverifying(self):
+        from autotqft.evidence import category as PRODUCT
+        record = check(c2())
+        target = self.root / "original"
+        target.mkdir()
+        RECORD.retain(record, target / RECORD.FILE)
+        original = (target / RECORD.FILE).read_bytes()
+        with mock.patch.object(RECORD.CategoryRecord, "body", new_callable=mock.PropertyMock,
+                               side_effect=AssertionError("diagnostics expanded the proof")), \
+                mock.patch.object(EXECUTION, "verify_record",
+                                  side_effect=AssertionError("reader reran verification")), \
+                redirect_stdout(StringIO()) as output:
+            self.assertEqual(PRODUCT.main(["reopen", str(target)]), 0)
+        self.assertEqual(json.loads(output.getvalue())["checks"], record.checks)
+        self.assertEqual((target / RECORD.FILE).read_bytes(), original)
 
     def test_bad_options_and_existing_destination_never_enter_verification(self):
         from autotqft.evidence import category as PRODUCT

@@ -382,7 +382,8 @@ def main(argv=None):
     else:
         record = RECORD.reopen(args.output / RECORD.FILE)
     print(CI.canonical_json({"category_record": RECORD.FILE,
-                            "verification_outcome": record.outcome, "scope": record.scope}))
+                            "verification_outcome": record.outcome, "scope": record.scope,
+                            "checks": record.checks}))
     return 0 if record.outcome == "PROVED" else 2
 
 

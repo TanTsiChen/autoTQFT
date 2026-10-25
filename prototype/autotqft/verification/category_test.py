@@ -1580,6 +1580,7 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
                 PRODUCT.main(["verify", str(self.input), str(target), "--scope", "NFR", "--seconds", "0.2"])
         self.assertGreaterEqual(run.call_args.kwargs["deadline"], before + .2)
         self.assertLessEqual(run.call_args.kwargs["deadline"], time.monotonic() + .2)
+        self.assertIs(run.call_args.kwargs["new_session"], False)
         self.assertFalse(target.exists())
         self.assertFalse(output.getvalue())
 

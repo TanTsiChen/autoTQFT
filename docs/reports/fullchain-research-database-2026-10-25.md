@@ -178,3 +178,26 @@ as 20 plus 4 and reads an original record without modifying the completed data.
 Author code review and prior literature inspection do not substitute for
 independent review of the published implementation. That review remains pending;
 actual-agent adoption remains under #553 and historical coverage under #333.
+
+## Independent review repair
+
+The [independent review](https://github.com/TanTsiChen/autoTQFT/pull/558#pullrequestreview-5645145643)
+and its subsequent confirmation identify one P2 regression on `922716378`.
+An ordinary numerical reference can contain a structured `schema` value.
+Testing that object or array directly against catalogue tag strings raises
+TypeError before recording a valid study decision, even without a catalogue.
+
+The added public-Worker regression reproduces both errors before the repair.
+Catalogue schema recognition now first requires a string. The same Worker
+control succeeds for object, array, null, numeric, Boolean and unrelated string
+schema values, and the original reference text survives the retained numerical
+question. Existing controls still refuse all three recognized catalogue formats.
+This changes input transport only, not scientific acceptance or numerical methods.
+
+The repair is composed with accepted main `594d09223` after #551. Only the
+checkpoint and ledger conflicted: the canonical ledger writer preserves the
+complete first-parent byte prefix and replays the two incoming events. The
+accepted theory implementation, tests and execution report remain unchanged.
+All 188 tests in the six-module selection above pass on the composition.
+Independent follow-up review of the repaired submission remains separate;
+these checks do not establish actual-agent retrieval behavior or new science.

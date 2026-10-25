@@ -192,10 +192,11 @@ def main(argv=None):
     raw, profile, witnesses, information = verification_input(CI.loads_source_json(
         FILES.read_regular(arguments.parameter, "structured category parameter"), allow_float=True))
     braided = profile == BRAIDED_PRESENTATION_PROFILE
+    # Verification is foreground work of this CLI, not an independent job.
     record = _observed("QUALIFIED_EXACT_VERIFICATION", "complete category verifier",
         VERIFICATION.verify_record, raw, braided=braided, progress=forward_progress,
         deadline=None if arguments.seconds is None else time.monotonic() + arguments.seconds,
-        **witnesses)
+        new_session=False, **witnesses)
     target.mkdir()
     _observed("RETAIN_COMPLETE_VERIFICATION", "complete original category record",
               RECORD.retain, record, target / RECORD.FILE)

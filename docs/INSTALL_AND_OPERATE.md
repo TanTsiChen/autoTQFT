@@ -623,6 +623,12 @@ the complete inputs, witnesses and proof remain in `CATEGORY.json` for detailed
 inspection. This response neither repeats verification nor proves novelty or
 nonexistence. Diagnostic text is not a canonical mathematical identity value;
 decode it as ordinary JSON without normalization. Operational progress stays on stderr.
+Both file adapters keep verification children in the foreground command's
+process group so its execution owner can stop that work. Their verification
+deadlines also terminate and reap those children before returning. This does
+not make a PID-only kill an owned job cancellation, or qualify containment of
+arbitrary constructors/research programs that detach; shared containment
+remains separately scoped under #519.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
 
@@ -3357,7 +3363,8 @@ in the owning runner's process group. For retained theory verification inside
 such a command, use `verify_record(..., new_session=False)` or
 `CategoryVerificationSession(new_session=False)`; direct `verify` already
 offers `native_new_session=False`. Independent calls keep their own group by
-default. File/network confinement alone does not prevent arbitrary programs
+default. The raw-input and structured category CLIs already select the shared
+group for their verification stage. File/network confinement alone does not prevent arbitrary programs
 from detaching a process session; general C ownership of those descendants is
 tracked separately in [#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
 When preparing or changing this host configuration, check the selected native

@@ -76,6 +76,15 @@ changes coordination records only; implementation and test bytes remain those
 reviewed. #426 stays open for actual research-loop efficiency and longer-work
 qualification, not another model run by default.
 
+The foreground verification stages of both theory CLIs now explicitly share
+their command owner's process group. The existing APIs retain their caller
+choice; no kernel, scheduler, evidence format or global process default changes.
+The [execution report](docs/reports/theory-execution-efficiency-2026-10-21.txt)
+records the two reproduced omissions, stop/deadline and actual native consumers,
+and a real native-phase stop with no surviving work or false proof. This is a
+bounded theory-caller repair under #519/#426, pending independent publication
+review; it does not close broader shared-platform or research-efficiency work.
+
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
 callers now retain exactly two workspace-owned originals from three calls,
@@ -177,8 +186,11 @@ available index context. Unindexed material and original research history keep
 their independent access paths; actual agent bias remains a receiving question.
 Author review also corrected selection-iterator metadata loss and non-finite
 snapshot metadata reaching JSON consumers. The final affected selection passes
-187 tests, including the four literature-inventory controls; independent PR
-review remains pending.
+187 tests, including the four literature-inventory controls. Independent reviews
+of PR #558 subsequently reproduced a study-decision regression for ordinary
+JSON references with object/array-valued schema fields. String-only catalogue
+tag recognition repairs that boundary; the composed main integration passes
+188 affected tests. Independent follow-up review of the repair remains pending.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and

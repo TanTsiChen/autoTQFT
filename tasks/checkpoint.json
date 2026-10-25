@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
-  "base_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
+  "base_commit": "594d09223b140746bff96bb6b88f14d3ab1decda",
   "done": [
     "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
     "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
@@ -11,20 +11,22 @@
     "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
     "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
     "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
-    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending."
+    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
+    "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
+    "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition."
   ],
   "remaining": [
-    "Publish the reviewed code/data increment as a PR for issue557, then receive independent implementation review. Campaign adoption remains separate and no merge is authorized by this publication request.",
+    "Receive independent follow-up review of the repaired PR558 submission and complete acceptance under557. Real-agent adoption remains separate; this request does not authorize merging the PR into main.",
     "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
     "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
     "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
     "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Review and publish the thin shared lattice research index under issue557",
-    "expected_value": "Make literature and selected project experience reusable without replacing research history, original materials or open construction choices.",
-    "alternative": "Further historical backfill or another campaign would not make the implemented common receiving boundary reviewable.",
-    "ending_condition": "Reproduce and repair implementation findings, pass the affected consumer checks, and publish an exact-source PR for independent review.",
-    "boundary": "Full-chain indexing, receiving and optional proposer access only; no scientific acceptance change, numerical method, running-task migration or merge."
+    "selected_unit": "Repair the ordinary-reference study regression reported on PR558 and compose accepted main",
+    "expected_value": "Keep optional catalogue recognition from blocking ordinary numerical questions while preserving target-aware role isolation.",
+    "alternative": "More DB fields or research campaigns would not resolve the reproduced public-Worker input regression.",
+    "ending_condition": "The original no-catalogue study path and known catalogue refusals pass, both parent histories survive integration, and the repaired PR is published for follow-up review.",
+    "boundary": "Shared numerical-reference transport and coordination integration only; no scientific-method change, campaign mutation or PR merge into main."
   }
 }

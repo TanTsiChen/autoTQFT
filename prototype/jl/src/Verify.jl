@@ -3831,18 +3831,32 @@ function verify_unitary_modular_witness_v2(
     child = verify_unitary_ribbon_child_v2(
         labels, unit, Nd, FM, RM, GM, theta; progress=progress)
     child[1] == :PROVED || return child
-    d = child[3]["quantum_dimensions"]
+    derive_unitary_modular_data_v2(labels, unit, Nd, theta, child[3]; progress=progress)
+end
+
+"""Derive the same exact modular data from an already checked ribbon child.
+
+The caller binds the original positive parent, metric, twists and child
+predicate together. This operation does not authenticate external records.
+Optional transparency must concern that same given braiding. All modular-data
+relations and predictions remain checked here; no tag selects or proves them.
+"""
+function derive_unitary_modular_data_v2(
+        labels, unit, Nd, theta, child; transparent=nothing, progress=nothing)
+    d = child["quantum_dimensions"]
     n = length(labels)
     dual = Dict(a => only([b for b in labels if get(Nd, (a,b,unit), 0) == 1]) for a in labels)
     channels = [(a,b,c,m) for ((a,b,c),m) in Nd if m > 0]
-    transparent = _observed_exact_operation(progress, "UNITARY_MODULAR_CENTER") do
-        [a for a in labels if all(theta[c] == theta[a] * theta[b]
-            for (x,b,c,_) in channels if x == a)]
+    if transparent === nothing
+        transparent = _observed_exact_operation(progress, "UNITARY_MODULAR_CENTER") do
+            [a for a in labels if all(theta[c] == theta[a] * theta[b]
+                for (x,b,c,_) in channels if x == a)]
+        end
     end
     checks = Dict{String,Any}(
         "coherence_reverified" => false,
-        "parent_associator_blocks_checked" => child[3]["parent_associator_blocks_checked"],
-        "parent_braiding_blocks_checked" => child[3]["parent_braiding_blocks_checked"],
+        "parent_associator_blocks_checked" => child["parent_associator_blocks_checked"],
+        "parent_braiding_blocks_checked" => child["parent_braiding_blocks_checked"],
         "balancing_channels" => length(channels),
         "transparency_method" => "complete_matrix_balancing_then_exact_channel_scalars",
         "positive_dimensions" => true)

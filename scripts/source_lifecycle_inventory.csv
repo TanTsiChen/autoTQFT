@@ -249,6 +249,7 @@ prototype/autotqft/realization/category_handoff.py,live-core
 prototype/autotqft/realization/category_handoff_test.py,claim-scoped
 prototype/autotqft/realization/category_input.py,live-core
 prototype/autotqft/realization/category_input_test.py,claim-scoped
+prototype/autotqft/realization/category_properties_test.py,claim-scoped
 prototype/autotqft/realization/comparison_program.py,live-core
 prototype/autotqft/realization/conserved_sectors.py,live-core
 prototype/autotqft/realization/conserved_sectors_test.py,claim-scoped

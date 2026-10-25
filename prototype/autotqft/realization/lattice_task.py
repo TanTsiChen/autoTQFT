@@ -344,7 +344,7 @@ def candidate_context(manifest, inputs):
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
                          allow_uninterpreted=False, interpretation_witness=None,
-                         interpretation_seconds=None, preference=None):
+                         interpretation_seconds=None, preference=None, category_properties=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
@@ -358,7 +358,10 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
             interpretation_profile != MATRIX_PROFILE):
         raise ValueError("Witness and native seconds accompany the supplied matrix interpretation profile.")
-    category, retained_bytes = read_category_input(category_root)
+    from autotqft.evidence.category_properties import PropertyRecord
+    properties = (PropertyRecord.load(category_properties if isinstance(category_properties, bytes)
+                  else Path(category_properties).read_bytes()) if category_properties is not None else None)
+    category, retained_bytes = read_category_input(category_root, properties=properties)
     files = {"category.json": ("category", json_text(category).encode("utf-8")),
              "brief.md": ("brief", Path(brief).read_bytes())}
     if not files["brief.md"][1].decode("utf-8").strip():
@@ -367,7 +370,9 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     context = category.get("construction_context")
     # The public category reader owns original member roles and bytes. Task
     # preparation does not infer a proof layout from a receipt/result format.
-    references = category["retained_members"]
+    references = dict(category["retained_members"])
+    if properties is not None:
+        references["category_properties"] = properties.reference
     if references:
         readable = []
         for role, ref in references.items():
@@ -378,7 +383,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         selected.append(("construction-context.json", "reference", json_text({
             "subject": context["subject"], "category_resource": "category.json",
             "resources": readable,
-            "scope": "Original retained members listed here are readable task resources. Typed structures and their checks remain in category.json. Other nested references, including implementation provenance, are not advertised as readable; this index grants no scientific authority.",
+            "scope": "Original retained members and explicitly selected property evidence listed here are readable task resources. Typed views remain in category.json; the property supplement preserves its own original checks and witnesses. Other nested references, including implementation provenance, are not advertised as readable; this index grants no scientific authority.",
         }).encode("utf-8")))
     if literature_access is not None:
         selected.append(("research-policy.json", "research_policy",
@@ -400,7 +405,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             options = {"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
                        "seconds": interpretation_seconds,
                        "progress": lambda event: print(json_text(event), file=sys.stderr, flush=True)}
-        interpreted = interpret_category_input(category, profile=interpretation_profile, **options)
+        interpreted = interpret_category_input(category, profile=interpretation_profile,
+                                              properties=properties, **options)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
         if interpretation_profile == MATRIX_PROFILE and raw is not None and 'supplied_witness' not in interpreted:
@@ -432,6 +438,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--category-root", required=True)
+    parser.add_argument("--category-properties", help="Original optional property supplement for this category and selected structures.")
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
@@ -458,7 +465,8 @@ def main(argv=None):
                                        interpretation_seconds=args.interpretation_seconds,
                                        allow_uninterpreted=args.allow_uninterpreted,
                                        resources=resources, literature_access=args.literature_access,
-                                       preference=args.preference)
+                                       preference=args.preference,
+                                       category_properties=args.category_properties)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

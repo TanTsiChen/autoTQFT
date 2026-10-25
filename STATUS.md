@@ -1185,8 +1185,15 @@ audit is separate from the local verifier handoff and adds no production tool.
 The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
 identifies the author-side evidence and citation updates, including the supplied
 Session 28 material and the distinct original/continued Lean assurance scopes.
-Specialist categorical review, final priority assessment and author adoption
-remain open; the draft itself was not edited.
+The [five-case categorical-premise review](docs/reports/even-centre-premises-2026-10-25.md)
+now gives a written supplier for every required centre-data field at
+`(N,kappa)=(4,12),(4,16),(5,20),(6,18),(7,28)`, with no identified missing
+mathematical implication in that scope. Exact dimension/support controls and
+the original parameter-table comparison pass. This is author-side reasoning
+awaiting independent semantic review, not completed Lean supplier proofs,
+novelty, an installed exclusion rule or actual-agent qualification. Specialist
+review, final priority assessment and author adoption remain open; the draft
+itself was not edited.
 
 ### Repository contraction and scientific evidence
 

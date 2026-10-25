@@ -102,6 +102,15 @@ science and successful job records. Scientific replay remains available from
 the retained data; only obsolete transfer-wire bytes are retired. Detailed
 restoration locations stay in the existing private retention record. This
 closes that disposition only, not #352, #426 or whole-repository release.
+The following selected disposition retires one unconsumed auxiliary coefficient
+snapshot, 700,828,409 logical bytes. All 8,347 remaining files / 8,039,645,769
+bytes preserve their original inventory. Fresh cold reading retains 84,841 F
+coordinates, 160 complete matrix domains and the original conjugation data;
+canonical matrices, journals, source and proofs remain. Exact replay of the
+unused proposed-input snapshot is explicitly retired, not scientific evidence
+or a production DB. Its original protected reader was still pending. The private
+retention record holds the disposition and recovery boundaries. This finite
+work does not close all #352 obligations or assert a complete category.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent

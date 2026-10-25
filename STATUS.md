@@ -32,6 +32,8 @@ existing decoder to the original field for both reuse and explicit witnesses;
 all 18 affected tests pass with native checks and no skips. Independent correction
 reviews and theory semantic co-review were received before PR #544 was merged
 at `cf7f909b7`, whose tree equals reviewed `413a17f47`; #538 is closed.
+The final qualification includes 150 focused tests and two additional
+mixed-field controls.
 The correction does not change mathematical
 formulas or relax structure premises. Two composed
 file-owner controls and 72 adjacent checks also receive the combination with
@@ -63,6 +65,17 @@ and confined-caller controls pass, including the independently reviewed
 cleanup-transition and C-backed input cases. This closes the theory caller repair,
 not arbitrary descendant ownership or shared-platform qualification.
 
+The [direct-result receiving increment](docs/reports/theory-research-entry-2026-10-24.txt)
+returns existing retained predicate diagnostics through both complete-category
+CLIs, without adding another reader or changing scientific evidence. Positive,
+negative, operational-nonresult and native matrix consumers pass. Independent
+re-review exposed the #548 diagnostic-encoding defect and #550's progress-reader
+mismatch. Both are corrected at `85869e4b2`, with independent reviews confirming
+the actual emitter/watcher, CLI and native consumers. The main reconciliation
+changes coordination records only; implementation and test bytes remain those
+reviewed. #426 stays open for actual research-loop efficiency and longer-work
+qualification, not another model run by default.
+
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
 callers now retain exactly two workspace-owned originals from three calls,
@@ -73,16 +86,21 @@ retains the separate justified-exclusive distribution check. Ordinary shared
 research can proceed. [PR #523](https://github.com/TanTsiChen/autoTQFT/pull/523)
 is merged and fixes the selected Linux execution-owner preservation defect.
 An actual confined consumer subsequently exposed completed foreground work being
-classified as interrupted; the bounded completion repair is published as #549,
-with exact-head independent consumer review received and supported adoption
-remaining under #519. Both #541 and #539 have independently reviewed current-main
-integrations. The sequential adoption order is #549, #541, then #539; each
-descendant includes its predecessor while preserving the reviewed Files, Host
-and failure-receiver implementation bytes. The complete composition passes
-72 affected receiver controls, the TypeScript build and the full-chain selection.
-Its Host predecessor also passes101 Host controls and32 portable Files controls
-with five platform/optional skips. Main adoption remains separate. Their qualifications do not
-change existing scientific sources or deploy an external inference dependency.
+classified as interrupted. Its #549 repair at `119a9ede7` has independent
+consumer review, 32 portable passes with five platform/optional skips, twelve
+Linux controls and three original-consumer controls. Normal reconciliation
+with main after #546 preserves that Files implementation and its tests;
+reviewed integration and supported-consumer deployment remain under #519.
+Separate receiver #539 and blind-numerical/comparison-owner #541 received
+independent composed-head review at `8b6e3d1fa` and `5abcf2a2f`, with 133 Python
+passes, five platform/optional skips and 72 DSH passes on the full composition.
+This receiver descendant normally incorporates #541 at `4c67e41b3`, #549
+at `13cefce69` and accepted main after #546. Files, Host and receiver code and
+tests retain their reviewed bytes. Current integration review and main adoption
+remain separate; earlier questions named superseded heads. The current complete
+composition passes 72 affected receiver controls, the TypeScript build and the
+full-chain selection. These qualifications do not change existing scientific
+sources or deploy an external inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.

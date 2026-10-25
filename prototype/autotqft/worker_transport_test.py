@@ -58,7 +58,8 @@ def dispatch(self, method, params):
         return {'ok': True}
     if method == 'control.child':
         process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])
-        (self.run_root / 'child.pid').write_text(str(process.pid))
+        (self.run_root / 'child.pid.tmp').write_text(str(process.pid))
+        (self.run_root / 'child.pid.tmp').replace(self.run_root / 'child.pid')
         try:
             process.wait()
         finally:

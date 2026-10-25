@@ -150,6 +150,16 @@
    }
   },
   {
+   "name": "catalogue",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "catalogue",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "decide",
    "role": "author",
    "firewall_class": "literature_informed",

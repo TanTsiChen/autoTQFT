@@ -106,11 +106,13 @@ remain under #333, with the original results and reopening conditions preserved.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
-binary-row controls. Existing actual-role receiving supports their preparation,
-storage/measurement and ED-support consumers; it does not qualify difficult
-positive manifold preparation #328 or release #136. Full-chain consumes these
-capabilities in new work without modifying frozen scientific sessions. The
-current numerical release covers
+binary-row controls. Their preparation, storage/measurement and ED-support
+consumers retain those qualifications. The separate [larger-manifold receiving](docs/reports/fullchain-manifold-receiving-2026-10-25.txt)
+now accepts the bounded positive #328 result: accurate original 30-spin states,
+useful conditional S and actual independent comparison, with physically distinct
+206 transfer. Original 36-spin MPS quality remains unresolved. This is neither
+a new production backend nor fresh common-source campaign evidence. Full-chain
+consumes these capabilities without modifying frozen sessions. The release covers
 seventeen distinct testset-1/2 inputs under the agreed numerical scope; the
 historical nineteen-input campaign keeps its original IDs, denominator and
 findings. ES/counting remains outside standard first-release measurements.
@@ -831,7 +833,7 @@ remain broader; the evaluator's acceptance subset is not a runtime checklist.
 | MES/S and retained-state analysis | Existing ED/native-MPS operations and the [fixed-cut S1 consumer](https://github.com/TanTsiChen/autoTQFT/issues/428#issuecomment-6332743056) are qualified at their tested scopes. Difficult non-Abelian cases still expose search-domain/cut sensitivity. The [207 fixed-state comparison](https://github.com/TanTsiChen/autoTQFT/issues/464#issuecomment-6377627994) distinguishes a method choice from state error; it is developer-directed evidence, not autonomous method-selection acceptance or proof of a better phase match. |
 | Finite physical T | [#293](https://github.com/TanTsiChen/autoTQFT/issues/293#issuecomment-6378776441) is closed after a positive finite Dehn-path study and actual target-aware receiving. Relative-T branches, common-phase/path dependence and physical limits are retained. That control is not standard-204, universal T applicability, or automatic qualification of reference-required T for 102/209. |
 | Research decisions and consumers | [#357](https://github.com/TanTsiChen/autoTQFT/issues/357#issuecomment-6380752787), [#464](https://github.com/TanTsiChen/autoTQFT/issues/464#issuecomment-6380524556), #462/#326/#327 and #495 are closed at their finite actual-use scopes. Useful ED/DMRG choice, coverage expansion, finite interpretation and consequential feedback have real evidence; they do not imply universal autonomous success. |
-| Remaining larger-manifold evidence | #328 remains open. Current set-2/210 has unresolved native-MPS preparation/coverage; accurate selected ED blocks are useful but do not alone establish the full physical low space or an exterior gap. #529's charge-support materialization improvement removes repeated work without changing the Hamiltonian or qualifying missing states. |
+| Bounded larger-manifold capability | The [#328 receiving](docs/reports/fullchain-manifold-receiving-2026-10-25.txt) accepts original 30-spin preparation/coverage, physically motivated conditional S and the distinct 206 continuation control after actual independent comparisons. Documentation adoption remains in #533. Original 36-spin MPS, finite geometry and imperfect branch/cut separation remain explicit; neither a thermodynamic phase nor universal preparation is qualified. Research-specific Schmidt code is not a new production backend. |
 
 Thus the demonstrated tools and finite positive decisions are available, while
 integrated first-release acceptance under #136 is still open. Current gaps

@@ -176,9 +176,12 @@ resource preparation may proceed alongside bounded receiving:
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,
    fixed global memory cap, automatic heavy retry or universal memory predictor.
    Apply the [theory execution policy](INSTALL_AND_OPERATE.md#theory-environment-setup):
-   eligible complete-input fixed-work verification may share a theory host;
-   construction, completion, encoding and open search retain whole-host
-   admission. Qualify the required isolation outcome rather than a particular
+   use command-specific estimates and headroom for shared-host admission.
+   Complete-input verification has a fixed predicate domain, while construction,
+   completion and exact encoding need their own assessed requirements and growth
+   observations. Those labels or uncertainty alone do not require an entire
+   host. A concrete isolation requirement must be explicit, as in the current
+   operating policy. Qualify that outcome rather than a particular
    placement flag. The [ordinary whole-resource control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
    now passes actual shared-pool accounting, competing-command waiting,
    sequential completion and resource release on the theory destination. Native

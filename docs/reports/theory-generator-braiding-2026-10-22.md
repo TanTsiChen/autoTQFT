@@ -504,3 +504,21 @@ their existing owners; original DBs and historical receipts are unchanged.
 and publication, and joint release acceptance remain separate. Reassess the
 next substantive capability question instead of automatically extending the
 known rank-eleven elimination or expanding this method into a core solver.
+
+### Bounded continuation decision — 25 October
+
+After receiving main `9cf315fa391f`, a preparation-only Rep(H27) probe tested
+one possible next reduction. The 17 one-dimensional seed channels must be
+nonzero in a braiding. Cancelling only their common monomial factors changes
+24 equations; multiplying every reduced polynomial by its cancelled factor
+recovers the original exactly. The unique equation count falls from 1,723 to
+1,699, but all 26 variables remain and there are no affine-elimination rounds.
+The recorded complete probe takes 11.543 s; no ideal solver or native verifier
+is invoked. This is equivalence only on the stated nonzero-channel domain,
+not unrestricted ideal equivalence or a completed braiding calculation.
+
+Do not adopt this reduction or launch a longer solve on that evidence. It shows
+no demonstrated useful whole-path benefit; no maintained implementation or
+experimental solver mode is added. The known control does not become another
+required research campaign. #426, selected #352 duties and the next justified
+scientific capability question retain their separate completion criteria.

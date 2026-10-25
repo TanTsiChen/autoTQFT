@@ -84,6 +84,14 @@ stop/deadline and complete native consumers; independent review/publication is
 pending. #426 remains open at ongoing-research qualification; #519's shared
 containment duties are not closed or moved into theory.
 
+The [public all-braiding qualification](docs/reports/theory-nondegenerate-scope-2026-10-25.md)
+under #555 receives a literature-backed exclusion on known rank-11/multiplicity-9
+N/F and a complete nondegenerate C3 braiding on unchanged N/F. Actual research
+distinguishes a supplied degenerate braiding from existence of alternatives;
+original category/property reads and independent premise checks pass. No new
+core or guidance change is justified by this control. Longer-horizon #555
+decisions and #426 caller efficiency remain unqualified; no discovery claim.
+
 The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
 had no useful unknown reduction and was not adopted. A distinct, completed
 [scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
@@ -96,22 +104,21 @@ binding, cold export and adverse-R controls. All 47 focused tests pass, includin
 independent small-system ideal comparisons with explicit nonzero premises. This is
 an experimental completion method, not 27 distinct/new categories, UMTCs or an
 automatically adopted core route. Independent review/publication remains pending.
-Separately, #352's selected historical disposition removes two consumed receiving copies and one
-transfer package, 70,248,961 logical bytes. All 5,700 remaining files passed
-their original byte inventory; cold receiving preserves original partial
-science and successful job records. Scientific replay remains available from
-the retained data; only obsolete transfer-wire bytes are retired. Detailed
-restoration locations stay in the existing private retention record. This
-closes that disposition only, not #352, #426 or whole-repository release.
-The following selected disposition retires one unconsumed auxiliary coefficient
-snapshot, 700,828,409 logical bytes. All 8,347 remaining files / 8,039,645,769
-bytes preserve their original inventory. Fresh cold reading retains 84,841 F
-coordinates, 160 complete matrix domains and the original conjugation data;
-canonical matrices, journals, source and proofs remain. Exact replay of the
-unused proposed-input snapshot is explicitly retired, not scientific evidence
-or a production DB. Its original protected reader was still pending. The private
-retention record holds the disposition and recovery boundaries. This finite
-work does not close all #352 obligations or assert a complete category.
+Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
+retire consumed receiving/
+transfer copies and unconsumed auxiliary coefficient snapshots. Original
+canonical matrices, coefficients, journals, proofs and partial scientific scope
+remain; obsolete snapshot/transfer-byte replay is explicitly distinguished from
+recoverable duplicate paths. The latest two-case disposition removes 781,161,886
+logical bytes after all 7,642 remaining files / 17,017,192,642 bytes pass their
+original inventories. Fresh cold reads preserve 86,121 F coordinates across 144
+matrix domains and the separate 43,200-coordinate received result. Archive size
+falls by 306,482,578 bytes including packaging effects, not a claimed exclusive
+physical saving. The existing private retention record owns exact restoration
+locations and scope. Original unique proof streams and production DBs remain.
+No new maintained producer/receiver defect is demonstrated; prior lifetime
+repairs are not reopened. Remaining selected historical obligations stay under
+#352, without another archive sweep, storage framework or release gate.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -197,8 +204,11 @@ They establish useful finite research, not nine target-phase realizations.
 [Issue #336](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
 receives existing consequential method reuse while preserving its developer-selected
 transfer question. Broader autonomous selection and search yield remain unqualified.
-Its concrete remaining bridge co-review belongs to the original rank-11 input;
-it does not gate unrelated construction research. Complete historical dispositions
+The [fixed rank-11 bridge co-review](docs/reports/theory-affine-bridge-coreview-2026-10-25.md)
+now accepts B1/B2 and the unitary symmetric representation equivalence for the
+original data and weighted structure. Full-chain receiving and its consequence
+in the original inquiry remain pending; no physical phase or general identity
+backend is qualified. This does not gate unrelated research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
@@ -308,7 +318,7 @@ and publication is separate from receiving and release #136.
 | Campaign assimilation | Every delivered session/version has a disposition. All 15 S16 rank-22/multiplicity-one subjects have complete validity and positive compatible metrics; eight braided classes are proved within that finite set. Individual literature identity and novelty remain unresolved. [Campaign attribution and scope](#agentic-theory-research-campaign-2026-09). |
 | Further scientific structures | The original D(A4), A2 and near-group parents support the [scoped results below](#selected-high-multiplicity-structures). A tensor autoequivalence, coherent action, metric, half-braiding or partial associator is not by itself a new complete category or physical TQFT. |
 | Supplied matrix TQFT interpretation | The theory-owned F-R2 producer and automatic witness/budget entries are independently reviewed and published through #125/#143. Original A2/affine controls preserve complete category access, conditional predictions and role isolation. [Receiving](#receiving-and-shared-baseline) distinguishes this integrated interface from witness discovery and physical realization. |
-| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; finite construction choices and comparison/feedback (#464/#462) are received; #336 retains the concrete rank-11 bridge co-review and broader research limits. |
+| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; finite construction choices and comparison/feedback (#464/#462) are received; #336's fixed bridge now has theory co-review, with original-caller receiving and broader research limits separate. |
 | Optional pointed fermionic interpretation | #158 is independently reviewed and merged at `8ae22bbf`. Complete pointed unitary super-modular inputs supply local-fermion orbits, reduced S and squared twists. Independent mathematical/consumer checks and scoped full-chain real-agent receiving pass; spin TQFT, modular extension, GSD, TEE and phase identification remain unclaimed. [Evidence and limits](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08). |
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 

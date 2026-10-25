@@ -1,30 +1,23 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-PROVIDER-FACTS-531-20261024",
-  "base_commit": "ae30d6382f53035fdd2c89ed97b507afa5689f9e",
+  "task": "theory-foreground-cli-owner-publication-20261025",
+  "base_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
   "done": [
-    "Normally integrate accepted mainae30d6382 after546 through Files13cefce69 and Host4c67e41b3. Receiver implementation, schema and tests remain byte-identical to02030af22; its operating guidance remains alongside the prerequisite documentation. Incoming theory implementation is accepted-main baseline, not receiver work.",
-    "Resolve only STATUS/checkpoint/ledger conflicts. The canonical writer preserves the complete first-parent ledger byte prefix and both parent semantic histories, replaying eight missing incoming events.",
-    "Previous8b6e complete composition passed64 inference controls and eight adjacent Files controls. Earlier f41982ff also passed11 selected Worker recovery/admission controls; the other73 Worker cases were not selected. Qualify the new composition before publication.",
-    "Previous build/full-chain controls and their initial unconfigured-launcher failure are preserved with their sources. Original scientific sources, grants, jobs and the production dependency pin remain unchanged.",
-    "The unchanged receiver also passed26 actual SDK/adapter protocol cases through compiled/file/Worker/Python receiving, totaling78 checks. The adapter proposal remains local, and event dispatch used a scoped context double; native/live-provider deployment is not claimed.",
-    "Independent numerical-consumer review6394090717 accepted8b6e with133Python passes/5platformoptional skips and72DSH passes. Compose this unchanged receiver after4c67e41b3 for sequential549-to541-to539 adoption. New-head receiving and applicable merge authority remain separate.",
-    "Filtered historical receiving completed on frozen55b with36 comparison objects,53 original-source bindings and25 decision/source bindings; actual public tools returned both full reports. The proposed accuracy/coverage continuation is retained without automatic dispatch. The original rung inquiry continues at its own checkpoint.",
-    "Current Host predecessor4c67e41b3 passes101 Host controls and full-chain checks; Files13cefce69 passes32portable/5skips and full-chain checks on accepted mainae30. Prior native Linux/scientific qualifications retain their original sources; no new campaign is claimed.",
-    "On this completeae30-main/13cef-Files/4c67-Host composition, all64 inference-failure and8 adjacent Files controls pass, as do the TypeScript build and full-chain selection. Lifecycle, ledger, diff and incremental privacy checks pass. Receiver, Host, Files and accepted theory implementation/test bytes remain unchanged."
+    "Separate the foreground theory CLI correction and its consumer tests from the scalar-reduction research method and unrelated coordination/storage work.",
+    "Reuse the existing new_session=False execution choice in both foreground verification callers; native mathematics, original proof semantics and API ownership defaults are unchanged.",
+    "Original local qualification includes both CLI stop/deadline reproductions, 29 focused controls, actual native complete-category cold consumers and a real C32 native-phase stop; see the execution report.",
+    "Separated publication passes 26 CLI/native controls and three actual file-owner lifecycle controls. Initial lifecycle imports required the existing adapter module path; corrected launch passes without source changes. Implementation and tests match the original qualified local increment."
   ],
   "remaining": [
-    "Validate and publish this new current-main composition through the native exact-head common gate and receive scoped independent integration review. After predecessors are adopted, retarget to main before any merge; never merge into a prerequisite review branch.",
-    "Keep #531 supported upstream capture, actual provider receiving and production deployment separate. The locally qualified upstream proposal is not an upstream publication or deployed dependency.",
-    "Adopt reviewed shared changes in order549,541,539 within explicit branch-protection authority. Earlier unanswered administrator questions name old commits and do not apply to new heads. Preserve frozen scientific work.",
-    "Receive original rung scientific checkpoints and qualified numerical deliveries.207/202 and matched original24 diagnostics are received without adopting experimental guidance; the newly delivered208-B original-question continuation is received, while210 and545 causal disposition stay with numerical."
+    "Pass the exact-head native push gate on the clean scoped commit.",
+    "Publish this independent PR for review; do not merge or close broader #426/#519 obligations.",
+    "Publish the optional scalar-relation mathematical method separately from the same shared baseline. Shared runtime, numerical/lattice work and other independent work remain outside these batches."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Sequential adoption preparation for shared Files cleanup, separate comparison owner and structured provider-failure receiving",
-    "expected_value": "Make the completed shared receiver repair reviewable and adoptable without changing retry authority, dependency pins or scientific research policy.",
-    "alternative": "Another theory preparation or historical scientific rerun would not resolve this merge conflict or improve the affected live receiving boundary.",
-    "ending_condition": "Checked normal descendant, focused implementation diff against541, exact-head publication and independent receiving; preserve original scientific and upstream deployment boundaries.",
-    "boundary": "Full-chain shared inference receiving only. No theory or numerical algorithm change, third-party publication, new research controller, frozen-task migration or whole-release claim."
-  },
-  "dependency_head": "4c67e41b391323a642b7a6f9bd852dbf9410d2b4"
+    "selected_unit": "Publish the qualified foreground theory verification ownership repair",
+    "expected_value": "Make actual command cancellation reach its native work without changing scientific acceptance or building another lifecycle system.",
+    "alternative": "Publishing scalar-reduction research in the same patch would obscure an independent mathematical responsibility.",
+    "ending_condition": "Scoped tests and normal publication gate pass; the remote head and independent-review PR are confirmed.",
+    "boundary": "Foreground CLI callers and their existing consumers only; no merge, arbitrary descendant containment or full-release claim."
+  }
 }

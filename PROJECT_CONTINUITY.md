@@ -1223,13 +1223,22 @@ All development subagents follow the mandatory model/effort selection in
 cross-worktree handoffs; a document change does not reconfigure an already
 running session.
 
-Core development uses the three long-lived, context-bearing sessions in the
-[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
-theory, full-chain integration and numerical methods. Each owns a coherent
-workstream; sessions do not share continuous memory, so shared interfaces need
-explicit handoffs and one integration owner. C execution, resources, task
-lifetime and qualified recovery belong to numerical methods, not a fourth
-permanent session. Public interfaces may evolve through reviewed proposals;
+The [session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+assigns theory, full-chain integration and numerical methods their scientific
+workstreams. A user-assigned shared execution session takes complete, bounded
+common execution/runtime units: local command and process ownership, PBS,
+transport, operational recovery and affected-consumer qualification. Numerical
+methods retains algorithms, scientific drivers, demand estimates, result meaning
+and scientific intervention decisions; full-chain retains research workflow,
+information exposure and comparison/feedback. This adds development capacity,
+not another scientific role or research controller.
+
+Sessions do not share continuous memory. Shared interfaces need explicit
+handoffs and one lead owner for each coupled delivery. The execution owner
+handles reproduction, implementation, validation, review fixes and integration
+preparation; scientific owners receive changed behavior at their actual
+consumers. Existing author branches and frozen research sources are received,
+not silently reassigned or edited. Public interfaces may evolve through reviewed proposals;
 category-semantic changes require theory co-review. The receiver checks affected
 consumers and records its accepting commit; method, integration and publication
 completion remain separate in existing task records. Development knowledge

@@ -9,7 +9,7 @@ remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
 The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
-is implemented under #537, pending independent re-review and integration.
+is adopted through independently reviewed #542 at `77d094e65144` under #537.
 It reuses exact Gram, ribbon and transparency checks and retains their results
 separately from the complete NF/NFR proof. True/false/unknown properties and their
 supplied-structure scopes produce queryable tags; unknown or negative properties
@@ -20,8 +20,15 @@ immutable record and derive summaries from predicates rather than storing them
 independently; the writer cannot rebind edited witnesses or summaries.
 The [scoped report](docs/reports/theory-category-properties-2026-10-24.txt) records
 the confirmed defects, correction and 87 passing property/consumer controls.
-The TQFT/category-input bridge is explicitly reserved for separate issue #538 and
-an independent PR; its implementation and receiving are not claimed here.
+The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
+carries explicitly selected original property records through category input,
+task resources, candidate cold reopening and inherited context. Compatible
+predicates can be reused without changing profile premises or adding physical
+claims. All 146 focused controls and common/full-chain development selections
+pass. An actual lattice proposer retained unknown NF predicates and selected
+analytical checks; 33 cited resource bindings and original-property inheritance
+were received. Independent PR review, theory semantic co-review of predicate
+reuse and integration remain open. This optional bridge adds no release gate.
 
 The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
 addresses #517/#518: granted native children retain confinement, optional count

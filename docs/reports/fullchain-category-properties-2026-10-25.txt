@@ -1,0 +1,88 @@
+Original category properties in lattice and interpretation consumers
+2026-10-25 UTC; full-chain implementation and receiving, issue #538
+
+Problem and boundary
+The optional producer in #542 is adopted at main77d094e65144, whose tree matches
+reviewed6993ea005. Existing category/task/interpretation consumers did not select
+its original supplement. Passing tags alone would lose both the original proof
+association and the selected Gram/twist scope; rerunning the predicates would
+discard the value of their retained evidence.
+
+This separate full-chain increment explicitly carries an immutable original
+PropertyRecord through category export, task resources, candidate reopening and
+inherited context. The ordinary entry remains unchanged when none is selected.
+No filename discovery, category admission rule, profile search, coherence replay,
+missing-witness search or numerical obligation is added. An altered display,
+cross-parent record or changed original is rejected at this optional join;
+unknown or negative predicates do not reject general FC/BFC research.
+
+Mathematical reuse proposed for theory co-review
+The theory reader now exposes its existing original-record inspection rule for
+consumers that already hold the exact original category. Summaries remain derived
+views. Evidence association does not authenticate arbitrary producers.
+Complete recorded transparency is reused for the same braiding. Scalar profiles
+reuse a positive metric predicate only for exact identity Gram on every nonzero
+fusion channel; an arbitrary positive Gram does not meet that stronger premise.
+The scalar profile still derives its own canonical ribbon child. A negative
+supplied sibling ribbon does not negate the parent or poison that different child.
+
+The matrix profile may reuse the same checked positive Gram/twist child. Different
+explicit witnesses take their own check path; an unknown supplement does not
+prevent fresh explicit interpretation. The existing Julia modular-data body is
+factored after structure validation so this same checked child can continue to
+the original formulas. S symmetry/unitarity, S squared, projective ST, Verlinde,
+genus and anomaly checks remain. No formula is duplicated or replaced. The
+conditional reuse interface and its premise matching require theory semantic
+co-review before adoption; this implementation report is not that review.
+
+Direct qualification
+146 distinct focused controls passed, without native skips: nine new original-
+property consumers,111 adjacent category/interpretation/task consumers and26
+producer controls. Coverage includes absent/unknown NF, semion and fermionic
+paths, actual Worker-to-candidate-to-cold-context transport, old/new derived-data
+parity, cross-parent and edited-display rejection, tag-only rejection, nonidentity
+Gram, same-parent different twists, and selected negative sibling ribbon scope.
+Native reuse preserves modular relations/Verlinde checks while omitting repeated
+metric/ribbon/center predicates only when qualified. The TypeScript build and
+common/full-chain development selections passed. Initial interface-test failures
+were corrected and the affected tests rerun; defaults preserve old call behavior.
+These controls are not a whole-release qualification or performance claim.
+
+Actual lattice role receiving
+A neutral construction task used complete original NF data with no braiding or
+interpretation and an explicitly selected empty-check supplement. The scientific
+source was frozen at4e0b4e0686d2eb863ca07f138d92938c68c2bfec for the complete run.
+The actual native role used gpt-6-astra/max/default, with fast mode off. An initial
+local harness configuration omitted required empty grant lists and failed before
+inference; correcting that configuration required no repository change.
+
+The actual lattice proposer read the original property resource three times,
+kept its unknown predicates separate from newly authored arguments, distinguished
+possible braidings from a Drinfeld-center construction, and retained a reference
+lattice candidate. It selected two scoped analytical checks instead of inferring
+a phase from FC or scheduling targetless numerical identification. Original
+references, full author reasoning and retrieval limitations were received.
+
+Bound evidence:
+- Original property bytes:16fba2311e42e14950719e61424f25e348745e3b7a8e82f71faf48ba5ea1d484.
+- Actual candidate:cc356e7c427c370b6c5732d858e7e1611fc2c84d00038be76c4f9caea6a26015.
+- Actual check decision:dedbed040439fa3a48e52c1715f4f732665cd068419d8868fb033b96af732b2a.
+- Author reasoning:78aaecf7877ae3d82cafa1706b0556e8e63695ff0382d1b6a1b6dc0942515f35.
+
+Receiving checked33 distinct decision resource bindings and preserved the original
+category and prior unselected supplement. The public candidate cold reader and
+inherited-context entry retain the newly selected property bytes exactly, with
+native process creation prohibited during this cold check. No interpretation was
+silently added. This bounded experiment ends at its declared substantive decision.
+Its new author mathematics and physical correspondence are not independently
+accepted; the reference research remains optional evidence, not an automatic
+continuation queue. This is not a live matrix-profile campaign or phase result.
+
+Remaining acceptance and unchanged release scope
+Independent PR review, theory semantic co-review and integration remain open.
+Running general searches and the numerical campaign keep their frozen sources.
+The numerical/joint first-release denominator remains six plus eleven physical
+inputs, with appropriate low-space/gap evidence and identifying complex S, plus
+reference-applicable T for102/209. TEE supports; ES/counting and deferred set3/4/5
+capabilities are not added. Theory M3/P1-A/P1-R, actual full-chain downstream
+consequences and shared execution obligations retain their separate owners.

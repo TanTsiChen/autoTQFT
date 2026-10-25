@@ -53,10 +53,12 @@ count as a proved distinct class or novelty.
 
 The optional theory property supplement (#537) keeps unitarizability, supplied
 ribbon compatibility and braided degeneracy separate from general NF/NFR
-admission. Qualify that bounded direct assess/retain/read path first; any TQFT
-interpreter/category-input consumption follows in separate issue/PR #538 with
-theory semantic review and full-chain receiving. Do not turn either step into
-exhaustive refinement search or a new FC/BFC admission requirement.
+admission. Its bounded direct assess/retain/read path is adopted through #542.
+The separate #538 interpreter/category-input increment has direct and actual
+lattice-role receiving; complete independent PR review and theory semantic
+co-review of the conditional predicate-reuse interface before integration.
+Do not turn either step into exhaustive refinement search or a new FC/BFC
+admission requirement.
 
 Symmetry/structured construction and bounded enumeration are complementary
 coordinates; LLM, deterministic, literature-informed and human proposals are

@@ -84,11 +84,18 @@ stop/deadline and complete native consumers; independent review/publication is
 pending. #426 remains open at ongoing-research qualification; #519's shared
 containment duties are not closed or moved into theory.
 
-The completed bounded theory unit has a negative method decision, not a new solver:
-the [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
-reduces 1,723 necessary equations to 1,699 but leaves 26 unknowns. It is not
-adopted and does not authorize a longer known-case solve. Separately, #352's
-selected historical disposition removes two consumed receiving copies and one
+The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
+had no useful unknown reduction and was not adopted. A distinct, completed
+[scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
+now eliminates 14 of 17 scalar seed coordinates on known rank-11/multiplicity-3
+N/F with no supplied R. Exact finite scalar branches leave nine matrix entries
+solved by affine elimination, without a general multivariate R-ideal solve.
+Both original and non-diagonal bases, using different generators/copies, yield
+27 complete N/F/R presentations each; all pass native verification, original-NF
+binding, cold export and adverse-R controls. All 44 focused tests pass. This is
+an experimental completion method, not 27 distinct/new categories, UMTCs or an
+automatically adopted core route. Independent review/publication remains pending.
+Separately, #352's selected historical disposition removes two consumed receiving copies and one
 transfer package, 70,248,961 logical bytes. All 5,700 remaining files passed
 their original byte inventory; cold receiving preserves original partial
 science and successful job records. Scientific replay remains available from

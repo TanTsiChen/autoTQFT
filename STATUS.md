@@ -20,8 +20,23 @@ immutable record and derive summaries from predicates rather than storing them
 independently; the writer cannot rebind edited witnesses or summaries.
 The [scoped report](docs/reports/theory-category-properties-2026-10-24.txt) records
 the confirmed defects, correction and 87 passing property/consumer controls.
-The TQFT/category-input bridge is explicitly reserved for separate issue #538 and
-an independent PR; its implementation and receiving are not claimed here.
+The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
+carries explicitly selected original property records through category input,
+task resources, candidate cold reopening and inherited context. Compatible
+predicates can be reused without changing profile premises or adding physical
+claims. Original implementation `4e0b4e068` passed 146 focused controls and the
+common/full-chain selections. An actual lattice proposer retained unknown NF predicates and selected
+analytical checks; 33 cited resource bindings and original-property inheritance
+were received. Independent PR review, theory semantic co-review of predicate
+reuse and adoption remain open. The subsequent independent review of `9326be9fe`
+reproduced a coefficient-field witness decoding defect. The correction binds the
+existing decoder to the original field for both reuse and explicit witnesses;
+all 18 affected tests pass with native checks and no skips. Re-review and theory
+semantic co-review remain required. The correction does not change mathematical
+formulas or relax structure premises. Two composed
+file-owner controls and 72 adjacent checks also receive the combination with
+separate PR #541, using scripted role decisions and unchanged original records.
+This optional bridge adds no release gate.
 
 The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
 addresses #517/#518: granted native children retain confinement, optional count

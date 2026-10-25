@@ -107,15 +107,30 @@ def read(path, retained_root):
     Missing/bad supplements affect only this optional read, never the parent.
     """
     record = PropertyRecord.load(FILES.read_regular(Path(path), "category properties"))
-    document = record.document
     inspected = CATEGORY.read(retained_root, include_construction=False)
     braided = inspected["proposition_profile"] == "braided-fusion-category-validity@v1"
-    if (document["category_reference"] != inspected["result_reference"]
-            or document["presentation_reference"] != inspected["complete_presentation_reference"]
+    return inspect_record(record, category_reference=inspected["result_reference"],
+        presentation_reference=inspected["complete_presentation_reference"],
+        spec=JSON.loads_source_json(inspected["complete_spec_raw"]), braided=braided)
+
+
+def inspect_record(record, *, category_reference, presentation_reference, spec, braided):
+    """Join original checks to a caller's publicly reopened complete category.
+
+    The caller owns that category read. This is the same cold association and
+    consequence rule as :func:`read`, without reopening a second archive or
+    promoting an editable inspection view into an original property record.
+    """
+    if not isinstance(record, PropertyRecord):
+        raise TypeError("property receiving requires an original PropertyRecord")
+    record = PropertyRecord.load(record.raw)
+    document = record.document
+    if (document["category_reference"] != category_reference
+            or document["presentation_reference"] != presentation_reference
             or document["scope"] != ("NFR" if braided else "NF")):
         raise ValueError("properties concern a different original category or proof")
-    summary = category_property_summary(JSON.loads_source_json(inspected["complete_spec_raw"]),
-        braided=braided, witnesses=document["witnesses"], checks=document["checks"])
+    summary = category_property_summary(spec, braided=braided,
+        witnesses=document["witnesses"], checks=document["checks"])
     return {"assessment": dict(document, properties=summary), "reference": record.reference,
             "tags": category_property_tags(summary, braided=braided)}
 

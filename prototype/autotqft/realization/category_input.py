@@ -16,7 +16,7 @@ import re
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence.exact_json import loads_exact_json, loads_source_json, same_source_value
-from autotqft.evidence import category as CATEGORY
+from autotqft.evidence import category as CATEGORY, category_properties as PROPERTIES
 from autotqft.identity.spine import braiding_transparency, fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
@@ -24,12 +24,12 @@ from autotqft.verification.scalar_spec import (
 )
 
 
-def export_category_input(retained_root):
+def export_category_input(retained_root, *, properties=None):
     """Export the checked category view; see :func:`read_category_input`."""
-    return read_category_input(retained_root)[0]
+    return read_category_input(retained_root, properties=properties)[0]
 
 
-def read_category_input(retained_root):
+def read_category_input(retained_root, *, properties=None):
     """Reopen one immutable result and preserve its data, origin and claim scope.
 
     Reopening validates recorded proof and identity joins; this function does
@@ -45,6 +45,9 @@ def read_category_input(retained_root):
     braided = inspected["proposition_profile"] == "braided-fusion-category-validity@v1"
     spec = loads_source_json(inspected["complete_spec_raw"], "complete category input")
     subject = inspected["complete_presentation_reference"]
+    received = (PROPERTIES.inspect_record(properties,
+        category_reference=inspected["result_reference"], presentation_reference=subject,
+        spec=spec, braided=braided) if properties is not None else None)
     structures = []
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
@@ -107,7 +110,20 @@ def read_category_input(retained_root):
             "checks": [{"predicate": "complete_N_derived_" + role,
                         "status": "passed", "subject": subject, "scope": data["scope"]}],
         })
-    if braided:
+    transparency = (received["assessment"]["checks"].get("transparency", {})
+                    if received is not None else {})
+    if braided and transparency.get("outcome") == "PROVED":
+        # This retained predicate supplies the complete center, not necessarily
+        # every monodromy entry or pairwise centralizer. Do not recompute it or
+        # invent the additional diagnostics of braiding_transparency().
+        structures.append({
+            "kind": "braiding_center", "role": "transparent_objects",
+            "data": {"transparent_simple_objects": transparency["data"]["transparent_simple_objects"]},
+            "sources": [subject, received["reference"]],
+            "checks": [{"predicate": "retained_complete_double_braiding", "status": "passed",
+                        "subject": subject, "scope": "Original complete transparency predicate on this braiding; no additional monodromy, ribbon or physical qualification."}],
+        })
+    elif braided:
         try:
             braiding = braiding_transparency(spec, allow_native=False)
         except ExactProductRequiresNative:
@@ -210,7 +226,40 @@ def read_category_input(retained_root):
             for table, arity in (("F", 3), ("R", 2)) for key in spec[table]):
         document["presentation_conventions"]["unit_normalization"] = (
             "Missing unit F/R coordinates are 1; explicit recorded coordinates are preserved. All nonunit admissible coordinates are stored.")
-    return document, inspected["artifact_bytes"]
+    artifacts = dict(inspected["artifact_bytes"])
+    if received is not None:
+        document["mathematical_properties"] = property_view(received)
+        artifacts[received["reference"]["artifact_id"]] = properties.raw
+        document["construction_context"]["scope"] += (
+            " The explicitly selected original property supplement supplies its own predicate scope; "
+            "its derived properties/tags are not additional evidence or physical predictions.")
+    return document, artifacts
+
+
+def property_view(received):
+    """Compact derived view; the original check/witness bytes stay separate."""
+    return {"reference": received["reference"],
+            "properties": received["assessment"]["properties"], "tags": received["tags"]}
+
+
+def selected_properties(category, resources):
+    """Receive the explicitly selected original from existing task resources.
+
+    Resource names and display tags do not confer authority. The original
+    record binding must match the category view; its parent association is
+    checked by the public exporter/interpretation consumer.
+    """
+    selected = category.get("mathematical_properties")
+    if selected is None:
+        return None
+    index = loads_source_json(resources["construction-context.json"], allow_float=True)
+    rows = [row for row in index["resources"] if row["role"] == "category_properties"]
+    if len(rows) != 1 or rows[0]["reference"] != selected["reference"]:
+        raise ValueError("Selected category properties are missing or have changed bindings.")
+    record = PROPERTIES.PropertyRecord.load(resources[rows[0]["resource"]])
+    if record.reference != selected["reference"]:
+        raise ValueError("Selected category properties differ from their original record.")
+    return record
 
 
 def read_category_artifacts(retained_root, references):
@@ -239,7 +288,7 @@ def check_category_input(original, current):
         return []
     fields = ("status", "retained_result_reference", "retained_result",
               "source_candidate", "source_parameter", "complete_presentation",
-              "source_mode", "identity_status")
+              "source_mode", "identity_status", "mathematical_properties")
     if any((key in original) != (key in current) or
            not same_source_value(original.get(key), current.get(key))
            for key in fields):
@@ -273,6 +322,8 @@ def check_category_input(original, current):
     # for unbound optional context do not change the proved category or target.
     subject = context["subject"]
     available = [subject, *context["recorded_construction"]["references"].values()]
+    if "mathematical_properties" in current:
+        available.append(current["mathematical_properties"]["reference"])
     uncomputed = []
 
     def meaning(structure):
@@ -443,12 +494,15 @@ def main(argv=None):
     parser.add_argument("retained_root", type=Path)
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     parser.add_argument("--output", type=Path, help="Fresh output file; default stdout.")
+    parser.add_argument("--category-properties", type=Path, help="Explicit original optional property record; never a category admission gate.")
     args = parser.parse_args(argv)
     try:
         if (args.output is not None and
                 args.output.resolve().is_relative_to(args.retained_root.resolve())):
             parser.error("Output must be outside the retained result directory.")
-        document = export_category_input(args.retained_root)
+        properties = (PROPERTIES.PropertyRecord.load(args.category_properties.read_bytes())
+                      if args.category_properties is not None else None)
+        document = export_category_input(args.retained_root, properties=properties)
         text = (render_category_input(document) if args.format == "markdown" else
                 json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
         if args.output is None:

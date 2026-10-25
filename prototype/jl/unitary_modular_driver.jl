@@ -10,12 +10,15 @@ function main()
     progress(event) = (println(stderr, Verify.SpecIO.canonical_json(Dict(
         string(key)=>value for (key,value) in pairs(event)))); flush(stderr))
     result = try
-        loaded = Verify._load_matrix_spec_envelope(ARGS[1]; progress=progress)
+        document = Verify.SpecIO.load_spec_document(ARGS[1])
+        loaded = Verify._load_matrix_spec_envelope(ARGS[1]; document=document, progress=progress)
         labels, unit, N, F, R = loaded.data
         witness = Verify.SpecIO.load_spec_document(ARGS[2])
         Set(keys(witness)) == Set(["gram", "twists"]) || throw(
             Verify.SpecIO.SpecificationInputError("witness needs exactly gram and twists"))
-        decoder = Verify.SpecIO.ExactValueDecoder()
+        # Witness coordinates use the exact embedding of their bound parent.
+        decoder = Verify.SpecIO.ExactValueDecoder(get(document, "coefficient_field", nothing))
+        document = nothing
         decode(value) = Verify.SpecIO.decode_exact_value!(decoder, value)
         G = Dict{NTuple{3,String},MatElem}()
         witness["gram"] isa AbstractDict && witness["twists"] isa AbstractDict || throw(

@@ -24,13 +24,16 @@ The separate [#538 consumer increment](docs/reports/fullchain-category-propertie
 carries explicitly selected original property records through category input,
 task resources, candidate cold reopening and inherited context. Compatible
 predicates can be reused without changing profile premises or adding physical
-claims. All 146 focused controls and common/full-chain development selections
-pass. An actual lattice proposer retained unknown NF predicates and selected
+claims. Original implementation `4e0b4e068` passed 146 focused controls and the
+common/full-chain selections. An actual lattice proposer retained unknown NF predicates and selected
 analytical checks; 33 cited resource bindings and original-property inheritance
 were received. Independent PR review, theory semantic co-review of predicate
-reuse and adoption remain open. Current-main integration at `adb698ce8` preserves
-the original consumer and mathematical implementation bytes; the independent
-review obligation applies to the resulting integration head. Two composed
+reuse and adoption remain open. The subsequent independent review of `9326be9fe`
+reproduced a coefficient-field witness decoding defect. The correction binds the
+existing decoder to the original field for both reuse and explicit witnesses;
+all 18 affected tests pass with native checks and no skips. Re-review and theory
+semantic co-review remain required. The correction does not change mathematical
+formulas or relax structure premises. Two composed
 file-owner controls and 72 adjacent checks also receive the combination with
 separate PR #541, using scripted role decisions and unchanged original records.
 This optional bridge adds no release gate.

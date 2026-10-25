@@ -36,8 +36,9 @@ conditional reuse interface and its premise matching require theory semantic
 co-review before adoption; this implementation report is not that review.
 
 Direct qualification
-146 distinct focused controls passed, without native skips: nine new original-
-property consumers,111 adjacent category/interpretation/task consumers and26
+Original implementation 4e0b4e068 passed 146 distinct focused controls without
+native skips: nine new original-property consumers,111 adjacent
+category/interpretation/task consumers and26
 producer controls. Coverage includes absent/unknown NF, semion and fermionic
 paths, actual Worker-to-candidate-to-cold-context transport, old/new derived-data
 parity, cross-parent and edited-display rejection, tag-only rejection, nonidentity
@@ -78,8 +79,37 @@ Its new author mathematics and physical correspondence are not independently
 accepted; the reference research remains optional evidence, not an automatic
 continuation queue. This is not a live matrix-profile campaign or phase result.
 
+Coefficient-field correction after independent review
+The independent review at 9326be9fe reproduces a valid original supplement being
+rejected with INPUT_INVALID: power coordinates require an exact coefficient_field.
+The complete matrix parent and all four supplied-structure checks are positive.
+Equivalent rational/root witnesses interpret, but the original coordinate witness
+reaches a native decoder without its bound parent field. This is a representation
+receiving defect, not category refutation. The review and reproduction remain at
+https://github.com/TanTsiChen/autoTQFT/pull/544#pullrequestreview-5640914058.
+
+The correction loads the same original spec document and passes its optional
+coefficient_field to the existing witness ExactValueDecoder. Both automatic
+original-record reuse and fresh explicit witnesses use this driver. No field is
+guessed, witness rewritten, formula changed or structure premise relaxed.
+The new original-record regression fails before the correction for both exact
+embeddings of Q(i), after its complete parents and four property checks pass.
+It compares coordinate-based reuse and fresh interpretation with independent
+rational/root literals, rejects a changed twist, and preserves original bytes.
+A separate control keeps missing-field coordinates invalid even in the presence
+of a positive sibling supplement. An initial test-harness use of the inspection
+view's key on an original record was corrected before reproducing the defect.
+All 18 affected tests pass with native checks enabled and no skips: eleven
+original-property consumer tests, six matrix-interpretation tests and the existing
+producer field-witness control. They retain nonselfdual/genuine-multiplicity,
+Unicode, exact-input, deadline and task-binding behavior. Earlier broader controls
+and actual-role receiving retain their original sources; this representation
+correction is not a new mathematical or numerical campaign.
+
 Remaining acceptance and unchanged release scope
-Independent PR review, theory semantic co-review and integration remain open.
+Independent re-review of the correction, theory semantic co-review and
+integration remain open. The earlier independent no-findings review of 51aa68cfc
+does not override the later reproduced coefficient-field defect.
 Running general searches and the numerical campaign keep their frozen sources.
 The numerical/joint first-release denominator remains six plus eleven physical
 inputs, with appropriate low-space/gap evidence and identifying complex S, plus

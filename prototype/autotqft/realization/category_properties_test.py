@@ -167,6 +167,69 @@ class NativePropertyConsumerTest(unittest.TestCase):
         self.assertNotIn('UNITARY_WITNESS', phases)
         self.assertNotIn('PIVOTAL', phases)
 
+    def test_original_coordinate_witness_uses_exact_parent_embedding(self):
+        for root_index in (1, 2):
+            with self.subTest(root_index=root_index):
+                spec = deepcopy(category_input.export_category_input(self.root)['complete_presentation'])
+                generator = dict(coeffs=[1, 0, 1], root_order='real_imag_lex_exact@v1',
+                                 root_index=root_index)
+                spec['coefficient_field'] = generator
+                spec['F']['x|x|x|x|1|1|1|1|1|1'] = {'coordinates': [[-1, 1]]}
+                spec['R']['x|x|1|1|1'] = {'coordinates': [[0, 1], [1, 1]]}
+                root = self.root / f'field-{root_index}'
+                root.mkdir()
+                original = check(spec)
+                self.assertEqual(original.outcome, 'PROVED', original.body)
+                RECORD.retain(original, root / RECORD.FILE)
+                witness = {'gram': {key: [[{'coordinates': [[1, 1]]}]]
+                                    for key in identity_gram(spec)},
+                           'twists': {'1': {'coordinates': [[1, 1]]},
+                                      'x': {'coordinates': [[0, 1], [1, 1]]}}}
+                record = PROPERTY.assess(root, seconds=90, **witness)
+                self.assertTrue(all(result['outcome'] == 'PROVED'
+                                    for result in record.document['checks'].values()),
+                                record.document)
+                before = (root / RECORD.FILE).read_bytes(), record.raw
+                subject = record.document['presentation_reference']
+                ordinary = tqft_interpretation.interpret_retained_category(root,
+                    profile=MATH.MATRIX_PROFILE, seconds=90,
+                    witness={'complete_presentation_reference': subject,
+                             'gram': identity_gram(spec),
+                             'twists': {'1': {'rat': [1, 1]}, 'x': generator}})
+                self.assertEqual(ordinary['status'], 'interpreted', ordinary)
+                reused = tqft_interpretation.interpret_retained_category(root, properties=record,
+                    profile=MATH.MATRIX_PROFILE, seconds=90)
+                self.assertEqual(reused['status'], 'interpreted', reused)
+                self.assertEqual(reused['derived_data'], ordinary['derived_data'])
+                self.assertTrue(reused['checks']['structure_predicates_reused'])
+                self.assertEqual(reused['property_evidence'], record.reference)
+                explicit = tqft_interpretation.interpret_retained_category(root,
+                    profile=MATH.MATRIX_PROFILE, seconds=90,
+                    witness={'complete_presentation_reference': subject, **witness})
+                self.assertEqual(explicit['status'], 'interpreted', explicit)
+                self.assertEqual(explicit['derived_data'], ordinary['derived_data'])
+                self.assertNotIn('structure_predicates_reused', explicit['checks'])
+                wrong = deepcopy(witness)
+                wrong['twists']['x']['coordinates'][1] = [-1, 1]
+                rejected = tqft_interpretation.interpret_retained_category(root, properties=record,
+                    profile=MATH.MATRIX_PROFILE, seconds=90,
+                    witness={'complete_presentation_reference': subject, **wrong})
+                self.assertEqual(rejected['status'], 'inapplicable', rejected)
+                self.assertEqual(rejected['diagnostics']['native_outcome'], 'DISPROVED')
+                self.assertIsNone(rejected['derived_data'])
+                self.assertEqual(((root / RECORD.FILE).read_bytes(), record.raw), before)
+
+    def test_coordinate_witness_without_parent_field_does_not_borrow_a_proof(self):
+        wrong = deepcopy(self.witness)
+        wrong['twists']['x'] = {'coordinates': [[0, 1], [1, 1]]}
+        result = tqft_interpretation.interpret_retained_category(self.root, properties=self.record,
+            profile=MATH.MATRIX_PROFILE, seconds=90,
+            witness={'complete_presentation_reference': self.record.document['presentation_reference'], **wrong})
+        self.assertEqual(result['status'], 'inapplicable', result)
+        self.assertEqual(result['diagnostics']['native_outcome'], 'INPUT_INVALID')
+        self.assertIn('coefficient_field', result['reason'])
+        self.assertIsNone(result['derived_data'])
+
     def test_same_parent_different_twists_require_their_own_check(self):
         wrong = deepcopy(self.witness)
         wrong['twists']['x']['root_index'] = 1

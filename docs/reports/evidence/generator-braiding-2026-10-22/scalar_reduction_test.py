@@ -24,6 +24,64 @@ class ReductionTest(unittest.TestCase):
         with redirect_stdout(StringIO()):
             return eliminate(polys,domain,units)
 
+    def assert_same_localized_ideal(self, polys, domain, units):
+        """Independent small-system oracle, including the nonzero premises.
+
+        Adjoin x_i*u_i=1 and compare ordinary polynomial ideals. This does
+        not reuse the method's substitution or monomial-normalization code.
+        Keep the oracle on tiny systems; it is not a category solve.
+        """
+        _,equations,images,_,_ = self.reduce(polys,domain,units)
+        inverse = {i:S.Dummy(f'inverse_{i}') for i in sorted(units)}
+        nonzero = [domain.symbols[i]*u-1 for i,u in inverse.items()]
+        lifted = []
+        for coefficient,powers in images:
+            expression = domain.domain.to_sympy(coefficient)
+            for i,power in enumerate(powers):
+                expression *= (domain.symbols[i]**power if power >= 0
+                               else inverse[i]**(-power))
+            lifted.append(expression)
+        constraints = [x-p for x,p in zip(domain.symbols,lifted,strict=True)]
+        variables = (*domain.symbols,*inverse.values())
+        before = S.groebner([p.as_expr() for p in polys]+nonzero,
+                            *variables,domain=domain.domain)
+        after = S.groebner([p.as_expr() for p in equations]+constraints+nonzero,
+                           *variables,domain=domain.domain)
+        self.assertEqual(list(before),list(after))
+
+    def test_localized_ideals_preserve_all_roots_and_free_coordinates(self):
+        for base in (S.QQ,S.QQ.algebraic_field(S.sqrt(2))):
+            domain,x,y,z = ring('x,y,z',base)
+            scale = base(2) if base.is_QQ else base.unit
+            cases = [
+                ([x*y-scale,y*y-1,z*x-y],{0,1}),
+                ([x*x-y,z*x-scale],{0,1}),
+                ([x*y-1,x*z],{0,1}),
+                ([x*y-z,z*z-1],{0}),
+                ([x-y,x*z-y*z+x-2*y],{0,1}),
+                ([x-y,x-2*y],{0,1}),
+                ([x-1,y-x],{0,1}),
+                ([x*x-1],{0}),
+                ([],{0,1}),
+            ]
+            for equations,units in cases:
+                with self.subTest(base=base,equations=equations,units=units):
+                    self.assert_same_localized_ideal(equations,domain,units)
+
+    def test_inconsistent_scalar_ratio_branch_keeps_other_branches(self):
+        domain,x,y = ring('x,y',S.QQ)
+        equations = [x*x-y*y,(x-y)*(y*y-1),y*y-4]
+        points = scalar_points(equations,domain,{0,1},2,S.QQ(-1))
+        self.assertEqual({tuple(p[i] for i in range(2)) for p in points},
+                         {(S.QQ(2),S.QQ(2)),(S.QQ(-2),S.QQ(-2))})
+        self.assertTrue(all(all(not value(q,[p[0],p[1]],S.QQ) for q in equations)
+                            for p in points))
+
+    def test_nonzero_scalar_roots_ignore_zero_and_repeated_root_multiplicity(self):
+        domain,x = ring('x',S.QQ)
+        self.assertEqual(scalar_points([x*x*(x-1)**2],domain,{0},2,S.QQ(-1)),
+                         [{0:S.QQ.one}])
+
     def compare_points(self, polys, domain, units, choices):
         smaller, equations, images, certificates, free_units = self.reduce(polys,domain,units)
         indices = [domain.symbols.index(s) for s in smaller.symbols]

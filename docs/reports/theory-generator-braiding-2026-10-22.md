@@ -630,3 +630,18 @@ nonzero-scalar/affine-matrix method case where earlier work stopped at seed
 constraints. Independent method review and any future trusted adoption are
 separate; neither another known-case expansion nor a new core route follows
 automatically. Remaining #426, #352 and joint-release duties keep their scope.
+
+The final local review adds an independent small-system algebraic control:
+adjoin `x_i*u_i=1` for every declared nonzero coordinate and compare the
+original polynomial ideal with the reduced equations plus their full lift.
+The ordinary Gröbner calculation does not reuse the experimental substitution
+or monomial normalization. All eighteen selected systems over the rationals
+and an exact quadratic field agree, including free coordinates, matrix zeros,
+inconsistent constraints and fully eliminated scalar systems. Two further
+controls preserve the surviving ratio branches when another branch is
+inconsistent, and retain a repeated nonzero root without retaining the excluded
+zero root. The complete focused selection now passes **47 tests in 23.841 s**.
+These controls strengthen the stated nonzero-domain qualification; they are
+not a general algorithm proof or an independent human review. No algorithm,
+native verifier or scientific input changed, so the earlier complete-category
+consumers remain applicable and were not rerun.

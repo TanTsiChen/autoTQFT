@@ -92,7 +92,8 @@ N/F with no supplied R. Exact finite scalar branches leave nine matrix entries
 solved by affine elimination, without a general multivariate R-ideal solve.
 Both original and non-diagonal bases, using different generators/copies, yield
 27 complete N/F/R presentations each; all pass native verification, original-NF
-binding, cold export and adverse-R controls. All 44 focused tests pass. This is
+binding, cold export and adverse-R controls. All 47 focused tests pass, including
+independent small-system ideal comparisons with explicit nonzero premises. This is
 an experimental completion method, not 27 distinct/new categories, UMTCs or an
 automatically adopted core route. Independent review/publication remains pending.
 Separately, #352's selected historical disposition removes two consumed receiving copies and one

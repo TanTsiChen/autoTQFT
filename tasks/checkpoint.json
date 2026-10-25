@@ -1,25 +1,38 @@
 {
   "schema": "checkpoint@v0",
-  "task": "theory-scalar-reduction-publication-20261025",
-  "base_commit": "594d09223b140746bff96bb6b88f14d3ab1decda",
+  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
+  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
   "done": [
-    "PR #551 is independently reviewed and merged at 594d09223; its 29 focused controls, native consumers and CI pass. Broader #519/#426 duties remain separate.",
-    "PR #552 at d6c191c85 has two independent reviews with no actionable findings, 47 passing focused tests and a complete 27-candidate native-verification/cold-export consumer.",
-    "Method consumes ordinary complete-NF seed equations, eliminates only justified nonzero scalar channels, retains all mixed equations and lifts, and explicitly declines unresolved scalar or nonlinear matrix cases.",
-    "Original and changed-basis rank-11/multiplicity-three consumers each return27complete NFR presentations, native-proved and original-NF-bound cold-exported with an adverse R control. These are known-construction method qualifications, not novelty or inequivalence.",
-    "Forty-seven original focused controls include eighteen independent polynomial-ideal comparisons with explicit nonzero premises; earlier denser consumer is known roughly eleven-minute work, not a per-edit gate.",
-    "Normally compose the reviewed method head with accepted main. Only shared coordination records conflict; retain the complete main ledger prefix and replay both incoming events through the existing writer. Mathematical source, tests and caller implementations retain their independently reviewed bytes."
+    "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
+    "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
+    "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
+    "Combined affected selection passes182tests; final five receiving controls also pass after strengthening actual Host isolation. TypeScript build and common/full-chain gates pass. The report records fixture/environment failures and their correction without changing Host behavior.",
+    "Inspect active theory work at2eb98b4d6 and its qualification checkpoint. No pending theory implementation, numerical algorithm or running campaign is adopted or modified.",
+    "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
+    "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
+    "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
+    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
+    "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
+    "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition.",
+    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes.",
+    "Receive subsequently accepted main28459bb20 after552 with its claim-scoped theory research and coordination records unchanged. The runtime, integration and harness bytes remain identical to the already qualified repair; preserve both ledger histories through canonical replay.",
+    "Receive independent follow-up on PR558 at bede581f2: the schema repair passes, but an actual pre-candidate continuation drops catalogue capability. Reproduce all four absent/invalid-candidate and cited/uncited combinations before repair.",
+    "Reuse the task owner standing-context definition in the pre-candidate router. Two successive public-Worker continuations retain catalogue type, binding, original material owner and queries without the live DB. Absent/unreadable catalogue controls preserve unindexed reads and proposal creation.",
+    "All190affected tests and the full-chain selection pass, including21Worker transport controls. Author review traces adjacent candidate/check/numerical-feedback routes. Inspect active theory receiving0086deaa1 without adopting unpublished bytes; category and numerical scientific scopes remain unchanged."
   ],
   "remaining": [
-    "Complete focused integration checks, pass the normal exact-head push gate and merge the user-authorized PR #552.",
-    "Receive the combined main in the theory worktree while preserving unpublished qualifications and their records. Do not close broader #426/#555/#352 or adopt the experiment into the trusted core."
+    "Publish the continuation repair on PR558 and receive independent follow-up under557. This bounded repair does not authorize merging the PR into main; actual-agent adoption remains separate under553.",
+    "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
+    "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
+    "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
+    "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Integrate two independently reviewed theory publications without changing their scientific scope",
-    "expected_value": "Make the foreground caller repair and optional exact method available together on shared main.",
-    "alternative": "Another known-family calculation would not discharge this completed publication's receiving duty.",
-    "ending_condition": "Both authorized PRs are merged, their reviewed implementation bytes are preserved and the local theory baseline is received.",
-    "boundary": "Coordination-only reconciliation; no new scientific method, host policy, release claim or unrelated publication.",
+    "selected_unit": "Repair the reproduced pre-candidate catalogue-continuation loss in PR558",
+    "expected_value": "Keep optional shared research retrieval available across ordinary research continuation before a valid model exists, without making indexing a research prerequisite.",
+    "alternative": "More catalogue fields or new campaigns would leave the reproduced public-Worker/router context loss unresolved.",
+    "ending_condition": "The public router preserves typed catalogue access across repeated uncited/cited and invalid-candidate continuations, optional failures remain local, affected checks pass and the fix is published for independent follow-up.",
+    "boundary": "Full-chain task-context selection and its consumers only; no DB schema, numerical method, category meaning, running campaign, paused goal or main-merge change.",
     "numerical_monitoring_562": {
       "status": "ready_for_independent_review",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
@@ -30,7 +43,8 @@
         "Reproduced the unchanged native-control job-name lookup failure after its original command completed; repaired only the fixture.",
         "Twelve native DSH/C/Host continuation and access controls pass in 226.132 seconds, including quiet original review, same context/question, failures, interruption and no duplicate execution.",
         "TypeScript build, JavaScript syntax, task ledger, diff and common development gate pass.",
-        "Observed frozen 207 reassessing original exterior-level jobs with a stage-based change from 900 to 300 seconds, and 102 resuming original work after capacity waiting; no scientific feedback or source change."
+        "Observed frozen 207 reassessing original exterior-level jobs with a stage-based change from 900 to 300 seconds, and 102 resuming original work after capacity waiting; no scientific feedback or source change.",
+        "Normally integrate accepted main87895a1b2 after558; twelve native controls pass in222.010s and eleven actual catalogue/blind-input/comparison consumers pass. TypeScript and common gate pass; only coordination records required conflict resolution."
       ],
       "remaining": [
         "Independent review and receiving of the focused test/guidance increment.",

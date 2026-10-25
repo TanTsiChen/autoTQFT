@@ -171,6 +171,32 @@ Its concrete remaining bridge co-review belongs to the original rank-11 input;
 it does not gate unrelated construction research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
+The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
+tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
+separates a general record/query core from literature and project-product
+receiving. Selected original-data receiving contains 141 records from 122
+literature descriptions and 19 project descriptions; these are not counts of
+distinct physical models or established phases. Public scripted Worker lookup,
+proposal writeback and cold continuation are qualified alongside role isolation.
+Independent publication review, campaign adoption and live-agent use remain
+separate. The initial literature assets and two excluded topological-asset
+controls are described in the [seed inventory](harness/benchmarks/numerical/literature-assets/README.md).
+The subsequent history/material/index refinement defers optional catalogue
+validation to lookup and receives run outputs without recursively importing
+available index context. Unindexed material and original research history keep
+their independent access paths; actual agent bias remains a receiving question.
+Author review also corrected selection-iterator metadata loss and non-finite
+snapshot metadata reaching JSON consumers. The final affected selection passes
+187 tests, including the four literature-inventory controls. Independent reviews
+of PR #558 subsequently reproduced a study-decision regression for ordinary
+JSON references with object/array-valued schema fields. String-only catalogue
+tag recognition repairs that boundary. Follow-up review then reproduced lost
+catalogue access during pre-candidate continuation. That task builder now uses
+the shared standing-context definition. The 190 affected tests and full-chain
+selection pass, including repeated continuation with and without citations,
+invalid candidates and optional-index failure controls. Independent review of
+this continuation repair remains pending.
+
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
 binary-row controls. Their preparation, storage/measurement and ED-support

@@ -24,10 +24,11 @@ from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
-         "construction_history", "construction_check", "research_policy", "research_preference", "check_subject"}
+         "construction_history", "construction_check", "research_policy", "research_preference", "check_subject",
+         "research_catalogue"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
 TASK_SETTINGS = {'research_policy', 'research_preference'}
-STANDING_CONTEXT = {'category', 'physical_interpretation'} | TASK_SETTINGS
+STANDING_CONTEXT = {'category', 'physical_interpretation', 'research_catalogue'} | TASK_SETTINGS
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {

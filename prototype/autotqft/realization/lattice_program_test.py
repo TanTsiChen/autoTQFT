@@ -196,7 +196,7 @@ class LatticeProgramTest(unittest.TestCase):
                 self.task, category_root=self.category_root, brief=self.root / "brief.md",
                 resources=[("blind.json", "blind_feedback", self.root / "blind.json"),
                            ("aware.json", "target_aware_analysis", self.root / "aware.json")])
-            reader.assert_called_once_with(self.category_root)
+            reader.assert_called_once_with(self.category_root, properties=None)
         self.worker = Worker(self.root / "run", "lattice-proposal", self.task)
 
     def call(self, verb, **params):
@@ -245,6 +245,30 @@ class LatticeProgramTest(unittest.TestCase):
         for checkpoint in (False, True):
             with self.subTest(checkpoint=checkpoint), self.assertRaises(ValueError):
                 study_handoff.reopen_lattice_run(run, checkpoint=checkpoint)
+
+    def test_study_keeps_ordinary_reference_schema_values_without_a_catalogue(self):
+        from autotqft.realization import study_handoff
+
+        self.assertEqual(self.call('describe')['research_catalogues'], [])
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'Physical candidate for a reference-transport control; no phase claim.')
+        self.call('propose', model='model.json', source='source.md',
+                  assembly_notes=['Study reference transport only.'])
+        for schema in ({'type': 'object'}, [{'type': 'number'}], None, 42, False, 'ordinary-reference@1'):
+            with self.subTest(schema=schema):
+                reference = json.dumps({'schema': schema, 'description': 'Local observable data layout.'}, indent=2)
+                research = {'question': 'Study the finite low-energy spectrum.',
+                            'target_answers': 'not_supplied',
+                            'resources': {'reference.json': {'kind': 'reference', 'text': reference}}}
+                result = self.call('decide', action='study', candidate=candidate_ref(self.worker, 'r0001'),
+                                   reason='Use the ordinary reference without any catalogue.',
+                                   sources=['inputs/brief.md'], numerical_research=research)
+                self.assertEqual(result['status'], 'decision_recorded')
+                self.worker.checkpoint()
+                choice = study_handoff.read_lattice_decision(self.root/'run')
+                self.assertEqual(choice['action'], 'study')
+                self.assertEqual(choice['numerical_research'],
+                                 {**research, 'selection_context': 'target_aware_lattice_proposer'})
 
     def test_selected_decision_checks_its_own_candidate_payloads(self):
         from autotqft.realization import study_handoff

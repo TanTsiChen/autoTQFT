@@ -867,7 +867,8 @@ time.sleep(30)
             'environment': {**self.config['environment'], 'PYTHONPATH': str(checkout/'prototype'),
                 'TMPDIR': str(self.workspace), 'JULIA_BIN': str(self.workspace/'native-wait'),
                 'JULIA_VERIFY_PROJECT': str(self.workspace)}})
-        for mode, observed in (('single', False), ('single', True), ('batch', False), ('batch', True)):
+        for mode, observed in (('single', False), ('single', True), ('batch', False), ('batch', True),
+                               ('cli', True), ('structured-cli', True)):
             with self.subTest(mode=mode, observed=observed, stop=stop):
                 name = mode + ('-observed' if observed else '-silent')
                 options = 'progress=events.append' if observed else 'progress=None'
@@ -876,6 +877,23 @@ time.sleep(30)
                 call = ('result = verify_record(raw, braided=True, new_session=False, ' + options + ')'
                         if mode == 'single' else 'with CategoryVerificationSession(new_session=False) as session:\n'
                         '    result = session.verify_many([raw, raw], braided=True, ' + options + ')')
+                if mode == 'cli':
+                    arguments = ['verify', 'cli-input.json', str(self.workspace/'cli-proof'), '--scope', 'NFR']
+                    if not stop:
+                        arguments += ['--seconds', '1.5']
+                    call = ('from autotqft.evidence.category import main\n'
+                            'Path("cli-input.json").write_bytes(raw)\n'
+                            'result = main(' + repr(arguments) + ')')
+                elif mode == 'structured-cli':
+                    arguments = ['cli-parameter.json', str(self.workspace/'cli-proof')]
+                    if not stop:
+                        arguments += ['--seconds', '1.5']
+                    call = ('from autotqft.search.execution import main\n'
+                            'from autotqft.search.presented import BRAIDED\n'
+                            'parameter = BRAIDED.build_parameter({"method_id":"process-control", '
+                            '"origin":"deterministic-construction"}, {}, json.loads(raw))\n'
+                            'Path("cli-parameter.json").write_text(json.dumps(parameter))\n'
+                            'result = main(' + repr(arguments) + ')')
                 self.files.write(name + '.py', '''import json, os, subprocess, time
 from pathlib import Path
 from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
@@ -887,7 +905,11 @@ try:
     pass
 else:
     assert not isinstance(result, tuple), 'timed-out batch returned a prefix'
-    assert result.outcome == 'UNRESOLVED', result.outcome
+    if isinstance(result, int):
+        from autotqft.evidence.category_record import reopen
+        assert result == 2 and reopen(Path('cli-proof/CATEGORY.json')).outcome == 'UNRESOLVED'
+    else:
+        assert result.outcome == 'UNRESOLVED', result.outcome
 # This foreground process must survive the verification deadline.
 Path('returned.json').write_text(json.dumps({'group': os.getpgrp(), 'observed': len(events)}))
 ''')
@@ -917,7 +939,9 @@ Path('returned.json').write_text(json.dumps({'group': os.getpgrp(), 'observed': 
                     if not stop:
                         returned = json.loads((self.workspace/'returned.json').read_text())
                         self.assertEqual(returned['group'], facts['driver']['pid'])
-                        self.assertEqual(returned['observed'] > 0, observed)
+                        # The file adapter forwards progress to stderr rather
+                        # than this caller's optional callback.
+                        self.assertEqual(returned['observed'] > 0, observed and mode not in ('cli', 'structured-cli'))
                         (self.workspace/'returned.json').unlink()
                     for process in owned:
                         self.assertTrue(not process.is_running() or (stop and

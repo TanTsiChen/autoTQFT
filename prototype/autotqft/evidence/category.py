@@ -374,9 +374,12 @@ def main(argv=None):
 
         # The read-only branch never imports an executor or current verifier.
         from autotqft.backends.category_execution import verify_record
+        # This file adapter is a foreground command. Its external owner must
+        # be able to stop the entire calculation through the same job group.
+        # Python callers choose process ownership at verify_record directly.
         record = verify_record(raw, braided=args.scope == "NFR", fusion_parent=parent,
             deadline=None if args.seconds is None else time.monotonic() + args.seconds,
-            progress=progress, **witnesses)
+            progress=progress, new_session=False, **witnesses)
         target.mkdir()
         RECORD.retain(record, target / RECORD.FILE)
     else:

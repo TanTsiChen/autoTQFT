@@ -55,14 +55,14 @@ init process was mistaken for unjoined computation. The
 joins that launcher's own cleanup before foreground return, preserving C's
 occupation and cancellation rules. Twelve Linux controls and three controls
 using the affected consumer's original confinement pass. Independent consumer
-review of published119a9ede7 is received; main adoption remains open. Other platform qualifications remain
+review is received and PR #549 is merged at `6d2213ef8`. Other platform qualifications remain
 scoped obligations, not a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
 proof scope, source binding and cold reads are unchanged. The affected deadline
 and confined-caller controls pass, including the independently reviewed
-cleanup-transition and C-backed input cases. This closes the theory caller repair,
+cleanup-transition and C-backed input cases. This closes that single/batch API repair,
 not arbitrary descendant ownership or shared-platform qualification.
 
 The [direct-result receiving increment](docs/reports/theory-research-entry-2026-10-24.txt)
@@ -73,8 +73,28 @@ re-review exposed the #548 diagnostic-encoding defect and #550's progress-reader
 mismatch. Both are corrected at `85869e4b2`, with independent reviews confirming
 the actual emitter/watcher, CLI and native consumers. The main reconciliation
 changes coordination records only; implementation and test bytes remain those
-reviewed. #426 stays open for actual research-loop efficiency and longer-work
-qualification, not another model run by default.
+reviewed; PR #546 is merged. The subsequent
+[actual receiving pair](docs/reports/theory-execution-efficiency-2026-10-21.txt)
+completes the same known rank-11/multiplicity-3 repair and original-proof cold
+reads in both arms, but does not establish an efficiency gain: the diagnostic
+arm still expands an encoded proof input and uses more model-call groups.
+The analogous cancellation audit finds both CLI verification stages omitting
+the existing shared-process-group choice. That local correction passes actual
+stop/deadline and complete native consumers; independent review/publication is
+pending. #426 remains open at ongoing-research qualification; #519's shared
+containment duties are not closed or moved into theory.
+
+The completed bounded theory unit has a negative method decision, not a new solver:
+the [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
+reduces 1,723 necessary equations to 1,699 but leaves 26 unknowns. It is not
+adopted and does not authorize a longer known-case solve. Separately, #352's
+selected historical disposition removes two consumed receiving copies and one
+transfer package, 70,248,961 logical bytes. All 5,700 remaining files passed
+their original byte inventory; cold receiving preserves original partial
+science and successful job records. Scientific replay remains available from
+the retained data; only obsolete transfer-wire bytes are retired. Detailed
+restoration locations stay in the existing private retention record. This
+closes that disposition only, not #352, #426 or whole-repository release.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -90,17 +110,20 @@ classified as interrupted. Its #549 repair at `119a9ede7` has independent
 consumer review, 32 portable passes with five platform/optional skips, twelve
 Linux controls and three original-consumer controls. Normal reconciliation
 with main after #546 preserves that Files implementation and its tests;
-reviewed integration and supported-consumer deployment remain under #519.
+reviewed integration is merged through #549. Further supported-platform
+deployment qualifications remain under #519.
 Separate receiver #539 and blind-numerical/comparison-owner #541 received
 independent composed-head review at `8b6e3d1fa` and `5abcf2a2f`, with 133 Python
 passes, five platform/optional skips and 72 DSH passes on the full composition.
-This receiver descendant normally incorporates #541 at `4c67e41b3`, #549
-at `13cefce69` and accepted main after #546. Files, Host and receiver code and
-tests retain their reviewed bytes. Current integration review and main adoption
-remain separate; earlier questions named superseded heads. The current complete
-composition passes 72 affected receiver controls, the TypeScript build and the
-full-chain selection. These qualifications do not change existing scientific
-sources or deploy an external inference dependency.
+The reviewed sequence is now merged: #549 at `6d2213ef8`, #541 at `e37b887f4`
+and #539 at `9cf315fa3`. The theory worktree has received this complete main
+baseline. Its fresh receiving has 134 Python passes, four Linux-only controls
+not run locally, 72 TypeScript controls and a successful build. The actual
+confined Julia C2/A4/adverse/unavailable-runtime consumer preserves
+PROVED/PROVED/DISPROVED/UNRESOLVED and cold-reads the original proofs with native
+execution unavailable. Existing independent Linux qualifications retain their
+original scopes. These checks do not establish live-research efficiency, change
+existing scientific sources or deploy an external inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.
@@ -118,8 +141,8 @@ coordination events retain their original contents through the ledger writer.
 Twenty-six actual SDK/adapter protocol cases also pass 78 composed receiving
 checks on the unchanged receiver, using a scoped event-context double. This
 does not establish native Session or live-provider deployment. The pinned runtime
-is unchanged. Independent review,
-supported upstream delivery and actual consumer adoption remain open.
+is unchanged. Independent review and main adoption of this receiver are complete;
+supported upstream delivery and actual provider deployment remain open under #531.
 
 The [general-entry integration](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 is adopted through #496, combining reviewed #485/#489 method-choice guidance and
@@ -297,9 +320,10 @@ R coordinates determine all 132 on a rank-11/multiplicity-three control.
 Changed generators, spectator copies, non-diagonal bases and nonsymmetric
 braiding pass. Actual confined execution, independent complete N/F/R
 verification, cold consumer and recorded-source reuse pass; incompatible seeds
-fail full hexagons. Eight focused controls and the common gate pass. This is
-locally qualified research source, not core adoption, independent review,
-new-category/UMTC discovery, a general R solver or measured whole-path speedup.
+fail full hexagons. Eight focused controls and the common gate pass. The study
+is independently reviewed and merged through #460 at `2df901512`; this is not
+core adoption, new-category/UMTC discovery, a general R solver or measured
+whole-path speedup.
 Only source and a compact result remain; temporary duplicate proofs are removed.
 
 The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding-2026-10-22.md#no-supplied-r-feasibility-study--23-october)
@@ -322,8 +346,8 @@ through actual confinement, complete native verification, cold reading and
 recorded-source reuse. Thirty focused controls pass. Fewer supplied seeds do
 not imply a faster polynomial solve: the pair-only search variation is not
 adopted, and the rank-eleven solve remains unresolved. No maintained verifier,
-core API or downstream contract changes; independent review/publication and
-broader #426/#352 obligations remain separate.
+core API or downstream contract changes. Independent review and publication
+are complete through #515 at `2f42902ad`; broader #426/#352 obligations remain.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.
@@ -333,8 +357,9 @@ input, selected propagation forces 5,839 values alongside 265 supplied values;
 all 467,194 selected pentagon entries and 106 invertible blocks pass.
 The isolated source passes 19 focused tests and both original-input replays.
 Full coherent extendibility of that research input, new-category status and
-whole-path speedup remain unestablished. No core or consumer contract changes;
-independent mathematical/implementation review remains separate.
+whole-path speedup remain unestablished. No core or consumer contract changes.
+Independent scoped review and publication are complete through #465 at
+`99a1925eb`; unrestricted method claims and complete extension remain unproved.
 
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
@@ -1391,7 +1416,7 @@ passes exact ordered generator comparisons, complete positive solving and
 independent verification, and the full positive/negative C4 certificate
 regression. Public A1 level-8 preparation returns an explicit unresolved
 statistics-only result without the previous preparation failure. Independent
-review and publication remain pending. This is not a general completion result,
+review and publication are complete through #543 at `adb698ce8`. This is not a general completion result,
 whole-solve speedup or new high-multiplicity capability claim.
 
 ### Rapid LLM-compatible symmetry lane

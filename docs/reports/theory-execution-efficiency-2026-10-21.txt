@@ -128,3 +128,110 @@ The common development gate, ledger validation, shell syntax and diff checks
 pass. No production mathematical source changed, and no full theory/native or
 release qualification was rerun. Temporary test data are retired; original
 research and the small qualification programs/receipts remain readable.
+
+25 October: actual complete-category diagnostic receiving
+
+Two sequential finite native/direct trials use the same public known rank-11,
+multiplicity-3 control, exact mathematics, task, model/effort and environment.
+Only the selected file adapter's stdout summary differs: the earlier adapter
+at cf7f909b7 and the received checks-bearing adapter at 9cf315fa391f. This is
+not a comparison of two complete historical framework checkouts. Each trial
+starts with complete fixed N/F, nine generator-pair R values and an experimental
+reconstruction whose serialization incorrectly doubles R. No reference answer
+is supplied to the researcher; the owner retains an independent reference.
+
+Both researchers diagnose the original failed hexagon, change only that
+experimental scaling, obtain complete positive N/F/R through the ordinary
+verifier, and reopen original positive and negative evidence without a native
+runtime. An additional missing-runtime attempt remains UNRESOLVED, not a
+mathematical refutation. Independent receiving checks all 2,408 F and 132 R
+coordinates in one exact field against the held-out reference, unchanged N/F
+and fixed inputs, the actual selected verifier source, and original record
+readability without subprocess execution. These are known-construction
+controls, not new categories, UMTC qualification or general classification.
+
+  Measurement                         Earlier summary      Checks-bearing
+  Complete trial elapsed                 530.244 s             513.291 s
+  Model tool-call groups                      13                    18
+  Shell command executions                    20                    18
+  Input tokens                           488,783               893,860
+  Of those, cached input tokens          438,784               821,888
+  Output tokens                           17,182                17,118
+  Of those, reasoning output tokens        6,774                 6,898
+  Explicit truncated tool outputs              1                     2
+  Context compactions                          0                     0
+
+The original native usage records agree with the terminal receipts. Command
+aggregation reports 110,136/313,193 bytes; actual model-facing tool results
+report 95,412/104,755 bytes. Those are distinct accounting surfaces, not
+interchangeable token counts. The second researcher printed a large encoded
+input from the proof envelope even though stage/detail were already available.
+Both initially forwarded the full native progress stream; later calls retained
+full logs and returned selected observations. Original commands show no read
+of the other trial or the owner's reference answer, and no reference
+constructor invocation. Each experimental correction is exactly the removal
+of the spurious factor two.
+
+Decision: the diagnostic response is usable, but this pair does NOT establish
+an efficiency gain. Fewer shell processes are not fewer model decisions or
+less context. Fixed order, inference variation and warm-cache effects prevent
+a causal savings claim. Do not add another response wrapper, call quota,
+mandatory source-reading restriction or model-test sweep from this observation.
+The native traces remain with their original sessions, not duplicated in the
+repository; the two bounded trial directories together are about 8 MB, with no
+new full checkout or persistent package cache. Unrelated independent private
+tests and stopped research pools are unchanged.
+
+25 October: analogous CLI cancellation omission under #519
+
+The receiving audit distinguished existing API deadline coverage from the
+actual command entry. On the same received baseline, the raw-input CLI under
+actual macOS Files.run starts its native child in a different process group.
+After Files.job(stop=True), C reports stopped/resources released while that
+child survives. A deliberately slow native stand-in establishes this process
+boundary without doing mathematics; all probe-owned processes were cleaned up.
+The structured CLI's verification stage independently fails the same committed
+ownership regression. The first exploratory confined probe used a data-only
+grant for an executable and was correctly refused; it was corrected to use an
+allowed workspace executable before the cancellation reproduction.
+
+Both file adapters now select the existing new_session=False for verification.
+This keeps their work in the owning foreground job; no native/kernel change,
+new handler, watcher, controller, process registry or retention format is added.
+Original API callers keep their explicit ownership choice. The Worker-owned
+validation path is not a foreground Files command and is not globally changed.
+Separate constructor execution, standalone PID-only kills and arbitrary
+session-changing research programs are not qualified by this correction.
+Shared C/platform containment remains with #519's existing owner.
+
+The two existing actual stop/deadline tests now cover six cases each: single
+and batch APIs, each silent/observed, and both CLI verification entries. They
+pass in 15.052 s; before correction each CLI failed its group check. An
+additional public Files.run reproduction now stops without a live native child
+or a published proof. No interrupted computation becomes a positive/negative
+mathematical result, and the foreground caller survives its verification
+deadline. The finding is recorded at:
+https://github.com/TanTsiChen/autoTQFT/issues/519#issuecomment-6395135449
+
+Post-correction actual native raw/structured consumers both verify the known
+rank-11, multiplicity-3 N/F/R and cold-export identical complete input. Each
+reports all 64,881 matrix-pentagon and 5,670 two-orientation hexagon entries
+completed. Caller/retention/cold-read times are 22.810/22.349 s, qualification
+observations rather than a speedup claim. Temporary scientific controls are
+disposed on successful return. The live model pair preceded this lifecycle
+correction; it is not mislabeled as a later live-agent rerun.
+
+The 26 selected raw/structured CLI tests pass: 25 ordinary controls and the
+separately enabled genuine-multiplicity native consumer. The latter also reads
+the original complete NF through actual lattice-task and Worker consumption,
+with new subprocess execution forbidden during receiving. The common
+development gate passes separately. Together with the two six-case lifecycle
+tests and the adjacent C-backed input-deadline control, 29 distinct focused
+tests pass. No full release suite or new Linux
+containment qualification was run.
+
+This closes the bounded receiving comparison and identifies a concrete caller
+repair, not all #426/#519 obligations, independent review/publication or a
+repository release. Remaining work is actual ongoing-research granularity and
+the selected shared-host lifetime requirements, not another unconditional
+known-category completion campaign.

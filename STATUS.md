@@ -55,14 +55,14 @@ init process was mistaken for unjoined computation. The
 joins that launcher's own cleanup before foreground return, preserving C's
 occupation and cancellation rules. Twelve Linux controls and three controls
 using the affected consumer's original confinement pass. Independent consumer
-review of published119a9ede7 is received; main adoption remains open. Other platform qualifications remain
+review is received and PR #549 is merged at `6d2213ef8`. Other platform qualifications remain
 scoped obligations, not a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
 proof scope, source binding and cold reads are unchanged. The affected deadline
 and confined-caller controls pass, including the independently reviewed
-cleanup-transition and C-backed input cases. This closes the theory caller repair,
+cleanup-transition and C-backed input cases. This closes that single/batch API repair,
 not arbitrary descendant ownership or shared-platform qualification.
 
 The [direct-result receiving increment](docs/reports/theory-research-entry-2026-10-24.txt)
@@ -73,18 +73,56 @@ re-review exposed the #548 diagnostic-encoding defect and #550's progress-reader
 mismatch. Both are corrected at `85869e4b2`, with independent reviews confirming
 the actual emitter/watcher, CLI and native consumers. The main reconciliation
 changes coordination records only; implementation and test bytes remain those
-reviewed. #426 stays open for actual research-loop efficiency and longer-work
-qualification, not another model run by default.
+reviewed; PR #546 is merged. The subsequent
+[actual receiving pair](docs/reports/theory-execution-efficiency-2026-10-21.txt)
+completes the same known rank-11/multiplicity-3 repair and original-proof cold
+reads in both arms, but does not establish an efficiency gain: the diagnostic
+arm still expands an encoded proof input and uses more model-call groups.
+The analogous cancellation audit finds both CLI verification stages omitting
+the existing shared-process-group choice. That local correction passes actual
+stop/deadline and complete native consumers. Independent review and merge are
+complete through #551 at `594d09223`; the theory worktree receives combined main
+`28459bb20` after #552. #426 remains open at ongoing-research qualification;
+#519's shared containment duties are not closed or moved into theory.
 
-The foreground verification stages of both theory CLIs now explicitly share
-their command owner's process group. The existing APIs retain their caller
-choice; no kernel, scheduler, evidence format or global process default changes.
-The [execution report](docs/reports/theory-execution-efficiency-2026-10-21.txt)
-records the two reproduced omissions, stop/deadline and actual native consumers,
-and a real native-phase stop with no surviving work or false proof. This is a
-bounded theory-caller repair under #519/#426, independently reviewed and merged
-through #551 at `594d09223`; it does not close broader shared-platform or
-research-efficiency work.
+The [public all-braiding qualification](docs/reports/theory-nondegenerate-scope-2026-10-25.md)
+under #555 receives a literature-backed exclusion on known rank-11/multiplicity-9
+N/F and a complete nondegenerate C3 braiding on unchanged N/F. Actual research
+distinguishes a supplied degenerate braiding from existence of alternatives;
+original category/property reads and independent premise checks pass. No new
+core or guidance change is justified by this control. Longer-horizon #555
+decisions and #426 caller efficiency remain unqualified; no discovery claim.
+
+The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
+had no useful unknown reduction and was not adopted. A distinct, completed
+[scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
+now eliminates 14 of 17 scalar seed coordinates on known rank-11/multiplicity-3
+N/F with no supplied R. Exact finite scalar branches leave nine matrix entries
+solved by affine elimination, without a general multivariate R-ideal solve.
+Both original and non-diagonal bases, using different generators/copies, yield
+27 complete N/F/R presentations each; all pass native verification, original-NF
+binding, cold export and adverse-R controls. All 47 focused tests pass, including
+independent small-system ideal comparisons with explicit nonzero premises. This is
+an experimental completion method, not 27 distinct/new categories, UMTCs or an
+automatically adopted core route. Independent review and publication are complete
+through #552 at `28459bb20`. Its coordination-only integration preserves reviewed
+mathematical bytes, passes all 47 focused controls, the normal development gate
+and remote CI; the independent complete 27-candidate consumer remains applicable.
+Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
+retire consumed receiving/
+transfer copies and unconsumed auxiliary coefficient snapshots. Original
+canonical matrices, coefficients, journals, proofs and partial scientific scope
+remain; obsolete snapshot/transfer-byte replay is explicitly distinguished from
+recoverable duplicate paths. The latest two-case disposition removes 781,161,886
+logical bytes after all 7,642 remaining files / 17,017,192,642 bytes pass their
+original inventories. Fresh cold reads preserve 86,121 F coordinates across 144
+matrix domains and the separate 43,200-coordinate received result. Archive size
+falls by 306,482,578 bytes including packaging effects, not a claimed exclusive
+physical saving. The existing private retention record owns exact restoration
+locations and scope. Original unique proof streams and production DBs remain.
+No new maintained producer/receiver defect is demonstrated; prior lifetime
+repairs are not reopened. Remaining selected historical obligations stay under
+#352, without another archive sweep, storage framework or release gate.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -100,17 +138,20 @@ classified as interrupted. Its #549 repair at `119a9ede7` has independent
 consumer review, 32 portable passes with five platform/optional skips, twelve
 Linux controls and three original-consumer controls. Normal reconciliation
 with main after #546 preserves that Files implementation and its tests;
-reviewed integration and supported-consumer deployment remain under #519.
+reviewed integration is merged through #549. Further supported-platform
+deployment qualifications remain under #519.
 Separate receiver #539 and blind-numerical/comparison-owner #541 received
 independent composed-head review at `8b6e3d1fa` and `5abcf2a2f`, with 133 Python
 passes, five platform/optional skips and 72 DSH passes on the full composition.
-This receiver descendant normally incorporates #541 at `4c67e41b3`, #549
-at `13cefce69` and accepted main after #546. Files, Host and receiver code and
-tests retain their reviewed bytes. Current integration review and main adoption
-remain separate; earlier questions named superseded heads. The current complete
-composition passes 72 affected receiver controls, the TypeScript build and the
-full-chain selection. These qualifications do not change existing scientific
-sources or deploy an external inference dependency.
+The reviewed sequence is now merged: #549 at `6d2213ef8`, #541 at `e37b887f4`
+and #539 at `9cf315fa3`. The theory worktree has received this complete main
+baseline. Its fresh receiving has 134 Python passes, four Linux-only controls
+not run locally, 72 TypeScript controls and a successful build. The actual
+confined Julia C2/A4/adverse/unavailable-runtime consumer preserves
+PROVED/PROVED/DISPROVED/UNRESOLVED and cold-reads the original proofs with native
+execution unavailable. Existing independent Linux qualifications retain their
+original scopes. These checks do not establish live-research efficiency, change
+existing scientific sources or deploy an external inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.
@@ -128,8 +169,8 @@ coordination events retain their original contents through the ledger writer.
 Twenty-six actual SDK/adapter protocol cases also pass 78 composed receiving
 checks on the unchanged receiver, using a scoped event-context double. This
 does not establish native Session or live-provider deployment. The pinned runtime
-is unchanged. Independent review,
-supported upstream delivery and actual consumer adoption remain open.
+is unchanged. Independent review and main adoption of this receiver are complete;
+supported upstream delivery and actual provider deployment remain open under #531.
 
 The [general-entry integration](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 is adopted through #496, combining reviewed #485/#489 method-choice guidance and
@@ -167,8 +208,11 @@ They establish useful finite research, not nine target-phase realizations.
 [Issue #336](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
 receives existing consequential method reuse while preserving its developer-selected
 transfer question. Broader autonomous selection and search yield remain unqualified.
-Its concrete remaining bridge co-review belongs to the original rank-11 input;
-it does not gate unrelated construction research. Complete historical dispositions
+The [fixed rank-11 bridge co-review](docs/reports/theory-affine-bridge-coreview-2026-10-25.md)
+now accepts B1/B2 and the unitary symmetric representation equivalence for the
+original data and weighted structure. Full-chain receiving and its consequence
+in the original inquiry remain pending; no physical phase or general identity
+backend is qualified. This does not gate unrelated research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
@@ -278,7 +322,7 @@ and publication is separate from receiving and release #136.
 | Campaign assimilation | Every delivered session/version has a disposition. All 15 S16 rank-22/multiplicity-one subjects have complete validity and positive compatible metrics; eight braided classes are proved within that finite set. Individual literature identity and novelty remain unresolved. [Campaign attribution and scope](#agentic-theory-research-campaign-2026-09). |
 | Further scientific structures | The original D(A4), A2 and near-group parents support the [scoped results below](#selected-high-multiplicity-structures). A tensor autoequivalence, coherent action, metric, half-braiding or partial associator is not by itself a new complete category or physical TQFT. |
 | Supplied matrix TQFT interpretation | The theory-owned F-R2 producer and automatic witness/budget entries are independently reviewed and published through #125/#143. Original A2/affine controls preserve complete category access, conditional predictions and role isolation. [Receiving](#receiving-and-shared-baseline) distinguishes this integrated interface from witness discovery and physical realization. |
-| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; finite construction choices and comparison/feedback (#464/#462) are received; #336 retains the concrete rank-11 bridge co-review and broader research limits. |
+| Explicit interpretation scope | Direct mathematical/retained-category APIs require a selected profile; category-run preparation omits interpretation unless requested, reuses supplied subject-bound interpretation, and rejects conflicting inputs. The [bounded theory handoff](docs/reports/theory-interpretation-scope-2026-10-23.md) retains existing algorithms and original products. General FC/BFC input remains usable without a physical prediction. The finite comparison in #495 is adopted; finite construction choices and comparison/feedback (#464/#462) are received; #336's fixed bridge now has theory co-review, with original-caller receiving and broader research limits separate. |
 | Optional pointed fermionic interpretation | #158 is independently reviewed and merged at `8ae22bbf`. Complete pointed unitary super-modular inputs supply local-fermion orbits, reduced S and squared twists. Independent mathematical/consumer checks and scoped full-chain real-agent receiving pass; spin TQFT, modular extension, GSD, TEE and phase identification remain unclaimed. [Evidence and limits](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08). |
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 
@@ -307,9 +351,10 @@ R coordinates determine all 132 on a rank-11/multiplicity-three control.
 Changed generators, spectator copies, non-diagonal bases and nonsymmetric
 braiding pass. Actual confined execution, independent complete N/F/R
 verification, cold consumer and recorded-source reuse pass; incompatible seeds
-fail full hexagons. Eight focused controls and the common gate pass. This is
-locally qualified research source, not core adoption, independent review,
-new-category/UMTC discovery, a general R solver or measured whole-path speedup.
+fail full hexagons. Eight focused controls and the common gate pass. The study
+is independently reviewed and merged through #460 at `2df901512`; this is not
+core adoption, new-category/UMTC discovery, a general R solver or measured
+whole-path speedup.
 Only source and a compact result remain; temporary duplicate proofs are removed.
 
 The follow-up [no-supplied-R seed search](docs/reports/theory-generator-braiding-2026-10-22.md#no-supplied-r-feasibility-study--23-october)
@@ -331,21 +376,10 @@ on the known rank-11/multiplicity-three nonsymmetric/non-diagonal control,
 through actual confinement, complete native verification, cold reading and
 recorded-source reuse. Thirty focused controls pass. Fewer supplied seeds do
 not imply a faster polynomial solve: the pair-only search variation is not
-adopted. This increment was independently reviewed and merged through #515.
-No maintained verifier, core API or downstream contract changes.
-
-The [scalar-relation method](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
-now completes a selected rank-11/multiplicity-three braiding search from fixed
-N/F with no supplied R. Reversible nonzero-scalar elimination removes 14 of
-17 scalar unknowns; checked finite ratio branches and affine matrix elimination
-produce 27 complete presentations without a multivariate ideal solve. Original
-and non-diagonal bases each pass all native checks, original-NF-bound cold
-exports and an adverse R control. Forty-seven focused tests include independent
-localized-ideal comparisons. Independent reviews of #552 pass all 47 controls
-and the complete 27-candidate original-basis consumer; main adoption is pending.
-This remains an optional research method, not a maintained solver, proof of
-inequivalence/novelty/UMTC structure, general completion or controlled speedup.
-Broader #426/#352 duties stay separate.
+adopted; the separate scalar-relation method above completes its selected finite
+case without a general multivariate solve. No maintained verifier,
+core API or downstream contract changes. Independent review and publication
+are complete through #515 at `2f42902ad`; broader #426/#352 obligations remain.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.
@@ -355,8 +389,9 @@ input, selected propagation forces 5,839 values alongside 265 supplied values;
 all 467,194 selected pentagon entries and 106 invertible blocks pass.
 The isolated source passes 19 focused tests and both original-input replays.
 Full coherent extendibility of that research input, new-category status and
-whole-path speedup remain unestablished. No core or consumer contract changes;
-independent mathematical/implementation review remains separate.
+whole-path speedup remain unestablished. No core or consumer contract changes.
+Independent scoped review and publication are complete through #465 at
+`99a1925eb`; unrestricted method claims and complete extension remain unproved.
 
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The separately authorized research campaign has finished and its
@@ -1413,7 +1448,7 @@ passes exact ordered generator comparisons, complete positive solving and
 independent verification, and the full positive/negative C4 certificate
 regression. Public A1 level-8 preparation returns an explicit unresolved
 statistics-only result without the previous preparation failure. Independent
-review and publication remain pending. This is not a general completion result,
+review and publication are complete through #543 at `adb698ce8`. This is not a general completion result,
 whole-solve speedup or new high-multiplicity capability claim.
 
 ### Rapid LLM-compatible symmetry lane

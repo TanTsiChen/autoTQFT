@@ -176,9 +176,12 @@ resource preparation may proceed alongside bounded receiving:
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,
    fixed global memory cap, automatic heavy retry or universal memory predictor.
    Apply the [theory execution policy](INSTALL_AND_OPERATE.md#theory-environment-setup):
-   eligible complete-input fixed-work verification may share a theory host;
-   construction, completion, encoding and open search retain whole-host
-   admission. Qualify the required isolation outcome rather than a particular
+   use command-specific estimates and headroom for shared-host admission.
+   Complete-input verification has a fixed predicate domain, while construction,
+   completion and exact encoding need their own assessed requirements and growth
+   observations. Those labels or uncertainty alone do not require an entire
+   host. A concrete isolation requirement must be explicit, as in the current
+   operating policy. Qualify that outcome rather than a particular
    placement flag. The [ordinary whole-resource control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
    now passes actual shared-pool accounting, competing-command waiting,
    sequential completion and resource release on the theory destination. Native
@@ -559,8 +562,9 @@ other-owner receiving in parallel rather than as a whole-repository serial queue
    consumer boundaries. Co-review #545's original-question and stopping diagnosis
    at that boundary before adopting any proposed guidance repair. No fixed
    ED-first or compulsory DMRG route is introduced.
-4. Receive the concrete theory-owned bridge review under #336 where that
-   correspondence is used. Explicit interpretation and finite consequences are
+4. Receive the [completed fixed bridge co-review](reports/theory-affine-bridge-coreview-2026-10-25.md)
+   under #336 where that correspondence is used, and record the consequence in
+   the original inquiry. Explicit interpretation and finite consequences are
    already received; missing broader classification does not prevent exploratory
    construction or make a general fusion/braided category a modular bulk target.
 5. Complete defensible historical dispositions and missing original consequences
@@ -829,8 +833,9 @@ removes implicit interpretation from fresh category-run preparation. Direct
 mathematical callers select a profile; existing subject-bound interpretations
 remain reusable. The finite pointed-fermionic comparison in #495 is adopted
 through #498/#502; finite #495/#464/#462 receiving is closed. The original
-category-driven construction consequences are received under #336, whose concrete
-remaining bridge co-review applies to the dependent rank-11 inquiry. Broader
+category-driven construction consequences are received under #336. Its fixed
+rank-11 bridge co-review is complete; full-chain receiving and the effect on that
+dependent inquiry remain separate. Broader
 construction and method-selection usefulness is continuing research. These duties
 neither restrict theory to UMTCs nor require a general category classifier or
 complete spin-TQFT reconstruction.

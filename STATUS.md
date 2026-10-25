@@ -46,8 +46,15 @@ cold-read and shared-consumer controls pass. A bounded live DSH delivery also
 passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
 review and integration are complete through #520 at `9aa697575`.
-#519's arbitrary detached-descendant
-ownership is still a shared C obligation, not solved by a theory caller option.
+#519's selected Linux PID-namespace ownership is delivered in shared C. An actual
+Files consumer exposed a separate completion defect: bubblewrap's remaining
+init process was mistaken for unjoined computation. The
+[Files lifetime correction](docs/reports/fullchain-confinement-lifetime-2026-10-25.txt)
+joins that launcher's own cleanup before foreground return, preserving C's
+occupation and cancellation rules. Twelve Linux controls and three controls
+using the affected consumer's original confinement pass. Independent consumer
+review of published119a9ede7 is received; main adoption remains open. Other platform qualifications remain
+scoped obligations, not a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
@@ -67,10 +74,14 @@ research can proceed. [PR #523](https://github.com/TanTsiChen/autoTQFT/pull/523)
 is merged and fixes the selected Linux execution-owner preservation defect.
 An actual confined consumer subsequently exposed completed foreground work being
 classified as interrupted; the bounded completion repair is published as #549,
-with independent review and supported-consumer adoption remaining under #519.
-Receiver PR #539 now integrates main `0ab0a96e8`; independent review and adoption
-remain open. The blind-numerical/comparison-owner integration in #541 is a
-separate receiving increment. Their qualifications do not
+with exact-head independent consumer review received and supported adoption
+remaining under #519. Both #541 and #539 have independently reviewed current-main
+integrations. The sequential adoption order is #549, #541, then #539; each
+descendant includes its predecessor while preserving the reviewed Files, Host
+and failure-receiver implementation bytes. The complete composition passes
+72 affected receiver controls, the TypeScript build and the full-chain selection.
+Its Host predecessor also passes101 Host controls and32 portable Files controls
+with five platform/optional skips. Main adoption remains separate. Their qualifications do not
 change existing scientific sources or deploy an external inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
@@ -1734,6 +1745,40 @@ deliveries remain readable without an execution environment. All 91 affected
 host/invocation tests and the full-chain development selection pass. The
 independently reviewed delivery #422 is merged at `72260feba`; this is entry
 preflight qualification, not a new numerical phase result.
+
+The separate comparison-runtime increment for
+[#540](https://github.com/TanTsiChen/autoTQFT/issues/540) gives the existing Host
+and CLI an explicit comparison file owner while preserving numerical grants,
+jobs and deliveries. Actual file-owner controls cover remote blind reads,
+local target-aware comparison, comparison failure/CLI re-entry, and approved
+comparison transport replacement after a failed access probe. All 71 affected
+Host/grant controls pass after building the native launcher. Independent review
+of `55b75cfcf` found no actionable defects with 101 focused controls. Three initial
+remote numerical deliveries subsequently completed independent comparison and
+original lattice proposer decisions with unchanged reports, sources, grants and
+jobs. Both new general inquiries selected distinct same-Hamiltonian followups:
+fixed-flux spatial growth and a state-reliability/geometry inquiry. Their original
+blind histories remain available, and numerical research owns concrete methods
+and command requirements. This receiving does not establish a bulk phase or
+joint first-release acceptance. The two later rung and wire followups bring
+this to five completed numerical/comparison/original-decision episodes on the
+same frozen Host, with each scientific source and finite conclusion retained.
+The historical filtered-result comparison and original-candidate decision are
+now also received, bringing this to six complete episodes. Its36 comparison
+objects,53 original-source bindings and25 decision/source bindings are checked;
+actual public reads returned both complete original reports. The selected
+accuracy/coverage continuation remains an option, not an automatically dispatched
+numerical inquiry. The independent rung width inquiry remains ongoing.
+Integration with main `0ab0a96e8` preserves the reviewed Host implementation
+and test bytes. All 101 affected Host/grant/invocation controls and the
+full-chain selection pass on pre-stack7965950e1, whose independent consumer review
+also passes101 controls. The sequential composition with reviewed549 preserves
+both implementation/test sets. All101 affected Host controls,32 portable Files
+controls (five platform/optional skips),and the full-chain selection pass on
+this composition. Native Linux qualification retains its original source binding.
+All six actual receiving episodes retain frozen-source bindings. Main adoption
+remains pending. No solver, staging service or
+scheduling layer is introduced.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

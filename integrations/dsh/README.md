@@ -171,6 +171,17 @@ are renamed. Local and PBS submissions use the same naming boundary, while C
 retains global execution identities and shared resource accounting. A new
 invocation or an alias for the same workspace does not create a new owner.
 
+On Linux, the file launcher joins its own namespace cleanup before returning
+bubblewrap's native exit status. An isolated, operator-owned bootstrap uses
+kernel child adoption and waits for its children; unavailable adoption prevents
+launch. This keeps bubblewrap's remaining init process inside the submitted
+foreground lifetime. File/network grants and parent-death behavior are preserved.
+Research scripts still need to wait for their scientific children. C retains
+the original admission, occupation and cancellation rules, including its checks
+for actual surviving computation. The
+[Linux consumer qualification](../../docs/reports/fullchain-confinement-lifetime-2026-10-25.txt)
+records the reproduced failure, selected boundary and validation limits.
+
 The other role surfaces use one serial Python Worker per research run, independently
 owned by tmux. Short file-based control calls admit and observe operations;
 waiting or releasing the DSH connection does not cancel accepted computation.

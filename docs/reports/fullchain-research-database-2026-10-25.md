@@ -201,3 +201,10 @@ accepted theory implementation, tests and execution report remain unchanged.
 All 188 tests in the six-module selection above pass on the composition.
 Independent follow-up review of the repaired submission remains separate;
 these checks do not establish actual-agent retrieval behavior or new science.
+
+The additional full-chain selection exposed an existing transport-test fixture
+race, tracked in [#559](https://github.com/TanTsiChen/autoTQFT/issues/559): a reader
+could observe `child.pid` after creation but before its buffered contents were
+written. The fixture now writes a temporary file and atomically publishes it.
+Production transport, timing limits and stop/retry assertions are unchanged.
+The final full-chain selection passes, including all 21 transport controls.

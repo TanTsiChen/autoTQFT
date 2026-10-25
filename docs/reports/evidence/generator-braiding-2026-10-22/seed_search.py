@@ -80,13 +80,12 @@ def eliminate_linear(polynomials, polynomial_ring):
         rounds += 1
 
 
-def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
-    """Return finite candidates from N/F only; no existing R is consulted.
+def prepare(spec, generators, steps, *, copy=1, observe=lambda event: None):
+    """Prepare every necessary seed equation without choosing an ideal solver.
 
-This deliberately simple experimental caller uses the existing reconstruction,
-exact arithmetic and contraction tools. It has no allocation, storage, novelty
-or acceptance authority. Its execution limit belongs to the caller.
-"""
+    Return ordinary mathematical values for experimental reduction methods.
+    Complete supplied F is fixed; no existing R or category verdict is used.
+    """
     if spec.get('R', {}) != {}:
         raise ValueError('seed search input must contain no supplied R values')
     generators, steps = tuple(generators), tuple(tuple(step) for step in steps)
@@ -142,7 +141,29 @@ or acceptance authority. Its execution limit belongs to the caller.
             include(residual)
     statistics.update(reverse_rows=reverse_rows, distinct_polynomials=len(polynomials))
     progress('necessary_equations')
-    reduced = eliminate_linear(polynomials,K.ring)
+    return dict(seed_keys=keys, coefficients=expressions, field=field,
+                ring=K.ring, polynomials=sorted(polynomials,key=str), statistics=statistics)
+
+
+def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
+    """Return finite candidates from N/F only; no existing R is consulted.
+
+    This experimental caller chooses the ordinary full ideal solve. Other
+    methods may consume prepare() directly without a solver interception.
+    No allocation, storage, novelty or acceptance authority is added.
+    """
+    began = time.monotonic()
+    generators, steps = tuple(generators), tuple(tuple(step) for step in steps)
+    system = prepare(spec,generators,steps,copy=copy,observe=observe)
+    keys, expressions, field = system['seed_keys'], system['coefficients'], system['field']
+    statistics, base = system['statistics'], field.K
+    labels, unit = spec['labels'], spec['unit']
+    fusion = {tuple(row[:3]):row[3] for row in spec['N']}
+
+    def progress(phase):
+        observe({**statistics,'phase':phase,'seconds':time.monotonic()-began})
+
+    reduced = eliminate_linear(system['polynomials'],system['ring'])
     if reduced is None:
         return dict(statistics,status='inconsistent_hexagon_equations',candidates=[])
     reduced_ring, polynomials, lift, rounds = reduced

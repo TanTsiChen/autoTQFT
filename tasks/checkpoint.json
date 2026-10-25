@@ -1,23 +1,24 @@
 {
   "schema": "checkpoint@v0",
-  "task": "theory-foreground-cli-owner-publication-20261025",
-  "base_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
+  "task": "theory-scalar-reduction-publication-20261025",
+  "base_commit": "594d09223b140746bff96bb6b88f14d3ab1decda",
   "done": [
-    "Separate the foreground theory CLI correction and its consumer tests from the scalar-reduction research method and unrelated coordination/storage work.",
-    "Reuse the existing new_session=False execution choice in both foreground verification callers; native mathematics, original proof semantics and API ownership defaults are unchanged.",
-    "Original local qualification includes both CLI stop/deadline reproductions, 29 focused controls, actual native complete-category cold consumers and a real C32 native-phase stop; see the execution report.",
-    "Separated publication passes 26 CLI/native controls and three actual file-owner lifecycle controls. Initial lifecycle imports required the existing adapter module path; corrected launch passes without source changes. Implementation and tests match the original qualified local increment."
+    "PR #551 is independently reviewed and merged at 594d09223; its 29 focused controls, native consumers and CI pass. Broader #519/#426 duties remain separate.",
+    "PR #552 at d6c191c85 has two independent reviews with no actionable findings, 47 passing focused tests and a complete 27-candidate native-verification/cold-export consumer.",
+    "Method consumes ordinary complete-NF seed equations, eliminates only justified nonzero scalar channels, retains all mixed equations and lifts, and explicitly declines unresolved scalar or nonlinear matrix cases.",
+    "Original and changed-basis rank-11/multiplicity-three consumers each return27complete NFR presentations, native-proved and original-NF-bound cold-exported with an adverse R control. These are known-construction method qualifications, not novelty or inequivalence.",
+    "Forty-seven original focused controls include eighteen independent polynomial-ideal comparisons with explicit nonzero premises; earlier denser consumer is known roughly eleven-minute work, not a per-edit gate.",
+    "Normally compose the reviewed method head with accepted main. Only shared coordination records conflict; retain the complete main ledger prefix and replay both incoming events through the existing writer. Mathematical source, tests and caller implementations retain their independently reviewed bytes."
   ],
   "remaining": [
-    "Pass the exact-head native push gate on the clean scoped commit.",
-    "Publish this independent PR for review; do not merge or close broader #426/#519 obligations.",
-    "Publish the optional scalar-relation mathematical method separately from the same shared baseline. Shared runtime, numerical/lattice work and other independent work remain outside these batches."
+    "Complete focused integration checks, pass the normal exact-head push gate and merge the user-authorized PR #552.",
+    "Receive the combined main in the theory worktree while preserving unpublished qualifications and their records. Do not close broader #426/#555/#352 or adopt the experiment into the trusted core."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Publish the qualified foreground theory verification ownership repair",
-    "expected_value": "Make actual command cancellation reach its native work without changing scientific acceptance or building another lifecycle system.",
-    "alternative": "Publishing scalar-reduction research in the same patch would obscure an independent mathematical responsibility.",
-    "ending_condition": "Scoped tests and normal publication gate pass; the remote head and independent-review PR are confirmed.",
-    "boundary": "Foreground CLI callers and their existing consumers only; no merge, arbitrary descendant containment or full-release claim."
+    "selected_unit": "Integrate two independently reviewed theory publications without changing their scientific scope",
+    "expected_value": "Make the foreground caller repair and optional exact method available together on shared main.",
+    "alternative": "Another known-family calculation would not discharge this completed publication's receiving duty.",
+    "ending_condition": "Both authorized PRs are merged, their reviewed implementation bytes are preserved and the local theory baseline is received.",
+    "boundary": "Coordination-only reconciliation; no new scientific method, host policy, release claim or unrelated publication."
   }
 }

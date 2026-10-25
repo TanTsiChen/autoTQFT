@@ -235,3 +235,33 @@ repair, not all #426/#519 obligations, independent review/publication or a
 repository release. Remaining work is actual ongoing-research granularity and
 the selected shared-host lifetime requirements, not another unconditional
 known-category completion campaign.
+
+Actual native-stage stop control — 25 October
+The foreground correction also passes a real mathematical phase/stop control
+on source a237e2e7f, using the existing macOS Files.run owner, public category
+CLI and qualified Julia environment. The fixed C32 input has complete trivial
+F/R; it is not a discovery candidate. The test has no scientific wall cap.
+Ordinary control code observes the accepted job; no model inference runs.
+
+The original job is reused after native pentagon entry: one request and one
+script launch, without submitting duplicate mathematics. Its original progress
+then reports all 33,554,432 pentagon predicates completed. Before a complete
+N/F/R verdict is returned, an explicit owner stop yields stopped with
+resources_held=false and no active tracked descendant. The original input
+bytes are unchanged and no complete proof directory is published. A completed
+necessary stage is not converted into a complete-category or negative result.
+
+Whole-control elapsed is 38.622 seconds, not an hours-long qualification or a
+speedup measurement. The declared 180-second wait only diagnoses a failed test;
+it is not a runtime policy. Observed workspace contents before owner closeout
+are 29 files / 3,584,664 bytes. The test owner then removes its temporary
+workspace; no staged source/input or calculation remains. This does not claim
+generic hard-kill/reboot cleanup for arbitrary research programs. The small
+original control source and event/result receipt remain with the existing
+local execution qualification materials, without duplicating a science DB.
+
+This extends actual native execution evidence beyond the deliberately slow
+transport controls. It does not change the negative inference-inclusive pair,
+qualify ongoing research choices or all supported platforms, or complete #426.
+No maintained source, scientific rule, progress interval, scheduler, watcher,
+model test or stopped research pool was changed by this control.

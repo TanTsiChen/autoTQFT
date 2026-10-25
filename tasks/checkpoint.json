@@ -1,37 +1,28 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
-  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
+  "task": "T-SHARED-EXECUTION-OWNERSHIP-20261025",
+  "base_commit": "87895a1b261deb5b5c544d977bd19eff4ea6ce11",
   "done": [
-    "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
-    "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
-    "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
-    "Combined affected selection passes182tests; final five receiving controls also pass after strengthening actual Host isolation. TypeScript build and common/full-chain gates pass. The report records fixture/environment failures and their correction without changing Host behavior.",
-    "Inspect active theory work at2eb98b4d6 and its qualification checkpoint. No pending theory implementation, numerical algorithm or running campaign is adopted or modified.",
-    "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
-    "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
-    "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
-    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
-    "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
-    "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition.",
-    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes.",
-    "Receive subsequently accepted main28459bb20 after552 with its claim-scoped theory research and coordination records unchanged. The runtime, integration and harness bytes remain identical to the already qualified repair; preserve both ledger histories through canonical replay.",
-    "Receive independent follow-up on PR558 at bede581f2: the schema repair passes, but an actual pre-candidate continuation drops catalogue capability. Reproduce all four absent/invalid-candidate and cited/uncited combinations before repair.",
-    "Reuse the task owner standing-context definition in the pre-candidate router. Two successive public-Worker continuations retain catalogue type, binding, original material owner and queries without the live DB. Absent/unreadable catalogue controls preserve unindexed reads and proposal creation.",
-    "All190affected tests and the full-chain selection pass, including21Worker transport controls. Author review traces adjacent candidate/check/numerical-feedback routes. Inspect active theory receiving0086deaa1 without adopting unpublished bytes; category and numerical scientific scopes remain unchanged."
+    "Receive the user-assigned shared execution session scope. Full-chain keeps scientific workflows, role exposure, comparison, feedback and research-history use; numerical and theory retain their scientific responsibilities.",
+    "Reconcile AGENTS, project continuity, architecture and the session agreement. Common local/PBS/runtime engineering has one complete delivery owner; shared changes still receive affected-consumer review.",
+    "Prepare a local three-side handoff with actual session identities, inherited full-chain identity, work-unit/source locators and scoped remaining execution duties. Update the existing full-chain continuity entry to point to it.",
+    "Independently read original PR563 head e352a9c91 against28459bb20 without editing its author source. No actionable static defect found in that diff; production Host/C and scientific instructions are unchanged.",
+    "Retain failed independent native qualification honestly. Quiet-control source stayed unchanged during the focused attempt. A separate unchanged-C startup control demonstrates restricted process enumeration failing during driver finalization; it does not establish the unique cause of the native assertion.",
+    "Retain local review and issue519 follow-up drafts because GitHub API access is unavailable. No published review, issue comment, approval or main adoption is claimed.",
+    "Apply the user efficiency constraint: one implementation owner per capability/failure, preserve active author integration/retesting, and reuse qualified evidence. The numerical owner is actively integrating and retesting PR563, so this session ends unsolicited parallel retesting and retains only its completed limited review.",
+    "Check current numerical and full-chain work before selecting a separate local C finalization-diagnostic unit under519. No competing local C edit is visible in the inspected sources; existing Linux/Files qualification and531 upstream work are reused. The bounded fix preserves observed native facts without expanding ownership support or repeating563."
   ],
   "remaining": [
-    "Publish the continuation repair on PR558 and receive independent follow-up under557. This bounded repair does not authorize merging the PR into main; actual-agent adoption remains separate under553.",
-    "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
-    "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
-    "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
-    "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
+    "Receive and publish the ownership documentation through the normal authorized integration path; the user assignment is effective locally, but this branch is not adopted main.",
+    "PR563 stays with its numerical author for integration and validation. Re-enter only for an assigned independent review or a concrete uncovered consumer problem; no automatic final-head retest is queued here.",
+    "Carry the local519 observation into the separately owned finalization-diagnostic work unit. Remote publication remains pending; do not claim quiet-session qualification or platform ownership support from that repair.",
+    "Use531,514,346 and246 as inherited scope/dependency references. Select only a concrete non-overlapping execution unit after checking active owners and reusable implementations/qualification; do not start all residuals or repeat completed science."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Repair the reproduced pre-candidate catalogue-continuation loss in PR558",
-    "expected_value": "Keep optional shared research retrieval available across ordinary research continuation before a valid model exists, without making indexing a research prerequisite.",
-    "alternative": "More catalogue fields or new campaigns would leave the reproduced public-Worker/router context loss unresolved.",
-    "ending_condition": "The public router preserves typed catalogue access across repeated uncited/cited and invalid-candidate continuations, optional failures remain local, affected checks pass and the fix is published for independent follow-up.",
-    "boundary": "Full-chain task-context selection and its consumers only; no DB schema, numerical method, category meaning, running campaign, paused goal or main-merge change."
+    "selected_unit": "Clarify task ownership and evidence reuse to prevent duplicate development and validation",
+    "expected_value": "Remove common execution implementation and delivery coordination from the full-chain scientific critical path without splitting coupled science or adding another controller.",
+    "alternative": "Starting another platform qualification or provider migration without an actual supported consumer would add work before resolving ownership.",
+    "ending_condition": "The shared handoff and active agreement distinguish inherited scope, assigned work, active author deliveries and retained observations; duplicate PR563 retesting is removed from this session queue.",
+    "boundary": "Ownership documentation and read-only runtime receiving. Author branches, production runtime, frozen scientific sources and active research choices are preserved."
   }
 }

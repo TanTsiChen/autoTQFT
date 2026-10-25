@@ -355,10 +355,12 @@ The live Python code is under `prototype/autotqft/`:
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
 | `realization` | category input, lattice proposal, physical handoff, numerical study and frozen comparison | Public readers; separate proposal, numerical and comparison roles; `study_handoff` joins; complete and partial numerical consumers with independent execution |
 
-Development ownership follows the [three-session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation),
-not the number of runtime scientific agents. Numerical methods maintains C/D
-algorithms, execution backends, resources, task lifetime and qualified recovery;
-full-chain development integrates workflow and historical-reader consumers
+Development ownership follows the [session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation),
+not the number of runtime scientific agents. Numerical methods maintains
+algorithms, scientific command drivers, demand estimates and numerical result
+semantics. Shared execution maintains common local/PBS execution, process and
+resource accounting, transport and qualified operational recovery. Full-chain
+development integrates scientific workflow and historical-reader consumers
 and organizes F research. Candidate-specific size and method selection, solve
 scheduling and initial analysis remain with isolated numerical roles and their qualified
 deterministic policies. Theory handoffs preserve complete N/F versus N/F/R,

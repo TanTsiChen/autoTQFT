@@ -32,6 +32,8 @@ existing decoder to the original field for both reuse and explicit witnesses;
 all 18 affected tests pass with native checks and no skips. Independent correction
 reviews and theory semantic co-review were received before PR #544 was merged
 at `cf7f909b7`, whose tree equals reviewed `413a17f47`; #538 is closed.
+The final qualification includes 150 focused tests and two additional
+mixed-field controls.
 The correction does not change mathematical
 formulas or relax structure premises. Two composed
 file-owner controls and 72 adjacent checks also receive the combination with
@@ -55,6 +57,17 @@ proof scope, source binding and cold reads are unchanged. The affected deadline
 and confined-caller controls pass, including the independently reviewed
 cleanup-transition and C-backed input cases. This closes the theory caller repair,
 not arbitrary descendant ownership or shared-platform qualification.
+
+The [direct-result receiving increment](docs/reports/theory-research-entry-2026-10-24.txt)
+returns existing retained predicate diagnostics through both complete-category
+CLIs, without adding another reader or changing scientific evidence. Positive,
+negative, operational-nonresult and native matrix consumers pass. Independent
+re-review exposed the #548 diagnostic-encoding defect and #550's progress-reader
+mismatch. Both are corrected at `85869e4b2`, with independent reviews confirming
+the actual emitter/watcher, CLI and native consumers. The main reconciliation
+changes coordination records only; implementation and test bytes remain those
+reviewed. #426 stays open for actual research-loop efficiency and longer-work
+qualification, not another model run by default.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent

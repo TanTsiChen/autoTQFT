@@ -77,7 +77,7 @@ def run_cli(parameter, output):
     stdout = io.StringIO()
     with contextlib.redirect_stdout(stdout):
         status = EXECUTION.main([os.fspath(parameter), os.fspath(output)])
-    return status, CI.loads_exact_json(stdout.getvalue())
+    return status, json.loads(stdout.getvalue())
 
 
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
@@ -316,7 +316,9 @@ class StructuredProofCLITest(unittest.TestCase):
             status, summary = run_cli(source, output)
             self.assertEqual(status, 2, summary)
             self.assertEqual(summary["verification_outcome"], "DISPROVED")
-            self.assertEqual(RECORD.reopen(output / RECORD.FILE).outcome, "DISPROVED")
+            record = RECORD.reopen(output / RECORD.FILE)
+            self.assertEqual(record.outcome, "DISPROVED")
+            self.assertEqual(summary["checks"], record.checks)
             with self.assertRaises(ValueError):
                 export_category_input(output)
             with patch.object(VERIFICATION, "verify_record", side_effect=TimeoutError("operational limit")), \
@@ -344,10 +346,11 @@ assert not any(name in sys.modules for name in (
     'autotqft.verification.receipt', 'autotqft.verification.local_batch'))
 """, str(source), str(output)], capture_output=True, text=True, timeout=60)
             self.assertEqual(cold.returncode, 0, cold.stderr)
-            summary = CI.loads_exact_json(cold.stdout)
+            summary = json.loads(cold.stdout)
             self.assertEqual(summary["verification_outcome"], "PROVED")
             self.assertFalse(summary["category_identity_computed"])
             proof = RECORD.reopen(output / RECORD.FILE)
+            self.assertEqual(summary["checks"], proof.checks)
             spec = CI.loads_source_json(proof.input_bytes)
             self.assertEqual(spec, BICHARACTER.construct(parameter)["body"]["spec"])
             information, _ref, _raw = construction.read(output, CATEGORY_PROOF.read(output)["complete_presentation_reference"])
@@ -369,6 +372,28 @@ assert not any(name in sys.modules for name in (
 """, str(output)], capture_output=True, text=True, timeout=30)
             self.assertEqual(read.returncode, 0, read.stderr)
             self.assertEqual(original, {p.name: p.read_bytes() for p in output.iterdir()})
+
+    def test_actual_cli_preserves_surrogate_diagnostics(self):
+        from autotqft.verification.category_test import c2
+        for label in ("\udcff", "e\u0301\ud800"):
+            with self.subTest(label=ascii(label)), tempfile.TemporaryDirectory() as tmp:
+                spec = c2(label=label)
+                spec["F"]["|".join(("1", label, label, "1", label, "1"))] = {"rat": [2, 1]}
+                root = Path(tmp)
+                source, output = root / "parameter.json", root / "proof"
+                parameter = CI.source_bytes(BRAIDED.build_parameter(METHOD, {}, spec))
+                source.write_bytes(parameter)
+                result = subprocess.run([sys.executable, "-B", "-m", "autotqft.search.execution",
+                    str(source), str(output)], capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                record = RECORD.reopen(output / RECORD.FILE)
+                summary = json.loads(result.stdout)
+                self.assertEqual(summary["verification_outcome"], "INPUT_INVALID")
+                self.assertEqual(summary["checks"], record.checks)
+                self.assertIn(label, summary["checks"][-1]["detail"])
+                self.assertTrue(result.stdout.isascii())
+                self.assertEqual(record.input_bytes, CI.source_bytes(spec))
+                self.assertEqual(source.read_bytes(), parameter)
 
     def test_supplied_profiles_and_original_auxiliary_inputs(self):
         from autotqft.realization.category_input import export_category_input
@@ -454,6 +479,7 @@ assert not any(name in sys.modules for name in (
             self.assertEqual(status, 0, summary)
             proof = RECORD.reopen(output / RECORD.FILE)
             self.assertEqual(proof.scope, "NF")
+            self.assertEqual(summary["checks"], proof.checks)
             self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
             self.assertFalse(summary["category_identity_computed"])
             original = {p.name: p.read_bytes() for p in output.iterdir()}
@@ -517,11 +543,13 @@ assert not any(name in sys.modules for name in (
 
     def test_progress_is_operational_and_best_effort(self):
         stream = io.StringIO()
+        label = "test operation e\u0301 \udcff"
         with contextlib.redirect_stderr(stream):
-            self.assertEqual(EXECUTION._observed("TEST", "test operation", lambda: 3), 3)
-        events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+            self.assertEqual(EXECUTION._observed("TEST", label, lambda: 3), 3)
+        events = [json.loads(line.removeprefix("AUTOTQFT_PROGRESS "))
                   for line in stream.getvalue().splitlines()]
         self.assertEqual([row["state"] for row in events], ["STARTED", "RETURNED"])
+        self.assertTrue(all(row["message"].startswith(label) for row in events))
         self.assertTrue(all(not row["scientific_authority"] for row in events))
         with patch.object(EXECUTION.sys.stderr, "write", side_effect=OSError("closed observer")):
             self.assertEqual(EXECUTION._observed("TEST", "test operation", lambda: 3), 3)

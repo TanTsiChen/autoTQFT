@@ -616,6 +616,13 @@ For R over a proved NF, use `--scope NFR --fusion-parent ORIGINAL-NF-ROOT`;
 the new record includes the whole original positive parent and checks the N/F
 binding before R. `reopen` reads an original `CATEGORY.json`, including typed
 nonpositive outcomes, without importing a verifier or launching a process.
+Both this adapter and the structured construction CLI return the retained
+`checks` (stage, outcome and detail) in ordinary escaped stdout JSON alongside scope and
+overall outcome. Use these original diagnostics for the next research decision;
+the complete inputs, witnesses and proof remain in `CATEGORY.json` for detailed
+inspection. This response neither repeats verification nor proves novelty or
+nonexistence. Diagnostic text is not a canonical mathematical identity value;
+decode it as ordinary JSON without normalization. Operational progress stays on stderr.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
 
@@ -4169,6 +4176,11 @@ The read-only progress renderer is:
 
 Use its exact options recorded by the owning task. One watcher observes one
 worker; it does not launch, supervise, resume, stop, or validate that worker.
+Progress lines use ordinary JSON: raw UTF-8 and escaped text have the same
+meaning, without Unicode normalization or a canonical-byte requirement. The
+reader still rejects duplicate keys, non-finite numbers and malformed event
+fields; counters remain typed integers and authority flags must remain false.
+Opaque messages are preserved on read and control characters escaped for display.
 The same command owns offline analysis; the separate analyzer is retired:
 
 ```sh

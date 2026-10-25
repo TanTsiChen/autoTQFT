@@ -21,7 +21,7 @@ from sympy import I
 from sympy.polys.polyerrors import CoercionFailed
 
 from autotqft.backends import exact_algebraic, julia_process
-from autotqft.evidence.exact_json import source_bytes, loads_source_json, reject_floats
+from autotqft.evidence.exact_json import source_bytes, loads_source_json, reject_floats, same_source_value
 from autotqft.verification.environment import scrub_source_blind
 from autotqft.verification.scalar_spec import validate_complete
 
@@ -81,7 +81,35 @@ def pointed_v4_genus_dimension(genus):
     return 4**genus
 
 
-def derive_pointed(spec, *, profile, progress=None):
+def _checked_identity_metric(spec, checked):
+    """Reuse F/R isometries only in this profile's exact identity metric.
+
+    As with coherent N/F/R, the caller must bind these original predicates to
+    this parent. A positive arbitrary Gram or a tag does not meet this premise.
+    Alternate identity encodings may take the ordinary check path.
+    """
+    if checked is None or checked['checks'].get('metric', {}).get('outcome') != 'PROVED':
+        return False
+    identity = {'|'.join((a,b,c)): [[{'rat': [int(i == j), 1]} for j in range(n)]
+                                    for i in range(n)] for a,b,c,n in spec['N'] if n}
+    return same_source_value(checked['witnesses'].get('gram'), identity)
+
+
+def _checked_center(checked):
+    if checked is not None and checked['checks'].get('transparency', {}).get('outcome') == 'PROVED':
+        return checked['checks']['transparency']['data']['transparent_simple_objects']
+    return None
+
+
+def _scalar_property_receiving(result, spec, checked):
+    if checked is not None and result['status'] == 'interpreted':
+        result['checks']['reused_property_predicates'] = (
+            (['metric'] if _checked_identity_metric(spec, checked) else []) +
+            (['transparency'] if _checked_center(checked) is not None else []))
+    return result
+
+
+def derive_pointed(spec, *, profile, progress=None, checked=None):
     """Check the selected extra structure and derive data in the supplied order.
 
     This mathematical consumer requires coherent complete N/F/R from category
@@ -96,12 +124,15 @@ def derive_pointed(spec, *, profile, progress=None):
     The caller selects the mathematical scope explicitly; no default scope or
     automatic classification is inferred from the category. This consumer does
     not establish retained category validity.
+    Optional checked predicates must be joined to this exact parent by the
+    evidence caller; only identity-metric isometries and given-braiding
+    transparency are reused, not another supplied ribbon child's premises.
     The evidence/consumer boundary supplies the complete-category proof. Labels
     and source names have no semantics; fusion determines the group operation.
     """
     validate_complete(spec)
     try:
-        return _derive_pointed(spec, profile, progress)
+        return _scalar_property_receiving(_derive_pointed(spec, profile, progress, checked), spec, checked)
     except _UnsupportedScalar as exc:
         return {'profile': profile, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
     except exact_algebraic.ProductExactAlgebraicOperationalUnavailable as exc:
@@ -109,7 +140,7 @@ def derive_pointed(spec, *, profile, progress=None):
                 'reason': 'Exact scalar conversion did not complete: ' + str(exc), 'derived_data': None}
 
 
-def _derive_pointed(spec, profile, progress):
+def _derive_pointed(spec, profile, progress, checked):
     labels = spec["labels"]
     rank = len(labels)
     fermionic = profile == FERMIONIC_POINTED_PROFILE
@@ -172,7 +203,7 @@ def _derive_pointed(spec, profile, progress):
     converted = {v: field.from_sympy(v) for v in literals}
     conjugates = {converted[v]: field.from_sympy(sp.conjugate(v)) for v in literals}
     # scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3
-    if any(v*conjugate != one for v, conjugate in conjugates.items()):
+    if not _checked_identity_metric(spec, checked) and any(v*conjugate != one for v, conjugate in conjugates.items()):
         return unavailable("The supplied F/R coordinates are not unitary in the identity vertex metric.",
                            status="inapplicable")
     r = {(a, b): one if unit in (a, b) else converted[r_expr[a, b, fusion[a, b]]]
@@ -198,7 +229,9 @@ def _derive_pointed(spec, profile, progress):
            for a, b in product(labels, repeat=2)):
         return unavailable("The chosen twist does not satisfy ribbon balancing.",
                            status="inapplicable")
-    transparent = [a for a in labels if all(monodromy[a, b] == one for b in labels)]
+    transparent = _checked_center(checked)
+    if transparent is None:
+        transparent = [a for a in labels if all(monodromy[a, b] == one for b in labels)]
     if fermionic:
         if len(transparent) != 2 or unit not in transparent:
             return unavailable("The transparent center is not exactly sVec.",
@@ -490,7 +523,7 @@ def _central_charge(xi_encoded):
     return angle.numerator if angle.denominator == 1 else {'rat': [angle.numerator, angle.denominator]}
 
 
-def derive_self_dual(spec, *, profile, progress=None):
+def derive_self_dual(spec, *, profile, progress=None, checked=None):
     """Interpret coherent scalar data in an explicitly selected self-dual profile.
 
     SELF_DUAL_PROFILE requires positive vacuum F entries. The expanded
@@ -501,13 +534,15 @@ def derive_self_dual(spec, *, profile, progress=None):
     A different gauge, pivotal structure or unsupported scalar domain remains
     an unavailable interpretation, never an invalid category or no-model result.
     Category coherence is an upstream premise, not reverified here.
+    Optional recorded predicates have the same caller-bound parent premise;
+    an arbitrary positive Gram does not satisfy this identity-metric profile.
     """
     validate_complete(spec)
     if profile not in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
         return {"profile": profile, "status": "unsupported",
                 "reason": "No implemented self-dual interpretation for the requested profile.", "derived_data": None}
     try:
-        return _derive_self_dual(spec, progress, profile)
+        return _scalar_property_receiving(_derive_self_dual(spec, progress, profile, checked), spec, checked)
     except _UnsupportedScalar as exc:
         return {'profile': profile, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
     except exact_algebraic.ProductExactAlgebraicOperationalUnavailable as exc:
@@ -515,7 +550,7 @@ def derive_self_dual(spec, *, profile, progress=None):
                 'reason': 'Exact scalar conversion did not complete: ' + str(exc), 'derived_data': None}
 
 
-def _derive_self_dual(spec, progress, profile):
+def _derive_self_dual(spec, progress, profile, checked):
     labels, unit = spec['labels'], spec['unit']
     rank = len(labels)
     n = {(a,b,c): value for a,b,c,value in spec['N'] if value}
@@ -573,6 +608,7 @@ def _derive_self_dual(spec, progress, profile):
     def r(a,b,c):
         return one if unit in (a,b) else R[a,b,c]
     blocks = nonunit = 0
+    metric_checked = _checked_identity_metric(spec, checked)
     observe('unitary_F_blocks', state='started', total=rank**4)
     for completed,(a,b,c,target) in enumerate(product(labels, repeat=4),1):
         left = [e for e in labels if n.get((a,b,e),0)*n.get((e,c,target),0)]
@@ -580,15 +616,16 @@ def _derive_self_dual(spec, progress, profile):
         if len(left) != len(right):
             return unavailable('The complete ordered F block is not square.', labels=[a,b,c,target])
         if left:
-            matrix = [[f(a,b,c,target,e,g) for g in right] for e in left]
-            adjoint = [[conjugates[v] for v in column] for column in zip(*matrix)]
-            identity = [[one if i==j else zero for j in range(len(left))] for i in range(len(left))]
-            if _multiply(matrix,adjoint,zero) != identity:
-                return unavailable('The supplied ordered F block is not unitary in the identity vertex metric.', labels=[a,b,c,target])
+            if not metric_checked:
+                matrix = [[f(a,b,c,target,e,g) for g in right] for e in left]
+                adjoint = [[conjugates[v] for v in column] for column in zip(*matrix)]
+                identity = [[one if i==j else zero for j in range(len(left))] for i in range(len(left))]
+                if _multiply(matrix,adjoint,zero) != identity:
+                    return unavailable('The supplied ordered F block is not unitary in the identity vertex metric.', labels=[a,b,c,target])
             blocks += 1
             nonunit += int(unit not in (a,b,c))
         observe('unitary_F_blocks', state='progress', completed=completed, total=rank**4)
-    if any(conjugates[v]*v != one for v in R.values()):
+    if not metric_checked and any(conjugates[v]*v != one for v in R.values()):
         return unavailable('A supplied braiding coordinate is not unitary.')
     if any(d[a]*d[b] != sum((n.get((a,b,c),0)*d[c] for c in labels),zero)
            for a,b in product(labels, repeat=2)):
@@ -600,7 +637,9 @@ def _derive_self_dual(spec, progress, profile):
         return unavailable('The vacuum braiding and positive trace twist disagree with the normalized self-dual indicator.')
     if any(theta[c] != theta[a]*theta[b]*r(a,b,c)*r(b,a,c) for a,b,c in n):
         return unavailable('The positive trace twist does not satisfy ribbon balancing.')
-    transparent = [a for a in labels if all(r(a,b,c)*r(b,a,c)==one for b in labels for c in labels if n.get((a,b,c),0))]
+    transparent = _checked_center(checked)
+    if transparent is None:
+        transparent = [a for a in labels if all(r(a,b,c)*r(b,a,c)==one for b in labels for c in labels if n.get((a,b,c),0))]
     if transparent != [unit]:
         return unavailable('Nontrivial transparent simples prevent this modular interpretation.', transparent_simple_objects=transparent)
     s = [[sum((d[c]*r(a,b,c)*r(b,a,c) for c in labels if n.get((a,b,c),0)),zero)/total for b in labels] for a in labels]
@@ -666,12 +705,15 @@ def _derive_self_dual(spec, progress, profile):
     return result
 
 
-def derive_matrix(spec, subject, witness, seconds, progress=None):
+def derive_matrix(spec, subject, witness, seconds, progress=None, *, checked=None):
     """Check supplied extra structure for an upstream-verified exact N/F/R.
 
     Inputs are mathematical data and its original subject reference, not a
     lattice/category-view envelope. This checks additional structure only;
     callers still owe complete category verification for these same bytes.
+    Optional checked structure is an original same-parent predicate record
+    selected by the evidence caller, not a tag or independently edited view.
+    Only the exact selected Gram/twists reuse its positive ribbon child.
     """
     def unavailable(status, reason, **diagnostics):
         return {'profile': MATRIX_PROFILE, 'status': status, 'reason': reason,
@@ -693,6 +735,12 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
     # Snapshot proposal data without imposing an identity/text protocol. The
     # native mathematical owner checks every Gram/twist coefficient exactly.
     witness = loads_source_json(frozen_witness, allow_float=True)
+    child = None
+    if (checked is not None and same_source_value(checked['witnesses'],
+            {k: witness[k] for k in ('gram', 'twists')}) and
+            checked['checks'].get('unitary_ribbon', {}).get('outcome') == 'PROVED'):
+        child = {'unitary_ribbon': checked['checks']['unitary_ribbon']['data'],
+                 'transparent_simple_objects': _checked_center(checked)}
     repo = Path(__file__).resolve().parents[3]
 
     def observe(raw):
@@ -706,13 +754,16 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
 
     try:
         environment = scrub_source_blind()
-        with julia_process.staged_julia_inputs({
+        inputs = {
                 'spec.json': source_bytes(spec),
                 'witness.json': source_bytes({k: witness[k] for k in ('gram', 'twists')}),
-                }, prefix='autotqft-unitary-modular-') as staged:
+                }
+        if child is not None:
+            inputs['checked-structure.json'] = source_bytes(child)
+        with julia_process.staged_julia_inputs(inputs, prefix='autotqft-unitary-modular-') as staged:
             command = julia_process.configured_julia_command(environment,
                 repo / 'prototype/jl/unitary_modular_driver.jl',
-                Path(staged) / 'spec.json', Path(staged) / 'witness.json', repo=repo, deadline=deadline)
+                *(Path(staged) / name for name in inputs), repo=repo, deadline=deadline)
             completed = julia_process.capture_process(command, repo=repo, environment=environment,
                 deadline=deadline, observe_stderr_line=observe)
         if completed.returncode:

@@ -1,6 +1,8 @@
 """Bind conditional TQFT mathematics to checked full-chain category inputs."""
 
-from autotqft.realization.category_input import export_category_input
+from autotqft.realization.category_input import export_category_input, property_view
+from autotqft.evidence import category_properties as PROPERTIES
+from autotqft.evidence.exact_json import same_source_value
 from autotqft.verification import tqft as MATH
 
 class InterpretationUnavailable(ValueError):
@@ -11,13 +13,14 @@ class InterpretationUnavailable(ValueError):
         super().__init__(interpretation["reason"])
 
 
-def interpret_retained_category(retained_root, *, profile, progress=None, witness=None, seconds=None):
+def interpret_retained_category(retained_root, *, profile, progress=None, witness=None, seconds=None, properties=None):
     """Derive a separately bound target through the public retained-data reader."""
-    return interpret_category_input(export_category_input(retained_root), profile=profile, progress=progress,
-                                    witness=witness, seconds=seconds)
+    selection = {'properties': properties} if properties is not None else {}
+    return interpret_category_input(export_category_input(retained_root, **selection),
+        profile=profile, progress=progress, witness=witness, seconds=seconds, properties=properties)
 
 
-def interpret_category_input(category, *, profile, progress=None, witness=None, seconds=None):
+def interpret_category_input(category, *, profile, progress=None, witness=None, seconds=None, properties=None):
     """Derive conditional predictions from one publicly checked category view.
 
     The caller owns its evidence read. This consumer does not reopen evidence
@@ -28,6 +31,24 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
     of the category or a proof that no other physical interpretation exists.
     """
     spec = category['complete_presentation']
+    received = None
+    if properties is not None:
+        received = PROPERTIES.inspect_record(properties,
+            category_reference=category['retained_result_reference'],
+            presentation_reference=category['construction_context']['subject'], spec=spec,
+            braided=category['presentation_summary']['completeness'] == 'complete_N_F_R')
+        if not same_source_value(category.get('mathematical_properties'), property_view(received)):
+            raise ValueError("The category property view differs from its selected original record.")
+    elif 'mathematical_properties' in category:
+        raise ValueError("Interpretation needs the selected original property record, not its display tags.")
+    checked = received['assessment'] if received is not None else None
+    reuse = {'checked': checked} if checked is not None else {}
+    if (profile == MATH.MATRIX_PROFILE and witness is None and checked is not None and
+            set(checked['witnesses']) == {'gram', 'twists'}):
+        # Explicit selection of this original supplies these exact structures;
+        # no structure search or inference from a mathematical tag occurs.
+        witness = {'complete_presentation_reference': category['construction_context']['subject'],
+                   **checked['witnesses']}
     scalar_view = (profile != MATH.MATRIX_PROFILE and category['presentation_summary']['completeness'] == 'complete_N_F_R' and
                    spec['indexing'] == 'multiplicity@v2' and all(n <= 1 for *_, n in spec['N']))
     if scalar_view:
@@ -43,7 +64,7 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
         result = {"profile": profile, "status": "unsupported", "derived_data": None,
                   "reason": "This interpretation requires complete N/F/R; missing braiding is not a category refutation."}
     elif profile == MATH.MATRIX_PROFILE:
-        result = MATH.derive_matrix(spec, category['construction_context']['subject'], witness, seconds, progress)
+        result = MATH.derive_matrix(spec, category['construction_context']['subject'], witness, seconds, progress, **reuse)
     elif profile not in MATH.PROFILES:
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",
@@ -53,11 +74,13 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
                   "reason": "The implemented physical profiles require complete multiplicity-free N/F/R; this is not a category validity or realization obstruction.",
                   "derived_data": None}
     elif profile in (MATH.SELF_DUAL_PROFILE, MATH.UNITARY_SELF_DUAL_PROFILE):
-        result = MATH.derive_self_dual(spec, profile=profile, progress=progress)
+        result = MATH.derive_self_dual(spec, profile=profile, progress=progress, **reuse)
     else:
-        result = MATH.derive_pointed(spec, profile=profile, progress=progress)
+        result = MATH.derive_pointed(spec, profile=profile, progress=progress, **reuse)
     if scalar_view:
         result['coordinate_view'] = 'Multiplicity indices are all 1 and omitted for this interpretation only; original coefficients, basis and proof binding are unchanged.'
+    if received is not None:
+        result['property_evidence'] = received['reference']
     return {
         **result,
         "retained_result_reference": category["retained_result_reference"],

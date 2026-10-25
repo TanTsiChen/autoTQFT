@@ -128,6 +128,10 @@ class CategoryRecord:
     _source_bytes: dict
     _reference: dict
 
+    def __repr__(self):
+        return (f"{type(self).__name__}(scope={self.scope!r}, "
+                f"outcome={self.outcome!r}, bytes={len(self.raw)})")
+
     @classmethod
     def _from_parts(cls, raw, body, parent, sources):
         """Freeze validated evidence and compute its original-byte address once."""

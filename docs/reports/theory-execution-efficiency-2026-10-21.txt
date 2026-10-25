@@ -276,3 +276,46 @@ combined invocation omitted the file adapter's module path: those three tests
 did not load until the documented test path was supplied. No source correction
 was needed. Earlier mathematical and native-phase evidence keeps its original
 scope; no live-model or full-release rerun is claimed.
+
+Default evidence-object display (#565) — 25 October
+
+The follow-up distinguishes deliberate raw-JSON printing in the actual trial
+from a separate reproducible default-display defect. At accepted main
+87895a1b2, ordinary Python repr of a CategoryRecord expands the original input,
+source, witnesses and parent, with overlapping copies in its internal fields.
+PropertyRecord, direct CategoryCheck native sources, and the shared
+ReceiptEvidence container have analogous behavior. Source inspection alone is
+not a defect, and this correction does not prevent deliberate payload reads.
+
+The existing owners now provide small object descriptions; direct checks keep
+their complete stage/detail/runtime diagnostics and omit source bytes only
+from repr. Record descriptions do not parse, hash, copy or revalidate evidence.
+Receipt descriptions also cover the original primary/dependent readers through
+their existing common owner. Explicit raw/input/source/witness/parent and
+receipt/artifact access remains unchanged. There is no new display abstraction,
+truncation policy, output quota, evidence format or mathematical check.
+
+Same original retained inputs, repr output bytes before / after:
+  Negative complete-category record       2,369,497 / 63
+  Positive complete-category record       2,369,523 / 60
+  Direct-check object with original source  596,185 / 381
+  Original receipt reader                 1,412,926 / 56
+  Original property record                    2,294 / 26
+The direct-check row uses an object populated from the original checks/source,
+not a new native verification. These are display measurements, not end-to-end
+verification or inference savings. The category records are the earlier known
+rank-11/multiplicity-3 controls, not discoveries.
+
+Qualification: 66 affected core/command/property tests pass, including three
+new regressions. Shared receipt-contract controls cover ordinary and nested
+display for set, primary and dependent containers. All 43,008 trace-contract
+combinations and eight original proof-reader controls pass; original artifact
+tampering remains rejected. A separate cold-read/display replay preserves all
+31 selected original files and all explicit inputs, checks, sources and
+witnesses. Printing is tested with JSON decoding disabled. The first ad-hoc
+cold-read command supplied a directory to the file API; correcting that caller
+passes without a production fallback. No new model campaign or full release
+suite is part of this finite correction. #426/#555 remain open at their broader
+qualification scope; independent review/publication remain separate.
+The common development gate, lifecycle, affected privacy, ledger and diff
+checks pass; they do not expand that scientific qualification scope.

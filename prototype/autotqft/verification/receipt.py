@@ -100,6 +100,10 @@ class ReceiptEvidence:
     _receipt_raw: bytes
     _artifact_bytes: Mapping[str, bytes]
 
+    def __repr__(self):
+        return (f"{type(self).__name__}(artifacts={len(self._artifact_bytes)}, "
+                f"receipt_bytes={len(self._receipt_raw)})")
+
     def __init__(self, receipt, *artifact_sources, primary_only=False):
         if type(primary_only) is not bool:
             raise ReceiptRejected("receipt evidence scope selector must be boolean")

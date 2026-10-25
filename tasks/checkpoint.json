@@ -1,8 +1,12 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
-  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
+  "task": "T-THEORY-DISPLAY-565-20261025",
+  "base_commit": "87895a1b261deb5b5c544d977bd19eff4ea6ce11",
   "done": [
+    "Implement565at the four existing theory object owners without a display framework or scientific change. Positive/negative CategoryRecord repr is60/63bytes on original records versus about2.37MB; direct checks retain diagnostics while omitting source bytes from display. Explicit evidence APIs remain unchanged.",
+    "Qualify565with66affected tests, shared receipt-contract controls,43008trace combinations and8original proof-reader controls. The separate cold replay preserves31original files and every explicit input/check/source/witness. Common gate,lifecycle,privacy,ledger and diff checks pass. No new model campaign or broad426/555closure is claimed.",
+    "PR564 publishes completed theory336/555qualifications and561theory-only guidance; both CI checks pass and independent review remains pending. This separate565implementation branch starts from accepted main87895a1b2, without importing that documentation PR.",
+    "Read-only426trajectory diagnosis distinguishes explicit raw-JSON printing from automatic object display. Original known rank11/multiplicity3 records of about1MB expand to about2.37MB through repr; an original receipt reader expands to1.41MB. Property records and direct-check native sources have the same default-display design. This is a separate reproducible receiving defect, not a causal explanation of every large model return or an inference-efficiency claim.",
     "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
     "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
     "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
@@ -21,17 +25,18 @@
     "All190affected tests and the full-chain selection pass, including21Worker transport controls. Author review traces adjacent candidate/check/numerical-feedback routes. Inspect active theory receiving0086deaa1 without adopting unpublished bytes; category and numerical scientific scopes remain unchanged."
   ],
   "remaining": [
-    "Publish the continuation repair on PR558 and receive independent follow-up under557. This bounded repair does not authorize merging the PR into main; actual-agent adoption remains separate under553.",
+    "Publish qualified565separately for independent review; keep564and its theory336/555/561receiving scope distinct. No automatic merge, new model trial or whole426/555closure follows this finite correction.",
+    "PR558is independently reviewed and merged at87895a1b2. Its remaining real-agent adoption and catalogue questions below retain their full-chain owner; they are not theory implementation tasks.",
     "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
     "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
     "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
     "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Repair the reproduced pre-candidate catalogue-continuation loss in PR558",
-    "expected_value": "Keep optional shared research retrieval available across ordinary research continuation before a valid model exists, without making indexing a research prerequisite.",
-    "alternative": "More catalogue fields or new campaigns would leave the reproduced public-Worker/router context loss unresolved.",
-    "ending_condition": "The public router preserves typed catalogue access across repeated uncited/cited and invalid-candidate continuations, optional failures remain local, affected checks pass and the fix is published for independent follow-up.",
-    "boundary": "Full-chain task-context selection and its consumers only; no DB schema, numerical method, category meaning, running campaign, paused goal or main-merge change."
+    "selected_unit": "Correct565default theory-object display across current records, direct checks and original receipt readers",
+    "expected_value": "Prevent ordinary print/container/debugger inspection from expanding retained inputs, source or parent proofs; keep complete explicit evidence accessible. Measure display behavior, not hypothetical token savings.",
+    "alternative": "Another known-category or model trial would not repair this already reproduced deterministic receiving defect. Broad guidance changes are unwarranted by source-read volume alone.",
+    "ending_condition": "Baseline regressions fail, the bounded correction passes affected tests and original cold reads, and one isolated PR is published. No new category, whole426closure or uncontrolled optimization follows.",
+    "boundary": "Theory evidence display only; no mathematical acceptance, evidence format, opaque-label restriction, runtime prompt, global output cap, shared DSH/Worker or independent-test change."
   }
 }

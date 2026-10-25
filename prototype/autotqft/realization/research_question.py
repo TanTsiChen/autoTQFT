@@ -40,7 +40,10 @@ def validate_research(research, *, for_research=False):
                 value = json.loads(resource['text'])
             except ValueError:
                 value = None
-            if isinstance(value, dict) and (value.get('format') == 'lattice-research-catalogue@1' or
-                    value.get('schema') in {'testset-literature-asset@1', 'testset-literature-assets@1'}):
-                raise ValueError('Target-aware research catalogues cannot be relabeled as blind numerical references.')
+            if isinstance(value, dict):
+                schema = value.get('schema')
+                if (value.get('format') == 'lattice-research-catalogue@1' or
+                        isinstance(schema, str) and schema in {
+                            'testset-literature-asset@1', 'testset-literature-assets@1'}):
+                    raise ValueError('Target-aware research catalogues cannot be relabeled as blind numerical references.')
         seen.add(name.casefold())

@@ -393,11 +393,11 @@ function _c4_exact_chart_from_selection(
     (fixed = fixed, selection = completed)
 end
 
-"""BACKEND-GENERIC pentagon generator builder -- the SINGLE SOURCE OF TRUTH for the ideal
-generators f_1..f_r: the same body runs over the Singular backend (solver/witness emitter) and the
-SparsePolys backend (the witness REPLAYER rebuilds the generators from N alone and hash-binds them,
-cf. docs/design/replayable-witnesses.md).  `vars`, `Z`, `O` supply the backend; everything else is
-exact ring arithmetic.  Returns (U, gens) in deterministic loop order."""
+"""Common ordered pentagon generators for the native solver, sparse presolve
+and witness replay. `vars`, `Z` and `O` supply the arithmetic; the mathematical
+equations and gauge rows are identical. Replay rebuilds them from N under the
+replayable-witness contract; complete category verification has its own predicates.
+Returns (U, gens) in deterministic loop order."""
 function _pentagon_gens(labels, unit, Nc, keys, fixed, vars, Z, O)
     U = Dict(k => vars[i] for (i, k) in enumerate(keys))
     outputs = Dict((a, b) => [c for c in labels if Nc(a, b, c)]
@@ -450,6 +450,26 @@ function pentagon_system(labels, unit, Nc, keys, fixed; ordering = :lex)
     R, vars = Singular.polynomial_ring(Singular.QQ, ["x$i" for i in 1:n]; ordering = ordering)
     U, gens = _pentagon_gens(labels, unit, Nc, keys, fixed, vars, zero(R), one(R))
     R, vars, U, gens
+end
+
+"""Build the same ordered pentagon system directly in presolve's sparse form.
+
+Native polynomial rings are deferred until a subsequent solve needs them.
+Gauge rows and all
+nonzero pentagon residues retain the common builder's order and values.
+"""
+function pentagon_presolve_system(labels, unit, Nc, keys, fixed)
+    started = time()
+    println("pentagon: sparse generators start (vars=", length(keys), ")")
+    flush(stdout)
+    vars = [Presolve.variable(i) for i in eachindex(keys)]
+    _, gens = _pentagon_gens(
+        labels, unit, Nc, keys, fixed, vars,
+        zero(Presolve.Polynomial), one(Presolve.Polynomial))
+    println("pentagon: sparse generators done (gens=", length(gens),
+            ", t=", round(time() - started; digits = 3), "s)")
+    flush(stdout)
+    Presolve.SP[p.terms for p in gens]
 end
 
 """The bubble product Prod_a F^{a a* a}_a over `U` (each factor's vanishing is gauge-invariant;
@@ -515,29 +535,16 @@ function _presolve_limits(pop_env::String)
         max_pops = iszero(raw_pops) ? typemax(Int) : raw_pops)
 end
 
-"""Convert the Singular generators to SparsePolys, run the presolve knife (staged,
-flushed progress -- probe #1 on R6_012 burned its budget in silence, so every stage
-must be legible from runner.log even when a cap fires), print the reduction stats.
-Returns (red_sparse, trace_dense, inconsistent, finished)."""
+"""Run exact structural elimination on sparse generators with staged progress.
+Returns (reduced_sparse, trace_sparse, inconsistent, finished)."""
 function _presolve_reduce(
-        gens, nvv; units::Set{Int} = Set{Int}(),
+        gens::Vector{Presolve.SP}, nvv; units::Set{Int} = Set{Int}(),
         localized_monomial_zeros::Bool = true)
     t0 = time()
-    sps = Vector{Presolve.SP}(undef, length(gens))
-    for (k, g) in enumerate(gens)
-        sps[k] = Presolve.sp_from_sparse_terms(
-            zip(Singular.exponent_vectors(g),
-                (Rational{BigInt}(Singular.QQ(c))
-                 for c in Singular.coefficients(g))))
-        k % 20000 == 0 && (println("presolve: converted ", k, "/", length(gens),
-                                   " gens  t=", round(time() - t0; digits = 1),
-                                   "s"); flush(stdout))
-    end
-    println("presolve: conversion done, ", length(gens), " gens  t=",
-            round(time() - t0; digits = 1), "s"); flush(stdout)
+    println("presolve: sparse input, ", length(gens), " gens"); flush(stdout)
     limits = _presolve_limits("AUTOTQFT_PRESOLVE_MAX_POPS")
     red, trace, inc, fin, _passes = Presolve.presolve_sparse_fixedpoint(
-        sps, nvv;
+        gens, nvv;
         budget_s = limits.budget,
         max_pops = limits.max_pops,
         units = units,
@@ -1634,7 +1641,6 @@ function solve_pentagon(labels, unit, Nc)
     strata_candidates = get(
         gauge_selection, :hints, Dict{Int,Dict{Symbol,Any}}())
     gauge_basis_source = String(get(gauge_selection, :source, "default"))
-    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed)
     plain_positive_context() = Dict{Symbol,Any}(
         :kind => :plain_positive, :fixed => fixed,
         :gauge_complement => gauge_complement,
@@ -1705,7 +1711,8 @@ function solve_pentagon(labels, unit, Nc)
             return _unresolved("invalid toric exact proposer budget";
                 evidence = Dict("stage" => "C4.config"))
         red, trace, inc, fin = _presolve_reduce(
-            gens, nvv; units = units,
+            pentagon_presolve_system(labels, unit, Nc, keys, fixed), nvv;
+            units = units,
             localized_monomial_zeros = !toric_config.enabled)
         kept = sort(collect(setdiff(Set(1:nvv), Set(t[1] for t in trace))))
         if stats_only
@@ -2676,6 +2683,7 @@ function solve_pentagon(labels, unit, Nc)
                 strata_candidates = strata_candidates,
                 gauge_basis_source = gauge_basis_source))
     end
+    R, vars, U, gens = pentagon_system(labels, unit, Nc, keys, fixed)
     println(
         "pentagon: singular lex GB start (presolve=false, vars=",
         length(keys), ", gens=", length(gens), ")")
@@ -3634,11 +3642,16 @@ one pivot-zero equation. A constant contradiction is sufficient; no basis
 search or additional nonzero pivot assumption is introduced. Witness replay
 rebuilds that original stratum and every inverse independently.
 """
-function _localized_stratum_empty(path, labels, unit, Nc, keys, vars, generators,
+function _localized_stratum_empty(path, labels, unit, Nc, keys, generators,
                                   pivot, complement; progress = nothing)
     units = m1_unit_keys(keys)
+    sparse = [Presolve.sp_from_sparse_terms(zip(
+        Singular.exponent_vectors(g),
+        (Rational{BigInt}(Singular.QQ(c)) for c in Singular.coefficients(g))))
+        for g in generators]
+    push!(sparse, Presolve.variable(pivot).terms)
     red, trace, inconsistent, finished = _presolve_reduce(
-        vcat(generators, [vars[pivot]]), length(keys); units = units)
+        sparse, length(keys); units = units)
     finished || return nothing
     kept = sort!(collect(setdiff(Set(eachindex(keys)), Set(first.(trace)))))
     localized = _localized_presolve_system(red, trace, kept, length(keys), units;
@@ -3894,7 +3907,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
            hint === nothing
             progress === nothing || progress("stratum", "localized_start"; pivot = i)
             wref = _localized_stratum_empty(
-                wpath, labels, unit, Nc, keys, vars, gens, i, complement;
+                wpath, labels, unit, Nc, keys, gens, i, complement;
                 progress = (event, iteration, selected, basis_size, remaining; details...) ->
                     (progress === nothing ? nothing : progress(
                         "stratum_localized", event; pivot = i, iteration = iteration,

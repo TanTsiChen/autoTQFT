@@ -11,10 +11,10 @@
 # Internal representation is SPARSE monomials (sorted (var, pow) pairs): probe #2 on
 # R6_012 showed the dense-exponent-vector version pays O(nvars)=O(2979) on every term
 # hash/copy/compare, burning ~5s of wall clock PER ELIMINATION in the cascade phase --
-# the sparse form pays O(#vars in the monomial), typically <= 4.  The public boundary
-# stays on SparsePolys.SPoly (the witness-replay layer's audited primitives): dense in,
-# dense out, all sparse arithmetic private to this module and regression-gated on
-# R3_003 (identical reduction stats, identical certified solutions).
+# the sparse form pays O(#vars in the monomial), typically <= 4. Generator arithmetic
+# uses this same representation, so presolve need not first materialize an entire
+# native polynomial system. SparsePolys.SPoly remains an explicit conversion boundary
+# for consumers that need it; independent witness replay keeps its own arithmetic.
 #
 # Trust: committed exact arithmetic over Rational{BigInt} -- same tier as the checkers.
 # A nonzero-constant reduced generator flags inconsistency, but the EMPTY theorem is
@@ -86,6 +86,36 @@ function _pmul(a::SP, b::SP)
     end
     out
 end
+
+"""Arithmetic view of the existing sparse form for backend-generic generators.
+
+Operations never mutate their inputs: generator deduplication may retain a
+polynomial or share monomial keys. This is proposer arithmetic, not a new
+certificate checker or a different equation builder.
+"""
+struct Polynomial
+    terms::SP
+end
+
+Base.zero(::Type{Polynomial}) = Polynomial(SP())
+Base.one(::Type{Polynomial}) = Polynomial(SP(SM() => one(Q)))
+variable(i::Int) = Polynomial(SP(SM([(i, 1)]) => one(Q)))
+Base.iszero(p::Polynomial) = isempty(p.terms)
+Base.:(==)(a::Polynomial, b::Polynomial) = a.terms == b.terms
+Base.isequal(a::Polynomial, b::Polynomial) = isequal(a.terms, b.terms)
+Base.hash(p::Polynomial, h::UInt) = hash(p.terms, h)
+
+function _sum(a::Polynomial, b::Polynomial, sign::Int)
+    out = copy(a.terms)
+    for (m, c) in b.terms
+        _padd!(out, m, sign * c)
+    end
+    Polynomial(out)
+end
+
+Base.:+(a::Polynomial, b::Polynomial) = _sum(a, b, 1)
+Base.:-(a::Polynomial, b::Polynomial) = _sum(a, b, -1)
+Base.:*(a::Polynomial, b::Polynomial) = Polynomial(_pmul(a.terms, b.terms))
 
 function _ppow(p::SP, k::Int)
     k >= 0 || error("polynomial substitution requires a nonnegative power")

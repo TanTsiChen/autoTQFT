@@ -381,8 +381,10 @@ def main(argv=None):
         RECORD.retain(record, target / RECORD.FILE)
     else:
         record = RECORD.reopen(args.output / RECORD.FILE)
-    print(CI.canonical_json({"category_record": RECORD.FILE,
-                            "verification_outcome": record.outcome, "scope": record.scope}))
+    # Diagnostics are opaque text, not canonical mathematical identity values.
+    print(CI.source_bytes({"category_record": RECORD.FILE,
+                            "verification_outcome": record.outcome, "scope": record.scope,
+                            "checks": record.checks}).decode("ascii"))
     return 0 if record.outcome == "PROVED" else 2
 
 

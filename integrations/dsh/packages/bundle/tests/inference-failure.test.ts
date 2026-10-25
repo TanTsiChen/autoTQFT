@@ -13,6 +13,99 @@ afterEach(() => vi.unstubAllEnvs())
 
 const overload = 'Codex error: Our servers are currently overloaded. Please try again later.'
 
+it.each(['UNKNOWN', 'AUTH', 'QUOTA_EXCEEDED', 'INVALID_REQUEST', 'PI_AI_ERROR'])(
+  'keeps structured %s failures non-transient despite legacy-looking diagnostics', code => {
+    for (const message of [overload, 'WebSocket closed 1000']) {
+      const failure = { code, message, providerCode: 'unrecognized_code', requestId: 'req-fixture' }
+      expect(inferenceFailure(failure)).toMatchObject({ code, retryable: false,
+        provider_code: 'unrecognized_code', request_id: 'req-fixture' })
+      expect(inferenceFailure(failure).cause).toBeUndefined()
+      expect(numericalTurnOutcome('error', failure)).toBe('unavailable')
+    }
+  },
+)
+
+it.each([undefined, null, '', 'private diagnostic', 'code\n', 'code\r', 'bad\u0000code', 'x'.repeat(129), 503])(
+  'does not use malformed provider codes as permission for text fallback: %j', providerCode => {
+    const failure = { code: 'PI_AI_ERROR', message: overload, providerCode }
+    const retained = inferenceFailure(failure)
+    expect(retained.retryable).toBe(false)
+    expect(retained.cause).toBeUndefined()
+    expect(retained).not.toHaveProperty('provider_code')
+  },
+)
+
+it('retains bounded identifiers without making them retry authority', () => {
+  const failure = { code: 'SERVER', message: 'PRIVATE_BODY_CANARY',
+    providerCode: 'a'.repeat(128), requestId: 'b'.repeat(256), status: 503 }
+  expect(inferenceFailure(failure)).toMatchObject({ retryable: true,
+    provider_code: failure.providerCode, request_id: failure.requestId })
+  for (const requestId of ['', 'private data', 'req\n', 'req\r', 'bad\u0000id', 'x'.repeat(257)]) {
+    const retained = inferenceFailure({ ...failure, requestId })
+    expect(retained).not.toHaveProperty('request_id')
+    expect(JSON.stringify(retained)).not.toContain(failure.message)
+  }
+})
+
+it.each([
+  { code: 'SERVER', providerCode: 'server_error', retryable: true },
+  { code: 'AUTH', providerCode: 'authentication_error', retryable: false },
+  { code: 'UNKNOWN', providerCode: 'unrecognized_code', retryable: false },
+  { code: 'PI_AI_ERROR', providerCode: 'unrecognized_code', retryable: false },
+])('receives $code provider facts through file events, Worker manifests and Python', facts => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python) throw new Error('Set the qualified Python for both receiving contracts.')
+  const root = mkdtempSync(join(tmpdir(), 'provider-failure-'))
+  const config = join(root, 'grants.json')
+  writeFileSync(config, JSON.stringify({ workspace: root, read_paths: [] }))
+  vi.stubEnv('AUTOTQFT_RUN_ROOT', root)
+  vi.stubEnv('AUTOTQFT_FILE_CONFIG', config)
+  let onEvent: (session: unknown, event: unknown) => void
+  const ctx = { effect: vi.fn(), on: (_name: string, fn: typeof onEvent) => { onEvent = fn },
+    tools: { register: vi.fn() }, systemPrompt: { section: vi.fn() } }
+  const failure = { code: facts.code, providerCode: facts.providerCode, requestId: 'req-fixture', message: overload }
+  const retained = inferenceFailure(failure)
+  expect(retained.retryable).toBe(facts.retryable)
+  expect(numericalTurnOutcome('error', failure)).toBe(facts.retryable ? 'failed' : 'unavailable')
+  try {
+    apply(ctx as unknown as Context)
+    onEvent!(null, { type: 'turn/end', data: { reason: { kind: 'error', error: failure } } })
+    expect(JSON.parse(readFileSync(join(root, 'turn.json'), 'utf8'))).toEqual({ kind: 'error', ...retained })
+    execFileSync(python, ['-B', '-c', `
+import json,sys
+from pathlib import Path
+from autotqft.dshworker import Worker
+from autotqft.realization import research_invocation as inv
+from autotqft.search import programs
+root=Path(sys.argv[1]); record=json.loads(sys.argv[2])
+expected='research_pending' if record['retryable'] else 'host_unavailable'
+received=inv.returned(root,1,.05)
+assert received['status']==expected,received
+assert received['failure']=={'kind':'error',**record},received
+source=Path(programs.__file__).resolve().parents[4]
+manifest=json.loads((source/'integrations/dsh/contracts/examples/v4_s1_fake_provider.autotqft-dsh-run.json').read_bytes())
+record['recovery']='transient' if record['retryable'] else 'operator_action_required'
+manifest['body']['session'].update(turn_end_kind='error',inference_failure=record)
+manifest['body']['terminal']['state']='failed'
+worker=Worker('', 'finite-symmetry')
+validation=worker.dispatch('validate_run_manifest', {'manifest':manifest})
+assert validation['conforms'],validation
+(root/'turn.json').unlink()
+(root/'autotqft-dsh-run.json').write_text(json.dumps(manifest))
+received=inv.returned(root,1,.05)
+assert received['status']==expected,received
+assert received['failure']=={'kind':'error',**record},received
+for key,limit in [('provider_code',128),('request_id',256)]:
+ original=record[key]
+ for invalid in ['', 'private data', 'code'+chr(10), 'code'+chr(13), 'x'*(limit+1)]:
+  record[key]=invalid
+  assert not worker.dispatch('validate_run_manifest', {'manifest':manifest})['conforms'],(key,invalid)
+ record[key]=original
+`, root, JSON.stringify(retained)], { env: { ...process.env,
+      PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 it('retains an explicit unclassified service overload without inventing a status', () => {
   const failure = { code: 'PI_AI_ERROR', message: overload, providerRetryAfterMs: 120000 }
   expect(inferenceFailure(failure)).toEqual({ code: 'PI_AI_ERROR', status: undefined, retryable: true,

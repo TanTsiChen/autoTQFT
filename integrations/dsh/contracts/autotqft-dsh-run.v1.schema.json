@@ -753,6 +753,16 @@
          "type": "string",
          "minLength": 1
         },
+        "provider_code": {
+         "type": "string",
+         "maxLength": 128,
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*(?![\\s\\S])"
+        },
+        "request_id": {
+         "type": "string",
+         "maxLength": 256,
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*(?![\\s\\S])"
+        },
         "status": {
          "type": "integer",
          "minimum": 100,

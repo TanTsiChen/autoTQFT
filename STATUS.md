@@ -94,16 +94,32 @@ reviewed integration and supported-consumer deployment remain under #519.
 Separate receiver #539 and blind-numerical/comparison-owner #541 received
 independent composed-head review at `8b6e3d1fa` and `5abcf2a2f`, with 133 Python
 passes, five platform/optional skips and 72 DSH passes on the full composition.
-This Host descendant normally incorporates #549 at `13cefce69` and accepted
-main after #546; #539 follows it. Current integration review and adoption remain
-separate. These qualifications do not change existing scientific sources or deploy an external
-inference dependency.
+This receiver descendant normally incorporates #541 at `4c67e41b3`, #549
+at `13cefce69` and accepted main after #546. Files, Host and receiver code and
+tests retain their reviewed bytes. Current integration review and main adoption
+remain separate; earlier questions named superseded heads. The current complete
+composition passes 72 affected receiver controls, the TypeScript build and the
+full-chain selection. These qualifications do not change existing scientific
+sources or deploy an external inference dependency.
 Physical accounting #246, structured upstream
 inference errors #531 and the original premature-Worker diagnosis #514 retain
 their distinct limits. These issues do not invalidate unrelated received science.
 Original-context recovery #335 is closed at its received scope; the original
 directed numerical context and all twenty terminal commands retain their
 producing evidence. Recovery does not establish numerical scientific acceptance.
+
+The #531 receiver in PR #539 preserves bounded provider codes and request
+identifiers through file and Worker results. Explicit structured failures cannot
+acquire retry permission from the legacy diagnostic fallback. Nineteen controls
+expose the old behavior; the 64 inference and eight adjacent file controls also
+passed after integration with main `adb698ce8`. The current integration with
+main `0ab0a96e8` preserves the original implementation and test bytes; incoming
+coordination events retain their original contents through the ledger writer.
+Twenty-six actual SDK/adapter protocol cases also pass 78 composed receiving
+checks on the unchanged receiver, using a scoped event-context double. This
+does not establish native Session or live-provider deployment. The pinned runtime
+is unchanged. Independent review,
+supported upstream delivery and actual consumer adoption remain open.
 
 The [general-entry integration](docs/reports/fullchain-entry-receiving-2026-10-23.txt)
 is adopted through #496, combining reviewed #485/#489 method-choice guidance and

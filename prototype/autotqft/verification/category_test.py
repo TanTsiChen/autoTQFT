@@ -709,6 +709,47 @@ def check_fusion_data(**data):
 
 
 class CategoryCoreTest(unittest.TestCase):
+    def test_record_display_does_not_expand_original_payloads_or_parent(self):
+        parent = check(c2(braided=False), braided=False)
+        child = check(c2(), fusion_parent=parent)
+        wrong = c2()
+        wrong["R"]["x|x|1"] = {"rat": [2, 1]}
+        rejected = check(wrong)
+        unavailable = RECORD.CategoryRecord.build(raw=b"unparsed input" * 10000, braided=False,
+            checks=[dict(stage="intake", outcome="UNRESOLVED", detail="backend unavailable")],
+            runtime={}, sources={})
+        for record in (parent, child, rejected, unavailable):
+            with self.subTest(scope=record.scope, outcome=record.outcome):
+                original = record.raw
+                with mock.patch.object(RECORD.json, "loads", side_effect=AssertionError("display parsed evidence")), \
+                        mock.patch.object(RECORD, "_encoded_body", side_effect=AssertionError("display encoded evidence")):
+                    shown = repr(record)
+                    self.assertLess(len(shown), 256)
+                    self.assertIn(record.scope, shown)
+                    self.assertIn(record.outcome, shown)
+                    self.assertEqual(str(record), shown)
+                    self.assertLess(len(repr({"result": record})), 300)
+                self.assertEqual(record.raw, original)
+                reopened = RECORD.CategoryRecord.load(original)
+                self.assertEqual(reopened.checks, record.checks)
+                self.assertEqual(reopened.input_bytes, record.input_bytes)
+                self.assertEqual(repr(reopened), shown)
+        self.assertEqual(child.fusion_parent.raw, parent.raw)
+
+    def test_direct_check_display_keeps_diagnostics_without_native_sources(self):
+        result = direct(c2())
+        sources = {"kernel": b"OPAQUE_NATIVE_SOURCE" * 10000}
+        result.native_sources = sources
+        shown = repr(result)
+        self.assertLess(len(shown), 1024)
+        self.assertIn(result.scope, shown)
+        self.assertIn(result.outcome, shown)
+        for item in result.checks:
+            self.assertIn(item["stage"], shown)
+            self.assertIn(item["detail"], shown)
+        self.assertNotIn("OPAQUE_NATIVE_SOURCE", shown)
+        self.assertIs(result.native_sources, sources)
+
     def test_native_call_does_not_retain_intake_or_parent_json_trees(self):
         class Document(dict):
             pass

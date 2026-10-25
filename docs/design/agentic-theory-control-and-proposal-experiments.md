@@ -182,6 +182,56 @@ construction needs spherical fusion data ([Turaev--Virelizier,
 arXiv:1006.3501v5, Introduction](https://arxiv.org/abs/1006.3501v5)). An untrusted
 report does not discharge these extra hypotheses or certify its classifications.
 
+### Relating local results to the original question
+
+The theory contribution to [#561](https://github.com/TanTsiChen/autoTQFT/issues/561)
+is mathematical scope and theory-entry qualification, under
+[#555](https://github.com/TanTsiChen/autoTQFT/issues/555). It applies to existence,
+construction, completion, property, equivalence and theorem/method questions,
+not only new-category discovery. A solved auxiliary problem, valid partial
+finding or completed report can be useful without answering the supplied
+question. Conversely, continuing a difficult local calculation can be the most
+useful action; local work is not itself drift.
+
+At a consequential result, new essential assumption, substantial next
+calculation or proposed stopping point, use the existing research rationale or
+progress to connect:
+
+- the authorized mathematical question and the conclusion actually requested;
+- what the current result establishes, on which objects, assumptions and
+  domain, and what consequential uncertainty remains; and
+- what the next action can settle relative to a feasible alternative, followed
+  by that action or an explicit, reasoned stop/handoff.
+
+Use the [existing evidence distinctions](#mechanically-checkable-research-claims)
+to judge that connection. A restricted search failure is not a global
+obstruction. A complete category witness uses the ordinary category verifier
+and any separately requested property checks, not a proof that its search
+covered all possibilities. A necessary-condition obstruction needs its
+categorical implication; an applicable published theorem does not require wholesale Lean
+reproof. Preserve unresolved premises instead of silently strengthening the
+claim. Prior results inform the choice without making a route compulsory.
+
+This is guidance for consequential scientific decisions, not a new result
+schema, controller, per-tool form, timed reflection call or forced route
+switch. Execute already-decided deterministic work without model heartbeats.
+This does not remove stage-aware scientific review of long or quiet work when
+progress or an intervention opportunity warrants it. An unmet objective may
+remain unresolved; neither automatic continuation nor a
+time/storage threshold supplies its scientific disposition. Discovery-specific
+investment rules remain [below](#candidate-specific-method-research).
+
+Theory owns these mathematical distinctions, its existing role/tool guidance
+and actual-use qualification. The full-chain owner coordinates the common
+principle and shared entry changes; numerical and lattice owners determine
+their own applicable interpretation and information boundaries. This does not
+transfer #344 P&D, shared execution/PBS or other roles' implementation to theory.
+Inspect what the selected entry actually supplies before changing it: a design
+document, a discoverable `describe` response and a received runtime instruction
+are not interchangeable. Existing behavior may already suffice. Availability
+tests establish exposure, not scientific use; a proposed correction needs
+affected-path evidence of decisions and outcomes, not just matching prose.
+
 ## Candidate-specific method research
 
 Development allocation follows the

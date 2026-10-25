@@ -9,7 +9,7 @@ remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
 The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
-is implemented under #537, pending independent re-review and integration.
+is independently reviewed and merged through #542 at `77d094e65`, closing #537.
 It reuses exact Gram, ribbon and transparency checks and retains their results
 separately from the complete NF/NFR proof. True/false/unknown properties and their
 supplied-structure scopes produce queryable tags; unknown or negative properties
@@ -30,13 +30,16 @@ selected exposure from the independent theory package. Public native, adverse,
 cold-read and shared-consumer controls pass. A bounded live DSH delivery also
 passes original-evidence receiving, with a documented operator docstring edit
 and recovery; this does not qualify research efficiency or discovery. Independent
-review and integration remain pending. #519's arbitrary detached-descendant
+review and integration are complete through #520 at `9aa697575`.
+#519's arbitrary detached-descendant
 ownership is still a shared C obligation, not solved by a theory caller option.
 Re-review exposed #521's remaining cleanup-entry race and #522's C-backed input
 deadline failure. Their correction replaces cooperative signal unwinding with
 direct caller ownership of the retained Python and native processes; original
 proof scope, source binding and cold reads are unchanged. The affected deadline
-and confined-caller controls pass locally; independent re-review remains required.
+and confined-caller controls pass, including the independently reviewed
+cleanup-transition and C-backed input cases. This closes the theory caller repair,
+not arbitrary descendant ownership or shared-platform qualification.
 
 The common execution baseline includes the independently reviewed command-process
 sampling corrections, original identity-result separation, UTF-8 text delivery
@@ -1247,6 +1250,16 @@ advantage or a qualified verifier.
 
 ## Scientific state by lane
 
+The optional scalar pentagon presolve now uses the existing sparse arithmetic
+directly, avoiding full native polynomial materialization before elimination
+(#530). The [bounded qualification](docs/reports/theory-sparse-pentagon-presolve-2026-10-24.txt)
+passes exact ordered generator comparisons, complete positive solving and
+independent verification, and the full positive/negative C4 certificate
+regression. Public A1 level-8 preparation returns an explicit unresolved
+statistics-only result without the previous preparation failure. Independent
+review and publication remain pending. This is not a general completion result,
+whole-solve speedup or new high-multiplicity capability claim.
+
 ### Rapid LLM-compatible symmetry lane
 
 Generated methods use complete N/F or N/F/R profiles for scalar and matrix
@@ -1624,15 +1637,19 @@ jobs and deliveries. Actual file-owner controls cover remote blind reads,
 local target-aware comparison, comparison failure/CLI re-entry, and approved
 comparison transport replacement after a failed access probe. All 71 affected
 Host/grant controls pass after building the native launcher. Independent review
-of `55b75cfcf` found no actionable defects with 101 focused controls. Two actual
+of `55b75cfcf` found no actionable defects with 101 focused controls. Three actual
 remote numerical deliveries subsequently completed independent comparison and
 original lattice proposer decisions with unchanged reports, sources, grants and
-jobs. The new general inquiry selected a separate same-Hamiltonian continuation;
-this receiving does not establish a bulk phase or joint first-release acceptance.
-The current-main integration retains the reviewed Host implementation and
-passes the affected controls and full-chain development selection. Review of
-that integration head and main adoption remain pending. No solver, staging
-service or scheduling layer is introduced.
+jobs. Both new general inquiries selected distinct same-Hamiltonian followups:
+fixed-flux spatial growth and a state-reliability/geometry inquiry. Their original
+blind histories remain available, and numerical research owns concrete methods
+and command requirements. This receiving does not establish a bulk phase or
+joint first-release acceptance.
+Integration with main `adb698ce8` preserves the reviewed Host implementation
+and test bytes. The 101-control integration and full-chain selection remain
+bound to `7cf19e848`; current-head publication checks and independent receiving
+are separate. Main adoption remains pending. No solver, staging service or
+scheduling layer is introduced.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

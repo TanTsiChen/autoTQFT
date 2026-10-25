@@ -504,3 +504,155 @@ their existing owners; original DBs and historical receipts are unchanged.
 and publication, and joint release acceptance remain separate. Reassess the
 next substantive capability question instead of automatically extending the
 known rank-eleven elimination or expanding this method into a core solver.
+
+### Bounded continuation decision — 25 October
+
+After receiving main `9cf315fa391f`, a preparation-only Rep(H27) probe tested
+one possible next reduction. The 17 one-dimensional seed channels must be
+nonzero in a braiding. Cancelling only their common monomial factors changes
+24 equations; multiplying every reduced polynomial by its cancelled factor
+recovers the original exactly. The unique equation count falls from 1,723 to
+1,699, but all 26 variables remain and there are no affine-elimination rounds.
+The recorded complete probe takes 11.543 s; no ideal solver or native verifier
+is invoked. This is equivalence only on the stated nonzero-channel domain,
+not unrestricted ideal equivalence or a completed braiding calculation.
+
+Do not adopt this reduction or launch a longer solve on that evidence. It shows
+no demonstrated useful whole-path benefit; no maintained implementation or
+experimental solver mode is added. The known control does not become another
+required research campaign. #426, selected #352 duties and the next justified
+scientific capability question retain their separate completion criteria.
+
+### Scalar relations before matrix solving — 25 October
+
+The next selected question is not another factor cancellation or a longer
+unstructured solve: use necessarily nonzero one-dimensional R blocks to remove
+dependent unknowns. The new [experimental reduction](evidence/generator-braiding-2026-10-22/scalar_reduction.py)
+uses ordinary exact arithmetic, existing equation preparation/reconstruction
+and affine elimination. Equation preparation is now directly callable through
+`seed_search.prepare`; it no longer needs an intercepted solver to expose its
+mathematical output. The ordinary ideal-search method remains unchanged in
+scope. No maintained constructor, solver registry or acceptance path is added.
+
+For nonzero scalar variables, a binomial `a*x^u+b*x^v=0` gives
+`x^(u-v)=-b/a`. An exponent +1 or -1 determines that coordinate uniquely as a
+Laurent monomial in the others. Compose these substitutions and keep the exact
+lift. Clear only monomial factors in coordinates known nonzero; never divide
+by an individual entry of a higher-dimensional matrix. This is elementary
+Laurent-binomial algebra, not a new theorem; see
+[Eisenbud–Sturmfels, *Binomial Ideals*, Section 2](https://eisenbud.github.io/papers/pdfs/1996-002.pdf).
+This implementation does not implement their general ideal classification.
+
+The initial mixed-system implementation repeatedly expanded every matrix
+polynomial at each scalar pivot. A changed-basis control exposed that cost and
+was stopped before verification. The final implementation composes pivots on
+the scalar subsystem, then substitutes into the **entire original system once**.
+New scalar constraints obtained from mixed equations are still retained.
+Normalization computes one exact reciprocal per polynomial, not one per term.
+No external library is patched. The nonzero-domain lift and original scalar
+equations are checked exactly; finite adverse controls also compare solutions
+before and after substitution.
+
+On the known rank-11, multiplicity-three Rep(H27) input, with complete N/F but
+**no supplied R**, 26 seed coordinates include 17 nonzero scalar channels.
+Fourteen scalar coordinates are eliminated. The three remaining scalar
+coordinates satisfy equal-cube relations checked in the actual equations.
+All nine primitive-cube-root ratio branches are substituted into every pure
+scalar equation. Exact univariate GCDs, checked Bézout identities, divisibility
+and complete linear factor reconstruction give 27 scalar points. Substituting
+each point into every original equation leaves nine matrix variables; existing
+affine elimination solves them with no unknown or residual left. No general
+multivariate R-ideal solve is invoked. Missing ratio relations, a remaining
+positive-dimensional branch, unsplit roots or nonlinear matrix work explicitly
+decline this method; none becomes category nonexistence.
+
+The [actual consumers](evidence/generator-braiding-2026-10-22/scalar_reduction_test.py)
+cover both original coordinates with generator X1/copy 1 and a non-diagonal
+vertex-basis change with generator X2/copy 3:
+
+| Complete selected call | Original basis | Changed basis |
+| --- | ---: | ---: |
+| Original distinct necessary polynomials | 1,723 | 2,197 |
+| Complete candidate presentations | 27 | 27 |
+| Search/assembly elapsed | 42.708 s | 571.648 s |
+| Whole consumer, including proofs and cold reads | 102.683 s | 639.017 s |
+| Peak parent RSS | 267,255,808 B | 1,312,489,472 B |
+
+These are qualification observations, not a controlled speedup ratio or
+general cost bound. The focused regression suite ran alongside part of the
+changed-basis call; native-child peak is not separately measured. This denser
+consumer is now a known approximately eleven-minute workload, not a mandatory
+per-edit test or a reason to launch a still larger known-category study.
+
+For **each basis**, all 27 complete presentations, each with 2,408 F and 132 R
+entries, pass the independent native verifier. The original NF is proved once;
+each R proof is bound to that exact NF. Actual progress completes 64,881
+pentagon predicates once and 5,670 two-orientation hexagon predicates for each
+R. Each original record cold-exports identical complete N/F/R with subprocess
+creation forbidden. Both independently constructed symmetric and nonsymmetric
+references occur in the returned set. Doubling one nonzero scalar R produces
+a hexagon `DISPROVED` in both bases. No identity, unitarity or modularity
+conclusion is inferred from these checks.
+
+All **44 focused controls** pass, including 14 new tests for nonzero lifts,
+matrix zeros, all-scalar/zero-variable cases, mixed equations becoming scalar
+constraints, algebraic coefficients, complete root branches and unresolved
+cases. Earlier search/reconstruction controls retain their entire solution
+sets. Local launch mistakes (a wrong runtime variable and, on a later check,
+a relative project path) correctly returned `UNRESOLVED`. Reusing the qualified
+absolute environment corrected them; they are not mathematical refutations.
+The final foreground consumer explicitly uses the existing `new_session=False`
+for single and batch verification. Its repeated original-basis consumer passes
+all 27 positive/cold and adverse checks in 110.071 s; the unchanged changed-basis
+mathematics is not rerun for that caller option. No verifier implementation is
+changed by this experiment.
+The bounded common development gate, lifecycle inventory, ledger and incremental
+privacy checks pass. No full release battery or live-model trial is claimed.
+
+Replay with the configured exact runtime:
+
+```sh
+PYTHONPATH=prototype:docs/reports/evidence/generator-braiding-2026-10-22 \
+  "$AUTOTQFT_PYTHON" -B -m unittest scalar_reduction_test seed_search_test controls
+PYTHONPATH=prototype:docs/reports/evidence/generator-braiding-2026-10-22 \
+  "$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/scalar_reduction_test.py --consumer
+PYTHONPATH=prototype:docs/reports/evidence/generator-braiding-2026-10-22 \
+  "$AUTOTQFT_PYTHON" -B docs/reports/evidence/generator-braiding-2026-10-22/scalar_reduction_test.py --changed-basis-consumer
+```
+
+The public sources/report and compact local qualification outputs are retained;
+temporary proof copies are removed by the existing temporary-directory owner,
+including exceptional exit. No original DB, stopped pool, shared host or other
+session changes. The unit ends here: **27 fixed-basis
+presentations are not 27 inequivalent or new categories, UMTCs, or a general
+completion/classification algorithm.** The useful result is a completed
+nonzero-scalar/affine-matrix method case where earlier work stopped at seed
+constraints. Independent method review and any future trusted adoption are
+separate; neither another known-case expansion nor a new core route follows
+automatically. Remaining #426, #352 and joint-release duties keep their scope.
+
+The final local review adds an independent small-system algebraic control:
+adjoin `x_i*u_i=1` for every declared nonzero coordinate and compare the
+original polynomial ideal with the reduced equations plus their full lift.
+The ordinary Gröbner calculation does not reuse the experimental substitution
+or monomial normalization. All eighteen selected systems over the rationals
+and an exact quadratic field agree, including free coordinates, matrix zeros,
+inconsistent constraints and fully eliminated scalar systems. Two further
+controls preserve the surviving ratio branches when another branch is
+inconsistent, and retain a repeated nonzero root without retaining the excluded
+zero root. The complete focused selection now passes **47 tests in 23.841 s**.
+These controls strengthen the stated nonzero-domain qualification; they are
+not a general algorithm proof or an independent human review. No algorithm,
+native verifier or scientific input changed, so the earlier complete-category
+consumers remain applicable and were not rerun.
+
+Separated publication replay on shared base `9cf315fa391f` preserves the exact
+method/test source bytes from local `bd022a0c0`/`2eb98b4d6`, without the separate
+foreground CLI repair or unrelated coordination/storage work. All 47 focused
+tests pass again in 23.609 s. The original-basis complete consumer is also
+rerun: 27 native `PROVED` presentations, all original-NF-bound cold exports,
+both known references and the adverse `DISPROVED` control pass. Search takes
+45.497 s and the whole consumer 111.165 s; observed parent RSS is 281,804,800 B.
+Temporary duplicate proofs are removed. This is receiving qualification, not
+a speedup measurement; the unchanged eleven-minute changed-basis evidence
+retains its original source and is not repeated for the publication split.

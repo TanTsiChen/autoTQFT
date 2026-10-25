@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
-  "base_commit": "594d09223b140746bff96bb6b88f14d3ab1decda",
+  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
   "done": [
     "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
     "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
@@ -14,7 +14,8 @@
     "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
     "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
     "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition.",
-    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes."
+    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes.",
+    "Receive subsequently accepted main28459bb20 after552 with its claim-scoped theory research and coordination records unchanged. The runtime, integration and harness bytes remain identical to the already qualified repair; preserve both ledger histories through canonical replay."
   ],
   "remaining": [
     "Receive independent follow-up review of the repaired PR558 submission and complete acceptance under557. Real-agent adoption remains separate; this request does not authorize merging the PR into main.",

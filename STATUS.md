@@ -82,8 +82,9 @@ choice; no kernel, scheduler, evidence format or global process default changes.
 The [execution report](docs/reports/theory-execution-efficiency-2026-10-21.txt)
 records the two reproduced omissions, stop/deadline and actual native consumers,
 and a real native-phase stop with no surviving work or false proof. This is a
-bounded theory-caller repair under #519/#426, pending independent publication
-review; it does not close broader shared-platform or research-efficiency work.
+bounded theory-caller repair under #519/#426, independently reviewed and merged
+through #551 at `594d09223`; it does not close broader shared-platform or
+research-efficiency work.
 
 The common execution baseline includes per-command PBS placement, original-job
 recovery, text delivery and bounded inference recovery. Actual hosted concurrent
@@ -352,9 +353,21 @@ on the known rank-11/multiplicity-three nonsymmetric/non-diagonal control,
 through actual confinement, complete native verification, cold reading and
 recorded-source reuse. Thirty focused controls pass. Fewer supplied seeds do
 not imply a faster polynomial solve: the pair-only search variation is not
-adopted, and the rank-eleven solve remains unresolved. No maintained verifier,
-core API or downstream contract changes; independent review/publication and
-broader #426/#352 obligations remain separate.
+adopted. This increment was independently reviewed and merged through #515.
+No maintained verifier, core API or downstream contract changes.
+
+The [scalar-relation method](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
+now completes a selected rank-11/multiplicity-three braiding search from fixed
+N/F with no supplied R. Reversible nonzero-scalar elimination removes 14 of
+17 scalar unknowns; checked finite ratio branches and affine matrix elimination
+produce 27 complete presentations without a multivariate ideal solve. Original
+and non-diagonal bases each pass all native checks, original-NF-bound cold
+exports and an adverse R control. Forty-seven focused tests include independent
+localized-ideal comparisons. Independent reviews of #552 pass all 47 controls
+and the complete 27-candidate original-basis consumer; main adoption is pending.
+This remains an optional research method, not a maintained solver, proof of
+inequivalence/novelty/UMTC structure, general completion or controlled speedup.
+Broader #426/#352 duties stay separate.
 
 The separate [generator-first F reconstruction](docs/reports/theory-generator-pentagon-research-2026-10-19.md#isolated-method-publication--22-october-2026)
 is an experimental construction, not adoption of a reduced verifier.

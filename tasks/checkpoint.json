@@ -1,28 +1,24 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-SHARED-EXECUTION-OWNERSHIP-20261025",
+  "task": "T-SHARED-EXECUTION-FINALIZATION-519-20261025",
   "base_commit": "87895a1b261deb5b5c544d977bd19eff4ea6ce11",
   "done": [
-    "Receive the user-assigned shared execution session scope. Full-chain keeps scientific workflows, role exposure, comparison, feedback and research-history use; numerical and theory retain their scientific responsibilities.",
-    "Reconcile AGENTS, project continuity, architecture and the session agreement. Common local/PBS/runtime engineering has one complete delivery owner; shared changes still receive affected-consumer review.",
-    "Prepare a local three-side handoff with actual session identities, inherited full-chain identity, work-unit/source locators and scoped remaining execution duties. Update the existing full-chain continuity entry to point to it.",
-    "Independently read original PR563 head e352a9c91 against28459bb20 without editing its author source. No actionable static defect found in that diff; production Host/C and scientific instructions are unchanged.",
-    "Retain failed independent native qualification honestly. Quiet-control source stayed unchanged during the focused attempt. A separate unchanged-C startup control demonstrates restricted process enumeration failing during driver finalization; it does not establish the unique cause of the native assertion.",
-    "Retain local review and issue519 follow-up drafts because GitHub API access is unavailable. No published review, issue comment, approval or main adoption is claimed.",
-    "Apply the user efficiency constraint: one implementation owner per capability/failure, preserve active author integration/retesting, and reuse qualified evidence. The numerical owner is actively integrating and retesting PR563, so this session ends unsolicited parallel retesting and retains only its completed limited review.",
-    "Check current numerical and full-chain work before selecting a separate local C finalization-diagnostic unit under519. No competing local C edit is visible in the inspected sources; existing Linux/Files qualification and531 upstream work are reused. The bounded fix preserves observed native facts without expanding ownership support or repeating563."
+    "Receive the user-assigned shared execution role and its non-overlap rules in the preceding ownership commit. Inspect active numerical563 and full-chain work; no competing local C finalization edit is visible. Reuse accepted519 Linux/Files work and the existing531 upstream candidate.",
+    "Reproduce discarded native results before repair with actual subprocesses under denied final process enumeration: ordinary success, nonzero exit, signal exit and failed launch all lose the final record. Catch only OS/process-observation errors at finalization, retain prior result fields and record a separate finalization_error with interrupted status.",
+    "The two focused tests cover all four cases after repair; seven existing process-usage controls also pass. Public local inspection retains diagnostics and native usage, and unavailable inspection/admission still raises rather than assuming resource release. Cost completeness remains conservative.",
+    "An unmocked native submission in the current restricted environment executes exactly once and exits7; Files single-job/discovery and usage preserve its output, native code, usage and actual sysctl denial. The job remains interrupted and cost partial. This qualifies diagnostic receiving, not arbitrary process ownership or scientific behavior.",
+    "Ownership documentation is committed separately and received by fast-forward; no numerical driver, full-chain research workflow, scientific method, active source or campaign is edited.",
+    "Three existing Files consumer controls pass, including strict hosted serialization and incomplete-cost behavior. The bounded common selection passes with lifecycle, privacy self-test/scan and shared scientific/transport boundary checks. Author review confirms the only production edit is finalization exception preservation; native/Linux/confinement scope is unchanged."
   ],
   "remaining": [
-    "Receive and publish the ownership documentation through the normal authorized integration path; the user assignment is effective locally, but this branch is not adopted main.",
-    "PR563 stays with its numerical author for integration and validation. Re-enter only for an assigned independent review or a concrete uncovered consumer problem; no automatic final-head retest is queued here.",
-    "Carry the local519 observation into the separately owned finalization-diagnostic work unit. Remote publication remains pending; do not claim quiet-session qualification or platform ownership support from that repair.",
-    "Use531,514,346 and246 as inherited scope/dependency references. Select only a concrete non-overlapping execution unit after checking active owners and reusable implementations/qualification; do not start all residuals or repeat completed science."
+    "Publish the retained519 evidence and scoped repair through the authorized review/integration path when repository access is available. Remote publication, independent review and main adoption are not complete.",
+    "PR563 remains with its numerical owner. Existing platform ownership, confinement, PBS and scientific qualification retain their scopes; this diagnostic repair does not close519 or retest testset1/2."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Clarify task ownership and evidence reuse to prevent duplicate development and validation",
-    "expected_value": "Remove common execution implementation and delivery coordination from the full-chain scientific critical path without splitting coupled science or adding another controller.",
-    "alternative": "Starting another platform qualification or provider migration without an actual supported consumer would add work before resolving ownership.",
-    "ending_condition": "The shared handoff and active agreement distinguish inherited scope, assigned work, active author deliveries and retained observations; duplicate PR563 retesting is removed from this session queue.",
-    "boundary": "Ownership documentation and read-only runtime receiving. Author branches, production runtime, frozen scientific sources and active research choices are preserved."
+    "selected_unit": "Preserve already observed native command results when final process observation fails",
+    "expected_value": "Retain cause, native exit and measured usage for direct and Files-hosted research diagnosis, avoiding ambiguous unfinished records and unnecessary reruns.",
+    "alternative": "Parallel563 retesting or another531 patch would duplicate active or completed work; expanding macOS ownership has no selected deployment requirement here.",
+    "ending_condition": "Native facts and earlier errors survive finalization denial, no release or success is inferred, actual subprocess and consumer checks pass, and a scoped reviewable source/handoff is retained.",
+    "boundary": "Common local C finalization only; group/owner liveness, admission, stop, retry, cost-completeness policy and scientific consumers remain semantically unchanged."
   }
 }

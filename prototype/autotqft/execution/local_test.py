@@ -1072,5 +1072,80 @@ class LocalCommandTest(unittest.TestCase):
         self.assertEqual((job/'output.log').read_text(),'science\n')
 
 
+class LocalFinalizationTest(unittest.TestCase):
+    def drive_with_unavailable_observation(self, code, *, missing_cwd=False):
+        with tempfile.TemporaryDirectory(prefix='autotqft-finalization-') as directory:
+            root = Path(directory)
+            pool = local.configure(root/'pool', memory_bytes=100, threads=2)
+            job = pool/'jobs'/'command'
+            job.mkdir()
+            # A submitted working directory can disappear before admission.
+            cwd = root/'missing' if missing_cwd else root
+            local._write(job/'request.json', dict(command=[sys.executable, '-c', code],
+                cwd=str(cwd), env={}, memory_bytes=60, threads=1))
+            local._write(job/'state.json', dict(status='waiting', submitted_at=time.time()))
+            # Run the actual driver and command in a new session. Only deny
+            # process enumeration at finalization; no liveness check is waived.
+            error = ('psutil.AccessDenied(msg="final observation denied")' if missing_cwd
+                     else 'PermissionError("final observation denied")')
+            driver = ('import runpy,sys,psutil\nfrom pathlib import Path\n'
+                      'from unittest.mock import patch\n'
+                      'source=sys.argv.pop(1)\nsys.path.insert(0,str(Path(source).parent))\n'
+                      'with patch("psutil.pids",side_effect='+error+'):\n'
+                      '    runpy.run_path(source,run_name="__main__")\n')
+            result = subprocess.run([sys.executable, '-B', '-c', driver,
+                str(Path(local.__file__).resolve()), json.dumps(os.environ.get('LC_CTYPE')), str(job)],
+                start_new_session=True, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            state_bytes = (job/'state.json').read_bytes()
+            state = json.loads(state_bytes)
+            self.assertEqual(state['status'], 'interrupted')
+            self.assertIn('final observation denied', state['finalization_error'])
+            self.assertGreaterEqual(state['finished_at'], state['submitted_at'])
+            self.assertEqual(local._read(pool/'active.json'), [job.name])
+            # An unavailable later observation still refuses to infer release.
+            with patch.object(local, '_group_alive', side_effect=PermissionError('still unavailable')):
+                with self.assertRaisesRegex(PermissionError, 'still unavailable'):
+                    local.inspect(job)
+                with self.assertRaisesRegex(PermissionError, 'still unavailable'):
+                    local._occupied(pool)
+            self.assertEqual((job/'state.json').read_bytes(), state_bytes)
+            observed = local.inspect(job)
+            self.assertEqual(observed['status'], 'interrupted')
+            self.assertFalse(observed['driver_alive'])
+            self.assertFalse(observed['resources_held'])
+            self.assertEqual(observed['finalization_error'], state['finalization_error'])
+            # Retaining measured facts does not upgrade cost completeness.
+            self.assertFalse(observed['cost']['command_finished'])
+            self.assertFalse(observed['cost']['elapsed_complete'])
+            return state, observed, (job/'output.log').read_text()
+
+    def test_native_exit_and_usage_survive_final_observation_failure(self):
+        for code, ending in ((0, 'sys.exit(0)'), (7, 'sys.exit(7)'),
+                             (-signal.SIGTERM, 'os.kill(os.getpid(),signal.SIGTERM)')):
+            with self.subTest(returncode=code):
+                state, observed, output = self.drive_with_unavailable_observation(
+                    'import os,signal,sys;print("payload ran",flush=True);'+ending)
+                self.assertEqual(output, 'payload ran\n')
+                self.assertEqual(state['returncode'], code)
+                self.assertEqual(observed['returncode'], code)
+                self.assertNotIn('execution_error', state)
+                self.assertGreater(state['usage']['elapsed_seconds'], 0)
+                for key in ('user_cpu_seconds', 'system_cpu_seconds', 'max_rss_bytes'):
+                    self.assertGreaterEqual(state['usage'][key], 0)
+                self.assertEqual(observed['usage'], state['usage'])
+                self.assertEqual(observed['cost']['elapsed_seconds'], state['usage']['elapsed_seconds'])
+
+    def test_launch_error_survives_separate_final_observation_failure(self):
+        state, observed, output = self.drive_with_unavailable_observation(
+            'print("must not run")', missing_cwd=True)
+        self.assertEqual(output, '')
+        self.assertIn('missing', state['execution_error'])
+        self.assertEqual(observed['execution_error'], state['execution_error'])
+        self.assertNotIn('returncode', state)
+        self.assertNotIn('usage', state)
+        self.assertIsNone(observed['cost']['elapsed_seconds'])
+
+
 if __name__ == '__main__':
     unittest.main()

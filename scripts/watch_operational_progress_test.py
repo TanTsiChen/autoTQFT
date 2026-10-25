@@ -7,6 +7,8 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 from unittest.mock import patch
 
@@ -42,6 +44,105 @@ def _reject(raw: bytes) -> None:
     except WATCH.OperationalProgressRejected:
         return
     raise AssertionError("progress reader accepted a malformed event")
+
+
+def check_emitter_receiving() -> None:
+    from autotqft.search.execution import emit_progress
+
+    messages = (
+        ("ASCII operation", "ASCII operation"),
+        ("caf\u00e9", "caf\u00e9"),
+        ("operation e\u0301", "operation e\u0301"),
+        ("\U0001f600", "\U0001f600"),
+        ("high \ud800 low \udcff", r"high \ud800 low \udcff"),
+        ('line\n\x1b[2J "quoted"', r'line\x0a\x1b[2J "quoted"'),
+    )
+    stream = io.StringIO()
+    expected = []
+    with contextlib.redirect_stderr(stream):
+        for message, display in messages:
+            for state in ("STARTED", "RETURNED", "FAILED"):
+                emit_progress("TEST", state, message)
+                expected.append((message, display, state))
+    raw = stream.getvalue().encode("utf-8")
+    lines = raw.splitlines(keepends=True)
+    assert len(lines) == len(expected)
+    events = []
+    for line, (message, _, state) in zip(lines, expected):
+        event = WATCH.parse_event(line)
+        assert event["message"] == message
+        assert event["state"] == state
+        assert all(event[field] is False for field in WATCH._FALSE_AUTHORITIES)
+        events.append(event)
+    assert WATCH._events(raw) == (events, False)
+
+    with tempfile.TemporaryDirectory(prefix="autotqft-progress-text-") as temporary:
+        path = os.path.join(temporary, "progress.log")
+        # A partial Unicode escape is still an incomplete line, not an event.
+        split = raw.index(b"\\u") + 3
+        with open(path, "wb") as handle:
+            handle.write(raw[:split])
+        tail = WATCH._Tail(path)
+        observed = tail.read_complete_lines()
+        with open(path, "ab") as handle:
+            handle.write(raw[split:])
+        observed.extend(tail.read_complete_lines())
+        assert observed == lines
+        result = subprocess.run(
+            [sys.executable, "-B", WATCH.__file__, path],
+            capture_output=True, timeout=20,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:strict"})
+        assert result.returncode == 0, result.stderr
+        assert result.stderr == b"", result.stderr
+        rendered = result.stdout.decode("utf-8").splitlines()
+        assert len(rendered) == len(expected), result.stdout
+        for line, (_, display, state) in zip(rendered, expected):
+            assert "TEST " + state in line
+            assert "message=" + display + " source=" in line
+        assert b"\x1b" not in result.stdout
+        analysis = WATCH.analyze_file(path)
+        assert analysis["source_event_count"] == len(expected)
+        assert analysis["native_observation_count"] == 0
+        assert analysis["process_liveness_inferred"] is False
+        assert analysis["standalone_authority"] is False
+        with open(path, "rb") as handle:
+            assert handle.read() == raw
+    print("progress_emitter_receiving=PASS events=18 text=lossless display=escaped "
+          "cli=true offline=true original_bytes=unchanged")
+
+
+def check_json_contract() -> None:
+    event = json.loads(_raw(message="caf\u00e9 e\u0301", metadata={"ratio": 0.25},
+                            elapsed_nanoseconds=2**80))
+    for ensure_ascii in (False, True):
+        # Progress has a value contract, not a sorted/canonical byte identity.
+        raw = json.dumps(event, ensure_ascii=ensure_ascii).encode("utf-8")
+        assert WATCH.parse_event(raw + b"\n") == event
+        assert WATCH.parse_event(WATCH.PREFIX + raw + b"\n") == event
+    raw = _raw(message="plain")
+    malformed = (
+        raw.replace(b'"plain"', b'"\xff"'),
+        raw.replace(b'"plain"', b'"unterminated'),
+        raw[:-1] + b',"lane":"duplicate"}',
+        raw[:-1] + b',"la\\u006ee":"duplicate"}',
+        raw[:-1] + b',"metadata":{"x":1,"x":2}}',
+        *(raw.replace(b'"plain"', token) for token in
+          (b"NaN", b"Infinity", b"-Infinity", b"1e400", b"-1e400")),
+    )
+    for payload in malformed:
+        _reject(WATCH.PREFIX + payload + b"\n")
+    for payload in (b"null", b"[]", b"true"):
+        _reject(WATCH.PREFIX + payload + b"\n")
+    for field in WATCH._FALSE_AUTHORITIES:
+        for value in (True, 0, "false"):
+            _reject(_raw(**{field: value}) + b"\n")
+    for field in ("unit_ordinal", "unit_count", "elapsed_nanoseconds"):
+        _reject(_raw(**{field: 1.0}) + b"\n")
+    # A mixed transcript's ordinary summary remains a non-event, even when
+    # its original diagnostic text needs escaping.
+    assert WATCH.parse_event(b'{"checks":{"detail":"\\udcff"}}\n') is None
+    print("progress_json_contract=PASS encodings=equivalent numbers=finite "
+          "duplicates=rejected malformed=rejected")
 
 
 def _native_event(ordinal: int, queue: int) -> bytes:
@@ -200,6 +301,8 @@ def check_analysis() -> int:
 
 
 def main() -> int:
+    check_emitter_receiving()
+    check_json_contract()
     raw = _raw()
     event = WATCH.parse_event(WATCH.PREFIX + raw + b"\n")
     assert event is not None
@@ -318,7 +421,7 @@ def main() -> int:
     _reject(json.dumps(
         nan_event, ensure_ascii=False, sort_keys=True,
         separators=(",", ":")).encode("utf-8") + b"\n")
-    _reject(b'{"message":"\\ud800"}\n')
+    _reject(WATCH.PREFIX + b'{"message":"\\ud800"}\n')
     duplicate = raw[:-1] + b',"lane":"second"}\n'
     _reject(duplicate)
 
@@ -832,7 +935,7 @@ def main() -> int:
 
     check_analysis()
     print(
-        "watch_operational_progress_test=PASS canonical=true "
+        "watch_operational_progress_test=PASS ordinary_json=true "
         "duplicate=false authority=false partial_tail=deferred "
         "singular_partial_stream=observable_non_event "
         "late_discovery=true standard_basenames=true "

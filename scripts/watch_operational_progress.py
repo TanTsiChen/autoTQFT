@@ -2,7 +2,7 @@
 """Render verdict-inert scientific progress in a visible terminal.
 
 This reader does not launch, supervise, resume, validate, or stop scientific
-work.  It accepts complete canonical JSON lines from an operational sidecar or
+work.  It accepts complete ordinary JSON lines from an operational sidecar or
 ``AUTOTQFT_PROGRESS ``-prefixed stderr transcript.  A truncated final line is
 retained until more bytes arrive and is never interpreted as an event.  With
 ``--singular-trends``, a recognisable unterminated Singular native-protocol
@@ -35,6 +35,7 @@ if _PROTOTYPE not in sys.path:
     sys.path.insert(0, _PROTOTYPE)
 
 from autotqft.backends import singular_progress as SINGULAR_TELEMETRY
+from autotqft.evidence import exact_json as JSON
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "
@@ -70,45 +71,6 @@ class OperationalProgressRejected(ValueError):
     """One display event is malformed or could overstate its authority."""
 
 
-def loads_exact_json_bytes(raw: bytes) -> dict[str, Any]:
-    """Parse one canonical UTF-8 JSON object with unique keys."""
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise OperationalProgressRejected(
-                    "progress event repeats a JSON field")
-            result[key] = value
-        return result
-
-    def reject_constant(value):
-        raise OperationalProgressRejected(
-            "progress event uses a non-finite JSON constant: " + value)
-
-    try:
-        text = raw.decode("utf-8")
-        document = json.loads(
-            text, object_pairs_hook=unique, parse_constant=reject_constant)
-    except OperationalProgressRejected:
-        raise
-    except (UnicodeDecodeError, json.JSONDecodeError, TypeError) as exc:
-        raise OperationalProgressRejected(
-            "progress event is not exact UTF-8 JSON") from exc
-    if type(document) is not dict:
-        raise OperationalProgressRejected("progress event is not an object")
-    try:
-        canonical = json.dumps(
-            document, allow_nan=False, ensure_ascii=False, sort_keys=True,
-            separators=(",", ":")).encode("utf-8")
-    except (TypeError, ValueError, UnicodeEncodeError) as exc:
-        raise OperationalProgressRejected(
-            "progress event cannot be canonical UTF-8 JSON") from exc
-    if canonical != raw:
-        raise OperationalProgressRejected(
-            "progress event is not canonical JSON")
-    return document
-
-
 def parse_event(raw_line: bytes) -> dict[str, Any] | None:
     """Parse one complete line; unrelated stderr text is ignored."""
     if not raw_line.endswith(b"\n"):
@@ -119,7 +81,14 @@ def parse_event(raw_line: bytes) -> dict[str, Any] | None:
         payload = payload[len(PREFIX):]
     elif not payload.startswith(b"{"):
         return None
-    document = loads_exact_json_bytes(payload)
+    # Progress is ordinary descriptive data, not a mathematical byte identity.
+    # Decode once; validate its typed counters and non-authority below.
+    try:
+        document = JSON.loads_source_json(payload, "progress event", allow_float=True)
+    except ValueError as exc:
+        raise OperationalProgressRejected(str(exc)) from exc
+    if type(document) is not dict:
+        raise OperationalProgressRejected("progress event is not an object")
     required = {
         "schema", "lane", "context", "phase", "unit_kind", "unit_id",
         "unit_ordinal", "unit_count", "state", *_FALSE_AUTHORITIES,

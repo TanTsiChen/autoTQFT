@@ -53,10 +53,12 @@ count as a proved distinct class or novelty.
 
 The optional theory property supplement (#537) keeps unitarizability, supplied
 ribbon compatibility and braided degeneracy separate from general NF/NFR
-admission. Qualify that bounded direct assess/retain/read path first; any TQFT
-interpreter/category-input consumption follows in separate issue/PR #538 with
-theory semantic review and full-chain receiving. Do not turn either step into
-exhaustive refinement search or a new FC/BFC admission requirement.
+admission. Its bounded direct assess/retain/read path is adopted through #542.
+The separate #538 interpreter/category-input increment is adopted through #544,
+after direct and actual lattice-role receiving, independent correction reviews
+and theory semantic co-review of conditional predicate reuse.
+Do not turn either step into exhaustive refinement search or a new FC/BFC
+admission requirement.
 
 Symmetry/structured construction and bounded enumeration are complementary
 coordinates; LLM, deterministic, literature-informed and human proposals are
@@ -493,22 +495,82 @@ pointed interpretation without reopening numerical implementation. The
 
 ## Parallel category-to-lattice development
 
-PRs #41 and #42 publish the theory/full-chain receiving and finite ED P1
-qualification separately. The [publication review](reports/fullchain-publication-baseline-2026-09-16.md)
-records their exact heads and the distinct open-research and known-model E2E
-outcomes. Continue useful lattice construction and consequential experience
-reuse under the priorities below. PR #39's original author history is preserved. The
-[subsequent scientific review](reports/symbolic-closeout-review-2026-09-15.md)
-retires its dedicated fixed-field producer and receives optional mathematical
-research through the existing lattice research and check interfaces.
+Full-chain development prioritizes useful general interacting-lattice search
+through the existing construction/check/study/comparison/decision loop. Known
+verified categories and qualified execution routes are sufficient to start new
+inquiries while independent numerical and theory capability work continues.
+The [publication baseline](reports/fullchain-publication-baseline-2026-09-16.md),
+[symbolic receiving](reports/symbolic-closeout-review-2026-09-15.md) and
+[precision correction](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
+retain their producing scopes; they are not uncompleted publication prerequisites.
 
-The [PR #64 precision receiving](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
-closes reproduced coordinate-conditioning failures in the existing numerical
-consumers. Publish and independently review that repair before the next
-consequential lattice research allocation. Newer native-permutation and
-relative-twist capabilities remain a separate numerical delivery; preserve this
-shared precision correction when receiving them. Do not enlarge the repair
-into another framework or repeat already answered physical controls.
+The full-chain milestone covers its owned construction, independent-check,
+blind-input, interpretation/comparison, feedback and common execution consumers.
+Theory retains category mathematics and scientific co-review; numerical methods
+retains solvers, state/manifold preparation, MES and measurements. Receiving those
+deliveries does not transfer their development queues. The current seventeen-input
+[numerical release criterion](#first-release-benchmark-and-publication-boundary)
+and theory's [first matrix research release](#first-matrix-research-release) remain
+separate parts of joint acceptance. A completed full-chain development unit,
+an honest unresolved study or passing CI does not establish the whole release.
+
+Advance two full-chain objectives concurrently: develop general proposal,
+construction and search capabilities, and consume scientifically valuable
+candidates. Real candidate studies test the common loop and guide useful tool
+improvements. Prioritize a candidate's next discriminating question from its
+evidence, uncertainty, expected information and alternatives; elapsed investment
+or historical inclusion alone does not select more computation. Reuse matching
+Hamiltonian/condition evidence across histories while keeping distinct physical
+mechanisms and research questions available.
+
+At work-unit checkpoints and before choosing or launching a numerical inquiry,
+apply the [incremental receiving boundary](FULLCHAIN_PARALLEL_WORK.md#incremental-numerical-receiving-and-adoption).
+Use qualified owner updates where they answer an actual candidate's gap; keep
+diagnostic proposals and still-pending qualifications explicit. A complete
+numerical development goal is not a prerequisite to using an accepted delivery.
+
+Select work in this order, with candidate studies, affected-route repairs and
+other-owner receiving in parallel rather than as a whole-repository serial queue:
+
+1. Pursue distinct new construction questions and deepen selected valuable
+   candidates using shared historical results, failures and experimental methods
+   when relevant. Complete comparison and original-proposer receiving for
+   delivered results before duplicating their calculations. At each scientific
+   checkpoint
+   compare the information expected from continuing with useful alternatives.
+   More computation can be justified; uniformly smaller budgets, process counts
+   and stored methods do not establish efficient search or consequential reuse.
+   Existing retrieval and role interfaces support this work. Add general tools
+   only for a demonstrated scientific or execution need, without a new controller.
+2. Repair reproducible shared defects on their affected paths and adopt reviewed
+   capabilities in new callers. #519 retains the actual confined-consumer
+   completion repair and deployment adoption; #531 retains supported upstream
+   error preservation. #540 retains separate blind/comparison-owner integration.
+   #514 retains its scoped diagnosis. The remaining exclusive-placement check in #346 does
+   not block ordinary shared searches or justify whole-node reservation.
+3. Receive numerical state/manifold/measurement improvements and their actual
+   comparison/feedback consequences. The seventeen-input numerical package has
+   scoped receiving, with feedback-assisted 208-B distinguished from the sixteen
+   original-inquiry acceptances; #136 retains joint release. The bounded #328 positive
+   qualification and distinct transfer are now received; preserve their original
+   source and finite scope rather than automatically requiring another larger
+   solve. Numerical owns algorithms,
+   method selection and state quality; full-chain owns the input, execution and
+   consumer boundaries. Co-review #545's original-question and stopping diagnosis
+   at that boundary before adopting any proposed guidance repair. No fixed
+   ED-first or compulsory DMRG route is introduced.
+4. Receive the concrete theory-owned bridge review under #336 where that
+   correspondence is used. Explicit interpretation and finite consequences are
+   already received; missing broader classification does not prevent exploratory
+   construction or make a general fusion/braided category a modular bulk target.
+5. Complete defensible historical dispositions and missing original consequences
+   under #333. Historical products are evidence, methods and possible consumers,
+   not an automatically renewed experiment queue. A further calculation needs
+   its own scientific value and ending condition; preserve unresolved questions.
+
+The earlier finite #462/#464/#326/#327/#495 and one-method #298 obligations remain
+closed at their accepted scopes. The [current #336 reconciliation](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
+distinguishes qualified finite reuse from unqualified broad autonomous selection.
 
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
@@ -597,7 +659,7 @@ improvements follow reviewed acceptance, not a permanent interface freeze.
 | C / P0, minimal local job tool qualified | Preserve usable allocation, observation and durable execution | The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md) qualifies explicit CPU/memory admission, private resident-memory credit, deferred requests, independent job lifetime, controls and unchanged collection through the shared consumers. Agents/harnesses own reviews and drivers or existing batch backends own cross-job dependencies. Future behavior needs qualification for its actual workload; a generic scheduler or inference service is not a pending milestone. |
 | D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
-| F / P1 physical-evidence milestone; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
+| F / P1 physical-evidence milestone; can use retained candidates | Obtain and assess scientifically useful finite evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using applicable qualified local/correlation/entropy and modular evidence. ES/counting is outside first-release standard measurements. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
 | G / first P0 research connection complete; broader research and measurements remain | Improve research and discriminating measurements | The [open research episode](reports/open-lattice-research-and-scoped-stop-2026-09-09.md) connects arXiv retrieval and confined diagnostics, retains a pre-submission stop and independently checks its scoped mechanism failure. Use that criticism to investigate a different mechanism/constraint and qualify generality incrementally. Further tools follow actual gaps. Applicable TEE, modular/chiral routes and target-aware raw-state reanalysis retain their separate prerequisites and later measurement scope. |
 
 The [post-qualification capability audit](reports/fullchain-post-qualification-capability-audit-2026-09-13.md)
@@ -766,10 +828,12 @@ The [explicit-scope handoff](reports/theory-interpretation-scope-2026-10-23.md)
 removes implicit interpretation from fresh category-run preparation. Direct
 mathematical callers select a profile; existing subject-bound interpretations
 remain reusable. The finite pointed-fermionic comparison in #495 is adopted
-through #498/#502. Next, #336 requires actual general-category construction
-choices and consequences. Physical comparison and original-proposer
-receiving #464/#462 are closed at their demonstrated finite scopes. These duties neither restrict theory to UMTCs nor
-require a general category classifier or complete spin-TQFT reconstruction.
+through #498/#502; finite #495/#464/#462 receiving is closed. The original
+category-driven construction consequences are received under #336, whose concrete
+remaining bridge co-review applies to the dependent rank-11 inquiry. Broader
+construction and method-selection usefulness is continuing research. These duties
+neither restrict theory to UMTCs nor require a general category classifier or
+complete spin-TQFT reconstruction.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.
@@ -1143,15 +1207,18 @@ bounded issues does not qualify every model, larger state space or autonomous
 choice. Do not rebuild those tools or repeat completed large calculations merely
 because an older report calls them unfinished.
 
-The next units follow the unresolved observation in the current testset-1/2
-trajectories. These are evaluator-selected development subjects, not model
-names, expected answers or successful recipes for the numerical runtime:
+The final seventeen-input package has received its finite scientific scope,
+including applicable conditional relative-spin evidence for 102/209. Preserve
+the original versus feedback-assisted outcomes. Next units follow demonstrated
+remaining capability questions and actual candidate needs; limitations in a
+completed report do not all become mandatory release work. The subjects below
+belong to developer evaluation, not answers or recipes for numerical roles:
 
 | Priority | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / state and low-space evidence | Numerical owns the larger-manifold question in #328, including current set-2/210. Receive the already executed ED/native-MPS comparisons before selecting more work. Distinguish accurate rays, independent directions, relevant symmetry coverage and an exterior gap. | A useful qualified space or a concrete diagnosed limitation, with the next experiment chosen by the numerical agent from evidence. Increasing bond dimension, sweep count or size without a discriminating question is not completion. Carry actual limitations to the comparison owner. |
-| 1 / MES and S after adequate state evidence | Use difficult current set-2 cases, including 205/207, to distinguish insufficient state/space quality from cut, entropy-objective or search-domain limitations. The 207 fixed-state control already demonstrates that the chosen search domain can change the returned basis and S; it does not qualify autonomous domain selection. | Exercise the existing tools in focused, target-blind agent inquiries, independently check complex matrices/rays and transfer useful behavior to a distinct affected input. Change tools or guidance only for a reproduced deficiency. A more favorable reference match alone does not justify a method. |
-| 2 / applicable reference T and interpretation | Qualify required T under the [first-release criterion](#first-release-benchmark-and-publication-boundary), using the corresponding reference's actual observable and conventions. Current references extract T for 102 and 209. #293 supplies a finite method control, not automatic acceptance of either benchmark. Resolve #442's reference correspondence only with additional discriminating evidence; do not retune the Hamiltonian to fit a matrix. | Separate S, relative spins, mixed modular actions, vacuum/direction choices and common framing phase. Receive the actual target-aware comparison. An unavailable tested path leaves the required extraction open without refuting supported intrinsic order. |
+| 1 / original-question reassessment | Numerical owns #545's diagnosis of within-inquiry scientific judgment; full-chain co-reviews caller scope and receiving. Prioritize the affected stopping decisions with successful adaptive and conventional-stop controls. Retained-record interpretation alone does not qualify autonomous computational follow-through. | Distinguish context, supplied scope, interpretation and actual tool gaps before adopting a repair. Test consequential investigation and reassessment, or a justified finite stop, without requiring a prescribed size, solver, phase or ideal matrix. |
+| 1 / state and measurement capability for selected candidates | The [bounded #328 receiving](reports/fullchain-manifold-receiving-2026-10-25.txt) accepts original 30-spin preparation, useful conditional S and distinct 206 transfer. Select further preparation, coverage or MES work where an actual candidate's question requires it. The 207 fixed-state control distinguishes search-domain choice from state error; it does not qualify all autonomous choices. | Reuse qualified states and measurements where applicable. Distinguish precision, relevant low-space coverage, exterior gap, cut applicability and search-domain effects. Change tools or guidance for demonstrated deficiencies and retain the actual affected-consumer evidence. Unresolved original 36-spin preparation is not automatically the next task. |
+| 2 / applicable T and interpretation transfer | Preserve the final package's scoped 102/209 receiving and #293's distinct finite method control. Apply the [first-release criterion](#first-release-benchmark-and-publication-boundary) to the actual observable and conventions. #442's separate correspondence question needs discriminating evidence; do not retune the Hamiltonian to fit a matrix. | Carry vacuum, attachment, direction and framing alternatives into actual comparisons. New candidates need their own applicability assessment; prior conditional relative-spin receiving does not qualify universal T extraction. |
 | 2 / practical execution and research efficiency | Shared execution owns remaining #346/#246 placement and physical-accounting duties; numerics supplies actual affected commands and useful trajectory/cost observations. #236/#248/#400 are closed at their received scopes, and #251 is closed without merge. | No duplicate submission, estimate-based scientific refusal or forced method switch. The agent chooses scientific work/concurrency; C observes eligible nodes, checks declared occupation and preserves original jobs. An operational pause is not a phase conclusion. |
 | 3 / integrated acceptance | #136 evaluates all current testset-1/2 inputs, using the required evidence below and actual numerical/comparison/feedback consumers. Full-chain owns their integration; numerical owns state/measurement and trajectory receiving. Historical proposer coverage under #333 is a distinct full-chain obligation. | Record every required case's achieved scope and remaining gap. A completed episode or a justified unresolved answer does not discharge a missing positive extraction. Reuse compatible evidence; changes to relevant behavior require fresh affected validation before integrated acceptance. |
 

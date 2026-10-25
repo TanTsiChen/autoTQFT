@@ -1,18 +1,19 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-PROVIDER-FACTS-531-20261024",
-  "base_commit": "adb698ce837a59aa99e4b20f52915c8edc9bea08",
+  "base_commit": "0ab0a96e8b59ee28cf3219e2e67bf83f5856fd7b",
   "done": [
-    "Integrated current main, including independently reviewed and merged #542/#543, into the existing #539 receiver branch. The receiver implementation, schema, tests and operation guidance remain byte-identical to publication 02030af22.",
-    "Resolved the only merge conflict through the canonical ledger writer: retain the entire first-parent byte prefix and replay all eight incoming events with their original semantic contents. No task event or contributor history is discarded.",
-    "On this combined tree, all 64 inference and eight adjacent Files controls pass. Eleven selected Worker recovery/admission controls also pass; the other 73 cases in that module were deliberately not selected, not counted as executed.",
-    "The TypeScript build and full-chain development selection pass. Original scientific sources, role grants, jobs and the production dependency pin remain unchanged."
+    "Normally integrate reviewed main0ab0a96e8, including544 property consumption and533 numerical receiving, into539. Receiver implementation, schema, tests and operation guidance remain byte-identical to02030af22; the incoming mathematical/numerical implementations are main changes, not receiver work.",
+    "Resolve coordination conflicts through the canonical ledger writer: retain the entire first-parent byte prefix and replay all 14 missing incoming events with original semantic contents. Preserve the current provider-receiving work unit and both parent histories.",
+    "Current combined tree passes all 64 inference controls and eight adjacent Files controls with the configured native launcher. The prior f41982ff tree also passed 11 selected Worker recovery/admission controls; those implementation bytes remain unchanged and the other 73 Worker cases were not selected.",
+    "Current TypeScript build and full-chain development selection pass. Initial unconfigured launcher test failures are retained separately and required no code changes. Original scientific sources, role grants, jobs and the production dependency pin remain unchanged.",
+    "The unchanged receiver also passed26 actual SDK/adapter protocol cases through compiled/file/Worker/Python receiving, totaling78 checks. The adapter proposal remains local, and event dispatch used a scoped context double; native/live-provider deployment is not claimed."
   ],
   "remaining": [
     "Publish this normal descendant through the native exact-head common gate and obtain independent review of the actual #539 integration head before adoption.",
     "Keep #531 supported upstream capture, actual provider receiving and production deployment separate. The locally qualified upstream proposal is not an upstream publication or deployed dependency.",
-    "Receive #541 separate comparison-owner integration and #544 original-property consumer with their required reviews. Their actual and composed receiving is separately bound; neither is included in this receiver implementation.",
-    "Monitor the two existing general lattice followups through their original scientific checkpoints. Preserve the separate numerical seventeen-input release obligations, theory mathematical ownership and #519 supported-platform consumer adoption."
+    "Receive independent review and adoption of the separately integrated541 Host and549 Files cleanup correction. Already merged544 and533 retain their scientific and numerical-adoption boundaries;328 is closed at its bounded scope.",
+    "Receive the running historical filtered comparison and original rung scientific checkpoint. Final17 finite scientific evidence is received with original/feedback-assisted qualifications; numerical owns545 diagnosis. Keep theory mathematics, numerical algorithms, original jobs and joint136 release distinct."
   ],
   "scientific_focus_review": {
     "selected_unit": "Current-main integration of #539 structured provider-failure receiving",

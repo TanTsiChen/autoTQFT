@@ -36,6 +36,7 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        verify_balanced_pivotal_action_equivariance_v2,
        verify_compatible_unitary_witness_v2,
        verify_unitary_ribbon_child_v2,
+       verify_category_structures_v2,
        verify_unitary_modular_witness_v2,
        refinement_character_matrix, verify_refinement_character_solution_list, rebuild_algnum,
        load_spec_document
@@ -3768,6 +3769,53 @@ function verify_unitary_ribbon_child_v2(
         lineage,
         () -> verify_compatible_unitary_witness_v2(
             labels, unit, Nd, FM, GM; RM = RM, progress=progress))
+end
+
+"""Check supplied extra structures independently on an already proved parent.
+
+No pentagon/hexagon replay, missing-structure search or physical interpretation.
+The metric proves parent unitarizability; a rejected metric is only a rejected
+witness. Ribbon compatibility concerns these exact twists, not every possible
+refinement of the parent. Reuse each completed check within this operation.
+"""
+function verify_category_structures_v2(
+        labels, unit, Nd, FM, RM; gram=nothing, twists=nothing, progress=nothing)
+    results = Dict{String,Any}()
+    function checked(operation)
+        try
+            operation()
+        catch error
+            error isa InterruptException && rethrow()
+            (:UNRESOLVED, sprint(showerror, error))
+        end
+    end
+    if gram !== nothing
+        results["metric"] = checked() do
+            verify_compatible_unitary_witness_v2(
+                labels, unit, Nd, FM, gram; RM=RM, progress=progress)
+        end
+    end
+    if twists !== nothing && RM !== nothing
+        lineage = checked() do
+            verify_balanced_pivotal_lineage_v2(
+                labels, unit, Nd, FM, RM, twists; progress=progress)
+        end
+        results["ribbon"] = lineage
+        if lineage[1] == :PROVED
+            # Complete matrix balancing has already checked R_ab R_ba on
+            # every channel. Reuse its exact scalars, not another R product.
+            transparent = [a for a in labels if all(twists[c] == twists[a]*twists[b]
+                for ((x,b,c),m) in Nd if x == a && m > 0)]
+            results["transparency"] = (:PROVED, "complete checked balancing scalars",
+                Dict("transparent_simple_objects"=>transparent,
+                     "method"=>"complete_matrix_balancing_then_exact_channel_scalars"))
+        end
+        results["unitary_ribbon"] = checked() do
+            _classify_unitary_ribbon_child(lineage,
+                () -> get(results, "metric", (:UNRESOLVED, "no positive metric supplied")))
+        end
+    end
+    results
 end
 
 """Derive modular data from one checked metric/ribbon witness on a coherent parent.

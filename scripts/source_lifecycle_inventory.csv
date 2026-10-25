@@ -136,6 +136,7 @@ prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/agent_run.py,claim-scoped
 prototype/autotqft/evidence/category.py,live-core
 prototype/autotqft/evidence/category_contract.py,live-core
+prototype/autotqft/evidence/category_properties.py,live-core
 prototype/autotqft/evidence/category_record.py,live-core
 prototype/autotqft/evidence/construction.py,live-core
 prototype/autotqft/evidence/exact_json.py,live-core
@@ -395,6 +396,8 @@ prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/matrix_polynomials.py,claim-scoped
 prototype/autotqft/verification/matrix_polynomials_test.py,claim-scoped
+prototype/autotqft/verification/properties.py,live-core
+prototype/autotqft/verification/properties_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
 prototype/autotqft/verification/scalar.py,live-core
 prototype/autotqft/verification/scalar_coverage.py,claim-scoped
@@ -452,6 +455,7 @@ prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped
 prototype/jl/canonical_identity_test.jl,claim-scoped
 prototype/jl/category_compare.jl,live-core
+prototype/jl/category_properties.jl,live-core
 prototype/jl/category_verify.jl,live-core
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_generate.jl,live-core

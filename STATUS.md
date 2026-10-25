@@ -8,6 +8,21 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
+is implemented under #537, pending independent re-review and integration.
+It reuses exact Gram, ribbon and transparency checks and retains their results
+separately from the complete NF/NFR proof. True/false/unknown properties and their
+supplied-structure scopes produce queryable tags; unknown or negative properties
+do not reject a general FC/BFC. No metric or ribbon search, category coherence
+replay, original-record rewrite or automatic physical interpretation is added.
+The receiving-review corrections replace editable evidence with a check-owned
+immutable record and derive summaries from predicates rather than storing them
+independently; the writer cannot rebind edited witnesses or summaries.
+The [scoped report](docs/reports/theory-category-properties-2026-10-24.txt) records
+the confirmed defects, correction and 87 passing property/consumer controls.
+The TQFT/category-input bridge is explicitly reserved for separate issue #538 and
+an independent PR; its implementation and receiving are not claimed here.
+
 The [bounded research-entry repair](docs/reports/theory-research-entry-2026-10-24.txt)
 addresses #517/#518: granted native children retain confinement, optional count
 limits no longer invent a research budget, and host guidance distinguishes
@@ -1608,9 +1623,16 @@ and CLI an explicit comparison file owner while preserving numerical grants,
 jobs and deliveries. Actual file-owner controls cover remote blind reads,
 local target-aware comparison, comparison failure/CLI re-entry, and approved
 comparison transport replacement after a failed access probe. All 71 affected
-Host/grant controls pass after building the native launcher. Independent review,
-main adoption and actual research receiving remain pending; no new solver,
-staging service or scheduling layer is introduced.
+Host/grant controls pass after building the native launcher. Independent review
+of `55b75cfcf` found no actionable defects with 101 focused controls. Two actual
+remote numerical deliveries subsequently completed independent comparison and
+original lattice proposer decisions with unchanged reports, sources, grants and
+jobs. The new general inquiry selected a separate same-Hamiltonian continuation;
+this receiving does not establish a bulk phase or joint first-release acceptance.
+The current-main integration retains the reviewed Host implementation and
+passes the affected controls and full-chain development selection. Review of
+that integration head and main adoption remain pending. No solver, staging
+service or scheduling layer is introduced.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

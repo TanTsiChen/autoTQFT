@@ -619,6 +619,52 @@ nonpositive outcomes, without importing a verifier or launching a process.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
 
+### Optional category properties
+
+Classification is an explicit optional operation on an already complete positive
+category proof. It is never required by `category verify` or `category reopen`.
+Supply exact Gram matrices and/or twists only when available; this command does
+not search for missing structures or select a physical interpretation:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.category_properties assess \
+  "$AUTOTQFT_WORK/category-proof" "$AUTOTQFT_WORK/properties.json" \
+  --gram "$AUTOTQFT_WORK/gram.json" --twists "$AUTOTQFT_WORK/twists.json"
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.category_properties read \
+  "$AUTOTQFT_WORK/category-proof" "$AUTOTQFT_WORK/properties.json"
+```
+
+Gram input maps each `a|b|c` fusion channel to its complete exact Hermitian
+matrix, including the unit channels. Twist input maps each original simple label
+to its exact twist. Keep the original basis and exact-value encoding; a changed
+gauge requires compatible changed witnesses. `--gram` and `--twists` may be
+omitted independently. `--seconds`, if supplied, bounds the native extra-structure
+check, not category validity. Unsupported local transparency remains unknown.
+
+The output must be a fresh supplement file. It contains witnesses, exact-check
+outcomes and original category/proof references, not another N/F/R copy. `read`
+derives properties and `tags` from those original predicates, without a current
+verifier or native process. No separately editable summary is stored. False or
+unknown optional properties do not reject FC/BFC.
+A different category/proof or altered retained bytes is rejected by this optional
+reader, while the original category remains independently readable. Further
+assessments use new files rather than overwriting completed evidence.
+
+For direct Python use, `evidence.category_properties.assess(...)` returns an
+immutable `PropertyRecord`; pass that record to `retain(record, fresh_path)`.
+The checker snapshots the supplied witnesses before work and binds them to the
+outcomes on completion. `record.document` and the reader's `assessment` are
+detached inspection views: modifying them cannot produce a new checked record.
+To check different witnesses, call `assess` again. Retention preserves the
+original record, never recomputes its binding from an editable dictionary. This
+evidence association does not authenticate arbitrary producers or replace review
+of their checking mathematics.
+
+See the [property semantics](design/categorical-refinement-profiles.md#current-optional-property-supplement).
+These are mathematical classifications, not lattice realization or spin-TQFT
+predictions. The downstream interpreter/view integration is a separate issue/PR
+(#538), not an automatic effect of storing this supplement.
+
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
 caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.

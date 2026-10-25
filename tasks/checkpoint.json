@@ -1,8 +1,9 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-THEORY-561-HANDOFF-20261025",
-  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
+  "task": "T-THEORY-RECEIVE-558-20261025",
+  "base_commit": "87895a1b261deb5b5c544d977bd19eff4ea6ce11",
   "done": [
+    "Receive accepted main87895a1b2 after558 with reviewed runtime/mathematical bytes unchanged. All73catalogue/research-catalogue/lattice-program controls pass in11.299s; the common development gate passes. Canonical writer replays8incoming events, preserving both histories and the exact first-parent ledger prefix. Shared real-agent adoption remains separate from this baseline receiving.",
     "Deliver the theory-owned #561 mathematical-scope and entry-exposure handoff at https://github.com/TanTsiChen/autoTQFT/issues/561#issuecomment-6403543577. Refine only the existing theory policy locally; the actual Worker hello/describe control and publication-text privacy checks pass. Reuse the two #555 real-research qualifications without enlarging their scope. No new runtime prompt, controller, model trial, shared-role implementation or issue closure; the local document is not yet committed/published.",
     "Receive both independently reviewed publications: #551 merged at594d09223 and #552 at28459bb20 after its coordination-only integrationbd11296c1. All47method controls, normal exact-head push gate and remote CI pass; local receiving additionally passes26CLI controls with native genuine-multiplicity receiving enabled. Core, method, test and published report bytes match accepted main. Both original task histories and unpublished336/555reports/352records are retained; no whole-issue or release closure.",
     "Receive merged #549, #541 and #539 on shared main 9cf315fa391f. Fresh theory receiving has 134 Python passes, four Linux-only controls not run locally, 72 TypeScript controls, a successful build and actual confined C2/A4/adverse/unavailable-runtime proofs with cold reads. Independent Linux evidence retains its original scope; no live-provider or efficiency claim.",
@@ -20,6 +21,7 @@
     "Conclude two originally identified #352 dispositions: retire an unused auxiliary snapshot and a byte-identical receiving copy,781161886logical bytes. All7642remaining files/17017192642B match their inventories; fresh cold reads preserve86121F/144domains and43200original quartetF with source/conjugation/journal/receipt bindings. Only unused snapshot replay retires; duplicate bytes remain recoverable. Archive reduction306482578B includes packaging effects. Unique original proof streams,source,DBs and other work remain unchanged. No new maintained implementation or scientific recomputation."
   ],
   "remaining": [
+    "Full-chain's remaining #558 snapshot adoption, visibility/retrieval bias, historical coverage and real-agent reuse obligations remain with #553/#557 and the original report/checkpoint at87895a1b2, not new theory tasks. Local baseline receiving is complete; do not add a mandatory theory catalogue or rerun unchanged receiving controls.",
     "Publish and receive the bounded theory-document refinement when a theory documentation batch is appropriate. Full-chain coordinates #561 common guidance and shared-entry receiving; numerical/lattice owners decide their respective interpretation. Theory retains #555 mathematical-scope/actual-decision qualification and #426 cost questions, not #344 P&D or a shared harness implementation. This handoff does not make another known-case trial compulsory or close broader research duties.",
     "The selected #352 producer/receiving qualifications and latest two original-example dispositions are complete. Other historical claim/consumer decisions remain explicit, not an automatic next cleanup or core-release blocker. Reuse existing private restoration records; select another change only for a demonstrated lifecycle gap or a named scientific retention decision.",
     "PR #551 is independently reviewed and merged. Keep #519's remaining shared-platform and arbitrary detached-descendant duties with the shared owner; this local adapter choice does not enforce those boundaries.",
@@ -30,10 +32,10 @@
     "Do not interfere with independent private tests, restore stopped pools, restart old heavy proofs or reopen closed theory-core reconstruction. Local qualification and a local commit are not publication, merge, whole-release completion or a new-category claim."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Deliver theory's mathematical scope, existing entry-exposure audit and finite acceptance criteria for #561",
-    "expected_value": "Prevent cross-session scope drift while relating existing theory evidence to consequential decisions; distinguish available guidance from actual use without inventing runtime machinery.",
-    "alternative": "A further #555 scientific qualification or #426 cost correction is justified only for a still-uncovered decision or demonstrated defect. Repeating positive known-case controls or implementing the common harness in theory would not improve this handoff.",
-    "ending_condition": "The existing theory policy has a bounded local refinement, the actual Worker exposure control passes, and the self-contained responsibility/qualification handoff is posted and checked on #561. Document publication and full-chain receiving remain separate; no new model trial is commissioned.",
-    "boundary": "Theory semantics and its own qualification only. Preserve other owners, independent research inputs and all earlier obligations. No private-task disclosure, shared launcher/PBS or numerical/lattice changes, #344 P&D, mandatory proof/route policy, whole-issue closure or release claim."
+    "selected_unit": "Receive shared main after558, preserve local theory qualifications and close the pending theory semantic review of547",
+    "expected_value": "Keep actual supported consumers on the accepted shared baseline before the next scientific capability unit, while preserving the theory/common-owner boundary and existing independent evidence.",
+    "alternative": "Another model trial or known-category solve would leave the accepted integration and unpublished scientific receiving unresolved. Afterwards choose a named #555/#426 capability gap rather than extending this documentation work indefinitely.",
+    "ending_condition": "Accepted558 implementation is unchanged in the composition, both task histories remain, focused consumers and common checks pass, and the selected547 head receives a scoped theory review. No broad issue or release closure follows.",
+    "boundary": "Baseline receiving and theory semantic co-review only. Do not adopt a shared catalogue as a compulsory theory memory system, implement344P&D, change other owners' research, or steer independent tests. Publication and merge authority remain distinct."
   }
 }

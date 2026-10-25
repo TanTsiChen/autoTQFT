@@ -3238,6 +3238,90 @@ prefix mode. No filesystem search, generated-code installation or inference of
 unprovided histories occurs. The proposer uses `recall` to choose experience;
 ordinary notes remain references rather than invented principle records.
 
+### Shared lattice research database
+
+The [research database contract](design/lattice-research-database.md) separates
+original scientific evidence, indexed descriptions and scoped interpretation.
+The [reviewed testset inventory](../harness/benchmarks/numerical/literature-assets/README.md)
+is one source; project proposals, unsuccessful attempts and independent reports
+use the same record core. Neither import nor a query establishes a phase or
+novelty. Numerical solvers and publication admission do not depend on this DB.
+
+From the repository root, prepare a private import manifest, for example:
+
+```json
+{
+  "sources": [
+    {
+      "kind": "literature",
+      "source": "reviewed-testsets-2026-10-25",
+      "path": "harness/benchmarks/numerical/literature-assets/catalogue.json"
+    }
+  ]
+}
+```
+
+Paths resolve from the calling directory. Keep operational paths in this local
+manifest, not in source labels. A `lattice_run` entry instead names an original
+Worker run root and a stable research-source label; its owning reader checks
+committed outputs, including failures and unselected revisions. A `document`
+entry selects `path`, `source`, `resource`, `record_kind`, `title`, `scope` and
+`authority`, with optional `relations` and `statements`. File entries can require
+an exact `binding` containing `sha256` and `byte_count`. A `snapshot` entry
+reopens an earlier export. Other producers use the common `record`/`ingest`
+interfaces without adding model-specific tables or acceptance rules.
+
+```sh
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
+  --database "$AUTOTQFT_WORK/lattice-research.sqlite" import \
+  --manifest "$AUTOTQFT_WORK/research-sources.local.json"
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
+  --database "$AUTOTQFT_WORK/lattice-research.sqlite" query \
+  --kind model --query "chiral" --count 20
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
+  --database "$AUTOTQFT_WORK/lattice-research.sqlite" export \
+  --output "$AUTOTQFT_WORK/research-snapshot.json"
+```
+
+Imports are atomic and repeatable. Queries expose `total` and `next_offset`;
+use the latter as `--offset` to read remaining matches. Export refuses an
+existing destination. Repeat `--record ID` to export selected records and their
+declared dependency closure; omission exports the complete indexed selection.
+Coverage describes supplied sources, not all literature or all project history.
+
+For a new proposer task, add the exported snapshot through the existing task
+owner. This example uses ordinary Python APIs and explicit caller paths:
+
+```python
+from autotqft.lattice.catalogue import snapshot
+from autotqft.realization.research_catalogue import task_resource
+from autotqft.realization.lattice_task import read_task, freeze_task
+
+manifest, inputs, _ = read_task(base_task)
+files = {entry['name']: (entry['kind'], inputs.selected(entry['name']))
+         for entry in manifest['files']}
+name, kind, raw = task_resource(snapshot(database))
+files[name] = kind, raw
+freeze_task(new_task, role='lattice_proposer', files=files)
+```
+
+`describe` advertises these resources. The proposer's `catalogue` verb supplies
+matching records and `json_path` values for ordinary `read`. Candidate retention
+and inherited context preserve their exact snapshot, even when the live DB is
+unavailable. Receive a completed or checkpointed run through `lattice_run`, then
+explicitly select a fresh snapshot for a subsequent task. This is not a live
+database mount or an automatic campaign backfill. Target-aware catalogues stay
+outside blind numerical inputs. Source scope and citations remain necessary
+when independently selecting eligible physical evidence for a numerical task.
+
+Keep original research history and materials independently available. A
+`lattice_run` import receives committed outputs, not every entry in its input
+catalogues; use an explicit `snapshot` source to import a prior index selection.
+The proposer can read supplied unindexed materials and work without a catalogue.
+Parsing is deferred until `catalogue` is called: an invalid index produces a
+lookup error without disabling other research operations. This does not bypass
+the original input binding checks or make an unavailable lookup an empty result.
+
 ### Ordinary-file numerical research
 
 The optional `research-files` host gives an agent ordinary scientific files,

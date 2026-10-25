@@ -83,7 +83,10 @@ three Gaussian inputs, including reversed-direction adverse controls. These
 small evaluator checks establish Hamiltonian conventions, not literature-size
 topological reproduction or an autonomous research result. They and the
 reference mappings stay outside the scientific agent's input. The separate
-case-205 signed-reference mapping and case-204 printed-gap discrepancy remain
-unresolved ([#442](https://github.com/TanTsiChen/autoTQFT/issues/442),
-[#443](https://github.com/TanTsiChen/autoTQFT/issues/443)); these controls do not
-settle either question.
+case-205 signed-reference mapping remains under
+[#442](https://github.com/TanTsiChen/autoTQFT/issues/442). Case-204's small
+printed-gap difference remains a documented comparison caveat, while
+[#443](https://github.com/TanTsiChen/autoTQFT/issues/443) was closed as not planned:
+no implementation defect was established, and matching those last digits is
+not an active development task. The [literature database](../literature-assets/README.md)
+keeps these distinct dispositions and per-measurement parameter limits.

@@ -1,6 +1,7 @@
 """Explicit numerical questions at the role boundary; no numerical session."""
 
 import re
+import json
 
 
 def validate_research(research, *, for_research=False):
@@ -34,4 +35,15 @@ def validate_research(research, *, for_research=False):
             raise ValueError('Invalid or ambiguous research resource.')
         if for_research and resource['kind'] != 'reference':
             raise ValueError('Category, physical-interpretation and target-aware resources belong to independent comparison, not numerical research.')
+        if for_research:
+            try:
+                value = json.loads(resource['text'])
+            except ValueError:
+                value = None
+            if isinstance(value, dict):
+                schema = value.get('schema')
+                if (value.get('format') == 'lattice-research-catalogue@1' or
+                        isinstance(schema, str) and schema in {
+                            'testset-literature-asset@1', 'testset-literature-assets@1'}):
+                    raise ValueError('Target-aware research catalogues cannot be relabeled as blind numerical references.')
         seen.add(name.casefold())

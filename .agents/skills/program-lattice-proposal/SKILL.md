@@ -62,6 +62,30 @@ its supplied independent checks. Retaining a principle does not dispatch work.
 and withdrawn versions. It is lexical retrieval, not a scientific ranking.
 Read the linked original attempts and checks before asserting applicability.
 
+Research history records what was tried and why. Original materials include
+unindexed papers, notes, code, data and incomplete ideas; use them through the
+available read/retrieval tools without first fitting them into DB fields.
+The DB is a selected discovery index, not your complete history or search space.
+Keep the original context when interpreting a summarized result.
+
+When `describe` lists research catalogues, `catalogue` searches their frozen
+literature and project records. Use the returned `json_path` with `read` to
+inspect complete scope, origins and evidence; follow pagination as needed.
+The catalogue's coverage is explicit. Empty results do not establish novelty
+or impossibility. Known constructions, unknown order identities and failed
+attempts are all useful research material. Choose mechanisms from the physical
+question; the database is not a model whitelist or a mandatory research route.
+Keep model provenance and novelty separate from existence of topological order,
+identity and target correspondence. A scoped adverse result or decision to stop
+is not an unrestricted no-go. Preserve contradictory evidence and its conditions.
+Known terminology, source coverage and first-page visibility can bias retrieval;
+record order and repeated hits do not measure relevance or independent support.
+An empty or unavailable index does not prevent research from other materials.
+Choose a changed query, a direct source or fresh reasoning when scientifically
+useful; no prescribed amount of DB use, outside-DB work or family diversity applies.
+Catalogue resources belong to lattice research and comparison; do not copy
+their target-aware content into a blind numerical question.
+
 Programs are research products: retain their inputs, failures, tested scope and
 useful findings. `calculate` can execute an existing immutable program with new
 explicit input resources, so changing a draft does not change a retained method.

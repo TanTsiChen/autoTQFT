@@ -982,6 +982,20 @@ The following owners retain their own development scope. Changes to shared
 category meaning require theory co-review; the numerical/lattice implementation
 is not part of the theory rewrite.
 
+`lattice.catalogue` owns the [research database](design/lattice-research-database.md):
+immutable descriptions, original-source bindings, relations, scoped statements,
+transactional ingestion and queries. It has no producer, model-family, solver
+or scientific-verdict dependency. `realization.research_catalogue` adapts
+reviewed literature and original project products to that common contract.
+The task owner freezes selected snapshots; the proposer queries them and reads
+their original descriptions through existing resources. Original evidence stays
+with its producer. Identity, novelty and phase claims stay with their stated
+assessments, while consuming roles enforce their own information boundaries.
+The index does not own the full research trajectory or original material access.
+Optional lookup is lazy; receiving a run indexes its outputs without recursively
+copying all available catalogue context. Unindexed material remains usable
+through the original research and resource owners.
+
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
 `lattice.numerical_input.prepare_numerical_input` transports the existing v2 definition

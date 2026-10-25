@@ -1,0 +1,232 @@
+"""Import existing scientific products into the common research catalogue.
+
+Producer-specific reading belongs here, outside the storage/query core.
+Neither import nor export changes a source's scientific authority. Local input
+paths are operator configuration and are omitted from catalogue provenance.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from autotqft.lattice import catalogue, materials
+from autotqft.lattice.checks import binding
+
+
+def record(kind, title, *, raw, source, resource, scope, data, authority,
+           origin_kind='project', relations=(), statements=()):
+    value = {'kind': kind, 'title': title,
+             'origin': {'kind': origin_kind, 'source': source, 'resource': resource,
+                        'binding': binding(raw), 'authority': authority},
+             'scope': scope, 'data': data, 'relations': list(relations), 'statements': list(statements)}
+    catalogue.validate(value)
+    return value
+
+
+def document(raw, *, kind, title, source, resource, scope, authority,
+             origin_kind='project', relations=(), statements=()):
+    """Retain an explicitly selected report/note and any separately declared claims.
+
+    Text is preserved, not classified by keywords. A no-go, supported phase or
+    novelty assertion is never inferred from a title, stop reason or exit code.
+    """
+    return record(kind, title, raw=raw, source=source, resource=resource,
+                  scope=scope, data={'text': raw.decode('utf-8')}, authority=authority,
+                  origin_kind=origin_kind, relations=relations, statements=statements)
+
+
+def literature_records(raw, *, source):
+    """Translate a reviewed seed inventory without imposing its limits on the DB.
+
+    Includes benchmark controls as controls, not as initial topological assets.
+    The original curated catalogue remains the authority for paper attribution.
+    """
+    data = json.loads(raw)
+    if data.get('schema') != 'testset-literature-assets@1':
+        raise ValueError('Select the reviewed testset literature catalogue.')
+    rows, models, papers = [], {}, {}
+    authority = 'reviewed_literature_attribution_not_project_reproduction'
+    def add(kind, title, pointer, scope, body, relations=()):
+        value = record(kind, title, raw=raw, source=source,
+                       resource='catalogue.json#'+pointer, scope=scope, data=body,
+                       authority=authority, origin_kind='literature', relations=relations)
+        rows.append(value)
+        return catalogue.identifier(value)
+    for paper in data['sources']:
+        papers[paper['source_id']] = add('evidence', paper['title'], 'sources/'+paper['source_id'],
+            {'source_version': paper['version'], 'inspection': data['scope']}, paper)
+    orders = {row['order_id']: row for row in data['orders']}
+    for model in data['models']:
+        models[model['case_id']] = add('model', model['label'], 'models/'+model['case_id'],
+            {'physical_reference': model['reference_match'],
+             'parameters': model.get('literature_reference_parameters'),
+             'case_alias': model['case_id']},
+            {'literature_model': model, 'literature_order': orders.get(model['order_id']),
+             'scientific_status': 'source_claims_only', 'novelty_assessment': 'not_assessed'},
+            [{'relation': 'described_in', 'record': papers[ref['source_id']]} for ref in model['references']])
+    for study in data['studies']:
+        add('evidence', study['case_id']+': '+study['method'], 'studies/'+study['study_id'],
+            {key: study[key] for key in ('parameters', 'geometry', 'applicability', 'limitations')},
+            {'literature_study': study, 'observable_conventions': data['observable_conventions']},
+            [{'relation': 'studies', 'record': models[study['case_id']]},
+             {'relation': 'reported_in', 'record': papers[study['source_id']]}])
+    return rows
+
+
+def lattice_records(run, *, source):
+    """Index committed original outputs, including failed and unselected attempts.
+
+    Use the existing complete-run reader. File layout discovery and original
+    qualification stay with that owner; no inference or numerical work runs.
+    """
+    from autotqft.realization.study_handoff import read_lattice_run
+    result, inputs = read_lattice_run(run, checkpoint=True)
+    files = {'inputs/'+name: raw for name, raw in inputs.items()}
+    files.update(result['files'])
+    # Available inputs remain with their original owner. Their presence does
+    # not make every indexed item a result or citation of this research run.
+    rows, selected = [], {}
+    def add(kind, title, name, scope, data, relations=()):
+        value = record(kind, title, raw=files[name], source=source, resource=name,
+                       scope=scope, data=data, authority='original_research_product_not_phase_verdict',
+                       relations=relations)
+        rows.append(value)
+        selected[name] = catalogue.identifier(value)
+        return value
+    for item in result['revisions']:
+        prefix = 'revisions/'+item['revision']+'/'
+        scope = {key: item.get(key) for key in
+                 ('model_binding', 'source_binding', 'physical_conditions_binding')}
+        data = {'submission': item,
+                'model_text': files[prefix+'model.json'].decode('utf-8'),
+                'source_text': files[prefix+'source.md'].decode('utf-8'),
+                'novelty_assessment': 'not_assessed'}
+        if 'physical_conditions_binding' in item:
+            data['physical_conditions_text'] = files[prefix+'physical_conditions.json'].decode('utf-8')
+        if item['status'] == 'definition_valid_proposal':
+            data['proposal'] = json.loads(files[prefix+'proposal.json'])
+        parent = 'revisions/'+str(item.get('predecessor'))+'/record.json'
+        links = [{'relation': 'revision_of', 'record': selected[parent]}] if parent in selected else []
+        add('model' if item['status'] == 'definition_valid_proposal' else 'research',
+            item['revision']+': '+item['status'], prefix+'record.json', scope, data, links)
+    for ref in result['research']:
+        name = ref['resource']
+        item = json.loads(files[name])
+        text = {}
+        for dependency in item.get('files', []):
+            key = dependency['resource']
+            if key in files and Path(key).suffix in {'.md', '.txt', '.json', '.py'}:
+                try:
+                    text[key] = files[key].decode('utf-8')
+                except UnicodeDecodeError:
+                    pass  # The original binding remains in the retained record.
+        refs = [*item.get('sources', []), *item.get('feedback', [])]
+        refs += [item[key] for key in ('predecessor', 'candidate') if item.get(key)]
+        links = [{'relation': 'references', 'record': selected[r['resource']]}
+                 for r in refs if r['resource'] in selected]
+        add('evidence' if item['operation'] == 'proposal_calculation' else 'research',
+            item.get('title', item['operation']+': '+name), name,
+            {'input_binding': result['input_binding'],
+             'interpretation': 'Original attempted question; retained outcomes are not automatic exclusions.'},
+            {'record': item, 'text_files': text}, links)
+    for item in result['responses']:
+        name = item['resource']
+        if name in files:
+            subject = 'revisions/'+item['revision']+'/record.json'
+            links = [{'relation': 'responds_to', 'record': selected[subject]}] if subject in selected else []
+            links += [{'relation': 'references', 'record': selected[ref['resource']]}
+                      for ref in item['feedback'] if ref['resource'] in selected]
+            add('research', 'Research response: '+item['decision'], name,
+                {'subject': item['subject']}, {'record': json.loads(files[name])}, links)
+    return rows, {'source': source, 'selection': 'committed lattice outputs',
+                  'ledger_binding': result['ledger_binding'], 'input_binding': result['input_binding'],
+                  'records': len(rows),
+                  'omitted': ['Original input materials/catalogues are not imported as outputs.',
+                              'Uncommitted drafts and native conversation history remain with their owners.'],
+                  'scope': 'Committed outputs of this supplied run only, not its complete research history.'}
+
+
+def task_resource(value):
+    """One content-named, target-aware research resource for existing task inputs."""
+    catalogue.read_snapshot(value)
+    raw = (catalogue.encoded(value)+'\n').encode()
+    name = 'research-catalogue-'+binding(raw)['sha256']+'.json'
+    return name, 'research_catalogue', raw
+
+
+def import_manifest(path, manifest):
+    """Compose explicitly selected sources before committing their shared index.
+
+    Paths stay in this private operator manifest. Source keys are persistent
+    attribution labels, not evidence of mathematical/physical distinctness.
+    """
+    rows, coverage = [], []
+    for entry in manifest['sources']:
+        source = entry['source']
+        if entry['kind'] == 'literature':
+            file = Path(entry['path'])
+            raw = materials.read(file.parent, file.name, entry.get('binding'))
+            selected = literature_records(raw, source=source)
+            scope = {'source': source, 'selection': 'reviewed literature catalogue',
+                     'binding': binding(raw), 'records': len(selected), 'omitted': []}
+        elif entry['kind'] == 'lattice_run':
+            selected, scope = lattice_records(entry['path'], source=source)
+        elif entry['kind'] == 'document':
+            file = Path(entry['path'])
+            raw = materials.read(file.parent, file.name, entry.get('binding'))
+            selected = [document(
+                raw, source=source, resource=entry['resource'], kind=entry['record_kind'],
+                **{key: entry[key] for key in ('title', 'scope', 'authority')},
+                relations=entry.get('relations', []), statements=entry.get('statements', []))]
+            scope = {'source': source, 'selection': 'explicit document', 'binding': binding(raw),
+                     'records': 1, 'omitted': [], 'scope': 'Original text; no inferred scientific classification.'}
+        elif entry['kind'] == 'snapshot':
+            file = Path(entry['path'])
+            raw = materials.read(file.parent, file.name, entry.get('binding'))
+            value = catalogue.read_snapshot(json.loads(raw))
+            selected = [{key: item for key, item in row.items() if key != 'id'} for row in value['records']]
+            scope = {'source': source, 'selection': 'previous catalogue snapshot',
+                     'binding': binding(raw), 'original_coverage': value['coverage'], 'records': len(selected)}
+        else:
+            raise ValueError('Unknown producer adapter; select literature, lattice_run, document or snapshot.')
+        rows.extend(selected)
+        coverage.append(scope)
+    return catalogue.ingest(path, rows, coverage={'sources': coverage,
+        'scope': 'Explicit selections only; missing records are not evidence of novelty or impossibility.'})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    sub = parser.add_subparsers(dest='command', required=True)
+    add = sub.add_parser('import')
+    add.add_argument('--manifest', required=True)
+    query = sub.add_parser('query')
+    query.add_argument('--query', default='')
+    query.add_argument('--kind', choices=sorted(catalogue.KINDS))
+    query.add_argument('--origin')
+    query.add_argument('--aspect')
+    query.add_argument('--status')
+    query.add_argument('--offset', type=int, default=0)
+    query.add_argument('--count', type=int, default=20)
+    export = sub.add_parser('export')
+    export.add_argument('--record', action='append')
+    export.add_argument('--output', required=True)
+    args = parser.parse_args()
+    if args.command == 'import':
+        result = import_manifest(args.database, json.loads(Path(args.manifest).read_bytes()))
+    elif args.command == 'query':
+        result = catalogue.query(args.database,
+            **{key: getattr(args, key) for key in ('query', 'kind', 'origin', 'aspect', 'status', 'offset', 'count')})
+    else:
+        value = catalogue.snapshot(args.database, selected=args.record)
+        raw = (catalogue.encoded(value)+'\n').encode()
+        with Path(args.output).open('xb') as stream:
+            stream.write(raw)
+        result = {'records': len(value['records']), **binding(raw)}
+    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

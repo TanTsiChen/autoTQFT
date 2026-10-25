@@ -96,6 +96,10 @@ class Session(lattice_research.ResearchRecords):
             self._store("inputs/" + name, inputs.selected(name))
         self._store("inputs/inputs.json", raw_manifest)
         self.manifest = manifest
+        # The index is an optional lookup, not a prerequisite to research.
+        # Original task bytes are already bound; parse a catalogue only on use.
+        self.catalogues = {'inputs/'+entry['name']: None
+                           for entry in manifest['files'] if entry['kind'] == 'research_catalogue'}
         self.research_policy = research_policy(manifest, inputs)
         self.research_preference = research_preference(manifest, inputs)
         self.principles = construction_research.read_history(manifest, self.resources)
@@ -274,6 +278,8 @@ def describe(params, session):
         "predecessor": deepcopy(session.predecessor),
         "research_policy": deepcopy(session.research_policy),
         "research_preference": session.research_preference,
+        "research_catalogues": [{"resource": name, **binding(session.resources[name])}
+                                for name in session.catalogues],
         "research_feedback": read_research_feedback(session.resources),
         "construction_research": {"total_principles": len(session.principles),
             "current_feedback": construction_research.current_feedback(session.principles, session.resources),
@@ -293,6 +299,7 @@ def describe(params, session):
                          "request scoped independent construction checks before selection or after candidate feedback",
                          "choose a fresh research continuation or an explicit research stop",
                          "recall all matching retained principles with their scoped feedback",
+                         "search supplied research catalogues across literature, proposals and unsuccessful work",
                          "run confined Python proposal diagnostics"] +
                         (["search and fetch public arXiv sources"]
                          if session.research_policy["literature_access"] == "enabled" else []),
@@ -313,6 +320,31 @@ def category_data(params, session):
     raw = session.resources["inputs/category.json"]
     return {"resource": "inputs/category.json", **binding(raw),
             **presentation_slice(json.loads(raw), params["kind"], params["labels"])}
+
+
+@verb({"resource": TEXT, "query": {"type": "string"},
+       "kind": {"type": "string", "enum": ["model", "research", "evidence", "assessment"]},
+       "origin": TEXT, "aspect": TEXT, "status": TEXT,
+       "offset": {"type": "integer", "minimum": 0},
+       "count": {"type": "integer", "minimum": 1, "maximum": 20}}, ("resource",))
+def catalogue(params, session):
+    """Search a supplied research catalogue; empty query lists every selected record.
+
+    Read each hit's json_path in the same resource for its complete original
+    description and limitations. Follow next_offset for remaining hits. Unknown
+    orders and unsuccessful research remain visible. Origins, model relationships,
+    novelty and phase judgments are separate; no hit is an admission decision.
+    The supplied snapshot and its coverage are explicit, not global knowledge.
+    """
+    from autotqft.lattice.catalogue import read_snapshot, search
+    key = params['resource']
+    if key not in session.catalogues:
+        raise ValueError('Select a supplied research_catalogue resource from describe.')
+    if session.catalogues[key] is None:
+        # A failed lookup reports its error without disabling other research.
+        session.catalogues[key] = read_snapshot(json.loads(session.resources[key]))
+    return {'resource': key, **binding(session.resources[key]),
+            **search(session.catalogues[key], **{name: value for name, value in params.items() if name != 'resource'})}
 
 
 @verb({"query": {"type": "string"}, "kind": {"type": "string", "enum": ["principles", "programs"]},

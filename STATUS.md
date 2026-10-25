@@ -124,10 +124,12 @@ unchanged physical model: fixed-flux growth for the magnetic hard-core model,
 and state-selection reliability versus geometry for the full four-state rung
 model. Original check claims retain their qualification limits; no target phase
 is established. Both followups use the same frozen numerical source `0965f62f5`
-and their original numerical owners. The rung followup has now delivered a finite
-assessment; its new comparison and lattice consequence remain to be received.
-The wire followup continues its original momentum coverage before selecting
-measurements. Current reports and decisions, rather than a fixed budget or a
+and their original numerical owners. The rung followup's finite assessment,
+independent comparison and original lattice decision are received; they selected
+a focused width/interior inquiry now launched through the original owner. The
+wire followup has completed neutral coverage and retained-state measurements;
+its original charge-sector coverage continues. These are finite scientific
+decisions, not a target-phase result. Current reports and decisions, rather than a fixed budget or a
 historical case's next subproblem, determine continuation.
 
 autoTQFT is in scientific development, not production. The next theory target

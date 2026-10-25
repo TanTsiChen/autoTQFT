@@ -69,7 +69,10 @@ class ProductBasis:
 
     def __post_init__(self):
         factors = tuple((tuple(cell), name) for cell, name in self.factors)
-        states = tuple(tuple(row) for row in self.states)
+        # JSON represents occupation tuples as lists. Keep the physical
+        # coordinates themselves, rather than replacing them by cutoff labels.
+        states = tuple(tuple(tuple(q) if isinstance(q, (list, tuple)) else q
+                             for q in row) for row in self.states)
         parities = tuple(tuple(row) for row in self.parities)
         if (not factors or len(states) != len(factors) or len(parities) != len(factors)
                 or any(not cell or any(type(x) is not int for x in cell)
@@ -78,7 +81,9 @@ class ProductBasis:
                 or len(set(factors)) != len(factors)):
             raise ValueError('Supply distinct ordered physical factors and one local basis per factor.')
         for labels, signs in zip(states, parities):
-            if (not labels or any(type(x) not in (str, int) for x in labels)
+            if (not labels or any(type(x) not in (str, int) and not (
+                    isinstance(x, tuple) and x and all(type(n) is int and n >= 0 for n in x))
+                    for x in labels)
                     or len(set(labels)) != len(labels) or len(signs) != len(labels)
                     or any(type(p) is not int or p not in (-1, 1) for p in signs)):
                 raise ValueError('Local basis labels must be distinct, with explicit +1/-1 parity.')
@@ -95,13 +100,36 @@ class ProductBasis:
         return math.prod(self.dimensions)
 
     @classmethod
-    def from_model(cls, model):
-        """Extract only the finite physical coordinates of an interpreted model."""
+    def from_model(cls, model, *, occupations=None):
+        """Extract coordinates, with explicit retained states for occupation spaces.
+
+        ``occupations`` maps each unbounded assigned space ID to an ordered
+        sequence of nonnegative integer tuples, one entry per component in its
+        declared order. These are numerical coordinates, not a change to the
+        physical local space or a claim that the retained space is invariant.
+        Finite spaces retain all of their existing states and grading.
+        """
+        occupations = {} if occupations is None else occupations
+        required = {name for name in model.assignment if model.spaces[name].dimension is None}
+        if not isinstance(occupations, dict) or set(occupations) != required:
+            raise ValueError(f'Supply explicit occupations for the unbounded local spaces {sorted(required)}, '
+                             'with no additional space IDs.')
+        retained = {}
+        for name, values in occupations.items():
+            try:
+                states = tuple(tuple(q) for q in values)
+            except TypeError as error:
+                raise ValueError('Supply occupation tuples in the declared component order.') from error
+            if (not states or any(not model.spaces[name].valid_state(q) for q in states)
+                    or len(set(states)) != len(states)):
+                raise ValueError('Supply distinct valid occupation tuples in the declared component order.')
+            retained[name] = states
         local = [model.spaces[name] for name in model.assignment]
-        if any(space.dimension is None for space in local):
-            raise ValueError('Supply a finite local Hilbert space.')
-        return cls(model.geometry.factors, [space.labels for space in local],
-                   [space.parities for space in local])
+        labels = [space.labels if space.dimension is not None else retained[name]
+                  for name, space in zip(model.assignment, local)]
+        parities = [space.parities if space.dimension is not None else (1,)*len(states)
+                    for space, states in zip(local, labels)]
+        return cls(model.geometry.factors, labels, parities)
 
     def record(self):
         """Ordinary JSON data, with no solve, experiment or session identity."""

@@ -222,8 +222,9 @@ receiving. Selected original-data receiving contains 141 records from 122
 literature descriptions and 19 project descriptions; these are not counts of
 distinct physical models or established phases. Public scripted Worker lookup,
 proposal writeback and cold continuation are qualified alongside role isolation.
-Independent publication review, campaign adoption and live-agent use remain
-separate. The initial literature assets and two excluded topological-asset
+Independent publication review is complete and #558 is merged at `87895a1b2`;
+campaign adoption and live-agent use remain separate. The initial literature
+assets and two excluded topological-asset
 controls are described in the [seed inventory](harness/benchmarks/numerical/literature-assets/README.md).
 The subsequent history/material/index refinement defers optional catalogue
 validation to lookup and receives run outputs without recursively importing
@@ -238,8 +239,10 @@ tag recognition repairs that boundary. Follow-up review then reproduced lost
 catalogue access during pre-candidate continuation. That task builder now uses
 the shared standing-context definition. The 190 affected tests and full-chain
 selection pass, including repeated continuation with and without citations,
-invalid candidates and optional-index failure controls. Independent review of
-this continuation repair remains pending.
+invalid candidates and optional-index failure controls. Independent follow-up
+and merge are complete. Theory receiving preserves the accepted runtime bytes;
+73 affected catalogue/consumer controls and the common development gate pass.
+This does not qualify autonomous retrieval or require a theory memory system.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and

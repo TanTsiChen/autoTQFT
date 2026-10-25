@@ -108,7 +108,7 @@ def emit_progress(phase, state, message):
         "standalone_authority": False,
     }
     try:
-        sys.stderr.write("AUTOTQFT_PROGRESS " + CI.canonical_json(event) + "\n")
+        sys.stderr.write("AUTOTQFT_PROGRESS " + CI.source_bytes(event).decode("ascii") + "\n")
         sys.stderr.flush()
     except Exception:
         return
@@ -202,10 +202,11 @@ def main(argv=None):
     outcome = record.outcome
     if outcome == "PROVED" and information is not None:
         CONSTRUCTION.retain(target, RECORD.input_reference(record), information)
-    print(CI.canonical_json({
+    print(CI.source_bytes({
         "category_record": RECORD.FILE, "verification_outcome": outcome, "scope": record.scope,
+        "checks": record.checks,
         "category_identity_computed": False, "release_authority": False,
-    }))
+    }).decode("ascii"))
     return 0 if outcome == "PROVED" else 2
 
 

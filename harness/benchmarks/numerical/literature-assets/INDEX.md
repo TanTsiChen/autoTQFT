@@ -22,7 +22,6 @@ Order groups are literature labels, not verified category equivalence. Source cl
 | [case-206: Square Moore-Read boson, filling 1](#case-206) | Bosonic Moore-Read nu=1 / SU(2)_2 | Yes | prepared | first_release |
 | [case-207: Square Read-Rezayi boson, filling 3/2](#case-207) | Bosonic Read-Rezayi nu=3/2 / SU(2)_3 | Yes | prepared | first_release |
 | [case-208-A: Square chiral spin, J2=Jchi=0.5, counterclockwise](#case-208-a) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | first_release |
-| [case-208-B: Square chiral spin, J2=0, Jchi=1, clockwise](#case-208-b) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | first_release |
 | [case-209: Constrained kagome ring exchange](#case-209) | Toric-code-type Z2 topological order | Yes | prepared | first_release |
 | [case-210: Kagome Heisenberg, J2=J3=0.6](#case-210) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | first_release |
 | [case-301: Projected kagome fermion, filling 1/3](#case-301) | Fermionic Laughlin nu=1/3 candidate | Yes | pending | post_first_release |
@@ -30,6 +29,7 @@ Order groups are literature labels, not verified category equivalence. Source cl
 | [case-401: Kagome exchange and scalar chirality](#case-401) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
 | [case-501: Triangular chiral spin, J2=0.1, Jchi=0.2](#case-501) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
 | [case-502: Kagome Heisenberg, J2=J3=0.5](#case-502) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
+| [case-503: Square chiral spin, J2=0, Jchi=1, clockwise](#case-503) | Bosonic Laughlin nu=1/2 / chiral-semion order | Yes | prepared | post_first_release |
 
 ## case-101
 
@@ -379,38 +379,9 @@ Not reported in the inspected references: `T`, `TEE`.
 
 Limits:
 
-- Do not substitute the clockwise J2=0, Jchi=1 point of 208-B. Reversing triangle orientation reverses the scalar-chirality coefficient at fixed spatial coordinates.
+- Do not substitute the clockwise J2=0, Jchi=1 point of 503 (historical 208-B). Reversing triangle orientation reverses the scalar-chirality coefficient at fixed spatial coordinates.
 - No independently fitted TEE or T is reported in the inspected source. The displayed S is approximate finite-size data, not exact category data.
 - The finite-DMRG kept-multiplet count is source-not-reported.
-- Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
-
-[Back to catalogue](#testset-literature-assets)
-
-## case-208-B
-
-Square chiral spin, J2=0, Jchi=1, clockwise.
-
-Square-lattice frustrated antiferromagnet with four oriented scalar-chirality triangles per plaquette; explicit time-reversal breaking suppresses magnetic order in the reported CSL region.
-
-Input: **prepared**; mapping: `reference_defined`. Literature support: `source_reported_numerical_support`. Project reproduction: not assessed here.
-
-Source label: Kalmeyer-Laughlin chiral spin liquid; bosonic nu=1/2 Laughlin interpretation.
-
-| Method and applicability | Geometry / size | Reported evidence | Source location |
-| --- | --- | --- | --- |
-| Finite SU(2) DMRG; `parameter_scan_including_reference` | Long finite cylinder, open x and periodic y Fig.3(a): Ly=4,6,8 jointly extrapolated; Lx unreported, middle Ly x Ly region optimized. | gap_scaling: Finite-size triplet-gap extrapolation at Jchi=1 and 1.2 remains nonzero; the 0.8 control extrapolates toward zero. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
-| Finite SU(2) DMRG; `parameter_scan_including_reference` | Long finite cylinder, open x and periodic y Fig.3(b): joint cylinder-intercept fit over Ly=6,8,10; Lx unreported. | TEE: Entropy fit S(Ly)=a Ly-gamma gives gamma near ln(2)/2; the paper does not tabulate a numerical intercept/error pair. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
-| Finite SU(2) DMRG; `selected_reference` | Long finite cylinder, open x and periodic y Fig.3(c): Ly=8 cylinder; Lx and total sites unreported. | ES: At Jchi=1, Ly=8, ES counting 1,1,2,3,5,... agrees with chiral SU(2)_1. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
-| Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion; `selected_reference` | Infinite cylinder Infinite cylinder, Ly=8; no finite total site count. | ES_flow: ES center shifts from Sz=0 to Sz=1/2 after 2pi; vacuum-to-spinon-sector evolution. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4 |
-| Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion; `selected_reference` | Infinite cylinder Infinite cylinder, Ly=8; no finite total site count. | spin_pump: Half-unit spin pump per 2pi, reported as C=1/2. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4 |
-
-Not reported in the inspected references: `S`, `T`.
-
-Limits:
-
-- No numerical modular S/T extraction is reported.
-- The finite calculation uses SU(2) multiplets, while iDMRG uses U(1) states. The paper's approximate 6000-to-24000 comparison is not a universal conversion factor.
-- Specific finite-cylinder lengths for Fig.3 are source-not-reported in its caption/discussion; lengths given for later magnetic/dimer figures are not assigned here.
 - Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
 
 [Back to catalogue](#testset-literature-assets)
@@ -623,5 +594,35 @@ Limits:
 - The separate 5000-multiplet convergence result at 0.5 is SU(2), whereas the 5000-state flux pump is U(1); these are distinct studies.
 - Set-5 capability deferral does not exclude this asset or invalidate the paper's finite U(1) pump evidence.
 - Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
+
+[Back to catalogue](#testset-literature-assets)
+
+## case-503
+
+Square chiral spin, J2=0, Jchi=1, clockwise.
+
+Square-lattice frustrated antiferromagnet with four oriented scalar-chirality triangles per plaquette; explicit time-reversal breaking suppresses magnetic order in the reported CSL region.
+
+Input: **prepared**; mapping: `reference_defined`. Literature support: `source_reported_numerical_support`. Project reproduction: not assessed here.
+
+Source label: Kalmeyer-Laughlin chiral spin liquid; bosonic nu=1/2 Laughlin interpretation.
+
+| Method and applicability | Geometry / size | Reported evidence | Source location |
+| --- | --- | --- | --- |
+| Finite SU(2) DMRG; `parameter_scan_including_reference` | Long finite cylinder, open x and periodic y Fig.3(a): Ly=4,6,8 jointly extrapolated; Lx unreported, middle Ly x Ly region optimized. | gap_scaling: Finite-size triplet-gap extrapolation at Jchi=1 and 1.2 remains nonzero; the 0.8 control extrapolates toward zero. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
+| Finite SU(2) DMRG; `parameter_scan_including_reference` | Long finite cylinder, open x and periodic y Fig.3(b): joint cylinder-intercept fit over Ly=6,8,10; Lx unreported. | TEE: Entropy fit S(Ly)=a Ly-gamma gives gamma near ln(2)/2; the paper does not tabulate a numerical intercept/error pair. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
+| Finite SU(2) DMRG; `selected_reference` | Long finite cylinder, open x and periodic y Fig.3(c): Ly=8 cylinder; Lx and total sites unreported. | ES: At Jchi=1, Ly=8, ES counting 1,1,2,3,5,... agrees with chiral SU(2)_1. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4 |
+| Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion; `selected_reference` | Infinite cylinder Infinite cylinder, Ly=8; no finite total site count. | ES_flow: ES center shifts from Sz=0 to Sz=1/2 after 2pi; vacuum-to-spinon-sector evolution. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4 |
+| Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion; `selected_reference` | Infinite cylinder Infinite cylinder, Ly=8; no finite total site count. | spin_pump: Half-unit spin pump per 2pi, reported as C=1/2. | [Z24](https://arxiv.org/pdf/2401.07461v2) — PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3; PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4 |
+
+Not reported in the inspected references: `S`, `T`.
+
+Limits:
+
+- No numerical modular S/T extraction is reported.
+- The finite calculation uses SU(2) multiplets, while iDMRG uses U(1) states. The paper's approximate 6000-to-24000 comparison is not a universal conversion factor.
+- Specific finite-cylinder lengths for Fig.3 are source-not-reported in its caption/discussion; lengths given for later magnetic/dimer figures are not assigned here.
+- Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.
+- Explicitly deferred to set 5 on 2026-10-26 because the selected finite reference uses SU(2) DMRG; existing ED/U(1) studies retain their evidence and are not first-release obligations. This does not assert that those methods cannot identify the phase.
 
 [Back to catalogue](#testset-literature-assets)

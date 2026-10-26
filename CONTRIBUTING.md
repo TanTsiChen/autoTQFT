@@ -16,10 +16,10 @@ claim-required independent evidence, or turn an operational failure into a
 mathematical verdict.
 
 When a computation exceeds available resources, preserve the proposition and
-report a typed timeout, unresolved, or resource outcome. Reconsider its value
-against another open task before changing the algorithm, budget or hardware;
-an unfinished computation is not automatically the next priority. Follow the
-[development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+report a typed timeout, unresolved, or resource outcome. Before changing the
+algorithm, budget or hardware, reconsider the value and expected cost of further
+work under the [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+An unfinished computation is not automatically the next priority.
 For theory P1-A/P1-R, name the framework capability, qualification or structural
 outcome served by a research study. Contributed science is valuable without
 requiring adoption of its whole codebase or completion of its research agenda;

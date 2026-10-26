@@ -22,7 +22,7 @@ from autotqft.execution.grants import continuation as continuing_grants
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
-from autotqft.realization.lattice_task import artifact_name, binding, json_text, TASK_SETTINGS
+from autotqft.realization.lattice_task import artifact_name, binding, inherited_context, json_text, STANDING_CONTEXT, TASK_SETTINGS
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -191,7 +191,7 @@ class Host:
                                   pass_fds=() if self._lock_fd is None else (self._lock_fd,)).returncode
 
     def prepare(self, root, candidate, question, category_root, *, history=(), checks=(),
-                lattice_settings=None):
+                lattice_context=None):
         root = Path(root).resolve()
         # A checker invocation may expose only a bound locator. Select its
         # scientific original before crossing into ordinary-file receiving.
@@ -200,6 +200,9 @@ class Host:
         owners += [value.path.parent for value in candidate['files'].originals.values()]
         if any(root.is_relative_to(owner) for owner in owners):
             raise ValueError('Create an episode outside its original evidence.')
+        # The unchanged candidate and the current task are separate selections.
+        # Validate their association before publishing or launching an episode.
+        inherited_context(candidate['context'], current=lattice_context)
         root.mkdir(parents=True, exist_ok=False)
         retain_candidate(root / 'candidate', candidate)
         declared = candidate['proposal'].get('physical_conditions')
@@ -212,18 +215,16 @@ class Host:
         question = study_handoff.numerical_research(question) or QUESTION
         store(inputs / 'question.json', question)
         history = [str(Path(p).resolve(strict=True)) for p in history]
-        settings = None
-        if lattice_settings is not None:
-            settings = {}
-            destination = root / 'lattice-settings'
+        context = None
+        if lattice_context is not None:
+            context = {}
+            destination = root / 'lattice-context'
             destination.mkdir()
-            for name, (kind, raw) in lattice_settings.items():
-                if kind not in TASK_SETTINGS:
-                    raise ValueError('Only lattice task settings belong in this selection.')
+            for name, (kind, raw) in lattice_context.items():
                 path = destination / artifact_name(name)
                 with path.open('xb') as stream:
                     stream.write(materials.data(raw))
-                settings[name] = {'kind': kind, **selected_file(path)}
+                context[name] = {'kind': kind, **selected_file(path)}
         comparison = {}
         if self.comparison_runtime is not None:
             store(root / 'comparison-runtime.json', self.comparison_runtime)
@@ -231,7 +232,7 @@ class Host:
         store(root / 'episode.json', {'candidate': candidate['reference'],
             'category_root': str(Path(category_root).resolve(strict=True)),
             'inputs': text_files(inputs), 'history': history,
-            'checks': [selected_file(p) for p in checks], 'lattice_settings': settings,
+            'checks': [selected_file(p) for p in checks], 'lattice_context': context,
             **comparison})
         # Runtime paths and credentials never enter scientific products or prompts.
         store(root / 'runtime.json', self.runtime)
@@ -442,6 +443,17 @@ class Host:
         candidate = study_handoff.selected_proposal(selection['candidate'],
             category_root=selection['category_root'],
             read=lambda ref: materials.select(root / 'candidate', ref['resource'], ref))
+        context = selection.get('lattice_context', selection.get('lattice_settings'))
+        if context is not None:
+            context = {name: (ref['kind'], materials.select(Path(ref['file']).parent,
+                       Path(ref['file']).name, ref)) for name, ref in context.items()}
+            if 'lattice_context' not in selection:
+                # Older retained episodes selected only permissions/preferences.
+                # Preserve their original scientific context without rewriting them.
+                context = {**{name: candidate['context'].selected(name)
+                              for name, (kind, _) in candidate['context'].items()
+                              if kind in STANDING_CONTEXT - TASK_SETTINGS}, **context}
+        current = inherited_context(candidate['context'], current=context)
         inputs = {name: checked_file(ref) for name, ref in selection['inputs'].items()}
         history = []
         for prior in selection['history']:
@@ -468,11 +480,8 @@ class Host:
             'turning unavailable computation into a scientific rejection.')
         if numerical['status'] != 'delivered':
             return {**numerical, 'episode': str(root)}
-        target = []
-        for ref in [dict(candidate['proposal']['category_resource'], kind='category'),
-                    *candidate['proposal'].get('research_context', [])]:
-            if ref['kind'] in {'category', 'physical_interpretation'}:
-                target.append(materials.location(root / 'candidate', ref['resource'])[0])
+        target = [raw.path for kind, raw in current.values()
+                  if kind in {'category', 'physical_interpretation'}]
         comparison = self._files_role(root, 'comparison',
             [*numerical_inputs, root / 'numerical', *target],
             'Compare the original numerical observations and assessment with the separately supplied '
@@ -487,17 +496,13 @@ class Host:
             return {**comparison, 'episode': str(root)}
         task = root / 'feedback-input'
         if not task.exists():
-            settings = selection.get('lattice_settings')
-            if settings is not None:
-                settings = {name: (ref['kind'], checked_file(ref).read_bytes())
-                            for name, ref in settings.items()}
             study_handoff.prepare_scientific_feedback(task, candidate=candidate,
                 model=inputs['model.json'], question=inputs['question.json'],
                 physical_conditions=inputs.get('physical_conditions.json'),
                 assessment=checked_file(numerical['report']), comparison=checked_file(comparison['report']),
                 observations={k: checked_file(v) for k, v in numerical['files'].items()},
                 comparisons={k: checked_file(v) for k, v in comparison['files'].items()},
-                checks=[checked_file(ref) for ref in selection['checks']], settings=settings)
+                checks=[checked_file(ref) for ref in selection['checks']], context=context)
         decision, disposition = self._worker_role('lattice-proposal', task, root / 'hosts', 'feedback',
             lambda current: study_handoff.read_lattice_decision(current, checkpoint=True, task=task),
             prompt='Read both original reports and decide the next research action.')
@@ -640,9 +645,9 @@ def main():
         'additional_studies': args.max_studies, 'additional_research_rounds': args.max_research_rounds,
         'additional_check_rounds': args.max_check_rounds})
 
-    def study(directory, candidate, question, checks, *, lattice_settings):
+    def study(directory, candidate, question, checks, *, lattice_context):
         host.prepare(directory, candidate, question, args.category_root,
-            history=history, checks=checks, lattice_settings=lattice_settings)
+            history=history, checks=checks, lattice_context=lattice_context)
         result = host.episode(directory, follow=not args.once)
         if result['status'] == 'feedback_ready':
             history.append(str(directory))

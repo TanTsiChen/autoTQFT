@@ -249,26 +249,40 @@ def freeze_task(output, *, role, files, material_root=None):
     return manifest
 
 
-def task_settings(manifest, inputs):
-    """Select active settings from an already checked destination task.
+def task_context(manifest, inputs):
+    """Select standing context from an already checked destination task.
 
-    An empty selection means the task's defaults, not historical permissions.
-    These files belong to lattice research, never the blind numerical question.
+    An empty selection means no current optional context, not historical
+    permissions. These files never enter the blind numerical question.
     """
     return {e['name']: (e['kind'], inputs.selected(e['name']))
-            for e in manifest['files'] if e['kind'] in TASK_SETTINGS}
+            for e in manifest['files'] if e['kind'] in STANDING_CONTEXT}
 
 
-def inherited_context(context, *, settings=None):
+def inherited_context(context, *, current=None):
     """Carry a selected candidate's context without reactivating old feedback.
 
     Standing scientific intent keeps its role. Other original bytes use the
     existing content-derived historical names, so successive reports cannot
     overwrite each other. The original proposal binds their identity; no
     producing invocation or additional history registry is needed. When a
-    current task supplies settings (including an empty selection), historical
-    permissions and preferences remain references; only that task is active.
+    current task supplies standing context (including an empty selection),
+    historical optional context remains reference material. An unchanged
+    candidate retains its exact category; a new interpretation must bind it.
     """
+    if current is not None:
+        category = json.loads(materials.data(context['category.json'][1]))
+        original_interpretations = {materials.data(raw) for kind, raw in context.values()
+                                    if kind == 'physical_interpretation'}
+        for name, (kind, raw) in current.items():
+            if kind not in STANDING_CONTEXT:
+                raise ValueError('Current context contains only standing lattice research inputs.')
+            if kind == 'category' and (name != 'category.json' or
+                    materials.data(raw) != materials.data(context['category.json'][1])):
+                raise ValueError('Current research context cannot change the candidate category.')
+            if kind == 'physical_interpretation' and materials.data(raw) not in original_interpretations:
+                from autotqft.realization.tqft_interpretation import check_supplied_interpretation
+                check_supplied_interpretation(materials.data(raw), category)
     standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
     if 'construction-context.json' in context:
         standing.add('construction-context.json')
@@ -276,14 +290,12 @@ def inherited_context(context, *, settings=None):
     files = {}
     for name in context:
         kind, raw = context.selected(name) if isinstance(context, materials.Files) else context[name]
-        if name not in standing or (settings is not None and kind in TASK_SETTINGS):
+        if name not in standing or (current is not None and kind in STANDING_CONTEXT - {'category'}):
             name, kind = reference_name(name, raw, prefix='history'), 'reference'
         files[name] = (kind, raw)
-    for name, (kind, raw) in (settings or {}).items():
-        if kind not in TASK_SETTINGS:
-            raise ValueError('Task settings contain only lattice research permissions and preferences.')
+    for name, (kind, raw) in (current or {}).items():
         if name in files and (files[name][0], materials.data(files[name][1])) != (kind, materials.data(raw)):
-            raise ValueError('Current task settings conflict with candidate scientific context.')
+            raise ValueError('Current task context conflicts with retained scientific material.')
         files[name] = (kind, raw)
     return files
 

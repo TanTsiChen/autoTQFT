@@ -226,6 +226,87 @@ cost question: its matched comparisons have not demonstrated improvement.
 capability development should address a demonstrated actual-caller gap, not
 renew this concluded qualification batch or the closed theory reconstruction.
 
+### Retained-trajectory follow-through
+
+The next receiving step examines original contributed and public-study records,
+not another model trial. It checks the actual briefs, tool calls and returned
+results of multiplicity-budget sessions 39, 40 and 42, and the original native
+trajectory of the [20 October discovery study](theory-autonomous-entry-2026-10-20.txt).
+The selected MB turns take 1,438.626, 1,392.115 and 1,021.989 seconds respectively.
+All 115 tool calls have matching results. Each receives its brief and two
+runtime/skill messages before its first call, with no later user message.
+The campaign nevertheless has **externally supplied session-to-session tasks**;
+three bounded turns are not one autonomous long-horizon experiment.
+
+| Original obligation and exposure | Observed consequential action | What this supports |
+| --- | --- | --- |
+| Session 39 asks for a uniform lifting argument, even-parity replacements and an odd-composite extension; earlier finite lifting results and literature premises are supplied. | `aggregate-induction-galois` replaces the lifting inventory by aggregate induction identities; both symbolic and control executions return reports. The final account explicitly says that the requested lifting implication is obtained only vacuously through the proposed nonexistence result. Subsequent calls address the even/composite questions. | A researcher can bypass a suggested intermediate route while serving the broader question. It does not establish independent target selection or a new proof qualification beyond the existing [mathematical receiving](multiplicity-laws-receiving-2026-09-30.md#written-categorical-bridge). |
+| Session 40 asks for even-parity progress and already supplies Cauchy's prime-support restriction. | Its independent trace replay fails on an auxiliary order-20 Fibonacci check. The researcher recognizes that this order is forbidden by the premises, records that distinction, restricts that auxiliary check and reruns it successfully. The retained envelope vectors and target bounds are unchanged. | An actual same-turn scope diagnosis and repair, not merely a final caveat. It is not unprompted discovery of an undisclosed premise: the support assumption was supplied and recorded. Removing an out-of-domain auxiliary check does not establish a bound outside the domain. |
+| Session 42 explicitly asks an adversarial referee to test **every conductor**, not only Cauchy-supported conductors, and to repair or refute the proposed certificates. | The researcher tests an omitted primitive cube root, obtains `3/2 > 1` for the purported universal functional, constructs replacement functionals, executes them on targets and controls, and independently replays the retained duals. A separate rejected primal LP witness is repaired by exact elimination, not called a category counterexample. | Substantive correction after an explicitly directed attack. The reviewer finds the counterexample itself, but the vulnerable scope was named in its task; this does not qualify hidden-premise recognition. |
+
+The scope distinction in the last two rows matters mathematically. For the
+reported `d=10` functional with coefficients `(-2,-4/5,-1,-4/5)`, an independent
+four-dimensional rational multiplication-matrix calculation in
+`Q(sqrt(10), omega)`, `omega^2+omega+1=0`, gives normalized trace `3/2`.
+Here the functional is `T((y0+y1*sqrt(10))*omega + (y2+y3*sqrt(10))*omega^2)`.
+Changing the first coefficient to `-1` gives `1` at this root. The received
+session-42 attack also records the repaired target value `121 > 151/2`.
+This small check confirms the concrete scope counterexample, not the replacement
+functional's all-conductor proof. The [existing certificate receiving](multiplicity-laws-receiving-2026-09-30.md#scientific-interpretation-trajectories-and-remaining-obligations)
+keeps its original assurance. The cube root disproves the **unrestricted
+functional bound**, not categorical nonexistence: prime 3 is absent from the
+relevant Cauchy support. Do not turn a corrected strength claim into a false
+claim that the target categories have been constructed.
+
+The longer native study supplies a different, negative observation. Its
+original goal required a genuinely new complete category or a new reusable
+method with a checked realization. The original history read points to a
+rank-12 extension report but does not identify that report's already complete
+rank-six/multiplicity-four parent. The agent later obtains complete NF, conducts
+external comparisons and marks the discovery goal complete after a recorded
+20,444 seconds. Its final report explicitly does **not** claim a novel method.
+The terminal reasoning instead relies on the target remaining open in the
+located external sources. The original trajectory contains the extension-report
+filename in the initial history response, but no later literal tool reference;
+this is a search of recorded calls/results, not proof that no equivalent
+indirect read could have occurred.
+
+The [original-parent receiving](theory-rprime4-receiving-2026-10-21.txt) already
+established why that goal completion was unsupported: a complete realization
+was available in permitted project history, and different raw F coordinates
+had not established inequivalence. This follow-through does not newly identify
+the two categories or weaken either complete NF proof. It verifies the
+**original** history exposure and goal transition rather than mistaking the
+owner-corrected current `HISTORY.txt` and `progress.txt` for what the agent saw.
+There were scientific and execution owner follow-ups during the run; successful
+closure of its earlier known control is owner-assisted, not an autonomous or
+matched-guidance improvement. Missing prominence in an index and an unsupported
+completion inference are distinguishable contributions; their causal weights
+are not identified by this one trajectory.
+
+**Disposition.** These records support concrete route flexibility and scope
+repair, and confirm a historical failure to connect valid local construction
+to the original discovery objective. They neither close #555's two remaining
+qualifications nor identify a new maintained runtime/verifier defect. Current
+[discovery guidance](../design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+already requires comparison with permitted internal parents and rejects an old
+open-case label as a discovery certificate. Adding the same prose, another
+controller or another short known-category trial would not demonstrate a fix.
+In future relevant research, assess whether the actual internal comparison or
+premise changes the next consequential action and final conclusion; do not
+restart the stopped study or manufacture another qualification campaign here.
+No efficiency benefit, general autonomy guarantee or release obligation is
+inferred, and #426/#344/#561 retain their existing boundaries.
+
+The original transcripts, code, reports and mathematical evidence are read-only.
+A small owner-side audit retains selected call/result checks and the independent
+trace calculation, referencing rather than copying the originals. Its first
+parser attempt treated an already decoded native output list as text; correcting
+that receiver-only assumption makes the audit pass without modifying research
+material. No generated research program, full certificate suite, native
+category computation or private independent test is executed by this audit.
+Raw trajectories and operator/account metadata are not publication content.
+
 ## Shared-baseline receiving
 
 The publication branch receives accepted main `94c944fe4` after #581. That

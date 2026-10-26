@@ -1,40 +1,34 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-RESEARCH-DB-20261025",
-  "base_commit": "28459bb209c30c223a35af89d72cb9697fd1f3fb",
+  "task": "T-FULLCHAIN-SEARCH-ENTRY-569-20261025",
+  "base_commit": "fe8c002fd32e15c73a839f15e886f20f9be65064",
   "done": [
-    "Implement a thin research-record core with separate producer adapters and frozen proposer consumption. Keep provenance, physical identity, scoped phase judgments and novelty independent; retain failed work and corrections.",
-    "Prepare the reviewed five-testset literature seed:22entries/20families,20initial topological assets/18families, two Ising controls excluded from initial-asset membership,18physical input pairs with two explicit preparation gaps. Literature evidence is not project reproduction.",
-    "Receive141selected original records:122literature and19project descriptions. Exact repeated source import adds zero. Actual Worker pagination/read, proposal writeback, cold continuation and Host numerical-input isolation pass.",
-    "Combined affected selection passes182tests; final five receiving controls also pass after strengthening actual Host isolation. TypeScript build and common/full-chain gates pass. The report records fixture/environment failures and their correction without changing Host behavior.",
-    "Inspect active theory work at2eb98b4d6 and its qualification checkpoint. No pending theory implementation, numerical algorithm or running campaign is adopted or modified.",
-    "Refine history/material/index ownership: optional catalogue validation is deferred to lookup and run receiving no longer recursively imports every available catalogue record. Original materials, context and source-binding checks remain independent.",
-    "Qualify absent, empty and unreadable indexes with direct material use, proposal creation and writeback. Final six receiving controls pass;109other affected controls passed. Fresh historical receiving preserves all141original record IDs and bodies; coverage explicitly excludes native conversations,drafts and input materials.",
-    "After the boundary refinement,common/full-chain development gates,lifecycle,diff and worktree privacy checks pass. No original completed DB or delivery package was rewritten.",
-    "Open issue557 for the finite implementation. Author review reproduces and fixes iterable selection metadata loss and non-finite snapshot-envelope values; final six-module selection passes187tests including four literature-inventory controls. Independent implementation review remains pending.",
-    "Publish original922716378 as PR558 and receive two independent reports confirming one ordinary-reference schema-tag regression under557. The new public Worker control reproduces both object/list TypeErrors before repair; string-only tag recognition preserves six ordinary schema-value shapes and all three known catalogue refusals.",
-    "Normally integrate accepted main594d09223 after551. Only checkpoint/ledger conflict; canonical writer replays two incoming events with the full first-parent ledger prefix and both semantic histories preserved. Accepted theory implementation/tests/report remain unchanged. All188affected tests pass on the composition.",
-    "Track the observed pre-existing Worker transport PID fixture race in559. Atomically publish the completed fixture PID without changing production transport or stop/retry assertions; the final full-chain selection passes, including all21transport controls. The188-test affected selection remains qualified on unchanged implementation bytes.",
-    "Receive subsequently accepted main28459bb20 after552 with its claim-scoped theory research and coordination records unchanged. The runtime, integration and harness bytes remain identical to the already qualified repair; preserve both ledger histories through canonical replay.",
-    "Receive independent follow-up on PR558 at bede581f2: the schema repair passes, but an actual pre-candidate continuation drops catalogue capability. Reproduce all four absent/invalid-candidate and cited/uncited combinations before repair.",
-    "Reuse the task owner standing-context definition in the pre-candidate router. Two successive public-Worker continuations retain catalogue type, binding, original material owner and queries without the live DB. Absent/unreadable catalogue controls preserve unindexed reads and proposal creation.",
-    "All190affected tests and the full-chain selection pass, including21Worker transport controls. Author review traces adjacent candidate/check/numerical-feedback routes. Inspect active theory receiving0086deaa1 without adopting unpublished bytes; category and numerical scientific scopes remain unchanged."
+    "Receive569 original audit and independent/common numerical design reviews. The two reproduced obligations originate in outer assignment/goal text, not a physical-contract restriction or a demonstrated need for another controller.",
+    "Inspect accepted shared-execution ownership and active scientific sources. Keep current research, original jobs and independent author branches unchanged; theory564 and numerical556/560/563 retain their owners.",
+    "Refine the existing lattice design, role skill and operating entry: distinguish explicit constraints from revisable initial allocations; consult relevant peers when needed without all-peer scans; preserve numerical ownership and receiving after a direction change.",
+    "Prepare six corrected successor task texts and corresponding goal/allocation instructions outside Git. All eleven original task/instruction files remain byte-identical; thirteen prepared files have explicit prepared-not-adopted bindings.",
+    "Eight selected role-mounting controls pass (seven unrelated tests deselected). The actual unchanged copySkills implementation mounts the complete revised skill for lattice-proposal and excludes it from five other entries, including ordinary-file research.",
+    "Five existing Host controls pass for blind history, read-only comparison access, changed-subject question clearing, retained original numerics and pending-before-comparison sequencing. No live inference or scientific behavior claim follows from these scripted controls.",
+    "The skill validator and common development gate pass. The first scientific/system Python validator attempts lacked PyYAML; isolated cached uv validation passes without modifying either environment. Author review covers full affected guidance and prospective assignment differences.",
+    "Receive three independent no-finding reviews and passing CI for c303649804. Integrate accepted main fe8c002fd after571 when the authorized merge encounters only checkpoint/ledger conflicts. Preserve accepted main ledger prefix and canonically replay both full-chain events; assignment/design/operating and theory report/audit bytes remain unchanged. Retain separate theory receiving and full-chain adoption duties."
   ],
   "remaining": [
-    "Publish the continuation repair on PR558 and receive independent follow-up under557. This bounded repair does not authorize merging the PR into main; actual-agent adoption remains separate under553.",
-    "Before real-agent adoption, assess coverage/vocabulary/visibility bias and whether original history remains usable. A DB hit, miss or failure is not a research-direction gate; do not require all material to fit the index.",
-    "Supply a chosen snapshot to new real-agent inquiries and assess consequential retrieval/reuse. Scripted receiving does not qualify autonomous search yield.",
-    "Expand useful historical coverage and explicit scoped assessments without treating an absent record as novelty or a failed attempt as an unrestricted no-go. Current141records are a selected receiving set,not all project history.",
-    "Earlier shared-execution,provider and scientific release duties retain their original ledger owners and evidence; this DB unit does not close them or resume the paused session goal."
+    "Complete refreshed integration checks and publication for the already reviewed bounded entry-guidance correction. Prepared successor assignments have not changed active research; actual adoption remains separate.",
+    "569 remains open for subsequent choices, construction-hypothesis quality and elapsed-time/parallel effectiveness;561 retains common-role integration and553 actual ongoing-search adoption.",
+    "Continue valuable candidate receiving; then554 full-chain physical-input/charge integration with numerical556. Preserve333 historical disposition,336 original-context mathematical receiving and136 joint release duties.",
+    "Shared-execution568 is merged;567 is closed.519/514/531/346 retain their concrete remaining owner scopes. No duplicate runtime repair or automatic full testset campaign is selected.",
+    "Accepted571 retains its theory-owned categorical-premise review and author-adoption scope in docs/reports/even-centre-premises-2026-10-25.md and its original task events. This coordination merge makes no additional mathematical claim and does not close564,555 or344."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Repair the reproduced pre-candidate catalogue-continuation loss in PR558",
-    "expected_value": "Keep optional shared research retrieval available across ordinary research continuation before a valid model exists, without making indexing a research prerequisite.",
-    "alternative": "More catalogue fields or new campaigns would leave the reproduced public-Worker/router context loss unresolved.",
-    "ending_condition": "The public router preserves typed catalogue access across repeated uncited/cited and invalid-candidate continuations, optional failures remain local, affected checks pass and the fix is published for independent follow-up.",
-    "boundary": "Full-chain task-context selection and its consumers only; no DB schema, numerical method, category meaning, running campaign, paused goal or main-merge change.",
+    "selected_unit": "Correct evidenced lattice task-entry allocation and peer-reading obligations",
+    "expected_value": "Keep legitimate construction alternatives available and reduce mandatory coordination without losing original numerical work or role isolation.",
+    "alternative": "554 is a concrete next joint consumer extension; existing searches already use checked finite representations. Correcting the task-entry obligations first directly addresses the user-selected search-design issue without waiting for new numerical algorithms.",
+    "ending_condition": "The owning design/role/operating entry and successor assignment texts agree; actual launcher exposure and role exclusions are checked, original active inputs remain unchanged, and a scoped reviewed publication preserves unqualified adoption/effectiveness.",
+    "reconsideration": "If a task or explicit user constraint cannot be separated from an initial allocation, preserve that restriction and resolve its meaning; if exposure reveals a concrete code fault, qualify that owner rather than adding a scientific controller.",
+    "boundary": "This is a task-guidance correction, not a causal search-speed claim, a new runtime, changes to numerical methods or a first-release expansion.",
+    "conclusion": "Bounded guidance/exposure correction is prepared and validated. Keep broader effectiveness open; no new research controller, additional agent or repeated scientific trial is justified by this unit.",
     "numerical_monitoring_562": {
-      "status": "ready_for_independent_review",
+      "status": "integration_validated_publication_pending",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
       "alternative": "Adding a second scientific controller or repeating a full campaign would not test the affected composition.",
       "ending_condition": "Native original-command reentry, unchanged question/context and separate receiving are qualified; numerical responsibility is handed back to #561 without closing #545.",
@@ -44,11 +38,13 @@
         "Twelve native DSH/C/Host continuation and access controls pass in 226.132 seconds, including quiet original review, same context/question, failures, interruption and no duplicate execution.",
         "TypeScript build, JavaScript syntax, task ledger, diff and common development gate pass.",
         "Observed frozen 207 reassessing original exterior-level jobs with a stage-based change from 900 to 300 seconds, and 102 resuming original work after capacity waiting; no scientific feedback or source change.",
-        "Normally integrate accepted main87895a1b2 after558; twelve native controls pass in222.010s and eleven actual catalogue/blind-input/comparison consumers pass. TypeScript and common gate pass; only coordination records required conflict resolution."
+        "Normally integrate accepted main87895a1b2 after558; twelve native controls pass in222.010s and eleven actual catalogue/blind-input/comparison consumers pass. TypeScript and common gate pass; only coordination records required conflict resolution.",
+        "Independent review of2e241c1c2 found no actionable defect; all12native controls passed again without skips. Receive current main including #568 and #570 without changing reviewed fixture/test bytes or active scientific sources.",
+        "Integrate accepted main c57be1fb0 through a normal merge. Twelve affected native continuation/access controls pass in225.108s without skips, and the common development gate passes. Only checkpoint/ledger conflict; preserve the first-parent ledger prefix and both semantic histories through the committed writer."
       ],
       "remaining": [
-        "Independent review and receiving of the focused test/guidance increment.",
-        "Actual scientific continuation/stopping efficacy remains with separate #545/#560; no production Host/C defect is established here."
+        "Publish the validated normal integration and receive exact-head CI; formal approval/merge remains separate.",
+        "Actual scientific stopping remains with #545. The six fresh inquiries are received and candidate-guidance PR #560 is closed without merging because added value was not demonstrated. Scripted monitoring controls do not prove an autonomy improvement."
       ],
       "boundary": "No production Host/C change, forced continuation, scientific threshold or active-study steering. Test provider choices are scripted operational evidence."
     }

@@ -582,9 +582,10 @@ observation and job-control implementation in `autotqft.execution.pbs`. Executio
 policies supply ordinary resource and placement requirements; do not implement
 role-specific schedulers or make the shared executor classify scientific tasks.
 Keep policy and site configuration separate from mathematical/solver code.
-Full-chain maintains the common cluster implementation and one operator-owned
-local configuration authority shared by all three sides, not editable copies
-per lane/worktree. Scientific owners define their policies and qualify callers.
+The shared execution session maintains the common cluster implementation and
+one operator-owned local configuration authority shared by all scientific
+sides, not editable copies per lane/worktree. Scientific owners define their
+policies and qualify callers.
 The [theory execution policy](docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
 does not impose its sharing exceptions on numerical or full-chain work.
 
@@ -614,9 +615,12 @@ credits are limited or the required model is unavailable. A different setting
 requires an explicit user instruction. Carry this rule into every development
 handoff; existing sessions and other worktrees do not automatically reload it.
 
-Core development belongs to three long-lived context-bearing sessions: theory,
-full-chain integration and numerical methods, under the
+Scientific development belongs to three context-bearing sessions: theory,
+full-chain integration and numerical methods. The user-assigned shared execution
+session owns bounded common execution/runtime deliveries under the
 [session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+It carries diagnosis, implementation, validation and delivery preparation for
+those units; full-chain retains scientific workflow and role-exposure ownership.
 Keep each coupled change with its owner and review shared-consumer handoffs;
 development context is not permitted input to a blind scientific role.
 Public contracts may evolve through the agreed proposal and acceptance boundary;

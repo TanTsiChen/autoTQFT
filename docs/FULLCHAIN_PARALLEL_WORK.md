@@ -1,9 +1,9 @@
 # Development sessions and full-chain handoffs
 
-This is the working agreement for three long-lived development sessions:
-theory, full-chain integration and numerical methods. It owns coordination and
-handoff requirements, not a second status or release record.
-All three sessions follow the [remote issue rule](REPOSITORY_GOVERNANCE.md#remote-issue-tracking):
+This is the working agreement for the theory, full-chain integration and
+numerical methods sessions, plus the user-assigned shared execution session.
+It owns coordination and handoff requirements, not a second status or release
+record. All development sessions follow the [remote issue rule](REPOSITORY_GOVERNANCE.md#remote-issue-tracking):
 each identified issue needs a remote record, with its owner, evidence and repair
 validation linked in the handoff; a local finding or PR comment is not enough.
 [Status](../STATUS.md) owns implemented facts; the
@@ -24,18 +24,47 @@ this work.
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
 | Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data, scoped operations and evidence through public boundaries. Scientific co-review or downstream use does not transfer lattice construction, target comparison, feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
-| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration; maintain common cluster configuration and PBS submission/job controls. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. Common cluster execution does not classify scientific roles. |
-| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; scientific command drivers, requirement estimates, local command/resource tools and result collection. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. Remote commands use the common PBS boundary. |
+| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, physical-input and category-interpretation receiving, research-history use and scientific consumer integration. | Research loops preserve independent checking and original evidence. Full-chain owns role inputs, information exposure and scientific transitions; shared transport and execution engineering have their own delivery owner. |
+| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; scientific command drivers, demand estimates and numerical result interpretation. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain co-reviews changed physical-input/exposure meaning; shared execution receives changed command requirements. Category meaning requires theory co-review. |
+| Shared execution | Complete bounded repairs and qualifications of common local/PBS execution, process lifetime, resource accounting, transport, provider-error preservation, operational recovery and deployment. Own reproduction, implementation, affected-path tests, review fixes and integration/publication preparation for each assigned unit. | Scientific owners retain algorithms, intervention decisions, role grants and evidence meaning. Use existing common execution and host boundaries. A runtime receipt does not establish scientific acceptance or authorize new research, deployment cutover or publication beyond the user's scope. |
 
 These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
 connections. Numerical methods owns reliable solver, spectral/subspace, error
 and measurement operations and their direct consumer semantics. A runtime
 numerical role selects concrete sizes, methods, allocations and analyses.
-The three development sessions do not determine the number of scientific
+This development allocation does not determine the number of scientific
 agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
 for the isolated scientific roles.
+
+The shared execution session supplies engineering capacity to those three
+research systems. Each work unit names one lead owner and affected consumers
+in the existing issue/handoff. Full-chain does not become the default implementer,
+test runner or publication coordinator for another owner's runtime delivery.
+Reuse unchanged qualification and review only consequential consumer changes.
+Preserve an in-progress author branch until its owner explicitly hands it over;
+receiving or reviewing that delivery is not permission to edit its worktree.
+Ordinary research continuation remains with the runtime researcher, without an
+additional development-session approval step. External dependencies retain
+their actual blockers rather than expanding a finite execution unit indefinitely.
+
+Before selecting a complete implementation or validation unit, inspect its
+existing issue/PR, producing source and latest owner checkpoint. Shared execution
+scope is not an automatic claim on every open runtime issue. Compare the actual
+capability, failure and consumer: different files can still duplicate the same
+work. Preserve an active owner's implementation, integration and retesting;
+take a distinct assigned unit or an uncovered task with no competing implementer.
+An explicit transfer receives the existing code, remaining work and evidence.
+Resolve an ambiguous overlap before editing, while other independent work continues.
+
+Receiving does not automatically require another review or test suite. Reuse
+source- and platform-matched evidence; perform an assigned independent review or
+check a concrete uncovered consumer/failure boundary. Repeating an owner's
+retest requires a distinct qualification purpose; routine receiving reuses it.
+An unavailable test prerequisite is recorded,
+not worked around by repeated attempts or automatically promoted into new
+production work without a demonstrated supported consumer need.
 
 Theory's [framework-mainline reconstruction study](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
 proceeds through bounded capability-preserving units; its current progress is
@@ -120,13 +149,14 @@ role, and deleting hypothesis text cannot make prior informed research blind.
 No central runtime agent is required. Qualified deterministic policies may make
 their declared adaptive choices without an LLM at each step.
 
-E/F/G coordination belongs to full-chain; D, scientific execution consumers and
-the local C backend remain with numerical methods. The shared cluster/PBS
-boundary follows the common ownership below. The temporary C compatibility review is
-closed after its accepted handoff. It does not become a fourth permanent session,
-and its closure does not retire execution capability. Full-chain integrates
-the connection of C/D to research workflows, shared consumers and historical
-readers. A separate task or checkout is used only for a bounded independent need.
+E/F/G scientific coordination belongs to full-chain; D, scientific command
+drivers and numerical execution consumers remain with numerical methods.
+Shared execution owns common local C and cluster/PBS engineering under the
+boundary below. The earlier temporary C compatibility review remains a closed
+historical delivery; the present user-assigned execution role owns its newly
+selected units. Full-chain integrates the scientific connection of C/D to
+research workflows and historical readers. A separate task or checkout is used
+only for a bounded independent need.
 
 Receive a complete useful capability or repair, rather than integrating every
 intermediate commit. Numerical and theory development can continue while
@@ -210,7 +240,7 @@ need justifies them. The delivery states the need, applicability, changed
 semantics, implementation and validation, including relevant failure cases and
 effects on existing consumers and retained artifacts.
 
-Full-chain coordinates acceptance and shared-consumer integration. Changes
+Full-chain coordinates scientific acceptance and scientific-consumer integration. Changes
 affecting category meaning, including category completeness, conventions,
 identity or interpretation as a physical target, require theory co-review.
 Until acceptance, the proposed contract remains a scoped candidate; no session
@@ -328,7 +358,7 @@ and the unexercised native-solver, MPS and remote-execution scopes.
 
 All three sessions use the same
 [PBS submission owner](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary).
-Full-chain coordinates shared execution changes and concurrent-caller receiving;
+Shared execution coordinates common execution changes and concurrent-caller receiving;
 theory and numerical owners qualify their own commands, environments and host
 grants through that entry. Any session may implement the agreed shared change,
 with one editing owner. Do not build per-domain cluster managers, node locks or
@@ -340,9 +370,11 @@ Scientific operations, necessary domain research state and independently usable
 products keep their owning meanings. Common transport does not imply a common
 research controller, runtime context, grant or information exposure.
 
-Any of the three sessions may propose and own a justified shared-adapter change.
+Any development session may propose and own a justified shared-adapter change.
 Name one editing owner and the affected consumers in the existing handoff before
-coupled edits; full-chain coordinates integration and actual receiving. Keep one
+coupled edits. Shared execution leads generic transport/lifetime integration;
+full-chain leads scientific transitions, role exposure and comparison/feedback.
+The unit's lead owner carries integration and actual receiving to completion. Keep one
 implementation of each needed common transport/lifecycle responsibility, not
 per-domain Worker forks or a universal context/registry. Check other roles where
 shared behavior changes. Independent domain work continues between handoffs.
@@ -509,7 +541,7 @@ baseline while preserving its own later mathematical and refactoring changes.
 Joint qualification and its receiving commit belong in current status; the
 upstream merge alone does not qualify the combined theory checkout. New shared
 work uses a selected accepted baseline, not an old delivery copy's dirty state.
-The three-session allocation remains in force. The
+The current development allocation above governs new work. The
 [PR #40 receiving](reports/theory-pr40-receiving-2026-09-15.md) joins the newer
 remote main with retained theory changes and qualifies their shared consumers.
 Current baselines belong in [status](../STATUS.md), not in the older PR
@@ -567,11 +599,14 @@ removal follows from this handoff closure.
 
 ## Numerical execution and recovery
 
-Full-chain owns audit, implementation and maintenance of the common cluster
-configuration, PBS submission/job controls and execution-policy plumbing.
+Shared execution owns audit, implementation and maintenance of the common local
+command backend, cluster configuration, PBS submission/job controls, resource
+accounting and execution-policy plumbing.
 Theory and numerical owners specify their scientific execution policies and
 qualify their callers; numerical methods also owns its scientific drivers,
-runtime and result collection. This does not create separate remote-execution
+numerical environments and result interpretation. Shared execution owns generic
+result transfer/collection; changed scientific artifact meaning stays with its
+producer and direct consumers. This does not create separate remote-execution
 implementations for each side. Use the existing
 [numerical execution contract](design/numerical-input.md#numerical-execution-and-scheduling)
 and scoped backend qualification rather than starting another scheduler.

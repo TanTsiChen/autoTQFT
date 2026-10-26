@@ -6,7 +6,7 @@ R-on-NF is explicitly conditional; its caller must supply the positive NF proof
 when constructing a complete retained product.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 import platform
 
@@ -27,7 +27,7 @@ class CategoryCheck:
     scope: str
     checks: list
     runtime: dict
-    native_sources: dict
+    native_sources: dict = field(repr=False)
 
     @property
     def outcome(self):

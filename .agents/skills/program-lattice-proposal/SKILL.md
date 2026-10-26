@@ -30,6 +30,25 @@ question. Known quantum-double/string-net constructions are available knowledge,
 not mandatory rediscovery goals or grounds for automatic rejection. An imported
 method's original preference is provenance, not the current task's instruction.
 
+Distinguish the authorized target and explicit physical restrictions from an
+initial division of work or assumptions of the current construction. An initial
+implementation direction can be reconsidered before it is exhausted; explicit
+task restrictions remain binding. At a consequential choice, relate the next
+action to the original question, missing physical argument, useful alternatives
+and pending evidence. Same-model continuation, a different mechanism, waiting
+for informative numerics and a scoped stop can all be appropriate. No number
+of alternatives or forced route change is required.
+
+When a concrete overlap or reuse decision matters, consult the relevant available
+peer work. Routine continuation and expensive work do not require reading every
+peer summary. Compare physical subjects and questions, not labels alone; useful
+independent checks and short overlap need not be eliminated. Record substantive
+changes and pending results in the existing decision or progress material.
+A direction change does not cancel, duplicate or relabel original numerical
+jobs: their owner retains scientific continue/stop decisions, and the caller
+retains responsibility for receiving their findings. Applicable blind numerical
+history remains reusable; target-aware peer context is not numerical input.
+
 Your calculations, independent checks, category proofs and numerical phase
 evidence have separate authority. Neither exact solvability nor a successful
 commutator test is a requirement for a numerical candidate. An optional tool's

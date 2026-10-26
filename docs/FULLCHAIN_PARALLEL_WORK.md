@@ -198,6 +198,16 @@ within-inquiry scientific judgment, while full-chain owns this delegation and
 receiving boundary. A reasoned finite conclusion or unresolved stop remains
 valid. No new controller, report schema or fixed continuation quota is required.
 
+For numerical receiving of #561, selected deterministic stages run independently
+of model turns. Long ED/DMRG commands still need scientific attention at intervals
+chosen from their stage, progress and possible intervention, including without
+new output, as described in the [numerical role](../prototype/autotqft/numerical/README.md#research-role).
+The existing Host resumes the same supplied question/context and original jobs
+at that review time; transport-access retries use inference-free observations.
+The #562 native control qualifies this execution boundary, not the merits of its
+scripted decisions. Actual autonomous decisions and reasonable-stop controls
+remain with #545/#560. Running studies retain their declared inputs and sources.
+
 For actual F studies, isolated numerical roles select concrete sizes and
 methods, schedule solves and perform initial analysis using permitted physical
 inputs, numerical policy/resources and original history. Qualified deterministic

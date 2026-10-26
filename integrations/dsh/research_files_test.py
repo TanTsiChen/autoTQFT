@@ -287,6 +287,48 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(list((self.pool/'jobs').iterdir()), [])
         self.assertFalse((self.workspace/'unexpected').exists())
 
+    def test_command_read_subset_keeps_history_available_to_the_role(self):
+        history = self.root/'history'; history.mkdir()
+        retained = history/'retained.txt'; retained.write_text('original history')
+        self.files = Files({**self.config, 'read_paths': [str(self.input), str(history)]})
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'assert Path('+repr(str(self.input))+').read_text() == \'{"physical": true}\\n\'\n'
+            'try:\n    Path('+repr(str(retained))+').read_text()\n'
+            'except (PermissionError, FileNotFoundError):\n    Path("result").write_text("selected only")\n'
+            'else:\n    raise AssertionError("Unselected historical grant reached the payload")\n')
+        self.assertEqual(self.files.read(str(retained))['text'], 'original history')
+        self.files.run('selected', 'work.py', 64*1024**2, 1, read_paths=[str(self.input)])
+        self.wait('selected')
+        self.assertEqual((self.workspace/'result').read_text(), 'selected only')
+        self.assertEqual(self.files.read(str(retained))['text'], 'original history')
+
+    def test_empty_command_reads_do_not_require_retired_history(self):
+        launcher = linux_arguments_fixture(self.root)
+        self.files = Files({**self.config, 'bubblewrap': str(launcher)})
+        self.input.unlink()
+        self.files.write('work.py', 'from pathlib import Path\nPath("result").write_text("independent")\n')
+        with linux_arguments_platform():
+            self.files.run('independent', 'work.py', 64*1024**2, 1, read_paths=[])
+            self.wait('independent')
+            inherited = self.files.command(self.workspace/'work.py', {})
+        argv = json.loads((self.workspace/'launch.json').read_text())['arguments']
+        self.assertNotIn(str(self.input), argv)
+        self.assertIn(str(self.input), inherited)
+        self.assertEqual((self.workspace/'result').read_text(), 'independent')
+
+    def test_command_read_selection_refuses_ungranted_aliases_before_submission(self):
+        history = self.root/'history'; history.mkdir()
+        (history/'escape').symlink_to(self.target)
+        config = {**self.config, 'read_paths': [str(self.input), str(history)]}
+        self.files = Files(config)
+        self.files.write('work.py', 'raise AssertionError("not submitted")\n')
+        for selected in (str(self.input), {}, [None], [str(self.target)],
+                         [str(history/'escape')]):
+            with self.subTest(selected=selected), self.assertRaises((ValueError, PermissionError, FileNotFoundError)):
+                self.files.run('invalid', 'work.py', 64*1024**2, 1, read_paths=selected)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+        self.assertFalse((self.workspace/'.tmp').exists())
+
     def test_same_workspace_submission_waits_for_original_publication(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

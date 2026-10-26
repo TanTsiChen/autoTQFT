@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 from research_files import Files, remote_call
-from research_files_test import linux_arguments_fixture, check_optional_telemetry_replies
+from research_files_test import linux_arguments_fixture, linux_arguments_platform, check_optional_telemetry_replies
 from autotqft.execution import pbs
 from autotqft.execution.placement_test_support import profile as placement_profile, native_code, collecting_observer
 
@@ -1498,7 +1498,7 @@ from pathlib import Path
 with Path('observed.json').open('x') as output:
     json.dump(dict(os.environ), output)
 ''')
-        with patch('research_files.sys.platform', 'linux'), \
+        with linux_arguments_platform(), \
                 patch.dict(sys.modules, {'autotqft.execution.local': None}):
             self.files.run('control', 'work.py', 64*1024**2, 2)
             result = self.wait('control')
@@ -1865,6 +1865,30 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertFalse((self.workspace/'once.txt').exists())
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertFalse(self.calls('qalter'))
+
+    def test_remote_command_read_selection_is_bound_to_the_original(self):
+        history = self.root/'history.txt'; history.write_text('retained original')
+        self.config['read_paths'] = [str(history)]
+        self.files = Files(self.config)
+        grants = self.root/'owner.json'; grants.write_text(json.dumps(self.config))
+        receive = self.root/'received'; receive.mkdir()
+        control = {'workspace': str(receive), 'remote': {
+            'workspace': str(self.workspace), 'read_paths': [str(history)],
+            'command': [sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(grants)]}}
+        call = lambda operation, **arguments: remote_call(control, operation, arguments)
+        arguments = dict(name='original', script='work.py', memory_bytes=64*1024**2,
+                         threads=1, eligible_destinations=['default'], read_paths=[])
+        submitted = call('run', **arguments)
+        self.assertEqual(submitted['status'], 'waiting')
+        original = (self.directory('original')/'request.json').read_bytes()
+        self.assertEqual(call('run', **arguments), submitted)
+        for selected in (None, [str(history)]):
+            with self.subTest(selected=selected), self.assertRaisesRegex(RuntimeError, 'changed PBS command'):
+                call('run', **{**arguments, 'read_paths': selected})
+        self.assertEqual((self.directory('original')/'request.json').read_bytes(), original)
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qalter'))
+        self.assertEqual(call('read', path=str(history))['text'], 'retained original')
 
     def test_adjustment_cannot_expand_a_jobs_original_authorization(self):
         files = Files({**self.config, 'pbs_destinations': {}})

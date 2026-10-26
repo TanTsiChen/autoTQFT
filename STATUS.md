@@ -1933,6 +1933,15 @@ role and reconnection receiving. This does not close #346/#246 placement and
 physical-capacity qualification.
 The earlier evidence does not establish site exclusivity or unrestricted host access.
 
+The [per-command input selection](docs/reports/fullchain-command-input-locality-2026-10-26.txt)
+under #592 separates retained-history access from required command mounts in
+the existing hosted Files operation. Optional read_paths narrow a command's
+read-only inputs; omitted selection preserves the prior behavior and role
+history access is unchanged. Three native Linux PBS controls receive independent
+work, selected reads and explicit missing-input failure; original re-entry and
+permission checks pass. Independent review and actual new-caller adoption
+remain open. Existing scientific owners and jobs are unchanged.
+
 The [local file-owner preparation correction](docs/reports/local-file-owner-preflight-2026-10-21.txt)
 for #421 applies the existing access probe to local ordinary-file roles before
 inference. Invalid local grants fail without spending a model turn; committed

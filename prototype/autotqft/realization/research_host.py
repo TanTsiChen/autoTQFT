@@ -152,12 +152,14 @@ def runtime_locations(runtime):
 
 
 class Host:
-    def __init__(self, runtime, *, comparison_runtime=None, launch=None):
-        self.runtime = runtime_locations(runtime)
+    def __init__(self, runtime=None, *, comparison_runtime=None, launch=None):
+        # Ordinary-file grants belong to numerical/comparison episodes. A
+        # standalone Worker receives its prepared task and confined tools only.
+        self.runtime = None if runtime is None else runtime_locations(runtime)
         self.comparison_runtime = (None if comparison_runtime is None
                                    else runtime_locations(comparison_runtime))
         self.launch = launch or self.launch_native
-        self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
+        self.review_seconds = research_invocation.interval((self.runtime or {}).get('review_interval_seconds', 300))
         self._lock_fd = None
 
     def launch_native(self, program, task, run, *, prompt='', resume=None):
@@ -192,6 +194,8 @@ class Host:
 
     def prepare(self, root, candidate, question, category_root, *, history=(), checks=(),
                 lattice_settings=None):
+        if self.runtime is None:
+            raise ValueError('Numerical episodes require explicit ordinary-file runtime grants.')
         root = Path(root).resolve()
         # A checker invocation may expose only a bound locator. Select its
         # scientific original before crossing into ordinary-file receiving.
@@ -262,6 +266,8 @@ class Host:
     def _files_role(self, root, role, reads, prompt):
         runtime = (self.comparison_runtime if role == 'comparison' and self.comparison_runtime is not None
                    else self.runtime)
+        if runtime is None:
+            raise ValueError('Ordinary-file research requires explicit runtime grants.')
         review_seconds = (self.review_seconds if runtime is self.runtime else
                           research_invocation.interval(runtime.get('review_interval_seconds', 300)))
         receipt = root / (role + '-report.json')
@@ -391,6 +397,8 @@ class Host:
 
         Attempts are operational history, not new scientific rounds. Only the
         caller-supplied product reader can authorize delivery and further routing.
+        Standalone proposer/check receiving needs no ordinary-file runtime;
+        supplying one does not expose its file or execution grants to the Worker.
         """
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True)
@@ -416,6 +424,8 @@ class Host:
         The host's attention timer never stops computation or decides science.
         Run this caller persistently; re-entry uses the saved review and files.
         """
+        if self.runtime is None:
+            raise ValueError('Numerical episodes require explicit ordinary-file runtime grants.')
         root = Path(root).resolve(strict=True)
         with research_invocation.exclusive(root) as descriptor:
             if descriptor is None:
@@ -567,7 +577,7 @@ def main():
     start.add_argument('--continue-episode', help='Continue original workspaces and C jobs; do not submit a new episode.')
     start.add_argument('--continue-research', help='Previous caller output at an allocation boundary; explicitly grant additional work while preserving its latest decision, candidate and blind study history.')
     parser.add_argument('--category-root', required=True)
-    parser.add_argument('--runtime', required=True, help='Local research-files grants without workspace; never commit credentials.')
+    parser.add_argument('--runtime', required=True, help='Numerical ordinary-file runtime grants without workspace; backend and remote owner are explicit. Never commit credentials.')
     parser.add_argument('--comparison-runtime', help='Optional separate research-files grants for target-aware comparison; retain the same selection on re-entry.')
     parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')
     parser.add_argument('--max-studies', type=int, required=True, help='Additional episodes, not a scientific criterion.')

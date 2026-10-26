@@ -2949,7 +2949,10 @@ For example, an assignment can state:
 > construction direction is an initial allocation and may change on scientific
 > grounds before exhaustion. Consult relevant existing work when overlap or
 > reuse affects your choice; no all-peer status scan is required. Preserve the
-> owner and receiving responsibility for earlier pending calculations.
+> owner, evidence and receiving responsibility for earlier pending calculations.
+> When new evidence changes the value of a related calculation you own, decide
+> whether its remaining output is still needed. An explicit stop preserves the
+> unfinished attempt; it is not a scientific refutation or a completed result.
 
 Supply the actual target, restrictions and available material through the
 ordinary brief and references. This wording supplies no mechanism or expected
@@ -2961,9 +2964,17 @@ role. Its skill does not change an outer native research task, and ordinary-file
 research does not inherit it. Check the actual selected task and role inputs;
 do not copy this target-aware assignment or peer history into blind numerics.
 For an existing program, prepare a distinct continuation handoff and retain the
-original assignment, scientific inputs, source and jobs. Record actual adoption
-separately from preparation; do not hot-edit a frozen inquiry or treat an
+original assignment, scientific inputs, source and job identities. Instruction
+adoption does not itself cancel or restart work; an owning researcher's later
+explicit continue/stop decision follows the assignment boundary above. Record
+actual adoption separately from preparation; do not hot-edit a frozen inquiry or treat an
 exposure check as evidence of improved scientific choices or search speed.
+
+Analytical research and checks keep their own scientific responsibility even
+when an exact operation is costly. Existing workload, observability and execution
+rules apply to an outer program too. Do not interpret a confined diagnostic
+limit as permission for an unrestricted shell calculation, or automatically
+convert a proof question into a blind physical study to obtain execution access.
 
 ### Lattice research storage layout
 
@@ -3704,6 +3715,22 @@ its own invocation grants, workspace, reports and review interval. A failed
 comparison resumes without another numerical solve or changes to numerical
 permissions. Re-entry must retain both runtime selections; an explicitly
 qualified transport replacement follows the existing owner-handoff rules.
+
+Standalone `Host().receive('lattice-proposal', ...)` or
+`Host().receive('proposal-check', ...)` needs only the prepared task and product
+reader. It does not need a placeholder local pool or numerical runtime. These
+Workers retain their existing confined diagnostic tools; passing a runtime to
+`Host` does not expose its execution grants to them. The native launcher still
+uses its configured interpreter/environment. Preparing or entering a numerical
+episode without explicit ordinary-file grants is refused before creating work;
+it never selects an implicit local backend. The full-chain CLI still requires
+`--runtime` because it can enter numerical research.
+
+Keep the [operator-owned site configuration](../prototype/autotqft/execution/PBS.md)
+as the single cluster authority. Separate role workspaces/read grants and frozen
+per-episode execution selections are derived permissions, not independently
+maintained cluster catalogues. In particular, an outer launcher environment or
+unused local-pool template is not a second numerical execution policy.
 
 A remote owner enforces its own grants. Additional local read paths do not
 change them. Keep numerical remote grants target-blind; granting the target to

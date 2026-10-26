@@ -1477,6 +1477,15 @@ separate claims. No supplied metric or known constructor name promotes them.
 
 ### Lattice research continuation
 
+The #578 increment allows standalone proposer/check receiving without a dummy
+ordinary-file runtime and refuses numerical episodes without explicit grants.
+It clarifies evidence retention versus an owner's decision to keep a calculation
+running, including costly analytical work. The observed long exact-algebra
+auxiliaries were not ED/DMRG or remote numerical fallback. Existing role grants,
+blindness, original-job recovery and shared PBS authority remain distinct.
+Independent review and qualification of later autonomous choices remain open;
+instruction exposure does not establish scientific or elapsed-time improvement.
+
 Explicit physical conditions remain with successful and definition-invalid
 lattice submissions, selected historical research, feedback and recovery.
 The isolated lattice role can read their complete short grammar. The

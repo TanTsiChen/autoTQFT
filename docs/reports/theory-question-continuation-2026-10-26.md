@@ -188,16 +188,43 @@ with this successful example. Their question-level evidence is:
 | Preserve a conditional proof's premises without forcing its proof route | The [conditional-premise trial](theory-conditional-premise-2026-10-25.md) identifies the disclosed supplier gap and executes a smaller independent obstruction. | The gap was disclosed; this is not unprompted discovery of a hidden assumption. |
 | Continue through consequential intermediate results to the original question | This trial resolves a coordinate mismatch, verifies complete witnesses, establishes exhaustive coverage and checks transparency before stopping. | One approximately 22-minute trial, not sustained prioritization across a long research campaign. |
 | Assess any proposed correction against matched baseline behavior | No guidance or maintained implementation change is proposed by these successful controls. | No causal improvement is claimed; inference-inclusive cost remains under #426. |
-| Independently receive the actual mathematical claims and decisions | Prior published receiving and this separate exact owner replay cover their stated propositions. | This new report still requires independent publication review; owner receiving alone does not close #555. |
+| Independently receive the actual mathematical claims and decisions | Prior published receiving, the separate exact owner replay and both independent #587 reviews cover their stated propositions. | Publication review is received; broader research behavior is not inferred from correct finite results. |
 
-**Disposition:** the selected public qualification work is complete and ready
-for independent review. It establishes the listed behaviors, not that the
-broader extended-research concern has been repaired. Keep #555 open pending that
-review and its explicit scope decision. An additional study must name an actual
-uncovered decision boundary and why the existing evidence cannot settle it;
-absence of a universal reliability guarantee alone is not such a boundary.
-Do not automatically repeat a known case, add a controller, or silently weaken
-the original issue to close it. #426 efficiency and #344 P&D remain separate.
+### Post-review disposition
+
+Both independent reviews of `bb2995f16` report no actionable findings
+([first](https://github.com/TanTsiChen/autoTQFT/pull/587#issuecomment-6426384976),
+[second](https://github.com/TanTsiChen/autoTQFT/pull/587#issuecomment-6426385745)).
+PR #587 is merged at `c2d243cc7`, with the reviewed tree unchanged. The selected
+four-trial qualification and its publication/receiving are therefore complete.
+No fifth known-category trial follows automatically from this disposition.
+
+**Keep #555 open, with concrete unqualified behavior rather than a pending-review
+placeholder.** The public evidence does not yet qualify (1) maintaining the
+original question through an extended sequence of locally useful but globally
+insufficient reductions, including a consequential decision to continue,
+change route or stop, and (2) recognizing an indispensable hidden premise when
+the task has not already disclosed it. The H27 trial and the disclosed-premise
+trial respectively do not establish those propositions. These limits are not
+new release requirements, a demonstrated verifier failure or evidence that
+another controller is necessary.
+
+For either remaining question, first examine an applicable retained public
+trajectory and its actual input, intermediate implications and subsequent
+actions. Launch a further independent study only if that evidence cannot
+answer a named decision question and a new study would discriminate it. Keep
+evaluator answers and preferred routes out of research input. A shorter known
+case, more correct lemmas or an additional publication review alone would not
+settle either limit. The original concern is not silently narrowed or declared
+repaired; nor is a universal reliability guarantee an acceptance condition.
+
+These trials justify no additional runtime, guidance patch, mandatory Lean
+stage or method-adoption wrapper. Useful experimental methods remain available
+without becoming core defaults. #426 retains the separate inference-inclusive
+cost question: its matched comparisons have not demonstrated improvement.
+#344 P&D and cross-role #561 receiving keep their existing owners. Further
+capability development should address a demonstrated actual-caller gap, not
+renew this concluded qualification batch or the closed theory reconstruction.
 
 ## Shared-baseline receiving
 

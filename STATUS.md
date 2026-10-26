@@ -112,9 +112,12 @@ research reliability. Its [aggregate #555 review](docs/reports/theory-question-c
 maps the four public trials to their actual decision and scope evidence.
 Both independent publication reviews report no actionable findings; #587 is
 merged at `c2d243cc7` under explicit one-time administrator authorization.
-Theory receives that unchanged reviewed tree by fast-forward. The broader
-#555 scope disposition remains open; another known-case trial is not
-automatically required. Incoming #581 numerical changes are preserved; five
+Theory receives that unchanged reviewed tree by fast-forward. The
+[post-review disposition](docs/reports/theory-question-continuation-2026-10-26.md#post-review-disposition)
+accepts this finite four-trial qualification. #555 remains open for the
+unqualified extended-research decisions and unprompted premise recognition,
+not another publication review or an automatic known-case trial. Incoming #581
+numerical changes are preserved; five
 affected asset controls and original H27 cold receiving pass on the combined
 source.
 
@@ -158,8 +161,11 @@ removes unnecessary complex-conjugate preparation from hexagon and complete
 splitting-basis equations, retaining it for row-isometry and metric consumers.
 The public nonreal control now uses its degree-three field instead of degree
 six. All 49,926 native assertions, 15 focused Python tests and original A2
-positive/adverse/cold-read consumers pass. Independent review/publication is
-pending; the general default-discovery cost and #426 inference costs stay open.
+positive/adverse/cold-read consumers pass. Two independent reviews of
+`03b614f0d` found no actionable defects and both remote checks passed. PR #590
+is merged at `81117203f` under explicit administrator-merge authorization;
+the theory worktree received the identical reviewed tree by fast-forward.
+The general default-discovery cost and #426 inference costs stay open.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/

@@ -836,7 +836,7 @@ Hamiltonian's phase.
 
 Optional operator tools answer a question selected by the researcher. The
 `action` verb evaluates selected product kets using the existing v2 interpreter,
-including graded signs and unrestricted local occupation states. It retains
+including graded signs in the declared finite physical local spaces. It retains
 complete sparse columns, without projection onto the input kets or a numerical
 cutoff. Product states can be supplied inline or through a JSON draft/registered
 resource, including a calculation output. The same array checks apply, and saved

@@ -124,8 +124,8 @@ interface test or a source count.
 
 All development sessions follow the shared
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-within their owned priorities. Review useful outcomes and alternatives, not
-activity counts or automatic continuation of one case. These release/allocation
+within their owned priorities. Review useful outcomes and relevant alternatives,
+not activity counts or automatic continuation of one case. These release/allocation
 decisions do not become runtime research quotas, change scientific acceptance
 or merge blind contexts. A shared-document handoff requests review of this
 meaning, not takeover of another session's plan or implementation.

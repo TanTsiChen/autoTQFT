@@ -637,8 +637,9 @@ The [contract candidate](lattice-model-contract-draft.md) now defines one
 executable geometry/local-space/coupling format. Its
 [completion map](lattice-model-contract-draft.md#contract-completion-map)
 contains only information needed to interpret H. Independent components and
-the unified interpreter exercise the square, honeycomb, and ordinary-boson
-inputs, together with the existing geometry and numerical-source cases.
+the unified interpreter exercise finite square and honeycomb inputs, together
+with the existing geometry and numerical-source cases. The former unbounded
+ordinary-boson input is now a rejection control pending qualified numerics.
 The [original consumer review](../reports/lattice-interpreter-consumer-review-2026-09-07.md)
 records the then-inspected hu/xiao source scope and comparison with TeNPy/QuSpin;
 it is not a current implementation inventory.
@@ -653,9 +654,9 @@ keeps missing chiral-response and extraction information explicit.
 The inventory above is conditional information for the whole scientific chain,
 not a list of mandatory model fields. Proposal/numerical validation owns
 Hermiticity, stability, invariance, coverage and low-energy assessment. An
-ordinary-boson action need not carry a stability proof to be interpreted.
-A chosen invariant sector or cutoff belongs to the calculation request and
-retains its relation to the parent operator.
+unbounded ordinary-boson action is outside the current contract. A future
+number-sector or cutoff treatment must be scientifically qualified before
+input support is enabled; a finite projection operation alone is insufficient.
 
 The [first concrete consumer mapping](../reports/lattice-ed-input-conformance-2026-09-07.md)
 executed hu's binary-cell worker with complete matrix comparisons, an

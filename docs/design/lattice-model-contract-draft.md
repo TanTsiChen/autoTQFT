@@ -31,9 +31,9 @@ Interpretation determines the declared operator action. Proposal review and
 numerical validation assess Hermiticity, physical symmetry, stability, method
 applicability, and low-energy behavior. No stability certificate, exhaustive
 symmetry classification, expected degeneracy, or phase verdict is required in
-the model input. In particular, the interpreter does not reject attractive
-Bose-Hubbard coefficients because an unrestricted ground-state problem may be
-inappropriate. Selecting a particle sector or a cutoff belongs to the numerical
+the model input. Coefficient signs do not determine contract eligibility.
+Physical local spaces are currently finite; general-boson treatment is deferred
+as described in Section 3. Selecting a particle sector belongs to the numerical
 request and must not silently alter the parent model.
 
 ### Contract completion map
@@ -41,13 +41,13 @@ request and must not silently alter the parent model.
 | Needed to interpret a model | Concrete content |
 |---|---|
 | Lattice and finite instance | Reference vectors, basis factors/positions, shape and boundary identifications |
-| Local Hilbert spaces | Ordered bases, local matrices or occupation actions, total assignment, fermion parity |
+| Local Hilbert spaces | Explicitly finite ordered bases, local matrices, total assignment, fermion parity |
 | Operator embedding | Reference factor order and the fixed graded tensor-product rule |
 | Interactions | Complete support records or translated patterns; ordered local operators |
 | Coefficients | Numbers or closed expressions, parameters, any frozen field tables, reference units |
 | Nontrivial boundary transport | Defined local maps for the cycles actually selected |
 
-Separate numerical requests carry sectors, cutoffs, backend ordering, solver
+Separate numerical requests carry sectors, backend ordering, solver
 controls, observables, regions, transformations, and parameter paths **when
 needed**. Evidence carries their achieved quality and scientific assessment.
 These responsibilities reuse the existing assembly, instantiation, compilation,
@@ -192,45 +192,35 @@ fermions, the local matrices already include the signs of the declared onsite
 creation order. They are not added a second time by global assembly. An
 operator may have both even and odd transitions.
 
-An ordinary boson space instead declares `basis.occupations: ["a", "b", ...]`:
-the orthonormal basis consists of all nonnegative integer tuples in that
-component order. No finite occupation cap is implied. A reproducible local
-enumeration uses increasing total occupation, then descending lexicographic
-order within each total. The full Fock space is not replaced by hard-core
-bosons or a prefix of this enumeration.
-State/component labels are opaque strings or integers. A string supplied in
-place of the array is an error; it is never split into individual labels.
+The active contract accepts only explicitly finite physical local spaces.
+General canonical bosons with unbounded onsite occupation are deferred until
+ED and finite-DMRG truncation/representation choices and their scientific
+qualification are agreed. A fixed finite total particle number can give an
+exact finite sector, but does not itself qualify a practical numerical path.
+The schema and authoritative interpreter reject `basis.occupations` in current
+model inputs, with or without a particle-number condition. Do not omit that
+condition or replace an unbounded parent by truncated ladders to bypass this
+boundary. This is an unsupported capability, not a physical refutation.
 
-Each operator definition has exactly one of:
+Hard-core bosons and genuinely constrained finite-occupation physical models
+remain expressible through `basis.states` and their complete local matrices.
+State labels are opaque strings or integers. A string supplied in place of
+the array is an error; it is never split into individual labels.
+
+Each supported operator definition has exactly one of:
 
 | Definition | Meaning |
 |---|---|
 | `matrix` | Complete finite local matrix |
 | `expression` | Composition of defined local operators using the operations below |
-| `basis_action` | An occupation-state `argument` binder and a `result` giving finite transitions |
 
 Operator expressions use `operator`, `sum`, `product`, `scale: [scalar, op]`,
 and `adjoint`. Products are written left to right and act rightmost first;
 empty sum/product mean zero/identity. Adjoint reverses product order and
 conjugates scalar factors. Cyclic and undefined definitions are rejected.
-
-Occupation actions use the state/scalar vocabulary in Section 5. Every active
-output must be a valid occupation tuple. A zero action is an empty transition
-list. Guards are evaluated before a lowering action at zero occupation. The
-interpreter derives adjoints by inverting the finite constant shifts and
-conjugating the original transition amplitudes at each preimage. It does not
-trust an author-asserted adjoint partner.
-
-For infinite actions, construction checks references and types; evaluation
-checks state/amplitude domains on each requested ket. This is not a proof of
-totality over an infinite basis. A state-dependent definition error stops the
-action rather than supplying a zero or a numerical verdict.
-
-These rules define actions on the span of occupation kets. Questions about an
-infinite operator's self-adjoint realization and low-energy stability belong
-to the physical/numerical assessment; interpretation does not certify them.
-The [ordinary-boson example](examples/square-boson-model.md) supplies complete
-ladder actions and compound number operators in this format.
+The lower-level occupation-action algebra and the historical
+[ordinary-boson example](examples/square-boson-model.md) remain experimental
+material and a rejection control, not a supported model submission path.
 
 ### Worked local-space and order example
 
@@ -342,14 +332,11 @@ objects. The closed vocabulary is:
 | `equal: [a,b]`, `ge: [a,b]`, `gt: [a,b]` | Exact equality or real comparison, producing a Boolean |
 | `not: condition`, `if: [condition,yes,no]` | Boolean negation; evaluate only the selected branch, after checking both branches' references and types |
 
-State/action expressions additionally provide `variable: binder`,
-`occupation: [state,component]`, `shift: {state,component,by}`, and
-`transitions: [{state,amplitude}, ...]`. `by` is a literal integer. Each output
-state is the bound input with finitely many constant shifts. `if` branches
-must have the same result type. State variables/components exist only inside
-their local action; members/anchors/record values exist only inside a term's
-domain. Record values themselves may reference parameters, not other records.
+Members, anchors and record values exist only inside a term's domain.
+Record values themselves may reference parameters, not other records.
 No expression string, imported function name, or arbitrary code is executed.
+The lower-level state/occupation expression algebra is retained for experiments;
+it does not enable occupation actions in the current model contract.
 
 Optional `conditions` is a list of author-declared Boolean restrictions on
 parameters/extents for a chosen family. It is not a computed physical verdict.
@@ -383,12 +370,6 @@ commute up to a scalar phase. A supplied winding w applies the corresponding
 integer powers, including negative powers. Boundary action is applied to each
 operand before its ordered product is assembled.
 
-For ordinary bosons, `{"occupation_phases_pi": [theta_a, ...]}` defines
-`U|n> = exp(i pi sum_a theta_a n_a)|n>`, with rational theta_a. Thus a transition
-n to m gains `exp(i pi sum_a theta_a (m_a-n_a))`. An annihilation operator gains
-the negative occupation phase. This explicitly fixes the sign convention;
-source formulas using an annihilator twist angle must be converted accordingly.
-
 The finite reference basis is the ordinary ordered product of local basis
 indices, with graded actions as above. An explicit retained basis supplied to
 `matrix` defines `J^dagger H J`; it neither establishes an invariant block nor
@@ -418,21 +399,21 @@ retained/omitted occurrences, exact SymPy scalar coefficients, ordered operator
 placements with windings/adjoints, and source term/occurrence keys. `column(ket)`
 returns the full exact finite-support action. `matrix(basis)` constructs the
 explicit restriction for small conformance checks. `full_basis()` enumerates
-the whole finite product; infinite spaces require caller-supplied states.
+the whole finite product. Unbounded local spaces are outside the active contract.
 No automatic cap or state selection is used. These reference operations do
 not replace a scalable sparse ED or MPO implementation.
 
 The first executable profile does not include arbitrary user functions,
 general nonrectangular quotients, coordinate-dependent boundary gluing,
 continuous-time driving, non-orthonormal local bases, inter-factor boundary
-permutations, or arbitrary infinite transition rules. Unrestricted finite
+permutations, or unbounded local occupation spaces. Unrestricted finite
 coefficient tables and explicit support records remain available. Extend the
 language when a concrete proposal needs an unsupported definition; do not add
 an empty abstraction for every possible future method.
 
 For a numerical consumer, carry the model/instance identity and these resolved
 facts into its existing input. The consumer supplies its basis/order map,
-sector/cutoff choice, numerical precision, and requested measurements. It
+sector choice, numerical precision, and requested measurements. It
 checks construction against the reference action and reports any unsupported
 feature. Ordinary finite ED need not request cuts, a point-group action, or S/T.
 A modular route separately requires its regions, oriented cycles, microscopic
@@ -461,10 +442,11 @@ executed, and what remains source review. Historical conversion inputs and
 dated reports keep their original bytes and narrower conclusions.
 
 The [focused tests](../../prototype/autotqft/lattice/interpretation_test.py)
-compare against independent occupation/bit/tensor-product source actions,
-including both signs of U, pairing, mixed local dimensions, winding, and
-finite projection. They also exercise undefined references under zero/empty
-sums, record multiplicity, field coverage, and consistent ID renaming.
+compare finite models against independent bit/tensor-product source actions,
+including pairing, mixed local dimensions, winding, and finite projection.
+Unbounded boson inputs with either sign of U are rejection controls; separate
+lower-level occupation-algebra tests do not qualify those contract inputs. The
+controls also exercise undefined references under zero/empty sums, record multiplicity, field coverage, and consistent ID renaming.
 These tests qualify the enumerated cases, not all Hamiltonians or future
 numerical backends.
 

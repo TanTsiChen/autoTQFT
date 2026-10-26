@@ -16,7 +16,10 @@ are configured. `autotqft_operator_inventory` pages the rows: dsh run roots
 (with their program, mode, terminal state and recorded stage), prepared tasks,
 numerical tasks, execution receipts, retained categories, and `unreadable`
 entries. Filter by `thread` (the sha256 of one category input) to follow a
-single research line, or by `kind`. Follow `next_offset` until it is null.
+single research line, or by `kind`. Follow `next_offset` when more rows are
+needed for the selected request. A complete-inventory request needs all pages
+within its stated scope; a partial page cannot establish absence or completeness.
+A request about a known path can use `inspect` without first reading every row.
 
 **Unreadable means unreadable.** An older run root, a foreign directory or a
 damaged file is listed with its reason. Do not guess what it contains or

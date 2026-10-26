@@ -348,11 +348,12 @@ matrix verifier and adequate method studies rather than repeat known-case
 demonstrations or demand novelty.
 
 Select a capability gap, qualification uncertainty or practical limitation
-against an alternative open framework task. When research is the appropriate
-test, choose a concrete question and available input or complete parent, not
-a campaign across every family. Check relevant primary literature and retained
-evidence: construction/existence, classification/equivalence and executable
-complete exact F/R are different questions. State the framework benefit,
+using the [shared decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+When research is the appropriate test, choose a concrete question and available
+input or complete parent, not a campaign across every family. Check relevant
+primary literature and retained evidence: construction/existence,
+classification/equivalence and executable complete exact F/R are different
+questions. State the framework benefit,
 necessary dependencies, strongest applicable deterministic method and ending
 or reconsideration condition in the existing checkpoint. This is developer
 allocation, not a new registry, approval step or runtime search quota.
@@ -415,11 +416,11 @@ governs development work, not their research choices.
 ### Sustained execution and self-review
 
 Use the existing [scientific-focus rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-at complete work-unit boundaries, changed dependencies/costs and before
-expensive work. Name the framework outcome and any research question used to
-test it, an alternative open task, whole-path value and ending/reconsideration
-condition in the checkpoint. Then choose continue, conclude, defer or switch
-from evidence.
+when selecting work or an experiment, and when evidence, dependencies, cost or
+scope change that choice. Name the framework outcome and any research question
+used to test it, the reason for the choice, whole-path value and
+ending/reconsideration condition in the checkpoint. Then choose continue,
+conclude, defer or switch from evidence.
 Do not add a reviewer agent, audit framework or per-edit gate.
 
 Reuse the [first-release evidence reconciliation](reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26)
@@ -542,8 +543,8 @@ other-owner receiving in parallel rather than as a whole-repository serial queue
    candidates using shared historical results, failures and experimental methods
    when relevant. Complete comparison and original-proposer receiving for
    delivered results before duplicating their calculations. At each scientific
-   checkpoint
-   compare the information expected from continuing with useful alternatives.
+   checkpoint assess the information expected from continuing and weigh useful
+   alternatives when available.
    More computation can be justified; uniformly smaller budgets, process counts
    and stored methods do not establish efficient search or consequential reuse.
    Existing retrieval and role interfaces support this work. Add general tools
@@ -1404,6 +1405,11 @@ plan as well as its acceptance requirements.
 
 Retain these catalogs, reference data and historical results for future work;
 their presence creates no current implementation task or release dependency.
+General-boson numerical treatment is also deferred (#554). The current lattice
+contract must not accept unbounded onsite occupation until its representation,
+feasible local dimensions and cutoff/scientific qualification are established.
+Draft #556 is experimental material, not an accepted consumer or a new release
+requirement. Physically finite-occupation models remain in scope.
 The first release concentrates on general ED/finite-DMRG research and the
 testset-1/2 studies above. Its scope does not narrow the agent's general
 topological-data goals.
@@ -1472,8 +1478,8 @@ whose missing identification capabilities have first numerical priority.
 
 At every research checkpoint assess remaining uncertainty, observed progress,
 what another calculation could distinguish, its likely incremental work and
-alternative questions. Continue valuable exploration, change method/subject
-when appropriate, or return a justified scoped result. Explicit limits remain
+any relevant alternative questions. Continue valuable exploration, change
+method/subject when appropriate, or return a justified scoped result. Explicit limits remain
 operational constraints; reaching one is not a scientific conclusion. Efficiency
 does not mean reducing budgets, precision or the required scientific question.
 #236 and the common PBS layer supply trustworthy work/control facts; numerical

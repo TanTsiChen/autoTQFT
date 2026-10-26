@@ -16,10 +16,10 @@ claim-required independent evidence, or turn an operational failure into a
 mathematical verdict.
 
 When a computation exceeds available resources, preserve the proposition and
-report a typed timeout, unresolved, or resource outcome. Reconsider its value
-against another open task before changing the algorithm, budget or hardware;
-an unfinished computation is not automatically the next priority. Follow the
-[development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+report a typed timeout, unresolved, or resource outcome. Before changing the
+algorithm, budget or hardware, reconsider the value and expected cost of further
+work under the [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+An unfinished computation is not automatically the next priority.
 For theory P1-A/P1-R, name the framework capability, qualification or structural
 outcome served by a research study. Contributed science is valuable without
 requiring adoption of its whole codebase or completion of its research agenda;
@@ -79,9 +79,11 @@ exact differential, resource measurement, and one consumer-scoped cutover.
 3. Identify the current public owner and source lifecycle.
 4. Read only the relevant stable contract, ADR, and latest evidence report.
 5. Decide whether the test is known-long from prior route evidence.
-6. State the selected outcome, why it outranks an alternative, and its ending
-   or reconsideration condition in the existing work record. For performance
-   work, assess whole-path value before implementation and expensive testing.
+6. When selecting a work unit, state its outcome, reason for the choice and
+   ending or reconsideration condition in the existing work record under the
+   [shared decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+   For performance work, assess whole-path value before implementation and
+   expensive testing.
 
 Main remains the primary development/integration worktree. Independent
 development workstreams use separate worktrees where ownership requires them,

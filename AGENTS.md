@@ -24,15 +24,17 @@ All three reconstruction sessions follow the
 interfaces and unreceived policy proposals cannot silently become requirements.
 Full-chain development also follows the
 [concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
-at work-unit, interface-change and integration checkpoints.
+when a relevant finding, delivery or dependency affects its work, and before
+relying on changed upstream semantics or qualifying their integration.
 
 During sustained development, follow the
 [scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-at complete work-unit boundaries and before new experiments. Choose the next
-unit against an alternative open task; a case's next subproblem is not the
-project's default next task. Name the outcome, expected whole-path value and
-ending/reconsideration condition in the existing checkpoint. Review decisions,
-not activity counts; do not add a framework, reviewer agent or per-edit gate.
+when selecting the next work unit or experiment, and when evidence, dependencies,
+cost or scope change that choice. Weigh relevant alternatives; a case's next
+subproblem is not the project's default next task. Name the outcome, expected
+whole-path value and ending/reconsideration condition in the existing checkpoint.
+Review decisions, not activity counts; do not add a framework, reviewer agent
+or per-edit gate.
 
 ## Scientific invariants
 
@@ -293,6 +295,10 @@ code, features or human participation. Add or reorganize tools, interfaces and
 abstractions when they serve a concrete scientific or engineering need; such
 work may increase local code size. Logging, resume, schemas and orchestration
 serve these needs rather than define separate research objectives.
+
+Recurring reading, coordination, reflection and checks follow the
+[purpose rule](PROJECT_CONTINUITY.md#tie-process-obligations-to-a-concrete-purpose).
+Apply it when designing or revising a workflow, not as another per-action gate.
 
 When an issue is identified, first trace the affected end-to-end scientific
 chain and inspect other boundaries for the same or analogous cause. Then

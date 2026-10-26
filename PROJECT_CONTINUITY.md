@@ -161,16 +161,49 @@ name both explicitly. This keeps their scientific responsibilities clear
 across sessions and prevents context drift. Preserve exact existing interface
 identifiers and immutable historical artifacts when citing them.
 
+### Tie process obligations to a concrete purpose
+
+Required reading, coordination, reporting, reflection and checks need a clear
+scientific or operational purpose: resolve a relevant uncertainty, inform a
+consequential choice, or protect a correctness, authorization, recovery or
+execution boundary. Availability of a document, tool or collaborator does not
+make consulting it mandatory. An initial allocation alone does not permanently
+restrict scientific choices; explicit task and physical constraints remain
+binding. Activity counts do not establish value.
+
+Use the scope and frequency needed for that purpose. Consult relevant original
+evidence instead of scanning every peer or all history. Reuse applicable
+knowledge and qualification; repeat work when its premises, inputs, mutable
+state or required assurance warrant it. Record material decisions and results
+in their existing home. Routine continuation needs neither repeated unchanged
+reports nor renewed permission within existing authorization.
+
+Timing matters when it can inform an action. A quiet numerical command may
+need review at a stage-appropriate interval because elapsed time, expected
+progress or available intervention matters. A clock tick alone does not justify
+a model call or fresh reflection; decided deterministic work proceeds without
+one. Preserve complete candidate verification, necessary original-evidence
+checks and fresh native/compute-local capacity observations at their owning
+boundaries. Removing ceremonial work must not weaken those responsibilities.
+
+Apply this principle while designing or revising an instruction or interface.
+It adds no per-step justification form, alternative quota, review agent,
+monitoring service or approval gate. Correct a clearly unjustified obligation
+without requiring a campaign to prove that it is unnecessary; separately qualify
+any claimed improvement in scientific decisions or complete-path elapsed time.
+
 ### Periodic scientific-focus review
 
 These are development decisions, not another runtime agent, approval service
-or experiment quota. Review after a complete work unit, before a new heavy/model
-experiment or integration, and when new dependencies or costs change the choice.
-During sustained work, roughly hourly is a fallback reasoning checkpoint, not
-a timer that kills calculations or requires repetitive progress messages.
+or experiment quota. Review when selecting the next work unit, a new heavy/model
+experiment or integration, and when evidence, dependencies, costs or scope change
+the choice. Elapsed time may reveal an incorrect cost or progress assumption;
+it does not impose an hourly review, interrupt useful execution or require an
+unchanged progress message. Follow the [purpose rule](#tie-process-obligations-to-a-concrete-purpose).
 
-Separate **choosing a task** from executing it. Before continuing, compare the
-proposed unit with at least one concrete open alternative using existing evidence:
+Separate **choosing a task** from executing it. At that choice, weigh relevant
+open alternatives using existing evidence; do not manufacture a comparison or
+repeat unchanged reasoning for each routine step. Consider:
 
 - What scientific question, usable agent capability, release gap or whole-chain
   maintenance responsibility will change? Is it release-required at its agreed
@@ -193,8 +226,8 @@ for observed gaps. A benchmark catalog groups examples; it does not define
 every repair's acceptance scope. Mature regression controls remain useful
 without substituting for the newly failing cases.
 
-The existing checkpoint needs only the selected outcome, choice over the
-alternative, ending/reconsideration condition and next decision. Do not add a
+The existing checkpoint needs only the selected outcome, reason for the choice,
+ending/reconsideration condition and next decision. Do not add a
 scoring system, template file or duplicated task registry. At the boundary,
 choose continue, conclude, defer or switch from the evidence. Continued work
 means continued pursuit of the goal, not automatic renewal of the current
@@ -395,15 +428,18 @@ unrestricted generality.
 
 ### Track concurrent theory development
 
-During full-chain development, follow the active category/TQFT worktree at
-the start of each work unit, before changing an upstream/downstream boundary,
-and before integration qualification. Locate it through `git worktree list`
-and branch metadata; directory names and old files beside a bare repository
-are not reliable evidence of the active checkout.
+During full-chain development, consult theory work when a relevant finding,
+delivery or dependency can affect the selected question or consumer. Inspect
+changed upstream semantics before relying on them or qualifying an integration.
+Use the existing handoff and accepted revision; if the active worktree is needed,
+locate it through `git worktree list` and branch metadata rather than directory
+names or old files beside a bare repository.
 
-Read its current status, roadmap, recent commits, working diff and relevant
-ledger/checkpoint updates. Distinguish committed changes, reviewed local work
-and still-running calculations. Record implications for proposal capabilities,
+Read the relevant contract, changes and evidence. Consult status, roadmap or
+ledger/checkpoint records when ownership, priority or acceptance is unclear;
+do not reread the entire set at every work unit. Reuse unchanged receiving
+knowledge. Distinguish committed changes, reviewed local work and still-running
+calculations. Record consequential implications for proposal capabilities,
 complete N/F versus N/F/R, physical interpretation, identity and retained-result
 readers. Use public interfaces and compatible completed evidence; newly
 available theory capabilities should inform consumer priorities. A targeted

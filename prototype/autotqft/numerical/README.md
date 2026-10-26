@@ -1,6 +1,7 @@
 # Physical numerical operations
 
-These Python operations consume finite physical definitions, arrays and native tensors.
+These Python operations consume finite representations of physical definitions,
+arrays and native tensors.
 Use ordinary scripts and scientific files; no study registry or
 producer session is needed. Function help owns argument conventions and
 numerical defaults.
@@ -100,6 +101,35 @@ and why the next calculation is useful or why to stop; do not repeat work
 just to complete an irrelevant requested window.
 
 ## Operations
+
+For an occupation-action local space, select its numerical basis explicitly:
+
+```python
+from autotqft.numerical.basis import ProductBasis
+from autotqft.numerical.hamiltonian import Hamiltonian, mpo
+
+occupations = {"B": [(0,), (1,), (2,)]}  # space ID; declared component order
+h = Hamiltonian(physical, occupations=occupations)
+native = mpo(physical, occupations=occupations)
+basis = ProductBasis.from_model(physical, occupations=occupations)
+```
+
+Both consumers construct `J† H J` using the complete original same-site
+operator word, including intermediate occupations outside this basis. For
+example, canonical `b b†` gives diagonal `[1, 2, 3]` on occupations 0..2;
+multiplying separately truncated ladders would give `[1, 2, 0]`. Physical
+definitions stay unchanged. `basis.states` retains the occupation tuples,
+including through ordinary vector/MPS files; finite spaces retain their labels
+and fermionic grading. Nonrectangular multicomponent selections are allowed.
+
+This representation is neither a physically hard-core model nor an automatic
+cutoff prescription. Establish whether it contains the complete selected
+conserved sector, or investigate occupation-cutoff accuracy when it is an
+approximation. A conservation check on the projected action alone cannot
+establish this embedding claim. The current physical-condition resolver still
+supports finite local definitions only; occupation-condition transport and
+resolution are a separate joint input capability tracked in #554. Supplying
+explicit numerical charge tables does not remove that handoff limitation.
 
 For small result summaries, use `records.json_values` before
 `json.dumps(..., allow_nan=False)`; the [ED output example](ed-operations.md#retaining-states-and-small-result-records)

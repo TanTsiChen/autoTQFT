@@ -66,6 +66,27 @@ def _lower(model, basis, destination=None):
     parities = [sp.diag(*p) for p in basis.parities]
 
     @lru_cache(None)
+    def occupation_word(space_name, states, operands):
+        """Project a complete same-factor word, never its individual ladders."""
+        space = model.spaces[space_name]
+        columns = []
+        for state in states:
+            current = {state: sp.Integer(1)}
+            for operator, winding, adjoint in reversed(operands):
+                following = {}
+                for ket, amplitude in current.items():
+                    for bra, value in space.action(operator, ket, winding, adjoint).items():
+                        following[bra] = following.get(bra, 0) + amplitude*value
+                # Retain intermediate occupations outside the selected basis.
+                current = {q: value for q, value in following.items() if value != 0}
+            columns.append(current)
+        # Boundary phases are exact numbers. Put their local entries in real/
+        # imaginary form before product normalization; principal-root spellings
+        # of the same phase must not hide exact adjoint cancellation.
+        return sp.ImmutableMatrix(len(states), len(states),
+            lambda i, j: sp.expand_complex(columns[j].get(states[i], 0)))
+
+    @lru_cache(None)
     def placed(operand):
         site = operand.factor if destination is None else destination[operand.factor]
         space = model.spaces[operand.space]
@@ -94,8 +115,21 @@ def _lower(model, basis, destination=None):
 
     lowered = []
     for term in model.terms:
-        current = [(term.coefficient, {})]
+        # Occupation spaces in the physical interpreter are bosonic. Their
+        # words commute with other factors, including finite fermionic ones;
+        # finite grading and JW strings continue through placed() unchanged.
+        words = {}
         for operand in term.operators:
+            if model.spaces[operand.space].dimension is None:
+                words.setdefault(operand.factor, []).append(operand)
+        factors = {(site if destination is None else destination[site]): occupation_word(
+                       word[0].space, basis.states[site],
+                       tuple((op.operator, op.winding, op.adjoint) for op in word))
+                   for site, word in words.items()}
+        current = [(term.coefficient, factors)]
+        for operand in term.operators:
+            if operand.factor in words:
+                continue
             following = []
             for coefficient, left in current:
                 for right in placed(operand):
@@ -267,7 +301,7 @@ def _compile_charge_support():
     return materialize
 
 
-def _prepare(model, hermiticity_tolerance):
+def _prepare(model, hermiticity_tolerance, occupations=None):
     """Lower the physical input and check the current Hermitian-method premise.
 
     Rejection concerns these ED/DMRG consumers, not general lattice-model
@@ -275,7 +309,7 @@ def _prepare(model, hermiticity_tolerance):
     """
     if not np.isfinite(hermiticity_tolerance) or hermiticity_tolerance < 0:
         raise ValueError('Use a finite nonnegative construction tolerance.')
-    basis = ProductBasis.from_model(model)
+    basis = ProductBasis.from_model(model, occupations=occupations)
     terms, imaginary_residue = _remove_imaginary_residue(_lower(model, basis))
     adjoint = [(sp.conjugate(c), tuple((i, a.H) for i, a in f)) for c, f in terms]
     difference = _combine((*terms, *((-c, f) for c, f in adjoint)))
@@ -324,10 +358,17 @@ class Hamiltonian:
     when tiny. Unresolved numerical imaginary residue may be removed under a
     1e-12 absolute local-product bound, with the change recorded at construction.
     Exactly cancelling imaginary products do not force complex ED.
+
+    For unbounded bosonic spaces, supply explicit ``occupations`` as in
+    ProductBasis.from_model. The action is J† H J for that retained product
+    basis: complete same-site words act before projection. The physical model
+    remains unchanged. Conservation of this finite action does not prove that
+    its embedding is exact for the original infinite problem; establish sector
+    support or cutoff accuracy for the calculation being interpreted.
     """
 
-    def __init__(self, model, *, hermiticity_tolerance=CONSTRUCTION_TOLERANCE):
-        self.basis, terms, imaginary_residue, bound = _prepare(model, hermiticity_tolerance)
+    def __init__(self, model, *, occupations=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE):
+        self.basis, terms, imaginary_residue, bound = _prepare(model, hermiticity_tolerance, occupations)
         self.model = model
         conjugate = [(sp.conjugate(c), tuple((i, a.conjugate()) for i, a in f)) for c, f in terms]
         imaginary = _combine((*terms, *((-c, f) for c, f in conjugate)))
@@ -635,7 +676,7 @@ def _real_storage(operator):
                mps_unit_cell_width=operator.unit_cell_width)
 
 
-def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE,
+def mpo(model, *, occupations=None, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE,
         return_terms=False):
     """Build a native finite TeNPy MPOModel for the current Hermitian methods.
 
@@ -652,6 +693,11 @@ def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_
     their tensor dtype need not equal the dtype of a proved-real full action.
     When charges determine the physical grading, retain the native
     charge_to_JW_parity map for subsequent MPS operations.
+
+    ``occupations`` selects the same explicit J† H J representation as
+    Hamiltonian, with complete same-site words acting before projection.
+    Use ProductBasis.from_model(model, occupations=occupations) for the retained
+    physical coordinates. This neither chooses a cutoff nor certifies it.
 
     The returned model.lat is TeNPy's ordered-site carrier, not the physical
     lattice. Obtain physical geometry, boundary conditions and regions from
@@ -671,7 +717,7 @@ def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_
     from tenpy.models.model import MPOModel
     from tenpy.models.lattice import TrivialLattice
 
-    basis, terms, _, _ = _prepare(model, hermiticity_tolerance)
+    basis, terms, _, _ = _prepare(model, hermiticity_tolerance, occupations)
     if charges is None:
         if moduli is not None:
             raise ValueError('Supply local charges with their moduli.')

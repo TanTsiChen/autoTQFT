@@ -90,8 +90,14 @@ under #555 receives a literature-backed exclusion on known rank-11/multiplicity-
 N/F and a complete nondegenerate C3 braiding on unchanged N/F. Actual research
 distinguishes a supplied degenerate braiding from existence of alternatives;
 original category/property reads and independent premise checks pass. No new
-core or guidance change is justified by this control. Longer-horizon #555
-decisions and #426 caller efficiency remain unqualified; no discovery claim.
+core or guidance change is justified by this control. A subsequent
+[conditional-premise trial](docs/reports/theory-conditional-premise-2026-10-25.md)
+preserves a Lean certificate's missing categorical supplier and selects a smaller
+centre-induction obstruction for a public rank-four/multiplicity-eighteen ring.
+Independent exact arithmetic and primary-theorem applicability checks pass.
+The missing premise was explicitly disclosed; this is neither completion of
+every supplier nor unprompted premise detection. Longer-horizon #555 decisions
+and #426 caller efficiency remain unqualified; no discovery or speedup claim.
 
 The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
 had no useful unknown reduction and was not adopted. A distinct, completed

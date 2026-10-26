@@ -1,0 +1,42 @@
+{
+  "subject": "known A2 level-5 neutral category, original fusion bases",
+  "claim": "experimental no-supplied-R candidates and incomplete whole-consumer qualification",
+  "rank": 7,
+  "maximum_multiplicity": 2,
+  "complete_F_coordinates": 9360,
+  "supplied_R_coordinates": 0,
+  "generator": "1,4",
+  "projective_branches": 3,
+  "nonzero_scale_counts": [0, 1, 1],
+  "candidate_nonunit_R_coordinates": [135, 135],
+  "candidate_generation_seconds_after_imports": 11.478816458,
+  "compact_output_bytes": 28836,
+  "exact_heldout_comparison": ["original braiding", "opposite braiding"],
+  "NF_receiving": {
+    "outcome": "PROVED",
+    "pentagon_coordinates": 820288,
+    "elapsed_seconds": 515.1452487502247,
+    "original_cold_read_without_execution": true
+  },
+  "NFR_receiving": {
+    "completed": false,
+    "phase": "first dependent R check, joint coefficient-field preparation",
+    "last_completed_coefficient_merges": 127,
+    "total_coefficient_merges": 759,
+    "field_degree": 64,
+    "preparation_elapsed_seconds": 582.653747709,
+    "disposition": "owner ended known-control cost probe; NF retained; Python and native child reaped",
+    "issue": 574
+  },
+  "controls": {
+    "small_native_assertions": 27,
+    "heldout_comparison_assertions": 2,
+    "Fibonacci_bases": 2,
+    "per_basis_complete_outcomes": ["PROVED", "PROVED", "DISPROVED"],
+    "small_C2_full_receiving_seconds": 18.693867417052388,
+    "small_C2_full_receiving_outcomes": ["PROVED", "PROVED", "DISPROVED"]
+  },
+  "new_category": false,
+  "maintained_core_adoption": false,
+  "whole_path_speedup_claim": false
+}

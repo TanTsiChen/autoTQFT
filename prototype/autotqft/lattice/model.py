@@ -37,7 +37,12 @@ def resolve_spaces(document):
         require(isinstance(name, str) and name, "invalid local-space ID")
         cycles = boundary.get(name, [])
         require(isinstance(cycles, list) and (not cycles or len(cycles) == dimension), "boundary cycle count mismatch")
-        spaces[name] = LocalSpace(definition, parameters, cycles)
+        space = LocalSpace(definition, parameters, cycles)
+        require(space.dimension is not None,
+                "General-boson occupation spaces are unsupported by the current lattice contract; "
+                "a numerical truncation scheme must be qualified before enabling this input. "
+                "Do not substitute a finite physical model or drop its particle-number condition.")
+        spaces[name] = space
     return spaces
 
 

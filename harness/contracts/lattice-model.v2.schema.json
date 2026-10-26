@@ -561,36 +561,21 @@
               "minItems": 1
             }
           },
-          "required": ["matrix"],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {"expression": {"$ref": "#/$defs/operator"}},
-          "required": ["expression"],
+          "required": [
+            "matrix"
+          ],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
-            "basis_action": {
-              "type": "object",
-              "properties": {
-                "argument": {
-                  "$ref": "#/$defs/id"
-                },
-                "result": {
-                  "$ref": "#/$defs/transitions"
-                }
-              },
-              "required": [
-                "argument",
-                "result"
-              ],
-              "additionalProperties": false
+            "expression": {
+              "$ref": "#/$defs/operator"
             }
           },
-          "required": ["basis_action"],
+          "required": [
+            "expression"
+          ],
           "additionalProperties": false
         }
       ]
@@ -599,38 +584,21 @@
       "type": "object",
       "properties": {
         "basis": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "states": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/label"
-                  },
-                  "minItems": 1,
-                  "uniqueItems": true
-                }
+          "type": "object",
+          "properties": {
+            "states": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/label"
               },
-              "required": ["states"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "occupations": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/label"
-                  },
-                  "minItems": 1,
-                  "uniqueItems": true
-                }
-              },
-              "required": ["occupations"],
-              "additionalProperties": false
+              "minItems": 1,
+              "uniqueItems": true
             }
-          ]
+          },
+          "required": [
+            "states"
+          ],
+          "additionalProperties": false
         },
         "parity": {"type": "array", "items": {"enum": [-1, 1]}, "minItems": 0},
         "operators": {
@@ -846,40 +814,24 @@
       "additionalProperties": false
     },
     "cycle": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "unitary": {
-              "type": "array",
-              "items": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/scalar"
-                },
-                "minItems": 1
-              },
-              "minItems": 1
-            }
+      "type": "object",
+      "properties": {
+        "unitary": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/scalar"
+            },
+            "minItems": 1
           },
-          "required": ["unitary"],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "occupation_phases_pi": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/scalar"
-              },
-              "minItems": 1
-            }
-          },
-          "required": ["occupation_phases_pi"],
-          "additionalProperties": false
+          "minItems": 1
         }
-      ]
+      },
+      "required": [
+        "unitary"
+      ],
+      "additionalProperties": false
     },
     "instance": {
       "type": "object",

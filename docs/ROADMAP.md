@@ -1404,6 +1404,11 @@ plan as well as its acceptance requirements.
 
 Retain these catalogs, reference data and historical results for future work;
 their presence creates no current implementation task or release dependency.
+General-boson numerical treatment is also deferred (#554). The current lattice
+contract must not accept unbounded onsite occupation until its representation,
+feasible local dimensions and cutoff/scientific qualification are established.
+Draft #556 is experimental material, not an accepted consumer or a new release
+requirement. Physically finite-occupation models remain in scope.
 The first release concentrates on general ED/finite-DMRG research and the
 testset-1/2 studies above. Its scope does not narrow the agent's general
 topological-data goals.

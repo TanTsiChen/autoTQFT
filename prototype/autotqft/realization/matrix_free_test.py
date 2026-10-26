@@ -16,7 +16,7 @@ import numpy as np
 from scipy import sparse
 import sympy as sp
 
-from autotqft.lattice.expressions import load
+from autotqft.lattice.expressions import DefinitionError, load
 from autotqft.lattice.model import InterpretedModel, interpret
 from autotqft.lattice import interpretation_test as lattice_controls
 from autotqft.realization import dense_reference as dense, low_energy as low, matrix_free as mf
@@ -934,7 +934,7 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
         self.assertEqual(result.window["status"], "unresolved")
         with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must refuse before native allocation")):
-            with self.assertRaises(dense.ReferenceUnavailable):
+            with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
                 low.solve_iterative(physical("ordinary-boson"), **OPTIONS)
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "initial_count": 16, "max_count": 16})

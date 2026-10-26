@@ -114,6 +114,17 @@ automatically adopted core route. Independent review and publication are complet
 through #552 at `28459bb20`. Its coordination-only integration preserves reviewed
 mathematical bytes, passes all 47 focused controls, the normal development gate
 and remote CI; the independent complete 27-candidate consumer remains applicable.
+
+The [nonintegral two-channel study](docs/reports/theory-nonintegral-braiding-2026-10-25.md)
+generates two complete R candidates from known rank-7/max-2 A2 N/F without
+supplied R. Exact comparison identifies its original and opposite braiding;
+this is method evidence, not novelty. Complete NF verification and cold reading
+pass, but fresh NFR receiving is unfinished: joint coefficient-field preparation
+dominates the first R check. The known-control probe is ended with its original
+NF proof intact; [#574](https://github.com/TanTsiChen/autoTQFT/issues/574) tracks the
+whole-caller arithmetic gap. Small native positive/adverse and changed-basis
+controls pass. No core method is adopted or complete new NFR product claimed.
+
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/
 transfer copies and unconsumed auxiliary coefficient snapshots. Original

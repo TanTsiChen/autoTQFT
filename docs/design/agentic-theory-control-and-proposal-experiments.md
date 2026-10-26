@@ -236,7 +236,7 @@ affected-path evidence of decisions and outcomes, not just matching prose.
 
 Development allocation follows the
 [shared decision rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review):
-choose a missing outcome over a concrete alternative, with an ending or
+select a missing outcome and state the reason for the choice, with an ending or
 reconsideration condition. This does not add runtime method quotas or release
 tasks to the scientific agent's authorized study. A useful case result and a
 reusable tool delivery are distinct; neither automatically creates another

@@ -203,7 +203,8 @@ unchanged progress message. Follow the [purpose rule](#tie-process-obligations-t
 
 Separate **choosing a task** from executing it. At that choice, weigh relevant
 open alternatives using existing evidence; do not manufacture a comparison or
-repeat unchanged reasoning for each routine step. Consider:
+repeat unchanged reasoning for each routine step. If no relevant alternative is
+available, the reason for the selected work is sufficient. Consider:
 
 - What scientific question, usable agent capability, release gap or whole-chain
   maintenance responsibility will change? Is it release-required at its agreed
@@ -212,8 +213,8 @@ repeat unchanged reasoning for each routine step. Consider:
   owned implementation, required consumer evidence and scientific co-review;
   a downstream calculation involving categories does not transfer its workflow
   or research agenda to theory. Follow the existing session allocation.
-- Why choose it over an alternative from the project's actual open needs,
-  rather than only another step in the same case? Would it still be first
+- Why is this work worth doing now? Where relevant alternatives exist among the
+  project's actual open needs, why choose it over them? Would it still be first
   without the time already invested? Should we leave this route altogether?
 - What evidence ends the unit, and what dependency, cost or scope change
   requires reconsideration? A negative or inconclusive result may answer the

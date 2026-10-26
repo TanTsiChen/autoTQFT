@@ -183,3 +183,78 @@ measured whole-path improvement; do not repeatedly complete this known case or
 add a family router. Preserve every equation, embedding and typed nonresult.
 The agreed theory reconstruction remains closed. Broader #426/#555, original
 #336 consumer receiving and other-session release decisions keep their own scope.
+
+## Unused conjugation in field-equation consumers — 26 October
+
+A subsequent finite #574 investigation on accepted main `c2d243cc7` reproduces
+an unnecessary arithmetic extension. The hexagon caller and the complete
+splitting-basis/triple-tree caller both use `_matrix_coefficient_image`, but
+neither consumes its complex-conjugation map. The helper nevertheless adjoins
+all conjugates, and the hexagon coverage test discards an otherwise sufficient
+coordinate proposal if it omits them. In contrast, row-isometry and explicit
+metric consumers genuinely need conjugation.
+
+The complete control is a non-orthogonal vertex gauge of known Vec(C3):
+`u(1,2)=theta`, all other vertex scalars one, where theta is the nonreal root
+of `t^3-2` with positive imaginary part. In the existing convention,
+
+```text
+F(a,b,c) = u(a,b) u(a+b,c) / (u(b,c) u(a,b+c))
+R(a,b) = u(a,b) / u(b,a).
+```
+
+Every coefficient lies in Q(theta), degree three. Adjoining its complex
+conjugates enlarges the field to degree six. The original complete verifier
+accepts the category but rebuilds that larger field even with sufficient
+degree-three coordinates. The new public-consumer regression first fails on
+that unwanted rediscovery, after successful mathematical verification.
+
+The correction leaves one private coefficient-image owner. Its hexagon and
+splitting-basis consumers select only their actual coefficients; the existing
+row-isometry/metric behavior still includes conjugates. Every required image,
+matrix determinant/inverse, complete basis identity and both hexagons remains
+checked. A missing actual braiding value still selects joint-field construction;
+a covered false image is not accepted. No public option, category format,
+proof shortcut, persistent cache or family dispatch is added.
+
+### Affected-path qualification
+
+- `matrix_hexagon_test.jl`: 6,867 assertions pass, including the new cubic-field
+  case, exact QQBar comparison, all 54 hexagon predicates, sufficient/false
+  coordinate proposals, unchanged input maps and complete splitting bases.
+  Existing genuine-multiplicity, non-orthogonal-gauge and wrong-R controls pass.
+- `verify_scalar_progress_test.jl`: 43,059 assertions pass. Conjugate-dependent
+  row-isometry, explicit image failures, complete counts and observer-failure
+  behavior remain checked.
+- The two affected Python native classes pass all 12 tests without skips in
+  563.039 seconds, including complete D(A4) generic/splitting routes, partial
+  coordinates, false witnesses, original NF binding and typed failures.
+  Three further native property controls pass without skips in 87.444 seconds:
+  a non-orthonormal compatible metric, genuine-multiplicity unitarity and
+  symmetric classification, and a nonunitary Yang-Lee parent that remains a
+  complete fusion category.
+- The actual public dependent-R, retain and cold-export path preserves the
+  original complete NF parent, all input/witness bytes and 54 predicates, with
+  native subprocess creation forbidden during cold reading.
+
+For that cubic control, a single before/after caller measurement is
+21.341/18.424 seconds without supplied coordinates and 20.992/16.318 seconds
+with them. The reduced field degree and removal of unnecessary rediscovery are
+structural observations; these timings include launch/receiving costs and are
+not a general speedup estimate or model-inference result.
+The before/after order and concurrent development load were not controlled;
+the measurements should not be read as an isolated performance benchmark.
+
+The original A2 consumer is also rerun using its retained complete NF proof and
+coordinate witness, without repeating NF solving or candidate generation.
+Both original NFR candidates again prove all 18,720 hexagon predicates on
+1,635 blocks; the same adverse R is disproved. Original-parent binding,
+retention and complete cold exports pass. The three calls take 94.440 seconds
+in this run versus the previously retained 91.764 seconds; no improvement for
+that already-qualified supplied-coordinate path is established. Temporary
+regression products are disposed after receiving; original research evidence
+is unchanged.
+
+The full A2 default-discovery problem remains open under #574. This repair
+removes a demonstrated unnecessary requirement; it does not promise general
+field-discovery efficiency, close #426 or reopen theory reconstruction.

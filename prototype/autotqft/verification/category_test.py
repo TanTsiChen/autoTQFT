@@ -248,6 +248,49 @@ class FieldInputContractTest(unittest.TestCase):
 
 
 class NativeFieldInputTest(unittest.TestCase):
+    def test_braiding_reuses_coordinates_without_unused_conjugates(self):
+        from autotqft.identity.independent_scalar_test import _braided
+        from autotqft.evidence import category as PRODUCT
+        # A nonreal root theta of t^3-2 generates a degree-three field which
+        # does not contain conjugate(theta). The vertex change u(1,2)=theta
+        # preserves Vec(C3), but is not unitary in these coordinates.
+        theta = dict(coeffs=[-2,0,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+        inverse = dict(coeffs=[-1,0,0,2], root_order="real_imag_lex_exact@v1", root_index=1)
+        def power(n):
+            return {0: {"rat": [1,1]}, 1: theta, -1: inverse}[n]
+        def u(a,b):
+            return int((a,b) == (1,2))
+        spec = _braided(3,
+            lambda a,b,c: power(u(a,b)+u((a+b)%3,c)-u(b,c)-u(a,(b+c)%3)),
+            lambda a,b: power(u(a,b)-u(b,a)))
+        spec["indexing"] = "multiplicity@v2"
+        spec["F"] = {k+"|1|1|1|1": v for k,v in spec["F"].items()}
+        spec["R"] = {k+"|1|1": v for k,v in spec["R"].items()}
+        witness = input_bytes(dict(fields=[dict(root=theta,
+            polynomial=["-2/1","0/1","0/1","1/1"])],
+            values=[[theta,["0/1","1/1","0/1"]], [inverse,["0/1","0/1","1/2"]]]))
+        parent = check(dict(spec,R={}), braided=False, deadline=time.monotonic()+120)
+        self.assertEqual(parent.outcome, "PROVED", parent.checks)
+        progress = []
+        child = check(spec, fusion_parent=parent, coefficient_coordinates=witness,
+            deadline=time.monotonic()+120, progress=progress.append)
+        self.assertEqual(child.outcome, "PROVED", child.checks)
+        events = [json.loads(line) for line in b"".join(progress).splitlines() if line.startswith(b"{")]
+        self.assertFalse(any(e.get("phase", "").startswith("COEFFICIENT_HOME_RELATIVE_") for e in events))
+        completed = next(e for e in events if e.get("phase") == "MATRIX_HEXAGON"
+                         and e.get("state") == "RETURNED")
+        self.assertEqual((completed["completed"], completed["total"]), (54,54))
+        with tempfile.TemporaryDirectory(prefix="autotqft-nonreal-braiding-") as directory:
+            path = Path(directory)/RECORD.FILE
+            RECORD.retain(child,path)
+            with mock.patch.object(subprocess,"Popen",side_effect=AssertionError("cold read ran algebra")):
+                reopened = RECORD.reopen(path)
+                exported = PRODUCT.read(directory)
+            self.assertEqual(reopened.input_bytes,input_bytes(spec))
+            self.assertEqual(reopened.fusion_parent.raw,parent.raw)
+            self.assertEqual(reopened.witnesses,{"coefficient_coordinates":witness})
+            self.assertEqual(exported["complete_spec_raw"],input_bytes(spec))
+
     def test_independent_c6_field_kernel_preserves_parent_and_children(self):
         from autotqft.verification import independent_scalar_c6 as independent
         from autotqft.evidence import reference

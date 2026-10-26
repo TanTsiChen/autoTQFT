@@ -63,6 +63,7 @@ def literature_records(raw, *, source):
              'parameters': model.get('literature_reference_parameters'),
              'case_alias': model['case_id']},
             {'literature_model': model, 'literature_order': orders.get(model['order_id']),
+             'physical_input_source_commit': data['source_commit'],
              'scientific_status': 'source_claims_only', 'novelty_assessment': 'not_assessed'},
             [{'relation': 'described_in', 'record': papers[ref['source_id']]} for ref in model['references']])
     for study in data['studies']:

@@ -119,11 +119,15 @@ The [nonintegral two-channel study](docs/reports/theory-nonintegral-braiding-202
 generates two complete R candidates from known rank-7/max-2 A2 N/F without
 supplied R. Exact comparison identifies its original and opposite braiding;
 this is method evidence, not novelty. Complete NF verification and cold reading
-pass, but fresh NFR receiving is unfinished: joint coefficient-field preparation
-dominates the first R check. The known-control probe is ended with its original
-NF proof intact; [#574](https://github.com/TanTsiChen/autoTQFT/issues/574) tracks the
-whole-caller arithmetic gap. Small native positive/adverse and changed-basis
-controls pass. No core method is adopted or complete new NFR product claimed.
+pass. Initial fresh NFR receiving exposed costly joint-field rediscovery;
+the follow-through reuses existing exact coordinate inputs and the original
+complete NF proof. Both complete NFR candidates prove all 18,720 hexagon
+predicates, an adverse R is disproved, and complete cold reads pass. The three
+R calls with retention/read take 91.764 s, excluding coordinate generation and
+the earlier NF proof. [#574](https://github.com/TanTsiChen/autoTQFT/issues/574)
+retains the default arithmetic-discovery limitation; this case is no longer
+blocked. Small native positive/adverse and changed-basis controls pass. No
+maintained core is changed or new category claimed; independent review is pending.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/

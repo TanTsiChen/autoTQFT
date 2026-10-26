@@ -1,7 +1,8 @@
-# Two-channel braiding search and its receiving cost boundary
+# Two-channel braiding search and complete receiving
 
-25 October 2026. This is a bounded experimental method study, **not a new
-category, complete new N/F/R qualification, or maintained solver adoption**.
+25 October 2026; receiving completed 26 October. This is a bounded experimental
+method study with two complete verified N/F/R presentations, **not a new
+category or maintained solver adoption**.
 It changes no verifier, constructor, host, scheduler or downstream contract.
 
 ## Question and method
@@ -59,13 +60,66 @@ the general joint-field route reaches degree 64. Many already-contained values
 take about 8.5 s each. Its same-polynomial cache is active; this is not a claim
 that identical factorizations are all repeated.
 
-The owner ends this known-control cost probe after approximately 18.5 minutes;
+The owner ended this initial known-control cost probe after approximately 18.5 minutes;
 the foreground Python and native child are reaped. **Neither fresh A2 N/F/R
 acceptance nor its adverse-R consumer completed.** No negative category verdict,
-new timeout rule, implicit proof reuse or complete-category promotion is made.
+new timeout rule, implicit proof reuse or complete-category promotion was made
+by that unfinished attempt. The completed follow-through below is separate.
 [Issue #574](https://github.com/TanTsiChen/autoTQFT/issues/574) owns the practical
 joint-field preparation gap. The actual mathematical source used at
 `9cf315fa391f` is unchanged through accepted main `c2772c0d8`.
+
+## Receiving with existing arithmetic coordinates — 26 October
+
+The whole-path audit found an already qualified route in the retained
+[Galois study](theory-search-campaign-review-2026-09-22.md#galois-transport-versus-unitarizability--2026-09-29):
+explicit exact field coordinates can be supplied to the existing public
+`verify_record` operation. The initial experiment had not forwarded them.
+No new verifier, batch-witness protocol or automatic arithmetic selector is
+needed to receive these candidates.
+
+The [finite proposal replay](evidence/generator-braiding-2026-10-22/two_channel_coordinates.jl)
+reuses the recorded four-level field tower under its original embedding.
+Paired retained coefficients propose the coordinate mapping; the existing
+coefficient owner checks faithful embeddings and every image. Galois transport
+does not generally commute with complex conjugation. An initial proposal that
+assumed this was refused by its consistency check before writing an output;
+the corrected replay derives conjugation in the original embedded tower and
+checks those images exactly. It covers all 766 distinct candidate values and
+conjugates, with 873 stored coordinates, in 17.272 s after imports. This is a
+research arithmetic proposal, not authority to accept a category. The retained
+reference R is used only **after** no-supplied-R candidate generation.
+
+The public consumer reopens the original complete NF record without rerunning
+pentagons, binds every N/F coordinate of each candidate, and supplies the checked
+coordinate proposal to ordinary fresh R verification. Both candidates are
+`PROVED`: each checks both hexagons, all 18,720 predicates on 1,635 path-space
+blocks. Replacing one admissible, nonzero self-braiding scalar with 2 is
+`DISPROVED` by a right-hexagon equation, not by an input or arithmetic failure.
+Both complete NFR records contain the original NF proof and supplied witness.
+All records reopen unchanged; complete category export preserves every input
+coordinate with subprocess creation forbidden.
+
+The three actual R calls, retention and cold reads take **91.764 s**, after
+coordinate generation and reusing the previously completed NF proof. This is
+not a from-scratch NF/NFR time. Reported maximum resident set size is
+2,119,958,528 bytes; it is not an aggregate simultaneous-process memory measure.
+The [completed receiving result](evidence/generator-braiding-2026-10-22/two_channel_receiving.json)
+is separate from the initial incomplete-attempt record.
+
+A diagnostic direct-QQBar evaluation of the identical hexagon kernel also
+checks all 18,720 predicates for both candidates, in 88.146 and 89.499 s after
+loading. This diagnostic supplies no retained complete product by itself and
+does not justify changing the default for other inputs. Prior qualification
+in the Galois/campaign report establishes the contrasting case: common-field
+arithmetic made a rank-15 matrix-encoded path practical where direct
+QQBar contraction was still unfinished. Neither one rank, one block dimension
+nor this example provides a universal routing threshold.
+
+Thus #574 is an **unresolved default discovery-cost limitation**, not lack of
+a usable exact-verification path for this input. The selected case is complete
+using existing tools. The maintained verifier, execution and record owners
+are unchanged; no core performance fix or universal speedup is claimed.
 
 ## Controls, replay and disposition
 
@@ -95,21 +149,37 @@ With a configured runtime, complete NF input and a fresh output path:
 ```
 
 The separate `two_channel_consumer.py NF_INPUT CANDIDATES_OUTPUT NEW_RECORD_ROOT`
-repeats complete NF and dependent R verification. Its A2 path is known-long at
-the recorded arithmetic boundary; do not silently relaunch it as a quick test.
+checks complete NF and dependent R verification. Its optional
+`--coefficient-coordinates COORDINATE_PROPOSAL` uses the existing public
+mathematical input; `--fusion-parent ORIGINAL_NF_RECORD` reopens an already
+complete, matching NF proof instead of repeating it. Without coordinates the
+A2 path is still known-long; do not silently relaunch it as a quick test.
+The finite coordinate helper takes `SOURCE_ROOT RETAINED_GALOIS_ROOT
+ORIGINAL_SPEC CANDIDATES_OUTPUT NEW_COORDINATE_OUTPUT`; it does not launch a
+new Galois or search study. The retained root contains the original paired
+presentation, embedding report and coordinate proposal.
 An optional held-out comparison takes reference N/R JSON and candidate JSON as
 the second and third arguments to the Julia control script, after generation.
 
-Retain the experimental source, [compact result](evidence/generator-braiding-2026-10-22/two_channel_result.json), original NF proof and necessary
+Retain the experimental source, [initial-attempt result](evidence/generator-braiding-2026-10-22/two_channel_result.json), original NF proof and necessary
 input/output evidence. Reuse the existing frozen checkout and environment;
 no source/environment copy or model invocation was created. The temporary
 36-candidate expanded exploratory output has no independent proof authority.
 Its selected necessary-equation information is represented in the retained
 reduced result; it is not another database.
 
-The next unit is #574's bounded whole-caller arithmetic investigation, not a
-larger known-category search. Check existing coordinate-witness routes and
-contrasting workloads before proposing a core change. Preserve every equation,
-embedding and typed nonresult; do not create another verifier or family router.
+The actual consumer's small C2 positive/adverse/cold-read check and wrong-parent
+admission control pass. Its one-shot calls take 49.839 s, versus the earlier
+18.694 s batched small control; the one-shot public interface accepts the needed
+optional witnesses, and this change makes no small-control performance claim.
+The [consumer regression](evidence/generator-braiding-2026-10-22/two_channel_consumer_test.py)
+retains this scope. Existing native witness controls check complete and partial
+coordinates, false images, wrong embeddings, repeated values, conditional R,
+genuine multiplicity and original-evidence reopening.
+
+Conclude this bounded method/receiving unit for independent review. Further
+#574 work needs a selected input lacking an adequate arithmetic proposal or a
+measured whole-path improvement; do not repeatedly complete this known case or
+add a family router. Preserve every equation, embedding and typed nonresult.
 The agreed theory reconstruction remains closed. Broader #426/#555, original
 #336 consumer receiving and other-session release decisions keep their own scope.

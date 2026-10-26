@@ -9,8 +9,8 @@ The initial inventory covers all five current testsets: 22 parameter entries
 in 20 model families. Excluding the ordered and disordered Ising controls
 (`case-105`, `case-106`) leaves **20 initial topological-model asset entries in
 18 families**. Eighteen have prepared physical-input pairs; projected cases
-301 and 302 remain pending. Fifteen assets belong to first-release sets 1/2;
-five belong to the deferred sets 3/4/5. Asset inclusion does not change the
+301 and 302 remain pending. Fourteen assets belong to first-release sets 1/2;
+six belong to the deferred sets 3/4/5. Asset inclusion does not change the
 [release boundary](../../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 
 The seven order groups are literature labels, not seven certified equivalence
@@ -141,7 +141,10 @@ when parameters, dimensions, symmetry units or numerical methods differ.
 Keep missing values explicit; do not borrow a bond dimension or length from
 an adjacent figure. The source catalogue commit identifies the physical-input
 snapshot and is not a claim that these newly created database files existed
-in that commit.
+in that commit. It must contain every bound input and manifest at its declared
+path with matching bytes. After relocating inputs, commit the move before
+pinning the catalogue to a revision containing it; checking the working tree
+alone does not establish that the declared snapshot is usable.
 
 When a current manifest or physical input changes, review its correspondence
 before updating hashes; the check intentionally refuses drift. Historical
@@ -154,5 +157,7 @@ python3 scripts/source_lifecycle_inventory.py --check
 ```
 
 The tests exercise retained records, exclusion of controls, adverse bindings,
-projected dimensions and method/parameter distinctions. They do not rerun ED,
-DMRG, MES optimization or full-chain research.
+projected dimensions and method/parameter distinctions. They also extract the
+declared Git snapshot and reopen the catalogue and exported physical inputs;
+the referenced commit must therefore be available in the checkout's history.
+They do not rerun ED, DMRG, MES optimization or full-chain research.

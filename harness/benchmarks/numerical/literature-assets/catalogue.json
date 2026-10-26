@@ -1,6 +1,6 @@
 {
   "schema": "testset-literature-assets@1",
-  "source_commit": "c2772c0d85a7e65a3bc471df405cc601a62e06e2",
+  "source_commit": "8882a4c27a7529144854af9d2207b486d6a471f1",
   "reviewed_date": "2026-10-26",
   "scope": "Literature-reported model assets and their scoped evidence. This is not a project reproduction database, a numerical acceptance decision, a verified N/F/R category registry, or a change to first-release obligations.",
   "catalogue_bindings": [

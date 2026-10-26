@@ -66,13 +66,14 @@
       "ending_condition": "Manifests, literature assets, active release guidance and focused consumers agree; input bytes and historical evidence are preserved; the isolated increment passes required checks and is available for independent review.",
       "boundary": "No runtime, solver, tolerance, campaign replay or scientific-acceptance change. Historical seventeen- and nineteen-input records remain unchanged. Ongoing old-208-B research continues as deferred503 capability work; 210 and105 retain their current scopes.",
       "remaining": [
-        "Publish this prepared isolated increment for independent review and synchronize136/532 scope with545/576 research receiving.",
+        "Publish the issue582 snapshot correction on PR581 and await independent review. Current16-input release and deferred503 scope are synchronized in136/532/545/576; no automatic merge.",
         "Continue already-running studies under their original frozen inputs; migration does not close general autonomy or caller-followup qualifications."
       ],
       "completed": [
         "Moved 208-B unchanged to503; current set1/set2 count is6+10. Kept208-A and all historical campaign outcomes.",
         "Updated current manifest/SQL/export/index consumers, release guidance and historical lookup;85literature records preserve source and method attribution.",
-        "All5affected tests pass, including independent directed-spin checks. Exact input-byte checks, lifecycle, local links, diff and common development gate pass."
+        "All5affected tests pass, including independent directed-spin checks. Exact input-byte checks, lifecycle, local links, diff and common development gate pass.",
+        "PR581 is published. Fix review issue582 by pinning physical inputs to containing commit8882a4c27a7529144854af9d2207b486d6a471f1. The new declared-snapshot regression first fails on the old pin and then passes: all40 input files, six manifests and exported assets reopen. All20 focused catalogue, downstream import, physical-input and directed-spin controls pass; index replay, lifecycle and ledger checks pass. Input bytes and85study records are unchanged."
       ]
     }
   }

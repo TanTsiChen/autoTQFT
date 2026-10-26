@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 
@@ -72,6 +73,30 @@ class LiteratureAssetsTest(unittest.TestCase):
         for control in ("case-105", "case-106"):
             with self.assertRaises(ValueError):
                 assets.select_asset(self.data, control)
+
+    def test_declared_snapshot_reopens_catalogue_and_exported_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            snapshot = Path(td)
+            archive = snapshot / "inputs.tar"
+            subprocess.run([
+                "git", "archive", "--format=tar", "--output", str(archive),
+                self.data["source_commit"], "harness/benchmarks/numerical",
+            ], cwd=HERE.parents[2], check=True)
+            subprocess.run(["tar", "-xf", str(archive), "-C", str(snapshot)], check=True)
+            reopened = assets.read_catalogue(source_root=snapshot)
+            self.assertEqual(reopened, self.data)
+            for model in reopened["models"]:
+                if not model["initial_asset"]:
+                    continue
+                with self.subTest(case=model["case_id"]):
+                    exported = json.loads(assets.encoded(
+                        assets.select_asset(reopened, model["case_id"])))
+                    self.assertEqual(exported["source_commit"], self.data["source_commit"])
+                    for name in ("model", "physical_conditions"):
+                        binding = exported["model"]["input"][name]
+                        if binding is not None:
+                            self.assertEqual(assets.digest(snapshot / binding["path"]),
+                                             binding["sha256"])
 
     def test_changed_bindings_and_broken_source_links_are_rejected(self):
         for change in ("input", "source", "coverage", "control"):

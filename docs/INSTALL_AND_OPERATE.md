@@ -2935,6 +2935,36 @@ must be reviewed before use with real credentials.
 
 ## Lattice proposer session
 
+### Research assignment preparation
+
+Apply the existing [assignment boundary](design/lattice-proposer.md#research-assignments-and-coordination)
+when writing a lattice brief or an outer continuing-research task. Keep the
+target, explicit user constraints and revisable initial direction distinct in
+the actual task, shared allocation notes and native goal. Do not turn an initial
+implementation allocation into a permanent restriction or carry an all-peer-read
+obligation into a new launch.
+For example, an assignment can state:
+
+> Pursue the supplied target under the stated physical constraints. The named
+> construction direction is an initial allocation and may change on scientific
+> grounds before exhaustion. Consult relevant existing work when overlap or
+> reuse affects your choice; no all-peer status scan is required. Preserve the
+> owner and receiving responsibility for earlier pending calculations.
+
+Supply the actual target, restrictions and available material through the
+ordinary brief and references. This wording supplies no mechanism or expected
+numerical answer. Existing progress and decisions suffice; no new assignment
+schema, registry, monitor or scientific scheduler is required.
+
+The DSH launcher copies `program-lattice-proposal` only for its selected lattice
+role. Its skill does not change an outer native research task, and ordinary-file
+research does not inherit it. Check the actual selected task and role inputs;
+do not copy this target-aware assignment or peer history into blind numerics.
+For an existing program, prepare a distinct continuation handoff and retain the
+original assignment, scientific inputs, source and jobs. Record actual adoption
+separately from preparation; do not hot-edit a frozen inquiry or treat an
+exposure check as evidence of improved scientific choices or search speed.
+
 ### Lattice research storage layout
 
 Prepared tasks and lattice/check/comparison invocations use bound references to

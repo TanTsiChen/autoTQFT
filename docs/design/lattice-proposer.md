@@ -46,6 +46,54 @@ Original reports, operational limitations and applicable uncertainty remain
 visible in subsequent decisions. No compulsory main research agent, universal
 analytical engine or method registry is introduced.
 
+### Research assignments and coordination
+
+The task author distinguishes the authorized target and explicit physical
+restrictions from an initial division of work. An initial local-moment,
+conserved-matter or other construction direction is revisable before it is
+exhausted. It does not restrict the Hamiltonian contract or silently become a
+permanent native-goal constraint. A user-requested restriction remains binding;
+the researcher cannot reinterpret it as an initial preference. State this
+distinction in the actual brief, outer assignment and goal, not only here.
+
+At a consequential result or substantial next investigation, relate the chosen
+action to the original question, the missing physical argument, useful
+alternatives and pending evidence. Continuing the same model, revising an
+assumption, pursuing a different mechanism, waiting or ending an inquiry can
+each be justified. A costly informative numerical calculation can be preferable
+to more cheap local checks. No branch count, forced switch, repeated reflection
+call or exhausted-direction prerequisite is imposed. Research may develop an
+idea before a mechanical model exists; the three soft preferences and optional
+catalogue do not define a menu of constructions.
+
+Use existing progress and decision records for coordination. Describe the
+actual physical subject, question, relevant findings and work still awaiting
+receipt when those change. Consult a relevant peer's available work when a
+concrete overlap, reuse or allocation decision needs it; ordinary continuation
+and expensive work do not require reading every peer summary. Keep useful
+initial division of work, but tolerate short overlap and purposeful independent
+checks. Different labels or spin/particle representations alone do not establish
+distinct physical questions. Do not move exhaustive polling into another agent
+or make global deduplication a research admission gate.
+
+A direction change leaves earlier computations with their original numerical
+owner, inputs and evidence. Record which pending findings still need receiving
+and their relevance to the next choice. The numerical owner retains stage-aware
+continue/stop decisions; the full-chain caller receives the results and their
+consequences. Neither a new construction nor changed assignment implicitly
+cancels, duplicates or relabels those jobs. Reuse applicable numerical history
+and states at their original scope; target-aware peer material and lattice
+proposer conclusions stay outside blind numerical inputs.
+
+The [operating entry](../INSTALL_AND_OPERATE.md#research-assignment-preparation)
+applies this boundary to new tasks and explicit continuation handoffs. Frozen
+inquiries and completed evidence are not edited. The lattice role skill carries
+the corresponding decision guidance; ordinary outer research tasks must receive
+their own corrected assignment rather than assume that a nested role's skill
+overrides it. Entry exposure, actual subsequent research choices and elapsed-time
+effectiveness are separate qualifications. Preserve useful non-target or
+incompletely identified order and scoped failures in all three.
+
 The [publication qualification](../reports/lattice-core-publication-2026-10-09.md)
 distinguishes the usable lattice core from the separately pending numerical and
 ordinary-file host reconstruction. Prior reports linked below retain the exact

@@ -215,6 +215,18 @@ in the original inquiry remain pending; no physical phase or general identity
 backend is qualified. This does not gate unrelated research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
+The task-entry correction under [#569](https://github.com/TanTsiChen/autoTQFT/issues/569)
+distinguishes revisable initial implementation assignments from explicit physical
+constraints and replaces all-peer reading obligations with relevant consultation.
+The existing lattice design, role skill and operating entry preserve pending
+numerical ownership, receiving and blind history. Eight selected role-mounting
+controls pass; a direct launcher probe checks the complete revised skill bytes
+and five excluded roles, including ordinary-file research. Six successor task
+texts are prepared separately, with original assignment inputs unchanged.
+These are entry/guidance checks, not actual adoption by the running searches,
+a live-agent behavioral qualification or a measured efficiency improvement.
+Those remaining responsibilities stay in #553/#561/#569.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product
@@ -608,12 +620,14 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-Theory has received main `3c609dad797483d7491ffb8bb1b50e22da7aada5`, including
-the independently reviewed #265/#279 documentation and scientific receiving.
-Its tree equals reviewed `8f9b9b4f0`; no executable change is introduced by the
-ordered merges. The earlier verifier #255 and receiving #256 remain intact;
-superseded verifier changes are not reapplied. The independent researcher's
-immutable tool selection is separate from this development-worktree receiving.
+Theory has received main `c57be1fb0abcb80029cb551f8823cd67c3527b4b`, including
+the independently reviewed five-case categorical bridge #571 and lattice-entry
+guidance #570. The separate #564 reports/guidance increment has a finding-free
+review at `11adebec4776`; its current-main reconciliation changes coordination
+and current status only. Mathematical, runtime, adapter and test source match
+accepted main. Publication/integration of #564 remains separate. Independent
+researchers retain their selected immutable sources; receiving this development
+baseline does not change their tasks, instructions or jobs.
 
 Shared Worker #216 and lattice research #211 are merged. Their independently
 reviewed ownership boundaries remain: category evidence, lattice products,
@@ -1223,8 +1237,15 @@ audit is separate from the local verifier handoff and adds no production tool.
 The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
 identifies the author-side evidence and citation updates, including the supplied
 Session 28 material and the distinct original/continued Lean assurance scopes.
-Specialist categorical review, final priority assessment and author adoption
-remain open; the draft itself was not edited.
+The [five-case categorical-premise review](docs/reports/even-centre-premises-2026-10-25.md)
+now gives a written supplier for every required centre-data field at
+`(N,kappa)=(4,12),(4,16),(5,20),(6,18),(7,28)`, with no identified missing
+mathematical implication in that scope. Exact dimension/support controls and
+the original parameter-table comparison pass. Two independent reviews support
+the scoped written deduction; #571 is merged at `fe8c002fd`. This is not
+completed Lean supplier formalization, novelty, an installed exclusion rule
+or actual-agent qualification. General MB, final priority assessment and
+author adoption remain separate; the draft itself was not edited.
 
 ### Repository contraction and scientific evidence
 

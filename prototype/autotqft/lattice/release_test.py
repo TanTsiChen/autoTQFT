@@ -60,9 +60,9 @@ class LatticeRelease(unittest.TestCase):
         model = interpret(document)
         self.assertEqual([model.column(ket) for ket in self.basis], self.expected)
 
-    def test_five_successors_preserve_source_definitions_and_identity(self):
-        paths = sorted(EXAMPLES.glob("*.json"))
-        self.assertEqual(len(paths), 5)
+    def test_finite_successors_preserve_source_definitions_and_identity(self):
+        paths = sorted(p for p in EXAMPLES.glob("*.json") if p.name != "ordinary-boson.json")
+        self.assertEqual(len(paths), 4)
         for path in paths:
             with self.subTest(model=path.name):
                 # Standard JSON types for the structural validator; exact
@@ -79,6 +79,17 @@ class LatticeRelease(unittest.TestCase):
                 self.assertEqual(before.geometry.factors, after.geometry.factors)
                 self.assertEqual(after.summary()["format"], FORMAT)
                 self.assertEqual(before.summary()["format"], "lattice-model-candidate-1")
+
+    def test_unbounded_boson_is_a_rejection_control_not_a_supported_example(self):
+        document = load(EXAMPLES / "ordinary-boson.json")
+        self.assertFalse(self.validator.is_valid(document))
+        for marker in (FORMAT, "lattice-model-candidate-1"):
+            document["format"] = marker
+            before = deepcopy(document)
+            with self.subTest(marker=marker), self.assertRaisesRegex(
+                    DefinitionError, "General-boson occupation spaces are unsupported"):
+                interpret(document)
+            self.assertEqual(document, before)
 
     def test_compact_explicit_and_expanded_hc_match_coordinate_formula(self):
         self.check_formula(self.square)
@@ -212,6 +223,10 @@ class LatticeRelease(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["format"], FORMAT)
         self.assertEqual(run("--version").stdout.strip(), FORMAT)
+        for operation in ("validate", "model", "local", "couplings"):
+            rejected = run(operation, str(EXAMPLES / "ordinary-boson.json"))
+            self.assertEqual(rejected.returncode, 2, rejected.stdout)
+            self.assertIn("General-boson occupation spaces are unsupported", rejected.stderr)
         old = run("validate", str(ROOT / "harness/contracts/examples/toric_code.lattice-model.json"))
         self.assertEqual(old.returncode, 2)
         with tempfile.TemporaryDirectory() as directory:

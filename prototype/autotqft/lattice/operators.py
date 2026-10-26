@@ -30,6 +30,8 @@ def standard_local_space(family, *, cutoff=None, twice_spin=None):
     ``boson`` requires an inclusive finite occupation cutoff. Its ladder
     matrices describe the truncated model; they do not claim cutoff convergence
     or replace projection of a completed infinite-space operator expression.
+    This helper does not enable general-boson contract support: a numerical
+    cutoff cannot be relabelled as a finite physical input to bypass that scope.
     ``p`` is exp(i*pi*N) for particles; ``rz`` is exp(i*pi*Sz) for spins.
     These physical string factors do not change the declared grading.
     Custom spaces continue to use LocalSpace directly.

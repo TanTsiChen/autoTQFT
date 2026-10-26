@@ -196,15 +196,13 @@ class SourceActions(unittest.TestCase):
                 state = tuple(int(i in occupied) for i in range(18))
                 self.assertEqual(model.column(state), honeycomb_source(state))
 
-    def test_boson_all_two_particle_columns_both_signs_of_U(self):
+    def test_unbounded_boson_requires_a_qualified_numerical_scheme(self):
         document = load(EXAMPLES/"square-boson-model.json")
         for interaction in [1, -1]:
             document["instance"]["parameters"]["U"] = interaction
-            model = interpret(document)
-            self.assertIsNone(model.dimension)
-            for state in finite_occupations(9, 2):
-                ket = tuple((n,) for n in state)
-                self.assertEqual(model.column(ket), boson_source(ket, interaction))
+            with self.subTest(interaction=interaction), self.assertRaisesRegex(
+                    DefinitionError, "General-boson occupation spaces are unsupported"):
+                interpret(document)
 
 
 class GeometryDefinitions(unittest.TestCase):

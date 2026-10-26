@@ -7,7 +7,7 @@
 Start from a complete example rather than filling a second mandatory contract:
 [square fermion](../../harness/contracts/examples/lattice-v2/square-fermion.json),
 [honeycomb fermion](../../harness/contracts/examples/lattice-v2/honeycomb-fermion.json), or
-[ordinary boson](../../harness/contracts/examples/lattice-v2/ordinary-boson.json). Their adjacent Markdown
+[edge qubits](../../harness/contracts/examples/lattice-v2/edge-qubits.json). Their adjacent Markdown
 files are generated views. This worksheet records conversion decisions; it is
 not another executable source of H. Use `format: "lattice-model@v2"` and the
 [machine-readable grammar](../../harness/contracts/lattice-model.v2.schema.json).
@@ -33,7 +33,7 @@ against the existing hu geometry/local-space sources and prior examples.
 | `units` | One energy and one length reference unit |
 | `lattice` | Reference vectors and ordered basis factors with positions |
 | `instance` | Shape, explicit periodic/open axes, selected parameter values |
-| `local_spaces` | Ordered orthonormal states and complete matrices, or exact occupation actions; derived operators when useful |
+| `local_spaces` | Explicitly finite physical orthonormal states and complete matrices; derived operators when useful |
 | `assignment` | One space per physical factor, compactly by basis ID when possible |
 | `reference_order` | Use the documented default or give the intended cell/basis order |
 | `boundary` | Only needed for nonidentity cycle actions |
@@ -42,8 +42,12 @@ For fermions, define onsite basis phases/internal operator signs and local
 parity. Global JW signs follow from the reference order and parity, not an
 operator nickname. Distinguish physical order from the consumer's bit/MPS
 order. Multiple co-located factors are legal; coordinates do not identify them.
-An ordinary boson occupation basis has no numerical cutoff. Stability and
-self-adjointness evidence are not required fields in this worksheet.
+General canonical bosons with unbounded occupation are currently unsupported.
+Do not substitute a numerical occupation cutoff or drop a particle-number
+condition to make such a proposal pass. Hard-core and physically constrained
+finite-occupation models retain their explicit physical meaning. Numerical
+representation and cutoff qualification must be established before extending
+this contract.
 
 ## 3. Translate each sum
 
@@ -97,12 +101,11 @@ through retained reads and recovery. Numerical research resolves it at each
 chosen size and checks conservation before selecting a block. `charges: []`
 means no imposed restriction; omission means unspecified scope.
 
-A numerical consumer selects a full basis, verified invariant sector or explicit
-cutoff representation, backend order, resources and measurements. Compound
-operators must be converted before projection unless the consumer establishes
-the shortcut's equality. Exact sector invariance, coverage, cutoff convergence,
-Hermiticity and stability are scientific checks rather than author-asserted
-contract acceptance.
+A numerical consumer selects a full basis or verified invariant sector, backend
+order, resources and measurements. Exact sector invariance, coverage, Hermiticity
+and stability retain their scientific checks. An explicit finite physical
+space is not evidence for an unbounded parent; the latter requires a separately
+qualified numerical treatment before contract support can be enabled.
 
 Only an observation that uses regions, cycles, state transformations or paths
 needs their definitions. Reuse the existing

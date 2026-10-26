@@ -69,12 +69,13 @@ not identify the intended slide entry or establish it as a gapped Z2 benchmark.
 It is therefore absent from the manifest. Historical identifiers remain in
 the shared mapping.
 
-Soft-core entries do not authorize an infinite local Hilbert space. Establish
-whether the selected Hamiltonian has a finite occupancy constraint or needs a
-controlled finite cutoff, and retain that choice in the physical input and
-accuracy study. Neither a phase label nor an assumed filling supplies this
-missing definition. Reference size, bond dimension and anticipated degeneracy
-are not imposed numerical instructions.
+The soft-core entries 205/206/207 have exact finite occupation limits from
+their three-body or four-body hard constraints. They do not approximate an
+unbounded canonical boson by a numerical cutoff. General-boson inputs remain
+unsupported until their ED and finite-DMRG treatment is designed and qualified
+under [issue #554](https://github.com/TanTsiChen/autoTQFT/issues/554); a filling
+condition alone does not enable that capability. Reference size, bond dimension
+and anticipated degeneracy are not imposed numerical instructions.
 
 ## Three non-Abelian boson cases from one reference
 

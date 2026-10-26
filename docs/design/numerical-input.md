@@ -61,7 +61,10 @@ The [physical-condition definition](lattice-physical-conditions.md) owns the
 `charges` / `sum` / `value` / `modulus` grammar and its finite diagonal-charge
 semantics. Hosted lattice tasks expose that complete short document as
 `inputs/physical-conditions.md`. Numerical operations consume the declared
-physical question, not instructions from a lattice proposer session.
+physical question, including explicitly requested sizes/geometries and accuracy
+or coverage objectives. The [caller/numerical boundary](lattice-proposer.md#numerical-follow-up-questions)
+keeps solver choices with numerical research and target-aware proposer session
+context outside its inputs.
 
 Use `resolve_charges(interpret(model), physical_conditions)` for ordinary
 `charges`, `target`, `moduli` data, or `None` for no imposed restriction.

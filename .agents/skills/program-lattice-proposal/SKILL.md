@@ -181,9 +181,10 @@ an explicit pending question. Remaining rounds constrain work, not validity.
 
 Lambda denotes a vector of physical parameters. You choose constructions,
 hypotheses, useful parameter regimes and consequential questions. Numerical
-research chooses concrete points, sizes, methods and precision within its
-physical task. An unchanged model can receive further study without being
-reauthored. A changed parameter point does not inherit an old spectrum.
+research chooses methods and numerical settings within the requested physical
+scope, including sizes and parameter points left open by the question.
+An unchanged model can receive further study without being reauthored. A changed
+parameter point does not inherit an old spectrum.
 
 Target mismatch can coexist with useful evidence for another topological
 phase. Preserve that evidence and its unresolved identification; unique category
@@ -209,9 +210,13 @@ candidate feedback:
   from `describe.decision_guidance.candidates` or `propose.read_resources`.
   Select a new revision directly when appropriate. You may supply
   `numerical_research` with a physical question, general references and
-  `target_answers=not_supplied`. Exclude target predictions, target-aware
-  interpretation and solver settings. Selection by a target-aware lattice
-  proposer remains part of the provenance; it is not wholly blind evidence.
+  `target_answers=not_supplied`. You may request a particular size/geometry,
+  growing shortest circumference, or improved state accuracy and low-energy
+  coverage at a retained size. Distinguish required physical scope from suggested
+  numerical tactics; numerical research chooses solver settings and allocations.
+  Exclude target predictions and target-aware interpretation. Selection by a
+  target-aware lattice proposer remains part of the provenance; it is not wholly
+  blind evidence.
 - `stop`: specify `stop_kind` as `pause`, `abandon_candidate` or
   `complete_episode`, with its reason and scope. Candidate abandonment identifies
   the selected candidate. Operational limits can justify a pause without a
@@ -222,6 +227,9 @@ Cite required candidate feedback and every current selected check in
 principle version solely to satisfy a workflow. Where a numerical question
 should accompany a changed candidate, select it explicitly; the predecessor's
 question is not automatically attached. Original evidence remains unchanged.
+Receive whether the requested work was completed and what remains unresolved,
+including reasons to defer or change it; report delivery alone does not answer
+an unmet question. Choose continuation or a justified stop from that evidence.
 
 For analytical continuation, `sources` and explicitly selected check materials
 define the context carried forward. Selecting a calculation record also carries

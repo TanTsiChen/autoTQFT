@@ -1009,7 +1009,7 @@ numerical-reference imports.
 conditions with H through that same identifier mapping.
 `lattice.physical_conditions` interprets the finite diagonal-charge profile;
 it neither projects H nor verifies conservation. Proposal retention preserves
-the declaration, while a numerical consumer owns finite-size selection,
+the declaration, while a numerical consumer owns selection of unspecified sizes,
 conservation and spectral interpretation. An H-only consumer cannot silently
 discard imposed physical restrictions.
 `lattice_task` prepares read-only research inputs through the public exporter.

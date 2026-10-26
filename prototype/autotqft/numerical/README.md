@@ -23,6 +23,14 @@ not an unrestricted or charge-addition/removal gap. Missing historical scope
 must be explained from its evidence, not silently guessed.
 
 Answer the supplied physical question with actual double-precision calculations.
+An explicit size/geometry, growth question or retained-state refinement objective
+is part of that task. Choose compatible methods, solver settings and allocations;
+suggested tactics do not bind those choices. Select sizes and parameter points
+where the question leaves them open. Explain what the requested work established,
+what remains unresolved and why any part was deferred, changed or stopped;
+do not silently substitute an easier physical problem. Reuse compatible retained
+states at their original scope. These requests do not supply a target answer
+or require computation until a desired phase is obtained.
 Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check
 that code against suitable references. Inherit the job's numerical thread

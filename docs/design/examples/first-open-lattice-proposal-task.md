@@ -139,8 +139,9 @@ Provide the explicit physical model and the parameters and extension rules
 needed for finite instantiation. Keep target references and mechanism predictions
 in the restricted proposal record. A checked handoff supplies the numerical
 agent with a physical-only view, excluding source metadata and labels that
-disclose the intended target. The numerical agent selects sizes, spectral
-coverage, quality checks and initial analyses under its own declared policy.
+disclose the intended target. The numerical agent selects unspecified sizes,
+spectral coverage, quality checks and initial analyses within the supplied
+physical question and its declared policy.
 The proposer receives the original frozen numerical feedback and the separate
 target-aware comparison after blind results have been retained.
 Candidate-priority/resource allocation ownership remains to be decided;

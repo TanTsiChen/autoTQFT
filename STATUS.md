@@ -99,6 +99,22 @@ The missing premise was explicitly disclosed; this is neither completion of
 every supplier nor unprompted premise detection. Longer-horizon #555 decisions
 and #426 caller efficiency remain unqualified; no discovery or speedup claim.
 
+The subsequent [fixed-category all-braiding trial](docs/reports/theory-question-continuation-2026-10-26.md)
+answers its complete public question on known rank-11/multiplicity-three N/F:
+exactly 27 fixed-coordinate braidings, nine symmetric and eighteen with nine
+transparent invertibles; none is nondegenerate. Owner receiving independently
+checks the supplied associator's group-category bridge, theorem applicability,
+finite support count, all original positive proofs and 3,699 double-braiding
+blocks. The researcher continues from coordinate mismatch through complete
+witnesses to coverage, with no owner steering or new runtime/tool/guidance.
+This closes the selected trial, not novelty, causal efficiency or universal
+research reliability. Its [aggregate #555 review](docs/reports/theory-question-continuation-2026-10-26.md#aggregate-555-acceptance-review)
+maps the four public trials to their actual decision and scope evidence.
+Independent publication review and the broader issue disposition remain open;
+another known-case trial is not automatically required. Theory receives shared
+main `94c944fe4` after #581 with numerical changes preserved. Five affected
+asset controls and original H27 cold receiving pass on that combined source.
+
 The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
 had no useful unknown reduction and was not adopted. A distinct, completed
 [scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
@@ -127,7 +143,12 @@ R calls with retention/read take 91.764 s, excluding coordinate generation and
 the earlier NF proof. [#574](https://github.com/TanTsiChen/autoTQFT/issues/574)
 retains the default arithmetic-discovery limitation; this case is no longer
 blocked. Small native positive/adverse and changed-basis controls pass. No
-maintained core is changed or new category claimed; independent review is pending.
+maintained core is changed or new category claimed. Two independent reviews of
+PR #575's unchanged head report no actionable findings and both remote checks
+pass. After explicit one-time administrator-merge authorization, #575 is merged
+at `a3737a4ce`; branch rules are unchanged. The theory worktree receives that
+main baseline by fast-forward, with the reviewed and merged trees identical
+and its separate unpublished receiving report preserved. #574 remains open.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/

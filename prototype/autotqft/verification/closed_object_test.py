@@ -319,6 +319,13 @@ for proof in data["proofs"].values():
             execution = reader(raw, lambda ref: artifacts[ref["artifact_id"]])
             executions[name] = execution
             assert execution.receipt == receipt
+            with patch.object(RECEIPT.json, "loads", side_effect=AssertionError("display decoded receipt")):
+                shown = repr(execution)
+                assert len(shown) < 256
+                assert type(execution).__name__ in shown
+                assert str(len(execution.artifact_ids)) in shown
+                assert str(execution) == shown
+                assert len(repr({"original": execution})) < 300
             _retired_receipt_metadata(execution, reader)
             # Check every original artifact, including source, runtime, full F
             # parent and auxiliary inputs. No reminted result hides this damage.

@@ -171,6 +171,18 @@ Its concrete remaining bridge co-review belongs to the original rank-11 input;
 it does not gate unrelated construction research. Complete historical dispositions
 remain under #333, with the original results and reopening conditions preserved.
 
+The task-entry correction under [#569](https://github.com/TanTsiChen/autoTQFT/issues/569)
+distinguishes revisable initial implementation assignments from explicit physical
+constraints and replaces all-peer reading obligations with relevant consultation.
+The existing lattice design, role skill and operating entry preserve pending
+numerical ownership, receiving and blind history. Eight selected role-mounting
+controls pass; a direct launcher probe checks the complete revised skill bytes
+and five excluded roles, including ordinary-file research. Six successor task
+texts are prepared separately, with original assignment inputs unchanged.
+These are entry/guidance checks, not actual adoption by the running searches,
+a live-agent behavioral qualification or a measured efficiency improvement.
+Those remaining responsibilities stay in #553/#561/#569.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product
@@ -1186,8 +1198,15 @@ audit is separate from the local verifier handoff and adds no production tool.
 The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
 identifies the author-side evidence and citation updates, including the supplied
 Session 28 material and the distinct original/continued Lean assurance scopes.
-Specialist categorical review, final priority assessment and author adoption
-remain open; the draft itself was not edited.
+The [five-case categorical-premise review](docs/reports/even-centre-premises-2026-10-25.md)
+now gives a written supplier for every required centre-data field at
+`(N,kappa)=(4,12),(4,16),(5,20),(6,18),(7,28)`, with no identified missing
+mathematical implication in that scope. Exact dimension/support controls and
+the original parameter-table comparison pass. This is author-side reasoning
+awaiting independent semantic review, not completed Lean supplier proofs,
+novelty, an installed exclusion rule or actual-agent qualification. Specialist
+review, final priority assessment and author adoption remain open; the draft
+itself was not edited.
 
 ### Repository contraction and scientific evidence
 

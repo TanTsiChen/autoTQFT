@@ -208,9 +208,12 @@ resource preparation may proceed alongside bounded receiving:
    and five conditional even-case exclusions. The [manuscript/premise handoff](reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
    now identifies the author-side updates: supplied Session 28 material,
    completed thesis review, bibliographic credit, separate Lean assurance
-   scopes and the implemented pointed fermionic extension. Specialist
-   categorical-premise review, final priority assessment and author adoption
-   remain separate. Do not rerun unchanged finite proofs or make full formalization
+   scopes and the implemented pointed fermionic extension. The
+   [five-case written categorical supplier](reports/even-centre-premises-2026-10-25.md)
+   is now ready for independent semantic review; its conditional Lean endpoints
+   and original arithmetic audit are unchanged. General MB, final priority
+   assessment and author adoption remain separate. Do not rerun unchanged finite
+   proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Receive new independent findings
    at their actual proposition, not merely their successful process status.

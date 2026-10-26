@@ -559,8 +559,14 @@ def _drive(job):
         result = dict(status='interrupted' if process is not None and process.poll() is None else 'failed',
                       execution_error=str(error), finished_at=time.time())
     finally:
-        remaining = (_group_alive(state['driver'], exclude=os.getpid())
-                     or _process(state.get('owner')) is not None)
+        try:
+            remaining = (_group_alive(state['driver'], exclude=os.getpid())
+                         or _process(state.get('owner')) is not None)
+        except (OSError, psutil.Error) as error:
+            # Preserve native exit/usage and any earlier execution failure.
+            # Unavailable observation proves neither completion nor release.
+            remaining = None
+            result = dict(result, status='interrupted', finalization_error=str(error))
         with _lock(pool):
             state = dict(state, **result)
             if remaining:

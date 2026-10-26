@@ -41,8 +41,19 @@ each variant needs its own inputs and results, including an explicit unrun statu
 
 Begin with a summary table containing one row per model/parameter variant:
 
-| ID / model | Articles and roles, with links | Same model/settings? | Ground-space dimension and gap | Topological data and agreement | Agent: intrinsic order |
-| --- | --- | --- | --- | --- | --- |
+| ID / model | Articles and roles, with links | Same model/settings? | Reference: expected topological order | Reference: corresponding category | Ground-space dimension and gap | Topological data and agreement | Agent: intrinsic order |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+Fill both reference columns for every model/parameter variant, including unrun
+cases. Name the literature/theoretical phase and the corresponding anyon category
+with its standard notation, citing the source for that parameter regime. Preserve
+relevant chirality and bosonic/fermionic conventions; do not assign a category
+from ground-state degeneracy alone. If symmetry breaking coexists with intrinsic
+order, distinguish the broken-symmetry branches from the category within a branch;
+identify conjugate chiral alternatives when applicable. For conventional controls,
+state that no intrinsic order is expected. Mark unresolved or nonunique category
+assignments explicitly. These are reference expectations, not conclusions already
+established by our calculations; keep the original agent's judgment separate.
 
 Make each row's model ID/name a clickable internal link to that model's detailed
 section. Give every parameter variant, including A/B, a distinct destination.
@@ -73,8 +84,10 @@ identification gap in the agreed standard data.
 ## Each model: paired comparisons
 
 Open with a short description of what the cited paper studies, what evidence it
-computes, what it claims, and the corresponding theoretical expectation. Label
-that expectation as the report's reference, not an answer supplied to the agent.
+computes, what it claims, and the expected topological order and category listed
+in the overview, with their source and any interpretation needed to relate them.
+Label that expectation as the report's reference, not an answer supplied to the
+agent.
 
 Use paired current-versus-paper entries throughout. With several papers, label
 their results explicitly rather than merging them into a generic literature
@@ -222,9 +235,10 @@ paper's successful recipe into a model-specific implementation or default policy
 ## Check and deliver
 
 Check source-to-row associations, paper locators, parameter variants, site counts,
-units, matrix entries, and the provenance of every agent conclusion. A newly
-prepared input is not a completed E2E result. Treat source conflicts explicitly
-rather than silently repairing the underlying scientific records.
+reference phase/category assignments, units, matrix entries, and the provenance
+of every agent conclusion. A newly prepared input is not a completed E2E result.
+Treat source conflicts explicitly rather than silently repairing the underlying
+scientific records.
 
 For a full testset report, deliver editable LaTeX and a compiled PDF unless the
 user requests another format. Use the requested language(s); keep bilingual

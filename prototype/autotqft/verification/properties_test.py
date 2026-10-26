@@ -47,6 +47,24 @@ def gauged_c3():
 
 
 class PropertyBoundaryTest(unittest.TestCase):
+    def test_property_record_display_neither_expands_nor_interprets_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(c2(braided=False), braided=False), root / RECORD.FILE)
+            record = PRODUCT.assess(root)
+            original = record.raw
+            with patch.object(PRODUCT.JSON, "loads_source_json", side_effect=AssertionError("display decoded evidence")):
+                shown = repr(record)
+                self.assertLess(len(shown), 256)
+                self.assertIn("PropertyRecord", shown)
+                self.assertIn(str(len(original)), shown)
+                self.assertEqual(str(record), shown)
+                self.assertLess(len(repr({"supplement": record})), 300)
+            self.assertEqual(record.raw, original)
+            PRODUCT.retain(record, root / "properties.json")
+            self.assertEqual(PRODUCT.read(root / "properties.json", root)["tags"], ["FC"])
+            self.assertEqual((root / "properties.json").read_bytes(), original)
+
     def test_nf_without_witnesses_does_not_import_or_run_native_properties(self):
         with patch.object(MATH, "_native_structures", side_effect=AssertionError("not optional")):
             result = MATH.assess(c2(braided=False), braided=False)

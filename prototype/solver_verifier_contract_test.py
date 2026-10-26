@@ -562,6 +562,13 @@ def main():
             assert container.receipt == expected
             assert container.artifact_bytes(expected["receipt_id"]) == CI.canonical_bytes(expected)
     for container in (evidence, closed, dependent):
+        with patch.object(RECEIPT.json, "loads", side_effect=AssertionError("display decoded evidence")):
+            shown = repr(container)
+            assert len(shown) < 256
+            assert type(container).__name__ in shown
+            assert f"artifacts={len(container.artifact_ids)}" in shown
+            assert str(container) == shown
+            assert len(repr({"evidence": container})) < 300
         for mutate in (
                 lambda: setattr(container, "_receipt_raw", b"changed"),
                 lambda: container._artifact_bytes.__setitem__("binary", b"changed")):

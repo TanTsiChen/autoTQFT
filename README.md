@@ -169,8 +169,8 @@ Extract necessary structure from the science; old interfaces and workflows are
 not inherited by default. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
 The [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-selects useful work against alternatives; an optional case's next subproblem
-does not automatically become the project's next task.
+guides task selection from expected value and relevant alternatives; an optional
+case's next subproblem does not automatically become the project's next task.
 
 The [minimum mainline scope](docs/design/theory-development-execution-plan.md#minimum-mainline-scope)
 defines a shared mathematical-operation/product path for direct consumers and

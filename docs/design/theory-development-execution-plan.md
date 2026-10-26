@@ -129,11 +129,11 @@ records fixed sources, required joins and the consumer-owner confirmation.
 ## Select and conclude a work unit
 
 Use the [shared scientific-focus review](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-at complete units, before heavy/model launches and when cost or dependencies
-materially change. Apply the roadmap's
+when selecting work or a heavy/model experiment, and when evidence, cost,
+dependencies or scope change that choice. Apply the roadmap's
 [P1-A allocation](../ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation):
 select a usable capability, qualification uncertainty or whole-chain maintenance
-outcome, compare an actual alternative, and state the ending or reconsideration
+outcome, state the reason for the choice and the ending or reconsideration
 condition. Name what a selected scientific study tests about that outcome;
 neither a constructor-family list nor an unfinished case selects the next unit.
 
@@ -905,8 +905,9 @@ parent reuse or reopen deferred method-coupling/performance experiments.
 Use the [operator commands](../INSTALL_AND_OPERATE.md#theory-reconstruction-development-checks).
 Run affected probes before inheritance, after a responsibility is replaced and
 at its closeout. In the existing task record, state the input/result, necessary
-dependencies, actual behavior changed, evidence and remaining gap. Review against
-an alternative task at those checkpoints. A semantic test can pass while a new
+dependencies, actual behavior changed, evidence and remaining gap. Reconsider
+task selection under the [shared rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+when these findings change the choice. A semantic test can pass while a new
 wrapper still hides old coupling; inspect the actual path and each required
 nonmathematical input before closing the unit. No per-edit approval is added.
 

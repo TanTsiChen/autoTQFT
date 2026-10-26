@@ -148,8 +148,9 @@ receipt of the later full-chain implementation or its ongoing worktree.
 4. **Continue useful lattice research independently.** Select a concrete
    construction or parameter question on the accepted inputs, let the lattice
    proposer use its research tools and accumulated methods, and require actual
-   independent checks/numerical feedback for the resulting claims. Review the
-   next step against an alternative useful question. Unavailable interpretation,
+   independent checks/numerical feedback for the resulting claims. Choose
+   follow-up work from the remaining scientific question, expected information
+   and useful alternatives when available. Unavailable interpretation,
    a resource wait or unfinished global enumeration does not stop this lane.
 5. **Joint scale decision after implementation and receiving.** Use the actual
    resulting architecture, preserved capability and measured nonoverlapping

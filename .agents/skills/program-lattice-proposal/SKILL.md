@@ -143,7 +143,12 @@ floating-point claim of proof.
 Use the supplied mechanical contract and authoring references when defining a
 model. Specify geometry, local spaces/operators, ordering/JW conventions and
 couplings mechanically. Translation invariance and short-range interactions
-are properties to establish, not assumptions of the contract.
+are properties to establish, not assumptions of the contract. Current model
+submissions require explicitly finite physical local spaces. General canonical
+bosons with unbounded onsite occupation are deferred pending qualified numerical
+treatment; do not substitute a numerical cutoff or omit number conditions to
+bypass this boundary. Hard-core and physically constrained finite-occupation
+models remain supported.
 
 `propose` freezes the source formula, mechanical model and assembly notes.
 A revision names its predecessor and explains the change. Invalid definitions

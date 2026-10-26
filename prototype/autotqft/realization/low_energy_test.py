@@ -13,7 +13,7 @@ from unittest.mock import patch
 import numpy as np
 from scipy import sparse
 
-from autotqft.lattice.expressions import load
+from autotqft.lattice.expressions import DefinitionError, load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, low_energy as low
@@ -197,7 +197,7 @@ class LowEnergyTest(unittest.TestCase):
     def test_preallocation_and_physical_failures_precede_basis_or_solver(self):
         self.assertGreater(len(low.solve(physical("binary-cell"), **{**OPTIONS, "memory_bytes": 1}).energies), 0)
         with patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("must not allocate")):
-            with self.assertRaises(dense.ReferenceUnavailable):
+            with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
                 low.solve(physical("ordinary-boson"), **OPTIONS)
             with self.assertRaises(ValueError):
                 low.solve(physical("binary-cell"), **{**OPTIONS, "max_count": 100})

@@ -1,7 +1,7 @@
 {
   "schema": "testset-literature-assets@1",
-  "source_commit": "9cf315fa391f941d2af201f22a65b7437f24ab0b",
-  "reviewed_date": "2026-10-25",
+  "source_commit": "c2772c0d85a7e65a3bc471df405cc601a62e06e2",
+  "reviewed_date": "2026-10-26",
   "scope": "Literature-reported model assets and their scoped evidence. This is not a project reproduction database, a numerical acceptance decision, a verified N/F/R category registry, or a change to first-release obligations.",
   "catalogue_bindings": [
     {
@@ -14,7 +14,7 @@
     },
     {
       "path": "harness/benchmarks/numerical/set-2/cases.json",
-      "sha256": "ba29cbe62d0a9b5354c585aabe8c44cd7ea3f02a92d062492d4f63f0c33334c5"
+      "sha256": "67606226ae35bd6c62fd5d805c2d4245d603d5bb46d5e8628d7d593fee26291b"
     },
     {
       "path": "harness/benchmarks/numerical/set-3/cases.json",
@@ -26,7 +26,7 @@
     },
     {
       "path": "harness/benchmarks/numerical/set-5/cases.json",
-      "sha256": "ce3f8d0c5b021e5f58e0f93785f2289771fb8065b58bfd7f909fda6528cb6afd"
+      "sha256": "a5590177fce9a7d3be02a285447a344bb4aa14caf5b47f05a8636a356b9244c9"
     }
   ],
   "sources": [
@@ -1501,7 +1501,7 @@
         }
       ],
       "limitations": [
-        "Do not substitute the clockwise J2=0, Jchi=1 point of 208-B. Reversing triangle orientation reverses the scalar-chirality coefficient at fixed spatial coordinates.",
+        "Do not substitute the clockwise J2=0, Jchi=1 point of 503 (historical 208-B). Reversing triangle orientation reverses the scalar-chirality coefficient at fixed spatial coordinates.",
         "No independently fitted TEE or T is reported in the inspected source. The displayed S is approximate finite-size data, not exact category data.",
         "The finite-DMRG kept-multiplet count is source-not-reported.",
         "Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance."
@@ -1528,84 +1528,6 @@
       "not_reported_in_inspected_references": [
         "T",
         "TEE"
-      ],
-      "asset_role": "literature_construction_and_evidence_seed",
-      "literature_support": "source_reported_numerical_support"
-    },
-    {
-      "case_id": "case-208-B",
-      "set_id": "set-2",
-      "family_id": "square-chiral-spin",
-      "label": "Square chiral spin, J2=0, Jchi=1, clockwise",
-      "initial_asset": true,
-      "order_id": "boson-laughlin-half",
-      "input": {
-        "status": "prepared",
-        "model": {
-          "path": "harness/benchmarks/numerical/set-2/case-208-B/model.json",
-          "sha256": "597d3b7c55a2e627dfb27573154decb383ca5e20bb30a19cd2532e21fb6698be"
-        },
-        "physical_conditions": {
-          "path": "harness/benchmarks/numerical/set-2/case-208-B/physical_conditions.json",
-          "sha256": "feac040c2e6f952b80759a0adeb52ef42dc96f2598869ba5e0f1f783150c678d"
-        }
-      },
-      "release_scope": "first_release",
-      "construction": {
-        "summary": "Square-lattice frustrated antiferromagnet with four oriented scalar-chirality triangles per plaquette; explicit time-reversal breaking suppresses magnetic order in the reported CSL region.",
-        "hamiltonian": "H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + Jchi sum_small_CW_triangles Si.(Sj x Sk)"
-      },
-      "reference_match": {
-        "status": "reference_defined",
-        "scope": "Physical definition and pinned input correspondence only; numerical equivalence and phase realization are not certified."
-      },
-      "references": [
-        {
-          "source_id": "Z24",
-          "role": "model_or_evidence_reference",
-          "locator": "PDF pp. 2,3; Eq.(1), Fig.1 and Sec.II: Hamiltonian, cylinder setup, symmetry and state counts; https://arxiv.org/pdf/2401.07461v2#page=2",
-          "scope": "Eq.(1), Fig.1 and Sec.II: Hamiltonian, cylinder setup, symmetry and state counts"
-        },
-        {
-          "source_id": "Z24",
-          "role": "model_or_evidence_reference",
-          "locator": "PDF pp. 4,5; Sec.III B; Eq.(3), Figs.3-4; https://arxiv.org/pdf/2401.07461v2#page=4",
-          "scope": "Sec.III B; Eq.(3), Figs.3-4"
-        }
-      ],
-      "limitations": [
-        "No numerical modular S/T extraction is reported.",
-        "The finite calculation uses SU(2) multiplets, while iDMRG uses U(1) states. The paper's approximate 6000-to-24000 comparison is not a universal conversion factor.",
-        "Specific finite-cylinder lengths for Fig.3 are source-not-reported in its caption/discussion; lengths given for later magnetic/dimer figures are not assigned here.",
-        "Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance."
-      ],
-      "historical_identifiers": [
-        {
-          "catalogue": "before nineteen-input campaign renumbering",
-          "identifier": "set-2/case-005"
-        }
-      ],
-      "reproduction_status": "not_assessed_in_this_literature_catalogue",
-      "literature_reference_parameters": {
-        "J1": 1,
-        "J2": 0,
-        "Jchi": 1,
-        "triangle_orientation": "clockwise"
-      },
-      "literature_statistics": {
-        "microscopic": "Localized spin-1/2 model; microscopic half-integer spin is not a fermionic particle-statistics assignment.",
-        "emergent": "Abelian chiral-semion interpretation follows the paper's nu=1/2 Laughlin identification and SU(2)_1 ES; self-statistics are not directly measured through T.",
-        "chirality": "Explicit positive scalar chirality on clockwise triangles. Fig.4 reports positive spin pump C=1/2 in its flux convention; this convention is not transferred to 208-A."
-      },
-      "literature_order_scope": {
-        "status": "literature-reported numerical topological-model asset",
-        "audit_claim": "Primary-paper evidence reviewed; no project reproduction, acceptance result, or mathematically verified category identity is claimed.",
-        "detail": "Finite-cylinder gap/entropy/ES and a separate iDMRG pump support the selected J2=0, Jchi=1 point. Larger-J2 regions with only chiral ES but failed quantized pumping remain unresolved in the paper."
-      },
-      "literature_order_label": "Kalmeyer-Laughlin chiral spin liquid; bosonic nu=1/2 Laughlin interpretation",
-      "not_reported_in_inspected_references": [
-        "S",
-        "T"
       ],
       "asset_role": "literature_construction_and_evidence_seed",
       "literature_support": "source_reported_numerical_support"
@@ -2196,6 +2118,89 @@
       "literature_order_label": "Spontaneously chiral Kalmeyer-Laughlin spin liquid; semion order in a selected chirality",
       "not_reported_in_inspected_references": [
         "S_at_Jprime_0.5",
+        "T"
+      ],
+      "asset_role": "literature_construction_and_evidence_seed",
+      "literature_support": "source_reported_numerical_support"
+    },
+    {
+      "case_id": "case-503",
+      "set_id": "set-5",
+      "family_id": "square-chiral-spin",
+      "label": "Square chiral spin, J2=0, Jchi=1, clockwise",
+      "initial_asset": true,
+      "order_id": "boson-laughlin-half",
+      "input": {
+        "status": "prepared",
+        "model": {
+          "path": "harness/benchmarks/numerical/set-5/case-503/model.json",
+          "sha256": "597d3b7c55a2e627dfb27573154decb383ca5e20bb30a19cd2532e21fb6698be"
+        },
+        "physical_conditions": {
+          "path": "harness/benchmarks/numerical/set-5/case-503/physical_conditions.json",
+          "sha256": "feac040c2e6f952b80759a0adeb52ef42dc96f2598869ba5e0f1f783150c678d"
+        }
+      },
+      "release_scope": "post_first_release",
+      "construction": {
+        "summary": "Square-lattice frustrated antiferromagnet with four oriented scalar-chirality triangles per plaquette; explicit time-reversal breaking suppresses magnetic order in the reported CSL region.",
+        "hamiltonian": "H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + Jchi sum_small_CW_triangles Si.(Sj x Sk)"
+      },
+      "reference_match": {
+        "status": "reference_defined",
+        "scope": "Physical definition and pinned input correspondence only; numerical equivalence and phase realization are not certified."
+      },
+      "references": [
+        {
+          "source_id": "Z24",
+          "role": "model_or_evidence_reference",
+          "locator": "PDF pp. 2,3; Eq.(1), Fig.1 and Sec.II: Hamiltonian, cylinder setup, symmetry and state counts; https://arxiv.org/pdf/2401.07461v2#page=2",
+          "scope": "Eq.(1), Fig.1 and Sec.II: Hamiltonian, cylinder setup, symmetry and state counts"
+        },
+        {
+          "source_id": "Z24",
+          "role": "model_or_evidence_reference",
+          "locator": "PDF pp. 4,5; Sec.III B; Eq.(3), Figs.3-4; https://arxiv.org/pdf/2401.07461v2#page=4",
+          "scope": "Sec.III B; Eq.(3), Figs.3-4"
+        }
+      ],
+      "limitations": [
+        "No numerical modular S/T extraction is reported.",
+        "The finite calculation uses SU(2) multiplets, while iDMRG uses U(1) states. The paper's approximate 6000-to-24000 comparison is not a universal conversion factor.",
+        "Specific finite-cylinder lengths for Fig.3 are source-not-reported in its caption/discussion; lengths given for later magnetic/dimer figures are not assigned here.",
+        "Reported ES/counting is source context only, excluded from first-release standard measurements and acceptance.",
+        "Explicitly deferred to set 5 on 2026-10-26 because the selected finite reference uses SU(2) DMRG; existing ED/U(1) studies retain their evidence and are not first-release obligations. This does not assert that those methods cannot identify the phase."
+      ],
+      "historical_identifiers": [
+        {
+          "catalogue": "before nineteen-input campaign renumbering",
+          "identifier": "set-2/case-005"
+        },
+        {
+          "catalogue": "nineteen- and seventeen-input campaigns, before 2026-10-26 relocation",
+          "identifier": "set-2/case-208-B"
+        }
+      ],
+      "reproduction_status": "not_assessed_in_this_literature_catalogue",
+      "literature_reference_parameters": {
+        "J1": 1,
+        "J2": 0,
+        "Jchi": 1,
+        "triangle_orientation": "clockwise"
+      },
+      "literature_statistics": {
+        "microscopic": "Localized spin-1/2 model; microscopic half-integer spin is not a fermionic particle-statistics assignment.",
+        "emergent": "Abelian chiral-semion interpretation follows the paper's nu=1/2 Laughlin identification and SU(2)_1 ES; self-statistics are not directly measured through T.",
+        "chirality": "Explicit positive scalar chirality on clockwise triangles. Fig.4 reports positive spin pump C=1/2 in its flux convention; this convention is not transferred to 208-A."
+      },
+      "literature_order_scope": {
+        "status": "literature-reported numerical topological-model asset",
+        "audit_claim": "Primary-paper evidence reviewed; no project reproduction, acceptance result, or mathematically verified category identity is claimed.",
+        "detail": "Finite-cylinder gap/entropy/ES and a separate iDMRG pump support the selected J2=0, Jchi=1 point. Larger-J2 regions with only chiral ES but failed quantized pumping remain unresolved in the paper."
+      },
+      "literature_order_label": "Kalmeyer-Laughlin chiral spin liquid; bosonic nu=1/2 Laughlin interpretation",
+      "not_reported_in_inspected_references": [
+        "S",
         "T"
       ],
       "asset_role": "literature_construction_and_evidence_seed",
@@ -6018,269 +6023,6 @@
       "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
     },
     {
-      "study_id": "case-208-B-study-00-gap",
-      "case_id": "case-208-B",
-      "source_id": "Z24",
-      "method": "Finite SU(2) DMRG",
-      "geometry": "Long finite cylinder, open x and periodic y",
-      "parameters": {
-        "J1": 1,
-        "J2": 0,
-        "selected_Jchi": 1,
-        "additional_Fig3_comparisons": {
-          "CSL_Jchi": 1.2,
-          "Neel_gap_control_Jchi": 0.8
-        }
-      },
-      "bond_dimension": {
-        "symmetry": "SU(2)",
-        "unit": "multiplets",
-        "paper_general_maximum": 6000,
-        "paper_comparison": "about 24000 U(1) states",
-        "per_observable_schedule": "source-not-reported"
-      },
-      "applicability": "parameter_scan_including_reference",
-      "locators": [
-        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-      ],
-      "instances": [
-        {
-          "description": "Fig.3(a): Ly=4,6,8 jointly extrapolated; Lx unreported, middle Ly x Ly region optimized.",
-          "sites": null,
-          "unit_cells": null,
-          "projected_orbitals": null,
-          "particles": null,
-          "circumference_series": [
-            4,
-            6,
-            8
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "observable": "gap_scaling",
-          "summary": "Finite-size triplet-gap extrapolation at Jchi=1 and 1.2 remains nonzero; the 0.8 control extrapolates toward zero.",
-          "locators": [
-            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-          ],
-          "status": "reported"
-        }
-      ],
-      "not_reported": [],
-      "limitations": [
-        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
-      ],
-      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
-    },
-    {
-      "study_id": "case-208-B-study-00-entropy",
-      "case_id": "case-208-B",
-      "source_id": "Z24",
-      "method": "Finite SU(2) DMRG",
-      "geometry": "Long finite cylinder, open x and periodic y",
-      "parameters": {
-        "J1": 1,
-        "J2": 0,
-        "Jchi": [
-          1,
-          1.2
-        ]
-      },
-      "bond_dimension": {
-        "symmetry": "SU(2)",
-        "unit": "multiplets",
-        "paper_general_maximum": 6000,
-        "paper_comparison": "about 24000 U(1) states",
-        "per_observable_schedule": "source-not-reported"
-      },
-      "applicability": "parameter_scan_including_reference",
-      "locators": [
-        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-      ],
-      "instances": [
-        {
-          "description": "Fig.3(b): joint cylinder-intercept fit over Ly=6,8,10; Lx unreported.",
-          "sites": null,
-          "unit_cells": null,
-          "projected_orbitals": null,
-          "particles": null,
-          "circumference_series": [
-            6,
-            8,
-            10
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "observable": "TEE",
-          "summary": "Entropy fit S(Ly)=a Ly-gamma gives gamma near ln(2)/2; the paper does not tabulate a numerical intercept/error pair.",
-          "locators": [
-            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-          ],
-          "status": "reported"
-        }
-      ],
-      "not_reported": [],
-      "limitations": [
-        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
-      ],
-      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
-    },
-    {
-      "study_id": "case-208-B-study-00-ES",
-      "case_id": "case-208-B",
-      "source_id": "Z24",
-      "method": "Finite SU(2) DMRG",
-      "geometry": "Long finite cylinder, open x and periodic y",
-      "parameters": {
-        "J1": 1,
-        "J2": 0,
-        "Jchi": 1
-      },
-      "bond_dimension": {
-        "symmetry": "SU(2)",
-        "unit": "multiplets",
-        "paper_general_maximum": 6000,
-        "paper_comparison": "about 24000 U(1) states",
-        "per_observable_schedule": "source-not-reported"
-      },
-      "applicability": "selected_reference",
-      "locators": [
-        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-      ],
-      "instances": [
-        {
-          "description": "Fig.3(c): Ly=8 cylinder; Lx and total sites unreported.",
-          "sites": null,
-          "unit_cells": null,
-          "projected_orbitals": null,
-          "particles": null,
-          "circumference_sites": 8
-        }
-      ],
-      "evidence": [
-        {
-          "observable": "ES",
-          "summary": "At Jchi=1, Ly=8, ES counting 1,1,2,3,5,... agrees with chiral SU(2)_1.",
-          "locators": [
-            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
-            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
-          ],
-          "status": "reported"
-        }
-      ],
-      "not_reported": [],
-      "limitations": [
-        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
-      ],
-      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
-    },
-    {
-      "study_id": "case-208-B-study-01-ES-flow",
-      "case_id": "case-208-B",
-      "source_id": "Z24",
-      "method": "Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion",
-      "geometry": "Infinite cylinder",
-      "parameters": {
-        "J1": 1,
-        "J2": 0,
-        "Jchi": 1,
-        "flux_interval": "0 to 2pi; sector return discussed at 4pi"
-      },
-      "bond_dimension": {
-        "symmetry": "U(1)",
-        "unit": "states",
-        "value": 1000
-      },
-      "applicability": "selected_reference",
-      "locators": [
-        "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
-        "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
-      ],
-      "instances": [
-        {
-          "description": "Infinite cylinder, Ly=8; no finite total site count.",
-          "sites": null,
-          "unit_cells": null,
-          "projected_orbitals": null,
-          "particles": null,
-          "circumference_sites": 8
-        }
-      ],
-      "evidence": [
-        {
-          "observable": "ES_flow",
-          "summary": "ES center shifts from Sz=0 to Sz=1/2 after 2pi; vacuum-to-spinon-sector evolution.",
-          "locators": [
-            "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
-            "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
-          ],
-          "status": "reported"
-        }
-      ],
-      "not_reported": [],
-      "limitations": [
-        "Although the explanatory text uses open-edge pumping language, the figure explicitly attributes these calculations to iDMRG; no finite Lx is assigned."
-      ],
-      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
-    },
-    {
-      "study_id": "case-208-B-study-01-pump",
-      "case_id": "case-208-B",
-      "source_id": "Z24",
-      "method": "Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion",
-      "geometry": "Infinite cylinder",
-      "parameters": {
-        "J1": 1,
-        "J2": 0,
-        "Jchi": 1,
-        "flux_interval": "0 to 2pi; sector return discussed at 4pi"
-      },
-      "bond_dimension": {
-        "symmetry": "U(1)",
-        "unit": "states",
-        "value": 3000
-      },
-      "applicability": "selected_reference",
-      "locators": [
-        "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
-        "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
-      ],
-      "instances": [
-        {
-          "description": "Infinite cylinder, Ly=8; no finite total site count.",
-          "sites": null,
-          "unit_cells": null,
-          "projected_orbitals": null,
-          "particles": null,
-          "circumference_sites": 8
-        }
-      ],
-      "evidence": [
-        {
-          "observable": "spin_pump",
-          "summary": "Half-unit spin pump per 2pi, reported as C=1/2.",
-          "locators": [
-            "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
-            "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
-          ],
-          "status": "reported"
-        }
-      ],
-      "not_reported": [],
-      "limitations": [
-        "Although the explanatory text uses open-edge pumping language, the figure explicitly attributes these calculations to iDMRG; no finite Lx is assigned."
-      ],
-      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
-    },
-    {
       "study_id": "case-209-study-00-manifold",
       "case_id": "case-209",
       "source_id": "ZGS14",
@@ -7634,6 +7376,269 @@
       "not_reported": [],
       "limitations": [
         "YC8 notation in this paper is retained as printed rather than converted into the 2014 Lx,Ly convention."
+      ],
+      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
+    },
+    {
+      "study_id": "case-503-study-00-gap",
+      "case_id": "case-503",
+      "source_id": "Z24",
+      "method": "Finite SU(2) DMRG",
+      "geometry": "Long finite cylinder, open x and periodic y",
+      "parameters": {
+        "J1": 1,
+        "J2": 0,
+        "selected_Jchi": 1,
+        "additional_Fig3_comparisons": {
+          "CSL_Jchi": 1.2,
+          "Neel_gap_control_Jchi": 0.8
+        }
+      },
+      "bond_dimension": {
+        "symmetry": "SU(2)",
+        "unit": "multiplets",
+        "paper_general_maximum": 6000,
+        "paper_comparison": "about 24000 U(1) states",
+        "per_observable_schedule": "source-not-reported"
+      },
+      "applicability": "parameter_scan_including_reference",
+      "locators": [
+        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+      ],
+      "instances": [
+        {
+          "description": "Fig.3(a): Ly=4,6,8 jointly extrapolated; Lx unreported, middle Ly x Ly region optimized.",
+          "sites": null,
+          "unit_cells": null,
+          "projected_orbitals": null,
+          "particles": null,
+          "circumference_series": [
+            4,
+            6,
+            8
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "observable": "gap_scaling",
+          "summary": "Finite-size triplet-gap extrapolation at Jchi=1 and 1.2 remains nonzero; the 0.8 control extrapolates toward zero.",
+          "locators": [
+            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+          ],
+          "status": "reported"
+        }
+      ],
+      "not_reported": [],
+      "limitations": [
+        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
+      ],
+      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
+    },
+    {
+      "study_id": "case-503-study-00-entropy",
+      "case_id": "case-503",
+      "source_id": "Z24",
+      "method": "Finite SU(2) DMRG",
+      "geometry": "Long finite cylinder, open x and periodic y",
+      "parameters": {
+        "J1": 1,
+        "J2": 0,
+        "Jchi": [
+          1,
+          1.2
+        ]
+      },
+      "bond_dimension": {
+        "symmetry": "SU(2)",
+        "unit": "multiplets",
+        "paper_general_maximum": 6000,
+        "paper_comparison": "about 24000 U(1) states",
+        "per_observable_schedule": "source-not-reported"
+      },
+      "applicability": "parameter_scan_including_reference",
+      "locators": [
+        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+      ],
+      "instances": [
+        {
+          "description": "Fig.3(b): joint cylinder-intercept fit over Ly=6,8,10; Lx unreported.",
+          "sites": null,
+          "unit_cells": null,
+          "projected_orbitals": null,
+          "particles": null,
+          "circumference_series": [
+            6,
+            8,
+            10
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "observable": "TEE",
+          "summary": "Entropy fit S(Ly)=a Ly-gamma gives gamma near ln(2)/2; the paper does not tabulate a numerical intercept/error pair.",
+          "locators": [
+            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+          ],
+          "status": "reported"
+        }
+      ],
+      "not_reported": [],
+      "limitations": [
+        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
+      ],
+      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
+    },
+    {
+      "study_id": "case-503-study-00-ES",
+      "case_id": "case-503",
+      "source_id": "Z24",
+      "method": "Finite SU(2) DMRG",
+      "geometry": "Long finite cylinder, open x and periodic y",
+      "parameters": {
+        "J1": 1,
+        "J2": 0,
+        "Jchi": 1
+      },
+      "bond_dimension": {
+        "symmetry": "SU(2)",
+        "unit": "multiplets",
+        "paper_general_maximum": 6000,
+        "paper_comparison": "about 24000 U(1) states",
+        "per_observable_schedule": "source-not-reported"
+      },
+      "applicability": "selected_reference",
+      "locators": [
+        "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+        "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+      ],
+      "instances": [
+        {
+          "description": "Fig.3(c): Ly=8 cylinder; Lx and total sites unreported.",
+          "sites": null,
+          "unit_cells": null,
+          "projected_orbitals": null,
+          "particles": null,
+          "circumference_sites": 8
+        }
+      ],
+      "evidence": [
+        {
+          "observable": "ES",
+          "summary": "At Jchi=1, Ly=8, ES counting 1,1,2,3,5,... agrees with chiral SU(2)_1.",
+          "locators": [
+            "PDF pp. 3; Sec.II: general finite-DMRG settings; https://arxiv.org/pdf/2401.07461v2#page=3",
+            "PDF pp. 4,5; Sec.III B, Eq.(3), Fig.3; https://arxiv.org/pdf/2401.07461v2#page=4"
+          ],
+          "status": "reported"
+        }
+      ],
+      "not_reported": [],
+      "limitations": [
+        "The 6000-multiplet value is a paper-wide maximum, not a reported requirement for each Fig.3 calculation."
+      ],
+      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
+    },
+    {
+      "study_id": "case-503-study-01-ES-flow",
+      "case_id": "case-503",
+      "source_id": "Z24",
+      "method": "Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion",
+      "geometry": "Infinite cylinder",
+      "parameters": {
+        "J1": 1,
+        "J2": 0,
+        "Jchi": 1,
+        "flux_interval": "0 to 2pi; sector return discussed at 4pi"
+      },
+      "bond_dimension": {
+        "symmetry": "U(1)",
+        "unit": "states",
+        "value": 1000
+      },
+      "applicability": "selected_reference",
+      "locators": [
+        "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
+        "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
+      ],
+      "instances": [
+        {
+          "description": "Infinite cylinder, Ly=8; no finite total site count.",
+          "sites": null,
+          "unit_cells": null,
+          "projected_orbitals": null,
+          "particles": null,
+          "circumference_sites": 8
+        }
+      ],
+      "evidence": [
+        {
+          "observable": "ES_flow",
+          "summary": "ES center shifts from Sz=0 to Sz=1/2 after 2pi; vacuum-to-spinon-sector evolution.",
+          "locators": [
+            "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
+            "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
+          ],
+          "status": "reported"
+        }
+      ],
+      "not_reported": [],
+      "limitations": [
+        "Although the explanatory text uses open-edge pumping language, the figure explicitly attributes these calculations to iDMRG; no finite Lx is assigned."
+      ],
+      "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
+    },
+    {
+      "study_id": "case-503-study-01-pump",
+      "case_id": "case-503",
+      "source_id": "Z24",
+      "method": "Infinite DMRG (TeNPy), U(1)-symmetric adiabatic flux insertion",
+      "geometry": "Infinite cylinder",
+      "parameters": {
+        "J1": 1,
+        "J2": 0,
+        "Jchi": 1,
+        "flux_interval": "0 to 2pi; sector return discussed at 4pi"
+      },
+      "bond_dimension": {
+        "symmetry": "U(1)",
+        "unit": "states",
+        "value": 3000
+      },
+      "applicability": "selected_reference",
+      "locators": [
+        "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
+        "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
+      ],
+      "instances": [
+        {
+          "description": "Infinite cylinder, Ly=8; no finite total site count.",
+          "sites": null,
+          "unit_cells": null,
+          "projected_orbitals": null,
+          "particles": null,
+          "circumference_sites": 8
+        }
+      ],
+      "evidence": [
+        {
+          "observable": "spin_pump",
+          "summary": "Half-unit spin pump per 2pi, reported as C=1/2.",
+          "locators": [
+            "PDF pp. 3; Sec.II: infinite-DMRG implementation; https://arxiv.org/pdf/2401.07461v2#page=3",
+            "PDF pp. 4,5; Flux insertion text and Fig.4 caption; https://arxiv.org/pdf/2401.07461v2#page=4"
+          ],
+          "status": "reported"
+        }
+      ],
+      "not_reported": [],
+      "limitations": [
+        "Although the explanatory text uses open-edge pumping language, the figure explicitly attributes these calculations to iDMRG; no finite Lx is assigned."
       ],
       "particle_context": "Localized spin-1/2 degrees of freedom; no microscopic mobile-particle count is reported or assigned."
     }

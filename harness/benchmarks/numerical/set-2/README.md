@@ -1,10 +1,12 @@
 # Numerical testset 2: finite-system literature models
 
-This evaluator catalog contains 11 parameter entries in 10 model families.
+This evaluator catalog contains 10 parameter entries in 10 model families.
 The order groups checkerboard models, magnetic boson models, and spin models
-by primary reference and physical family. Square-spin 208-A/B distinguish two
-parameter points. Kagome Heisenberg retains the J2=J3=0.6 ED reference as 210;
-the J2=J3=0.5 SU(2)-DMRG reference is now set-5/502. Both parameter pairs have
+by primary reference and physical family. Square-spin 208-A retains the
+J2=Jchi=0.5 ED/MES/S reference; the J2=0, Jchi=1 SU(2)-DMRG reference formerly
+numbered 208-B is now [set-5/503](../set-5/README.md).
+Kagome Heisenberg retains the J2=J3=0.6 ED reference as 210;
+the J2=J3=0.5 SU(2)-DMRG reference is now set-5/502. Both historical parameter pairs have
 separate completed autonomous inquiries in the nineteen-input campaign at
 `50ae45a97`; completion is distinct from positive scientific
 qualification. See [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
@@ -33,9 +35,9 @@ catalog name, expected phase, literature answers or successful parameter recipes
 ## Entries and input preparation
 
 [cases.json](cases.json) uses paths relative to this directory. Null paths identify pending
-inputs, not failed physics or skipped passing tests. Eleven entries have prepared
+inputs, not failed physics or skipped passing tests. Ten entries have prepared
 physical inputs, including case-209's repeated local hexagon constraints.
-Input preparation is not a claim that all 11 have completed autonomous
+Input preparation is not a claim that all 10 have completed autonomous
 scientific qualification.
 
 [Published calculations](literature.md) records the methods, sizes, retained
@@ -51,7 +53,6 @@ bond dimensions and actual topological observables, with source locations.
 | case-206 | Moore-Read / Pfaffian, square | Soft-core boson | [PRL 112, 096803 (2014), supplement](https://arxiv.org/pdf/1308.3878v1) | Prepared: half flux, Gaussian hopping, occupations 0,1,2, U2=0, band filling 1. |
 | case-207 | Read-Rezayi, square | Soft-core boson | [PRL 112, 096803 (2014)](https://doi.org/10.1103/PhysRevLett.112.096803) | Prepared: half flux, Gaussian hopping, occupations 0,1,2,3, U2=U3=0, band filling 3/2. |
 | case-208-A | Chiral spin liquid, square | Spin-1/2 | [Yang, Liu and Wang, PRB 110, 224404, Eq. (1)](https://arxiv.org/pdf/2401.03434v2) | Newly prepared: J1=1, J2=Jchi=0.5; four counterclockwise triangles per square. |
-| case-208-B | Chiral spin liquid, square | Spin-1/2 | [Zhang et al., PRB 109, 125146, Eq. (1)](https://arxiv.org/pdf/2401.07461v2) | Existing input: J1=1, J2=0, Jchi=1; four clockwise triangles per square. |
 | case-209 | Z2 spin liquid, kagome | Constrained spin-1/2 | [J. Stat. Mech. (2014) P08012](https://doi.org/10.1088/1742-5468/2014/08/P08012) | Prepared: Eq. (3) bow-tie ring exchange, with Sz=0 on each hexagon; 12/18-site ED and physical-coordinate measurements independently checked. No phase claim. |
 | case-210 | Kagome J1-J2-J3 Heisenberg | Spin-1/2 | [Gong, Zhu and Sheng, Scientific Reports 4, 6317, Eq. (1)](https://arxiv.org/pdf/1312.4519v2) | Existing input: J1=1, J2=J3=0.6; same-hexagon J3. |
 
@@ -135,16 +136,18 @@ magnetic image sums and independent matrix action are the input checks.
 
 ## Parameter variants and their reference evidence
 
-Both square-spin entries use
+The square-spin entries in sets 2 and 5 use
 `H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + Jchi sum_triangles Si.(Sj x Sk)`.
 The stored coefficient `K` is Jchi. Case 208-A follows Yang et al., Eq. (1)
 (PDF p. 2), with J1=1, J2=Jchi=0.5 and counterclockwise ordered triangles.
-Case 208-B follows Zhang et al., Eq. (1) (PDF p. 2), with J1=1, J2=0,
+Case 503 (historical 208-B) follows Zhang et al., Eq. (1) (PDF p. 2), with J1=1, J2=0,
 Jchi=1 and clockwise triangles. Reversing the triangle order reverses the
 scalar chirality: changing only the coefficient magnitudes does not produce A.
 The A reference reports finite-ED S; the B reference reports finite-DMRG
 TEE/ES and a separate iDMRG pump, without S/T. The literature table keeps
-those calculations separate. Both entries remain in the finite-system set.
+those calculations separate. Only 208-A remains in the first-release set;
+503 is a selected deferred SU(2)-DMRG capability reference. This does not
+assert that ED or U(1) DMRG could never identify its phase.
 
 The kagome entries in sets 2 and 5 use
 `H = J1 sum_NN Si.Sj + J2 sum_NNN Si.Sj + J3 sum_hexagon_opposites Si.Sj`
@@ -159,8 +162,9 @@ That ED calculation has two topological sectors and two opposite chiralities,
 not four distinct anyon types. The TEE at J2=J3=0.5 is not a measurement at J2=J3=0.6.
 
 These distinctions identify physical inputs and evaluator comparisons, not
-agent instructions. The new A inputs have small independent spin-action and
-native-MPO checks; they have not completed autonomous phase qualification.
+agent instructions. The A inputs have independent spin-action and native-MPO
+checks. Autonomous outcomes remain recorded at their producing scopes in
+[release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136).
 Previously retained B results keep their original labels and scope.
 
 ## Newly prepared physical inputs
@@ -181,7 +185,7 @@ using the same real-space signs as [set-1/case-102](../set-1/README.md). See
 [the microscopic model](https://arxiv.org/pdf/1110.4980) and
 [the MES reference](https://arxiv.org/pdf/1308.3878).
 
-Cases 208-A/B and 210 have unrestricted physical charge lists; a
+Cases 208-A and 210 have unrestricted physical charge lists; a
 computational symmetry sector is an agent choice requiring evidence, not an injected
 assumption about the ground state. Initial instances contain 12 sites for
 these spin-model families. The particle cases start with 8, 12, 8 and 20 sites

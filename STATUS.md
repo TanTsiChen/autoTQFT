@@ -270,13 +270,14 @@ now accepts the bounded positive #328 result: accurate original 30-spin states,
 useful conditional S and actual independent comparison, with physically distinct
 206 transfer. Original 36-spin MPS quality remains unresolved. This is neither
 a new production backend nor fresh common-source campaign evidence. Full-chain
-consumes these capabilities without modifying frozen sessions. The release covers
-seventeen distinct testset-1/2 inputs under the agreed numerical scope; the
-historical nineteen-input campaign keeps its original IDs, denominator and
+consumes these capabilities without modifying frozen sessions. The release now
+covers sixteen distinct testset-1/2 inputs after the explicit deferral of
+208-B to set-5/503 on 2026-10-26; the historical nineteen- and seventeen-input
+campaigns keep their original IDs, denominators and
 findings. ES/counting remains outside standard first-release measurements.
 
-The [numerical final receiving](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6392712008)
-now accepts all seventeen inputs at their stated finite scientific scope:
+The [historical numerical final receiving](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6392712008)
+accepts all seventeen then-required inputs at their stated finite scientific scope:
 sixteen original-inquiry acceptances and feedback-assisted 208-B after two
 explicit continuations. This is not seventeen unassisted first-pass successes.
 Fresh210 retains its original undetermined judgment alongside the independent
@@ -1001,14 +1002,18 @@ work; C executes selected commands and reports their occupation/progress.
 
 The [current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
 contain 22 parameter entries in 20 model families and 20 prepared input pairs.
-Current testsets 1 and 2 contain **17 physical inputs** (6 + 11). Triangular
+Current testsets 1 and 2 contain **16 physical inputs** (6 + 10). Triangular
 chiral spin, formerly 209, is set-5/501; kagome J2=J3=0.5, formerly 211-A, is
 set-5/502. Ring exchange is now 209, and kagome J2=J3=0.6, formerly 211-B, is
-210. Both moved input pairs are unchanged. The completed nineteen-input campaign
+210. Square-spin 208-B is now set-5/503; 208-A retains the finite-ED MES/S
+reference in set 2. All moved input pairs are unchanged. The completed nineteen-input campaign
 at `50ae45a97` keeps its original IDs, denominator and unresolved findings;
 [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385)
 records that evidence. A delivered report is not necessarily a qualified
 positive extraction, and relocation does not upgrade any scientific result.
+The historical seventeen-input receiving likewise keeps its original scope.
+The continuing 32-spin ED study under the old 208-B identity is deferred
+capability research for 503, not a first-release dependency.
 
 The [first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
 requires reliable topology-dependent low-space/gap evidence and S-based
@@ -1050,8 +1055,9 @@ Earlier received increments remain useful evidence, not a second current queue:
 | [Fixed-bond continuation](docs/reports/numerical-native-continuation-2026-10-15.md) | Native local-tolerance behavior, small-ED comparisons and useful retained-state decisions; agreeing inaccurate states do not establish convergence. |
 | [Direct paths](docs/reports/numerical-direct-t-paths-2026-10-14.md), [covariant action](docs/reports/numerical-covariant-action-2026-10-15.md), [action adoption](docs/reports/numerical-covariant-adoption-2026-10-15.md) and [seam controls](docs/reports/numerical-seam-path-qualification-2026-10-14.md) | Successful finite mixed actions and unsuccessful shear paths retain their separate physical meaning; later #293 receiving does not reclassify a failed path as T. |
 
-**The numerical seventeen-input package is received at its finite scope; joint
-release #136 remains open.** Preserve its original autonomous and feedback-assisted
+**The historical seventeen-input package is received at its finite scope; the
+current first-release set contains sixteen inputs and joint release #136 remains
+open.** Preserve the package's original autonomous and feedback-assisted
 outcomes. #545 separately tests reassessment and stopping; the bounded #328
 preparation evidence keeps its original source. Numerical functions add no
 Study/Worker dependency or method-mode controller. The capability table and

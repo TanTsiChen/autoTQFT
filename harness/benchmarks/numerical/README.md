@@ -5,10 +5,10 @@ The benchmark catalog has five testsets, listed in [sets.json](sets.json):
 | Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
-| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 11 | 11 | 0 | Ten model families, including the 208-A/B parameter pair and case-209's received local constraints. Fresh campaign qualification remains incomplete. |
+| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 10 | 10 | 0 | Ten model families, including square-spin 208-A and case-209's received local constraints. Retained finite-scope receiving remains distinct from a fresh campaign. |
 | set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
 | set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
-| set-5 | [Selected SU(2)-DMRG capability studies](set-5/README.md) | [cases.json](set-5/cases.json) | 2 | 2 | 0 | Triangular chiral spin and kagome Heisenberg at J2=J3=0.5; their selected SU(2)-DMRG reference studies are deferred from the first-release benchmark. |
+| set-5 | [Selected SU(2)-DMRG capability studies](set-5/README.md) | [cases.json](set-5/cases.json) | 3 | 3 | 0 | Triangular chiral spin, kagome Heisenberg at J2=J3=0.5, and square chiral spin at J2=0, Jchi=1; their selected SU(2)-DMRG reference studies are deferred from the first-release benchmark. |
 
 Each set owns its catalog and manifest. Prepared inputs consist of
 `model.json` and `physical_conditions.json`; pending entries have no placeholder
@@ -28,7 +28,9 @@ numerical/
 The catalog contains 22 parameter entries in 20 model families, with 20
 prepared physical-input pairs and two pending projected models. The triangular
 spin case and the kagome Heisenberg J2=J3=0.5 parameter point moved from set 2
-to set 5 on 2026-10-24. The J2=J3=0.6 ED reference stays in set 2. Set 1 is unchanged. Within each set, related models are grouped by
+to set 5 on 2026-10-24. Square-spin 208-B moved unchanged to set-5/503 on
+2026-10-26. Square-spin 208-A and the kagome J2=J3=0.6 ED reference stay in
+set 2. Set 1 is unchanged. Within each set, related models are grouped by
 primary paper and physical family. IDs start with the testset number; A/B
 suffixes distinguish the agreed parameter points, not repeated measurements.
 
@@ -42,6 +44,13 @@ Both A and B inputs have separate completed studies in the nineteen-input
 campaign at `50ae45a97`; receiving and remaining scientific gaps are recorded
 in [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385).
 Existing B results do not qualify A.
+
+The 2026-10-26 relocation maps **set-2/case-208-B to set-5/case-503**.
+It changes the current first-release scope from seventeen inputs to sixteen.
+Historical nineteen- and seventeen-input studies keep their recorded
+identifiers, questions and conclusions. The ongoing 32-spin ED study under the
+old 208-B identifier remains capability research for 503; it is not a
+first-release dependency. No conclusion is upgraded by this move.
 
 The 2026-10-24 relocation has the following immediate mapping. IDs in the
 completed nineteen-input campaign and its dated reports are the **previous**
@@ -74,7 +83,7 @@ catalog as follows.
 | set-2/case-018 | set-2/case-206 | Square Moore-Read boson, filling 1 |
 | set-2/case-015 | set-2/case-207 | Square Read-Rezayi boson, filling 3/2 |
 | New parameter entry | set-2/case-208-A | Square spin: J1=1, J2=Jchi=0.5, counterclockwise triangles |
-| set-2/case-005 | set-2/case-208-B | Square spin: J1=1, J2=0, Jchi=1, clockwise triangles |
+| set-2/case-005 | set-5/case-503 | Square spin: J1=1, J2=0, Jchi=1, clockwise triangles; subsequently numbered 208-B |
 | set-2/case-006 | set-5/case-501 | Triangular chiral spin |
 | set-2/case-014 | set-2/case-209 | Constrained kagome ring exchange |
 | New parameter entry | set-5/case-502 | Kagome Heisenberg: J1=1, J2=J3=0.5 |
@@ -123,12 +132,13 @@ This classification does not add iDMRG to the current numerical tools or imply
 that finite methods could never work. Newly verified reference paths can change
 the classification. Unknown methods are marked unverified, not guessed.
 
-Set 5 retains the specifically deferred triangular-spin and kagome J2=J3=0.5
-benchmarks whose selected references use non-Abelian SU(2) DMRG. The current
+Set 5 retains the specifically deferred triangular-spin, kagome J2=J3=0.5,
+and square-spin J2=0, Jchi=1 benchmarks whose selected finite references use
+non-Abelian SU(2) DMRG. The current
 TeNPy route uses Abelian charges; it does not implement SU(2)-multiplet tensors.
 This is an evaluator capability distinction, not a solver restriction or an automatic rule moving
 every paper that uses SU(2) into set 5. Other set memberships remain as agreed.
-Sets 1 and 2 now contain seventeen inputs. Under the
+Sets 1 and 2 now contain sixteen inputs (six plus ten). Under the
 [release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary),
 flat-band-projected Hamiltonian computation for set 3, iDMRG for set 4 and
 native SU(2) DMRG for set 5 are post-first-release capability development.
@@ -230,7 +240,7 @@ and an incomplete T obligation can coexist.
 
 The evaluator reconciles the physical subject, finite method, observable and
 conventions; runtime numerical inputs remain target-blind. Selected cases can
-qualify a focused repair but cannot stand for the complete seventeen-input
+qualify a focused repair but cannot stand for the complete sixteen-input
 scope. Repairs develop general capabilities; benchmark-specific hints and
 implementation recipes remain prohibited by the
 [shared validation rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).

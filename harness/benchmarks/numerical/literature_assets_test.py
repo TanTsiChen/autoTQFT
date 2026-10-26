@@ -42,7 +42,14 @@ class LiteratureAssetsTest(unittest.TestCase):
                 self.assertIn("case-210", s_cases)
                 self.assertNotIn("case-502", s_cases)
                 self.assertIn("case-208-A", s_cases)
-                self.assertNotIn("case-208-B", s_cases)
+                self.assertNotIn("case-503", s_cases)
+                self.assertEqual(db.execute(
+                    "SELECT set_id,release_scope FROM models WHERE case_id='case-503'"
+                ).fetchone(), ("set-5", "post_first_release"))
+                square = assets.select_asset(self.data, "case-503")
+                self.assertIn("set-2/case-208-B", {
+                    x["identifier"] for x in square["model"]["historical_identifiers"]})
+                self.assertEqual(len(square["studies"]), 5)
                 methods = {x[0] for x in db.execute("SELECT DISTINCT method FROM literature_evidence WHERE case_id='case-401' AND observable IN ('S','T')")}
                 self.assertEqual(methods, {"iDMRG-derived overlap"})
                 sizes = set(db.execute("SELECT DISTINCT sites,projected_orbitals FROM literature_evidence WHERE case_id='case-301' AND observable='low_energy_manifold'"))

@@ -1,6 +1,9 @@
 # ` square_bose_hubbard_source_conversion `
 
-Generated from the interpreted structured input. This is an operator definition, not a phase assessment.
+Historical rendered definition, retained with the original JSON as an
+unsupported-input control. The active lattice contract rejects this unbounded
+onsite space pending a qualified general-boson numerical scheme (#554). This
+is not a current authoring template or a phase assessment.
 
 Input format: ` lattice-model@v2 `.
 

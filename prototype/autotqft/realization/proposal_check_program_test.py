@@ -633,7 +633,7 @@ assert result['report']['phase_assessment'] == 'not_assessed'
         with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
             reopen_check_run(self.root / 'run', self.root / 'task')
 
-    def test_unrestricted_boson_action_is_not_a_hidden_cutoff_or_zero_on_invalid_input(self):
+    def test_unbounded_boson_action_is_unsupported_without_a_scientific_verdict(self):
         import sympy as s
         path = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/ordinary-boson.json'
         model = json.loads(fixture_file(path).read_text())
@@ -650,9 +650,9 @@ assert result['report']['phase_assessment'] == 'not_assessed'
         self.assertEqual(saved['states_resource'], states['resource'])
         ref = next(x['resource'] for x in saved['files'] if x['resource'].endswith('/input-states.json'))
         self.assertEqual(self.worker.check_session.material(ref), states_raw.encode())
-        self.assertIsNone(data['full_dimension'])
-        self.assertEqual({e['ket'][0][0]: s.sympify(e['amplitude']) for e in data['columns'][0]['entries']},
-                         {6: s.sqrt(7), 8: s.sqrt(8)})
+        self.assertEqual(data['status'], 'unsupported_or_invalid')
+        self.assertNotIn('columns', data)
+        self.assertEqual(data['phase_assessment'], 'not_assessed')
         invalid = self.action_output(self.call('action', model='boson.json', states=[[7]]))
         self.assertEqual(invalid['status'], 'unsupported_or_invalid')
         self.assertNotIn('columns', invalid)

@@ -990,7 +990,12 @@ receiving resumes on user notification, without polling unchanged owner heads.
 The current implementation provides independent matrix-free/symmetry-reduced ED,
 native TeNPy finite DMRG, ordinary state readers, physical-region entropy/TEE,
 MES and physical-action/transport modular operations. They consume the physical
-lattice contract and explicit research conditions. Numerical operations have no
+lattice contract and explicit research conditions. General canonical bosons
+with unbounded onsite occupation are outside the current supported contract:
+ED/finite-DMRG representation, truncation and scientific qualification remain
+undecided under #554. Draft #556 retains projection experiments only and is
+not for adoption. Hard-core and physically finite-occupation models remain
+supported. Numerical operations have no
 Study, Worker or execution dependency. The research role selects methods and
 work; C executes selected commands and reports their occupation/progress.
 

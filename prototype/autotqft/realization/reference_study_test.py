@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.lattice.expressions import load
+from autotqft.lattice.expressions import DefinitionError, load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, proposal, reference_study as study
@@ -289,11 +289,9 @@ print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': module
         with patch.object(np.linalg, "eigh", side_effect=AssertionError("unvalidated H")):
             with self.assertRaises(dense.PhysicalCheckFailed):
                 dense.solve(view, max_dimension=16, tolerance=1e-10)
-            # An unbounded physical space remains a valid model. The selected
-            # finite consumer is responsible for reporting its projection need.
-            view = prepare_numerical_input(load(EXAMPLES / "ordinary-boson.json"))
-            with self.assertRaises(dense.ReferenceUnavailable):
-                dense.solve(view, max_dimension=256, tolerance=1e-10)
+            # Unsupported unbounded inputs stop at the contract, before solving.
+            with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
+                prepare_numerical_input(load(EXAMPLES / "ordinary-boson.json"))
 
     def test_complete_diagonal_spectrum_including_multiplicities(self):
         result = dense.solve(load(EXAMPLES / "binary-cell.json"), max_dimension=16, tolerance=1e-10)
@@ -327,9 +325,10 @@ print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': module
 
     def test_budget_and_infinite_space_do_not_enumerate_basis(self):
         with patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("basis allocated")):
-            for filename, budget in (("binary-cell.json", 8), ("ordinary-boson.json", 100)):
-                with self.subTest(model=filename), self.assertRaises(dense.ReferenceUnavailable):
-                    dense.solve(load(EXAMPLES / filename), max_dimension=budget, tolerance=1e-10)
+            with self.assertRaises(dense.ReferenceUnavailable):
+                dense.solve(load(EXAMPLES / "binary-cell.json"), max_dimension=8, tolerance=1e-10)
+            with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
+                dense.solve(load(EXAMPLES / "ordinary-boson.json"), max_dimension=100, tolerance=1e-10)
 
     def test_zero_residual_does_not_excuse_missing_or_duplicate_states(self):
         h, e, v = np.diag([0., 0., 1.]), np.array([0., 0., 1.]), np.eye(3)

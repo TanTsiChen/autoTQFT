@@ -15,7 +15,7 @@ It does not include an autonomous proposer or an ED/DMRG solver.
 | Authoritative validation and interpretation | `autotqft.lattice.interpret`, reached by the `validate` or `model` command |
 | Exact input reader | `autotqft.lattice.load`; rejects duplicate keys and nonfinite literals, preserves written decimals |
 | Human authoring guidance | [Worksheet](lattice-model-authoring-template.md) |
-| Model examples | [Square fermion](../../harness/contracts/examples/lattice-v2/square-fermion.json), [honeycomb fermion](../../harness/contracts/examples/lattice-v2/honeycomb-fermion.json), [ordinary boson](../../harness/contracts/examples/lattice-v2/ordinary-boson.json), [edge qubits](../../harness/contracts/examples/lattice-v2/edge-qubits.json), [binary cell](../../harness/contracts/examples/lattice-v2/binary-cell.json) |
+| Model examples | [Square fermion](../../harness/contracts/examples/lattice-v2/square-fermion.json), [honeycomb fermion](../../harness/contracts/examples/lattice-v2/honeycomb-fermion.json), [edge qubits](../../harness/contracts/examples/lattice-v2/edge-qubits.json), [binary cell](../../harness/contracts/examples/lattice-v2/binary-cell.json) |
 | Executable acceptance checks | `autotqft.lattice.interpretation_test`, `target_handoff_example_test`, `release_test` |
 
 Schema validation checks grammar. Interpretation also checks references,
@@ -149,8 +149,8 @@ interface and is not a required intermediate for a large system.
 | `matrix(basis)` | Restriction of the completed action, `J_dagger H J`; not a certificate of an invariant block or spectral coverage |
 
 Use the backend's natural implementation and check the mapped action against
-the reference on suitable small inputs. A selected particle sector, boson
-cutoff, implementation order, precision and solver settings belong to the
+the reference on suitable small inputs. A selected particle sector,
+implementation order, precision and solver settings belong to the
 numerical request/adapter. Complete compound actions precede projection unless
 an equivalent shortcut is established. No target category or expected GSD is
 needed to construct H.
@@ -166,18 +166,23 @@ an executed category-to-ED realization study.
 
 V2 supports repeated reference cells with rectangular finite quotients,
 explicit and translated supports, nonuniform local spaces, finite matrices,
-ordinary-boson finite-shift occupation actions, general ordered products,
+general ordered products,
 keyed coefficients, frozen disorder and supported cycle conjugations. It
 imposes no translation symmetry, number conservation, finite interaction
-range, fixed body order, or numerical dimension bound. Ordinary bosons have
-no implicit occupation cutoff.
+range, fixed body order, or a fixed numerical dimension bound. All physical
+local spaces must be explicitly finite. General canonical bosons with unbounded
+onsite occupation are not supported until numerical representation/truncation
+and its scientific qualification are established; fixed total particle number
+alone does not enable the input. The retained
+[ordinary-boson example](../../harness/contracts/examples/lattice-v2/ordinary-boson.json)
+is an unsupported-input control, not an authoring template. No automatic cutoff
+or replacement by a finite physical model is performed.
 
 Arbitrary surface gluing, inter-factor boundary permutations, nonorthonormal
 local bases, time-dependent H definitions, arbitrary user code and unrestricted
 infinite-basis transition rules are outside this version. Exact comparisons
-that remain undecided are explicit errors. Infinite actions are defined on
-occupation kets and checked on use; their self-adjointness/stability is a
-separate physical question.
+that remain undecided are explicit errors. Lower-level occupation-action
+experiments do not extend the supported contract.
 
 The candidate predecessor remains readable under its own marker. V2 examples
 retain its source digest, and compatibility tests check unchanged physical

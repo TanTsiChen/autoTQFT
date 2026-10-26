@@ -67,10 +67,11 @@ No network, child process, host-file access, numerical job submission, other
 role or upstream writer is available. Programs remain quarantined data.
 
 For a supplied or draft `lattice-model@v2`, `action` uses the existing physical
-interpreter on your selected product `states`. Finite factors use zero-based
-basis indices; unrestricted boson factors use occupation vectors, in the model's
-reference factor order. `states` accepts the array inline or a JSON draft/registered
-resource containing it, including a calculation output. Saved bytes receive the
+interpreter on your selected product `states`, using zero-based finite local
+basis indices in the model's reference factor order. Unbounded general-boson
+inputs are currently unsupported; do not replace them by a numerical cutoff
+or interpret the refusal as a phase verdict. `states` accepts the array inline
+or a JSON draft/registered resource containing it, including a calculation output. Saved bytes receive the
 same array checks and are preserved. The returned `output-action.json` contains that order
 and complete exact sparse columns, including destinations outside the selected
 inputs. This provides the implementation side of a source-conformance comparison;

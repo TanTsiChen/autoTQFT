@@ -133,8 +133,8 @@ class NumericalInputChecks(unittest.TestCase):
             self.assertEqual(before.column(state), after.column(state), state)
         return after
 
-    def test_five_released_inputs_do_not_change_or_export_names(self):
-        for path in sorted(EXAMPLES.glob("*.json")):
+    def test_finite_released_inputs_do_not_change_or_export_names(self):
+        for path in sorted(p for p in EXAMPLES.glob("*.json") if p.name != "ordinary-boson.json"):
             with self.subTest(example=path.name):
                 original = load(path)
                 saved = deepcopy(original)
@@ -187,15 +187,19 @@ class NumericalInputChecks(unittest.TestCase):
         for ket in states:
             self.assertEqual(model.column(ket), source_oracles.honeycomb_source(ket))
 
-    def test_boson_two_particle_source_action_and_unbounded_space(self):
+    def test_unbounded_boson_is_rejected_with_or_without_number_conditions(self):
         source = load(EXAMPLES / "ordinary-boson.json")
-        states = [tuple((n,) for n in q) for q in source_oracles.finite_occupations(9, 2)]
-        for interaction in (1, -2):
-            source["instance"]["parameters"]["U"] = interaction
-            model = self.assert_actions(source, states)
-            self.assertIsNone(model.dimension)
-            for ket in states:
-                self.assertEqual(model.column(ket), source_oracles.boson_source(ket, interaction))
+        before = deepcopy(source)
+        with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
+            prepare_numerical_input(source)
+        for conditions in (None, {"charges": []},
+                           {"charges": [{"sum": {"B": "n0"}, "value": 2}]}):
+            expected = deepcopy(conditions)
+            with self.subTest(conditions=conditions), self.assertRaisesRegex(
+                    DefinitionError, "General-boson occupation spaces are unsupported"):
+                prepare_numerical_study(source, conditions)
+            self.assertEqual(conditions, expected)
+        self.assertEqual(source, before)
 
     def test_mixed_tensor_product_assignment_order_and_graded_sign(self):
         source = source_oracles.Composition().mixed_model()
@@ -243,11 +247,8 @@ class NumericalInputChecks(unittest.TestCase):
                 "amplitude": {"sqrt": {"add": [{"occupation": [{"variable": "n"}, 7]}, 1]}}}]}}}
         source["boundary"] = {"B": [{"occupation_phases_pi": [{"rational": [1, 2]}, 1]},
                                        {"occupation_phases_pi": [0, 0]}]}
-        view = prepare_numerical_input(source)
-        old, new = interpret(source).spaces["B"], interpret(view).spaces["h0"]
-        for original_name, new_name in zip(old.definitions, new.definitions):
-            for state, winding, adjoint in product([(0, 0), (2, 1), (1, 3)], [(0, 0), (-2, 1), (3, 0)], [False, True]):
-                self.assertEqual(old.action(original_name, state, winding, adjoint), new.action(new_name, state, winding, adjoint))
+        with self.assertRaisesRegex(DefinitionError, "General-boson occupation spaces are unsupported"):
+            prepare_numerical_input(source)
 
     def test_decimal_bytes_and_source_output_independence(self):
         source = load(EXAMPLES / "binary-cell.json")

@@ -1060,22 +1060,34 @@ print('selected candidate independently readable')
             ref = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-"+name+".py"))
             self.assertEqual(self.worker.lattice_session.resources[ref], fixture_file(files("autotqft.lattice").joinpath(name+".py")).read_bytes())
 
-    def test_confined_action_keeps_unrestricted_boson_destinations_without_cutoff(self):
-        import sympy as sp
-        model = json.loads((fixture_file(EXAMPLE.parent / "ordinary-boson.json")).read_text())
-        # This one-site drive does not inherit the hopping family's size premise.
-        model.pop("conditions")
-        model["instance"]["shape"] = [1, 1]
-        model["domains"] = {"site": {"members": ["a"], "records": [{"id": "one", "members": {
-            "a": {"basis": "A", "cell": [0, 0]}}}]}}
-        model["terms"] = [{"id": "drive", "domain": "site", "coefficient": 1,
-                           "operators": [["B", "d0", "a"]], "hc": True}]
-        self.write("boson.json", json.dumps(model))
-        result = self.action_result(self.call("action", model="boson.json", states=[[[2]], [[100]]]))
-        self.assertIsNone(result["full_dimension"])
-        for n, column in zip((2, 100), result["columns"]):
-            self.assertEqual({e["ket"][0][0]: sp.sympify(e["amplitude"]) for e in column["entries"]},
-                             {n-1: sp.sqrt(n), n+1: sp.sqrt(n+1)})
+    def test_unbounded_boson_cannot_become_a_numerical_candidate(self):
+        raw = fixture_file(EXAMPLE.parent / "ordinary-boson.json").read_text()
+        self.write("boson.json", raw)
+        self.write("source.md", "Canonical bosons with unbounded local occupation.")
+        checked = self.call("check", model="boson.json")
+        self.assertEqual(checked["status"], "definition_invalid")
+        self.assertIn("General-boson occupation spaces are unsupported", checked["reason"])
+        for conditions in (None, '{"charges":[]}',
+                           '{"charges":[{"sum":{"B":"n0"},"value":2}]}'):
+            extra = {}
+            if conditions is not None:
+                self.write("conditions.json", conditions)
+                extra["physical_conditions"] = "conditions.json"
+            result = self.call("propose", model="boson.json", source="source.md",
+                               assembly_notes=["Unbounded-space rejection control."], **extra)
+            self.assertEqual(result["status"], "definition_invalid")
+            self.assertEqual(result["phase_assessment"], "not_assessed")
+            self.assertIn("General-boson occupation spaces are unsupported", result["reason"])
+            prefix = "revisions/" + result["revision"] + "/"
+            self.assertEqual(self.call("read", resource=prefix + "model.json")["text"], raw)
+            if conditions is not None:
+                self.assertEqual(self.call("read", resource=prefix + "physical_conditions.json")["text"], conditions)
+            with self.assertRaises(WorkerRefused):
+                self.call("decide", action="study", candidate=candidate_ref(self.worker, result["revision"]),
+                          reason="Unsupported input cannot be dispatched.", sources=["inputs/brief.md"])
+        action = self.action_result(self.call("action", model="boson.json", states=[[[0]] * 9]))
+        self.assertEqual(action["status"], "unsupported_or_invalid")
+        self.assertNotIn("columns", action)
 
     def test_action_invalid_state_is_not_a_computed_zero_column(self):
         self.write("model.json", fixture_file(EXAMPLE).read_text())

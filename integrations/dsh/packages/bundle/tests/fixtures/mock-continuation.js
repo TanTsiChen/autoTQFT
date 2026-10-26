@@ -10,14 +10,21 @@ class ContinuationMock extends LlmAdapter {
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const first = process.env.AUTOTQFT_MOCK_ATTEMPT === '1'
     const mode = process.env.AUTOTQFT_MOCK_RETURN
+    const quiet = mode === 'quiet-review'
+    const firstStep = quiet ? 1 : 0
     if (mode === 'repeated-failure' && !first && Number(process.env.AUTOTQFT_MOCK_ATTEMPT) <= 3) {
       throw new LlmError('Injected repeated provider unavailability.', 'SERVER')
     }
     let operation, args
-    if (first && this.step === 0) {
+    if (quiet && this.step === 0) {
+      operation = 'read'; args = { path: process.env.AUTOTQFT_MOCK_QUESTION }
+    } else if (first && this.step === firstStep) {
       operation = 'write'; args = { path: 'original.py', text:
-        "from pathlib import Path\nimport time\nwith Path('executions.txt').open('a') as f:f.write('once\\n')\ntime.sleep(9)\nPath('observation.txt').write_text('original command completed')\n" }
-    } else if (first && this.step === 1) {
+        "from pathlib import Path\nimport time\nwith Path('executions.txt').open('a') as f:f.write('once\\n')\n" +
+        (quiet ? "deadline=time.monotonic()+45\nwhile not Path('continue.txt').exists():\n if time.monotonic()>deadline: raise TimeoutError('control was never reviewed')\n time.sleep(.02)\n"
+               : "time.sleep(9)\n") +
+        "Path('observation.txt').write_text('original command completed')\n" }
+    } else if (first && this.step === firstStep + 1) {
       operation = 'run'; args = { name: 'original', script: 'original.py', memory_bytes: 67108864, threads: 1 }
     } else if (first && mode === 'repeated-failure') {
       throw new LlmError('Injected repeated provider unavailability.', 'SERVER')
@@ -37,8 +44,11 @@ class ContinuationMock extends LlmAdapter {
     } else if (first) {
       if (values.some(v => v.review_at)) throw new Error('Inference resumed after pause')
       operation = 'pause'; args = { reason: 'Inspect the existing quiet command on the next review.', review_after_seconds: .05 }
-    } else if (this.step === 0) {
+    } else if (this.step === firstStep) {
       operation = 'job'; args = {} // Reconnect by observing, never resubmit.
+    } else if (quiet && Number(process.env.AUTOTQFT_MOCK_ATTEMPT) >= 3 &&
+               !values.some(v => v.file?.endsWith('continue.txt'))) {
+      operation = 'write'; args = { path: 'continue.txt', text: 'A scripted decision after two quiet reviews.\n' }
     } else if (!values.some(v => v.jobs?.some(j => j.status === 'completed'))) {
       operation = 'pause'; args = { reason: 'Original command still running; review again.', review_after_seconds: .05 }
     } else if (!values.some(v => v.file?.endsWith('assessment.md'))) {

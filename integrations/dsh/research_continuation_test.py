@@ -256,17 +256,38 @@ class NativeContinuationTest(unittest.TestCase):
         fixture.host = research_host.Host(fixture.runtime)
         native = fixture.host.launch_native
         numerical_calls = []
+        contexts = []
+        quiet_outputs = []
         terminal_returns = []
         retry_deadlines = []
         def launch(program, task, run, **options):
+            nonlocal job
             if not run.name.startswith('numerical-'):
                 return fixture.launch(program, task, run, **options)
             numerical_calls.append(run.name)
+            contexts.append(options.get('resume'))
             checkpoint = run.parent.parent/'continuation.json'
             if checkpoint.exists():
                 previous = json.loads(checkpoint.read_bytes())
                 if previous.get('inference_retry'):
                     retry_deadlines.append(previous)
+                if mode == 'quiet-review':
+                    self.assertGreaterEqual(time.time(), previous['review_at'])
+            if mode == 'quiet-review':
+                grants = json.loads(task.read_bytes())
+                question_path = root/'input/question.json'
+                self.assertIn(str(question_path), grants['read_paths'])
+                self.assertEqual(question_path.read_bytes(), question_bytes)
+                self.assertNotIn('TARGET_CONTEXT', options['prompt'])
+                self.assertFalse((root/'numerical-report.json').exists())
+                self.assertFalse((root/'feedback-input').exists())
+                if len(numerical_calls) in (2, 3):
+                    # The command cannot finish until the third visit writes
+                    # continue.txt. Unchanged output must not suppress review.
+                    observed = local.inspect(job)
+                    self.assertEqual(observed['status'], 'running', observed)
+                    self.assertTrue((job/'output.log').exists(), list(job.iterdir()))
+                    quiet_outputs.append((job/'output.log').read_bytes())
             # Keep the actual Host launch/lock plumbing; only append a mock
             # provider to its normal native command.
             execute = subprocess.run
@@ -274,7 +295,8 @@ class NativeContinuationTest(unittest.TestCase):
                 command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
                     '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-continuation.patch.yml')]
                 kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_RETURN': mode,
-                                 'AUTOTQFT_MOCK_ATTEMPT': str(len(numerical_calls))}
+                                 'AUTOTQFT_MOCK_ATTEMPT': str(len(numerical_calls)),
+                                 'AUTOTQFT_MOCK_QUESTION': str(root/'input/question.json')}
                 kwargs['timeout'] = 75
                 return execute(command, **kwargs)
             from unittest.mock import patch
@@ -283,17 +305,30 @@ class NativeContinuationTest(unittest.TestCase):
             terminal = run/'turn.json'
             terminal_returns.append({'code': code,
                 'turn': json.loads(terminal.read_bytes()) if terminal.exists() else None})
+            if job is None:
+                originals = list((pool/'jobs').glob('*/request.json'))
+                self.assertEqual(len(originals), 1)
+                job = originals[0].parent
+                self.assertEqual(Path(json.loads(originals[0].read_bytes())['cwd']), root/'numerical')
+            if mode == 'quiet-review' and len(numerical_calls) == 1:
+                deadline = time.monotonic() + 5
+                while not (root/'numerical/executions.txt').exists() and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertTrue((root/'numerical/executions.txt').exists())
             return code
         fixture.host.launch = launch
         root = fixture.prepare()
-        job = pool/'jobs/original'
+        question_bytes = (root/'input/question.json').read_bytes()
+        job = None
         def stop():
-            if job.exists() and local.inspect(job)['status'] not in local.TERMINAL:
-                local.stop(job, force=True)
-                for _ in range(100):
-                    if local.inspect(job)['status'] in local.TERMINAL:
-                        break
-                    time.sleep(.02)
+            for request in (pool/'jobs').glob('*/request.json'):
+                original = request.parent
+                if local.inspect(original)['status'] not in local.TERMINAL:
+                    local.stop(original, force=True)
+                    for _ in range(100):
+                        if local.inspect(original)['status'] in local.TERMINAL:
+                            break
+                        time.sleep(.02)
         self.addCleanup(stop)
         result = fixture.host.episode(root)
         if mode in ('unavailable', 'interrupted'):
@@ -317,6 +352,14 @@ class NativeContinuationTest(unittest.TestCase):
         self.assertEqual(len(list((pool/'jobs').iterdir())), 1)
         self.assertEqual(fixture.calls, ['comparison', 'lattice'])
         self.assertFalse(any(p.name == 'worker' for p in (root/'hosts').glob('numerical-*/*')))
+        if mode == 'quiet-review':
+            self.assertGreaterEqual(len(numerical_calls), 3)
+            self.assertEqual(quiet_outputs, [b'', b''])
+            self.assertEqual(contexts, [None] + [root/'hosts'/name for name in numerical_calls[:-1]])
+            identities = [json.loads((root/'hosts'/name/'native-session.json').read_bytes())['session_id']
+                          for name in numerical_calls]
+            self.assertEqual(len(set(identities)), 1)
+            self.assertEqual((root/'input/question.json').read_bytes(), question_bytes)
         if mode == 'repeated-failure':
             self.assertEqual([r['inference_retry']['failures'] for r in retry_deadlines], [1, 2, 3])
             self.assertEqual([r['inference_retry']['backoff_seconds'] for r in retry_deadlines],
@@ -324,6 +367,9 @@ class NativeContinuationTest(unittest.TestCase):
 
     def test_explicit_pause_reenters_and_delivers_without_resubmitting(self):
         self.control('pause')
+
+    def test_quiet_original_is_reviewed_before_completion_with_unchanged_question(self):
+        self.control('quiet-review')
 
     def test_normal_return_without_delivery_reenters(self):
         self.control('return')

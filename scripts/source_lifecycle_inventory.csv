@@ -13,6 +13,11 @@ docs/reports/evidence/generator-braiding-2026-10-22/scalar_reduction.py,claim-sc
 docs/reports/evidence/generator-braiding-2026-10-22/scalar_reduction_test.py,claim-scoped
 docs/reports/evidence/generator-braiding-2026-10-22/seed_search.py,claim-scoped
 docs/reports/evidence/generator-braiding-2026-10-22/seed_search_test.py,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/two_channel_consumer.py,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/two_channel_consumer_test.py,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/two_channel_coordinates.jl,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/two_channel_search.jl,claim-scoped
+docs/reports/evidence/generator-braiding-2026-10-22/two_channel_test.jl,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/associahedron.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/caller_controls.py,claim-scoped
 docs/reports/evidence/generator-pentagon-2026-10-19/caller_cost.py,claim-scoped

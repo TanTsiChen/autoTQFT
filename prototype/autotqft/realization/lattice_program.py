@@ -458,7 +458,7 @@ def principle(params, session):
                    "required": ["kind", "text"], "additionalProperties": False}},
            "target_answers": {"type": "string", "enum": ["not_supplied"]}},
            "required": ["question", "resources", "target_answers"], "additionalProperties": False,
-           "description": "Optional physical question and general references for study. Numerical research owns parameter points, sizes, methods and precision; exclude target answers."},
+           "description": "Optional physical question and general references for study. May request a physical size/geometry, size growth, or better accuracy/coverage of retained states. Distinguish required physical scope from suggested tactics; numerics chooses solver settings and allocations. Exclude target answers."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"]}},
       ("action", "reason", "sources"))
 def decide(params, session):

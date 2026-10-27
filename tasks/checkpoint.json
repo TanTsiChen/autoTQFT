@@ -92,6 +92,15 @@
         "All5affected tests pass, including independent directed-spin checks. Exact input-byte checks, lifecycle, local links, diff and common development gate pass.",
         "PR581 is published. Fix review issue582 by pinning physical inputs to containing commit8882a4c27a7529144854af9d2207b486d6a471f1. The new declared-snapshot regression first fails on the old pin and then passes: all40 input files, six manifests and exported assets reopen. All20 focused catalogue, downstream import, physical-input and directed-spin controls pass; index replay, lifecycle and ledger checks pass. Input bytes and85study records are unchanged."
       ]
+    },
+    "numerical_followup_576": {
+      "task": "T-FULLCHAIN-NUMERICAL-FOLLOWUP-576-20261026",
+      "outcome": "Make caller-selected physical size/growth and retained-state accuracy/coverage objectives explicit through the existing numerical question and receiving path.",
+      "reason": "The public interface already preserves these requests, but active role guidance conflates selection of the physical problem with numerical implementation autonomy. Historical growth/refinement is contrary evidence to an absolute capability prohibition; no causal autonomy improvement is inferred.",
+      "ending_condition": "The shared responsibility and maintained role/feedback entries agree; public decision-to-current-Host controls preserve the request, original blind history and scoped unperformed outcomes; affected tests and publication checks pass.",
+      "boundary": "Full-chain role exposure and receiving only. Numerical owns solver/coverage/accuracy implementation and within-inquiry reassessment under #545; C owns execution. No fixed escalation policy, target answer, new report schema or broader first-release standard.",
+      "remaining": "Publish the locally reviewed correction through the final-head development gate and obtain independent PR review. Actual-agent follow-through and any claimed autonomy improvement remain separate qualification under #576; do not reopen valid #462 evidence or take over #545 numerical investigations.",
+      "validation": "127 focused tests plus 77 full-chain controls pass without skips; TypeScript build, skill validation, two added local links, source lifecycle and diff review pass. New composed controls retain growth/refinement questions, original numerical state access and unperformed outcomes through comparison/feedback; four informed-packet controls preserve exclusion. Missing initial development dependencies were installed in an isolated local environment. One Worker startup timeout did not recur in the complete full-chain rerun."
     }
   }
 }

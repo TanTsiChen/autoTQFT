@@ -1203,7 +1203,12 @@ new submission; changed source/model bytes require fresh independent checks.
 
 For a study, optional decide.numerical_research states a physical question and
 selected general references with target_answers=not_supplied. Numerical research
-owns parameter points, sizes, methods and precision. The question retains its
+chooses methods and numerical settings within the requested physical scope,
+including sizes and points left open by the question. You may request a physical
+size/geometry, growth of the shortest circumference, or improved accuracy and
+coverage at a retained size; distinguish required scope from suggested tactics.
+Receive what was achieved and any unperformed part with its reason. Delivery
+alone does not satisfy an unmet objective. The question retains its
 target-aware selection provenance; target answers and this transcript are not
 passed to independent numerical research. A completed study's allocation does
 not decide whether a new study is useful or authorized.

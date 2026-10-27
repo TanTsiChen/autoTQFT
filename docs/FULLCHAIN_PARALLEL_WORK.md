@@ -32,7 +32,11 @@ These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
 connections. Numerical methods owns reliable solver, spectral/subspace, error
 and measurement operations and their direct consumer semantics. A runtime
-numerical role selects concrete sizes, methods, allocations and analyses.
+numerical role selects methods, allocations and analyses within the supplied
+physical question, including sizes and points that question leaves open. The
+[follow-up boundary](design/lattice-proposer.md#numerical-follow-up-questions)
+permits caller-selected growth and retained-state accuracy/coverage objectives
+without prescribing solver settings or supplying target answers.
 This development allocation does not determine the number of scientific
 agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
@@ -208,8 +212,8 @@ The #562 native control qualifies this execution boundary, not the merits of its
 scripted decisions. Actual autonomous decisions and reasonable-stop controls
 remain with #545/#560. Running studies retain their declared inputs and sources.
 
-For actual F studies, isolated numerical roles select concrete sizes and
-methods, schedule solves and perform initial analysis using permitted physical
+For actual F studies, isolated numerical roles select methods and any unspecified
+sizes, schedule solves and perform initial analysis using permitted physical
 inputs, numerical policy/resources and original history. Qualified deterministic
 policies and drivers may make the declared adaptive choices without an LLM at
 every step. Full-chain frames the research question and receives frozen results

@@ -284,7 +284,7 @@ Intel hardware.
 | Compute platform | Deployment choice | Per-job library settings |
 | --- | --- | --- |
 | Intel CPU on an OS supported by the selected MKL release | MKL-backed BLAS/LAPACK | `MKL_NUM_THREADS`, `OMP_NUM_THREADS` |
-| Apple Silicon/macOS | Qualified native Accelerate build | `VECLIB_MAXIMUM_THREADS` |
+| Apple Silicon/macOS | A qualified supported build, such as Accelerate or OpenBLAS | `VECLIB_MAXIMUM_THREADS` or `OPENBLAS_NUM_THREADS`, according to the actual linkage |
 | Other platforms | A supported, maintained native backend qualified with the numerical operations | Corresponding library settings; for example, `OPENBLAS_NUM_THREADS` for OpenBLAS |
 
 Use compatible package builds, following the upstream
@@ -304,6 +304,18 @@ backend/configuration mismatches before describing the environment as qualified.
 does not establish absent BLAS or serial execution, in particular for Accelerate.
 Thread configuration is distinct from an enforced job-wide CPU limit; see the
 [execution semantics](../prototype/autotqft/execution/README.md#cpu-and-thread-semantics).
+
+Qualify changed native builds in independent cold processes as well as repeated
+calls, using representative operation shapes and real/complex inputs. For an
+MPS runtime, include retained-state loading, unchanged-ray canonicalization and
+the affected measurement consumer. After a native factorization failure, retain
+the failing input and check reconstruction independently; a successful later
+call does not repair the earlier result. Package version equality does not imply
+equal native builds. Where possible, compare builds at the same versions to
+separate backend changes from package upgrades. Correct the environment rather
+than bypassing canonicalization, relaxing accuracy or retrying until an answer
+agrees. These checks belong to environment qualification, not every measurement;
+see the reproduced boundary in [#611](https://github.com/TanTsiChen/autoTQFT/issues/611).
 
 Research agents normally reuse the supplied qualified environment. Revisit its
 configuration when changing dependencies or investigating contrary execution

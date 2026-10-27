@@ -86,6 +86,16 @@
         "All5affected tests pass, including independent directed-spin checks. Exact input-byte checks, lifecycle, local links, diff and common development gate pass.",
         "PR581 is published. Fix review issue582 by pinning physical inputs to containing commit8882a4c27a7529144854af9d2207b486d6a471f1. The new declared-snapshot regression first fails on the old pin and then passes: all40 input files, six manifests and exported assets reopen. All20 focused catalogue, downstream import, physical-input and directed-spin controls pass; index replay, lifecycle and ledger checks pass. Input bytes and85study records are unchanged."
       ]
+    },
+    "fullchain_catalogue_source_583": {
+      "task": "T-FULLCHAIN-CATALOGUE-SOURCE-583-20261026",
+      "selected_unit": "Retain the declared physical-input source revision through the existing literature adapter and public Worker consumption.",
+      "expected_value": "A real input relocation exposes a missing source coordinate after producer correction. Returning it with the model paths and hashes lets an authorized reader recover the intended bytes without assuming the current checkout.",
+      "ending_condition": "The new regression fails on the unchanged adapter, then passes through import, selected snapshot, frozen task and public read; actual input bytes reopen at the returned revision. Affected tests and the required publication gate pass.",
+      "boundary": "No generic catalogue schema or permission change, physical interpretation, numerical solve, new campaign, or rewrite of historical snapshots. The producer correction in PR581 is merged and issue582 is closed; independent review and adoption of this receiving repair remain separate.",
+      "remaining": [
+        "Publish the focused receiving repair for independent review; continue original scientific studies and their actual comparison/feedback paths in parallel."
+      ]
     }
   }
 }

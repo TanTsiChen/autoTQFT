@@ -1132,17 +1132,17 @@ def prepare_check_feedback_task(output, *, proposal_run, revision, category_root
     return freeze_task(output, role="lattice_proposer", files=files)
 
 
-def candidate_inputs(*, candidate, checks=(), resources=(), settings=None):
+def candidate_inputs(*, candidate, checks=(), resources=(), context=None):
     """Keep one candidate available in a fresh research context, with selected evidence.
 
     Empty checks request no conformance claim. The same bound candidate can be
     researched before checking or studying it, without a new model submission.
-    Current task settings take precedence over the candidate's historical
-    permissions and preferences; None means no separate task was selected.
+    Current standing task context takes precedence over historical optional
+    context; None means no separate task was selected. Old bytes remain readable.
     """
     proposal = candidate
     # Old inputs remain research context, not new checks of this revision.
-    files = inherited_context(proposal['context'], settings=settings)
+    files = inherited_context(proposal['context'], current=context)
 
     def add(name, kind, raw):
         if name in files and (files[name][0], materials.data(files[name][1])) != (kind, materials.data(raw)):
@@ -1225,7 +1225,7 @@ def prepare_feedback_task(output, *, comparison_run):
 
 def prepare_scientific_feedback(output, *, candidate, model, question, assessment, observations,
                                 comparison, comparisons=(), physical_conditions=None, checks=(),
-                                settings=None):
+                                context=None):
     """Return selected scientific files and two independent reports to lattice research.
 
     ``candidate`` is the checked value from selected_proposal; no producing
@@ -1260,7 +1260,7 @@ def prepare_scientific_feedback(output, *, candidate, model, question, assessmen
     owners = {Path(path).parent for _kind, path in selected}
     owners.update(Path(path).parent for _group, paths in groups for path in paths.values())
     storage.require_external_output(output, owners)
-    files = candidate_inputs(candidate=candidate, checks=checks, settings=settings)
+    files = candidate_inputs(candidate=candidate, checks=checks, context=context)
     expected = candidate['physical']
     index = {}
 

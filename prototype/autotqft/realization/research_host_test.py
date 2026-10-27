@@ -185,13 +185,21 @@ class ResearchHostTest(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.category = self.root / 'category'
         self.category.mkdir()
-        self.target = {'fixture': 'TARGET_CONTEXT: transport only', 'retained_members': {}}
+        self.target = {'fixture': 'TARGET_CONTEXT: transport only', 'retained_members': {},
+                       'retained_result_reference': {'sha256': '1'*64, 'byte_count': 1},
+                       'retained_result': {'body': {'artifacts': {
+                           'complete_presentation': {'sha256': '2'*64, 'byte_count': 1}}}}}
         exporter = patch.object(study_handoff, 'export_category_input', return_value=self.target)
         exporter.start(); self.addCleanup(exporter.stop)
         brief = self.root / 'brief.md'
         brief.write_text('Research a physical family. TARGET_CONTEXT stays outside numerics.\n')
+        self.old_interpretation = {'profile': 'fixture-old-profile', 'status': 'unsupported',
+            'derived_data': None, 'reason': 'No scientific prediction in this transport fixture.',
+            'retained_result_reference': self.target['retained_result_reference'],
+            'complete_presentation_reference': self.target['retained_result']['body']['artifacts']['complete_presentation']}
         with patch.object(lattice_task, 'read_category_input', return_value=(self.target, {})):
-            lattice_task.prepare_lattice_task(self.root/'task', category_root=self.category, brief=brief)
+            lattice_task.prepare_lattice_task(self.root/'task', category_root=self.category, brief=brief,
+                interpretation=lattice_task.json_text(self.old_interpretation).encode())
         self.author = Worker(self.root/'author', 'lattice-proposal', self.root/'task')
         for name, text in [('model.json', (REPO/'harness/contracts/examples/lattice-v2/square-fermion.json').read_text()),
                            ('source.md', 'The explicitly ordered interacting fermion Hamiltonian.\n'),
@@ -1137,9 +1145,9 @@ os._exit(19)
             self.launch(program, task, run, **options)
             return 130 if program == 'lattice-proposal' else 0
         self.host.launch = launch
-        def study(root, candidate, question, checks, *, lattice_settings):
+        def study(root, candidate, question, checks, *, lattice_context):
             self.host.prepare(root, candidate, question, self.category, checks=checks,
-                              lattice_settings=lattice_settings)
+                              lattice_context=lattice_context)
             return self.host.episode(root, follow=False)
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
@@ -1338,9 +1346,9 @@ os._exit(19)
     def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
-        def study(root, candidate, question, checks, *, lattice_settings):
+        def study(root, candidate, question, checks, *, lattice_context):
             self.host.prepare(root, candidate, question, self.category, checks=checks,
-                              lattice_settings=lattice_settings)
+                              lattice_context=lattice_context)
             return self.host.episode(root)
         result = research_loop.run_lattice_research(self.root/'routing', launch=self.launch,
             candidate=selected, category_root=self.category, study=study, max_studies=1)
@@ -1348,13 +1356,13 @@ os._exit(19)
         self.assertEqual(len(result['studies']), 1)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
-    def test_current_lattice_settings_cross_the_episode_without_entering_numerics(self):
+    def test_current_lattice_context_cross_the_episode_without_entering_numerics(self):
         settings = {'access.json': ('research_policy', b'{"literature_access":"disabled"}'),
                     'preference.txt': ('research_preference', b'microscopic')}
         original = self.candidate['physical']
         task = self.root/'current-task'
         lattice_task.freeze_task(task, role='lattice_proposer', files=study_handoff.candidate_inputs(
-            candidate=self.candidate, checks=[self.check], settings=settings))
+            candidate=self.candidate, checks=[self.check], context=settings))
         author = Worker(self.root/'current-author', 'lattice-proposal', task)
         self.addCleanup(author.close)
         description = author.dispatch('lattice-proposal.describe', {})
@@ -1370,17 +1378,20 @@ os._exit(19)
                 self.assertEqual(lattice_task.research_preference(manifest, files), 'microscopic')
             else:
                 grants = json.loads(task.read_bytes())
-                self.assertFalse(any('lattice-settings' in Path(p).parts for p in grants['read_paths']))
+                self.assertFalse(any(Path(p).name in settings for p in grants['read_paths']))
+                if run.name.startswith('numerical'):
+                    self.assertFalse(any('lattice-context' in Path(p).parts for p in grants['read_paths']))
             return self.launch(program, task, run, **options)
 
-        def study(root, candidate, question, checks, *, lattice_settings):
-            self.assertEqual({name: (kind, materials.data(raw)) for name, (kind, raw) in lattice_settings.items()}, settings)
+        def study(root, candidate, question, checks, *, lattice_context):
+            expected = {'category.json': self.candidate['context']['category.json'], **settings}
+            self.assertEqual({name: (kind, materials.data(raw)) for name, (kind, raw) in lattice_context.items()}, expected)
             self.host.prepare(root, candidate, question, self.category, checks=checks,
-                              lattice_settings=lattice_settings)
+                              lattice_context=lattice_context)
             selection = json.loads((root/'episode.json').read_bytes())
-            for name, ref in selection['lattice_settings'].items():
-                self.assertEqual(research_host.checked_file(ref).read_bytes(), settings[name][1])
-                self.assertEqual(Path(ref['file']).parent, root/'lattice-settings')
+            for name, ref in selection['lattice_context'].items():
+                self.assertEqual(research_host.checked_file(ref).read_bytes(), expected[name][1])
+                self.assertEqual(Path(ref['file']).parent, root/'lattice-context')
             # A fresh host consumes only the episode's bound settings.
             cold = research_host.Host(json.loads((root/'runtime.json').read_bytes()), launch=launch)
             return cold.episode(root)
@@ -1396,18 +1407,113 @@ os._exit(19)
         self.assertEqual(sorted(p.name for p in (episode/'input').iterdir()),
                          ['model.json', 'physical_conditions.json', 'question.json'])
 
+    def test_current_interpretation_and_catalogue_survive_unchanged_candidate_study(self):
+        from autotqft.lattice import catalogue
+        from autotqft.realization import research_catalogue
+        prediction = lattice_task.json_text({**self.old_interpretation,
+            'profile': 'fixture-current-profile', 'status': 'unresolved'}).encode()
+        row = research_catalogue.document(b'An earlier failed route is not a no-go.',
+            kind='research', title='Independent research material', source='transport-control',
+            resource='note.txt', scope={'claim': 'transport only'}, authority='author_hypothesis')
+        db = self.root/'research.sqlite'
+        catalogue.ingest(db, [row], coverage={'selection': 'one independent record'})
+        name, kind, raw = research_catalogue.task_resource(catalogue.snapshot(db))
+        context = {'interpretation.json': ('physical_interpretation', prediction), name: (kind, raw)}
+        files = study_handoff.candidate_inputs(candidate=self.candidate, checks=[self.check], context=context)
+        task = self.root/'current-scientific-task'
+        lattice_task.freeze_task(task, role='lattice_proposer', files=files)
+        author = Worker(self.root/'current-scientific-author', 'lattice-proposal', task)
+        self.addCleanup(author.close)
+        sources = author.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']
+        author.dispatch('lattice-proposal.decide', {'action': 'study',
+            'candidate': candidate_ref(author, 'previous'), 'sources': sources,
+            'reason': 'Use selected current context without changing the physical candidate.'})
+        author.checkpoint()
+        observed = []
+
+        def launch(program, task, run, **options):
+            if program == 'research-files':
+                exposed = [Path(p) for p in json.loads(task.read_bytes())['read_paths']]
+                contents = [p.read_bytes() for p in exposed if p.is_file()]
+                if run.name.startswith('numerical'):
+                    self.assertNotIn(prediction, contents)
+                    self.assertNotIn(raw, contents)
+                else:
+                    self.assertIn(prediction, contents)
+                    self.assertNotIn(lattice_task.json_text(self.old_interpretation).encode(), contents)
+                    self.assertNotIn(raw, contents)
+                    observed.append('comparison')
+            else:
+                manifest, inputs, _ = lattice_task.read_task(task)
+                active = {e['name']: e['kind'] for e in manifest['files']}
+                self.assertEqual(inputs['interpretation.json'], prediction)
+                self.assertEqual(active[name], 'research_catalogue')
+                self.assertEqual(inputs[name], raw)
+                self.assertIn(lattice_task.json_text(self.old_interpretation).encode(),
+                              [inputs[n] for n,k in active.items() if k == 'reference'])
+                worker = Worker(self.root/'catalogue-feedback-control', 'lattice-proposal', task)
+                query = worker.dispatch('lattice-proposal.catalogue',
+                                        {'resource': 'inputs/'+name, 'query': 'failed'})
+                self.assertEqual(query['total'], 1)
+                worker.close()
+                observed.append('feedback')
+            return self.launch(program, task, run, **options)
+
+        def study(root, candidate, question, checks, *, lattice_context):
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_context=lattice_context)
+            cold = research_host.Host(json.loads((root/'runtime.json').read_bytes()), launch=launch)
+            return cold.episode(root)
+
+        result = research_loop.run_lattice_research(self.root/'current-scientific-loop',
+            launch=launch, research_run=author.run_root, category_root=self.category,
+            study=study, max_studies=1,
+            candidate={'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                       'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]})
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(observed, ['comparison', 'feedback'])
+        episode = self.root/'current-scientific-loop/study-0001'
+        self.assertEqual(json.loads((episode/'episode.json').read_bytes())['candidate'], self.candidate['reference'])
+        self.assertEqual(json.loads((episode/'input/model.json').read_bytes()), self.candidate['physical'])
+
+    def test_context_rejects_changed_category_or_interpretation_subject_before_preparation(self):
+        bad_prediction = {**self.old_interpretation,
+                          'retained_result_reference': {'sha256': '3'*64, 'byte_count': 1}}
+        for name, context in [
+            ('category', {'category.json': ('category', b'{"different":"target"}')}),
+            ('interpretation', {'interpretation.json': ('physical_interpretation', lattice_task.json_text(bad_prediction).encode())}),
+            ('presentation', {'interpretation.json': ('physical_interpretation', lattice_task.json_text({
+                **self.old_interpretation, 'complete_presentation_reference': {'sha256': '4'*64, 'byte_count': 1}}).encode())}),
+            ('role', {'note.txt': ('numerical_evidence', b'not standing research context')})]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.prepare('rejected-'+name, lattice_context=context)
+            self.assertFalse((self.root/('rejected-'+name)).exists())
+        self.assertEqual(self.calls, [])
+
+    def test_retained_settings_only_episode_keeps_its_original_target_context(self):
+        root = self.prepare(lattice_context={
+            'policy.json': ('research_policy', b'{"literature_access":"disabled"}')})
+        path = root/'episode.json'
+        selection = json.loads(path.read_bytes())
+        selection['lattice_settings'] = selection.pop('lattice_context')
+        path.write_text(lattice_task.json_text(selection))
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        manifest, inputs, _ = lattice_task.read_task(root/'feedback-input')
+        self.assertEqual(json.loads(inputs['interpretation.json']), self.old_interpretation)
+        self.assertEqual(lattice_task.research_policy(manifest, inputs), {'literature_access': 'disabled'})
+
     def test_episode_settings_preserve_defaults_and_detect_changed_originals(self):
         for name, settings in [('default', {}), ('inherited', None),
                                ('changed', {'policy.json': ('research_policy', b'{"literature_access":"disabled"}')})]:
             with self.subTest(name=name):
-                root = self.prepare(name, lattice_settings=settings)
+                root = self.prepare(name, lattice_context=settings)
                 if name == 'changed':
-                    (root/'lattice-settings/policy.json').write_text('{"literature_access":"enabled"}')
+                    (root/'lattice-context/policy.json').write_text('{"literature_access":"enabled"}')
                     with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
                         self.host.episode(root)
                     self.assertFalse((root/'feedback-input').exists())
                 else:
-                    self.assertEqual(json.loads((root/'episode.json').read_bytes())['lattice_settings'], settings)
+                    self.assertEqual(json.loads((root/'episode.json').read_bytes())['lattice_context'], settings)
                     self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
     def test_failed_preparation_retains_diagnostics_and_reenters_original_episode(self):
         self.stop = False
@@ -1422,10 +1528,10 @@ os._exit(19)
             with self.subTest(mode=mode):
                 destination = workspace/mode
                 prepared, attempts = [], []
-                def study(root, candidate, question, checks, *, lattice_settings):
+                def study(root, candidate, question, checks, *, lattice_context):
                     prepared.append(self.host.prepare(root, candidate, question, self.category,
                                                      checks=checks, history=[first],
-                                                     lattice_settings=lattice_settings))
+                                                     lattice_context=lattice_context))
                     attempts.append(1)
                     if mode == 'connection_refused':
                         # A real refused local connection, independent of network/firewall policy.
@@ -1777,9 +1883,9 @@ os._exit(19)
                 self.stop = self.calls.count('numerical') == 2
             return self.launch(program, task, run, **options)
         self.host.launch = launch
-        def study(root, candidate, question, checks, *, lattice_settings):
+        def study(root, candidate, question, checks, *, lattice_context):
             self.host.prepare(root, candidate, question, self.category, checks=checks, history=history,
-                              lattice_settings=lattice_settings)
+                              lattice_context=lattice_context)
             result = self.host.episode(root)
             history.append(root)
             return result

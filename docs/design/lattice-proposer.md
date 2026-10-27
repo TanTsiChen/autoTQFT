@@ -242,6 +242,19 @@ not make old reports current obligations. Named checks retain their selected
 checker/input/output closure, and numerical feedback retains its original
 observations and separate target-aware assessment. Neither historical context
 nor a soft preference enters the blind numerical input.
+An unchanged-candidate study also carries the current task's explicitly selected
+standing context through `lattice_context`: category, physical interpretations,
+catalogues, permissions and preferences. The category remains bound to the
+original candidate; a newly selected interpretation must bind that same category.
+Current optional context takes precedence while the candidate's older context
+remains readable under its original bindings. The ordinary-file host freezes
+this selection with the episode, exposes category/interpretation to comparison,
+and returns the selected context to proposer feedback. Catalogues and permissions
+belong to the proposer, not comparison or blind numerics. No newest-profile
+selection, report-to-interpretation inference or automatic history import occurs.
+When no separate current task is selected, the candidate's standing context is
+inherited. An explicit empty selection uses default research permissions and
+retains the original category without reactivating historical optional inputs.
 The ordinary-file study host also carries its explicitly selected checks into
 the later proposer feedback. Candidate input preparation owns each report's
 declared evidence closure; `check-evidence.json` qualifies original resource

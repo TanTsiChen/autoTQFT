@@ -19,7 +19,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
-from autotqft.realization.lattice_task import binding, candidate_check_subjects, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES, STANDING_CONTEXT
+from autotqft.realization.lattice_task import binding, candidate_check_subjects, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_context, REFERENCES, STANDING_CONTEXT
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -372,8 +372,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     to the numerical owner. Neither this loop nor a positive check judges phases.
     Research and conformance-check allocations bound launches, not validity.
     An optional host ``study(directory, candidate, question, checks,
-    lattice_settings=...)`` returns original numerical/comparison feedback for
-    this same decision consumer. Lattice settings stay outside blind numerical
+    lattice_context=...)`` returns original numerical/comparison feedback for
+    this same decision consumer. Standing context stays outside blind numerical
     inputs. The host cannot select another candidate or grant a physical verdict.
     An optional host receiver owns invocation recovery; its returned ``host``
     identifies the actual producing attempt. Without it, launch once and return.
@@ -447,10 +447,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             pending = (decision or {}).get('checks', [])
             if run is not None and decision is None:
                 return finish('no_decision_recorded')
-            settings = None
+            context = None
             if run is not None:
                 manifest, inputs, _ = read_task(run / 'lattice/inputs')
-                settings = task_settings(manifest, inputs)
+                context = task_context(manifest, inputs)
             action = decision['action'] if decision else 'study'
             if action == 'stop':
                 kind = decision.get('stop_kind', 'not_recorded')
@@ -581,7 +581,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                         (rechecked or not candidate_context or intent.get('revision') not in {None, 'previous'})):
                     candidate = _selected_candidate(selected, category_root)
                     files = study_handoff.candidate_inputs(candidate=candidate,
-                        checks=selected['checks'] if rechecked else (), settings=settings)
+                        checks=selected['checks'] if rechecked else (), context=context)
                 if 'resource' in intent:
                     materials.append({k: intent[k] for k in ('resource', 'sha256', 'byte_count')})
                 material_files, material_index = _research_materials(run, materials)
@@ -657,7 +657,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     directory.mkdir()
                     stage = 'prepare_repair_feedback'
                     files = study_handoff.candidate_inputs(candidate=proposal,
-                        checks=selected['checks'], settings=settings)
+                        checks=selected['checks'], context=context)
                     refs = list((decision or {}).get('sources', []))
                     if decision and 'resource' in decision:
                         refs.append({key: decision[key] for key in ('resource', 'sha256', 'byte_count')})
@@ -692,7 +692,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     return finish('candidate_ready')
                 stage = 'numerical_episode'
                 received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question,
-                    selected['checks'], lattice_settings=settings)
+                    selected['checks'], lattice_context=context)
                 studies.append(received)
                 if received['status'] != 'feedback_ready':
                     return finish(received['status'], pending_episode=received)
@@ -737,7 +737,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             stage = "prepare_check_feedback"
             task, next_run = directory / "feedback-input", directory / "feedback-run"
             files = study_handoff.candidate_inputs(candidate=proposal,
-                checks=selected['checks'], settings=settings)
+                checks=selected['checks'], context=context)
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})

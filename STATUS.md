@@ -693,8 +693,12 @@ broader #555/#426 claims remain open. The subsequent local matrix-seed method
 study passes both complete known-input consumers: each yields 27 N/F/R records,
 with adverse checks and original cold exports. It removes the selected scalar
 method's supplied root-order premise, but is not universally faster; retain it
-as optional experimental source, pending separate review/publication, not a
-maintained solver or discovery claim. See the [scoped result](docs/reports/theory-matrix-self-braiding-2026-10-27.md).
+as optional experimental source, not a maintained solver or discovery claim.
+Independent review of PR #596 identified the #598 absent-path error on sparse
+generator-square support. The repair uses returned fusion paths directly;
+56 focused controls and both the new A1 and original H27 complete
+search/native/cold consumers pass. Publication and independent review of this correction remain separate
+from integration. See the [scoped result and correction](docs/reports/theory-matrix-self-braiding-2026-10-27.md#review-correction-actual-fusion-support-598).
 Maintained mathematics, runtime, adapters and public category contracts are
 unchanged. Independent
 researchers retain their selected immutable sources; receiving this development

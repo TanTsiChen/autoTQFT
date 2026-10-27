@@ -9,6 +9,14 @@ from controls import H27_STEPS, exact, gauge, h27
 from projective_seed import projective_points, search, spectator_constraints
 
 
+def matrix_scalar(spec):
+    """Index the existing scalar control's one-dimensional fusion spaces."""
+    assert spec['indexing']=='scalar@v1'
+    return dict(spec,indexing='multiplicity@v2',
+        F={key+'|1|1|1|1':value for key,value in spec['F'].items()},
+        R={key+'|1|1':value for key,value in spec.get('R',{}).items()})
+
+
 class ProjectiveTest(unittest.TestCase):
     def test_disjoint_charts_keep_first_coordinate_zero(self):
         R,x,y = ring('x,y',QQ)
@@ -84,13 +92,83 @@ class ProjectiveTest(unittest.TestCase):
     def test_pointed_scale_order_is_derived_not_supplied(self):
         from autotqft.backends import exact_algebraic as ALG
         from autotqft.verification.category_test import c2
-        nf = c2(braided=False)
-        nf['indexing'] = 'multiplicity@v2'
-        nf['F'] = {key+'|1|1|1|1':value for key,value in nf['F'].items()}
+        nf = matrix_scalar(c2(braided=False))
         result = search(nf,'x',[])
         decode = ALG.LiteralDecoder()
         self.assertEqual({decode(c['R']['x|x|1|1|1']) for c in result['candidates']},{-1,1})
         self.assertEqual(result['statistics']['projective_directions'],1)
+
+    def test_sparse_square_reaches_nonfinite_method_result(self):
+        from autotqft.completion.representations import group_representation
+        from controls import residuals
+        from method import reconstruct_from_pairs
+        known = matrix_scalar(group_representation('dihedral',5))
+        K,N,F,R = exact(known)
+        generator,steps = 'V1',[('B','V1','V1'),('V2','V1','V1')]
+        self.assertEqual(N.get(('V1','V1','V1'),0),0)
+        seeds = {key:value for key,value in R.items() if key[:2]==(generator,generator)}
+        restored = reconstruct_from_pairs(known['labels'],known['unit'],N,F,seeds,
+                                         [generator],steps,K)
+        self.assertEqual(restored,R)
+        self.assertEqual(residuals(known,restored),
+                         [{'equations':154,'nonzero':0}]*2)
+        # A genuine local positive-dimensional locus is a method nonresult,
+        # not an absent-path error and not a category nonexistence statement.
+        with self.assertRaisesRegex(NotImplementedError,'not finite'):
+            search(dict(known,R={}),generator,steps)
+
+
+def sparse_consumer():
+    """Sparse A1 fusion support -> finite search -> full proofs and cold reads."""
+    import json
+    from pathlib import Path
+    import sys
+    import tempfile
+    import time
+    from autotqft.backends import exact_algebraic as ALG
+    from autotqft.backends.category_execution import verify_record, CategoryVerificationSession
+    from autotqft.completion.quantum_group import generate_a1
+    from seed_search_test import cold_check
+
+    began = time.monotonic()
+    known = matrix_scalar(generate_a1(4))
+    nf = dict(known,R={})
+    steps = [('2','1','1'),('3','1','2'),('4','1','3')]
+    result = search(nf,'1',steps,
+        observe=lambda event:print(json.dumps(event),file=sys.stderr,flush=True))
+    assert result['statistics']['projective_directions']==2
+    K,_,_,reference = exact(known)
+    decode = ALG.LiteralDecoder(known.get('coefficient_field'))
+    actual = [{tuple(key.split('|')[:3])+tuple(map(int,key.split('|')[3:])):
+               K.from_sympy(decode(value)) for key,value in candidate['R'].items()}
+              for candidate in result['candidates']]
+    assert reference in actual
+    opposite = {(a,b,c,i,j):K.one/reference[b,a,c,j,i] for a,b,c,i,j in reference}
+    assert opposite in actual
+    assert len({tuple(sorted(values.items())) for values in actual})==len(actual)
+    encoded = lambda spec:json.dumps(spec,ensure_ascii=False,allow_nan=False).encode()
+    parent = verify_record(encoded(nf),braided=False,new_session=False)
+    assert parent.outcome=='PROVED',parent.checks
+    with CategoryVerificationSession(new_session=False) as session:
+        records = session.verify_many([encoded(c) for c in result['candidates']],
+                                      braided=True,fusion_parent=parent)
+    checked = []
+    with tempfile.TemporaryDirectory(prefix='projective-sparse-consumer-') as temporary:
+        for ordinal,(candidate,record) in enumerate(zip(result['candidates'],records,strict=True)):
+            assert record.outcome=='PROVED' and record.scope=='NFR',record.checks
+            assert record.fusion_parent.input_bytes==parent.input_bytes
+            cold_check(record,candidate,Path(temporary)/str(ordinal))
+            checked.append(dict(branch=ordinal,checks=record.checks,
+                                original_NF_bound=True,cold_complete_equal=True))
+        adverse = deepcopy(result['candidates'][0])
+        key = '1|1|0|1|1'
+        adverse['R'][key] = ALG.serialize(2*K.from_sympy(decode(adverse['R'][key])),field=K)
+        negative = verify_record(encoded(adverse),braided=True,fusion_parent=parent,new_session=False)
+        assert negative.outcome=='DISPROVED' and 'hex' in negative.checks[-1]['detail'].lower(),negative.checks
+    return dict(scope='Known A1 level-4 sparse-fusion regression, no novelty',
+        statistics=result['statistics'],parent_checks=parent.checks,branches=checked,
+        known_and_reverse_present=True,adverse_checks=negative.checks,
+        temporary_duplicate_records_removed=True,total_seconds=time.monotonic()-began)
 
 
 def consumer(changed_basis=False):
@@ -129,8 +207,9 @@ if __name__=='__main__':
     import json
     from pathlib import Path
     import sys
-    if len(sys.argv)==3 and sys.argv[1] in ('--consumer','--changed-basis-consumer'):
-        result = consumer(changed_basis=sys.argv[1]=='--changed-basis-consumer')
+    if len(sys.argv)==3 and sys.argv[1] in ('--consumer','--changed-basis-consumer','--sparse-consumer'):
+        result = sparse_consumer() if sys.argv[1]=='--sparse-consumer' else \
+            consumer(changed_basis=sys.argv[1]=='--changed-basis-consumer')
         with Path(sys.argv[2]).open('x',encoding='utf-8') as output:
             json.dump(result,output,indent=2)
             output.write('\n')

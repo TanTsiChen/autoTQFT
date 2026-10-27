@@ -38,17 +38,16 @@ def spectator_constraints(labels, fusion, F, keys, generator, unit, domain):
     seeds = dict(zip(keys,domain.gens,strict=True))
     value = coefficients(F,seeds,unit,domain)
     equations, count = set(), 0
-    for coordinate,rows,columns,forced in reverse_composites(
+    for _,rows,columns,forced in reverse_composites(
             labels,fusion,value,domain,inputs=(generator,generator,generator)):
         entries = forced.to_list()
-        target = coordinate[-1]
-        blocks = {(f,i,j):entries[rows.index((f,1,i))][columns.index((f,1,j))]
-                  for f in labels
-                  for i in range(1,fusion.get((f,generator,target),0)+1)
-                  for j in range(1,fusion.get((generator,f,target),0)+1)}
+        # The composition owns admissible paths, including g*g support.
+        first_rows = {(f,i):a for a,(f,s,i) in enumerate(rows) if s==1}
+        first_columns = {(f,j):b for b,(f,t,j) in enumerate(columns) if t==1}
         for a,(f,s,i) in enumerate(rows):
             for b,(h,t,j) in enumerate(columns):
-                residual = entries[a][b] - (blocks[f,i,j] if f==h and s==t else domain.zero)
+                reference = entries[first_rows[f,i]][first_columns[f,j]] if f==h and s==t else domain.zero
+                residual = entries[a][b] - reference
                 if residual:
                     assert {sum(m) for m in residual} == {2}
                     equations.add(residual.monic())

@@ -114,10 +114,49 @@ agents or launch a larger known case automatically. Positive-dimensional local
 directions can occur even if the complete problem is finite: this method then
 declines rather than claiming nonexistence or complete coverage.
 
-All **55 focused tests pass** in 51.395 seconds. They cover disjoint charts, vanishing first entries, exact roots
+The initial **55 focused tests pass** in 51.395 seconds. They cover disjoint charts, vanishing first entries, exact roots
 over rational and algebraic fields, nilpotents, empty loci, unresolved later
 charts, nonhomogeneous refusal, matrix multiplicity, independent scaling and
 the scalar limit. No live-agent or full release qualification was run.
+
+## Review correction: actual fusion support (#598)
+
+The two independent [PR #596 reviews](https://github.com/TanTsiChen/autoTQFT/pull/596)
+identify one confirmed defect, tracked in [#598](https://github.com/TanTsiChen/autoTQFT/issues/598).
+The spectator lookup re-derived intermediate labels from their fusion with
+the generator, without requiring that they occur in the generator square.
+Existing dihedral-5 and A1 level-4 inputs therefore raised absent-path errors.
+Both new controls reproduce the failure on `05d0868bb` before this correction;
+the existing pair-seed reconstruction already accepts the dihedral input.
+
+Use the composition's returned row/column paths as the single support owner.
+The correction indexes the first spectator copy from those paths and still
+checks every actual matrix entry. It adds no category-family exception, skipped
+equation, fallback solver or acceptance shortcut. The adjacent pair and scalar
+reconstruction paths validate their summands; reverse-hexagon composition uses
+returned paths, and the maintained hexagon sums include the generator-square
+fusion coefficient. This audit found no second instance of the same defect.
+
+The corrected **56 focused tests pass in 50.440 seconds**. Dihedral-5 now reaches
+the intended positive-dimensional method nonresult: it does not claim that a
+category or braiding is absent. The new A1 level-4 full consumer starts from NF
+alone, obtains two finite projective directions and four distinct complete R
+tables, including the reference and reverse braidings. The independent native
+verifier proves NF and all four NFR records; original-NF binding, complete cold
+exports and an adverse hexagon rejection pass. Search takes 7.821 seconds and
+the complete consumer takes 67.870 seconds in this observation. These are known
+controls, not new categories or an equivalence/classification result.
+
+Exact before/after comparison also preserves all 81 spectator entries and the
+same set of 72 necessary polynomials on both original and changed H27 bases.
+The original-basis complete H27 replay passes in 200.157 seconds: all 27 complete
+candidate tables equal the scalar reference set, native NF/NFR checks and
+original cold exports pass, and adverse R is disproved. The new search takes
+75.486 seconds and the scalar reference takes 48.834 seconds in that replay;
+this repair is not a speedup claim.
+The changed-basis whole consumer is not rerun for this support correction;
+its original qualification above is retained, with the exact local comparison
+and focused changed-basis controls. No live-agent or full release suite is run.
 
 ## Reproduction and retention
 
@@ -133,11 +172,13 @@ PYTHONPATH=prototype:docs/reports/evidence/generator-braiding-2026-10-22 \
 ```
 
 Use `--changed-basis-consumer` with another fresh receipt for the second full
-control. Temporary proof copies are removed by the existing consumer, including
+control, or `--sparse-consumer` for the complete A1 support regression.
+Temporary proof copies are removed by the consumers, including
 on failure. Source and the small scientific receipts remain recoverable; no new
 environment, expanded checkout, model run or scheduler task is needed.
-The two retained receipts total 63,442 bytes, outside the checkout; this unit
-does not duplicate a category DB or retain another native environment.
+The initial two retained receipts total 63,442 bytes; the two repair receipts
+add 38,754 bytes outside the checkout. This unit does not duplicate a category
+DB or retain another native environment.
 
 This unit ends at its actual capability and cost result. It does not turn the
 method into a default solver or make the next larger case a release obligation.

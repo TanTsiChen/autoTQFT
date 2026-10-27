@@ -66,6 +66,15 @@ repeat a completed calculation or change its scientific outcome.
 No network, child process, host-file access, numerical job submission, other
 role or upstream writer is available. Programs remain quarantined data.
 
+Exact algebra can be expensive even for small inputs. Choose the method and
+precision for the selected claim; a confined timeout leaves that calculation
+unfinished, not disproved. Do not ask an outer shell to bypass this role's
+grants or relabel a proof-only calculation as blind numerical research. Explain
+the missing evidence in the scoped report so the caller can choose further
+research. Applicable completed checks may already answer the claim; retaining
+an earlier unfinished attempt does not make finishing it an additional proof
+obligation. Preserve the actual premises, coverage and independence of each.
+
 For a supplied or draft `lattice-model@v2`, `action` uses the existing physical
 interpreter on your selected product `states`, using zero-based finite local
 basis indices in the model's reference factor order. Unbounded general-boson

@@ -1,4 +1,5 @@
 """Native allocation controls for selected-operation estimates; no resource gates."""
+from contextlib import nullcontext
 from pathlib import Path
 import gc
 import json
@@ -6,6 +7,7 @@ import tempfile
 import tracemalloc
 import unittest
 import warnings
+import weakref
 from unittest.mock import patch
 
 import numpy as np
@@ -42,6 +44,47 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_moment_planning_releases_mpo_without_cyclic_collection(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.hamiltonian_test import chain
+        model, terms = hamiltonian.mpo(interpret(chain('hardcore_boson', 6)),
+                                       charges=[[0, 1]]*6, return_terms=True)
+        state = MPS.from_product_state(model.H_MPO.sites, ['1', '0']*3,
+                                      dtype=np.float64, unit_cell_width=1)
+
+        def broken_finish(*args, **kwargs):
+            raise RuntimeError('report failed')
+
+        def plan(cross, failed):
+            mpo = model.H_MPO.copy()
+            reference = weakref.ref(mpo)
+            failure = patch.object(r, '_finish', broken_finish) if failed else nullcontext()
+            with failure:
+                try:
+                    if cross:
+                        r.local_second_moment_requirements(state, mpo, state, terms)
+                    else:
+                        r.local_variance_requirements(state, mpo, terms)
+                    self.assertFalse(failed)
+                except RuntimeError as error:
+                    self.assertTrue(failed)
+                    self.assertEqual(str(error), 'report failed')
+            return reference
+
+        enabled = gc.isenabled()
+        gc.disable()
+        try:
+            for cross in (False, True):
+                for failed in (False, True):
+                    for call in range(3):
+                        with self.subTest(cross=cross, failed=failed, call=call):
+                            reference = plan(cross, failed)
+                            self.assertIsNone(reference())
+        finally:
+            if enabled:
+                gc.enable()
+
     def test_cross_moment_right_update_with_unequal_mpo_cuts(self):
         from tenpy.networks.site import Site
         from tenpy.networks.mpo import MPOGraph

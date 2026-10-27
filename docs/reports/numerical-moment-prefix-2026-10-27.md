@@ -45,9 +45,44 @@ in that comparison. This trades some of the possible speedup for lower memory
 occupation without changing the scientific calculation. Merely changing the
 local operator contraction order gave only about 2–5% whole-call improvement.
 
+## Review correction: completed-operation lifetimes
+
+Independent review of `520217083` found a reference cycle in the nested
+recursive traversal. The function captured itself and the native environment,
+so returning a scalar result did not release the completed MPO cache. The
+memory estimate's corresponding traversal also captured itself and retained
+the supplied MPO and metadata. Native tensor contractions and numerical values
+were correct; serial workspace reuse was not.
+
+A separate 10-site complex hard-core-boson cross-moment probe confirmed this
+with ordinary Python garbage collection enabled. Six serial calls left one or
+two completed environments alive, each holding 103,200 bytes of cached arrays;
+the original unshared implementation left none. The benchmark's previous
+intervening `gc.collect()` hid this lifetime difference.
+
+Both traversals now pass the recursive callable as a stack argument instead
+of capturing themselves. This removes the ownership cycle without changing
+contraction order, formulas, truncation, precision or memory allowances. Normal
+returns and handled exceptions release the operation-owned references. As
+usual, a caller retaining an exception traceback retains its referenced frames;
+the failure controls handle and release that traceback before checking lifetime.
+
+Two new regression tests cover 24 subcases: repeated variance and cross-moment
+calls, their planning calls, and exceptional exits. Automatic cyclic collection
+is disabled in these controls, so it cannot conceal retained objects. Every
+subcase fails on the reviewed implementation and passes after correction.
+The independent six-call probe with ordinary GC also leaves zero completed
+environments after every corrected call, with identical matrix elements.
+
+The public benchmark now measures three consecutive calls per allocation trace
+and performs no intervening manual collection. This checks the claimed serial
+workspace boundary rather than assuming that the previous call was released.
+These lifetime checks concern live buffers, not immediate return of allocator
+pages to the operating system.
+
 ## Physical and consumer controls
 
-The 49 moment/memory tests and five retained low-space quality controls pass.
+The 51 moment/memory tests and five retained low-space quality controls pass.
 They include independent physical matrices and full residual vectors, native
 variance, real and complex spin/boson/fermion operators, U(1), parity and
 multiple charges, distinct sectors, unequal state ranks/norms/phases, constant
@@ -78,22 +113,23 @@ come from the named input; only the shape is changed.
 
 Each time is the median of three complete calls in alternating order with one
 library thread, using TeNPy 1.1.1, Python 3.12.13, NumPy 2.5.1 and SciPy 1.18.0
-on arm64. A separate invocation measures `tracemalloc` allocation and
-the metadata estimate. Allocation is not total process RSS. The estimate uses
+on arm64. A separate trace measures `tracemalloc` allocation over three serial
+calls, alongside the metadata estimate. No manual garbage collection separates
+calls. Allocation is not total process RSS. The estimate uses
 `runtime_bytes=0` to compare tensor occupation, includes the existing allocator
 headroom, and covers the traced peak plus retained input payload in every row.
 
 | Input / geometry / population | Actual bond | Base → shared time (s) | Speedup | Base → shared traced peak (MiB) | Shared estimate (MiB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 210 kagome, 2×3 cells = 18 spins, 9 up | 64 | 1.230 → 0.563 | 2.19× | 9.88 → 10.38 | 15.82 |
-| Same | 128 | 1.827 → 0.806 | 2.27× | 26.16 → 27.78 | 45.67 |
-| Same | 512 | 4.393 → 1.714 | 2.56× | 113.31 → 132.07 | 216.01 |
-| 104 checkerboard HCB, 3×3 cells = 18 sites, 6 particles | 64 | 1.211 → 0.525 | 2.31× | 8.95 → 9.61 | 14.13 |
-| Same | 128 | 1.688 → 0.694 | 2.43× | 23.20 → 24.92 | 40.56 |
-| Same; requested cap 256 | 176 | 2.028 → 0.815 | 2.49× | 33.28 → 36.48 | 59.99 |
-| 103 honeycomb fermion, 3×3 cells = 18 sites, 6 particles | 64 | 1.453 → 0.525 | 2.77× | 11.22 → 10.75 | 17.68 |
-| Same | 128 | 2.190 → 0.774 | 2.83× | 30.62 → 30.67 | 52.94 |
-| Same; requested cap 256 | 176 | 2.826 → 0.964 | 2.93× | 44.49 → 46.06 | 78.30 |
+| 210 kagome, 2×3 cells = 18 spins, 9 up | 64 | 1.304 → 0.624 | 2.09× | 9.83 → 10.36 | 15.82 |
+| Same | 128 | 1.935 → 0.810 | 2.39× | 26.11 → 27.76 | 45.67 |
+| Same | 512 | 4.520 → 1.758 | 2.57× | 113.27 → 132.05 | 216.01 |
+| 104 checkerboard HCB, 3×3 cells = 18 sites, 6 particles | 64 | 1.296 → 0.559 | 2.32× | 8.90 → 9.59 | 14.13 |
+| Same | 128 | 1.813 → 0.725 | 2.50× | 23.15 → 24.90 | 40.56 |
+| Same; requested cap 256 | 176 | 2.075 → 0.840 | 2.47× | 33.24 → 36.46 | 59.98 |
+| 103 honeycomb fermion, 3×3 cells = 18 sites, 6 particles | 64 | 1.499 → 0.546 | 2.75× | 11.12 → 10.73 | 17.68 |
+| Same | 128 | 2.303 → 0.796 | 2.89× | 30.52 → 30.65 | 52.94 |
+| Same; requested cap 256 | 176 | 2.843 → 0.983 | 2.89× | 44.39 → 46.04 | 78.29 |
 
 For these nine controls the new and baseline variances are identical. Their
 absolute differences from the independent vector reference are at most

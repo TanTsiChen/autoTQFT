@@ -88,7 +88,9 @@ def _products(environment, roots, scalars, count, observe):
             b = npc.tensordot(b, mpo.sites[i].get_op(name), axes=('p*', 'p'))
         return npc.tensordot(b, prefix, axes=(['p*', 'vL*'], ['p', 'vR*']))
 
-    def walk(i, left, node):
+    # Pass recursion on the stack: capturing walk itself would retain the
+    # native environment in a closure cycle after this operation returns.
+    def walk(recurse, i, left, node):
         while True:
             if node.ends:
                 # Join A-form left and B-form right through native Schmidt data.
@@ -104,14 +106,14 @@ def _products(environment, roots, scalars, count, observe):
             # Keep the smaller completed prefix across branches, not a tensor
             # with an extra physical leg. Recompute that one site's work.
             for name, child in children[:-1]:
-                walk(i+1, step(i, left, name), child)
+                recurse(recurse, i+1, step(i, left, name), child)
             name, node = children[-1]
             left = step(i, left, name)
             i += 1
 
     observe('term_start', completed=0, total=count)
     for first, node in roots.items():
-        walk(first, environment.get_LP(first), node)
+        walk(walk, first, environment.get_LP(first), node)
     if scalars:
         record(scalars, environment.full_contraction(0))
     return values

@@ -4,7 +4,6 @@ These are represented-state contraction controls, not ground-state studies.
 Thread configuration belongs to the invoking environment, before these imports.
 """
 import argparse
-import gc
 import importlib.util
 import json
 from pathlib import Path
@@ -65,7 +64,6 @@ def run(source, case, bonds):
         times, readings = {name: [] for name in methods}, {}
         for repeat in range(3):
             for name in (('base', 'shared') if repeat % 2 == 0 else ('shared', 'base')):
-                gc.collect()
                 start = time.perf_counter()
                 readings[name] = methods[name].variance(state, native.H_MPO, terms)
                 times[name].append(time.perf_counter()-start)
@@ -77,10 +75,13 @@ def run(source, case, bonds):
             estimate = planner.local_variance_requirements(
                 state, native.H_MPO, terms, runtime_bytes=0)
             planning = time.perf_counter()-start
-            gc.collect()
             tracemalloc.start()
             try:
-                value = methods[name].variance(state, native.H_MPO, terms)
+                # Serial consumers must release each completed workspace;
+                # intervening gc.collect() would hide retained environments.
+                for _ in range(3):
+                    value = methods[name].variance(state, native.H_MPO, terms)
+                    assert abs(value['variance']-reference) < 2e-10
                 peak = tracemalloc.get_traced_memory()[1]
             finally:
                 tracemalloc.stop()
@@ -88,7 +89,7 @@ def run(source, case, bonds):
             assert signature(state) == before
             assert peak+estimate['resident_bytes'] <= estimate['estimated_peak_bytes']
             allocations[name] = {'traced_peak_bytes': peak, 'estimate': estimate,
-                                 'planning_seconds': planning}
+                                 'planning_seconds': planning, 'serial_calls': 3}
         yield {'case': relative, 'shape': shape, 'sites': length,
                'population': population, 'bond_limit': cap, 'bond': max(state.chi),
                'mpo_bond': max(native.H_MPO.chi), 'reference_variance': reference,

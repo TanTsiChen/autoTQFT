@@ -990,7 +990,9 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
     roots, _, sites, support = mps_moments.product_prefixes(terms, length)
     work, last_lp, first_rp = update_peak, max(roots, default=0), length
 
-    def visit(i, node, shift, working_dtype, held):
+    # As in the contraction, recursion must not close over itself and retain
+    # the supplied MPO and charge-layout caches after planning has returned.
+    def visit(recurse, i, node, shift, working_dtype, held):
         nonlocal work, first_rp, dtype
         while True:
             scale = working_dtype.itemsize//item
@@ -1023,11 +1025,11 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
                 if position < len(children)-1:
                     # Only the parent's completed input persists during this
                     # branch. The final child replaces it iteratively.
-                    visit(i+1,child,next_shift,next_dtype,held+before)
+                    recurse(recurse,i+1,child,next_shift,next_dtype,held+before)
             i, node, shift, working_dtype = i+1,child,next_shift,next_dtype
 
     for first, node in roots.items():
-        visit(first,node,zero,base_dtype,0)
+        visit(visit,first,node,zero,base_dtype,0)
     cache = sum(left[:last_lp+1])+sum(right[first_rp:])
     # The final scalar insertion uses a native full contraction without storing
     # its intermediate environments; the completed energy stage is released.

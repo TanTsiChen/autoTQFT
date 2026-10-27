@@ -4422,10 +4422,16 @@ def construct(p):
             # A real retained negative for rank two cannot refute rank three.
             other = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1,
                                                  "parameters": [{"n": 3, "k": 1}]})
-            with patch.object(VALIDATE.VERIFICATION.PROCESS, "capture_process",
-                              return_value=subprocess.CompletedProcess([], 0, execution.raw, b"")):
+            def return_other_proof(_process, document, **_options):
+                path = Path(document["path"])
+                self.assertNotEqual((path / "input-0.json").read_bytes(), execution.input_bytes)
+                (path / "record-0.json").write_bytes(execution.raw)
+                return {"completed": 1}
+            with patch.object(VALIDATE.VERIFICATION._LineWorker, "request",
+                              autospec=True, side_effect=return_other_proof) as returned:
                 unbound = _call(worker, "validate", {
                     "candidate_record_id": other["candidates"][0]["candidate_record_id"]})
+            returned.assert_called_once()
             self.assertEqual(unbound["outcome"], "unresolved")
             self.assertIsNone(unbound["verification_outcome"])
             self.assertIsNone(unbound["complete_verification_root"])

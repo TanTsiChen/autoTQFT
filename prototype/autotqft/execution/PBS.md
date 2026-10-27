@@ -113,9 +113,14 @@ list uses only the writable workspace and configured runtime. Omission retains
 all read grants, including for existing callers. Other history stays available
 through `research_read`; selecting command inputs grants no additional access.
 Selection checks a symlink's resolved target against those grants. Linux
-commands retain the selected file or directory alias in their namespace,
-without mounting its unselected parent directory. The resolved target remains
-the required input; a missing selected target is still an execution error.
+commands retain the selected pathname's traversal entries, including intermediate
+links and ordinary directories used before `..`. Link contents are captured when
+building the command; entries already supplied by a selected directory or the
+workspace keep their mounted form. Other existing traversal directories are
+created empty, without mounting their contents. This follows explicitly selected
+paths, not every link inside a selected directory or a script's inferred inputs.
+The resolved data target remains a required mount; missing data or missing
+traversal components are not repaired by granting more inputs.
 The selected paths are part of the original command, so repeating a job with
 a different effective selection refuses reuse rather than changing it.
 

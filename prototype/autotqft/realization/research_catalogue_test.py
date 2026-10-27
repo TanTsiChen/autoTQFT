@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -64,6 +65,37 @@ class ResearchCatalogueTest(unittest.TestCase):
             imported = catalogue.ingest(Path(td)/'copy.sqlite',
                 [{k:v for k,v in r.items() if k!='id'} for r in value['records']], coverage={'selection':'exported snapshot'})
             self.assertEqual(imported['added'], len(value['records']))
+
+    def test_imported_literature_reopens_inputs_at_its_declared_revision(self):
+        raw = (REPO/'harness/benchmarks/numerical/literature-assets/catalogue.json').read_bytes()
+        original = json.loads(raw)
+        producer = self.root/'literature.json'
+        producer.write_bytes(raw)
+        receiving.import_manifest(self.db, {'sources': [
+            {'kind':'literature', 'source':'reviewed-literature', 'path':str(producer)}]})
+        models = [r for r in catalogue.snapshot(self.db)['records'] if r['kind']=='model']
+        self.assertEqual(len(models), len(original['models']))
+        for model in models:
+            self.assertEqual(model['data']['physical_input_source_commit'], original['source_commit'])
+            self.assertEqual(model['data']['scientific_status'], 'source_claims_only')
+            self.assertEqual(model['data']['novelty_assessment'], 'not_assessed')
+        selected = next(r for r in models if r['scope']['case_alias']=='case-503')
+        value = catalogue.snapshot(self.db, selected=[selected['id']])
+        producer.unlink()
+        self.db.unlink()
+        worker, _, resource = self.worker('literature-source', value)
+        found = worker.dispatch('lattice-proposal.catalogue',
+            {'resource':'inputs/'+resource, 'kind':'model', 'query':'case-503'})
+        self.assertEqual(found['total'], 1)
+        read = worker.dispatch('lattice-proposal.read',
+            {'resource':'inputs/'+resource, 'json_path':found['matches'][0]['json_path']})
+        received = json.loads(read['text'])
+        self.assertEqual(received, selected)
+        revision = received['data']['physical_input_source_commit']
+        for name in ('model', 'physical_conditions'):
+            physical = received['data']['literature_model']['input'][name]
+            reopened = subprocess.check_output(['git', 'show', revision+':'+physical['path']], cwd=REPO)
+            self.assertEqual(binding(reopened)['sha256'], physical['sha256'])
 
     def test_actual_worker_queries_proposes_cold_reopens_and_writes_back(self):
         value = self.initial()

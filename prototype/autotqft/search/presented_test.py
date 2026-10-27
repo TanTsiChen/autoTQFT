@@ -154,7 +154,7 @@ class ConstructedWitnessConsumerTest(unittest.TestCase):
                                for name, raw in proof.witnesses.items()}})
                         feedback = category_handoff.inspect_category_run(root)
                         self.assertEqual(feedback["complete_category_input_ordinals"], [1])
-                        self.assertEqual(category_handoff.select_category(category_run=root, validation=1)[1], proof_root)
+                        self.assertEqual(category_handoff.select_category(category_run=root, validation=1)[1], proof_root.resolve())
                         profile = "braided_fusion_category" if braided else "fusion_category"
                         VALIDATE._matrix_parent(root, candidate, validation, profile)
                         files = verbs._input_files(worker, {"parent.json": inspected["result_reference"]["artifact_id"]})

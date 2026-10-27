@@ -78,6 +78,68 @@ function _a1_fuses(level, left, right, target)
     lower <= target <= upper && iseven(target - lower)
 end
 
+@testset "contained coordinates avoid factoring without losing field extensions" begin
+    CF=Verify.CoefficientFields
+    Q=Verify.QQBAR
+    P,t=Verify.Nemo.polynomial_ring(Verify.Nemo.QQ,"t")
+    inputs=[sqrt(Q(2)),1+3sqrt(Q(2)),sqrt(Q(3)),sqrt(Q(2))+sqrt(Q(3)),
+            sqrt(Q(6)),sqrt(Q(5)),sqrt(Q(2))+sqrt(Q(3))+sqrt(Q(5))]
+    original=deepcopy(inputs)
+    for (descriptor,keep_relative) in ((false,false),(true,false),(false,true))
+        events=[]
+        observe(args...;kwargs...)=push!(events,(args,kwargs))
+        home=CF.relative_coefficient_home(inputs;descriptor=descriptor,
+            keep_relative=keep_relative,progress=observe)
+        @test Verify.Hecke.absolute_degree(home.field)==8
+        @test !(home.embedding_root isa NamedTuple)
+        @test Verify.Hecke.is_defining_polynomial_nice(home.field)
+        @test CF.is_faithful_embedding(home.field,home.embedding_root)
+        @test all(home.image_equals(home.val2field[v],v) for v in inputs)
+        @test any(e->e[1][1]=="COEFFICIENT_HOME_RELATIVE_MERGE" &&
+            occursin("coordinate_recognition=true",string(get(e[2],:message,""))),events)
+        @test count(e->e[1][1]=="COEFFICIENT_HOME_RELATIVE_EXTENSION" &&
+            e[1][end]=="STARTED",events)==2
+        @test (home.descriptor===nothing)==!descriptor
+        # Encoding/decoding the existing witness must preserve every value and
+        # its embedding after the primitive field changes twice.
+        encoded=CF.coefficient_home_coordinates(home;encode_scalar=Verify.Exact.serialize_qqbar)
+        reopened=CF.coefficient_home_from_coordinates(encoded;decode_scalar=Verify.SpecIO.rebuild_exact)
+        @test all(reopened.image_equals(reopened.val2field[v],v) for v in inputs)
+    end
+    @test inputs==original
+    scaled=[v/7 for v in inputs]
+    relative=CF.relative_coefficient_home(scaled;descriptor=false,keep_relative=true)
+    @test relative.embedding_root isa NamedTuple
+    @test all(relative.image_equals(relative.val2field[v],v) for v in scaled)
+    home=CF.relative_coefficient_home(inputs;descriptor=false,
+        progress=(args...;kwargs...)->error("observer cannot decide membership"))
+    @test all(home.image_equals(home.val2field[v],v) for v in inputs)
+
+    # Equal minimal-polynomial degrees do not imply membership. A nonreal
+    # conjugate of a real cubic generator still requires the exact extension.
+    roots=Verify.Nemo.roots(Q,t^3-2)
+    real_root=only(filter(isreal,roots))
+    nonreal_root=first(filter(v->!isreal(v),roots))
+    inputs=[real_root,nonreal_root,1+real_root+nonreal_root]
+    home=CF.relative_coefficient_home(inputs;descriptor=false)
+    @test Verify.Nemo.degree(home.field)==6
+    @test all(home.image_equals(home.val2field[v],v) for v in inputs)
+
+    # Legal coefficients can exceed the bounded LLL rounding precision. A
+    # target or basis precision miss must retain exact factorization, not turn
+    # a complete supplied alphabet into an operational failure.
+    for exponent in (300,3000)
+        inputs=[sqrt(Q(2)),Q(Verify.Nemo.ZZ(10)^exponent)+sqrt(Q(2))]
+        home=CF.relative_coefficient_home(inputs;descriptor=false)
+        @test all(home.image_equals(home.val2field[v],v) for v in inputs)
+    end
+    C=Verify.Nemo.AcbField(576;cached=false)
+    large=C(Q(Verify.Nemo.ZZ(10)^300)+sqrt(Q(2)))
+    @test CF._reduced_basis_lattice([C(1),large],256)===nothing
+    reduced=CF._reduced_basis_lattice([C(1),C(sqrt(Q(2)))],256)
+    @test CF._adjoined_basis_relation(reduced,large,256)===nothing
+end
+
 @testset "exact verifier progress is exact and verdict-inert" begin
     @test Verify.SpecIO.parse_exact_json("{\"a\":1}") == Dict("a" => 1)
     for bytes in ("{\"a\":1,\"a\":2}", "{\"a\":{\"x\":1,\"x\":2}}", "{")
@@ -648,25 +710,28 @@ end
     @test_throws ErrorException supplied.image_equals(
         changed_image.values[nonreal/7],nonreal/7)
     # Two independent quadratic extensions do not fit the proposed sector.
-    # The general construction and its nonintegral-field reduction remain
-    # executable; neither a recognition miss nor observation is a verdict.
+    # The general construction retains its final relative extension instead
+    # of forcing a tall absolute primitive through presentation reduction.
+    # The explicit absolute-home reduction remains tested above. Neither a
+    # recognition miss nor observation is a verdict.
     fallback_values=Dict(:control=>Dict(i=>sqrt(Verify.QQb(n))/7
         for (i,n) in enumerate((2,3,5))))
     fallback_events=Any[]
     for observer in (event->push!(fallback_events,event),
                      _event->error("broken fallback observer"))
         image=Verify._matrix_coefficient_image(fallback_values;progress=observer)
-        @test Verify.Nemo.degree(image.field)==8
-        @test Verify.Hecke.is_defining_polynomial_nice(image.field)
+        @test Verify.Hecke.absolute_degree(image.field)==8
+        @test image.embedding_root isa NamedTuple
         for (value,coordinate) in image.values
             @test CF.embedded_value_equals(image.field,image.embedding_root,coordinate,value)
         end
         @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
     end
-    for phase in ("MATRIX_FIELD_PRESENTATION_REDUCTION","MATRIX_REDUCED_EMBEDDING_REPLAY")
+    for phase in ("COEFFICIENT_HOME_EMBEDDING_REPLAY","MATRIX_COEFFICIENT_IMAGE_REPLAY")
         @test any(event.phase==phase && event.state=="STARTED" for event in fallback_events)
         @test any(event.phase==phase && event.state=="RETURNED" for event in fallback_events)
     end
+    @test !any(event.phase=="MATRIX_FIELD_PRESENTATION_REDUCTION" for event in fallback_events)
 
     for literal in (repeated_literal, algebraic_literal)
         reader = Verify.ExactValueDecoder()

@@ -3,7 +3,9 @@
 25 October 2026; receiving completed 26 October. This is a bounded experimental
 method study with two complete verified N/F/R presentations, **not a new
 category or maintained solver adoption**.
-It changes no verifier, constructor, host, scheduler or downstream contract.
+The original method study changes no maintained verifier, constructor, host,
+scheduler or downstream contract. The later bounded verifier follow-through
+is reported separately below.
 
 ## Question and method
 
@@ -255,6 +257,210 @@ that already-qualified supplied-coordinate path is established. Temporary
 regression products are disposed after receiving; original research evidence
 is unchanged.
 
-The full A2 default-discovery problem remains open under #574. This repair
+At this earlier checkpoint the full A2 default-discovery problem remained open
+under #574. The conjugation repair
 removes a demonstrated unnecessary requirement; it does not promise general
 field-discovery efficiency, close #426 or reopen theory reconstruction.
+
+## Default joint-field receiving — 26 October
+
+The next bounded #574 unit targets the actual no-coordinate caller, not another
+classification of this known category. On base `0aeae8bae`, the first candidate
+still has no verdict after a 300-second diagnostic window: only 86/749 merges
+have returned, at degree 64, before either hexagon. The bounded observation is
+`UNRESOLVED`, not a mathematical negative or a new runtime deadline policy.
+The earlier 18.5-minute incomplete run used the pre-#590 alphabet, so its timing
+is historical context, not an identical-source before/after ratio.
+
+The single existing `CoefficientFields` owner now tries its qualified exact
+coordinate recognizer before an **uncached** factorization. It maintains the
+short extension-product basis: if B is a Q-basis of K and beta has degree d
+over K, the products B*beta^j for 0<=j<d form a Q-basis of K(beta). Every hit
+requires exact embedded equality; a miss keeps the original factorization and
+extension. Existing same-polynomial reuse still takes precedence. The numeric
+basis, LLL proposal and precision ladder never prove nonmembership.
+
+The existing `keep_relative` selection also retains the last general relative
+extension when its absolute presentation would require reduction. Already
+suitable absolute presentations stay unchanged, including their read-only
+parallel arithmetic; Hecke relative arithmetic retains its existing serial
+safety boundary. Transport uses the same exact field isomorphism. Its primitive-power
+images are computed once, then rational-linear combinations transport each
+coefficient. Faithfulness and every original input image remain checked.
+No new public selector, family route, equation shortcut, persistent cache,
+source lock, record format or shared-runtime responsibility is introduced.
+
+This combination is necessary for the measured result. A primitive-power
+recognizer missed expensively and was rejected. Short-basis recognition alone
+reached all merges but then stalled in absolute-field simplification; repeated
+per-coefficient homomorphism evaluation was also too costly. Those unfinished
+diagnostics produced no category verdict and are not presented as speedups.
+
+The unchanged [complete receiving driver](evidence/generator-braiding-2026-10-22/two_channel_consumer.py),
+using the original NF proof **without supplied coordinates**, now completes:
+
+| Call | Outcome | Elapsed through retention |
+| --- | --- | --- |
+| Original generated braiding | PROVED; all 18,720 hexagon predicates | 271.546 s |
+| Opposite generated braiding | PROVED; all 18,720 hexagon predicates | 269.560 s |
+| Correctly shaped nonzero wrong R | DISPROVED by a hexagon | 205.076 s |
+
+The [complete receipt](evidence/generator-braiding-2026-10-22/two_channel_default_receiving.json)
+covers all four retained records, original-parent binding, unchanged complete
+input and cold export with subprocess creation forbidden. Total elapsed time is
+746.434 seconds, excluding the previously proved NF and candidate generation.
+The first preparation completes 749 merges in about 115 seconds: 745 exact
+recognition hits and four genuine extensions. Final linear transport takes
+21.715 seconds; its 756 actual coefficient images replay in 0.419 seconds.
+Field inverses remain expensive. The already-qualified supplied-coordinate
+route is still substantially faster; this is not a claim that discovery now
+matches an explicit arithmetic proposal or is uniformly efficient.
+
+A contrasting complete Rep(Aff1(F7)) call has rank 7, multiplicity 5, 1,776 F
+and 66 nonunit R entries. On the same input and environment, original-source
+and trial verification/retention/cold export take 22.323 and 22.842 seconds.
+Both check all 75,511 pentagon and 3,986 hexagon predicates and retain their
+actual executed source. This establishes no speedup for that input. These are
+single local caller observations under concurrent development load, not an
+isolated benchmark or a universal performance claim.
+
+Further adverse qualification found a precision-boundary defect before
+publication: a legal coefficient `10^300 + sqrt(2)` could make a low-precision
+LLL proposal throw instead of falling back. Basis/target rounding uncertainty
+now returns a recognition miss; higher feasible precisions and exact
+factorization remain available. The original LLL fallback uses the same
+rounding precondition, so impossible precisions are skipped there too. Actual
+implementation errors still propagate. Exact controls include both `10^300`
+and `10^3000`, true extensions, nonreal cubic conjugates, wrong embeddings,
+coordinate round trips, observer failures and unchanged source inputs.
+
+After the rounding correction and suitable-absolute-presentation control,
+43,097 progress/arithmetic assertions and all 6,867 matrix assertions pass,
+including a four-thread matrix-suite run. Three public native
+parent/witness/genuine-multiplicity tests pass on the final implementation in
+220.591 seconds without skips. The measured three-call receipt above precedes
+the rounding-miss correction and suitable-absolute-presentation refinement;
+its successful A2 arithmetic path is unchanged. A separate actual receiving after
+the rounding correction proves the same complete candidate and cold exports
+in 264.732 seconds. The final presentation-selection implementation repeats
+that complete public caller in 270.618 seconds: all 18,720 hexagon predicates,
+the original NF/input, empty supplied-witness set and native-forbidden cold
+exports pass. No new category, identity, novelty, model-cost
+improvement or release-wide acceptance follows from these checks. Independent
+review/publication remain separate; this does not reopen theory reconstruction
+or extend the concluded known-category search.
+
+Shared main `b79221b842895ea486832ab97d0d06d890774ec8` is received before
+publication. Its #577 numerical-follow-up delivery changes no theory
+mathematics, verification, evidence or native backend source. The accepted
+main ledger prefix and all four local theory events are preserved; this
+theory increment neither modifies nor qualifies the numerical delivery.
+
+## Qualification repair — 27 October
+
+The two independent [PR #602](https://github.com/TanTsiChen/autoTQFT/pull/602)
+reviews identify the same real [#603](https://github.com/TanTsiChen/autoTQFT/issues/603)
+regression: the existing exact-core gate assumed that contained seventh roots
+always pass through factorization. Exact recognition changes its
+factorization/reuse/selection counts from 3/3/6 to 1/0/1. Its injected mismatched
+minimal polynomial also stops reaching factor selection. The original gate
+fails as reported; the earlier focused suites and common publication gate did
+not qualify this affected test. Omitting that check was a qualification gap.
+
+The public value routes compute aligned minimal polynomials themselves. The
+private ordered helper reuses that work; its polynomial list is not an external
+arithmetic witness. Recognition still checks the exact original algebraic
+value. Supplied polynomial, embedding and coordinate proposals have a separate
+public checking boundary. No incorrect category verdict was demonstrated by
+the old private-helper negative case. Restoring an artificial factorization or
+adding repeated polynomial validation would confuse these responsibilities.
+
+The existing gate now tests them separately:
+
+- **Recognition:** the public seventh-root/extension call checks exact images,
+  altered-coordinate rejection, descriptor replay and observer independence.
+- **Fallback and cache lifetime:** four conjugates of one shifted quartic occur
+  on both sides of a genuine degree-4 to degree-8 extension. Their exact
+  translation by `2^2200` exceeds the bounded recognition precision, exercising
+  actual factorization, reuse and invalidation without mocks, route switches,
+  duplicate inputs or false minimal polynomials. Every image is checked.
+- **Untrusted witnesses:** the public explicit-field constructor rejects wrong
+  polynomials, roots, base embeddings and coordinates; the factor-selection
+  owner separately rejects a factor set without the requested embedded value.
+
+These three groups pass 28, 22 and 6 assertions. The fallback group takes about
+four seconds. A separate in-memory fault injection removes only cache clearing:
+the unchanged new fallback test detects stale-field reuse (three failures and
+four errors); the actual source passes. Committed implementation bytes are not
+mutated by that probe. The unmodified `prototype/jl/gate_test.jl` invocation and
+`scripts/check_environment.py theory` both pass after the repair. Production
+mathematical behavior is unchanged; the only production-source edit is a
+comment clarifying the internal-work versus supplied-witness boundary.
+
+The broader `--theory` run also found a distinct, pre-existing qualification
+defect, [#604](https://github.com/TanTsiChen/autoTQFT/issues/604). The constructed
+witness consumer compared a resolved proof path with its unresolved temporary
+alias. On macOS this fails all six NF/NFR and omitted/null/supplied-witness cases
+despite successful proof and input reading. A separate actual-native run with
+the original `b79221b84` batch sources reproduces the same assertion; the Python
+consumer and receiving owners are unchanged. The fixture now compares the
+expected resolved path, consistent with the adjacent receiving tests. No
+receiver, temporary-directory policy or category behavior changes.
+
+The presented-consumer rerun passes 39 tests, including all six repaired witness
+cases, with one explicitly optional native control skipped. All 91 core, batch,
+CLI and property tests pass without skips. The next selection exposes another pre-existing
+fixture defect, [#605](https://github.com/TanTsiChen/autoTQFT/issues/605): the method
+revision test injects a wrong proof into an obsolete `capture_process` call.
+Its scalar example now returns through `CategoryVerificationSession`, so the
+injection never happens and ordinary verification correctly returns positive.
+The original base test reproduces this failure against unchanged Python owners.
+
+The test now injects the original wrong-input record at `_LineWorker.request`,
+following the existing core request-binding control, and asserts that the
+injection actually occurs. The existing owner rejects the mismatched request;
+Worker still reports `unresolved` without a retained verdict. The whole method
+revision and direct core binding controls pass in 2.890 seconds. Neither the
+production transport nor Worker acquires another validation layer.
+
+After that fixture repair, all 41 selected Worker/method tests pass in 97.432
+seconds without skips. All 101 parallel-verifier assertions and the combined
+`development_push_scientific_kernel.jl` selection (matrix equivalence, the
+repaired gate and complete C4 controls) pass. This completes every component
+selected by `--theory`: the unchanged passing prefix from the preceding run is
+reused, and the affected Worker/method block plus remaining native commands are
+taken directly from the existing shell selection. It is not reported as a new
+uninterrupted full-suite invocation; both earlier failed runs remain recorded.
+
+Prior A2 scientific evidence remains at its actual producing source; no completed
+record is reminted and no new A2 research or live-agent trial is started for these
+qualification changes. The common publication gate runs on the final outbound
+commit. Independent review, authorized merge and full release qualification
+remain separate from this repair and its affected-domain testing.
+
+## Reviewed integration — 27 October
+
+Both independent re-reviews accept `9c95b12308b7544932c62c9be0793528133d730c`
+within their declared scopes:
+[first re-review](https://github.com/TanTsiChen/autoTQFT/pull/602#issuecomment-6434379533)
+and [second re-review](https://github.com/TanTsiChen/autoTQFT/pull/602#issuecomment-6434430270).
+A subsequent owner boundary review passes 85 additional arithmetic controls,
+the three affected receiving/request-binding tests and the original exact-core
+gate. Misleading recognition hints, missing or changed input coordinates,
+reversed input order and relative/absolute arithmetic retain their respective
+checking and serial-safety boundaries. No new actionable defect is found.
+
+For the user-authorized merge, accepted main
+`35588fb7c9c59cda1b31b37f1dda01be23102bca` is integrated without changing the
+reviewed theory mathematical/test/evidence bytes or incoming full-chain code.
+Only the task ledger conflicts. Its 4,886-event main prefix remains byte-exact;
+the 12 theory events are replayed in their original order through the existing
+writer, and every incoming owner checkpoint object is preserved.
+
+On the combined source, all 91 selected tests pass in 179.955 seconds without
+skips: the three affected theory controls and the complete public category-input
+and category-handoff modules. Original-proof reading, optional interpretation,
+actual task preparation, Worker consumption and typed nonresults remain intact.
+Unchanged native arithmetic qualification is reused; neither the large A2
+measurement nor a full-release or live-agent campaign is repeated. The final-tip
+common publication gate and actual remote merge are checked separately.

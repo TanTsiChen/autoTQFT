@@ -1,0 +1,96 @@
+{
+  "records": [
+    {
+      "file": "NF",
+      "scope": "NF",
+      "outcome": "PROVED",
+      "bytes": 2059862,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "all pentagon equations hold (multiplicity lane)",
+          "outcome": "PROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "file": "NFR-1",
+      "scope": "NFR",
+      "outcome": "PROVED",
+      "bytes": 4143458,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 1635 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ]
+    },
+    {
+      "file": "NFR-2",
+      "scope": "NFR",
+      "outcome": "PROVED",
+      "bytes": 4143458,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 1635 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ]
+    },
+    {
+      "file": "wrong-R",
+      "scope": "NFR",
+      "outcome": "DISPROVED",
+      "bytes": 4143358,
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "every N/F coordinate agrees with the supplied NF subject",
+          "outcome": "PROVED",
+          "stage": "fusion_binding"
+        },
+        {
+          "detail": "matrix hexR (0,3,0,3,1,4,3,0) entry (1,1)",
+          "outcome": "DISPROVED",
+          "stage": "braiding"
+        }
+      ]
+    }
+  ],
+  "cold_reads_without_execution": true,
+  "original_NF_unchanged": true,
+  "reused_complete_NF": true,
+  "supplied_coordinates": false,
+  "elapsed_seconds": 746.4339762497693
+}

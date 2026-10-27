@@ -186,8 +186,8 @@ end
     original=deepcopy(coordinates)
     plain=Verify._matrix_coefficient_image(values_by_block;conjugate_inputs=false)
     conjugated=Verify._matrix_coefficient_image(values_by_block)
-    @test degree(plain.field)==3
-    @test degree(conjugated.field)==6
+    @test Verify.Hecke.absolute_degree(plain.field)==3
+    @test Verify.Hecke.absolute_degree(conjugated.field)==6
     @test plain.conjugates===nothing
     @test length(plain.values)==4
     @test length(conjugated.values)==6

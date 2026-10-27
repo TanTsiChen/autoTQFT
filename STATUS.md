@@ -171,7 +171,37 @@ positive/adverse/cold-read consumers pass. Two independent reviews of
 `03b614f0d` found no actionable defects and both remote checks passed. PR #590
 is merged at `81117203f` under explicit administrator-merge authorization;
 the theory worktree received the identical reviewed tree by fast-forward.
-The general default-discovery cost and #426 inference costs stay open.
+That bounded correction did not resolve general default discovery or #426.
+
+The subsequent [default-discovery qualification](docs/reports/theory-nonintegral-braiding-2026-10-25.md#default-joint-field-receiving--26-october)
+now completes the A2 caller without supplied coefficient coordinates: both
+original/opposite candidates prove all 18,720 hexagon predicates, adverse R is
+disproved, and original NF binding/retention/cold exports pass in 746.434 s for
+the three calls. The shared coefficient owner reuses exact short-basis
+recognition and, when the absolute presentation would require reduction,
+retains its last relative extension with linear transport.
+All factorization fallback and image checks remain. A contrasting multiplicity-5
+caller shows no timing improvement; the supplied-coordinate A2 route is still
+faster. Published [PR #602](https://github.com/TanTsiChen/autoTQFT/pull/602)
+received two independent reports identifying the same existing-gate regression,
+[#603](https://github.com/TanTsiChen/autoTQFT/issues/603). The
+[qualification repair](docs/reports/theory-nonintegral-braiding-2026-10-25.md#qualification-repair--27-october)
+separates recognition, genuine fallback/cache invalidation and untrusted-witness
+controls without changing production mathematics. The exact-core and environment
+checks pass, and every selected `--theory` component is qualified using its
+unchanged passing prefix and repaired remainder. Separate pre-existing fixture
+defects in macOS path comparison
+([#604](https://github.com/TanTsiChen/autoTQFT/issues/604)) and method proof-return
+injection ([#605](https://github.com/TanTsiChen/autoTQFT/issues/605)) are also fixed.
+Two independent re-reviews of `9c95b1230` found no actionable defects. A further
+boundary review passed 85 exact-arithmetic controls, three affected consumer
+tests and the original exact-core gate. Integration with accepted main
+`35588fb7c` preserves the reviewed theory code/evidence and incoming owner
+changes; only the task ledger required conflict resolution through its writer.
+All 91 combined-source theory/category-input/handoff tests pass without skips.
+The user has authorized merge; final-tip publication and actual remote
+integration remain separately checked. This is not a new category, universal
+arithmetic-speed guarantee or #426 closure.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/
@@ -686,8 +716,10 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-Theory has received main `31a8e60fcbbe320cb590af2582fb92cffa6096a3`, including
-the unchanged #589 current-study context implementation, in addition to
+Theory has received main `b79221b842895ea486832ab97d0d06d890774ec8`, including
+the independently reviewed #596 repair, #577 caller-directed numerical
+follow-up boundary and unchanged #589 current-study context implementation,
+in addition to
 the independently reviewed #591 qualification disposition and #593 original
 trajectory receiving. Their finite publication/receiving units are complete;
 broader #555/#426 claims remain open. The subsequent local matrix-seed method
@@ -702,7 +734,7 @@ search/native/cold consumers pass. Two independent reviews accept the repaired
 source; combined-main requalification passes the 56 theory controls, 205
 downstream controls (two optional MPS checks skipped), and the complete A1
 consumer. See the [scoped result and main receiving](docs/reports/theory-matrix-self-braiding-2026-10-27.md#receiving-main-31a8e60fc).
-This theory increment changes no maintained mathematics, runtime, adapters or
+That matrix-seed increment changes no maintained mathematics, runtime, adapters or
 public category contracts. Independent
 researchers retain their selected immutable sources; receiving this development
 baseline does not change their tasks, instructions or jobs.

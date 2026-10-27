@@ -712,43 +712,107 @@ relative_broken_observer_home = CoefficientFields.coefficient_home(
 @assert relative_broken_observer_home.descriptor ==
         general_home.descriptor
 
-# Repeated conjugates share only the factorization, never the selected root.
-# The sqrt(2) extension must invalidate the degree-six factorization before
-# the remaining conjugates are embedded in the degree-twelve field.
-let
+# Contained conjugates can be recognized exactly without any factorization.
+# Keep this public-route optimization control separate from the cache fallback
+# below: successful recognition must not erase that fallback's qualification.
+@testset "exact recognition before and after a genuine extension" begin
     zeta = Nemo.root_of_unity(Solve.QQBAR, 7)
     ordered = [zeta, zeta^2, zeta^3, sqrt2, zeta^4, zeta^5, zeta^6]
-    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    polynomials = [Nemo.minpoly(polynomial_ring, value) for value in ordered]
-    originals = deepcopy(polynomials)
+    originals = deepcopy(ordered)
     events = Any[]
-    home = CoefficientFields._relative_coefficient_home_ordered(ordered, polynomials;
+    home = CoefficientFields.relative_coefficient_home(ordered;
         progress=coefficient_progress_recorder(events))
-    @assert Nemo.degree(home.field) == 12
-    @assert polynomials == originals
-    @assert count(event -> event.phase ==
+    @test Nemo.degree(home.field) == 12
+    @test ordered == originals
+    @test count(event -> event.phase ==
         "COEFFICIENT_HOME_FIELD_FACTORIZATION" &&
-        event.state == "RETURNED", events) == 3
-    @assert count(event -> event.phase ==
-        "COEFFICIENT_HOME_FIELD_FACTORIZATION_REUSE", events) == 3
-    @assert count(event -> event.phase ==
+        event.state == "RETURNED", events) == 1
+    @test !any(event -> event.phase ==
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION_REUSE", events)
+    @test count(event -> event.phase ==
         "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION" &&
-        event.state == "RETURNED", events) == length(ordered) - 1
+        event.state == "RETURNED", events) == 1
+    @test count(event -> event.phase == "COEFFICIENT_HOME_RELATIVE_MERGE" &&
+        event.state == "RETURNED" &&
+        occursin("coordinate_recognition=true", string(event.message)), events) == 5
     for value in ordered
-        @assert CoefficientFields.embedded_value(home.field, home.embedding_root,
-            home.val2field[value]) == value
+        @test home.image_equals(home.val2field[value], value)
+        @test !home.image_equals(home.val2field[value] + 1, value)
     end
     replay = CoefficientFields.coefficient_home_from_descriptor(ordered, home.descriptor)
     for value in ordered
-        @assert CoefficientFields.embedded_value(replay.field, replay.embedding_root,
-            replay.val2field[value]) == value
+        @test replay.image_equals(replay.val2field[value], value)
     end
-    inert = CoefficientFields._relative_coefficient_home_ordered(ordered, polynomials;
+    inert = CoefficientFields.relative_coefficient_home(ordered;
         progress=(args...; kwargs...) -> error("observer failed"))
-    @assert inert.descriptor == home.descriptor
-    wrong = copy(polynomials)
-    wrong[3] = Nemo.minpoly(polynomial_ring, sqrt2)
-    @test_throws ErrorException CoefficientFields._relative_coefficient_home_ordered(ordered, wrong)
+    @test inert.descriptor == home.descriptor
+end
+
+@testset "recognition miss preserves factor reuse and extension invalidation" begin
+    # Four conjugates of one quartic, with two on each side of an extension.
+    # The large exact translation exceeds this small basis's recognition
+    # precision. It changes neither the degree nor the existing exact fallback;
+    # no fake recognizer, route switch or duplicate input forces this path.
+    height = Solve.QQBAR(Nemo.ZZ(2)^2200)
+    ordered = [sqrt2 + sqrt3, height + sqrt2 + sqrt3, height + sqrt2 - sqrt3,
+        sqrt(Solve.QQBAR(5)), height - sqrt2 + sqrt3, height - sqrt2 - sqrt3]
+    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
+    polynomials = [Nemo.minpoly(polynomial_ring, value) for value in ordered]
+    originals = deepcopy(polynomials)
+    @test length(unique(ordered)) == length(ordered)
+    @test polynomials[2] == polynomials[3] == polynomials[5] == polynomials[6]
+    events = Any[]
+    home = CoefficientFields._relative_coefficient_home_ordered(ordered, polynomials;
+        progress=coefficient_progress_recorder(events))
+    @test Nemo.degree(home.field) == 8
+    @test polynomials == originals
+    @test [event.ordinal for event in events if event.phase ==
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION" && event.state == "RETURNED"] == [1, 3, 4]
+    reused = [event for event in events if event.phase ==
+        "COEFFICIENT_HOME_FIELD_FACTORIZATION_REUSE"]
+    @test [event.ordinal for event in reused] == [2, 5]
+    @test [event.message for event in reused] == [
+        "field_degree=4 native_calls=0", "field_degree=8 native_calls=0"]
+    @test [event.ordinal for event in events if event.phase ==
+        "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION" &&
+        event.state == "RETURNED"] == collect(1:5)
+    @test count(event -> event.phase == "COEFFICIENT_HOME_RELATIVE_EXTENSION" &&
+        event.state == "STARTED", events) == 1
+    @test !any(event -> event.phase == "COEFFICIENT_HOME_RELATIVE_MERGE" &&
+        occursin("coordinate_recognition=true", string(event.message)), events)
+    for value in ordered
+        @test home.image_equals(home.val2field[value], value)
+        @test !home.image_equals(home.val2field[value] + 1, value)
+    end
+end
+
+@testset "supplied polynomial and coordinate evidence remains untrusted" begin
+    P, t = Nemo.polynomial_ring(Nemo.QQ, "t")
+    K, a = Nemo.number_field(t^2 - 2, "a"; cached=false)
+    R, x = Nemo.polynomial_ring(K, "x")
+    polynomial = x^2 - 3
+    coordinates = Dict(sqrt2 => R(a), sqrt3 => x, sqrt2 + sqrt3 => a + x)
+    home = CoefficientFields.relative_coefficient_home(
+        K, sqrt2, polynomial, sqrt3, coordinates)
+    @test all(home.image_equals(home.val2field[v], v) for v in keys(coordinates))
+    @test_throws ErrorException CoefficientFields.relative_coefficient_home(
+        K, sqrt2, x^2 - 5, sqrt3, coordinates)
+    @test_throws ErrorException CoefficientFields.relative_coefficient_home(
+        K, sqrt2, polynomial, -sqrt3, coordinates)
+    @test_throws ErrorException CoefficientFields.relative_coefficient_home(
+        K, sqrt(Solve.QQBAR(5)), polynomial, sqrt3, coordinates)
+    wrong = copy(coordinates)
+    wrong[sqrt3] = x + 1
+    @test_throws ErrorException CoefficientFields.relative_coefficient_home(
+        K, sqrt2, polynomial, sqrt3, wrong)
+
+    # Reject a factor set that cannot contain the requested value at the factor
+    # selection owner, independently of whether discovery recognizes a value.
+    embedding = (v, precision) -> Nemo.AcbField(precision; cached=false)(
+        CoefficientFields.embedded_value(K, sqrt2, v))
+    factors = CoefficientFields.observed_field_factorization(K, x^2 - 5)
+    @test_throws ErrorException CoefficientFields.certified_embedded_factor(
+        sqrt3, embedding, factors)
 end
 
 # Legacy specs remain fail-closed: their approximate selector must refuse two

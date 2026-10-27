@@ -153,14 +153,15 @@ complete NF proof. Both complete NFR candidates prove all 18,720 hexagon
 predicates, an adverse R is disproved, and complete cold reads pass. The three
 R calls with retention/read take 91.764 s, excluding coordinate generation and
 the earlier NF proof. [#574](https://github.com/TanTsiChen/autoTQFT/issues/574)
-retains the default arithmetic-discovery limitation; this case is no longer
+then retained the default arithmetic-discovery limitation; this case was no longer
 blocked. Small native positive/adverse and changed-basis controls pass. No
 maintained core is changed or new category claimed. Two independent reviews of
 PR #575's unchanged head report no actionable findings and both remote checks
 pass. After explicit one-time administrator-merge authorization, #575 is merged
 at `a3737a4ce`; branch rules are unchanged. The theory worktree receives that
 main baseline by fast-forward, with the reviewed and merged trees identical
-and its separate unpublished receiving report preserved. #574 remains open.
+and its separate unpublished receiving report preserved. The later default-path
+repair and issue disposition are recorded below.
 
 A [bounded #574 correction](docs/reports/theory-nonintegral-braiding-2026-10-25.md#unused-conjugation-in-field-equation-consumers--26-october)
 removes unnecessary complex-conjugate preparation from hexagon and complete
@@ -199,9 +200,15 @@ tests and the original exact-core gate. Integration with accepted main
 `35588fb7c` preserves the reviewed theory code/evidence and incoming owner
 changes; only the task ledger required conflict resolution through its writer.
 All 91 combined-source theory/category-input/handoff tests pass without skips.
-The user has authorized merge; final-tip publication and actual remote
-integration remain separately checked. This is not a new category, universal
-arithmetic-speed guarantee or #426 closure.
+PR #602 is merged at `03db91c23`; its tree equals the tested integration head
+`a8681e8a5`. The final-tip common gate and both remote checks passed, the theory
+worktree received that main, and #603/#604/#605 are closed. The
+[acceptance reconciliation](docs/reports/theory-nonintegral-braiding-2026-10-25.md#bounded-574-closeout--27-october)
+closes #574 at its original measured-input and adverse/contrast/receiving scope.
+General field-discovery efficiency is not a perpetual extension of that defect;
+another performance increment needs a concrete caller and complete-path evidence.
+No new category, universal arithmetic-speed guarantee, #426 closure or full-release
+acceptance is claimed. The agreed theory reconstruction remains closed.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/

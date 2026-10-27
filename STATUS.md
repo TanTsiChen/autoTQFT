@@ -116,7 +116,13 @@ Theory receives that unchanged reviewed tree by fast-forward. The
 [post-review disposition](docs/reports/theory-question-continuation-2026-10-26.md#post-review-disposition)
 accepts this finite four-trial qualification. #555 remains open for the
 unqualified extended-research decisions and unprompted premise recognition,
-not another publication review or an automatic known-case trial. Incoming #581
+not another publication review or an automatic known-case trial. The subsequent
+[retained-trajectory audit](docs/reports/theory-question-continuation-2026-10-26.md#retained-trajectory-follow-through)
+confirms actual route changes and scoped repairs in contributed research, but
+also the earlier long study's unsupported discovery-goal completion. Original
+exposure and owner interventions are distinguished from later corrected records.
+No new runtime/guidance patch, causal improvement or #555 closure follows.
+Incoming #581
 numerical changes are preserved; five
 affected asset controls and original H27 cold receiving pass on the combined
 source.

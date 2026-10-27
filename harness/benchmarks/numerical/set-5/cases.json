@@ -8,5 +8,10 @@
     "case": "case-502",
     "model": "case-502/model.json",
     "physical_conditions": "case-502/physical_conditions.json"
+  },
+  {
+    "case": "case-503",
+    "model": "case-503/model.json",
+    "physical_conditions": "case-503/physical_conditions.json"
   }
 ]

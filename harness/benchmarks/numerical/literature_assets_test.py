@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 
@@ -42,7 +43,14 @@ class LiteratureAssetsTest(unittest.TestCase):
                 self.assertIn("case-210", s_cases)
                 self.assertNotIn("case-502", s_cases)
                 self.assertIn("case-208-A", s_cases)
-                self.assertNotIn("case-208-B", s_cases)
+                self.assertNotIn("case-503", s_cases)
+                self.assertEqual(db.execute(
+                    "SELECT set_id,release_scope FROM models WHERE case_id='case-503'"
+                ).fetchone(), ("set-5", "post_first_release"))
+                square = assets.select_asset(self.data, "case-503")
+                self.assertIn("set-2/case-208-B", {
+                    x["identifier"] for x in square["model"]["historical_identifiers"]})
+                self.assertEqual(len(square["studies"]), 5)
                 methods = {x[0] for x in db.execute("SELECT DISTINCT method FROM literature_evidence WHERE case_id='case-401' AND observable IN ('S','T')")}
                 self.assertEqual(methods, {"iDMRG-derived overlap"})
                 sizes = set(db.execute("SELECT DISTINCT sites,projected_orbitals FROM literature_evidence WHERE case_id='case-301' AND observable='low_energy_manifold'"))
@@ -65,6 +73,30 @@ class LiteratureAssetsTest(unittest.TestCase):
         for control in ("case-105", "case-106"):
             with self.assertRaises(ValueError):
                 assets.select_asset(self.data, control)
+
+    def test_declared_snapshot_reopens_catalogue_and_exported_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            snapshot = Path(td)
+            archive = snapshot / "inputs.tar"
+            subprocess.run([
+                "git", "archive", "--format=tar", "--output", str(archive),
+                self.data["source_commit"], "harness/benchmarks/numerical",
+            ], cwd=HERE.parents[2], check=True)
+            subprocess.run(["tar", "-xf", str(archive), "-C", str(snapshot)], check=True)
+            reopened = assets.read_catalogue(source_root=snapshot)
+            self.assertEqual(reopened, self.data)
+            for model in reopened["models"]:
+                if not model["initial_asset"]:
+                    continue
+                with self.subTest(case=model["case_id"]):
+                    exported = json.loads(assets.encoded(
+                        assets.select_asset(reopened, model["case_id"])))
+                    self.assertEqual(exported["source_commit"], self.data["source_commit"])
+                    for name in ("model", "physical_conditions"):
+                        binding = exported["model"]["input"][name]
+                        if binding is not None:
+                            self.assertEqual(assets.digest(snapshot / binding["path"]),
+                                             binding["sha256"])
 
     def test_changed_bindings_and_broken_source_links_are_rejected(self):
         for change in ("input", "source", "coverage", "control"):

@@ -1828,7 +1828,10 @@ free nonunit coordinates, not only known valid examples.
 
 Field selection responds to actual block/equation cost or explicit coordinates.
 A million-predicate heuristic is not a verification cap. Every equation runs
-in QQBar or a faithfully checked field, including actual images/conjugates.
+in QQBar or a faithfully checked field, including every actual coefficient
+image and any conjugates required by that operation. Hexagon and splitting-basis
+field equations need no added conjugates; row-isometry and metric consumers
+retain their required conjugate images.
 Exact trace-form dimension, scheme multiplicity and category counts must not
 be conflated. Near-group normal-gauge formulas replace the retired Cuntz
 word/context expansion; sufficient source proof still checks every premise

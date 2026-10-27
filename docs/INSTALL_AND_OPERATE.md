@@ -1156,11 +1156,14 @@ The coordinate document contains only `fields` and
 coordinate pairs in complete recursive power bases. Rational coordinates are
 canonical `p/q` strings. The codec can omit rational input values: the verifier
 embeds those canonically and still checks every actual value image. Include
-every nonrational F/R value and its conjugate. It contains no executable code,
-saved solver state or validity assertion.
+every nonrational F/R value used by the selected operation. Fusion verification's
+row-isometry arithmetic also needs F conjugates; conditional R verification
+does not need complex conjugates. Its hexagon equations and inverses use only
+the F/R field. The document contains no executable code, saved solver state or
+validity assertion.
 
 This optional route avoids rediscovering a supplied field and its coordinates;
-it does not skip field/embedding, coefficient/conjugate or category checks.
+it does not skip field/embedding, required coefficient-image or category checks.
 `COEFFICIENT_HOME_EMBEDDING_REPLAY` reports the existing home constructor's
 field check, with start/return/failure observations. Its exact local image map
 is reused by consumers of that unchanged field; it is not a persisted proof

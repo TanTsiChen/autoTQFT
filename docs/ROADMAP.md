@@ -515,7 +515,7 @@ The full-chain milestone covers its owned construction, independent-check,
 blind-input, interpretation/comparison, feedback and common execution consumers.
 Theory retains category mathematics and scientific co-review; numerical methods
 retains solvers, state/manifold preparation, MES and measurements. Receiving those
-deliveries does not transfer their development queues. The current seventeen-input
+deliveries does not transfer their development queues. The current sixteen-input
 [numerical release criterion](#first-release-benchmark-and-publication-boundary)
 and theory's [first matrix research release](#first-matrix-research-release) remain
 separate parts of joint acceptance. A completed full-chain development unit,
@@ -556,7 +556,7 @@ other-owner receiving in parallel rather than as a whole-repository serial queue
    #514 retains its scoped diagnosis. The remaining exclusive-placement check in #346 does
    not block ordinary shared searches or justify whole-node reservation.
 3. Receive numerical state/manifold/measurement improvements and their actual
-   comparison/feedback consequences. The seventeen-input numerical package has
+   comparison/feedback consequences. The historical seventeen-input numerical package has
    scoped receiving, with feedback-assisted 208-B distinguished from the sixteen
    original-inquiry acceptances; #136 retains joint release. The bounded #328 positive
    qualification and distinct transfer are now received; preserve their original
@@ -1216,7 +1216,7 @@ bounded issues does not qualify every model, larger state space or autonomous
 choice. Do not rebuild those tools or repeat completed large calculations merely
 because an older report calls them unfinished.
 
-The final seventeen-input package has received its finite scientific scope,
+The historical seventeen-input package has received its finite scientific scope,
 including applicable conditional relative-spin evidence for 102/209. Preserve
 the original versus feedback-assisted outcomes. Next units follow demonstrated
 remaining capability questions and actual candidate needs; limitations in a
@@ -1368,11 +1368,12 @@ Release requires three kinds of actual evidence:
 
 **Full E2E acceptance requires every distinct model in testsets 1 and 2:**
 currently six entries in [set 1](../harness/benchmarks/numerical/set-1/cases.json)
-and eleven parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
-seventeen physical inputs in total. This includes both 208-A/B;
-preparing the new A inputs does not qualify their autonomous studies, and a
-result at B does not discharge A. This user-selected scope replaces the earlier
-six-model and selected-nine-input release scopes. The manifests identify the
+and ten parameter entries in [set 2](../harness/benchmarks/numerical/set-2/cases.json),
+sixteen physical inputs in total. Square-spin 208-A retains its finite-ED
+MES/S reference; 208-B is explicitly deferred as set-5/503. A result at either
+parameter point does not qualify the other. This user-selected scope replaces
+the earlier six-model, selected-nine-input and seventeen-input release scopes.
+The manifests identify the
 inputs; neither those historical subsets nor passing a majority discharges
 the complete scope. Testsets 3, 4 and 5 and their corresponding capability
 development remain outside the first-release scope, as specified below.
@@ -1383,10 +1384,16 @@ implement. The kagome J2=J3=0.5 point formerly numbered 211-A likewise moves
 to [set-5/case-502](../harness/benchmarks/numerical/set-5/README.md); its
 selected reference uses finite SU(2) DMRG, with separate U(1) flux insertion.
 The J2=J3=0.6 finite-ED modular reference remains set-2/case-210.
-This selection does not forbid studying either deferred model with ED/U(1)
-DMRG or automatically move other SU(2)-using references. The completed
-nineteen-input campaign keeps its original denominator, identifiers and
-unresolved findings; relocation does not qualify the remaining seventeen.
+Square-spin J1=1, J2=0, Jchi=1, formerly 208-B, moves unchanged to
+[set-5/case-503](../harness/benchmarks/numerical/set-5/README.md) on 2026-10-26:
+its selected finite-cylinder reference uses SU(2) DMRG and reports no S/T;
+its separate pump uses U(1) iDMRG. This explicit deferral does not forbid
+ED/U(1) DMRG or automatically move every reference that also uses SU(2).
+The current 32-spin ED study for historical 208-B continues as deferred 503
+capability research, not a first-release dependency.
+The completed nineteen- and seventeen-input campaigns keep their original
+denominators, identifiers and scientific findings. Relocation is not a new
+sixteen-input campaign or an upgrade of any unresolved result.
 Record every required case's scientific coverage and open gaps in the existing
 receiving report; do not silently omit an unsuccessful or temporarily
 unavailable case. Publication of a bounded repair remains separate from full
@@ -1473,7 +1480,7 @@ and condition with an assessed physical subject or explicit pending input/
 research obligation. Numerical owns accuracy, coverage, physical interpretation
 and checkpoint judgment; full-chain owns input repair, dispatch, comparison and
 actual proposer follow-through. Adequate retained evidence may be reused at its
-producing scope. The historical denominator is separate from these 17 inputs,
+producing scope. The historical denominators are separate from these 16 inputs,
 whose missing identification capabilities have first numerical priority.
 
 At every research checkpoint assess remaining uncertainty, observed progress,

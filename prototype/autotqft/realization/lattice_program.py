@@ -256,12 +256,12 @@ TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 @verb({"offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 50}})
 def describe(params, session):
-    """Page the read-only catalogue: count is 1 through 50 (default 25).
+    """Page available read-only resources: count is 1 through 50 (default 25).
 
-    Offset starts at 0; follow next_offset for every remaining page. Use recall
+    Offset starts at 0; follow next_offset when more entries are needed. Use recall
     for principles and read for their dependencies. Research feedback is a bound
     resource locator; read its selected JSON fields rather than expanding every
-    historical material on each catalogue page.
+    historical material on each resource page.
     """
     from autotqft.realization.lattice_task import read_research_feedback
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}

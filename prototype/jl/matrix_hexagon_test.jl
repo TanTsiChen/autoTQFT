@@ -158,6 +158,75 @@ function compare_hexagon_arithmetic(path)
     end
 end
 
+@testset "field equations do not adjoin unused conjugates" begin
+    CF=Verify.CoefficientFields
+    P,t=polynomial_ring(QQ,"t")
+    K,a=number_field(t^3-2,"a";cached=false)
+    theta=Verify.SpecIO.rebuild_exact(Dict("coeffs"=>[-2,0,0,1],
+        "root_order"=>Verify.Exact.EXACT_ROOT_ORDER,"root_index"=>2))
+    @test !isreal(theta)
+    exact(v)=CF.embedded_value(K,theta,v)
+    encode(v)=Verify.SpecIO.serialize_qqbar(exact(v))
+    label(x)="o"*string(mod(x,3))
+    u(x,y)=Int((mod(x,3),mod(y,3))==(1,2))
+    # A non-orthogonal vertex gauge of Vec(C3), in a field not stable under
+    # conjugation. The F/R equations and splitting maps only need Q(theta).
+    F=Dict(join((label(x),label(y),label(z),label(x+y+z),label(x+y),label(y+z),1,1,1,1),"|")=>
+        a^(u(x,y)+u(x+y,z)-u(y,z)-u(x,y+z)) for x in 1:2 for y in 1:2 for z in 1:2)
+    R=Dict(join((label(x),label(y),label(x+y),1,1),"|")=>a^(u(x,y)-u(y,x))
+        for x in 1:2 for y in 1:2)
+    document=Dict("schema"=>"spec@v3","indexing"=>"multiplicity@v2",
+        "labels"=>label.(0:2),"unit"=>label(0),
+        "N"=>[[label(x),label(y),label(x+y),1] for x in 0:2 for y in 0:2],
+        "F"=>Dict(k=>encode(v) for (k,v) in F),"R"=>Dict(k=>encode(v) for (k,v) in R))
+    coordinates=Dict{typeof(Q(0)),Any}(exact(v)=>v
+        for v in vcat(collect(values(F)),collect(values(R))))
+    home=CF.CoefficientHome("test",K,theta,coordinates,nothing)
+    values_by_block=Dict(:all=>Dict(enumerate(collect(keys(coordinates)))))
+    original=deepcopy(coordinates)
+    plain=Verify._matrix_coefficient_image(values_by_block;conjugate_inputs=false)
+    conjugated=Verify._matrix_coefficient_image(values_by_block)
+    @test degree(plain.field)==3
+    @test degree(conjugated.field)==6
+    @test plain.conjugates===nothing
+    @test length(plain.values)==4
+    @test length(conjugated.values)==6
+    for v in keys(coordinates)
+        @test CF.embedded_value(plain.field,plain.embedding_root,plain.values[v])==v
+        @test CF.embedded_value(conjugated.field,conjugated.embedding_root,
+            conjugated.conjugates[conjugated.values[v]])==conj(v)
+    end
+    # Omitting a genuinely needed conjugate still fails for the original
+    # row-isometry consumer; the new choice is not an input-validation bypass.
+    @test_throws ErrorException Verify._matrix_coefficient_image(values_by_block;coefficient_home=home)
+    loaded=Verify._load_matrix_spec_envelope("unused";document=document)
+    @test first(Verify._verify_fusion_category_v2_loaded(loaded))==:PROVED
+    reference=Verify._verify_matrix_hexagons(loaded,Q)
+    @test first(reference)==:PROVED
+    for proposal in (nothing,home)
+        observed=[]
+        @test Verify._verify_braided_after_fusion_v2_loaded(loaded;
+            coefficient_home=proposal,progress=e->push!(observed,e))==reference
+        prepared=only(e for e in observed if e.phase=="MATRIX_COEFFICIENT_IMAGE_REPLAY" && e.state=="RETURNED")
+        @test prepared.total==prepared.completed==4
+        proposal===nothing || @test !any(startswith(e.phase,"COEFFICIENT_HOME_RELATIVE_") for e in observed)
+    end
+    @test coordinates==original
+    wrong=copy(coordinates); wrong[theta]=K(1)
+    bad=CF.CoefficientHome("test",K,theta,wrong,nothing)
+    @test_throws ErrorException Verify._verify_braided_after_fusion_v2_loaded(loaded;coefficient_home=bad)
+    splittings=Dict("simple_modules"=>[Dict("label"=>label(x),"vector_space_dimension"=>1) for x in 0:2],
+        "fusion_basis"=>Dict("indexing"=>"multiplicity@v2",
+            "channels"=>[Dict("labels"=>[label(x),label(y),label(x+y)],
+                "injections"=>[[[encode(a^u(x,y))]]]) for x in 0:2 for y in 0:2]))
+    observed=[]
+    @test occursin("complete splitting basis",last(Verify._verify_fusion_category_v2_loaded(
+        loaded;splitting_basis=splittings,progress=e->push!(observed,e))))
+    prepared=only(e for e in observed if e.phase=="MATRIX_COEFFICIENT_IMAGE_REPLAY" && e.state=="RETURNED")
+    @test prepared.total==prepared.completed==4
+    @test !any(e.phase=="MATRIX_PENTAGON" for e in observed)
+end
+
 @testset "complete matrix F domain cardinality" begin
     function dense_count(labels, unit, n)
         nv(a,b,c) = BigInt(get(n, (a,b,c), 0))

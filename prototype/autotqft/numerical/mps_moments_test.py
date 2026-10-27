@@ -33,6 +33,62 @@ def signature(state):
 
 
 class LocalVariance(unittest.TestCase):
+    def test_shared_products_preserve_order_constants_and_complex_cross_moments(self):
+        from tenpy.networks.site import SpinHalfSite
+        sites = [SpinHalfSite(conserve='Sz') for _ in range(6)]
+        products = [[('Sp', 0), ('Sm', 4)], [('Sm', 0), ('Sp', 4)],
+                    [('Sp', 0), ('Sz', 2), ('Sm', 4)],
+                    [('Sm', 0), ('Sz', 2), ('Sp', 4)],
+                    [('Sp', 0), ('Sm', 3)], [('Sm', 0), ('Sp', 3)],
+                    [('Sz', 0)], [('Sz', 0), ('Sz', 2)],
+                    [('Sz', 0), ('Sz', 2), ('Sz', 5)], [],
+                    [('Sp', 0), ('Sm', 4)]]
+        strengths = [.3+.2j, .4-.2j, .17j, -.17j, -.5, -.5, .2, .7, -.4, 2., .1]
+        terms = TermList(products, np.asarray(strengths, np.complex128))
+        build = TermList([term or [('Id', 0)] for term in products], terms.strength)
+        mpo = MPOGraph.from_term_list(build, sites, 'finite', unit_cell_width=1).build_MPO()
+        full = np.zeros((64, 64), complex)
+        for term, strength in terms:
+            factors = dict((i, sites[i].get_op(name).to_ndarray()) for name, i in term)
+            matrix = np.array([[1.]])
+            for i in range(6):
+                matrix = np.kron(matrix, factors.get(i, np.eye(2)))
+            full += strength*matrix
+        np.testing.assert_allclose(full, full.conj().T, atol=1e-14, rtol=0)
+        rng = np.random.default_rng(2710)
+        rays = [rng.normal(size=64)+1j*rng.normal(size=64) for _ in range(2)]
+        for ray in rays:
+            ray[np.array([i.bit_count() for i in range(64)]) != 3] = 0
+            ray /= np.linalg.norm(ray)
+        states = [native_ray(ray, sites, [0]) for ray in rays]
+        before = [signature(state) for state in states]
+        residuals = [full@ray+.3*ray for ray in rays]
+        reference = np.vdot(*residuals)
+        for order in (np.arange(len(products)), np.arange(len(products))[::-1],
+                      rng.permutation(len(products))):
+            selected = TermList([products[i] for i in order], terms.strength[order])
+            result = mps_moments.second_moment(states[0], mpo, states[1], selected, shift=-.3)
+            self.assertLess(abs(result['second_moment']-reference), 2e-12)
+            self.assertLess(result['contracted_sites'], result['term_support_sites'])
+            self.assertEqual(result['term_count'], len(products)+1)
+        self.assertEqual([signature(state) for state in states], before)
+
+    def test_long_fermion_string_remains_exact_without_retaining_every_prefix(self):
+        length = 96
+        document = chain('spinless_fermion', length)
+        document['instance']['periodic'] = [True]
+        document['terms'] = [dict(document['terms'][0], coefficient=-1)]
+        model, terms = hamiltonian.mpo(interpret(document), charges=[[0, 1]]*length,
+                                       return_terms=True)
+        state = MPS.from_product_state(model.H_MPO.sites, ['1']+['0']*(length-1),
+                                      dtype=np.float64, unit_cell_width=1)
+        before = signature(state)
+        measured = mps_moments.variance(state, model.H_MPO, terms)
+        # The one-particle basis ray has two orthogonal hopping destinations.
+        self.assertAlmostEqual(measured['energy'], 0., delta=1e-13)
+        self.assertAlmostEqual(measured['variance'], 2., delta=1e-12)
+        self.assertEqual(signature(state), before)
+
     def test_cross_moments_match_full_residual_inner_products(self):
         rng = np.random.default_rng(1606)
         for family, conserved, complex_ in (

@@ -242,6 +242,15 @@ It neither clips roundoff nor turns a reference tolerance into a physical gate.
 Prepare independently modified native tensors once, as above. Neither read-only
 route repeats canonicalization or modifies the original state file.
 
+Identical initial sequences of local factors share their exact partial
+contraction. A branch retains only its completed input; the largest remaining
+continuation is consumed iteratively. No intermediate state is truncated and
+no Hamiltonian terms are omitted. `contracted_sites` counts the shared product
+site contractions; `term_support_sites` gives the summed support lengths before
+sharing. Neither count includes native exterior-environment construction.
+Sharing saves repeated work but retains some branch inputs, so use the matching
+memory query rather than an estimate recorded for a previous implementation.
+
 The local-product route can reduce peak workspace at a cost in total time;
 it is not automatically selected and does not replace native variance. Count
 its retained state, MPOs, native environment caches and contraction workspace
@@ -251,7 +260,8 @@ it does not include a completed solve or reserve the different native variance
 route. Other work retained by a custom command needs separate accounting.
 A small-state or one-bond measurement does not qualify arbitrary larger-bond
 cost. The current controls and remaining cost/consumer scope are
-tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
+tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153) and the
+[shared-prefix qualification](../../../docs/reports/numerical-moment-prefix-2026-10-27.md).
 
 For several candidate rays, `mps_moments.second_moment(bra, mpo, ket, terms,
 shift=energy_shift)` measures the raw bilinear element of `(H-energy_shift)**2`

@@ -1,4 +1,5 @@
 """Native allocation controls for selected-operation estimates; no resource gates."""
+from contextlib import nullcontext
 from pathlib import Path
 import gc
 import json
@@ -6,6 +7,7 @@ import tempfile
 import tracemalloc
 import unittest
 import warnings
+import weakref
 from unittest.mock import patch
 
 import numpy as np
@@ -42,6 +44,47 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_moment_planning_releases_mpo_without_cyclic_collection(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.hamiltonian_test import chain
+        model, terms = hamiltonian.mpo(interpret(chain('hardcore_boson', 6)),
+                                       charges=[[0, 1]]*6, return_terms=True)
+        state = MPS.from_product_state(model.H_MPO.sites, ['1', '0']*3,
+                                      dtype=np.float64, unit_cell_width=1)
+
+        def broken_finish(*args, **kwargs):
+            raise RuntimeError('report failed')
+
+        def plan(cross, failed):
+            mpo = model.H_MPO.copy()
+            reference = weakref.ref(mpo)
+            failure = patch.object(r, '_finish', broken_finish) if failed else nullcontext()
+            with failure:
+                try:
+                    if cross:
+                        r.local_second_moment_requirements(state, mpo, state, terms)
+                    else:
+                        r.local_variance_requirements(state, mpo, terms)
+                    self.assertFalse(failed)
+                except RuntimeError as error:
+                    self.assertTrue(failed)
+                    self.assertEqual(str(error), 'report failed')
+            return reference
+
+        enabled = gc.isenabled()
+        gc.disable()
+        try:
+            for cross in (False, True):
+                for failed in (False, True):
+                    for call in range(3):
+                        with self.subTest(cross=cross, failed=failed, call=call):
+                            reference = plan(cross, failed)
+                            self.assertIsNone(reference())
+        finally:
+            if enabled:
+                gc.enable()
+
     def test_cross_moment_right_update_with_unequal_mpo_cuts(self):
         from tenpy.networks.site import Site
         from tenpy.networks.mpo import MPOGraph
@@ -113,19 +156,19 @@ class Requirements(unittest.TestCase):
                 with patch.object(npc, 'tensordot', side_effect=AssertionError('No planning contraction')):
                     planned = r.local_second_moment_requirements(bra, model.H_MPO, ket, terms,
                                                                  runtime_bytes=0)
-                native_insert, native_contract = mps_moments._insert, npc.tensordot
+                native_insert, native_contract = mps_moments._products, npc.tensordot
                 cached, contractions = [], []
                 def contract(a, b, *args, **kwargs):
                     result = native_contract(a, b, *args, **kwargs)
                     contractions.append(sum(payload(v) for v in (a, b, result)))
                     return result
-                def inspect(environment, factors):
-                    result = native_insert(environment, factors)
+                def inspect(environment, *args):
+                    result = native_insert(environment, *args)
                     arrays = {id(a): a for a in [*environment.cache.values(),
                         *environment.cache.short_term_cache.values()] if isinstance(a, npc.Array)}
                     cached.append(sum(payload(a) for a in arrays.values()))
                     return result
-                with patch.object(mps_moments, '_insert', inspect), patch.object(npc, 'tensordot', contract):
+                with patch.object(mps_moments, '_products', inspect), patch.object(npc, 'tensordot', contract):
                     measured = mps_moments.second_moment(bra, model.H_MPO, ket, terms, shift=-2.)
                 self.assertLessEqual(max(cached), planned['environment_bytes'])
                 self.assertLessEqual(max(contractions), planned['stage_workspace_bytes']['local_products'])
@@ -154,19 +197,19 @@ class Requirements(unittest.TestCase):
                 with self.subTest(conserved=conserved, bra=max(bra.chi), ket=max(ket.chi)):
                     with patch.object(npc, 'tensordot', side_effect=AssertionError('No planning contraction')):
                         planned = r.local_second_moment_requirements(bra, model.H_MPO, ket, terms)
-                    native_insert, native_contract = mps_moments._insert, npc.tensordot
+                    native_insert, native_contract = mps_moments._products, npc.tensordot
                     cached, contractions = [], []
                     def contract(a, b, *args, **kwargs):
                         result = native_contract(a, b, *args, **kwargs)
                         contractions.append(sum(payload(v) for v in (a, b, result)))
                         return result
-                    def inspect(environment, factors):
-                        value = native_insert(environment, factors)
+                    def inspect(environment, *args):
+                        value = native_insert(environment, *args)
                         tensors = {id(v): v for v in [*environment.cache.values(),
                             *environment.cache.short_term_cache.values()] if isinstance(v, npc.Array)}
                         cached.append(sum(payload(v) for v in tensors.values()))
                         return value
-                    with patch.object(mps_moments, '_insert', inspect), patch.object(npc, 'tensordot', contract):
+                    with patch.object(mps_moments, '_products', inspect), patch.object(npc, 'tensordot', contract):
                         result = mps_moments.second_moment(bra, model.H_MPO, ket, terms, shift=-2.)
                     self.assertLessEqual(max(cached), planned['environment_bytes'])
                     self.assertLessEqual(max(contractions), max(planned['stage_workspace_bytes'].values()))
@@ -301,22 +344,22 @@ class Requirements(unittest.TestCase):
                               patch.object(npc.Array,'to_ndarray',side_effect=AssertionError('planning densification'))):
                             planned = r.local_variance_requirements(state,model.H_MPO,terms)
                         json.dumps(planned,allow_nan=False)
-                        native_insert = mps_moments._insert
+                        native_insert = mps_moments._products
                         native_contraction = npc.tensordot
                         cached, contractions = [], []
                         def contract(a,b,*args,**kwargs):
                             result = native_contraction(a,b,*args,**kwargs)
                             contractions.append(sum(payload(v) for v in (a,b,result)))
                             return result
-                        def inspect(environment,factors):
-                            value = native_insert(environment,factors)
+                        def inspect(environment,*args):
+                            value = native_insert(environment,*args)
                             tensors = {id(v):v for v in [*environment.cache.values(),
                                 *environment.cache.short_term_cache.values()] if isinstance(v,npc.Array)}
                             cached.append(sum(payload(v) for v in tensors.values()))
                             return value
                         tracemalloc.start()
                         try:
-                            with (patch.object(mps_moments,'_insert',inspect),
+                            with (patch.object(mps_moments,'_products',inspect),
                                   patch.object(npc,'tensordot',contract)):
                                 result = mps_moments.variance(state,model.H_MPO,terms)
                             peak = tracemalloc.get_traced_memory()[1]

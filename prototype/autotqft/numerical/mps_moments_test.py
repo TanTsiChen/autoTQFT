@@ -1,16 +1,20 @@
 """Complete small physical references and ordinary retained-state consumers."""
 
 from copy import deepcopy
+from contextlib import nullcontext
+import gc
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import weakref
 
 import numpy as np
 from scipy.linalg import eigh
 from tenpy.linalg import np_conserved as npc
 from tenpy.networks.mps import MPS
-from tenpy.networks.mpo import MPOGraph
+from tenpy.networks.mpo import MPOEnvironment, MPOGraph
 from tenpy.networks.terms import TermList
 
 from autotqft.lattice import interpret
@@ -33,6 +37,129 @@ def signature(state):
 
 
 class LocalVariance(unittest.TestCase):
+    def test_serial_calls_release_environments_without_cyclic_collection(self):
+        length = 6
+        document = chain('hardcore_boson', length)
+        document['instance']['periodic'] = [True]
+        document['terms'][0]['coefficient'] = {'complex': [-1, .3]}
+        physical = interpret(document)
+        model, terms = hamiltonian.mpo(physical, charges=[[0, 1]]*length, return_terms=True)
+        rng = np.random.default_rng(73)
+        states = []
+        for _ in range(2):
+            ray = rng.normal(size=2**length)+1j*rng.normal(size=2**length)
+            ray[[i.bit_count() != 3 for i in range(2**length)]] = 0
+            ray /= np.linalg.norm(ray)
+            states.append(native_ray(ray, model.H_MPO.sites, [3]))
+        before = [signature(state) for state in states]
+        references = []
+        initialize = MPOEnvironment.__init__
+
+        def track(environment, *args, **kwargs):
+            initialize(environment, *args, **kwargs)
+            references.append(weakref.ref(environment))
+
+        def measure(kind, failed):
+            # Handle the error here so the caller retains no failure traceback.
+            started = False
+            inner = npc.inner
+
+            def observe(event):
+                nonlocal started
+                started |= event['phase'].endswith('_term_start')
+
+            def broken_inner(*args, **kwargs):
+                if started:
+                    raise RuntimeError('contraction failed')
+                return inner(*args, **kwargs)
+
+            failure = patch.object(npc, 'inner', broken_inner) if failed else nullcontext()
+            with failure:
+                try:
+                    if kind == 'variance':
+                        return mps_moments.variance(states[0], model.H_MPO, terms, observer=observe)
+                    return mps_moments.second_moment(states[0], model.H_MPO, states[1], terms,
+                                                     shift=-1., observer=observe)
+                except RuntimeError as error:
+                    self.assertTrue(failed)
+                    self.assertEqual(str(error), 'contraction failed')
+                    self.assertTrue(started)
+            self.assertTrue(failed)
+
+        enabled = gc.isenabled()
+        gc.disable()  # Require return/unwind to release buffers, not a GC trigger.
+        try:
+            with patch.object(MPOEnvironment, '__init__', track):
+                for kind in ('variance', 'second_moment'):
+                    for failed in (False, True):
+                        for call in range(3):
+                            with self.subTest(kind=kind, failed=failed, call=call):
+                                references.clear()
+                                result = measure(kind, failed)
+                                self.assertEqual(result is None, failed)
+                                self.assertTrue(references, 'Exercise a constructed environment')
+                                self.assertTrue(all(ref() is None for ref in references))
+            self.assertEqual([signature(state) for state in states], before)
+        finally:
+            if enabled:
+                gc.enable()
+
+    def test_shared_products_preserve_order_constants_and_complex_cross_moments(self):
+        from tenpy.networks.site import SpinHalfSite
+        sites = [SpinHalfSite(conserve='Sz') for _ in range(6)]
+        products = [[('Sp', 0), ('Sm', 4)], [('Sm', 0), ('Sp', 4)],
+                    [('Sp', 0), ('Sz', 2), ('Sm', 4)],
+                    [('Sm', 0), ('Sz', 2), ('Sp', 4)],
+                    [('Sp', 0), ('Sm', 3)], [('Sm', 0), ('Sp', 3)],
+                    [('Sz', 0)], [('Sz', 0), ('Sz', 2)],
+                    [('Sz', 0), ('Sz', 2), ('Sz', 5)], [],
+                    [('Sp', 0), ('Sm', 4)]]
+        strengths = [.3+.2j, .4-.2j, .17j, -.17j, -.5, -.5, .2, .7, -.4, 2., .1]
+        terms = TermList(products, np.asarray(strengths, np.complex128))
+        build = TermList([term or [('Id', 0)] for term in products], terms.strength)
+        mpo = MPOGraph.from_term_list(build, sites, 'finite', unit_cell_width=1).build_MPO()
+        full = np.zeros((64, 64), complex)
+        for term, strength in terms:
+            factors = dict((i, sites[i].get_op(name).to_ndarray()) for name, i in term)
+            matrix = np.array([[1.]])
+            for i in range(6):
+                matrix = np.kron(matrix, factors.get(i, np.eye(2)))
+            full += strength*matrix
+        np.testing.assert_allclose(full, full.conj().T, atol=1e-14, rtol=0)
+        rng = np.random.default_rng(2710)
+        rays = [rng.normal(size=64)+1j*rng.normal(size=64) for _ in range(2)]
+        for ray in rays:
+            ray[np.array([i.bit_count() for i in range(64)]) != 3] = 0
+            ray /= np.linalg.norm(ray)
+        states = [native_ray(ray, sites, [0]) for ray in rays]
+        before = [signature(state) for state in states]
+        residuals = [full@ray+.3*ray for ray in rays]
+        reference = np.vdot(*residuals)
+        for order in (np.arange(len(products)), np.arange(len(products))[::-1],
+                      rng.permutation(len(products))):
+            selected = TermList([products[i] for i in order], terms.strength[order])
+            result = mps_moments.second_moment(states[0], mpo, states[1], selected, shift=-.3)
+            self.assertLess(abs(result['second_moment']-reference), 2e-12)
+            self.assertLess(result['contracted_sites'], result['term_support_sites'])
+            self.assertEqual(result['term_count'], len(products)+1)
+        self.assertEqual([signature(state) for state in states], before)
+
+    def test_long_fermion_string_remains_exact_without_retaining_every_prefix(self):
+        length = 96
+        document = chain('spinless_fermion', length)
+        document['instance']['periodic'] = [True]
+        document['terms'] = [dict(document['terms'][0], coefficient=-1)]
+        model, terms = hamiltonian.mpo(interpret(document), charges=[[0, 1]]*length,
+                                       return_terms=True)
+        state = MPS.from_product_state(model.H_MPO.sites, ['1']+['0']*(length-1),
+                                      dtype=np.float64, unit_cell_width=1)
+        before = signature(state)
+        measured = mps_moments.variance(state, model.H_MPO, terms)
+        # The one-particle basis ray has two orthogonal hopping destinations.
+        self.assertAlmostEqual(measured['energy'], 0., delta=1e-13)
+        self.assertAlmostEqual(measured['variance'], 2., delta=1e-12)
+        self.assertEqual(signature(state), before)
+
     def test_cross_moments_match_full_residual_inner_products(self):
         rng = np.random.default_rng(1606)
         for family, conserved, complex_ in (
@@ -75,7 +202,6 @@ class LocalVariance(unittest.TestCase):
                 self.assertEqual([signature(state) for state in states], before)
 
     def test_cross_moment_reopen_and_no_coherent_state_construction(self):
-        from unittest.mock import patch
         document = chain('hardcore_boson', 4)
         model, terms = hamiltonian.mpo(interpret(document), return_terms=True)
         full = reference(interpret(document))

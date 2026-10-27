@@ -18,7 +18,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from autotqft.numerical import mps
+from autotqft.numerical import mps, mps_moments
 from autotqft.numerical.basis import charge_parity_weights, _factor_indices
 from autotqft.numerical.precision import require_double_dtype
 
@@ -877,6 +877,9 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     workspaces, not a double-MPO cache or any preceding solve. Native variance
     is a different operation and is not covered by this estimate.
 
+    Shared local-product prefixes retain their parent intermediates only while
+    evaluating another branch; the largest continuation is iterative. Plan those
+    actual simultaneous lifetimes, not every prefix as a persistent cache.
     Charge-homogeneous insertions can shift the partial contraction's charge.
     Count those actual shifts, including the intermediate physical leg. Local
     products can promote contractions to complex even for a real MPS and MPO;
@@ -984,38 +987,49 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
     for i in range(length-1,-1,-1):
         suffix_update[i] = max(right_updates[i],suffix_update[i+1])
     update_peak = max((*left_updates,*right_updates),default=0)
-    work, last_lp, first_rp, supports = update_peak, 0, length, 0
-    for term, coefficient in terms:
-        indices = [i for _,i in term]
-        if indices != sorted(set(indices)) or any(i < 0 or i >= length for i in indices):
-            raise ValueError('Native terms need ordered, distinct sites in this finite chain.')
-        if not indices:
-            continue
-        factors = {i:mpo.sites[i].get_op(name) for name,i in term}
-        product_dtype = np.result_type(base_dtype, *(op.dtype for op in factors.values()))
-        dtype = np.result_type(dtype, product_dtype)
-        # Bound each product's temporaries and native packing/casting in its
-        # working dtype. Scalar coefficients are applied after contraction.
-        scale = product_dtype.itemsize//item
-        first,last = indices[0],indices[-1]
-        last_lp,first_rp = max(last_lp,first),min(first_rp,last+1)
-        shift = zero
-        for i in range(first,last+1):
+    roots, _, sites, support = mps_moments.product_prefixes(terms, length)
+    work, last_lp, first_rp = update_peak, max(roots, default=0), length
+
+    # As in the contraction, recursion must not close over itself and retain
+    # the supplied MPO and charge-layout caches after planning has returned.
+    def visit(recurse, i, node, shift, working_dtype, held):
+        nonlocal work, first_rp, dtype
+        while True:
+            scale = working_dtype.itemsize//item
             before = scale*environment(i,shift)
+            if node.ends:
+                first_rp = min(first_rp,i)
+                work = max(work,held+before+suffix_update[i],held+2*before+right[i])
+            if not node.children:
+                return
             a,b = scale*middle(i,i,shift),scale*middle(i,i+1,shift)
-            work = max(work,2*before+2*scale*site_bytes[i]+a,2*a+scale*centered[i]+b)
-            if i in factors:
-                operator = factors[i]
-                shift = _add(shift,tuple(map(int,operator.qtotal)),mod)
-                after = scale*middle(i,i+1,shift)
-                work = max(work,2*b+operator.size*np.dtype(operator.dtype).itemsize+after)
-                b = after
-            out = scale*environment(i+1,shift)
-            work = max(work,2*b+2*scale*site_bytes[i]+out)
-            supports += 1
-        # Retain the insertion while obtaining an uncached right environment;
-        # subsequent Schmidt scaling / inner-product packing are separate.
-        work = max(work,out+suffix_update[last+1],2*out+right[last+1])
+            # A completed prefix remains live while one branch expands it;
+            # no expanded physical-leg tensor survives into the next site.
+            work = max(work,held+2*before+2*scale*site_bytes[i]+a,
+                       held+before+2*a+scale*centered[i]+b)
+            children = list(node.children.items())
+            for position, (name, child) in enumerate(children):
+                next_shift, next_dtype = shift, working_dtype
+                if name is not None:
+                    operator = mpo.sites[i].get_op(name)
+                    require_double_dtype(operator.dtype, 'Native Hamiltonian local operator estimate')
+                    next_shift = _add(shift,tuple(map(int,operator.qtotal)),mod)
+                    next_dtype = np.result_type(working_dtype,operator.dtype)
+                    dtype = np.result_type(dtype,next_dtype)
+                    work = max(work,held+before+b+3*(next_dtype.itemsize//item)*site_bytes[i]
+                               +operator.size*np.dtype(operator.dtype).itemsize)
+                next_scale = next_dtype.itemsize//item
+                out = next_scale*environment(i+1,next_shift)
+                work = max(work,held+before+2*next_scale*middle(i,i+1,shift)
+                           +2*next_scale*site_bytes[i]+out)
+                if position < len(children)-1:
+                    # Only the parent's completed input persists during this
+                    # branch. The final child replaces it iteratively.
+                    recurse(recurse,i+1,child,next_shift,next_dtype,held+before)
+            i, node, shift, working_dtype = i+1,child,next_shift,next_dtype
+
+    for first, node in roots.items():
+        visit(visit,first,node,zero,base_dtype,0)
     cache = sum(left[:last_lp+1])+sum(right[first_rp:])
     # The final scalar insertion uses a native full contraction without storing
     # its intermediate environments; the completed energy stage is released.
@@ -1029,7 +1043,7 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
         load_workspace_bytes=max(layout['load_workspace_bytes'],other['load_workspace_bytes']),
         stage_resident_bytes={'local_products':sum(centered)+cache},
         method='native_environment_local_products',environment_bytes=cache,
-        centered_mpo_bytes=sum(centered),contracted_sites=supports,
+        centered_mpo_bytes=sum(centered),contracted_sites=sites,term_support_sites=support,
         dtype=dtype.name)
 
 

@@ -92,7 +92,10 @@ variance = mps_memory.local_variance_requirements(state_path, native.H_MPO, term
 
 The local-product variance query reads the retained state's charge blocks and
 each product's support and charge changes. Its environment cache and local
-contractions have one MPO bond. The energy contraction, centering and optional
+contractions have one MPO bond. Execution and estimation use the same product
+prefix plan. Only branch inputs still in use contribute to simultaneous
+workspace; all prefixes are not retained as a tensor cache. The energy
+contraction, centering and optional
 load preparation are separate stage peaks; no preceding DMRG workspace or
 double-MPO variance is included. Repeated metadata shapes are reused within
 the query. This explicit route can trade time for memory, without truncation

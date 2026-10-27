@@ -1,0 +1,62 @@
+Selected command paths through symlinks — 27 October 2026
+
+Finding and repair
+
+PR #595's independent review identified a real Linux namespace regression:
+selecting an authorized alias mounted its canonical target but removed the
+pathname used by the script. The same defect affected directory aliases.
+The finding is retained in review 5660991054 and tracked under issue #592.
+
+Files now retains the selected path's symlink names separately from its
+authorized canonical read targets. Linux still mounts only those targets;
+where a mounted directory or the writable workspace does not already supply
+a selected alias, the namespace recreates that name pointing to its resolved
+target. Directory traversal through an alias followed by '..' may need an
+empty namespace directory, without granting that directory's contents.
+
+Authorization still checks the final resolved input. Neither a selected alias
+nor its parent adds a read grant. Canonical targets remain strict required
+mounts; missing selected inputs are not silently omitted. macOS keeps its
+canonical-target profile. No scheduler, allocation, role grant or scientific
+policy changes. The existing original-job command comparison remains the
+owner of re-entry and changed-command refusal.
+
+Validation
+
+The new argument-level regression first failed on the reviewed head
+660908f16b686683335a01f2a65b4c6538ad1b4b, then passed with the repair. Four new
+controls cover file/chained/directory/workspace aliases, overlapping directory
+and file selections, parent traversal, retained canonical resolution, and
+isolation of unselected history. Existing escaping-link refusal and remote
+original-job recovery controls also passed.
+
+A separate PBS development job used an immutable copy of the affected source,
+the existing qualified Linux runtime and a fresh output root. It requested
+one CPU, 256 MiB and a 300-second walltime. The original implementation failed
+the actual confined alias-read control with FileNotFoundError for alias.txt.
+The repaired implementation passed all five selected controls in that same
+environment, including the three actual command executions and escaping-link
+refusal. The batch returned exit status zero after checking both expected
+outcomes. Staged files were checked before and after execution against the
+local source hashes. This is actual Linux namespace qualification, beyond
+inspection of bubblewrap arguments. Existing research owners/jobs were untouched.
+
+The complete Files/PBS run completed 140 tests: 135 passed, four Linux-only
+controls skipped on macOS, and the native matrix-verifier control failed.
+The exact same matrix-c2, multiplicity-a4 and invalid-braiding UNRESOLVED
+outcomes were reproduced with the unchanged pre-repair Files implementation;
+the independent review had also reproduced them on main. This is not an
+all-tests-pass claim or a repair of that separate native-verifier problem.
+
+All 20 DSH file-role unit/native controls passed. Eight additional comparisons
+confirmed byte-identical generated commands on macOS and Linux for omitted,
+empty, canonical-file and full-grant selections. Existing no-alias requests
+therefore retain their command identity. Detailed native receipts, source
+bindings and baseline diagnostics are retained outside Git.
+
+Remaining scope
+
+Independent review of the fixed head and actual scientific caller adoption
+remain open under #592. This repair qualifies selected pathname behavior at
+the shared file-owner boundary; it does not establish autonomous selection,
+universal site qualification or a completed scientific research loop.

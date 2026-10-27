@@ -1,0 +1,71 @@
+Selected command pathname traversal: repair and receiving, 2026-10-27 UTC
+
+Scope: issue #592, PR #595, review 5661418936.
+Reviewed predecessor: 4f67dd324ec7e8b754ff7b0eb97543c9f4964e7f.
+This is author repair/validation, not an independent re-review.
+
+Received defect
+
+The direct-alias repair retained the final data but omitted intermediate links
+needed by a selected alias inside the workspace or a mounted directory. It also
+omitted ordinary directories traversed before '..'. These are one remaining
+pathname-preservation defect at the existing Files boundary. The earlier native
+direct-alias results remain valid only for the cases they actually exercised.
+
+Repair design and boundary
+
+Canonical data targets still determine authorization and required read mounts.
+The existing command builder separately traces selected pathname components,
+including components inside symlink targets. It captures literal link contents
+and follows each discovered link; it records existing traversal directories.
+Mounted workspace/input directories supply their own entries. Other required
+links are recreated, and other traversal directories are created empty.
+
+Only explicitly selected data are mounted. Traversal metadata neither imports
+parent-directory contents nor recursively follows every link in a selected
+directory. External inputs reached through its children still require explicit
+selection. Missing data remain strict mount failures; a nonexistent traversal
+directory is not manufactured. Escaping final targets and cyclic inputs fail.
+
+Role history access and configured executors retain their existing meaning.
+Omitted selection, empty selection and ordinary canonical inputs preserve their
+commands. The existing executor still checks original-request identity; this
+repair does not rewrite old requests or upgrade active scientific invocations.
+
+Validation
+
+- Two new command-construction regressions fail on the reviewed predecessor:
+  an omitted intermediate link and an omitted ordinary traversal directory.
+- One fresh PBS development job, requesting one CPU and 256 MiB with a 300-second
+  walltime, reproduces two actual Linux confined-payload failures on the old
+  implementation. Its fixed variant passes all 13 selected controls, including
+  seven confined payloads and same-name original re-entry without a second run.
+  Workspace and mounted-directory link chains, link targets containing '..',
+  ordinary and symlink directory traversal, missing entries, unselected contents,
+  escaping selections and cyclic inputs are covered. The fixed controls finish
+  in approximately four seconds; the outer PBS job completes with exit code 0.
+- Staged production/test hashes match before and after native execution.
+  Production bytes match publication. The published test source differs only
+  by a local fixture-variable rename required by the privacy hook; normalized
+  AST equality and absence of name collisions are checked. The bindings are:
+  integrations/dsh/research_files.py:
+  a21d3a0950a60aca1acc063c0e65f47b6aa2a1a121dc055e68f325183bdfd871
+  integrations/dsh/research_files_test.py, native qualification:
+  2c99f2c10f286b27d872d0fa5992d07574960217f160c91111ebfa1219931807
+  integrations/dsh/research_files_test.py, publication:
+  98d604b24907f090937390cec4b2c1e116cf8b1c627cbb567044837aef1832c4
+- Files, PBS and remote-control suites: 176 selected tests, 172 passed and four
+  platform skips. The previously reproduced native matrix-verifier baseline
+  failure is explicitly excluded, not rerun or counted as passing.
+- All 20 DSH file-role unit/native controls pass. Ten command comparisons pass:
+  omitted, empty, canonical-file and full-grant selections against the reviewed
+  predecessor on macOS/Linux, plus omitted selection against main b79221b84 on
+  both platforms. No TypeScript implementation or build input changed here.
+
+Remaining receiving
+
+Independent review of the published repair and useful scientific caller adoption
+under #592 remain open. These controls establish the bounded Files behavior,
+not autonomous dependency selection, new scientific results or release acceptance.
+Publication and any subsequent main integration are recorded against their exact
+commits on the PR; unchanged source bindings retain this native evidence.

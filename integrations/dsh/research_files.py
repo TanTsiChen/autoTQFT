@@ -148,7 +148,41 @@ class Files:
                 break
         return {'pages': result}
 
-    def profile(self):
+    def command_reads(self, paths):
+        """Return authorized data and the entries needed to traverse its selected names."""
+        if paths is None:
+            return self.reads, {}, set()
+        if not isinstance(paths, (list, tuple)) or any(not isinstance(p, str) for p in paths):
+            raise ValueError('Command read_paths must be a list of granted file or directory paths.')
+        selected = []
+        aliases = {}
+        traversed = set()
+        for name in paths:
+            requested = self.workspace / name
+            path = requested.resolve()
+            if not any(path == grant or grant in path.parents for grant in self.reads):
+                raise PermissionError('Select command inputs within the role read-only grants.')
+            selected.append(path)
+            # The canonical target supplies the data. Trace pathname entries
+            # separately, including link targets: links supplied by a mounted
+            # directory/workspace retain their original intermediate names.
+            pending = [requested]
+            while pending:
+                trace = pending.pop()
+                for entry in reversed([trace, *trace.parents]):
+                    if entry.is_symlink():
+                        alias = entry.parent.resolve()/entry.name
+                        if alias not in aliases:
+                            target = os.readlink(entry)
+                            aliases[alias] = target
+                            pending.append(entry.parent/target)
+                    elif entry.is_dir():
+                        # Existing directories before '..' are needed even
+                        # when they are not ancestors of the final data path.
+                        traversed.add(entry.resolve())
+        return list(dict.fromkeys(selected)), aliases, traversed
+
+    def profile(self, reads=None):
         """Read confinement is a host responsibility, independent of C and ED.
 
         Runtime paths are explicit local grants, not a whole checkout or home.
@@ -159,7 +193,7 @@ class Files:
         if sys.platform != 'darwin' or not Path('/usr/bin/sandbox-exec').is_file():
             raise RuntimeError('This host needs a qualified read-confined execution backend.')
         quote = lambda p: json.dumps(str(p), ensure_ascii=False)
-        roots = [self.workspace, *self.reads, *self.runtime,
+        roots = [self.workspace, *(self.reads if reads is None else reads), *self.runtime,
                  Path('/System/Library'), Path('/usr/lib'), Path('/private/var/db/dyld')]
         grants = ' '.join(('(subpath ' if p.is_dir() else '(literal ') + quote(p)+')' for p in roots)
         executables = ' '.join(('(subpath ' if p.is_dir() else '(literal ') + quote(p)+')'
@@ -174,7 +208,7 @@ class Files:
                 '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))\n'
                 '(allow file-write* (subpath '+quote(self.workspace)+'))\n')
 
-    def command(self, source, env):
+    def command(self, source, env, read_paths=None):
         """Confinement belongs to the host, not to either command backend.
 
         PBS deployments share these exact paths with the controller. Linux
@@ -182,6 +216,7 @@ class Files:
         unconfined execution. Child runtimes remain inside the same file/network
         namespace, allowing a theory script to invoke its granted verifier.
         """
+        reads, aliases, traversed = self.command_reads(read_paths)
         if sys.platform == 'linux':
             if self.pbs is None:
                 from autotqft.execution.local import THREAD_ENV
@@ -194,7 +229,7 @@ class Files:
                 raise ValueError('The confinement launcher must be outside the writable research workspace.')
             command = [launcher, '--unshare-all', '--new-session', '--die-with-parent',
                        '--cap-drop', 'ALL', '--proc', '/proc', '--dev', '/dev']
-            roots = [*self.reads, *self.runtime, self.python, self.python.resolve()]
+            roots = [*reads, *self.runtime, self.python, self.python.resolve()]
             # Only platform runtime files, not host /etc, /run, /home or /tmp.
             roots += [Path(p) for p in ('/usr/lib', '/usr/lib64', '/lib', '/lib64', '/etc/ld.so.cache') if Path(p).exists()]
             directories = [p for p in roots if p.is_dir()]
@@ -205,6 +240,21 @@ class Files:
                 if any(parent in root.parents for parent in directories):
                     continue
                 command += ['--ro-bind', str(root), str(root)]
+            for directory in sorted(traversed):
+                # Bind destinations already supply their ancestors and the
+                # contents of selected directories. Other traversal entries
+                # are empty namespace directories, never additional mounts.
+                if not any(directory == root or directory in root.parents or
+                           root.is_dir() and root in directory.parents
+                           for root in [self.workspace, *roots]):
+                    command += ['--dir', str(directory)]
+            for alias, target in aliases.items():
+                # Mounted directories and the workspace retain their own
+                # links. Otherwise recreate only the captured link entries;
+                # their parents' contents acquire no additional read grant.
+                if alias in roots or any(parent in alias.parents for parent in [self.workspace, *directories]):
+                    continue
+                command += ['--symlink', target, str(alias)]
             command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
             for key, value in env.items():
                 if key not in THREAD_ENV:
@@ -218,7 +268,7 @@ class Files:
                     'confinement=$1; shift; exec "$confinement" --clearenv '+forward+' "$@"',
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)],
                     self.workspace)
-        return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
+        return ['/usr/bin/sandbox-exec', '-p', self.profile(reads), str(self.python), '-B', str(source)]
 
     def _original(self, name, *, submitting=False):
         """Resolve a workspace label or a returned original execution name.
@@ -256,17 +306,17 @@ class Files:
         return dict(directory=directories[0], status='absent')
 
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
-            sharing=None, walltime_seconds=None):
+            sharing=None, walltime_seconds=None, read_paths=None):
         if self.pbs is None and walltime_seconds is not None:
             raise ValueError('walltime_seconds applies to PBS commands; the local executor does not enforce it.')
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
         scratch = self.workspace / '.tmp'
-        scratch.mkdir(exist_ok=True)
         env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
-        command = self.command(source, env)
+        command = self.command(source, env, read_paths)
+        scratch.mkdir(exist_ok=True)
         if self.pbs is not None:
             from autotqft.execution import pbs
             cluster = self.pbs_cluster()

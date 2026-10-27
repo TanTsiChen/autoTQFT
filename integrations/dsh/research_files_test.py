@@ -75,9 +75,9 @@ for option in arguments:
     elif option == '--setenv':
         key, value = next(arguments), next(arguments)
         environment[key] = value
-    elif option in ('--ro-bind', '--bind'):
+    elif option in ('--ro-bind', '--bind', '--symlink'):
         next(arguments); next(arguments)
-    elif option in ('--cap-drop', '--proc', '--dev', '--chdir'):
+    elif option in ('--cap-drop', '--proc', '--dev', '--chdir', '--dir'):
         next(arguments)
     elif option in ('--unshare-all', '--new-session', '--die-with-parent'):
         pass
@@ -286,6 +286,238 @@ class FileResearchTest(unittest.TestCase):
             self.files.run('duration', 'work.py', 64*1024**2, 1, walltime_seconds=900)
         self.assertEqual(list((self.pool/'jobs').iterdir()), [])
         self.assertFalse((self.workspace/'unexpected').exists())
+
+    def test_command_read_subset_keeps_history_available_to_the_role(self):
+        history = self.root/'history'; history.mkdir()
+        retained = history/'retained.txt'; retained.write_text('original history')
+        self.files = Files({**self.config, 'read_paths': [str(self.input), str(history)]})
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'assert Path('+repr(str(self.input))+').read_text() == \'{"physical": true}\\n\'\n'
+            'try:\n    Path('+repr(str(retained))+').read_text()\n'
+            'except (PermissionError, FileNotFoundError):\n    Path("result").write_text("selected only")\n'
+            'else:\n    raise AssertionError("Unselected historical grant reached the payload")\n')
+        self.assertEqual(self.files.read(str(retained))['text'], 'original history')
+        self.files.run('selected', 'work.py', 64*1024**2, 1, read_paths=[str(self.input)])
+        self.wait('selected')
+        self.assertEqual((self.workspace/'result').read_text(), 'selected only')
+        self.assertEqual(self.files.read(str(retained))['text'], 'original history')
+
+    def test_empty_command_reads_do_not_require_retired_history(self):
+        launcher = linux_arguments_fixture(self.root)
+        self.files = Files({**self.config, 'bubblewrap': str(launcher)})
+        self.input.unlink()
+        self.files.write('work.py', 'from pathlib import Path\nPath("result").write_text("independent")\n')
+        with linux_arguments_platform():
+            self.files.run('independent', 'work.py', 64*1024**2, 1, read_paths=[])
+            self.wait('independent')
+            inherited = self.files.command(self.workspace/'work.py', {})
+        argv = json.loads((self.workspace/'launch.json').read_text())['arguments']
+        self.assertNotIn(str(self.input), argv)
+        self.assertIn(str(self.input), inherited)
+        self.assertEqual((self.workspace/'result').read_text(), 'independent')
+
+    def test_command_read_selection_refuses_ungranted_aliases_before_submission(self):
+        history = self.root/'history'; history.mkdir()
+        (history/'escape').symlink_to(self.target)
+        config = {**self.config, 'read_paths': [str(self.input), str(history)]}
+        self.files = Files(config)
+        self.files.write('work.py', 'raise AssertionError("not submitted")\n')
+        for selected in (str(self.input), {}, [None], [str(self.target)],
+                         [str(history/'escape')]):
+            with self.subTest(selected=selected), self.assertRaises((ValueError, PermissionError, FileNotFoundError)):
+                self.files.run('invalid', 'work.py', 64*1024**2, 1, read_paths=selected)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+        self.assertFalse((self.workspace/'.tmp').exists())
+
+    def selected_symlink_inputs(self):
+        history = self.root/'history'; history.mkdir()
+        originals = history/'originals'; originals.mkdir()
+        data = originals/'data.txt'; data.write_text('selected evidence\n')
+        sibling = originals/'unselected.txt'; sibling.write_text('other history\n')
+        alias = history/'alias.txt'; alias.symlink_to('originals/data.txt')
+        chain = history/'chain.txt'; chain.symlink_to('alias.txt')
+        directory = history/'directory'; directory.symlink_to('originals', target_is_directory=True)
+        workspace_alias = self.workspace/'input.txt'; workspace_alias.symlink_to(data)
+        self.files = Files({**self.config, 'read_paths': [str(history)]})
+        selected = [str(alias), str(chain), str(directory/'data.txt'), str(workspace_alias)]
+        return history, data, sibling, selected
+
+    def test_linux_selected_symlinks_preserve_paths_and_pin_authorized_targets(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        self.files.bubblewrap = str(linux_arguments_fixture(self.root))
+        with linux_arguments_platform():
+            command = self.files.command(self.workspace/'work.py', {}, selected)
+        links = [(command[i+1], command[i+2]) for i, arg in enumerate(command) if arg == '--symlink']
+        self.assertEqual(links, [('originals/data.txt', str(history/'alias.txt')),
+                                 ('alias.txt', str(history/'chain.txt')),
+                                 ('originals', str(history/'directory'))])
+        mounts = [command[i+1:i+3] for i, arg in enumerate(command) if arg == '--ro-bind']
+        self.assertEqual(mounts.count([str(data), str(data)]), 1)
+        self.assertNotIn([str(history), str(history)], mounts)
+        self.assertNotIn([str(data.parent), str(data.parent)], mounts)
+        self.assertNotIn(str(sibling), command)
+        # The retained command pins the checked data mount and link contents,
+        # not a mutable alias as the source of a future bind mount.
+        (history/'alias.txt').unlink(); (history/'alias.txt').symlink_to(self.target)
+        self.assertIn(('originals/data.txt', str(history/'alias.txt')), links)
+        with self.assertRaises(PermissionError):
+            self.files.command_reads([str(history/'alias.txt')])
+
+    def test_selected_symlinks_are_readable_without_mounting_other_history(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        if sys.platform == 'linux' and self.files.bubblewrap is None:
+            self.skipTest('Native symlink selection requires the selected bubblewrap runtime.')
+        for name in selected:
+            self.assertEqual(self.files.read(name)['text'], 'selected evidence\n')
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'for name in '+repr(selected)+':\n'
+            '    assert Path(name).read_text() == "selected evidence\\n"\n'
+            '    assert Path(name).resolve() == Path('+repr(str(data))+')\n'
+            'for name in '+repr([str(sibling), str(history/'directory'/'unselected.txt')])+':\n'
+            '    try:\n        Path(name).read_text()\n'
+            '    except (PermissionError, FileNotFoundError):\n        pass\n'
+            '    else:\n        raise AssertionError("Unselected history reached the command")\n'
+            'Path("result").write_text("selected aliases readable")\n')
+        self.files.run('aliases', 'work.py', 64*1024**2, 1, read_paths=selected)
+        self.wait('aliases')
+        self.assertEqual((self.workspace/'result').read_text(), 'selected aliases readable')
+        self.assertEqual(self.files.read(str(sibling))['text'], 'other history\n')
+
+    def test_selected_directory_alias_keeps_nested_links_and_overlapping_inputs(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        extra = history/'extra.txt'; extra.write_text('selected extra\n')
+        (data.parent/'extra-link').symlink_to('../extra.txt')
+        untouched = history/'untouched.txt'; untouched.write_text('other history\n')
+        directory = history/'directory'
+        paths = [str(directory), str(directory/'extra-link'), str(data), str(directory)]
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'assert Path('+repr(str(directory/'data.txt'))+').read_text() == "selected evidence\\n"\n'
+            'assert Path('+repr(str(directory/'unselected.txt'))+').read_text() == "other history\\n"\n'
+            'assert Path('+repr(str(directory/'extra-link'))+').read_text() == "selected extra\\n"\n'
+            'try:\n    Path('+repr(str(untouched))+').read_text()\n'
+            'except (PermissionError, FileNotFoundError):\n    pass\n'
+            'else:\n    raise AssertionError("Unselected parent was mounted")\n')
+        self.files.run('directory', 'work.py', 64*1024**2, 1, read_paths=paths)
+        self.wait('directory')
+
+    def test_selected_path_can_traverse_directory_alias_parent(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        extra = history/'extra.txt'; extra.write_text('selected extra\n')
+        path = history/'directory'/'..'/'extra.txt'
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'assert Path('+repr(str(path))+').read_text() == "selected extra\\n"\n'
+            'try:\n    Path('+repr(str(data))+').read_text()\n'
+            'except (PermissionError, FileNotFoundError):\n    pass\n'
+            'else:\n    raise AssertionError("Traversal exposed unselected directory contents")\n')
+        self.files.run('traversal', 'work.py', 64*1024**2, 1, read_paths=[str(path)])
+        self.wait('traversal')
+
+    def selected_link_chain_inputs(self):
+        history = self.root/'history'; history.mkdir()
+        data = history/'data.txt'; data.write_text('selected evidence\n')
+        walk = history/'walk'; walk.mkdir()
+        unselected = walk/'unselected.txt'; unselected.write_text('other history\n')
+        middle = history/'middle'; middle.symlink_to('walk/../data.txt')
+        workspace_alias = self.workspace/'input.txt'; workspace_alias.symlink_to('../history/middle')
+        directory = history/'selected'; directory.mkdir()
+        directory_alias = directory/'input.txt'; directory_alias.symlink_to('../middle')
+        self.files = Files({**self.config, 'read_paths': [str(history)]})
+        selected = [str(workspace_alias), str(directory), str(directory_alias)]
+        return history, data, middle, unselected, selected
+
+    def test_linux_selected_links_retain_intermediate_targets(self):
+        history, data, middle, unselected, selected = self.selected_link_chain_inputs()
+        self.files.bubblewrap = str(linux_arguments_fixture(self.root))
+        with linux_arguments_platform():
+            command = self.files.command(self.workspace/'work.py', {}, selected)
+        links = [(command[i+1], command[i+2]) for i, arg in enumerate(command) if arg == '--symlink']
+        self.assertIn(('walk/../data.txt', str(middle)), links)
+        directories = [command[i+1] for i, arg in enumerate(command) if arg == '--dir']
+        self.assertIn(str(unselected.parent), directories)
+        mounts = [command[i+1] for i, arg in enumerate(command) if arg in ('--ro-bind', '--bind')]
+        self.assertIn(str(data), mounts)
+        self.assertNotIn(str(history), mounts)
+        self.assertNotIn(str(unselected.parent), mounts)
+        self.assertNotIn(str(unselected), command)
+
+    def test_selected_links_follow_workspace_and_mounted_directory_chains(self):
+        history, data, middle, unselected, selected = self.selected_link_chain_inputs()
+        for name in (selected[0], selected[2]):
+            self.assertEqual(self.files.read(name)['text'], 'selected evidence\n')
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'for name in '+repr([selected[0], selected[2]])+':\n'
+            '    assert Path(name).read_text() == "selected evidence\\n"\n'
+            '    assert Path(name).resolve() == Path('+repr(str(data))+')\n'
+            'try:\n    Path('+repr(str(unselected))+').read_text()\n'
+            'except (PermissionError, FileNotFoundError):\n    pass\n'
+            'else:\n    raise AssertionError("Traversal exposed unselected directory contents")\n'
+            'with Path("executions").open("a") as stream: stream.write("once\\n")\n')
+        self.files.run('chains', 'work.py', 64*1024**2, 1, read_paths=selected)
+        first = self.wait('chains')
+        again = self.files.run('chains', 'work.py', 64*1024**2, 1, read_paths=selected)
+        self.assertEqual(first['job'], again['job'])
+        self.assertEqual((self.workspace/'executions').read_text(), 'once\n')
+        self.assertEqual(self.files.read(str(unselected))['text'], 'other history\n')
+
+    def test_linux_selected_parent_traversal_retains_only_an_empty_directory(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        walk = history/'walk'; walk.mkdir()
+        unselected = walk/'unselected.txt'; unselected.write_text('other history\n')
+        path = walk/'..'/'originals'/'data.txt'
+        self.files.bubblewrap = str(linux_arguments_fixture(self.root))
+        with linux_arguments_platform():
+            command = self.files.command(self.workspace/'work.py', {}, [str(path)])
+        directories = [command[i+1] for i, arg in enumerate(command) if arg == '--dir']
+        self.assertIn(str(walk), directories)
+        mounts = [command[i+1] for i, arg in enumerate(command) if arg in ('--ro-bind', '--bind')]
+        self.assertIn(str(data), mounts)
+        self.assertNotIn(str(walk), mounts)
+        self.assertNotIn(str(unselected), command)
+
+    def test_selected_path_can_traverse_ordinary_directory_parent(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        walk = history/'walk'; walk.mkdir()
+        unselected = walk/'unselected.txt'; unselected.write_text('other history\n')
+        path = walk/'..'/'originals'/'data.txt'
+        self.assertEqual(self.files.read(str(path))['text'], 'selected evidence\n')
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'assert Path('+repr(str(path))+').read_text() == "selected evidence\\n"\n'
+            'for name in '+repr([str(unselected), str(sibling)])+':\n'
+            '    try:\n        Path(name).read_text()\n'
+            '    except (PermissionError, FileNotFoundError):\n        pass\n'
+            '    else:\n        raise AssertionError("Traversal exposed unselected contents")\n')
+        self.files.run('ordinary-parent', 'work.py', 64*1024**2, 1, read_paths=[str(path)])
+        self.wait('ordinary-parent')
+
+    def test_selected_missing_traversal_directory_is_not_manufactured(self):
+        history, data, sibling, selected = self.selected_symlink_inputs()
+        missing = history/'missing'
+        path = missing/'..'/'originals'/'data.txt'
+        with self.assertRaises(FileNotFoundError):
+            self.files.read(str(path))
+        launcher = self.files.bubblewrap
+        self.files.bubblewrap = str(linux_arguments_fixture(self.root))
+        with linux_arguments_platform():
+            command = self.files.command(self.workspace/'work.py', {}, [str(path)])
+        self.assertNotIn(str(missing), command)
+        self.files.bubblewrap = launcher
+        self.files.write('work.py', 'from pathlib import Path\n'
+            'try:\n    Path('+repr(str(path))+').read_text()\n'
+            'except FileNotFoundError:\n    pass\n'
+            'else:\n    raise AssertionError("A missing traversal component was manufactured")\n')
+        self.files.run('missing-parent', 'work.py', 64*1024**2, 1, read_paths=[str(path)])
+        self.wait('missing-parent')
+
+    def test_cyclic_read_selection_does_not_prepare_a_job(self):
+        history = self.root/'history'; history.mkdir()
+        (history/'first').symlink_to('second')
+        (history/'second').symlink_to('first')
+        self.files = Files({**self.config, 'read_paths': [str(history)]})
+        self.files.write('work.py', 'raise AssertionError("not submitted")\n')
+        with self.assertRaises((OSError, RuntimeError, ValueError)):
+            self.files.run('cycle', 'work.py', 64*1024**2, 1, read_paths=[str(history/'first')])
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+        self.assertFalse((self.workspace/'.tmp').exists())
 
     def test_same_workspace_submission_waits_for_original_publication(self):
         if sys.platform == 'linux':

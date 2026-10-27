@@ -1,0 +1,71 @@
+Per-command inputs and retained-history access — 26 October 2026
+
+Question and boundary
+
+Issue #592 identifies an unnecessary dependency in the hosted Files adapter:
+all role read grants became required mounts for every Linux command. Unrelated
+node-local history could therefore prevent useful work on a shared pool. The
+role's authority to inspect history and a command's actual input requirements
+are different responsibilities.
+
+The existing research_run operation now accepts an optional read_paths list.
+Omission preserves the previous command. An explicit list selects files or
+directories within the role's original read-only grants; [] uses only the
+workspace and configured runtime. research_read retains the original access.
+The effective command contains the selection, so a changed selection cannot
+silently replace a same-name original request.
+
+This is one parameter on the existing Files boundary. It adds no scheduler,
+dependency inference, data copier, automatic relocation or scientific policy.
+The workspace and selected inputs must still be available at every eligible
+destination. A command using node-local arrays still needs the corresponding
+owner or a separately prepared and verified copy. Active scientific callers,
+grants, sources, jobs and retained arrays were not changed for qualification.
+
+Validation
+
+The four added controls cover actual confined selected-input reads, independent
+commands with missing unselected history, invalid/ungranted/escaping selections,
+and the public remote file-owner's original-request recovery. They failed on
+the previous interface and pass on the new implementation.
+
+The affected suite also exposed an existing macOS test-fixture mismatch: a
+Linux-argument test invoked the Linux-only confinement joiner. The exact failure
+was reproduced on the unchanged base. Reusing the existing platform fixture
+keeps its Linux-argument/environment scope explicit; real Linux lifetime
+qualification remains separate. No production workaround was added.
+
+The TypeScript build and 23 bundle/entrypoint controls pass. The full affected
+Files, PBS and remote-control suite runs 167 tests: 162 pass and five Linux-only
+controls are skipped on macOS. Native Linux evidence follows below.
+
+Three small native PBS controls used a new private owner and shared writable
+workspace, the existing site profile and qualified runtime, and an immutable
+eight-file copy of the actual command implementation. Each requested one CPU,
+256 MiB and a 300-second walltime. All ran on one selected Linux destination:
+
+- An independent command with read_paths=[] completed, despite an absent
+  historical path in the role's grants.
+- A selected-input command completed; its necessary file was readable and
+  another granted historical file was absent from the payload namespace.
+- Explicitly selecting the missing input failed with the retained native
+  bubblewrap missing-source diagnostic. It was not silently omitted.
+
+The file owner still read the excluded historical text. Identical re-entry
+returned the same completed original and receipt; changing its selection was
+refused. An ungranted selection was refused before submission. The final
+complete usage inventory contained exactly the three original terminal jobs.
+All staged production bytes still matched the source under review. Native
+requests, output, results and receiving checks are retained outside Git; no
+private site configuration or research arrays are included in this report.
+
+Limits and receiving
+
+These controls qualify one native Linux destination and the changed hosted
+boundary, not all installations or autonomous input selection. Independent
+review, including the common execution boundary, and actual adoption in a
+new scientific caller remain separate obligations under #592. Existing
+node-local studies keep their original owners. A worthwhile next caller can
+select shared workspace/inputs and relevant history without forcing every
+historical location into every payload. Numerical research still chooses its
+calculations, methods, resource demand and continuation decisions.

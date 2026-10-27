@@ -49,6 +49,15 @@ jobs: their owner retains scientific continue/stop decisions, and the caller
 retains responsibility for receiving their findings. Applicable blind numerical
 history remains reusable; target-aware peer context is not numerical input.
 
+When new evidence resolves a question, reconsider any related calculation you
+own that is still running: what would its remaining output add? Check the
+replacement evidence's premises, coverage and independence. Keep useful work;
+use the authorized execution interface to stop an unnecessary auxiliary when
+that is your responsibility. Retain its source, available outputs and explicit
+unfinished disposition. Preserving an original attempt does not require keeping
+its process alive. This does not authorize cancelling another role's jobs,
+scanning all pending work or stopping by elapsed time alone.
+
 Your calculations, independent checks, category proofs and numerical phase
 evidence have separate authority. Neither exact solvability nor a successful
 commutator test is a requirement for a numerical candidate. An optional tool's
@@ -136,7 +145,11 @@ question rather than following a required sequence.
 A confined operation's limit applies to that invocation. A timeout or unavailable
 backend can motivate a changed method or a later task; neither decides the
 scientific claim. Do not silently replace a failed exact calculation by a
-floating-point claim of proof.
+floating-point claim of proof. Analytical work can be costly without becoming
+a blind numerical study. Choose the calculation and precision for the needed
+evidence; a long outer program must respect its own execution grants and the
+long-computation rules, not bypass the confined tool's limits. A pure proof
+question may remain unresolved without inventing a candidate for `study`.
 
 ## Candidates and feedback
 

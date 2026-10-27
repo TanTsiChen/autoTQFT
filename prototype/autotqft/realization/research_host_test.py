@@ -273,8 +273,70 @@ class ResearchHostTest(unittest.TestCase):
         self.host.prepare(root, self.candidate, None, self.category, checks=[self.check], **extra)
         return root
 
+    def test_standalone_workers_receive_and_reenter_without_file_runtime(self):
+        from autotqft.realization import proposal_check_program
+
+        check_task = self.root/'check-task'
+        proposal_check_program.prepare_check_task(check_task, brief='Check the supplied finite claim.',
+            subjects={'claim': ('claim.txt', b'A transport fixture, not an established claim.')},
+            references=[('method.txt', b'No mathematical computation in this control.')])
+        for program in ('lattice-proposal', 'proposal-check'):
+            with self.subTest(program=program):
+                task = self.root/'task' if program == 'lattice-proposal' else check_task
+                root = self.root/(program+'-receiving')
+                calls = []
+                def launch(selected, selected_task, run, **options):
+                    self.assertEqual((selected, selected_task), (program, task))
+                    calls.append(run)
+                    worker = (Worker(run, program, lattice_task=task) if program == 'lattice-proposal'
+                              else Worker(run, program, check_task=task))
+                    self.addCleanup(worker.close)
+                    if program == 'lattice-proposal':
+                        worker.dispatch('lattice-proposal.decide', {'action': 'stop',
+                            'stop_kind': 'complete_episode', 'sources': ['inputs/brief.md'],
+                            'reason': 'Complete this transport control without a scientific claim.'})
+                    else:
+                        report = {'checks': [{'id': 'finite', 'role': 'subject_claim',
+                            'area': 'mechanism', 'status': 'unresolved', 'claim': 'Supplied finite claim',
+                            'scope': 'Transport only', 'findings': 'No mathematical check performed.'}],
+                            'phase_assessment': 'not_assessed'}
+                        worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json.dumps(report)})
+                        worker.dispatch('proposal-check.report', {'report': 'report.json',
+                            'checker': 'inputs/method.txt', 'evidence': ['inputs/claim.txt']})
+                    worker.checkpoint()
+                    return 0
+                read = (lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task)
+                        if program == 'lattice-proposal' else research_loop._check_delivery(run, task))
+                host = research_host.Host(launch=launch)
+                with patch.object(host, 'file_access', side_effect=AssertionError('No file-owner access')):
+                    delivered, result = host.receive(program, task, root, read)
+                self.assertEqual(result['status'], 'delivered')
+                self.assertIsNotNone(delivered)
+                original = (calls[0]/'worker/ledger.json').read_bytes()
+                cold = research_host.Host(launch=lambda *a, **k: self.fail('Do not repeat completed research'))
+                self.assertEqual(cold.receive(program, task, root, read)[0], delivered)
+                self.assertEqual((calls[0]/'worker/ledger.json').read_bytes(), original)
+                self.assertEqual(len(calls), 1)
+                self.assertFalse(list(root.rglob('*grants.json')))
+        self.assertFalse(Path(self.runtime['pool']).exists())
+
+    def test_missing_episode_grants_refuse_before_preparation_or_reentry_writes(self):
+        host = research_host.Host(launch=lambda *a, **k: self.fail('No implicit local research'))
+        fresh = self.root/'unconfigured'
+        with self.assertRaisesRegex(ValueError, 'explicit ordinary-file runtime grants'):
+            host.prepare(fresh, self.candidate, None, self.category)
+        self.assertFalse(fresh.exists())
+        original = self.prepare('configured')
+        before = {p: p.read_bytes() for p in original.rglob('*') if p.is_file()}
+        with self.assertRaisesRegex(ValueError, 'explicit ordinary-file runtime grants'):
+            host.episode(original)
+        self.assertEqual({p: p.read_bytes() for p in original.rglob('*') if p.is_file()}, before)
+        self.assertFalse((original/'hosts').exists())
+        self.assertFalse((original/'continuation.json').exists())
+        self.assertFalse(Path(self.runtime['pool']).exists())
+
     def test_native_task_messages_match_each_roles_start_and_resume_boundary(self):
-        host = research_host.Host(self.runtime)
+        host = research_host.Host()
         with patch.object(research_host.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as process:
             host.launch_native('lattice-proposal', self.root/'task', self.root/'initial')
             initial = process.call_args.args[0]

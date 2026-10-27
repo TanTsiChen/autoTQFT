@@ -1150,7 +1150,7 @@ function _reduced_basis_lattice(balls,bits)
         scaled=ldexp(balls[i],bits)
         for (j,part) in enumerate((real(scaled),imag(scaled)))
             certain,integer=Nemo.unique_integer(floor(part+1//2))
-            certain || error("insufficient precision for coefficient-basis lattice")
+            certain || return nothing
             original[i,n+j]=integer
         end
     end
@@ -1176,7 +1176,7 @@ function _adjoined_basis_relation(reduced,value,bits)
     scaled=ldexp(value,bits)
     for (j,part) in enumerate((real(scaled),imag(scaled)))
         certain,integer=Nemo.unique_integer(floor(part+1//2))
-        certain || error("insufficient precision for coefficient target lattice")
+        certain || return nothing
         combined[n+1,n+1+j]=integer
     end
     result=Nemo.lll(combined)
@@ -1189,8 +1189,9 @@ The basis and its numerical images are untrusted search aids. Each LLL hit
 must pass exact embedded equality; a bounded miss proves no non-membership.
 The numeric basis and its exactly equivalent reduced integer lattice are
 reused only within this call, never across executions. Try the preconditioned
-ladder first, then the full original lindep ladder on a miss. No precision or
-original fallback is removed; different bases may propose different relations.
+ladder first, then the original lindep ladder on a miss. Infeasible integer
+rounding is a bounded precision miss; every feasible fallback remains.
+Different bases may propose different relations.
 Minimal polynomials are over QQ even when the coefficient base is a tower.
 Their degrees must divide the absolute field degree, a necessary condition
 that excludes impossible sectors before LLL, never certifies membership.
@@ -1217,7 +1218,12 @@ function _basis_recognizer(basis,basis_images)
                 message="value_degree=$value_degree absolute_field_degree=$field_degree")
             return nothing
         end
+        insufficient=Set{Int}()
         for preconditioned in (true,false), bits in precisions
+            # Both LLL routes need the same uniquely rounded input lattice.
+            # A low-precision miss is not an arithmetic/field failure; skip
+            # that impossible fallback and keep the higher-precision attempts.
+            !preconditioned && bits in insufficient && continue
             started=time_ns()
             phase="COEFFICIENT_HOME_BASIS_RECOGNITION"
             _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"STARTED";
@@ -1236,7 +1242,10 @@ function _basis_recognizer(basis,basis_images)
                             unit_id,ordinal,count,"RETURNED";message="rows=$(length(basis)) precision_bits=$bits")
                         result
                     end
-                    _adjoined_basis_relation(reduced,C(value),bits)
+                    proposed=reduced===nothing ? nothing :
+                        _adjoined_basis_relation(reduced,C(value),bits)
+                    proposed===nothing && push!(insufficient,bits)
+                    proposed
                 else
                     _coefficient_home_progress(progress,"COEFFICIENT_HOME_BASIS_FALLBACK",
                         "FIELD_VALUE",unit_id,ordinal,count,"STARTED";message="precision_bits=$bits")
@@ -1245,7 +1254,7 @@ function _basis_recognizer(basis,basis_images)
                         "FIELD_VALUE",unit_id,ordinal,count,"RETURNED";message="precision_bits=$bits")
                     result
                 end
-                if iszero(last(relation))
+                if relation===nothing || iszero(last(relation))
                     nothing
                 else
                     proposal=sum((K(relation[i])*basis[i] for i in eachindex(basis));init=K(0)) / -K(last(relation))
@@ -1306,8 +1315,9 @@ coordinate through the resulting exact field isomorphism. `reduced=true`
 first tries the checked reduced-base/quadratic proposal; a bounded miss never
 replaces the general route with non-membership. `descriptor=false` omits only
 unused canonical metadata, not an exact coordinate or root check.
-`keep_relative=true` retains a successful quadratic proposal as a process-local
-field over its checked base; otherwise the exact absolute fallback is unchanged.
+`keep_relative=true` may retain the last successful extension as a process-local
+field over its checked base. The general route retains an already suitable
+absolute presentation; otherwise it avoids forced absolute-field reduction.
 Relative arithmetic requires `descriptor=false`.
 `coefficient_home` uses this same general construction after its cyclotomic
 preference misses. Explicit arithmetic proposals remain consumer-selected.
@@ -1329,7 +1339,7 @@ function relative_coefficient_home(values; progress=nothing, reduced=false, desc
     end
     _relative_coefficient_home_ordered(
         classified.values, classified.minimal_polynomials;
-        progress=progress,descriptor=descriptor)
+        progress=progress,descriptor=descriptor,keep_relative=keep_relative)
 end
 
 """Build the same coefficient home from supplied polynomial coordinates.
@@ -1429,9 +1439,11 @@ function _relative_extension(K, embedding, factor, value;
     relative, field, absolute_to_relative, selected
 end
 
-function _finish_relative_home(K, embedding, val2field; progress=nothing, descriptor=true)
-    root, enumerated_roots = _exact_root_from_certified_embedding(K, embedding;
-        progress=progress, ordered=descriptor)
+function _finish_relative_home(K, embedding, val2field; progress=nothing, descriptor=true,
+        root_data=nothing)
+    root, enumerated_roots = root_data===nothing ?
+        _exact_root_from_certified_embedding(K, embedding;
+            progress=progress, ordered=descriptor) : root_data
     descriptor || return CoefficientHome(
         COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, nothing; progress=progress)
     started = time_ns()
@@ -1446,7 +1458,8 @@ function _finish_relative_home(K, embedding, val2field; progress=nothing, descri
 end
 
 function _relative_coefficient_home_ordered(
-        ordered, minimal_polynomials; progress=nothing, descriptor=true)
+        ordered, minimal_polynomials; progress=nothing, descriptor=true,
+        keep_relative=false)
     length(ordered) == length(minimal_polynomials) ||
         error("relative coefficient inputs lost minimal-polynomial bindings")
     isempty(ordered) &&
@@ -1471,6 +1484,13 @@ function _relative_coefficient_home_ordered(
         unit_id = "relative-initial")
     val2field = Dict{Nemo.QQBarFieldElem,Any}(
         first_value => Nemo.gen(K))
+    root_data = (first_value, nothing)
+    basis = [Nemo.gen(K)^j for j in 0:Nemo.degree(K)-1]
+    basis_images = let root=first_value, count=length(basis)
+        C -> [C(root)^j for j in 0:count-1]
+    end
+    recognize = _basis_recognizer(basis,basis_images)
+    last_relative = nothing
 
     # Conjugate inputs have the same minimal polynomial. Its exact
     # factorization depends on K, not on the selected embedded root. Reuse
@@ -1489,6 +1509,30 @@ function _relative_coefficient_home_ordered(
             progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
             unit_id, merge_ordinal, merge_count, "STARTED";
             message = "current_degree=$(Nemo.degree(K))")
+
+        # A new minimal polynomial need not require another factorization:
+        # first try the existing bounded recognizer in the extension-product
+        # basis, not the potentially very tall absolute primitive power basis.
+        # A hit checks exact equality, never an approximate
+        # membership test. A miss retains the complete factor/extension path.
+        # Cached factorizations already give a cheap exact answer; keep them.
+        if !haskey(factorizations,minimal_polynomial) &&
+                Nemo.degree(K)%Nemo.degree(minimal_polynomial)==0
+            if root_data===nothing
+                root_data=_exact_root_from_certified_embedding(K,embedding;
+                    progress=progress,ordered=descriptor)
+            end
+            coordinate=recognize(K,first(root_data),value;
+                progress=progress,unit_id=unit_id,ordinal=merge_ordinal,count=merge_count)
+            if coordinate!==nothing
+                val2field[value]=coordinate
+                _coefficient_home_progress(progress,"COEFFICIENT_HOME_RELATIVE_MERGE",
+                    "FIELD_VALUE",unit_id,merge_ordinal,merge_count,"RETURNED";
+                    message="already_contained=true coordinate_recognition=true " *
+                        "degree=$(Nemo.degree(K)) elapsed_ns=$(time_ns()-merge_started)")
+                continue
+            end
+        end
 
         factorization = if haskey(factorizations, minimal_polynomial)
             _coefficient_home_progress(
@@ -1526,9 +1570,12 @@ function _relative_coefficient_home_ordered(
             continue
         end
 
+        base_embedding = embedding
         relative_field, absolute_field, absolute_to_relative, embedding = _relative_extension(
             K, embedding, factor, value; progress=progress,
             unit_id=unit_id, ordinal=merge_ordinal, count=merge_count)
+        last_relative = (field=relative_field, map=absolute_to_relative,
+            base=K, embedding=base_embedding, value=value)
 
         transport_started = time_ns()
         _coefficient_home_progress(
@@ -1543,6 +1590,17 @@ function _relative_coefficient_home_ordered(
         end
         transported[value] = Hecke.preimage(
             absolute_to_relative, Nemo.gen(relative_field))
+        # If B is the current Q-basis and beta has relative degree d, then
+        # B, B*beta, ..., B*beta^(d-1) is a Q-basis of the extension. Transport
+        # it by the same exact isomorphism as the coefficient coordinates.
+        # Numerical images only propose relations; exact replay remains below.
+        basis = [Hecke.preimage(absolute_to_relative,
+            relative_field(b)*Nemo.gen(relative_field)^j)
+            for j in 0:factor_degree-1 for b in basis]
+        basis_images = let old=basis_images, root=value, count=factor_degree
+            C -> [b*C(root)^j for j in 0:count-1 for b in old(C)]
+        end
+        recognize = _basis_recognizer(basis,basis_images)
         _coefficient_home_progress(
             progress, "COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
             "FIELD", unit_id, merge_ordinal, merge_count, "RETURNED";
@@ -1552,6 +1610,7 @@ function _relative_coefficient_home_ordered(
 
         K = absolute_field
         val2field = transported
+        root_data = nothing
         empty!(factorizations)
         _coefficient_home_progress(
             progress, "COEFFICIENT_HOME_RELATIVE_MERGE", "FIELD_VALUE",
@@ -1562,7 +1621,42 @@ function _relative_coefficient_home_ordered(
                 "elapsed_ns=$(time_ns() - merge_started)")
     end
 
-    _finish_relative_home(K, embedding, val2field; progress=progress,descriptor=descriptor)
+    if keep_relative && last_relative!==nothing &&
+            !Hecke.is_defining_polynomial_nice(K)
+        # Discovery can use an absolute field without forcing its large
+        # primitive presentation on the equation consumer. Keep already nice
+        # absolute fields, including their read-only parallel arithmetic. This
+        # is the exact isomorphism already used to transport every coefficient.
+        base_root,_=_exact_root_from_certified_embedding(
+            last_relative.base,last_relative.embedding;progress=progress,ordered=false)
+        transport_started=time_ns()
+        _coefficient_home_progress(progress,"COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+            "FIELD","relative-consumer",1,1,"STARTED";
+            message="coordinate_count=$(length(val2field))")
+        # A field homomorphism is Q-linear. Evaluate its primitive powers once,
+        # rather than repeat polynomial multiplication/reduction for every
+        # coefficient. Only rational scaling and addition remain per value.
+        primitive=last_relative.map(Nemo.gen(K))
+        powers=[one(last_relative.field)]
+        for _ in 1:Nemo.degree(K)-1
+            push!(powers,last(powers)*primitive)
+        end
+        coordinates=Dict{Nemo.QQBarFieldElem,Any}()
+        for (ordinal,(value,coordinate)) in enumerate(val2field)
+            coordinates[value]=sum((Nemo.coeff(coordinate,j)*powers[j+1]
+                for j in 0:Nemo.degree(K)-1);init=zero(last_relative.field))
+            _coefficient_home_progress(progress,"COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+                "FIELD_VALUE","relative-consumer",ordinal,length(val2field),"RETURNED")
+        end
+        _coefficient_home_progress(progress,"COEFFICIENT_HOME_RELATIVE_COORDINATE_TRANSPORT",
+            "FIELD","relative-consumer",1,1,"RETURNED";
+            message="coordinate_count=$(length(val2field)) elapsed_ns=$(time_ns()-transport_started)")
+        return CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
+            last_relative.field,(base=base_root,generator=last_relative.value),
+            coordinates,nothing;progress=progress)
+    end
+    _finish_relative_home(K, embedding, val2field; progress=progress,
+        descriptor=descriptor,root_data=root_data)
 end
 
 """Exactly express every non-rational value in ONE cyclotomic field Q(zeta_N):

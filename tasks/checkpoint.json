@@ -1,8 +1,9 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-THEORY-PROJECTIVE-SUPPORT-598-20261027",
-  "base_commit": "31a8e60fcbbe320cb590af2582fb92cffa6096a3",
+  "task": "T-THEORY-CONTAINED-COEFFICIENTS-574-20261026",
+  "base_commit": "b79221b842895ea486832ab97d0d06d890774ec8",
   "done": [
+    "The #574 no-coordinate A2 public caller completes: two PROVED children on all18720 hexagons each and one hexagon-DISPROVED nonzero wrongR, original NF binding and cold exports, total746.434s. Short-basis recognition handles745/749 merges; four genuine extensions remain. Contrast affine7 is22.323s baseline/22.842s trial, not a speedup. Final rounding and suitable-absolute controls preserve exact fallback and existing parallel arithmetic;43097 progress/arithmetic,6867 four-thread matrix assertions and3 native public tests pass. The final actual A2 caller proves all18720 predicates and cold exports in270.618s without supplied coordinates. Independent review/publication remain separate.",
     "Two independent reviews accept repaired 8c78f25f8. Receive main 31a8e60fc with accepted #589 bytes unchanged; preserve main's exact ledger prefix and replay the five theory events through the writer. Combined-source tests pass: 56 theory controls in 49.510s, 205 downstream controls in 67.454s with two optional MPS skips, and complete four-candidate A1 native/adverse/cold receiving in 69.970s. No actionable interaction defect or mathematical source change.",
     "The repaired original-basis H27 complete replay passes in200.157s: all27 R tables equal the scalar reference set, full native NF/NFR and original cold exports pass, and adverse R is DISPROVED. New search75.486s versus scalar48.834s is a regression control, not a speedup claim. The two compact repair receipts total38754bytes; temporary duplicate records are removed.",
     "Reproduce both independent #596/#598 sparse-square failures before repair. Remove the duplicated all-label support derivation; use the existing composition's actual row/column paths while checking every spectator entry. Adjacent reconstruction/hexagon consumers preserve their support conditions; no maintained core or public interface changes.",
@@ -31,7 +32,7 @@
     "Earlier #551/#552/#566/#568 qualifications remain evidence at their actual scopes. The optional scalar reduction and compact display are not new categories, general algorithm guarantees or measured inference-efficiency gains."
   ],
   "remaining": [
-    "PR575 publication and local baseline receiving are complete. Issue574 remains default arithmetic-discovery cost, not a blocker of the completed A2 study. Further optimization requires a named unmet caller need or measured complete-path benefit; do not automatically repeat A2 or enlarge the known example.",
+    "Shared main b79221b84 is received with its exact ledger prefix and unchanged theory mathematics. Publish the focused-tested574 default-discovery delivery through the final-tip ordinary gate; receive independent review before any separately authorized merge. The measured A2 default route now completes; do not make universal field performance or another known-category classification the ending condition.",
     "The independently reviewed optional matrix-seed method has reached its finite scientific endpoint. The next scientific unit needs a concrete unmet construction/completion need and expected whole-path value; do not extend the concluded H27 classification or choose another known case automatically.",
     "#555 retains original-question decisions over extended research and unprompted hidden-premise recognition. Selected retained trajectories now distinguish actual positive scoped actions from prompted review, supplied premises and the historical discovery-completion failure. Current guidance already covers the observed responsibilities; a further study needs an uncovered consequential decision, not issue age or an automatic next known case.",
     "#426 retains the original inference-inclusive receiving/granularity concern: paired experiments show no gain. H27 receiving is not a before/after comparison. Preserve meaningful progress and scientific review; do not replace them with fixed polling, quotas or another receiving framework.",
@@ -40,11 +41,11 @@
     "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Review repaired PR596 against new main and complete the user-authorized integration if no defect is found",
-    "expected_value": "Preserve reviewed scientific source and the new selected-study-context boundary on one qualified baseline without reworking either owner or duplicating completed mathematical checks.",
-    "alternative": "Reuse the unchanged H27 native qualification; test the new combined consumer and support regressions. Do not reopen the maintained verifier, H27 classification, shared runtime or a new research campaign.",
-    "ending_condition": "Complete combined-source review, affected theory/downstream/A1 controls, normal publication checks, authorized PR integration and exact merged-tree receiving. Preserve both ledger histories and leave unrelated scientific qualifications open.",
-    "disposition": "No actionable integration defect found. All 56 theory controls and 205 downstream controls pass (two optional MPS skips); complete A1 receiving passes. The reviewed mathematical bytes are unchanged. Finish normal publication and the expressly authorized merge; retain the method as experimental, without novelty or general speedup claims.",
+    "selected_unit": "Measure and qualify exact coordinate recognition before uncached coefficient-field factorization for issue574",
+    "expected_value": "Make the measured no-coordinate complete matrix NFR caller practical without requiring an auxiliary arithmetic proposal. Reuse the existing exact recognizer; preserve original predicates, embedding checks and complete factorization fallback.",
+    "alternative": "Projective saturation probes did not demonstrate completion benefit. Affine7 confirms repeated field preparation but its cost is small in a22.185s whole caller, so do not add a reuse/cache interface. Do not automatically extend the completed H27 classification.",
+    "ending_condition": "Retain the change only after measured actual-caller improvement, exact positive/adverse and field-extension controls, original cold reads and relevant structural checks; otherwise remove the experimental change and record the result. Independent review and merge remain separate.",
+    "disposition": "PR596 is merged and received. The bounded no-coordinate A2 caller is qualified, including final-source public receiving, large-height fallback and retention of already suitable parallel arithmetic. Publish this coherent owner correction with its actual limits; preserve the contrasting no-speedup result and faster explicit-coordinate route. Do not extend the known case or reopen reconstruction. Independent review and authorized merge remain separate.",
     "boundary": "No broad issue closure, new research pool, private-test steering, P1-R restart, #344 P&D, shared runtime or numerical/lattice implementation.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",

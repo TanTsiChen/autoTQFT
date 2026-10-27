@@ -171,7 +171,19 @@ positive/adverse/cold-read consumers pass. Two independent reviews of
 `03b614f0d` found no actionable defects and both remote checks passed. PR #590
 is merged at `81117203f` under explicit administrator-merge authorization;
 the theory worktree received the identical reviewed tree by fast-forward.
-The general default-discovery cost and #426 inference costs stay open.
+That bounded correction did not resolve general default discovery or #426.
+
+The subsequent [default-discovery qualification](docs/reports/theory-nonintegral-braiding-2026-10-25.md#default-joint-field-receiving--26-october)
+now completes the A2 caller without supplied coefficient coordinates: both
+original/opposite candidates prove all 18,720 hexagon predicates, adverse R is
+disproved, and original NF binding/retention/cold exports pass in 746.434 s for
+the three calls. The shared coefficient owner reuses exact short-basis
+recognition and, when the absolute presentation would require reduction,
+retains its last relative extension with linear transport.
+All factorization fallback and image checks remain. A contrasting multiplicity-5
+caller shows no timing improvement; the supplied-coordinate A2 route is still
+faster. This local correction awaits independent review/publication. It is not
+a new category, universal arithmetic-speed guarantee or #426 closure.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/
@@ -686,8 +698,10 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-Theory has received main `31a8e60fcbbe320cb590af2582fb92cffa6096a3`, including
-the unchanged #589 current-study context implementation, in addition to
+Theory has received main `b79221b842895ea486832ab97d0d06d890774ec8`, including
+the independently reviewed #596 repair, #577 caller-directed numerical
+follow-up boundary and unchanged #589 current-study context implementation,
+in addition to
 the independently reviewed #591 qualification disposition and #593 original
 trajectory receiving. Their finite publication/receiving units are complete;
 broader #555/#426 claims remain open. The subsequent local matrix-seed method
@@ -702,7 +716,7 @@ search/native/cold consumers pass. Two independent reviews accept the repaired
 source; combined-main requalification passes the 56 theory controls, 205
 downstream controls (two optional MPS checks skipped), and the complete A1
 consumer. See the [scoped result and main receiving](docs/reports/theory-matrix-self-braiding-2026-10-27.md#receiving-main-31a8e60fc).
-This theory increment changes no maintained mathematics, runtime, adapters or
+That matrix-seed increment changes no maintained mathematics, runtime, adapters or
 public category contracts. Independent
 researchers retain their selected immutable sources; receiving this development
 baseline does not change their tasks, instructions or jobs.

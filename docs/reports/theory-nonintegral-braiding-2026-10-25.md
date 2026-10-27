@@ -3,7 +3,9 @@
 25 October 2026; receiving completed 26 October. This is a bounded experimental
 method study with two complete verified N/F/R presentations, **not a new
 category or maintained solver adoption**.
-It changes no verifier, constructor, host, scheduler or downstream contract.
+The original method study changes no maintained verifier, constructor, host,
+scheduler or downstream contract. The later bounded verifier follow-through
+is reported separately below.
 
 ## Question and method
 
@@ -255,6 +257,101 @@ that already-qualified supplied-coordinate path is established. Temporary
 regression products are disposed after receiving; original research evidence
 is unchanged.
 
-The full A2 default-discovery problem remains open under #574. This repair
+At this earlier checkpoint the full A2 default-discovery problem remained open
+under #574. The conjugation repair
 removes a demonstrated unnecessary requirement; it does not promise general
 field-discovery efficiency, close #426 or reopen theory reconstruction.
+
+## Default joint-field receiving — 26 October
+
+The next bounded #574 unit targets the actual no-coordinate caller, not another
+classification of this known category. On base `0aeae8bae`, the first candidate
+still has no verdict after a 300-second diagnostic window: only 86/749 merges
+have returned, at degree 64, before either hexagon. The bounded observation is
+`UNRESOLVED`, not a mathematical negative or a new runtime deadline policy.
+The earlier 18.5-minute incomplete run used the pre-#590 alphabet, so its timing
+is historical context, not an identical-source before/after ratio.
+
+The single existing `CoefficientFields` owner now tries its qualified exact
+coordinate recognizer before an **uncached** factorization. It maintains the
+short extension-product basis: if B is a Q-basis of K and beta has degree d
+over K, the products B*beta^j for 0<=j<d form a Q-basis of K(beta). Every hit
+requires exact embedded equality; a miss keeps the original factorization and
+extension. Existing same-polynomial reuse still takes precedence. The numeric
+basis, LLL proposal and precision ladder never prove nonmembership.
+
+The existing `keep_relative` selection also retains the last general relative
+extension when its absolute presentation would require reduction. Already
+suitable absolute presentations stay unchanged, including their read-only
+parallel arithmetic; Hecke relative arithmetic retains its existing serial
+safety boundary. Transport uses the same exact field isomorphism. Its primitive-power
+images are computed once, then rational-linear combinations transport each
+coefficient. Faithfulness and every original input image remain checked.
+No new public selector, family route, equation shortcut, persistent cache,
+source lock, record format or shared-runtime responsibility is introduced.
+
+This combination is necessary for the measured result. A primitive-power
+recognizer missed expensively and was rejected. Short-basis recognition alone
+reached all merges but then stalled in absolute-field simplification; repeated
+per-coefficient homomorphism evaluation was also too costly. Those unfinished
+diagnostics produced no category verdict and are not presented as speedups.
+
+The unchanged [complete receiving driver](evidence/generator-braiding-2026-10-22/two_channel_consumer.py),
+using the original NF proof **without supplied coordinates**, now completes:
+
+| Call | Outcome | Elapsed through retention |
+| --- | --- | --- |
+| Original generated braiding | PROVED; all 18,720 hexagon predicates | 271.546 s |
+| Opposite generated braiding | PROVED; all 18,720 hexagon predicates | 269.560 s |
+| Correctly shaped nonzero wrong R | DISPROVED by a hexagon | 205.076 s |
+
+The [complete receipt](evidence/generator-braiding-2026-10-22/two_channel_default_receiving.json)
+covers all four retained records, original-parent binding, unchanged complete
+input and cold export with subprocess creation forbidden. Total elapsed time is
+746.434 seconds, excluding the previously proved NF and candidate generation.
+The first preparation completes 749 merges in about 115 seconds: 745 exact
+recognition hits and four genuine extensions. Final linear transport takes
+21.715 seconds; its 756 actual coefficient images replay in 0.419 seconds.
+Field inverses remain expensive. The already-qualified supplied-coordinate
+route is still substantially faster; this is not a claim that discovery now
+matches an explicit arithmetic proposal or is uniformly efficient.
+
+A contrasting complete Rep(Aff1(F7)) call has rank 7, multiplicity 5, 1,776 F
+and 66 nonunit R entries. On the same input and environment, original-source
+and trial verification/retention/cold export take 22.323 and 22.842 seconds.
+Both check all 75,511 pentagon and 3,986 hexagon predicates and retain their
+actual executed source. This establishes no speedup for that input. These are
+single local caller observations under concurrent development load, not an
+isolated benchmark or a universal performance claim.
+
+Further adverse qualification found a precision-boundary defect before
+publication: a legal coefficient `10^300 + sqrt(2)` could make a low-precision
+LLL proposal throw instead of falling back. Basis/target rounding uncertainty
+now returns a recognition miss; higher feasible precisions and exact
+factorization remain available. The original LLL fallback uses the same
+rounding precondition, so impossible precisions are skipped there too. Actual
+implementation errors still propagate. Exact controls include both `10^300`
+and `10^3000`, true extensions, nonreal cubic conjugates, wrong embeddings,
+coordinate round trips, observer failures and unchanged source inputs.
+
+After the rounding correction and suitable-absolute-presentation control,
+43,097 progress/arithmetic assertions and all 6,867 matrix assertions pass,
+including a four-thread matrix-suite run. Three public native
+parent/witness/genuine-multiplicity tests pass on the final implementation in
+220.591 seconds without skips. The measured three-call receipt above precedes
+the rounding-miss correction and suitable-absolute-presentation refinement;
+its successful A2 arithmetic path is unchanged. A separate actual receiving after
+the rounding correction proves the same complete candidate and cold exports
+in 264.732 seconds. The final presentation-selection implementation repeats
+that complete public caller in 270.618 seconds: all 18,720 hexagon predicates,
+the original NF/input, empty supplied-witness set and native-forbidden cold
+exports pass. No new category, identity, novelty, model-cost
+improvement or release-wide acceptance follows from these checks. Independent
+review/publication remain separate; this does not reopen theory reconstruction
+or extend the concluded known-category search.
+
+Shared main `b79221b842895ea486832ab97d0d06d890774ec8` is received before
+publication. Its #577 numerical-follow-up delivery changes no theory
+mathematics, verification, evidence or native backend source. The accepted
+main ledger prefix and all four local theory events are preserved; this
+theory increment neither modifies nor qualifies the numerical delivery.

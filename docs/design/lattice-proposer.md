@@ -113,10 +113,35 @@ cancels, duplicates or relabels those jobs. Reuse applicable numerical history
 and states at their original scope; target-aware peer material and lattice
 proposer conclusions stay outside blind numerical inputs.
 
+Preserving an original attempt means retaining its identity, source, available
+evidence and receiving responsibility. It does not require its process to keep
+running after its owner decides the remaining output is no longer useful. When
+new evidence answers a question or changes its relevance, reassess the related
+pending calculation at that checkpoint. Compare the actual premises, coverage
+and independence of replacement evidence before treating it as sufficient.
+Continue work that can still resolve a consequential uncertainty; an authorized
+owner may stop an auxiliary calculation whose additional result is no longer
+needed. Record that decision and the actual partial or absent result without
+turning the stop into a completed calculation or a scientific refutation.
+This is a decision about relevant owned work, not an all-job/peer scan, automatic
+timeout or permission to control another role's jobs.
+
+Analytical construction and independent checks can themselves be costly.
+Resource cost does not change their scientific role: exact rank or root
+calculations are not automatically blind numerical studies. Select methods,
+precision and execution from the evidence needed and the authorized workload;
+apply the existing [long-computation rules](../../AGENTS.md#long-computations)
+to outer research programs as well as hosted tools. The confined diagnostic
+tool's limit is not an estimate of a mathematical problem's cost or permission
+to bypass its grants through an outer shell. A pure proof question need not
+manufacture a physical candidate; unsupported work remains scoped and unresolved.
+Physical numerical research continues through the existing study boundary.
+
 The [operating entry](../INSTALL_AND_OPERATE.md#research-assignment-preparation)
 applies this boundary to new tasks and explicit continuation handoffs. Frozen
-inquiries and completed evidence are not edited. The lattice role skill carries
-the corresponding decision guidance; ordinary outer research tasks must receive
+inquiries and completed evidence are not edited. Their preservation does not
+override an owner's explicit execution decision above. The lattice role skill
+carries the corresponding decision guidance; ordinary outer research tasks must receive
 their own corrected assignment rather than assume that a nested role's skill
 overrides it. Entry exposure, actual subsequent research choices and elapsed-time
 effectiveness are separate qualifications. Preserve useful non-target or

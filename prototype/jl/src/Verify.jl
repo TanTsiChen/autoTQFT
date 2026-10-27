@@ -1170,7 +1170,9 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     alphabet = vcat([v for block in values(F) for v in values(block)],
         [v for channel in values(decoded) for m in channel for v in values(m)],
         ambient===nothing ? QQBarFieldElem[] : vec(ambient))
-    image = _matrix_coefficient_image(Dict("all"=>Dict(enumerate(alphabet)));progress=progress)
+    # These basis determinants and tree equalities do not use adjoints.
+    image = _matrix_coefficient_image(Dict("all"=>Dict(enumerate(alphabet)));
+        progress=progress,conjugate_inputs=false)
     K=image.field; Z=K(0); O=K(1)
     if ambient!==nothing
         ambient=map(v->image.values[v],ambient)
@@ -1263,17 +1265,22 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
         associator_group_order=ambient===nothing ? 0 : size(ambient,1))
 end
 
-"""Establish the exact image of every supplied coefficient and conjugate.
+"""Establish the exact image of every supplied coefficient.
 
 CoefficientHome has checked the local field embedding, not its proposed
 coordinates. Every original QQBar image is checked here before number-field
 zero tests may decide a matrix equation. A changed field presentation needs
 its own checked embedding; no coordinate or category verdict is inherited.
+Conjugates are prepared for row-isometry consumers. Pure field equations
+select `conjugate_inputs=false`: their field need not be closed under complex
+conjugation, and no conjugate map is built or returned for those consumers.
 """
 function _matrix_coefficient_image(FM; progress=nothing,
-        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing,
+        conjugate_inputs::Bool=true)
     original = unique([value for block in values(FM) for value in values(block)])
-    inputs = unique(vcat(original, conj.(original), [QQb(0),QQb(1)]))
+    inputs = unique(vcat(original, [QQb(0),QQb(1)]))
+    conjugate_inputs && union!(inputs,conj.(original))
     started = time_ns()
     native_progress = progress === nothing ? nothing :
         (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
@@ -1292,7 +1299,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
     # A nonintegral primitive presentation can give otherwise modest inputs
     # enormous rational coordinates. Use the existing exact field isomorphism,
     # not a product cache or another equation path. Final images remain checked
-    # against every original QQBar input below, including its conjugate.
+    # against every original QQBar input below, and required conjugates.
     if home.field !== nothing && embedding_root isa QQBarFieldElem &&
             !Hecke.is_defining_polynomial_nice(field)
         field,to_original = _observed_exact_operation(
@@ -1357,7 +1364,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
         advance_progress!(tracker,ordinal)
     end
     finish_progress!(tracker)
-    conjugates=Dict(mapped[value]=>mapped[conj(value)] for value in inputs)
+    conjugates=conjugate_inputs ? Dict(mapped[value]=>mapped[conj(value)] for value in inputs) : nothing
     (field=field,embedding_root=embedding_root,
         values=mapped,conjugates=conjugates)
 end
@@ -1834,20 +1841,22 @@ function _verify_braided_after_fusion_v2_loaded(
     # F and R need one faithful coefficient field. In particular, a real F
     # field need not contain the braiding phases. Reuse the exact image check
     # used by the pentagon, then evaluate the same two hexagon contractions.
+    # Neither the contractions nor the R inverses require complex conjugates.
     # No family recognition, sampled equations or persistent proof cache.
     alphabet = unique([value for table in (FM, RM)
         for block in values(table) for value in values(block)])
     # A caller may have supplied only F coordinates. Reuse its arithmetic
-    # proposal only when it covers the whole F/R alphabet and conjugates;
+    # proposal only when it covers the whole F/R alphabet;
     # otherwise retain ordinary joint-field construction. Coverage is not
     # validity: the exact image checker below still checks every coordinate.
     if coefficient_home !== nothing && !all(
             value -> haskey(coefficient_home.val2field,value) || Nemo.degree(value)==1,
-            vcat(alphabet,conj.(alphabet)))
+            alphabet)
         coefficient_home = nothing
     end
     image = _matrix_coefficient_image(
-        Dict(:all => Dict(enumerate(alphabet))); progress=progress, coefficient_home=coefficient_home)
+        Dict(:all => Dict(enumerate(alphabet))); progress=progress,
+        coefficient_home=coefficient_home,conjugate_inputs=false)
     transported = merge(loaded,
         (data=(labels,unit,Nd,_transport_matrix_values(FM,image.values),
                               _transport_matrix_values(RM,image.values)),))

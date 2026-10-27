@@ -99,6 +99,34 @@ The missing premise was explicitly disclosed; this is neither completion of
 every supplier nor unprompted premise detection. Longer-horizon #555 decisions
 and #426 caller efficiency remain unqualified; no discovery or speedup claim.
 
+The subsequent [fixed-category all-braiding trial](docs/reports/theory-question-continuation-2026-10-26.md)
+answers its complete public question on known rank-11/multiplicity-three N/F:
+exactly 27 fixed-coordinate braidings, nine symmetric and eighteen with nine
+transparent invertibles; none is nondegenerate. Owner receiving independently
+checks the supplied associator's group-category bridge, theorem applicability,
+finite support count, all original positive proofs and 3,699 double-braiding
+blocks. The researcher continues from coordinate mismatch through complete
+witnesses to coverage, with no owner steering or new runtime/tool/guidance.
+This closes the selected trial, not novelty, causal efficiency or universal
+research reliability. Its [aggregate #555 review](docs/reports/theory-question-continuation-2026-10-26.md#aggregate-555-acceptance-review)
+maps the four public trials to their actual decision and scope evidence.
+Both independent publication reviews report no actionable findings; #587 is
+merged at `c2d243cc7` under explicit one-time administrator authorization.
+Theory receives that unchanged reviewed tree by fast-forward. The
+[post-review disposition](docs/reports/theory-question-continuation-2026-10-26.md#post-review-disposition)
+accepts this finite four-trial qualification. #555 remains open for the
+unqualified extended-research decisions and unprompted premise recognition,
+not another publication review or an automatic known-case trial. The subsequent
+[retained-trajectory audit](docs/reports/theory-question-continuation-2026-10-26.md#retained-trajectory-follow-through)
+confirms actual route changes and scoped repairs in contributed research, but
+also the earlier long study's unsupported discovery-goal completion. Original
+exposure and owner interventions are distinguished from later corrected records.
+No new runtime/guidance patch, causal improvement or #555 closure follows.
+Incoming #581
+numerical changes are preserved; five
+affected asset controls and original H27 cold receiving pass on the combined
+source.
+
 The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
 had no useful unknown reduction and was not adopted. A distinct, completed
 [scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)
@@ -114,6 +142,37 @@ automatically adopted core route. Independent review and publication are complet
 through #552 at `28459bb20`. Its coordination-only integration preserves reviewed
 mathematical bytes, passes all 47 focused controls, the normal development gate
 and remote CI; the independent complete 27-candidate consumer remains applicable.
+
+The [nonintegral two-channel study](docs/reports/theory-nonintegral-braiding-2026-10-25.md)
+generates two complete R candidates from known rank-7/max-2 A2 N/F without
+supplied R. Exact comparison identifies its original and opposite braiding;
+this is method evidence, not novelty. Complete NF verification and cold reading
+pass. Initial fresh NFR receiving exposed costly joint-field rediscovery;
+the follow-through reuses existing exact coordinate inputs and the original
+complete NF proof. Both complete NFR candidates prove all 18,720 hexagon
+predicates, an adverse R is disproved, and complete cold reads pass. The three
+R calls with retention/read take 91.764 s, excluding coordinate generation and
+the earlier NF proof. [#574](https://github.com/TanTsiChen/autoTQFT/issues/574)
+retains the default arithmetic-discovery limitation; this case is no longer
+blocked. Small native positive/adverse and changed-basis controls pass. No
+maintained core is changed or new category claimed. Two independent reviews of
+PR #575's unchanged head report no actionable findings and both remote checks
+pass. After explicit one-time administrator-merge authorization, #575 is merged
+at `a3737a4ce`; branch rules are unchanged. The theory worktree receives that
+main baseline by fast-forward, with the reviewed and merged trees identical
+and its separate unpublished receiving report preserved. #574 remains open.
+
+A [bounded #574 correction](docs/reports/theory-nonintegral-braiding-2026-10-25.md#unused-conjugation-in-field-equation-consumers--26-october)
+removes unnecessary complex-conjugate preparation from hexagon and complete
+splitting-basis equations, retaining it for row-isometry and metric consumers.
+The public nonreal control now uses its degree-three field instead of degree
+six. All 49,926 native assertions, 15 focused Python tests and original A2
+positive/adverse/cold-read consumers pass. Two independent reviews of
+`03b614f0d` found no actionable defects and both remote checks passed. PR #590
+is merged at `81117203f` under explicit administrator-merge authorization;
+the theory worktree received the identical reviewed tree by fast-forward.
+The general default-discovery cost and #426 inference costs stay open.
+
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/
 transfer copies and unconsumed auxiliary coefficient snapshots. Original
@@ -270,13 +329,14 @@ now accepts the bounded positive #328 result: accurate original 30-spin states,
 useful conditional S and actual independent comparison, with physically distinct
 206 transfer. Original 36-spin MPS quality remains unresolved. This is neither
 a new production backend nor fresh common-source campaign evidence. Full-chain
-consumes these capabilities without modifying frozen sessions. The release covers
-seventeen distinct testset-1/2 inputs under the agreed numerical scope; the
-historical nineteen-input campaign keeps its original IDs, denominator and
+consumes these capabilities without modifying frozen sessions. The release now
+covers sixteen distinct testset-1/2 inputs after the explicit deferral of
+208-B to set-5/503 on 2026-10-26; the historical nineteen- and seventeen-input
+campaigns keep their original IDs, denominators and
 findings. ES/counting remains outside standard first-release measurements.
 
-The [numerical final receiving](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6392712008)
-now accepts all seventeen inputs at their stated finite scientific scope:
+The [historical numerical final receiving](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6392712008)
+accepts all seventeen then-required inputs at their stated finite scientific scope:
 sixteen original-inquiry acceptances and feedback-assisted 208-B after two
 explicit continuations. This is not seventeen unassisted first-pass successes.
 Fresh210 retains its original undetermined judgment alongside the independent
@@ -1001,14 +1061,18 @@ work; C executes selected commands and reports their occupation/progress.
 
 The [current catalogs](harness/benchmarks/numerical/README.md#current-and-historical-identifiers)
 contain 22 parameter entries in 20 model families and 20 prepared input pairs.
-Current testsets 1 and 2 contain **17 physical inputs** (6 + 11). Triangular
+Current testsets 1 and 2 contain **16 physical inputs** (6 + 10). Triangular
 chiral spin, formerly 209, is set-5/501; kagome J2=J3=0.5, formerly 211-A, is
 set-5/502. Ring exchange is now 209, and kagome J2=J3=0.6, formerly 211-B, is
-210. Both moved input pairs are unchanged. The completed nineteen-input campaign
+210. Square-spin 208-B is now set-5/503; 208-A retains the finite-ED MES/S
+reference in set 2. All moved input pairs are unchanged. The completed nineteen-input campaign
 at `50ae45a97` keeps its original IDs, denominator and unresolved findings;
 [release receiving #136](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6384006385)
 records that evidence. A delivered report is not necessarily a qualified
 positive extraction, and relocation does not upgrade any scientific result.
+The historical seventeen-input receiving likewise keeps its original scope.
+The continuing 32-spin ED study under the old 208-B identity is deferred
+capability research for 503, not a first-release dependency.
 
 The [first-release criterion](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
 requires reliable topology-dependent low-space/gap evidence and S-based
@@ -1050,8 +1114,9 @@ Earlier received increments remain useful evidence, not a second current queue:
 | [Fixed-bond continuation](docs/reports/numerical-native-continuation-2026-10-15.md) | Native local-tolerance behavior, small-ED comparisons and useful retained-state decisions; agreeing inaccurate states do not establish convergence. |
 | [Direct paths](docs/reports/numerical-direct-t-paths-2026-10-14.md), [covariant action](docs/reports/numerical-covariant-action-2026-10-15.md), [action adoption](docs/reports/numerical-covariant-adoption-2026-10-15.md) and [seam controls](docs/reports/numerical-seam-path-qualification-2026-10-14.md) | Successful finite mixed actions and unsuccessful shear paths retain their separate physical meaning; later #293 receiving does not reclassify a failed path as T. |
 
-**The numerical seventeen-input package is received at its finite scope; joint
-release #136 remains open.** Preserve its original autonomous and feedback-assisted
+**The historical seventeen-input package is received at its finite scope; the
+current first-release set contains sixteen inputs and joint release #136 remains
+open.** Preserve the package's original autonomous and feedback-assisted
 outcomes. #545 separately tests reassessment and stopping; the bounded #328
 preparation evidence keeps its original source. Numerical functions add no
 Study/Worker dependency or method-mode controller. The capability table and

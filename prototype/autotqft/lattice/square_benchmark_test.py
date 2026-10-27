@@ -201,9 +201,9 @@ class SquareMagneticInputs(unittest.TestCase):
 
 class SquareSpinInputs(unittest.TestCase):
     def test_clockwise_chirality_and_counterclockwise_reference_mapping(self):
-        source = load(ROOT / 'case-208-B/model.json')
+        source = load(ROOT.parent / 'set-5/case-503/model.json')
         source['instance'].update(shape=[2, 2], periodic=[False, False])
-        scope = load(ROOT / 'case-208-B/physical_conditions.json')
+        scope = load(ROOT.parent / 'set-5/case-503/physical_conditions.json')
         model = interpret(source)
         points = np.array([model.geometry.position(*factor)
                            for factor in model.geometry.factors], dtype=float)

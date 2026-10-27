@@ -40,11 +40,39 @@ controls; a renamed construction does not establish novelty.
 
 The single decision operation selects `research`, `check`, `study` or `stop`.
 Analytical work may end without a candidate. Numerical study requires an explicit
-candidate and informative physical question; numerics owns points, sizes, methods
-and precision. A target mismatch may retain useful evidence for another phase.
+candidate and informative physical question. The caller selects the scientific
+objective; numerics chooses its implementation within the requested physical
+scope, as described below. A target mismatch may retain useful evidence for
+another phase.
 Original reports, operational limitations and applicable uncertainty remain
 visible in subsequent decisions. No compulsory main research agent, universal
 analytical engine or method registry is introduced.
+
+### Numerical follow-up questions
+
+The caller may request a particular physical size or geometry, growth of the
+shortest circumference, or better state accuracy and low-energy coverage at an
+already studied size. State which physical conditions define the question and
+which numerical tactics are suggestions. These requests use the existing
+`decide.numerical_research.question`; an unchanged candidate needs no new model
+revision. Numerical research selects compatible methods, initialization, solver
+settings, allocations and supporting calculations. Where the question leaves
+sizes or parameter points open, it selects those too.
+
+Numerical autonomy does not authorize silently replacing a requested physical
+problem with an easier one. The numerical assessment explains what was achieved,
+what remains unresolved, and any reason to defer, change or stop the requested
+work. Infeasibility or insufficient accuracy is not physical refutation. The
+caller receives that assessment and chooses the next consequential action;
+report delivery alone does not satisfy an unmet objective. Neither a useful
+future experiment nor an unresolved bulk limit requires indefinite continuation.
+
+Reuse compatible original numerical states and observations through the existing
+history handoff, with their actual Hamiltonian, geometry and conditions. Pending
+jobs retain their original owner. The physical question and general references
+exclude expected phase labels, manifold ranks, S/T answers and target-aware
+comparison; selecting a question using target-aware feedback remains recorded
+provenance. This adds no solver-control API or automatic escalation policy.
 
 ### Research assignments and coordination
 

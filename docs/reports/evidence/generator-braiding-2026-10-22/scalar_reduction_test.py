@@ -205,7 +205,7 @@ class ReductionTest(unittest.TestCase):
         self.assertEqual(len(system['seed_keys']),system['ring'].ngens)
 
 
-def consumer(*, changed_basis=False):
+def consumer(*, changed_basis=False, candidate_search=None):
     """N/F only -> finite seeds -> all complete original records -> cold reads."""
     from copy import deepcopy
     import json
@@ -226,11 +226,15 @@ def consumer(*, changed_basis=False):
     generator,copy = ('X2',3) if changed_basis else ('X1',1)
     nf = dict(known,R={})
     K,_,_,_ = exact(nf)
-    print('preparing and solving the selected nonzero-scalar case',file=sys.stderr,flush=True)
-    with patch('seed_search.groebner',side_effect=AssertionError('unexpected ideal solve')):
-        result = search(nf,[generator],H27_STEPS[generator],copy=copy,
-                        order=3,root_of_unity=S.exp(2*S.pi*S.I/3),
-                        observe=lambda event:print(json.dumps(event),file=sys.stderr,flush=True))
+    print('preparing and solving the selected known-F search',file=sys.stderr,flush=True)
+    if candidate_search is not None:
+        result = candidate_search(nf,generator,H27_STEPS[generator],copy=copy,
+            observe=lambda event:print(json.dumps(event),file=sys.stderr,flush=True))
+    else:
+        with patch('seed_search.groebner',side_effect=AssertionError('unexpected ideal solve')):
+            result = search(nf,[generator],H27_STEPS[generator],copy=copy,
+                            order=3,root_of_unity=S.exp(2*S.pi*S.I/3),
+                            observe=lambda event:print(json.dumps(event),file=sys.stderr,flush=True))
     search_seconds = time.monotonic()-began
     candidates = result['candidates']
     assert len(candidates)==27

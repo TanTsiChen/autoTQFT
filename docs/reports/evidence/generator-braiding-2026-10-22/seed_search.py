@@ -145,27 +145,20 @@ def prepare(spec, generators, steps, *, copy=1, observe=lambda event: None):
                 ring=K.ring, polynomials=sorted(polynomials,key=str), statistics=statistics)
 
 
-def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
-    """Return finite candidates from N/F only; no existing R is consulted.
+def finite_solutions(polynomials, polynomial_ring, *, observe=lambda event: None):
+    """Solve a finite polynomial system, retaining the exact original-variable lift.
 
-    This experimental caller chooses the ordinary full ideal solve. Other
-    methods may consume prepare() directly without a solver interception.
-    No allocation, storage, novelty or acceptance authority is added.
+    Shared by full seed equations and small projective charts. A branch not
+    solved in full stays a nonresult, not an empty solution set.
     """
     began = time.monotonic()
-    generators, steps = tuple(generators), tuple(tuple(step) for step in steps)
-    system = prepare(spec,generators,steps,copy=copy,observe=observe)
-    keys, expressions, field = system['seed_keys'], system['coefficients'], system['field']
-    statistics, base = system['statistics'], field.K
-    labels, unit = spec['labels'], spec['unit']
-    fusion = {tuple(row[:3]):row[3] for row in spec['N']}
-
+    statistics, base = {}, polynomial_ring.domain
     def progress(phase):
         observe({**statistics,'phase':phase,'seconds':time.monotonic()-began})
 
-    reduced = eliminate_linear(system['polynomials'],system['ring'])
+    reduced = eliminate_linear(polynomials,polynomial_ring)
     if reduced is None:
-        return dict(statistics,status='inconsistent_hexagon_equations',candidates=[])
+        return dict(statistics,status='inconsistent_hexagon_equations',solutions=[])
     reduced_ring, polynomials, lift, rounds = reduced
     free = reduced_ring.symbols
     statistics.update(reduced_variables=len(free),reduced_polynomials=len(polynomials),
@@ -182,21 +175,48 @@ def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
         statistics['basis_size'] = len(basis)
         progress('hexagon_ideal')
         if basis == [ordered_ring.one]:
-            return dict(statistics,status='inconsistent_hexagon_equations',candidates=[])
+            return dict(statistics,status='inconsistent_hexagon_equations',solutions=[])
         # The standard monomials are finite iff the leading ideal contains a
         # pure power of every variable. Use the sparse basis, not dense Poly.
         bounded = {next(i for i,e in enumerate(p.LM) if e) for p in basis
                    if sum(bool(e) for e in p.LM) == 1}
         if len(bounded) != len(free):
-            return dict(statistics,status='positive_dimensional_not_solved',candidates=[])
+            return dict(statistics,status='positive_dimensional_not_solved',solutions=[])
         if base.is_QQ:
             basis = matrix_fglm(basis,ordered_ring,lex_order)
         lex = [polynomial_expression(p) for p in basis]
         progress('lexicographic_ideal')
         roots = solve_poly_system(lex,*free,strict=True)
+    return dict(statistics,status='finite_hexagon_candidates',
+        solutions=[[polynomial_expression(p).xreplace(dict(zip(free,root))) for p in lift]
+                   for root in roots],
+        reduced_variables_names=[str(v) for v in free],
+        seed_lift=[str(polynomial_expression(p)) for p in lift],
+        lex_basis=[str(poly) for poly in lex])
+
+
+def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
+    """Return finite candidates from N/F only; no existing R is consulted.
+
+    This experimental caller chooses the ordinary full ideal solve. Other
+    methods may consume prepare() directly without a solver interception.
+    No allocation, storage, novelty or acceptance authority is added.
+    """
+    began = time.monotonic()
+    generators, steps = tuple(generators), tuple(tuple(step) for step in steps)
+    system = prepare(spec,generators,steps,copy=copy,observe=observe)
+    keys, expressions, field = system['seed_keys'], system['coefficients'], system['field']
+    statistics = system['statistics']
+    solved = finite_solutions(system['polynomials'],system['ring'],
+        observe=lambda event:observe({**statistics,**event,'seconds':time.monotonic()-began}))
+    solutions = solved.pop('solutions')
+    statistics.update(solved)
+    if solved['status'] != 'finite_hexagon_candidates':
+        return dict(statistics,candidates=[])
+    labels, unit = spec['labels'], spec['unit']
+    fusion = {tuple(row[:3]):row[3] for row in spec['N']}
     candidates = []
-    for root in roots:
-        solution = [polynomial_expression(p).xreplace(dict(zip(free,root))) for p in lift]
+    for solution in solutions:
         # A finite root can enlarge the supplied field. Preserve exact roots
         # and embeddings rather than rounding or rejecting them as nonrational.
         result_field = ALG.Field([*expressions.values(),*solution])
@@ -208,9 +228,5 @@ def search(spec, generators, steps, *, copy=1, observe=lambda event: None):
             '|'.join(map(str,key)):ALG.serialize(value,field=result_field.K)
             for key,value in full_R.items()}))
     statistics.update(candidate_count=len(candidates),seconds=time.monotonic()-began)
-    progress('finite_candidates')
-    return dict(statistics,status='finite_hexagon_candidates',candidates=candidates,
-                seed_keys=[list(key) for key in keys],
-                reduced_variables_names=[str(v) for v in free],
-                seed_lift=[str(polynomial_expression(p)) for p in lift],
-                lex_basis=[str(poly) for poly in lex])
+    observe({**statistics,'phase':'finite_candidates'})
+    return dict(statistics,candidates=candidates,seed_keys=[list(key) for key in keys])

@@ -182,8 +182,20 @@ recognition and, when the absolute presentation would require reduction,
 retains its last relative extension with linear transport.
 All factorization fallback and image checks remain. A contrasting multiplicity-5
 caller shows no timing improvement; the supplied-coordinate A2 route is still
-faster. This local correction awaits independent review/publication. It is not
-a new category, universal arithmetic-speed guarantee or #426 closure.
+faster. Published [PR #602](https://github.com/TanTsiChen/autoTQFT/pull/602)
+received two independent reports identifying the same existing-gate regression,
+[#603](https://github.com/TanTsiChen/autoTQFT/issues/603). The
+[qualification repair](docs/reports/theory-nonintegral-braiding-2026-10-25.md#qualification-repair--27-october)
+separates recognition, genuine fallback/cache invalidation and untrusted-witness
+controls without changing production mathematics. The exact-core and environment
+checks pass, and every selected `--theory` component is qualified using its
+unchanged passing prefix and repaired remainder. Separate pre-existing fixture
+defects in macOS path comparison
+([#604](https://github.com/TanTsiChen/autoTQFT/issues/604)) and method proof-return
+injection ([#605](https://github.com/TanTsiChen/autoTQFT/issues/605)) are also fixed.
+The coherent repairs are ready for publication and independent review; merge
+remains separately authorized. This is not a new
+category, universal arithmetic-speed guarantee or #426 closure.
 
 Separately, [#352's selected historical dispositions](https://github.com/TanTsiChen/autoTQFT/issues/352#issuecomment-6402265406)
 retire consumed receiving/

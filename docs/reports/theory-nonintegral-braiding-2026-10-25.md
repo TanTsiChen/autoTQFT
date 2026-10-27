@@ -355,3 +355,85 @@ publication. Its #577 numerical-follow-up delivery changes no theory
 mathematics, verification, evidence or native backend source. The accepted
 main ledger prefix and all four local theory events are preserved; this
 theory increment neither modifies nor qualifies the numerical delivery.
+
+## Qualification repair — 27 October
+
+The two independent [PR #602](https://github.com/TanTsiChen/autoTQFT/pull/602)
+reviews identify the same real [#603](https://github.com/TanTsiChen/autoTQFT/issues/603)
+regression: the existing exact-core gate assumed that contained seventh roots
+always pass through factorization. Exact recognition changes its
+factorization/reuse/selection counts from 3/3/6 to 1/0/1. Its injected mismatched
+minimal polynomial also stops reaching factor selection. The original gate
+fails as reported; the earlier focused suites and common publication gate did
+not qualify this affected test. Omitting that check was a qualification gap.
+
+The public value routes compute aligned minimal polynomials themselves. The
+private ordered helper reuses that work; its polynomial list is not an external
+arithmetic witness. Recognition still checks the exact original algebraic
+value. Supplied polynomial, embedding and coordinate proposals have a separate
+public checking boundary. No incorrect category verdict was demonstrated by
+the old private-helper negative case. Restoring an artificial factorization or
+adding repeated polynomial validation would confuse these responsibilities.
+
+The existing gate now tests them separately:
+
+- **Recognition:** the public seventh-root/extension call checks exact images,
+  altered-coordinate rejection, descriptor replay and observer independence.
+- **Fallback and cache lifetime:** four conjugates of one shifted quartic occur
+  on both sides of a genuine degree-4 to degree-8 extension. Their exact
+  translation by `2^2200` exceeds the bounded recognition precision, exercising
+  actual factorization, reuse and invalidation without mocks, route switches,
+  duplicate inputs or false minimal polynomials. Every image is checked.
+- **Untrusted witnesses:** the public explicit-field constructor rejects wrong
+  polynomials, roots, base embeddings and coordinates; the factor-selection
+  owner separately rejects a factor set without the requested embedded value.
+
+These three groups pass 28, 22 and 6 assertions. The fallback group takes about
+four seconds. A separate in-memory fault injection removes only cache clearing:
+the unchanged new fallback test detects stale-field reuse (three failures and
+four errors); the actual source passes. Committed implementation bytes are not
+mutated by that probe. The unmodified `prototype/jl/gate_test.jl` invocation and
+`scripts/check_environment.py theory` both pass after the repair. Production
+mathematical behavior is unchanged; the only production-source edit is a
+comment clarifying the internal-work versus supplied-witness boundary.
+
+The broader `--theory` run also found a distinct, pre-existing qualification
+defect, [#604](https://github.com/TanTsiChen/autoTQFT/issues/604). The constructed
+witness consumer compared a resolved proof path with its unresolved temporary
+alias. On macOS this fails all six NF/NFR and omitted/null/supplied-witness cases
+despite successful proof and input reading. A separate actual-native run with
+the original `b79221b84` batch sources reproduces the same assertion; the Python
+consumer and receiving owners are unchanged. The fixture now compares the
+expected resolved path, consistent with the adjacent receiving tests. No
+receiver, temporary-directory policy or category behavior changes.
+
+The presented-consumer rerun passes 39 tests, including all six repaired witness
+cases, with one explicitly optional native control skipped. All 91 core, batch,
+CLI and property tests pass without skips. The next selection exposes another pre-existing
+fixture defect, [#605](https://github.com/TanTsiChen/autoTQFT/issues/605): the method
+revision test injects a wrong proof into an obsolete `capture_process` call.
+Its scalar example now returns through `CategoryVerificationSession`, so the
+injection never happens and ordinary verification correctly returns positive.
+The original base test reproduces this failure against unchanged Python owners.
+
+The test now injects the original wrong-input record at `_LineWorker.request`,
+following the existing core request-binding control, and asserts that the
+injection actually occurs. The existing owner rejects the mismatched request;
+Worker still reports `unresolved` without a retained verdict. The whole method
+revision and direct core binding controls pass in 2.890 seconds. Neither the
+production transport nor Worker acquires another validation layer.
+
+After that fixture repair, all 41 selected Worker/method tests pass in 97.432
+seconds without skips. All 101 parallel-verifier assertions and the combined
+`development_push_scientific_kernel.jl` selection (matrix equivalence, the
+repaired gate and complete C4 controls) pass. This completes every component
+selected by `--theory`: the unchanged passing prefix from the preceding run is
+reused, and the affected Worker/method block plus remaining native commands are
+taken directly from the existing shell selection. It is not reported as a new
+uninterrupted full-suite invocation; both earlier failed runs remain recorded.
+
+Prior A2 scientific evidence remains at its actual producing source; no completed
+record is reminted and no new A2 research or live-agent trial is started for these
+qualification changes. The common publication gate runs on the final outbound
+commit. Independent review, authorized merge and full release qualification
+remain separate from this repair and its affected-domain testing.

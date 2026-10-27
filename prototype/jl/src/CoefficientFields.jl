@@ -1457,6 +1457,10 @@ function _finish_relative_home(K, embedding, val2field; progress=nothing, descri
         progress=progress)
 end
 
+# The public value routes supply the aligned results of
+# _classify_coefficient_values here; these polynomials are internal work reuse,
+# not a supplied arithmetic witness. Explicit polynomial/coordinate proposals
+# are checked by the separate relative_coefficient_home overload above.
 function _relative_coefficient_home_ordered(
         ordered, minimal_polynomials; progress=nothing, descriptor=true,
         keep_relative=false)

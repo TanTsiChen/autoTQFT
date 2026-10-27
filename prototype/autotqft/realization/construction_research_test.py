@@ -2,7 +2,7 @@
 from autotqft.lattice.materials_test import fixture_tree, fixture_file
 from autotqft.lattice import materials
 
-from autotqft.realization.lattice_program_test import candidate_ref
+from autotqft.realization.lattice_program_test import candidate_ref, read_feedback
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -716,7 +716,7 @@ class ConstructionResearchTest(unittest.TestCase):
                 worker = Worker(run, program, task)
                 self.assertEqual(worker.lattice_session.principles, [])
                 self.assertFalse(any(e['kind'] == 'construction_history' for e in worker.lattice_session.manifest['files']))
-                guide = worker.dispatch('lattice-proposal.describe', {})['research_feedback']
+                guide = read_feedback(worker)
                 report = json.loads(worker.lattice_session.resources[guide['reports'][0]['resource']])
                 self.assertEqual(report['checks'][0]['status'], 'unresolved')
                 self.assertEqual(report['phase_assessment'], 'not_assessed')
@@ -800,7 +800,7 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
             calls.append(run)
             worker = Worker(run, program, task)
             session = worker.lattice_session
-            guide = worker.dispatch("lattice-proposal.describe", {})["research_feedback"]
+            guide = read_feedback(worker)
             self.assertEqual(worker.dispatch("lattice-proposal.describe", {})['research_preference'], 'exact')
             methods = worker.dispatch('lattice-proposal.recall', {'kind': 'programs', 'query': 'matrices.json'})['matches']
             self.assertEqual(len(methods), 1)

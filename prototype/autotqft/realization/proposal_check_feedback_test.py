@@ -7,7 +7,7 @@ positive category receipt or phase evidence is created here.
 
 from autotqft.lattice.materials_test import fixture_tree, fixture_file
 from autotqft.lattice import materials
-from autotqft.realization.lattice_program_test import candidate_ref
+from autotqft.realization.lattice_program_test import candidate_ref, read_feedback
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -619,7 +619,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 author.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'drafts/checker.txt',
                     'evidence': ['inputs/' + ref['name'] for ref in subjects.values()]})
             else:
-                guide = author.dispatch('lattice-proposal.describe', {})['research_feedback']
+                guide = read_feedback(author)
                 for ref in [*guide['reports'], *guide['materials']]:
                     selected_evidence[ref['resource']] = author.lattice_session.resources[ref['resource']]
                 model = json.loads(self.worker.lattice_session.resources['revisions/r0001/model.json'])

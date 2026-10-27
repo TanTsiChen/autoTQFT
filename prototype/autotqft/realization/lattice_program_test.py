@@ -30,7 +30,50 @@ def candidate_ref(worker, revision):
                 'revisions/' + revision + '/record.json')
 
 
+def read_feedback(worker):
+    """Scripted consumer follows the public locator and lossless read pages."""
+    ref = worker.dispatch('lattice-proposal.describe', {})['research_feedback']
+    if ref is None:
+        return None
+    offset, parts = 0, []
+    while offset is not None:
+        page = worker.dispatch('lattice-proposal.read', {'resource': ref['resource'], 'offset': offset})
+        parts.append(page['text'])
+        offset = page['next_offset']
+    return {'resource': ref['resource'], **json.loads(''.join(parts))}
+
+
 class LatticeProgramTest(unittest.TestCase):
+
+    def test_large_feedback_is_navigable_without_eager_history_expansion(self):
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        refs = []
+        for index in range(1004):
+            name, raw = 'material-%04d.txt' % index, ('Original material %d.' % index).encode()
+            files[name] = ('reference', raw)
+            refs.append({'resource': 'inputs/'+name, 'original_resource': 'history/'+'prior-inputs/'*70+name,
+                         **lattice_task.binding(raw)})
+        raw = lattice_task.json_text({'decision': None, 'reports': [], 'materials': refs}).encode()
+        self.assertGreater(len(raw), 1000000)
+        files['research-feedback.json'] = ('reference', raw)
+        task, run = self.root/'large-task', self.root/'large-run'
+        lattice_task.freeze_task(task, role='lattice_proposer', files=files)
+        worker = Worker(run, 'lattice-proposal', task)
+        self.addCleanup(worker.close)
+        for offset in (0, 25, 1000):
+            description = worker.dispatch('lattice-proposal.describe', {'offset': offset})
+            self.assertLess(len(json.dumps(description)), 20000)
+            ref = description['research_feedback']
+            self.assertEqual({k: ref[k] for k in ('sha256', 'byte_count')}, lattice_task.binding(raw))
+            self.assertEqual((ref['report_count'], ref['material_count']), (0, 1004))
+            self.assertNotIn('materials', ref)
+        selected = worker.dispatch('lattice-proposal.read', {
+            'resource': ref['resource'], 'json_path': ['materials', 1003]})
+        self.assertEqual(json.loads(selected['text']), refs[-1])
+        last = worker.dispatch('lattice-proposal.read', {'resource': refs[-1]['resource']})
+        self.assertEqual(last['text'], 'Original material 1003.')
+        self.assertEqual(worker.lattice_session.resources[ref['resource']], raw)
 
     def test_output_stop_commits_whole_proposal_research_and_decision(self):
         from autotqft.realization.study_handoff import reopen_lattice_run

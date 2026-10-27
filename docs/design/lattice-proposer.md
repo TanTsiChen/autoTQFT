@@ -48,6 +48,13 @@ Original reports, operational limitations and applicable uncertainty remain
 visible in subsequent decisions. No compulsory main research agent, universal
 analytical engine or method registry is introduced.
 
+Research feedback is a bound resource, not an eagerly expanded history in every
+`describe` page. The descriptor gives its identity and report/material counts;
+the existing `read` operation exposes complete original values by selected JSON
+paths and lossless text pages. This changes navigation, not which evidence is
+retained or required for a decision. It neither truncates structured tool results
+nor makes reading all historical mappings a prerequisite for continuation.
+
 ### Numerical follow-up questions
 
 The caller may request a particular physical size or geometry, growth of the

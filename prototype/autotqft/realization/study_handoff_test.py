@@ -7,7 +7,7 @@ qualified separately. No simulated analysis establishes a physical phase.
 from autotqft.realization import legacy_study_test_support
 
 from autotqft.lattice.materials_test import fixture_tree, fixture_file, inline_fixture
-from autotqft.realization.lattice_program_test import candidate_ref
+from autotqft.realization.lattice_program_test import candidate_ref, read_feedback
 from copy import deepcopy
 import importlib.util
 import json
@@ -2662,7 +2662,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             if "inputs/research-feedback.json" not in session.resources:
                 worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'TARGET_AWARE_RESEARCH_CANARY: agent-selected further inquiry without a model or principle.', 'sources': ['inputs/brief.md']})
                 return True
-            guide = worker.dispatch("lattice-proposal.describe", {})["research_feedback"]
+            guide = read_feedback(worker)
             worker.dispatch("lattice-proposal.write", {"name": "principle.md", "text": "TARGET_AWARE_RESEARCH_CANARY: no physical theorem."})
             args = {"title": "A conditional construction question", "note": "principle.md",
                 "claims": [{"id": "question", "statement": "Synthetic claim", "assumptions": [], "scope": "Transport only"}],
@@ -2730,7 +2730,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                                 'reason': 'Check the explicit premise.', 'sources': previous['required_feedback'],
                                 'checks': [{'subjects': {'principle_binding': principle['resource']}, 'question': 'Check the explicit premise.', 'resources': previous['required_feedback']}]})
                         return True
-                    guide = worker.dispatch("lattice-proposal.describe", {})["research_feedback"]
+                    guide = read_feedback(worker)
                     if guide and guide.get("decision"):
                         continuation = guide["decision"]
                         raw = worker.lattice_session.resources[continuation["resource"]]

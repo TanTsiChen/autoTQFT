@@ -1,0 +1,60 @@
+Evidence and completion of lattice research questions — 2026-10-27
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/612
+Parent scope: https://github.com/TanTsiChen/autoTQFT/issues/569
+Base: a39e35904e70a0e1c4a5f049620e8f5dd9e9bd16
+
+Problem and correction
+
+The existing APIs already permit another question, a changed mechanism,
+caller-requested size/refinement, a pause and episode completion. A model or
+auxiliary setup is not hardwired as the only successor. The gap addressed here
+is the exposed scientific decision boundary: what has the evidence actually
+answered, and what can the next work change?
+
+The lattice design now distinguishes a Hamiltonian/conditions/realization claim
+from an auxiliary mechanism or measurement question. Its existing role skill,
+outer assignment example and decide.reason description carry that boundary:
+
+- Reliable intrinsic-order evidence can complete an existence question while
+  identification and target correspondence remain open. Preserve that candidate.
+- Evidence distinguishing the requested target can complete the scoped question,
+  with its finite-size and accuracy limits. Every possible observable, size or
+  thermodynamic proof is not a universal prerequisite.
+- A contradiction ends only the claim or necessary premise that it actually
+  addresses. Failure of a sufficient bound, one method or an inaccurate state
+  does not establish a family-wide no-go or absent topological order.
+- Unresolved work continues when further feasible evidence can change the
+  conclusion or construction decision. Otherwise it can pause with the missing
+  evidence and a useful reentry condition. Incomplete S/T alone does not require
+  continuation, nor does it erase useful evidence.
+
+These are scientific responsibilities expressed through the existing reason,
+sources and action fields. They add no scheduler, claim registry, mandatory
+comparison, universal observation bundle, route quota or per-turn form. Large
+informative numerical work remains appropriate. Numerical research owns its
+methods, state quality and resource estimates; target-aware interpretations
+remain outside blind numerical inputs. First-release obligations are unchanged,
+including the exclusion of ES/counting as a standard measurement.
+
+Qualification and remaining work
+
+All 57 existing lattice action controls, eight selected role-skill mounting
+controls and the TypeScript build pass. The action controls and actual launcher
+skill-copy path qualify input exposure and transport only. No new tests asserting
+literal prose are added.
+An additional direct copySkills probe compares complete installed lattice skill
+bytes with this checkout and confirms exclusion from five other selected roles.
+Independent review and actual original-program receiving remain necessary.
+Frozen running tasks have not been edited, restarted or silently upgraded.
+
+An original rank-three program has already received a physical-permutation check,
+closed that finite method question without an unjustified phase fit, and entered
+a separate coherent physical-entanglement inquiry. That is evidence that useful
+question completion exists, not a causal test of this new wording or proof of
+sustained search effectiveness. Do not rerun completed science to populate a
+required outcome matrix, prescribe a route change or mistake more branches for
+throughput. Assess later meaningful receiving at its actual scientific scope.
+
+#612 remains open for that behavioral qualification; #580 owns related running
+auxiliary control, #553/#333 adoption/history, and #606/#607 invocation recovery.

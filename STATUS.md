@@ -322,6 +322,15 @@ These are entry/guidance checks, not actual adoption by the running searches,
 a live-agent behavioral qualification or a measured efficiency improvement.
 Those remaining responsibilities stay in #553/#561/#569.
 
+The [question-completion increment](docs/reports/fullchain-question-completion-2026-10-27.txt)
+under [#612](https://github.com/TanTsiChen/autoTQFT/issues/612) makes the existing
+question/decision boundary explicit in the lattice design, role skill, outer
+assignment example and decision reason guidance. Auxiliary completion, useful
+intrinsic-order evidence, target discrimination, scoped contradiction and pause
+have distinct consequences. It preserves numerical autonomy and the release
+standard. Entry exposure and existing action controls are the qualified scope;
+actual adoption and sustained consequential choices remain open.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product

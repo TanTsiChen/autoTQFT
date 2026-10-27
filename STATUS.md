@@ -1,7 +1,7 @@
 # Project status
 
-Theory, full-chain and numerical state reconciled: 2026-10-25 UTC. Scientific
-qualifications retain their recorded sources. This file owns current facts, not
+Theory state reconciled: 2026-10-27 UTC. Full-chain and numerical qualifications
+retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
@@ -686,12 +686,24 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-Theory has received main `c57be1fb0abcb80029cb551f8823cd67c3527b4b`, including
-the independently reviewed five-case categorical bridge #571 and lattice-entry
-guidance #570. The separate #564 reports/guidance increment has a finding-free
-review at `11adebec4776`; its current-main reconciliation changes coordination
-and current status only. Mathematical, runtime, adapter and test source match
-accepted main. Publication/integration of #564 remains separate. Independent
+Theory has received main `31a8e60fcbbe320cb590af2582fb92cffa6096a3`, including
+the unchanged #589 current-study context implementation, in addition to
+the independently reviewed #591 qualification disposition and #593 original
+trajectory receiving. Their finite publication/receiving units are complete;
+broader #555/#426 claims remain open. The subsequent local matrix-seed method
+study passes both complete known-input consumers: each yields 27 N/F/R records,
+with adverse checks and original cold exports. It removes the selected scalar
+method's supplied root-order premise, but is not universally faster; retain it
+as optional experimental source, not a maintained solver or discovery claim.
+Independent review of PR #596 identified the #598 absent-path error on sparse
+generator-square support. The repair uses returned fusion paths directly;
+56 focused controls and both the new A1 and original H27 complete
+search/native/cold consumers pass. Two independent reviews accept the repaired
+source; combined-main requalification passes the 56 theory controls, 205
+downstream controls (two optional MPS checks skipped), and the complete A1
+consumer. See the [scoped result and main receiving](docs/reports/theory-matrix-self-braiding-2026-10-27.md#receiving-main-31a8e60fc).
+This theory increment changes no maintained mathematics, runtime, adapters or
+public category contracts. Independent
 researchers retain their selected immutable sources; receiving this development
 baseline does not change their tasks, instructions or jobs.
 

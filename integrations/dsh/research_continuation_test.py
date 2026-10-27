@@ -168,7 +168,7 @@ sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.
 
 
 class NativeCheckRecoveryTest(unittest.TestCase):
-    def check_recovery(self, startup_failures=0):
+    def check_recovery(self, startup_failures=0, restored_startup=False):
         fixture = proposal_check_program_test.CheckRoleTest()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -179,8 +179,27 @@ class NativeCheckRecoveryTest(unittest.TestCase):
             calls.append(run)
             contexts.append(options.get('resume'))
             if 1 < len(calls) <= 1 + startup_failures:
-                run.mkdir(parents=True)
-                (run/'startup.log').write_text('Controlled failure before Worker startup.')
+                if restored_startup:
+                    from autotqft.dshworker import Worker
+                    from autotqft.worker_transport import serve
+                    # Exercise the real restore/checkpoint/owner lifetime, then
+                    # fail before native session restoration (no new RPC).
+                    import multiprocessing
+                    def start():
+                        with patch.dict(os.environ, {'AUTOTQFT_WORKER_CLIENT_PID': str(os.getppid())}):
+                            with patch('autotqft.worker_transport._observe_process', return_value=(None, {'state': 'absent'})):
+                                serve(lambda: Worker(run, program, check_task=task,
+                                      check_context=options['resume']), run)
+                    process = multiprocessing.get_context('fork').Process(target=start)
+                    process.start()
+                    process.join(10)
+                    self.assertEqual(process.exitcode, 0)
+                    (run/'launch.json').write_text(json.dumps({
+                        'program': program, 'resume_run': str(options['resume'])}))
+                    self.assertEqual((run/'worker/ledger.json').read_bytes(), originals['worker/ledger.json'])
+                else:
+                    run.mkdir(parents=True)
+                (run/'startup.log').write_text('Controlled failure before native session startup.')
                 return 17
             execute = subprocess.run
             def selected(command, **kwargs):
@@ -190,9 +209,9 @@ class NativeCheckRecoveryTest(unittest.TestCase):
                     'AUTOTQFT_MOCK_FAILURE': 'websocket', 'AUTOTQFT_MOCK_DROP_ACK': '0', 'AUTOTQFT_MOCK_FINAL_REPORT': '0'}
                 kwargs['timeout'] = 90
                 return execute(command, **kwargs)
-            from unittest.mock import patch
             with patch.object(research_host.subprocess, 'run', side_effect=selected):
                 code = native(program, task, run, **options)
+            self.assertTrue((run/'autotqft-dsh-run.json').is_file(), run.with_suffix('.log').read_text()[-5000:])
             if len(calls) == 1:
                 for name in ('worker/ledger.json', 'session/session.jsonl', 'autotqft-dsh-run.json'):
                     originals[name] = (run/name).read_bytes()
@@ -201,7 +220,7 @@ class NativeCheckRecoveryTest(unittest.TestCase):
                 self.assertEqual(body['session']['inference_failure']['cause']['close_code'], 1012)
                 self.assertFalse((run/'session/contract-violations.json').exists())
             else:
-                self.assertEqual(options['resume'], calls[0])
+                self.assertEqual(options['resume'], calls[-2] if restored_startup else calls[0])
             return code
         host.launch = launch
         def receive():
@@ -215,12 +234,19 @@ class NativeCheckRecoveryTest(unittest.TestCase):
             product, result = receive()
             self.assertIsNone(product)
             self.assertEqual(result['status'], 'stage_incomplete', result)
-            self.assertEqual(len(calls), failed + 2)
+            self.assertEqual(len(calls), failed + 2, result)
         product, result = receive()
         self.assertEqual(result['status'], 'delivered', result)
         self.assertEqual(len(calls), startup_failures + 2)
-        self.assertEqual(contexts, [None] + [calls[0]] * (startup_failures + 1))
+        if restored_startup:
+            self.assertEqual(contexts, [None, calls[0], calls[1], calls[2]])
+        else:
+            self.assertEqual(contexts, [None] + [calls[0]] * (startup_failures + 1))
         self.assertEqual(result['host'], str(calls[-1]))
+        if restored_startup:
+            launch_record = json.loads((calls[-1]/'launch.json').read_bytes())
+            self.assertEqual(launch_record['resume_requested_run'], str(calls[-2]))
+            self.assertEqual(Path(launch_record['resume_run']).resolve(), calls[0].resolve())
         self.assertEqual(product['report']['qualification'], 'required_separately')
         original = json.loads(originals['worker/ledger.json'])['proposal_check']
         current = json.loads((calls[-1]/'worker/ledger.json').read_bytes())['proposal_check']
@@ -240,6 +266,9 @@ class NativeCheckRecoveryTest(unittest.TestCase):
 
     def test_worker_context_survives_repeated_startup_failures_and_caller_reentry(self):
         self.check_recovery(startup_failures=2)
+
+    def test_restored_worker_without_native_startup_keeps_original_session(self):
+        self.check_recovery(startup_failures=2, restored_startup=True)
 
 
 class NativeContinuationTest(unittest.TestCase):
@@ -299,7 +328,6 @@ class NativeContinuationTest(unittest.TestCase):
                                  'AUTOTQFT_MOCK_QUESTION': str(root/'input/question.json')}
                 kwargs['timeout'] = 75
                 return execute(command, **kwargs)
-            from unittest.mock import patch
             with patch.object(research_host.subprocess, 'run', side_effect=selected):
                 code = native(program, task, run, **options)
             terminal = run/'turn.json'

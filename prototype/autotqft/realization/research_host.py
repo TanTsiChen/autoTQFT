@@ -107,6 +107,70 @@ def worker_context(previous):
                      'worker/ledger.json', 'worker/owner.json', 'autotqft-dsh-run.json'))), None)
 
 
+def worker_resume_context(context, output, *, extra_outputs=()):
+    """Resolve an unchanged, closed restore that never reached native startup.
+
+    Missing manifests alone never authorize rollback. The retained transport
+    must show no admitted RPC, and the copied scientific checkpoint and files
+    must still agree with their explicit source. Any later work stays selected
+    for the native reader to validate, including an incomplete native session.
+    """
+    from autotqft.worker_transport import owner_status
+
+    run, seen = Path(context).resolve(strict=True), set()
+    while True:
+        research_invocation.check_invocation_root(output, context=run, extra_outputs=extra_outputs)
+        if run in seen:
+            raise ValueError('Worker recovery contains a cyclic startup chain.')
+        seen.add(run)
+        if (run / 'autotqft-dsh-run.json').exists():
+            return run
+        if not all((run / name).is_file() for name in
+                   ('launch.json', 'worker/owner.json', 'worker/ledger.json')):
+            return run
+        launch = json.loads((run / 'launch.json').read_bytes())
+        source = launch.get('resume_run')
+        role = {'lattice-proposal': 'lattice', 'proposal-check': 'checks'}.get(launch.get('program'))
+        if role is None or not isinstance(source, str) or not source:
+            return run
+        owner = json.loads((run / 'worker/owner.json').read_bytes())
+        operations, session = run / 'worker/operations', run / 'session'
+        if (owner.get('state') != 'closed' or owner.get('last_operation') is not None
+                or owner_status(owner)['owner_alive']
+                or not operations.is_dir() or any(operations.iterdir())
+                or (run / 'worker/active.json').exists()
+                or (session.exists() and any(session.iterdir()))
+                or (run / 'turn.json').exists()):
+            return run
+        source = Path(source).resolve(strict=True)
+        if (run / 'worker/ledger.json').read_bytes() != (source / 'worker/ledger.json').read_bytes():
+            return run
+        # Use the scientific owners' checkpoint readers for missing/changed
+        # commitments; compare copied drafts and unregistered files as well.
+        if role == 'lattice':
+            study_handoff.reopen_lattice_run(run, checkpoint=True)
+            if materials.names(run / role / 'drafts') != materials.names(source / role / 'drafts'):
+                raise ValueError('Worker startup recovery found missing or additional drafts.')
+        else:
+            from autotqft.realization.proposal_check_program import check_checkpoint
+            from autotqft.realization.lattice_task import read_task
+            _, inputs, manifest = read_task(run / role / 'inputs', role='proposal_check')
+            check_checkpoint(run, inputs, manifest)
+        directories = [Path()]
+        while directories:
+            relative = directories.pop()
+            directory = run / role / relative
+            if directory.is_symlink():
+                raise ValueError('Worker startup recovery cannot discard linked scientific material.')
+            for name in materials.names(directory):
+                path = relative / name
+                if (run / role / path).is_dir() and not (run / role / path).is_symlink():
+                    directories.append(path)
+                elif materials.read(run / role, path.as_posix()) != materials.read(source / role, path.as_posix()):
+                    raise ValueError('Worker startup recovery found changed scientific material.')
+        run = source
+
+
 def file_context(previous):
     """A native turn or tool handoff commits context; a startup signal does not."""
     for run in reversed(previous):

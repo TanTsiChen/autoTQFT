@@ -2006,6 +2006,15 @@ mounting their unselected contents: two old native failures reproduce and all
 actual new-caller adoption remain open. Existing scientific owners and jobs are
 unchanged.
 
+The [Worker startup recovery correction](docs/reports/fullchain-worker-startup-recovery-2026-10-27.txt)
+under [#607](https://github.com/TanTsiChen/autoTQFT/issues/607) resolves an unchanged,
+closed copied checkpoint back to its recorded native source when no RPC or
+native session started. Composed native controls preserve the original session,
+one calculation and its eventual check report after two startup failures.
+Read-only examination also resolves both originally failing check contexts.
+Independent review and actual scientific receiving from those originals remain
+open; no frozen inquiry or original evidence has been rewritten.
+
 The [local file-owner preparation correction](docs/reports/local-file-owner-preflight-2026-10-21.txt)
 for #421 applies the existing access probe to local ordinary-file roles before
 inference. Invalid local grants fail without spending a model turn; committed

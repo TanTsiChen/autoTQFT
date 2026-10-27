@@ -123,8 +123,11 @@ outputs, explicitly bound documents and previous catalogue snapshots. Both old
 and newly produced research use these same public operations. Other producers
 can submit the common record contract without adding cases to the core.
 The literature adapter preserves paper claims, measurement scope, adverse
-evidence and source versions. Its two Ising controls remain controls and do not
-become initial topological assets.
+evidence and source versions. Each model record retains the producer's declared
+physical-input source commit beside its input paths and hashes, including in a
+selected snapshot. This is source attribution, not an access grant or scientific
+qualification. Its two Ising controls remain controls and do not become initial
+topological assets.
 
 A lattice-run import selects that run's committed outputs. It does not
 recursively import input catalogues or attach every available DB record as a

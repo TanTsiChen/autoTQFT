@@ -130,6 +130,17 @@
         "Independent common-execution review of the repaired PR #595 head; final publication and merge remain separately verified.",
         "Actual useful new-caller adoption under #592, preserving original scientific owners, grants and jobs; do not count bounded tests as scientific acceptance."
       ]
+    },
+    "fullchain_catalogue_source_583": {
+      "task": "T-FULLCHAIN-CATALOGUE-SOURCE-583-20261026",
+      "selected_unit": "Retain the declared physical-input source revision through the existing literature adapter and public Worker consumption.",
+      "expected_value": "A real input relocation exposes a missing source coordinate after producer correction. Returning it with the model paths and hashes lets an authorized reader recover the intended bytes without assuming the current checkout.",
+      "ending_condition": "The new regression fails on the unchanged adapter, then passes through import, selected snapshot, frozen task and public read; actual input bytes reopen at the returned revision. Affected tests and the required publication gate pass.",
+      "boundary": "No generic catalogue schema or permission change, physical interpretation, numerical solve, new campaign, or rewrite of historical snapshots. The producer correction in PR581 is merged and issue582 is closed. Independent implementation review is complete; purposeful scientific adoption remains separate under issue553.",
+      "remaining": [
+        "Use relevant selected catalogue material at a meaningful new research or explicit continuation boundary under issue553. The source-binding repair does not establish autonomous selection or a new scientific result."
+      ],
+      "validation": "Independent reviews received for 9b6a03b56babe66cfa489a8d9a0d8f2ea9b6ddd3. Integration preserves its implementation, regression test and design bytes exactly. All22 affected catalogue/literature tests, the TypeScript build and all77 full-chain controls pass on the combined receiving source. Both owners' checkpoint units and the complete main ledger prefix are preserved."
     }
   }
 }

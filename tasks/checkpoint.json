@@ -86,6 +86,24 @@
         "All5affected tests pass, including independent directed-spin checks. Exact input-byte checks, lifecycle, local links, diff and common development gate pass.",
         "PR581 is published. Fix review issue582 by pinning physical inputs to containing commit8882a4c27a7529144854af9d2207b486d6a471f1. The new declared-snapshot regression first fails on the old pin and then passes: all40 input files, six manifests and exported assets reopen. All20 focused catalogue, downstream import, physical-input and directed-spin controls pass; index replay, lifecycle and ledger checks pass. Input bytes and85study records are unchanged."
       ]
+    },
+    "fullchain_command_history_592": {
+      "task": "fullchain-command-read-locality-592",
+      "selected_unit": "Separate per-command required read mounts from the role historical-access grants at the existing Files boundary.",
+      "expected_value": "Permit useful shared-pool commands without forcing unrelated node-local history into every payload; preserve exact required-input locality and original-job identity.",
+      "ending_condition": "Affected public consumers, confinement and reentry controls pass; receive native Linux evidence and publish the finite change for independent review. Actual adoption and scientific outcomes remain separate.",
+      "boundary": "One optional read subset on the existing command; no scheduler, data replication service, automatic relocation, widened role grants or solver policy. Full-chain leads consumer meaning; shared execution co-review covers common confinement.",
+      "completed": [
+        "Implemented optional command read_paths at the existing Files/DSH boundary; omitted selection preserves original behavior and role read grants remain unchanged.",
+        "Four new regression controls pass; one pre-existing macOS fixture failure reproduced on base and corrected with the existing Linux-arguments helper.",
+        "Three native PBS controls pass their expected completed/completed/missing-input outcomes; role history access, original reentry, refusal of changed/unauthorized selection and three-original inventory checked against unchanged staged source.",
+        "TypeScript build and 23 bundle/entrypoint controls pass.",
+        "All 167 affected Python tests finish: 162 pass and five platform controls skip; TypeScript build and native evidence remain applicable to unchanged production bytes."
+      ],
+      "remaining": [
+        "Publish after the normal clean-head gate; obtain independent review and receive actual new-caller adoption under #592.",
+        "Independent common-execution boundary review and safe new-caller adoption; do not hot-upgrade original scientific jobs or claim autonomous scientific qualification."
+      ]
     }
   }
 }

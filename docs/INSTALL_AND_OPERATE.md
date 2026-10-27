@@ -3362,6 +3362,13 @@ an explicitly selected Python environment and the independent command runner.
 It does not require a numerical Study or Worker. Its local JSON grants
 name `workspace`, `read_paths`, `runtime_paths`, `python`, either `pool` or an
 explicit `pbs` profile, and the selected job `environment`.
+These `read_paths` authorize the role's historical access. An individual
+`research_run` may select a narrower `read_paths` list for its command, including
+`[]` when only the workspace and runtime are needed. Omission keeps all original
+grants. Other history remains readable through `research_read`; this selection
+does not transfer data or change the invocation's grants. Follow the
+[command-input locality boundary](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary)
+when preparing shared workspaces and eligible destinations for retained-state work.
 Keep these grants outside Git; paths and host capacity are
 installation choices. Configure the pool with `autotqft.execution.local.configure`
 and keep the writable scientific workspace separate from host invocation roots.

@@ -106,6 +106,24 @@ availability there. The executor neither inspects scientific arrays nor copies
 them; identical path strings do not establish availability. This restriction
 also bounds the initial per-command selection; it never copies inputs.
 
+Role access to retained history does not require mounting all of that history
+into each command. Hosted `research_run` can select `read_paths`, a list of
+files or directories within the role's existing read-only grants. An empty
+list uses only the writable workspace and configured runtime. Omission retains
+all read grants, including for existing callers. Other history stays available
+through `research_read`; selecting command inputs grants no additional access.
+The selected paths are part of the original command, so repeating a job with
+a different effective selection refuses reuse rather than changing it.
+
+Prepare the writable workspace and actual command inputs for the intended
+destinations. For example, a command that uses shared inputs can omit unrelated
+node-local history from `read_paths`; a command using the original node-local
+state still needs its owner in `eligible_destinations`, or a separately prepared
+and verified copy of the needed material. Required missing inputs remain errors.
+The file owner does not infer dependencies, silently drop selected mounts, copy
+state arrays, or widen the invocation's authorized pool. Existing jobs retain
+their original workspace, input selection and eligible hosts.
+
 The caller explicitly selects the executor under the
 [test execution boundary](../../../docs/INSTALL_AND_OPERATE.md#choosing-test-execution).
 Known-light local checks do not require PBS merely because they contain numerical

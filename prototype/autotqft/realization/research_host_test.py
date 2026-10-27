@@ -219,6 +219,8 @@ class ResearchHostTest(unittest.TestCase):
         self.calls = []
         self.stop = True
         self.fail_role = None
+        self.followup_question = 'Resolve a distinct finite-size uncertainty.'
+        self.numerical_assessment = 'Read record.json. Original scripted evidence; no phase claim.\n'
         self.runtime = {'read_paths': [], 'python': '/operator/python', 'runtime_paths': [],
                         'pool': str(self.root/'pool'), 'environment': {}}
         self.host = research_host.Host(self.runtime, launch=self.launch)
@@ -241,7 +243,8 @@ class ResearchHostTest(unittest.TestCase):
             else:
                 self.assertTrue(any(b'TARGET_CONTEXT' in p.read_bytes() for p in exposed if p.is_file()))
             (workspace/'record.json').write_text('{"scope":"scripted transport only; not a numerical observation"}')
-            (workspace/'assessment.md').write_text('Read record.json. Original scripted evidence; no phase claim.\n')
+            (workspace/'assessment.md').write_text(self.numerical_assessment if role == 'numerical' else
+                'Read record.json. Original scripted comparison; no phase claim.\n')
             # A binary state remains with the numerical owner, never in feedback.
             if role == 'numerical':
                 (workspace/'state.npz').write_bytes(b'not a real state; transport sentinel')
@@ -260,7 +263,7 @@ class ResearchHostTest(unittest.TestCase):
                 'candidate': candidate_ref(worker, 'previous'), 'sources': sources,
                 'reason': 'Both original reports inform this explicitly scoped research choice.',
                 **({'stop_kind': 'complete_episode'} if self.stop else {
-                    'numerical_research': {'question': 'Resolve a distinct finite-size uncertainty.',
+                    'numerical_research': {'question': self.followup_question,
                         'resources': {}, 'target_answers': 'not_supplied'}})})
             worker.checkpoint()
         return 0
@@ -1899,6 +1902,73 @@ os._exit(19)
         self.assertEqual(question['question'], 'Resolve a distinct finite-size uncertainty.')
         self.assertEqual(question['selection_context'], 'target_aware_lattice_proposer')
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+
+    def test_explicit_growth_and_refinement_reach_host_and_scoped_feedback(self):
+        # Scripted decisions qualify request/history/report transport, not an
+        # agent's scientific choices or the feasibility of the requested solve.
+        for name, question in (
+                ('growth', 'Increase both torus circumferences at the declared filling and '
+                 'assess finite-size dependence; choose suitable numerical methods.'),
+                ('refinement', 'Keep the retained geometry and physical conditions. Improve '
+                 'state accuracy and assess low-energy coverage before interpreting its levels.')):
+            with self.subTest(request=name):
+                self.calls.clear()
+                self.followup_question = question
+                original_assessment = self.numerical_assessment = 'Original finite observation; transport fixture only.\n'
+                deferred = ('Requested follow-up unresolved: the available qualified representation '
+                            'cannot establish the requested accuracy/coverage. Retain the original '
+                            'finite observation; no phase refutation. Transport fixture only.\n')
+                history = []
+                def launch(program, task, run, **options):
+                    if program == 'research-files' and run.name.startswith('numerical-') and history:
+                        grants = json.loads(task.read_bytes())
+                        exposed = [Path(p) for p in grants['read_paths']]
+                        current = next(p for p in exposed if p == run.parents[1]/'input/question.json')
+                        self.assertEqual(json.loads(current.read_bytes()), {
+                            'question': question, 'resources': {}, 'target_answers': 'not_supplied',
+                            'selection_context': 'target_aware_lattice_proposer'})
+                        self.assertIn(history[0]/'numerical', exposed)
+                        self.assertTrue((history[0]/'numerical/state.npz').is_file())
+                        self.assertFalse(any('/comparison' in str(p) or '/feedback' in str(p) for p in exposed))
+                        self.numerical_assessment = deferred
+                    if program == 'lattice-proposal':
+                        self.stop = self.calls.count('numerical') == 2
+                    return self.launch(program, task, run, **options)
+                self.host.launch = launch
+                def study(root, candidate, question, checks, *, lattice_context):
+                    self.host.prepare(root, candidate, question, self.category, checks=checks,
+                                      history=history, lattice_context=lattice_context)
+                    result = self.host.episode(root)
+                    history.append(root)
+                    return result
+                selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                            'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+                result = research_loop.run_lattice_research(self.root/name, launch=launch,
+                    candidate=selected, category_root=self.category, study=study, max_studies=2)
+                self.assertEqual(result['status'], 'stopped_by_proposer', result)
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+                self.assertEqual((history[0]/'numerical/assessment.md').read_text(), original_assessment)
+                grants = json.loads((history[1]/'comparison-0001-grants.json').read_bytes())
+                self.assertIn(str(history[1]/'numerical'), grants['read_paths'])
+                _, inputs, _ = lattice_task.read_task(history[1]/'feedback-input')
+                index = json.loads(inputs['numerical-feedback.json'])
+                assessment = inputs[index['assessment']['resource'].removeprefix('inputs/')]
+                returned_question = inputs[index['question']['resource'].removeprefix('inputs/')]
+                self.assertEqual(assessment.decode(), deferred)
+                self.assertEqual(json.loads(returned_question)['question'], question)
+                self.assertEqual(study_handoff.read_lattice_decision(result['research_run'])['action'], 'stop')
+
+    def test_explicit_followup_does_not_authorize_target_answer_exposure(self):
+        question = {'question': 'Improve accuracy and coverage at the retained physical size.',
+                    'resources': {}, 'target_answers': 'not_supplied'}
+        packets = [{**question, 'target_answers': 'supplied'}]
+        packets.extend({**question, 'resources': {'target.json': {
+            'kind': kind, 'text': '{"expected_rank":2}'}}}
+            for kind in ('category', 'physical_interpretation', 'target_aware_analysis'))
+        for i, packet in enumerate(packets):
+            with self.subTest(packet=i), self.assertRaises(ValueError):
+                self.host.prepare(self.root/('informed-'+str(i)), self.candidate, packet, self.category)
+        self.assertEqual(self.calls, [])
 
 
 if __name__ == '__main__':

@@ -149,18 +149,26 @@ class Files:
         return {'pages': result}
 
     def command_reads(self, paths):
-        """Narrow one command's inputs without changing the role's read grants."""
+        """Return authorized targets and the selected paths' symlink names."""
         if paths is None:
-            return self.reads
+            return self.reads, {}
         if not isinstance(paths, (list, tuple)) or any(not isinstance(p, str) for p in paths):
             raise ValueError('Command read_paths must be a list of granted file or directory paths.')
         selected = []
+        aliases = {}
         for name in paths:
-            path = (self.workspace / name).resolve()
+            requested = self.workspace / name
+            path = requested.resolve()
             if not any(path == grant or grant in path.parents for grant in self.reads):
                 raise PermissionError('Select command inputs within the role read-only grants.')
             selected.append(path)
-        return list(dict.fromkeys(selected))
+            # The canonical target supplies the input bytes. Retain symlink
+            # entries on the selected path too, including directory aliases;
+            # resolving for authorization must not erase the caller's name.
+            for entry in reversed([requested, *requested.parents]):
+                if entry.is_symlink():
+                    aliases[entry.parent.resolve()/entry.name] = path if entry == requested else entry.resolve()
+        return list(dict.fromkeys(selected)), aliases
 
     def profile(self, reads=None):
         """Read confinement is a host responsibility, independent of C and ED.
@@ -196,7 +204,7 @@ class Files:
         unconfined execution. Child runtimes remain inside the same file/network
         namespace, allowing a theory script to invoke its granted verifier.
         """
-        reads = self.command_reads(read_paths)
+        reads, aliases = self.command_reads(read_paths)
         if sys.platform == 'linux':
             if self.pbs is None:
                 from autotqft.execution.local import THREAD_ENV
@@ -220,6 +228,19 @@ class Files:
                 if any(parent in root.parents for parent in directories):
                     continue
                 command += ['--ro-bind', str(root), str(root)]
+            for alias, target in aliases.items():
+                # Mounted directories and the workspace already retain their
+                # own links. Else create only the selected name, pointing at
+                # its checked target; never mount an alias's whole parent.
+                if alias in roots or any(parent in alias.parents for parent in [self.workspace, *directories]):
+                    continue
+                # A path can traverse a directory alias and then '..'. Its
+                # target needs an empty namespace directory, not a read grant
+                # to all of that directory's contents.
+                if target.is_dir() and not any(target == root or target in root.parents or
+                        root.is_dir() and root in target.parents for root in [self.workspace, *roots]):
+                    command += ['--dir', str(target)]
+                command += ['--symlink', str(target), str(alias)]
             command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
             for key, value in env.items():
                 if key not in THREAD_ENV:

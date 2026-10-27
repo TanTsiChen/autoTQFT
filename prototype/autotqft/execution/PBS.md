@@ -112,6 +112,10 @@ files or directories within the role's existing read-only grants. An empty
 list uses only the writable workspace and configured runtime. Omission retains
 all read grants, including for existing callers. Other history stays available
 through `research_read`; selecting command inputs grants no additional access.
+Selection checks a symlink's resolved target against those grants. Linux
+commands retain the selected file or directory alias in their namespace,
+without mounting its unselected parent directory. The resolved target remains
+the required input; a missing selected target is still an execution error.
 The selected paths are part of the original command, so repeating a job with
 a different effective selection refuses reuse rather than changing it.
 

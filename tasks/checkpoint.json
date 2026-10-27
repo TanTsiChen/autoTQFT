@@ -89,7 +89,7 @@
     },
     "fullchain_command_history_592": {
       "task": "fullchain-command-read-locality-592",
-      "selected_unit": "Separate per-command required read mounts from the role historical-access grants at the existing Files boundary.",
+      "selected_unit": "Repair the independently reproduced selected-symlink namespace regression in PR #595 at the existing Files boundary.",
       "expected_value": "Permit useful shared-pool commands without forcing unrelated node-local history into every payload; preserve exact required-input locality and original-job identity.",
       "ending_condition": "Affected public consumers, confinement and reentry controls pass; receive native Linux evidence and publish the finite change for independent review. Actual adoption and scientific outcomes remain separate.",
       "boundary": "One optional read subset on the existing command; no scheduler, data replication service, automatic relocation, widened role grants or solver policy. Full-chain leads consumer meaning; shared execution co-review covers common confinement.",
@@ -98,11 +98,12 @@
         "Four new regression controls pass; one pre-existing macOS fixture failure reproduced on base and corrected with the existing Linux-arguments helper.",
         "Three native PBS controls pass their expected completed/completed/missing-input outcomes; role history access, original reentry, refusal of changed/unauthorized selection and three-original inventory checked against unchanged staged source.",
         "TypeScript build and 23 bundle/entrypoint controls pass.",
-        "All 167 affected Python tests finish: 162 pass and five platform controls skip; TypeScript build and native evidence remain applicable to unchanged production bytes."
+        "All 167 affected Python tests finish: 162 pass and five platform controls skip; TypeScript build and native evidence remain applicable to unchanged production bytes.",
+        "Reviewed current-head finding 5660991054. Preserve selected symlink names and authorized targets separately; four new controls pass, and a fresh PBS development job reproduces the baseline missing-alias failure and passes five repaired Linux controls with unchanged staged bytes. All 20 DSH controls and eight unchanged-command comparisons pass. The 140-test Files/PBS run has 135 passes, four skips and one native matrix-verifier failure reproduced on pre-repair Files; this is not an all-pass claim."
       ],
       "remaining": [
-        "Publish after the normal clean-head gate; obtain independent review and receive actual new-caller adoption under #592.",
-        "Independent common-execution boundary review and safe new-caller adoption; do not hot-upgrade original scientific jobs or claim autonomous scientific qualification."
+        "Independent common-execution review of the repaired PR #595 head; final publication and merge remain separately verified.",
+        "Actual useful new-caller adoption under #592, preserving original scientific owners, grants and jobs; do not count bounded tests as scientific acceptance."
       ]
     }
   }

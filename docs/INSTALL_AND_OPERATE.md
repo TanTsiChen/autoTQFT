@@ -2956,10 +2956,16 @@ For example, an assignment can state:
 > When new evidence changes the value of a related calculation you own, decide
 > whether its remaining output is still needed. An explicit stop preserves the
 > unfinished attempt; it is not a scientific refutation or a completed result.
+> Distinguish completion of an auxiliary question, a candidate's realization
+> inquiry and the continuing search. Retain useful evidence of order even when
+> identity is incomplete. Select further work for what it can change in the
+> scientific conclusion or construction decision; pause unresolved work with its
+> missing evidence and reentry condition when no useful next step is available.
 
 Supply the actual target, restrictions and available material through the
 ordinary brief and references. This wording supplies no mechanism or expected
-numerical answer. Existing progress and decisions suffice; no new assignment
+numerical answer. Apply the [evidence and completion boundary](design/lattice-proposer.md#evidence-and-completion-of-a-question)
+at consequential choices. Existing progress and decisions suffice; no new assignment
 schema, registry, monitor or scientific scheduler is required.
 
 The DSH launcher copies `program-lattice-proposal` only for its selected lattice

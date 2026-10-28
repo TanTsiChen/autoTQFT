@@ -115,13 +115,21 @@ merged at `c2d243cc7` under explicit one-time administrator authorization.
 Theory receives that unchanged reviewed tree by fast-forward. The
 [post-review disposition](docs/reports/theory-question-continuation-2026-10-26.md#post-review-disposition)
 accepts this finite four-trial qualification. #555 remains open for the
-unqualified extended-research decisions and unprompted premise recognition,
-not another publication review or an automatic known-case trial. The subsequent
+extended-research decisions and premise-recognition questions that those trials
+did not qualify, not another publication review or an automatic known-case trial.
+The subsequent
 [retained-trajectory audit](docs/reports/theory-question-continuation-2026-10-26.md#retained-trajectory-follow-through)
 confirms actual route changes and scoped repairs in contributed research, but
 also the earlier long study's unsupported discovery-goal completion. Original
 exposure and owner interventions are distinguished from later corrected records.
 No new runtime/guidance patch, causal improvement or #555 closure follows.
+The [MB41 follow-through](docs/reports/theory-question-continuation-2026-10-26.md#a-specifically-undisclosed-normalization-error--28-october)
+adds a specific formula correction not identified in its task: 43 matched
+calls and 636 independent exact checks confirm the original action and
+normalization control. This is one bounded positive for an undisclosed error;
+general identity auditing was requested. It is neither long-horizon qualification
+nor a new theorem. No maintained-code change is justified; the new receiving
+increment still needs independent review.
 Incoming #581
 numerical changes are preserved; five
 affected asset controls and original H27 cold receiving pass on the combined

@@ -464,3 +464,41 @@ actual task preparation, Worker consumption and typed nonresults remain intact.
 Unchanged native arithmetic qualification is reused; neither the large A2
 measurement nor a full-release or live-agent campaign is repeated. The final-tip
 common publication gate and actual remote merge are checked separately.
+
+## Bounded #574 closeout — 27 October
+
+PR #602 is merged at `03db91c23d98e4d6fa45696a0e6566c38e4f241e`.
+Its tree is identical to tested integration head `a8681e8a5`; the final-tip
+common gate and both remote checks passed. The local theory worktree received
+the merged main. The independently repaired #603, #604 and #605 are closed.
+
+The original #574 acceptance is now reconciled against the retained evidence:
+
+- **Actual original caller:** the no-coordinate A2 positive/opposite/adverse
+  receiving and final positive repeat above complete without skipping any
+  required coefficient, inverse or hexagon. The original incomplete base
+  observations are retained, not converted into a precise speedup ratio.
+- **Contrasting genuine multiplicity:** complete Rep(Aff1(F7)), multiplicity
+  five, preserves all predicates and cold exports. Its measured timing does
+  not improve; no uniform acceleration is claimed.
+- **Gauges and adverse inputs:** the matrix suite includes the non-orthogonal
+  nonreal cubic gauge, non-diagonal multiplicity bases, wrong R and false
+  coefficient witnesses. Both independent re-reviews reran the complete matrix
+  suite. Recognition misses, exact fallback, cache invalidation and supplied
+  witness rejection have separate passing controls.
+- **Whole receiving path:** the retained receipt binds the original NF, both
+  complete NFR children and the adverse result; cold export runs with native
+  execution forbidden. Preparation timings and complete-call timings remain
+  distinct. The combined-source 91-test consumer qualification also passes.
+
+This closes the observed limitation and its original bounded acceptance.
+Earlier comments leaving a broader #574 open were conservative merge-time
+dispositions, not an additional universal-performance obligation. A future
+field-cost defect needs a reproduced caller and a new scoped decision; it is
+not a reason to repeat this concluded known-category study. #426's
+inference-inclusive efficiency and #555's longer-horizon research decisions
+remain open, and neither full release nor category novelty is implied.
+
+This receiving update changes no mathematical, runtime or test implementation
+and does not rerun or remint the original scientific records. No new research
+invocation is required to close this issue.

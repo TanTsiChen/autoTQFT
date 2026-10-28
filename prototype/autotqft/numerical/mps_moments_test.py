@@ -37,6 +37,57 @@ def signature(state):
 
 
 class LocalVariance(unittest.TestCase):
+    def test_native_ritz_residuals_allow_an_exact_ray_and_energy_shifts(self):
+        from tenpy.networks.site import BosonSite
+
+        sites = [BosonSite(Nmax=1, conserve='N') for _ in range(3)]
+        terms = TermList([[('N', 0)], [('N', 1)]], [3., 1.])
+        mpo = MPOGraph.from_term_list(terms, sites, 'finite', unit_cell_width=1).build_MPO()
+        full = np.diag([3*((i >> 2) & 1)+((i >> 1) & 1) for i in range(8)])
+        frame = np.zeros((8, 2), np.complex128)
+        frame[1] = 1/np.sqrt(2)
+        frame[2] = [.5, -.5]
+        frame[4] = [.5, -.5]
+        # Each input is inaccurate, while their span contains an exact eigenray.
+        # Change norms/phases and nonorthogonality without changing that span.
+        transforms = (np.eye(2), np.diag([.7, 1.3j]),
+                      np.array([[1., .35j], [0., 1.2]], np.complex128),
+                      np.array([[.8+.2j, .3-.1j], [.2j, 1.4+.6j]], np.complex128))
+        for transform in transforms:
+            columns = frame @ transform
+            states = [native_ray(column, sites, [1]) for column in columns.T]
+            before = [signature(state) for state in states]
+            g = np.array([[a.overlap(b) for b in states] for a in states])
+            h = np.array([[a.norm.conjugate()*b.norm*MPOEnvironment(a, mpo, b).full_contraction(0)
+                           for b in states] for a in states])
+            np.testing.assert_allclose(g, columns.conj().T @ columns, atol=2e-13, rtol=0)
+            np.testing.assert_allclose(h, columns.conj().T @ full @ columns, atol=2e-13, rtol=0)
+            energies, c = eigh((h+h.conj().T)/2, (g+g.conj().T)/2)
+            rays = columns @ c
+            residuals = full @ rays-rays*energies
+            expected = residuals.conj().T @ residuals
+            self.assertLess(np.linalg.norm(residuals[:, 0]), 1e-13)
+            self.assertGreater(np.linalg.norm(residuals[:, 1]), .9)
+            projector = columns @ np.linalg.solve(columns.conj().T @ columns, columns.conj().T)
+            outside = (np.eye(8)-projector) @ full @ columns
+            for shift in (0., 2.3):
+                with self.subTest(transform=transform, shift=shift):
+                    b = np.array([[mps_moments.second_moment(a, mpo, b, terms,
+                        shift=shift)['second_moment'] for b in states] for a in states])
+                    action = (full-shift*np.eye(8)) @ columns
+                    np.testing.assert_allclose(b, action.conj().T @ action, atol=2e-13, rtol=0)
+                    k = h-shift*g
+                    d = b-k @ np.linalg.solve(g, k)
+                    measured = c.conj().T @ b @ c-np.diag((energies-shift)**2)
+                    np.testing.assert_allclose(measured, expected, atol=2e-13, rtol=0)
+                    np.testing.assert_allclose(d, outside.conj().T @ outside, atol=2e-13, rtol=0)
+                    # Check the raw near-zero result; its floating-point sign
+                    # is not an assertion about whether the measurement succeeded.
+                    self.assertLess(abs(measured[0, 0]), 2e-13)
+                    eigenvalues = eigh((d+d.conj().T)/2, (g+g.conj().T)/2, eigvals_only=True)
+                    np.testing.assert_allclose(eigenvalues, [0., 1.], atol=2e-13, rtol=0)
+            self.assertEqual([signature(state) for state in states], before)
+
     def test_serial_calls_release_environments_without_cyclic_collection(self):
         length = 6
         document = chain('hardcore_boson', length)

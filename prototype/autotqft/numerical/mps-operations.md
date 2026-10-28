@@ -283,6 +283,26 @@ or ground-space count is imposed. Ill-conditioned combinations can amplify
 matrix-element error and still need suitable independent checks. Accuracy of
 a selected span does not establish coverage of the lowest states.
 
+Native contractions can leave small anti-Hermitian parts in measured G, H and
+second-moment matrices. Requiring bitwise Hermiticity rejects valid rounded
+observations. Preserve the raw matrices and report their anti-Hermitian defects
+and numerical scales. If using the Hermitian part for a Hermitian eigensolve,
+record that choice and its discrepancy; it does not establish measurement
+accuracy or justify a substantial inconsistency. Hamiltonian-construction
+checks and receiving measured matrices have different inputs and purposes.
+
+Residual squares and exterior-leakage forms are **positive semidefinite**, not
+strictly positive. An exact eigenray or invariant span legitimately gives zero.
+This differs from the positive-definite Gram premise of an independent-column
+generalized eigensolve. Subtraction can also leave a signed roundoff-scale
+value. Retain it: do not assert strict positivity or unconditionally clip it.
+If a raw squared value is negative, leave its real square-root display unset
+and inspect the contraction and cancellation diagnostics. A substantial negative
+value is an inconsistency to investigate, not a residual norm. Likewise a zero
+splitting or reference variance leaves a relative comparison undefined; it must
+not discard the absolute observations. An energy-centering change should not
+turn an otherwise usable measurement into a failed scientific result.
+
 Plan a chosen pair using
 `mps_memory.local_second_moment_requirements(bra_or_path, mpo, ket_or_path, terms)`.
 It accounts for both states and their actual charge blocks. Other states or

@@ -169,6 +169,16 @@ def second_moment(bra, mpo, ket, terms, *, shift=0., observer=None):
     ground-space coverage or topology. Near-dependent frames need independent
     accuracy checks before interpreting amplified combinations.
 
+    Measured moment matrices need not be bitwise Hermitian after contraction.
+    Keep raw entries and anti-Hermitian defects. Taking a Hermitian part for
+    an eigensolve is an explicit numerical choice, not accuracy certification.
+
+    Residual squares and the exterior form B-A @ solve(G, A) are semidefinite:
+    zero is valid, unlike the positive-definite Gram needed for independent
+    coordinates. Preserve signed roundoff instead of asserting strict positivity
+    or clipping negative values. A negative raw square has no real residual
+    norm until its numerical uncertainty has been assessed.
+
     This optional route can be slower than native variance of one combined
     state. It is useful when several combinations share the same original rays
     or forming their larger-bond coherent sum is undesirable. The caller owns

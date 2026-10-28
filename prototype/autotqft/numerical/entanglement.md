@@ -127,6 +127,19 @@ a complete MES basis or evidence that another minimum cannot exist.
 Search in an orthogonal complement is a separately chosen constraint, not a
 consequence of selecting S1 and not a post-processing repair of measured rays.
 
+For independent nonorthogonal frames A and B spanning the same space, their raw overlap
+X = B†A obeys X†G_B⁻¹X = G_A, with G_A = A†A and G_B = B†B. Ordinary
+X†X−I is therefore not a separate subspace-leakage measurement. Retain the raw
+Grams and overlaps; this coordinate identity neither orthogonalizes physical
+MES nor establishes modular applicability. Use direct projection residuals
+when available to distinguish actual loss from nonorthogonal coordinates.
+
+Regions related by an exact state/subspace symmetry and region complement can
+give equivalent entropy and MES information. Such comparisons can check the
+implementation without independently testing another physical width or
+inequivalent cut. Establish the relevant symmetry on the selected states before
+claiming this equivalence; a lattice symmetry alone does not settle it.
+
 Decide whether more starts, another cut, better states or a targeted S1
 comparison can resolve the remaining question. If current evidence already
 supports the scoped physical conclusion, or the uncertainty lies elsewhere,

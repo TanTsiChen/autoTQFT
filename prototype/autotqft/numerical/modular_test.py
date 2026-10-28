@@ -65,6 +65,30 @@ class PhysicalProjection(unittest.TestCase):
         self.assertLess(result['gram_change_frobenius'], 1e-14)
         np.testing.assert_allclose(result['matrix'], v.T @ w, atol=1e-15)
         self.assertGreater(np.linalg.norm(result['matrix'].T @ result['matrix']-np.eye(2)), .3)
+        raw = result['matrix']
+        np.testing.assert_allclose(raw.T @ np.linalg.solve(result['source_gram'], raw),
+                                   result['image_gram'], atol=1e-14, rtol=0)
+
+    def test_complex_gram_metric_distinguishes_real_leakage(self):
+        # Different independent nonorthogonal frames, with or without an
+        # explicit orthogonal component. The metric deficit must agree with
+        # that physical component; ordinary overlap unitarity need not.
+        v = np.zeros((8, 2), np.complex128)
+        v[:2] = [[.7j, .3], [.2, 1.4j]]
+        change = np.array([[1., .25j], [.4j, .8]], np.complex128)
+        for outside in (0., .2):
+            with self.subTest(outside=outside):
+                w = v @ change
+                w[5] = [outside, 2j*outside]
+                result = vectors.project(v, w, binary_basis(3))
+                raw = result['matrix']
+                deficit = result['image_gram']-raw.conj().T @ np.linalg.solve(
+                    result['source_gram'], raw)
+                np.testing.assert_allclose(deficit, w[5:, :].conj().T @ w[5:, :],
+                                           atol=2e-14, rtol=0)
+                np.testing.assert_allclose(result['leakage_per_column'],
+                                           [outside, 2*outside], atol=2e-14, rtol=0)
+                self.assertGreater(np.linalg.norm(raw.conj().T @ raw-np.eye(2)), .3)
 
     def test_tiny_leakage_uses_direct_residual(self):
         v = np.eye(8)[:, :2]

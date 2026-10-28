@@ -331,6 +331,15 @@ reduces the descriptor to 12,052 bytes while preserving its 1,187,645-byte guide
 controls pass. Recovery of the already exhausted original native context and
 actual model adoption remain unqualified; this is not a search-throughput result.
 
+The [question-completion increment](docs/reports/fullchain-question-completion-2026-10-27.txt)
+under [#612](https://github.com/TanTsiChen/autoTQFT/issues/612) makes the existing
+question/decision boundary explicit in the lattice design, role skill, outer
+assignment example and decision reason guidance. Auxiliary completion, useful
+intrinsic-order evidence, target discrimination, scoped contradiction and pause
+have distinct consequences. It preserves numerical autonomy and the release
+standard. Entry exposure and existing action controls are the qualified scope;
+actual adoption and sustained consequential choices remain open.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product
@@ -2020,9 +2029,12 @@ under [#607](https://github.com/TanTsiChen/autoTQFT/issues/607) resolves an unch
 closed copied checkpoint back to its recorded native source when no RPC or
 native session started. Composed native controls preserve the original session,
 one calculation and its eventual check report after two startup failures.
-Read-only examination also resolves both originally failing check contexts.
-Independent review and actual scientific receiving from those originals remain
-open; no frozen inquiry or original evidence has been rewritten.
+Independent review and [original operational receiving](https://github.com/TanTsiChen/autoTQFT/issues/607#issuecomment-6459313082)
+are complete: both affected checking Workers delivered their reports with the
+original native identities, full transcript prefixes and prior calculations
+preserved. The reports retain unsupported premises and scoped negatives;
+successful receiving does not independently qualify their scientific claims.
+No frozen inquiry or original evidence has been rewritten.
 
 The [local file-owner preparation correction](docs/reports/local-file-owner-preflight-2026-10-21.txt)
 for #421 applies the existing access probe to local ordinary-file roles before

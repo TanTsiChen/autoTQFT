@@ -202,8 +202,27 @@ parameter point does not inherit an old spectrum.
 Target mismatch can coexist with useful evidence for another topological
 phase. Preserve that evidence and its unresolved identification; unique category
 classification or exhaustive enumeration is not required to retain it.
-Choose a consequential next question, changed method or reasoned end to the
-current direction rather than repeating unavailable or uninformative work.
+Distinguish the Hamiltonian's realization claim and physical conditions from an
+auxiliary mechanism, proof or measurement question. Complete the selected
+question when reliable evidence answers it at its stated scope, accounting for
+relevant competing explanations and finite-size/state-quality limits. An
+auxiliary result does not by itself answer the phase question.
+
+Intrinsic-order evidence with incomplete S/T can finish an existence question
+and remains worth retaining. It does not finish a target-realization task when
+another viable order remains indistinguishable. A scoped contradiction of a
+necessary premise can end that claim; a failed sufficient bound, unsupported
+method or inaccurate state cannot reject the whole family. Neither full S/T,
+every possible size nor a thermodynamic theorem is a universal prerequisite to
+ending a question.
+
+If the answer is unresolved, identify what further evidence could change the
+conclusion or next construction decision. Continue with informative work,
+including larger sizes or more accurate states when justified; otherwise pause
+with the missing evidence and a useful reentry condition. Do not turn uncertainty
+or an operational failure into a negative result. Choose a consequential next
+question, changed method or reasoned end to the current direction. Record this
+in the existing reason and sources; no new checklist or per-turn form is needed.
 
 ## Deliver the next action
 
@@ -233,7 +252,8 @@ candidate feedback:
 - `stop`: specify `stop_kind` as `pause`, `abandon_candidate` or
   `complete_episode`, with its reason and scope. Candidate abandonment identifies
   the selected candidate. Operational limits can justify a pause without a
-  scientific rejection; completing an episode does not certify a phase.
+  scientific rejection. State which question ends and which claim remains open;
+  completing an episode does not certify a phase or end the broader search.
 
 Cite required candidate feedback and every current selected check in
 `sources`. The next decision can use that feedback without producing a new

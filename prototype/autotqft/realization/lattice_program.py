@@ -449,7 +449,7 @@ def principle(params, session):
 
 
 @verb({"action": {"type": "string", "enum": ["research", "check", "study", "stop"]},
-       "reason": TEXT,
+       "reason": {**TEXT, "description": "State which scoped question the evidence answers or leaves open, and what the selected work or stop changes. Auxiliary completion, a candidate's realization and the continuing search are distinct; retain useful order evidence with incomplete identity."},
        "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "candidate": {**TEXT, "description": "Exact candidate record resource from describe or propose. Select the intended candidate directly, including a newly submitted revision."},
        "checks": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {

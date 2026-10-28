@@ -55,6 +55,46 @@ paths and lossless text pages. This changes navigation, not which evidence is
 retained or required for a decision. It neither truncates structured tool results
 nor makes reading all historical mappings a prerequisite for continuation.
 
+### Evidence and completion of a question
+
+The research subject is a Hamiltonian with its physical conditions and a claim
+about its low-energy behavior. A chosen mechanism, finite geometry or diagnostic
+is part of the investigation, not automatically its final objective. An auxiliary
+proof or measurement question can finish while the model's realization claim
+remains open; a candidate inquiry can end while the broader search continues.
+State that scope in the existing question and decision reason, without a new
+claim record or required per-turn form.
+
+Conclude the selected question when the retained evidence supports its answer
+at the stated scope and accuracy, including the relevant competing explanations
+and limitations. Different answers have different consequences:
+
+- Reliable evidence of intrinsic topological order remains a useful result when
+  its identity or target correspondence is incomplete. Preserve the candidate
+  and uncertainty. This can finish an existence question; it does not complete a
+  task that still requires distinguishing the target from another viable order.
+- Evidence that distinguishes the requested target can complete that scoped
+  realization question. It need not establish every observable, parameter point
+  or thermodynamic theorem. Retain finite-size and state-quality limitations.
+- A reliable contradiction ends the claim or necessary premise it actually
+  tests, under its stated conditions. Failure of a sufficient construction bound,
+  one geometry, an unsupported measurement or an inaccurate state does not refute
+  a whole model family or establish absence of topological order.
+- If the evidence cannot distinguish the relevant alternatives, keep the answer
+  unresolved. Continue when a feasible calculation can change the conclusion or
+  next construction decision; otherwise pause with the missing evidence and a
+  useful reentry condition. A pause and an operational failure are not negatives.
+
+At a consequential checkpoint, identify what the next proposed work could
+change. Larger sizes, better states and expensive calculations are appropriate
+when they resolve that uncertainty. More possible checks, incomplete S/T or an
+unfinished auxiliary alone do not require continued investment. Reuse useful
+results when the next question changes; numerical jobs retain their owners and
+receiving obligations. Use the existing `research`, `check`, `study` and scoped
+`stop` actions. No fixed budget reduction, universal signature bundle, novelty
+threshold or compulsory completion of S/T is added. The first-release standards
+remain with the [numerical protocol](first-round-numerical-protocol.md).
+
 ### Numerical follow-up questions
 
 The caller may request a particular physical size or geometry, growth of the

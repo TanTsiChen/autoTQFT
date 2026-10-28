@@ -1365,13 +1365,23 @@ handoff. The universal budget is not adopted as a rejection rule; no campaign
 code, Lean dependency or new release prerequisite is imported. This is a
 distinct research delivery, not acceptance of new categories or novelty.
 
-The [newly supplied proof-trajectories audit](docs/reports/multiplicity-laws-receiving-2026-09-30.md#delivered-proof-trajectories-and-aristotle-continuation--2026-10-09)
-rebuilds all 35 returned Lean modules and independently checks the five selected
-even-case certificates: 3,308,328 finite inequalities and 76 admissible branches
-pass. The five centre-data exclusions have no admitted proofs but each uses
-four native-computation axioms. Three categorical formalization bridges remain
-admitted; the general conjecture and priority are not established. This research
-audit is separate from the local verifier handoff and adds no production tool.
+The [October 9 proof-trajectories audit](docs/reports/multiplicity-laws-receiving-2026-09-30.md#delivered-proof-trajectories-and-aristotle-continuation--2026-10-09)
+covers the then-supplied 35 modules: five conditional even-case certificates,
+3,308,328 finite inequalities and 76 admissible branches. Its native-computation
+axioms and three admitted categorical suppliers describe that snapshot, not the
+later delivery.
+
+The [226-module continuation review](docs/reports/multiplicity-budget-continuation-receiving-2026-10-28.md)
+at `e66ce39f3` completes the later GitHub source rebuild, 32 selected statement
+checks and all-import fresh-kernel replay. The later source supplies
+the three categorical bridges, replaces the five native-computation certificates
+with kernel proofs, and adds uniform N=2,3,4 exclusions, an all-branch pointed
+parameter family and conditional Rep(S3)/Rep(Q8)/Rep(Dic3) results. N is the
+complement's FP dimension, not rank. The all-source inventory finds only four
+declarations with admitted-proof dependency, all downstream of the two open
+branches in `budget_core_N_ge_five`. The general budget remains unproved;
+“only odd cases” is not the current result. Reduced-equation results retain
+their premises and are not automatically categorical exclusions or new categories.
 The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
 identifies the author-side evidence and citation updates, including the supplied
 Session 28 material and the distinct original/continued Lean assurance scopes.
@@ -1380,10 +1390,12 @@ now gives a written supplier for every required centre-data field at
 `(N,kappa)=(4,12),(4,16),(5,20),(6,18),(7,28)`, with no identified missing
 mathematical implication in that scope. Exact dimension/support controls and
 the original parameter-table comparison pass. Two independent reviews support
-the scoped written deduction; #571 is merged at `fe8c002fd`. This is not
-completed Lean supplier formalization, novelty, an installed exclusion rule
-or actual-agent qualification. General MB, final priority assessment and
-author adoption remain separate; the draft itself was not edited.
+the scoped written deduction; #571 is merged at `fe8c002fd`. That written review
+did not receive the later Lean source; its former formalization tail is now
+covered by the continuation review above. Neither review installs a production
+exclusion rule, imports the research proof tree into the live framework, or
+establishes novelty or actual-agent qualification. General MB, final priority
+assessment and author adoption remain separate; the draft itself was not edited.
 
 ### Repository contraction and scientific evidence
 

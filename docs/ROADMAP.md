@@ -207,16 +207,21 @@ resource preparation may proceed alongside bounded receiving:
 3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)
-   retain their completed checks, including the later 35-module Lean continuation
-   and five conditional even-case exclusions. The [manuscript/premise handoff](reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
+   retain their source-specific checks. The
+   [later 226-module continuation](reports/multiplicity-budget-continuation-receiving-2026-10-28.md)
+   now has completed mechanical and scoped semantic receiving, including fresh
+   kernel replay; use its qualified results rather than treating the earlier
+   35-module snapshot as the latest proof scope.
+   The [manuscript/premise handoff](reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
    now identifies the author-side updates: supplied Session 28 material,
    completed thesis review, bibliographic credit, separate Lean assurance
    scopes and the implemented pointed fermionic extension. The
    [five-case written categorical supplier](reports/even-centre-premises-2026-10-25.md)
-   is independently reviewed and merged through #571; its conditional Lean
-   endpoints and original arithmetic audit are unchanged. General MB, final priority
-   assessment and author adoption remain separate. Do not rerun unchanged finite
-   proofs or make full formalization
+   is independently reviewed and merged through #571. Its original arithmetic
+   audit remains historical evidence; later formal suppliers and kernel-proof
+   replacements belong to the continuation's receiving scope. General MB, final
+   priority assessment and author adoption remain separate. Do not rerun unchanged
+   finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Receive new independent findings
    at their actual proposition, not merely their successful process status.

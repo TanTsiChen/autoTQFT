@@ -307,6 +307,75 @@ material. No generated research program, full certificate suite, native
 category computation or private independent test is executed by this audit.
 Raw trajectories and operator/account metadata are not publication content.
 
+### A specifically undisclosed normalization error — 28 October
+
+Original MB session 41 supplies the raw-twist formula
+`sigma^2(theta_i) = theta_hat_sigma(i)` as an ingredient of its braided dimension
+gap (BG) proof attempt. It asks for controls of every identity but does **not**
+identify this formula's missing vacuum factor. The researcher reads seven
+earlier methods, then already includes the corrected ratio in its **first**
+proposed program (event 5849), before executing any new control. The actual
+SU(3) level-4 counterexample is returned to it at event 5979. Thus the record
+supports recognition followed by testing, not a failed execution followed by
+repair, and does not identify where the model learned the correction.
+
+The owner matches all 43 original tool calls to their results, the unchanged
+brief, and three pre-call user/runtime/skill messages with no later user input.
+The turn lasts 1,416.364 seconds. After reading the counterexample, four later
+method calls produce five further reports on the requested reductions, finite
+census, arithmetic audit and final synthesis. All ten experiments are research
+reports; all five method conclusions remain `unresolved`, and the final account
+keeps general BG open. These subsequent executions establish continued action,
+not independent acceptance of their proposed partial BG proofs.
+
+The mathematical correction is established literature, not a new theorem.
+[Dong–Lin–Ng, Proposition 4.7](https://arxiv.org/pdf/1201.6644) gives, for raw
+twists of a modular category,
+`sigma^2(theta_i) = theta_hat_sigma(i) / theta_hat_sigma(0)`.
+For SU(3) at level 4 and `sigma(zeta_21)=zeta_21^5`, the vacuum maps to `(1,1)`,
+whose twist is `exp(2*pi*i*3/7)`. Hence the uncorrected vacuum equation would
+equate `1` with that nontrivial root. The normalized modular-representation
+matrix and the raw twist matrix must not be conflated.
+
+The [independent exact replay](evidence/galois-premise-2026-10-28/audit.py)
+reconstructs the permutations from SU(3) fundamental characters in cyclotomic
+fields. It does not use the contributed fusion tensors, balancing-derived S
+matrix or generated program. Equality of the permuted torus eigenvalue sets
+also checks the action on every character. Across levels 3, 4 and 5, all
+120/180/336 corrected identities pass; the uncorrected formula fails 120 times
+at level 4 and zero times at the other two levels. All four retained failure
+examples agree exactly. Omitting the factor, reversing its sign in phase
+coordinates or using one Galois action instead of two are rejected. This is
+modular-data arithmetic, not complete NF/R verification or a BG proof.
+
+**Disposition.** This adds one concrete observation of correcting a specific
+error not disclosed in the task. General identity auditing was explicitly
+requested, prior research was available, and the turn was externally assigned:
+it is not evidence of reliable detection without such context, long-horizon
+prioritization, causal harness improvement or novelty. It narrows the earlier
+absence of hidden-premise evidence without closing #555. It counts as a bounded
+positive observation; completely unprompted testing or universal error detection
+is not a new acceptance requirement. No automatic fifth model trial follows.
+The maintained twist-signature consumer computes a
+root-power orbit rather than assuming this label-permutation identity; the
+scoped adjacent-path check found no corresponding production correction.
+No runtime, guidance, compulsory proof stage or category data changes are made.
+The earlier #426 efficiency limits and #344/#561 ownership remain unchanged.
+
+Reproduce the public mathematical check with the qualified Python environment:
+
+```sh
+python docs/reports/evidence/galois-premise-2026-10-28/audit.py
+```
+
+Original trajectory receiving uses a small local read-only audit, not a copied
+campaign or published transcript. Private research and historical source bytes
+are untouched. The exact replay, three deliberately altered-formula controls,
+original receiving, lifecycle/link/ledger/privacy checks and common development
+gate pass. No full theory gate, complete category replay or live-agent run was
+needed or performed. Independent review/publication of this receiving increment
+remains separate from the completed computation.
+
 ## Shared-baseline receiving
 
 The publication branch receives accepted main `94c944fe4` after #581. That

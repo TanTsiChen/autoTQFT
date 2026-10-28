@@ -256,14 +256,21 @@ TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 @verb({"offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 50}})
 def describe(params, session):
-    """Page the read-only catalogue: count is 1 through 50 (default 25).
+    """Page available read-only resources: count is 1 through 50 (default 25).
 
-    Offset starts at 0; follow next_offset for every remaining page. Use recall
-    for principles and read for their dependencies.
+    Offset starts at 0; follow next_offset when more entries are needed. Use recall
+    for principles and read for their dependencies. Research feedback is a bound
+    resource locator; read its selected JSON fields rather than expanding every
+    historical material on each resource page.
     """
     from autotqft.realization.lattice_task import read_research_feedback
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     resources = list(session.resources.items())
+    feedback = read_research_feedback(session.resources)
+    if feedback is not None:
+        key = feedback['resource']
+        feedback = {'resource': key, **binding(session.resources[key]),
+                    'report_count': len(feedback['reports']), 'material_count': len(feedback['materials'])}
     offset = params.get("offset", 0)
     if offset > len(resources):
         raise ValueError("Offset exceeds resource count.")
@@ -280,7 +287,7 @@ def describe(params, session):
         "research_preference": session.research_preference,
         "research_catalogues": [{"resource": name, **binding(session.resources[name])}
                                 for name in session.catalogues],
-        "research_feedback": read_research_feedback(session.resources),
+        "research_feedback": feedback,
         "construction_research": {"total_principles": len(session.principles),
             "current_feedback": construction_research.current_feedback(session.principles, session.resources),
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},

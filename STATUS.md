@@ -322,6 +322,15 @@ These are entry/guidance checks, not actual adoption by the running searches,
 a live-agent behavioral qualification or a measured efficiency improvement.
 Those remaining responsibilities stay in #553/#561/#569.
 
+The [feedback navigation correction](docs/reports/fullchain-feedback-navigation-2026-10-27.txt)
+under [#606](https://github.com/TanTsiChen/autoTQFT/issues/606) returns the bound
+research-feedback resource and counts from `describe`, with its complete values
+available through existing selected reads. Reopening the affected original input
+reduces the descriptor to 12,052 bytes while preserving its 1,187,645-byte guide,
+13 reports and 5,009 material mappings. Public-Worker paging and continuation
+controls pass. Recovery of the already exhausted original native context and
+actual model adoption remain unqualified; this is not a search-throughput result.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product

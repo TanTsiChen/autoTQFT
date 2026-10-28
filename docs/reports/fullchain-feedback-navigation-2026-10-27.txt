@@ -1,0 +1,50 @@
+Selective lattice research feedback navigation — 2026-10-27
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/606
+Base: a39e35904e70a0e1c4a5f049620e8f5dd9e9bd16
+Scope: lattice role navigation and its scripted consumers.
+
+Diagnosis
+
+The exhausted original native session contains 27 compaction start/end pairs:
+seven successful summary commits, eight summaries rejected as not smaller, and
+twelve context-overflow failures during summary. Native compaction was active.
+Two lattice-proposal.describe results were approximately 1.08 MB each; the first
+research_feedback member alone serialized to 1,047,057 bytes. Paging the normal
+resource list did not bound that separately embedded complete history mapping.
+
+The structured-result pruner remains disabled. Enabling it would cut structured
+values rather than provide lossless scientific navigation, and is not this fix.
+
+Correction
+
+describe.research_feedback now identifies the original guide by resource name,
+SHA-256, byte count and report/material counts. Existing read supports exact
+JSON paths, dictionary navigation and complete text pages. Original guides,
+reports and materials are unchanged. The lattice role skill explains selected
+reading, and affected scripted feedback consumers follow the public locator.
+There is no new history schema, summary, ranking layer or required all-peer read.
+
+Validation
+
+- 147 affected lattice, construction, check-feedback and catalogue controls
+  passed before the new large-history control was added. The added public-Worker
+  control also passed: more than 1 MB of original history stays readable while
+  three describe pages remain below 20 KB; the final material mapping and its
+  original bytes can be read directly. The two affected Study handoff controls
+  passed with actual small finite-matrix computation.
+- The TypeScript build and 12 selected role-mounting/native composition controls
+  pass, including interrupted lattice continuation and frozen numerical feedback
+  returning to the lattice role. These use the actual host and scripted models.
+- An isolated Worker reopening the affected original task returned a 12,052-byte
+  descriptor. The unchanged feedback file is 1,187,645 bytes, with 13 reports and
+  5,009 material mappings. Its bound digest agrees and its final mapping is
+  readable through an exact public JSON path. No original input was rewritten.
+
+Limits
+
+These are deterministic navigation and composed-consumer controls, not actual
+model behavior. The already exhausted native transcript still requires separate
+recovery qualification; this increment does not claim to compact it. Other
+descriptor fields have their existing contracts; this is not a global size cap.
+Full-chain #569/#612 still own consequential choices and scientific completion.

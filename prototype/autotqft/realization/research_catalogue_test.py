@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.realization.lattice_program_test import read_feedback
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice import catalogue, materials, products
 from autotqft.lattice.checks import binding
@@ -216,7 +217,7 @@ class ResearchCatalogueTest(unittest.TestCase):
                             {'resource':key, 'json_path':selected['matches'][0]['json_path']})
                         self.assertIn('no unrestricted no-go', read['text'])
                     if cite:
-                        feedback = visits[0][3].dispatch('lattice-proposal.describe', {})['research_feedback']
+                        feedback = read_feedback(visits[0][3])
                         cited = next(r for r in feedback['materials'] if r['original_resource'] == key)
                         self.assertEqual(cited['sha256'], binding(original.raw)['sha256'])
 
@@ -246,7 +247,7 @@ class ResearchCatalogueTest(unittest.TestCase):
                     if index is not None:
                         with self.assertRaises(WorkerRefused):
                             call('catalogue', resource='inputs/index.json')
-                    material = next(r for r in description['research_feedback']['materials']
+                    material = next(r for r in read_feedback(next_worker)['materials']
                                     if r['original_resource'] == 'inputs/idea.md')
                     self.assertIn('unindexed construction', call('read', resource=material['resource'])['text'])
                     call('write', name='model.json', text=EXAMPLE.read_text())

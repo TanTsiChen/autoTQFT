@@ -248,9 +248,12 @@ For analytical continuation, `sources` and explicitly selected check materials
 define the context carried forward. Selecting a calculation record also carries
 its declared source, inputs and outputs, including failures. Select other useful
 code and material explicitly; a record does not import an entire earlier
-session. `describe.research_feedback` maps original names to
-current readable resources. Completed invocation histories remain with their
-producer; they are not a prerequisite for reading a selected check product.
+session. `describe.research_feedback` identifies the bound feedback resource and
+its report/material counts. Use `read` with exact JSON paths to inspect its
+`decision`, relevant `reports` and selected `materials` mappings from original
+names to current readable resources; page a chosen value when needed. Access
+to the complete mapping does not require reading it all before each decision.
+Completed invocation histories remain with their producer; they are not a prerequisite for reading a selected check product.
 
 The successful decision tool delivers the action; another model response is
 not required. The workflow executes authorized requested work and returns its

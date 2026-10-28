@@ -285,6 +285,17 @@ function main(): number {
   if (!existsSync(dsh)) { console.error(`autotqft-run: dsh executable not found at ${dsh}`); return 2 }
   const runRoot = resolve(args.runRoot)
   if (existsSync(runRoot)) { console.error(`autotqft-run: run root must be fresh: ${runRoot}`); return 2 }
+  const requestedResume = args.resumeRun === '' ? null : resolve(args.resumeRun)
+  if (requestedResume !== null && !files) {
+    const selected = spawnSync(python, ['-B', '-c',
+      'import sys\nfrom autotqft.realization.research_host import worker_resume_context\n' +
+      'print(worker_resume_context(sys.argv[1], sys.argv[2], extra_outputs=[sys.argv[3]] if sys.argv[3] else []))',
+      requestedResume, runRoot, args.dshHome === '' ? '' : resolve(args.dshHome)], {
+      cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
+    })
+    if (selected.status !== 0) { console.error(selected.error?.message ?? selected.stderr); return 2 }
+    args.resumeRun = selected.stdout.trim()
+  }
   const slots = separateRole ? '' : args.slots
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const fileContext = files && args.resumeRun !== '' ? fileResume(args.resumeRun) : undefined
@@ -425,6 +436,7 @@ function main(): number {
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
     numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
     resume_run: args.resumeRun === '' ? null : resolve(args.resumeRun),
+    resume_requested_run: requestedResume,
     operator_roots: operating ? env.AUTOTQFT_OPERATOR_ROOTS!.split(':') : null,
     operator_briefs: operating && args.operatorBriefs !== '' ? resolve(args.operatorBriefs) : null,
   }, null, 1) + '\n')

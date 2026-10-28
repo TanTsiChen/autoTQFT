@@ -195,6 +195,17 @@ without launching inference or requiring unrelated recovery material. This
 rule applies to initial lattice research, checks and feedback; retry counts and
 startup attempts never become additional scientific rounds.
 
+A failed resumed startup can contain a copied Worker checkpoint without a native
+manifest. The launcher follows its recorded resume source only when the Worker
+is closed and no longer alive, no RPC was admitted, no native session record is
+present, and the copied scientific checkpoint and materials remain unchanged.
+The existing scientific readers validate their commitments. New work, missing
+or changed evidence, a live/ambiguous owner or native-session records keep the
+latest attempt selected or produce an explicit error; a missing manifest alone
+never permits fallback. The launch record retains both the requested attempt
+and the resolved native source. Intervening attempts and their diagnostics are
+not rewritten. Native role, task, model and transcript validation still applies.
+
 ## Existing foundations and the missing capability
 
 The [realization design](realization-protocol.md) owns scientific requirements,

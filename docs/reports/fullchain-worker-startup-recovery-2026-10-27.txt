@@ -1,0 +1,60 @@
+Worker checkpoint recovery before native startup — 2026-10-27
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/607
+Base: a39e35904e70a0e1c4a5f049620e8f5dd9e9bd16
+Scope: full-chain invocation/launcher receiving; no mathematical or phase claim.
+
+Failure
+
+A resumed Worker restores its scientific ledger before the native model session
+starts. A startup failure can therefore leave a complete copied ledger but no
+autotqft-dsh-run.json. The next host chooses that newest Worker context, and the
+native reader fails on its missing manifest. The prior successful native context
+is still present; treating the copy as a newly started session blocks receiving.
+The pre-change code reproduces this with two real Worker restores followed by a
+native check continuation. No inference provider is involved in this control.
+
+Correction and boundary
+
+The common launcher resolves an explicit resume source only for a closed, dead
+Worker with no admitted RPC, active operation, native session record or turn.
+The ledger must be identical to its source. Existing lattice/check checkpoint
+readers validate the copied scientific commitments; editable drafts and logical
+material bytes are compared as well. A changed or missing draft/material cannot
+silently roll back. Cycles and overlapping output directories are refused.
+
+Actual later or ambiguous work stays selected for the normal native reader, or
+raises an explicit error. A missing manifest by itself is never permission to
+fall back. The new launch record keeps the requested latest attempt and the
+resolved native source. Native role, task, model and transcript checks still
+apply. No original attempt, diagnostic, job or scientific product is rewritten.
+
+Validation
+
+- 145 affected Python controls passed across research_host, research_invocation,
+  proposal_check_program and NativeCheckRecoveryTest. After adding the explicit
+  missing-draft guard, the final five recovery controls and all 57 lattice
+  program controls passed (62 tests; these selections overlap the earlier run).
+  The final six recovery/native controls also pass with explicit custom-home
+  overlap protection across every intervening startup attempt.
+- The native integration uses actual Worker startup/restoration and a scripted
+  model. Two restored startups fail before native initialization; the next run
+  keeps the original native session and transcript prefix, delivers the original
+  check report, and still has exactly one completed calculation. Original bytes
+  remain unchanged. This is transport qualification, not autonomous research.
+- TypeScript build passed. Composition/Worker-lifetime suites passed 119 of 123
+  tests before native theory runtime configuration. With the configured Julia
+  runtime, three of the four theory controls passed. The remaining identity
+  control reports ModuleNotFoundError for igraph in the selected Python
+  environment; it is outside the changed recovery path. No full green result
+  is claimed for that combined selection.
+- Read-only use of the resolver on both originally failing independent checks
+  selected attempt-0001 from their unchanged attempt-0003 -> attempt-0002 chain.
+  This did not launch inference or execute scientific work.
+
+Remaining acceptance
+
+Independent review and real receiving from the two original scientific checks
+remain open. The correction does not recover a native session that already
+overflowed its model context (#606), or discard work made after native startup.
+Guidance and sustained research selection remain separate under #569/#612.

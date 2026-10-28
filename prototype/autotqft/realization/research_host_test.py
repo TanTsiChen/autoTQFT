@@ -155,6 +155,110 @@ class ResearchRecordTest(unittest.TestCase):
                                          {'original': True} if boundary == 'existing' else {'committed': True})
 
 
+class WorkerStartupRecoveryTest(unittest.TestCase):
+    def fixture(self, program):
+        from autotqft.realization.lattice_program_test import LatticeProgramTest
+        from autotqft.realization.proposal_check_program_test import CheckRoleTest
+        fixture = LatticeProgramTest() if program == 'lattice-proposal' else CheckRoleTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        self.addCleanup(fixture.worker.close)
+        original = fixture.root/'run'
+        fixture.worker.dispatch(program+'.write', {'name': 'notes.md', 'text': 'Retained unfinished work.'})
+        fixture.worker.checkpoint()
+        return fixture, original
+
+    def restored(self, fixture, original, program, name='restored'):
+        run = fixture.root/name
+        options = ({'lattice_task': fixture.task, 'lattice_context': original} if program == 'lattice-proposal'
+                   else {'check_task': fixture.root/'task', 'check_context': original})
+        worker = Worker(run, program, **options)
+        self.addCleanup(worker.close)
+        worker.checkpoint()
+        (run/'worker/operations').mkdir()
+        research_host.store(run/'worker/owner.json', {'state': 'closed', 'pid': os.getpid(), 'created_at': 0})
+        research_host.store(run/'launch.json', {'program': program, 'resume_run': str(original)})
+        return run, worker
+
+    def test_closed_unchanged_restore_chain_selects_original_without_writing(self):
+        for program in ('lattice-proposal', 'proposal-check'):
+            with self.subTest(program=program):
+                fixture, original = self.fixture(program)
+                first, _ = self.restored(fixture, original, program)
+                second, _ = self.restored(fixture, first, program, 'restored-again')
+                before = {str(p): p.read_bytes() for p in fixture.root.rglob('*') if p.is_file()}
+                self.assertEqual(research_host.worker_resume_context(second, fixture.root/'next'), original.resolve())
+                self.assertEqual(before, {str(p): p.read_bytes() for p in fixture.root.rglob('*') if p.is_file()})
+
+    def test_later_or_ambiguous_work_is_never_skipped(self):
+        for program in ('lattice-proposal', 'proposal-check'):
+            for kind in ('native-started', 'operation', 'active', 'owner-alive', 'owner-failed', 'ledger-changed',
+                         'missing-owner', 'missing-operations', 'no-resume', 'manifest', 'delivered'):
+                with self.subTest(program=program, kind=kind):
+                    fixture, original = self.fixture(program)
+                    run, worker = self.restored(fixture, original, program)
+                    if kind == 'native-started': research_host.store(run/'session/resume.json', {'original': True})
+                    elif kind == 'operation': research_host.store(run/'worker/operations/first.json', {'method': program+'.read'})
+                    elif kind == 'active': research_host.store(run/'worker/active.json', {'method': program+'.calculate'})
+                    elif kind in ('owner-alive', 'owner-failed'):
+                        import psutil
+                        owner = json.loads((run/'worker/owner.json').read_bytes())
+                        owner['created_at'] = psutil.Process().create_time() if kind == 'owner-alive' else 0
+                        owner['state'] = 'closed' if kind == 'owner-alive' else 'failed'
+                        (run/'worker/owner.json').write_text(json.dumps(owner))
+                    elif kind == 'ledger-changed':
+                        worker.dispatch(program+'.write', {'name': 'new.md', 'text': 'Later work.'}); worker.checkpoint()
+                    elif kind == 'missing-owner': (run/'worker/owner.json').unlink()
+                    elif kind == 'missing-operations': (run/'worker/operations').rmdir()
+                    elif kind == 'no-resume': (run/'launch.json').write_text(json.dumps({'program': program}))
+                    elif kind == 'manifest': research_host.store(run/'autotqft-dsh-run.json', {'invalid': 'native reader must diagnose'})
+                    elif program == 'lattice-proposal':
+                        worker.dispatch(program+'.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
+                            'reason': 'A committed delivery must not be discarded.', 'sources': ['inputs/brief.md']})
+                        worker.checkpoint()
+                    else:
+                        worker.dispatch(program+'.write', {'name': 'report.json', 'text': fixture.report_draft()})
+                        worker.dispatch(program+'.report', {'report': 'report.json', 'checker': 'inputs/method.txt', 'evidence': ['inputs/claim.json']})
+                        worker.checkpoint()
+                    if kind == 'ledger-changed' and program == 'lattice-proposal':
+                        # Lattice drafts live outside the committed ledger.
+                        with self.assertRaises(ValueError):
+                            research_host.worker_resume_context(run, fixture.root/'next')
+                    else:
+                        self.assertEqual(research_host.worker_resume_context(run, fixture.root/'next'), run.resolve())
+
+    def test_altered_material_and_overlapping_output_are_refused(self):
+        for program in ('lattice-proposal', 'proposal-check'):
+            fixture, original = self.fixture(program)
+            run, _ = self.restored(fixture, original, program)
+            with self.assertRaises(ValueError): research_host.worker_resume_context(run, original/'nested')
+            with self.assertRaises(ValueError):
+                research_host.worker_resume_context(run, fixture.root/'next', extra_outputs=[run/'new-home'])
+            role = 'lattice' if program == 'lattice-proposal' else 'checks'
+            (run/role/'unregistered.txt').write_text('Unaccounted material must not be discarded.')
+            with self.assertRaises(ValueError): research_host.worker_resume_context(run, fixture.root/'next')
+
+    def test_missing_selected_material_remains_an_error(self):
+        fixture, original = self.fixture('proposal-check')
+        run, _ = self.restored(fixture, original, 'proposal-check')
+        index = run/'checks/inputs'/materials.INDEX
+        value = json.loads(index.read_bytes()); del value['claim.json']
+        index.write_text(json.dumps(value))
+        with self.assertRaises(ValueError): research_host.worker_resume_context(run, fixture.root/'next')
+
+    def test_missing_lattice_draft_and_cyclic_startup_are_refused(self):
+        fixture, original = self.fixture('lattice-proposal')
+        run, _ = self.restored(fixture, original, 'lattice-proposal')
+        (run/'lattice/drafts/notes.md').unlink()
+        with self.assertRaises(ValueError): research_host.worker_resume_context(run, fixture.root/'next')
+        fixture, original = self.fixture('proposal-check')
+        run, _ = self.restored(fixture, original, 'proposal-check')
+        (original/'worker/operations').mkdir()
+        research_host.store(original/'worker/owner.json', {'state': 'closed', 'pid': os.getpid(), 'created_at': 0})
+        research_host.store(original/'launch.json', {'program': 'proposal-check', 'resume_run': str(run)})
+        with self.assertRaises(ValueError): research_host.worker_resume_context(run, fixture.root/'next')
+
+
 class ResearchHostTest(unittest.TestCase):
     def test_local_conditions_reach_the_ordinary_numerical_input(self):
         from autotqft.lattice import interpret

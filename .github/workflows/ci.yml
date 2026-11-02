@@ -77,6 +77,10 @@ jobs:
           autotqft.execution.process_usage_test
           research_files_test.FileResearchTest.test_same_workspace_submission_waits_for_original_publication
           research_files_test.FileResearchTest.test_local_name_lookup_refuses_incomplete_originals
+          research_files_test.FileResearchTest.test_shared_pool_does_not_grant_other_jobs
+          research_pbs_test.PBSFilesTest.test_hosted_discovery_batches_all_originals_without_reading_output
+          research_pbs_test.PBSFilesTest.test_discovery_retains_failed_running_and_uncertain_originals
+          research_pbs_test.PBSFilesTest.test_compact_startup_keeps_busy_and_unavailable_diagnostics
           research_pbs_test.PBSFilesTest.test_failed_name_lookup_preserves_retry_identity
           research_pbs_test.PBSFilesTest.test_absent_name_lookup_preserves_retry_identity
           research_files_test.FileResearchTest.test_workspace_names_share_admission_and_survive_reconnection

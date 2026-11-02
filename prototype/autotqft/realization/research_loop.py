@@ -389,7 +389,16 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
         # Every destination in this fresh routing output is new work. Already
         # completed checks are received separately, without invoking a role.
         if time_allocation is not None and time.time() >= time_allocation['deadline']:
-            return None, {'status': 'research_allocation_expired', 'host': str(run)}
+            # Preserve the refused stage's allocation for cold Host receiving.
+            # Only refused stages need a caller container here: successful
+            # one-shot launches still require a fresh native invocation root.
+            Path(run).mkdir(parents=True, exist_ok=True)
+            with research_invocation.exclusive(run) as descriptor:
+                if descriptor is None:
+                    return None, {'status': 'host_active', 'host': str(run)}
+                allocation = research_invocation.bind_allocation(run, time_allocation)
+            return None, {'status': 'research_allocation_expired', 'host': str(run),
+                          'inference_attempted': False, 'time_allocation': allocation}
         if receiver is not None:
             return receiver(program, task, run, read)
         return research_invocation.invoke(run, lambda: launch(program, task, run), lambda: read(run))

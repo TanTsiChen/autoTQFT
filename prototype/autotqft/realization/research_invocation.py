@@ -13,7 +13,10 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import time
+
+from autotqft.execution.grants import time_allocation as checked_allocation, time_continuation
 
 
 # Operational outcomes that do not authorize another scientific dispatch.
@@ -87,6 +90,41 @@ def exclusive(root):
         # Do not explicitly LOCK_UN: a surviving inference child must continue
         # holding the same open-file-description lock if its caller is killed.
         yield stream.fileno()
+
+
+def inherit_allocation(previous, selected):
+    """Recover the original window unless its history is explicitly extended."""
+    previous, selected = checked_allocation(previous), checked_allocation(selected)
+    selected = previous if selected is None else selected
+    if not time_continuation(previous, selected):
+        raise ValueError('Preserve the original time allocation or explicitly extend its deadline history.')
+    return selected
+
+
+def bind_allocation(root, selected):
+    """Retain caller allocation state, including stages refused before inference.
+
+    Call with the existing caller lock, or while preparing a fresh caller root.
+    This record never creates an invocation or rewrites scientific evidence and
+    historical invocation grants retain every actual selection separately.
+    """
+    path = Path(root) / 'time-allocation.json'
+    previous = checked_allocation(json.loads(path.read_bytes())) if path.exists() else None
+    selected = inherit_allocation(previous, selected)
+    if selected != previous:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                         prefix='.time-allocation-', delete=False) as stream:
+            temporary = Path(stream.name)
+            try:
+                stream.write(json.dumps(selected, ensure_ascii=False, sort_keys=True,
+                                        indent=2, allow_nan=False) + '\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+                stream.close()
+                os.replace(temporary, path)
+            finally:
+                temporary.unlink(missing_ok=True)
+    return selected
 
 
 def interval(value):

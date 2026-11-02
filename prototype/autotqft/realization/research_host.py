@@ -19,7 +19,7 @@ import time
 
 from autotqft.lattice import materials
 from autotqft.execution.grants import (continuation as continuing_grants,
-    time_allocation as checked_allocation, time_continuation)
+    time_allocation as checked_allocation)
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
@@ -233,33 +233,10 @@ class Host:
         self.time_allocation = checked_allocation(time_allocation)
 
     def inherit_allocation(self, previous):
-        previous = checked_allocation(previous)
-        selected = self.time_allocation if self.time_allocation is not None else previous
-        if not time_continuation(previous, selected):
-            raise ValueError('Preserve the original time allocation or explicitly extend its deadline history.')
-        self.time_allocation = selected
+        self.time_allocation = research_invocation.inherit_allocation(previous, self.time_allocation)
 
     def bind_allocation(self, root):
-        """Retain operator allocation state; scientific evidence stays immutable.
-
-        Call with the existing caller lock, or while preparing a fresh root.
-        Historical invocation grants retain every actual selection separately.
-        """
-        path = Path(root) / 'time-allocation.json'
-        previous = checked_allocation(json.loads(path.read_bytes())) if path.exists() else None
-        self.inherit_allocation(previous)
-        if self.time_allocation != previous:
-            with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.time-allocation-',
-                                             delete=False) as stream:
-                temporary = Path(stream.name)
-                try:
-                    stream.write(json_text(self.time_allocation))
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                    stream.close()
-                    os.replace(temporary, path)
-                finally:
-                    temporary.unlink(missing_ok=True)
+        self.time_allocation = research_invocation.bind_allocation(root, self.time_allocation)
 
     def allocation_expired(self):
         return self.time_allocation is not None and time.time() >= self.time_allocation['deadline']

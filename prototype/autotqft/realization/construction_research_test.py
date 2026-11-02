@@ -750,6 +750,77 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'retained partial'):
             research_host.continue_research(output)
 
+    def test_refused_stages_retain_allocation_for_cold_receiving(self):
+        from autotqft.realization import research_host
+
+        for hosted in (False, True):
+            for stage in ('proposal-check', 'lattice-proposal'):
+                with self.subTest(hosted=hosted, stage=stage):
+                    author = Worker(self.root/f'author-{hosted}-{stage}', 'lattice-proposal', self.task)
+                    self.addCleanup(author.close)
+                    self.request(author)
+                    if stage == 'proposal-check':
+                        self.request(author, title='Second independently selected claim')
+                    calls, clock = [], [10]
+                    execute = self.research_launcher(calls)
+                    def launch(program, task, run, **options):
+                        # The native launcher needs a fresh invocation root;
+                        # caller allocation records must not pre-create it.
+                        self.assertFalse(run.exists())
+                        code = execute(program, task, run)
+                        if len(calls) == 1:
+                            clock[0] = 20
+                        return code
+                    allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+                    host = research_host.Host(launch=launch, time_allocation=allocation)
+                    output = self.root/f'refused-{hosted}-{stage}'
+                    with patch('autotqft.realization.research_loop.time.time', side_effect=lambda: clock[0]):
+                        result = self.run_research(output/'research', research_run=author.run_root,
+                            max_rounds=1, launch=launch, time_allocation=allocation,
+                            **({'receive': host.receive} if hosted else {}))
+                        self.assertEqual((result['status'], result['stage']),
+                                         ('research_allocation_expired', stage))
+                        saved = output/'research/research-0001'
+                        request = json.loads((saved/('check-request-0002.json' if stage == 'proposal-check'
+                                                     else 'feedback-request.json')).read_bytes())
+                        task, run = Path(request['task']), Path(request['run'])
+                        self.assertEqual(result['host'], str(run))
+                        self.assertEqual([p for p, _, _ in calls], ['proposal-check'])
+                        completed = saved/'check-result-0001.json'
+                        original = completed.read_bytes()
+                        read = (lambda current: research_loop._check_delivery(current, task)
+                                if stage == 'proposal-check' else
+                                study_handoff.read_lattice_decision(current, checkpoint=True, task=task))
+                        # No caller-side allocation selection: recovery must
+                        # inherit the refused stage's original restriction.
+                        cold = research_host.Host(launch=launch)
+                        _, refused = cold.receive(stage, task, run, read, follow=False)
+                        self.assertEqual(refused['status'], 'research_allocation_expired')
+                        self.assertEqual(cold.time_allocation, allocation)
+                        self.assertEqual(json.loads((run/'time-allocation.json').read_bytes()), allocation)
+                        self.assertEqual(len(calls), 1)
+                        self.assertFalse(list(run.glob('attempt-*')))
+                        with self.assertRaisesRegex(ValueError, 'explicitly extend'):
+                            research_host.Host(launch=launch, time_allocation=dict(
+                                started_at=0, deadline=40, previous_deadlines=[])).receive(
+                                    stage, task, run, read, follow=False)
+                        renewed = research_host.Host(launch=launch, time_allocation=dict(
+                            started_at=0, deadline=40, previous_deadlines=[20]))
+                        delivery, received = renewed.receive(stage, task, run, read, follow=False)
+                        self.assertEqual(received['status'], 'delivered')
+                        self.assertIsNotNone(delivery)
+                        self.assertEqual([p for p, _, _ in calls], ['proposal-check', stage])
+                        self.assertEqual(completed.read_bytes(), original)
+                        # The original delivery remains readable after the
+                        # renewed window expires, without another invocation.
+                        clock[0] = 50
+                        again, received = research_host.Host(launch=launch).receive(
+                            stage, task, run, read, follow=False)
+                        self.assertEqual(received['status'], 'delivered')
+                        self.assertEqual(again, delivery)
+                        self.assertEqual(len(calls), 2)
+                        self.assertEqual(completed.read_bytes(), original)
+
     def test_changed_committed_check_report_is_refused_on_first_delivery(self):
         self.request(self.worker)
         calls = []

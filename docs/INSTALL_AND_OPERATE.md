@@ -3844,7 +3844,12 @@ original host and `Host.receive` before routing the resulting decision. This
 partial-round recovery currently requires explicit operator receiving rather
 than one-command CLI renewal. The CLI refuses to restart it as a fresh inquiry;
 completed checks must not be silently repeated. Inspect retained request/result
-records for the completed and remaining stages.
+records for the completed and remaining stages. A prepared check or feedback
+stage retains its allocation even when expiry refuses its first invocation.
+Receiving that saved stage without a new selection inherits the original
+deadline; it requires explicit renewal to admit work. This persistence creates
+only a caller container, not an invocation. Existing deliveries remain readable
+after expiry, and normal one-shot launches still use fresh invocation roots.
 
 Qualify the changed controller and remote file owner together before adoption;
 an older owner may not accept the admission argument. Use synchronized host

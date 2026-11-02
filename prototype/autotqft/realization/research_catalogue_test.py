@@ -357,6 +357,90 @@ class ResearchCatalogueTest(unittest.TestCase):
             receiving.import_manifest(self.db, {'sources':[entry,bad]})
         self.assertEqual(catalogue.snapshot(self.db), before)
 
+    def test_incremental_export_shares_report_and_successor_context(self):
+        old = self.initial()
+        subject = old['records'][0]['id']
+        before = self.root/'before.json'
+        before.write_bytes(receiving.task_resource(old)[2])
+        original_bytes = before.read_bytes()
+        original_worker, _, old_resource = self.worker('original-view', old)
+        report = self.root/'completed-question.txt'
+        report.write_text('Completed question: compare two geometries. Observable q means leakage probability; '
+                          'it is dimensionless. Wider geometry remains unconverged. See measurements.json.')
+        attachment = self.root/'measurements.json'
+        attachment.write_text('{"q_definition":"leakage probability","geometry":"wider","converged":false}')
+        entry = {'kind':'document', 'source':'later-physical-study', 'path':str(report),
+                 'resource':report.name, 'record_kind':'evidence', 'title':'Completed geometry comparison',
+                 'scope':{'geometry':'wider', 'attachment':{'resource':attachment.name, **binding(attachment.read_bytes())}},
+                 'authority':'original_numerical_report', 'binding':binding(report.read_bytes()),
+                 'relations':[{'relation':'studies', 'record':subject}]}
+        first = receiving.import_manifest(self.db, {'sources':[entry]})
+        self.assertEqual(receiving.import_manifest(self.db, {'sources':[entry]})['added'], 0)
+        self.assertEqual(first['added'], 1)
+        after = self.root/'after.json'
+        command = [sys.executable, '-B', '-m', 'autotqft.realization.research_catalogue',
+                   '--database', str(self.db), 'export', '--record', subject,
+                   '--related', 'studies', 'corrects', '--previous', str(before), '--output', str(after)]
+        receipt = json.loads(subprocess.check_output(command))
+        self.assertEqual(len(receipt['added_records']), 1)
+        self.assertEqual(receipt['omitted_records'], [])
+        self.assertEqual(receipt['previous'], binding(original_bytes))
+        self.assertEqual(before.read_bytes(), original_bytes)
+        narrowed = self.root/'narrowed.json'
+        narrowed_receipt = json.loads(subprocess.check_output([
+            sys.executable, '-B', '-m', 'autotqft.realization.research_catalogue',
+            '--database', str(self.db), 'export', '--record', subject,
+            '--previous', str(after), '--output', str(narrowed)]))
+        self.assertEqual(narrowed_receipt['omitted_records'], receipt['added_records'])
+        self.assertEqual(narrowed_receipt['added_records'], [])
+        with self.assertRaises(subprocess.CalledProcessError):
+            subprocess.check_output(command, stderr=subprocess.DEVNULL)
+        self.assertEqual(before.read_bytes(), original_bytes)
+        # Reports read this exact snapshot, not a separately maintained judgment.
+        current = catalogue.read_snapshot(json.loads(after.read_bytes()))
+        name, kind, raw = receiving.task_resource(current)
+        self.assertEqual(raw, after.read_bytes())
+        old_files = {'category.json':('category',b'{"fixture":"transport only; not a verified category"}'),
+                     old_resource:('research_catalogue', original_bytes)}
+        files = inherited_context(old_files, current={name:(kind,raw)})
+        files['brief.md'] = ('brief', b'Reuse the completed comparison; consider genuinely changed conditions.')
+        hit = catalogue.search(current, query='completed geometry')['matches'][0]
+        # Selection opens bound originals through the existing material owner.
+        origin = hit['origin']
+        files[origin['resource']] = ('reference', materials.select(self.root, origin['resource'], origin['binding']))
+        ref = hit['scope']['attachment']
+        files[ref['resource']] = ('reference', materials.select(self.root, ref['resource'], ref))
+        task = self.root/'successor-task'
+        freeze_task(task, role='lattice_proposer', files=files)
+        self.db.unlink()  # Both consumers use the received snapshot, not a live DB.
+        successor = Worker(self.root/'successor', 'lattice-proposal', task)
+        self.addCleanup(successor.close)
+        call = lambda verb, **args: successor.dispatch('lattice-proposal.'+verb,args)
+        found = call('catalogue', resource='inputs/'+name, query='completed geometry')
+        row = json.loads(call('read', resource='inputs/'+name,
+                             json_path=found['matches'][0]['json_path'])['text'])
+        self.assertEqual(row, next(r for r in current['records'] if r['id']==hit['id']))
+        for resource in (report.name, attachment.name):
+            read = call('read', resource='inputs/'+resource)
+            self.assertIn('leakage probability', read['text'])
+        self.assertEqual(original_worker.dispatch('lattice-proposal.catalogue',
+            {'resource':'inputs/'+old_resource, 'query':'completed geometry'})['total'], 0)
+        historical = next(n for n,(k,v) in files.items() if k=='reference' and materials.data(v)==original_bytes)
+        self.assertEqual(materials.read(successor.run_root/'lattice','inputs/'+historical), original_bytes)
+        # A cold selection refuses bad originals. The running Worker keeps its
+        # already checked immutable bytes, never substitutes catalogue prose.
+        report.write_text('Changed evidence')
+        with self.assertRaises(ValueError):
+            materials.select(self.root, origin['resource'], origin['binding'])
+        with self.assertRaises(ValueError):
+            Worker(self.root/'changed-original', 'lattice-proposal', task)
+        self.assertEqual(call('read',resource='inputs/'+report.name)['sha256'], origin['binding']['sha256'])
+        self.assertIn('leakage probability',call('read',resource='inputs/'+attachment.name)['text'])
+        attachment.unlink()
+        with self.assertRaises(ValueError):
+            materials.select(self.root,ref['resource'],ref)
+        self.assertEqual(call('catalogue',resource='inputs/'+name)['total'], 2)
+
 
 if __name__ == '__main__':
     unittest.main()

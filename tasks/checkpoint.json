@@ -154,6 +154,15 @@
       "validation": "All four expiry/renewal review defects reproduced before correction. The repair passes 202 caller/routing tests, 11 shared allocation/command admission controls and both native DSH renewal/expiry controls. New CLI controls distinguish pre-creation expiry, prepared-episode receiving and invalid context at expiry; renewal preserves the selected question, candidate, original checks and blind history. Earlier pending-episode, retry, refused-stage and late-delivery controls remain passing. Unchanged TypeScript source retains its earlier build qualification; unchanged execution retains 301 tests (14 platform skips) and original-job controls.",
       "remaining": "Independent re-review of PR #624 and an explicit qualified deployment/pilot. Partial multi-check round renewal requires original-stage receiving; no automatic replay of completed checks. Case 210 remains numerical-owned and is not an implementation dependency.",
       "boundary": "No scheduler, scientific effort score, fixed size/accuracy ladder, first-release change, active-job cancellation or frozen search/configuration mutation. Accepted units keep native limits; no measured throughput claim."
+    },
+    "fullchain_research_receiving_627": {
+      "task": "fullchain-research-receiving-627",
+      "outcome": "Receive consequential evidence and corrections from selected old subjects through the existing catalogue and frozen task boundary.",
+      "reason": "Existing outgoing dependency exports cannot discover incoming additions. Reuse retained scientific results to reduce repeated reconstruction and preserve the evidence needed for the next useful decision.",
+      "ending_condition": "Explicit receiving, original-material access, shared report/task bytes, unchanged old snapshots and blind numerical isolation qualified; focused gates and independent PR review; source and selected records handed to the scientific owner.",
+      "boundary": "Full-chain receiving only. No new record schema, scientific ranking, solver run, live-task mutation or whole-history migration. Actual scientific use and latency improvements remain #553; #629 outer-caller adoption remains separate.",
+      "validation": "20 catalogue/receiving tests and80 selected full-chain checks pass; the unchanged implementation fails old-subject receiving. Five retained physical subjects, six original documents received idempotently,27 original materials read through Worker, unchanged old snapshot, shared report/task bytes. Publication checks and independent review remain separate.",
+      "remaining": "Draft PR631 is published. Receive independent review of the final revision, then hand off the reviewed source and corrected selected records to the scientific owner under #553. Actual avoided repetition and decision-time improvement remain unmeasured. #629 requires caller adoption at a useful boundary; active research ownership and jobs remain unchanged."
     }
   }
 }

@@ -406,6 +406,12 @@ invalid candidates and optional-index failure controls. Independent follow-up
 and merge are complete. Theory receiving preserves the accepted runtime bytes;
 73 affected catalogue/consumer controls and the common development gate pass.
 This does not qualify autonomous retrieval or require a theory memory system.
+The [selected correction receiving increment](docs/reports/fullchain-research-receiving-2026-11-02.txt)
+adds opt-in incoming-relation discovery and a previous-snapshot comparison at
+the existing export boundary. Retained H03/H08/H18/H24/H37 controls preserve
+original evidence and frozen task context, with one description shared by the
+report view and successor task. Independent publication review and deliberate
+scientific adoption under #627/#553 remain separate from these scripted checks.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and

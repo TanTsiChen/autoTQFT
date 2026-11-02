@@ -187,6 +187,36 @@ preserves that typed context before a valid candidate exists, whether or not
 the current decision cites the catalogue. Search exposure is explicit and
 does not establish autonomous rediscovery or use of every available record.
 
+An ordinary selected snapshot follows outgoing dependencies. To receive later
+evidence from an older subject, the caller explicitly supplies `related` with
+the incoming relation names relevant to that question, for example `studies`
+and `corrects`. This also follows statements whose subject is selected, including
+conflicting statements. It repeats that incoming traversal for the discovered
+descriptions, then adds their outgoing dependencies. A shared paper or comparison
+model reached only as a dependency does not become a discovery root. An explicit
+empty relation list receives subject statements alone; omission preserves the
+original dependency-only behavior. Unknown producer relation names are allowed.
+The snapshot records the selected roots and relation names. These are receiving
+choices, not a latest-wins rule, a physical equivalence claim or a complete prior
+art search. Select additional roots when their incoming history is relevant.
+
+Export can compare a previous frozen snapshot and report added and omitted
+record IDs and the original snapshot binding. Omission may reflect a changed
+selection, not withdrawal or refutation. Import, export and this comparison do
+not update an active task. At an explicit successor boundary, the existing
+`inherited_context(current=...)` owner preserves old context as historical
+references and selects the new catalogue. A report can render that same snapshot
+without maintaining a second scientific assessment table.
+
+Catalogue origins locate evidence but do not grant it. Select relevant original
+documents and attachments through `materials.select` with their bindings and
+the existing task owner; the Worker reads those authorized originals. A cold
+selection refuses missing or changed originals. A running Worker retains the
+immutable bytes it already checked, without substituting a catalogue summary.
+Observable definitions, units, geometry, numerical limits and paper-version/
+equation mappings stay in those original descriptions; missing definitions and
+unresolved relations are not filled in by the receiver.
+
 Catalogue parsing and validation occur on an explicit lookup, not on proposer
 startup. An unreadable optional index makes that lookup unavailable with its
 original error; it does not return an empty scientific answer or disable reading

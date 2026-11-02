@@ -3351,6 +3351,33 @@ existing destination. Repeat `--record ID` to export selected records and their
 declared dependency closure; omission exports the complete indexed selection.
 Coverage describes supplied sources, not all literature or all project history.
 
+To receive new descriptions starting from an older subject, select its exact
+record ID and the relevant incoming relation names. Subject statements are also
+included. For example, after importing the selected later reports or corrections:
+
+```sh
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
+  --database "$AUTOTQFT_WORK/lattice-research.sqlite" export \
+  --record "$AUTOTQFT_SUBJECT_RECORD" --related studies subject corrects \
+  --previous "$AUTOTQFT_WORK/research-snapshot.json" \
+  --output "$AUTOTQFT_WORK/research-current.json"
+```
+
+`--related` follows only the named incoming relations and subject statements
+recursively, before adding outgoing dependencies. Shared dependencies do not
+expand the receiving roots. With no names it receives subject statements only;
+without this option export keeps its dependency-only behavior. A nonempty
+`--record` selection is required. `--previous` returns `added_records`,
+`omitted_records` and the previous byte binding; neither file is overwritten.
+These are description changes, not resolved conflicts or scientific verdicts.
+Choose relation names from the producer's descriptions: lattice responses use
+`responds_to`, and research notes can use `references`. The example is a caller
+selection, not an exhaustive relation vocabulary.
+The Python equivalent is `snapshot(database, selected=ids, related=relations)`.
+Use the same exported bytes for the report view and the selected successor task.
+Select bound originals and necessary attachments separately through the existing
+material reader and task owner; a catalogue entry adds no read grant.
+
 For a new proposer task, add the exported snapshot through the existing task
 owner. This example uses ordinary Python APIs and explicit caller paths:
 

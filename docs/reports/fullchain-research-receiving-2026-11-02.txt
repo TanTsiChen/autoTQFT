@@ -1,0 +1,128 @@
+Selected research and correction receiving — 2026-11-02
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/627
+Base: 0d289ccb4071a77fec31f50921e9280313e36b0e
+Pre-implementation trace and ownership:
+https://github.com/TanTsiChen/autoTQFT/issues/627#issuecomment-6582918385
+
+Problem and boundary
+====================
+Original products -> existing literature/lattice/document adapters -> immutable
+catalogue descriptions -> selected snapshot -> task_resource -> frozen task and
+Worker query/read -> retained candidate or explicit successor context.
+The numerical Host separately selects physical inputs and eligible history.
+
+The existing record format can retain subjects, original bindings, aliases,
+scoped statements, literature mappings and corrections. Dependency-only export
+cannot discover later evidence or corrections pointing to an older selected
+subject. The old correction test began with the correction already selected.
+No new storage service, scientific classification, task schema, runtime policy
+or numerical implementation was needed.
+
+Implemented behavior
+====================
+snapshot(selected=..., related=...) follows incoming subject statements and the
+caller's explicitly named relation types. It recursively receives those related
+descriptions before adding ordinary outgoing dependencies. Shared paper/model
+dependencies are not extra discovery roots. Related relations remain visible in
+the snapshot and Worker search results. Unknown relation vocabulary is allowed.
+Omitting related preserves dependency-only export; [] receives subject statements
+alone. Nonempty subject selection is required for related receiving.
+
+The existing export command accepts --related and --previous. Comparing a prior
+snapshot returns added/omitted IDs and its byte binding. Export refuses an
+existing destination and never updates a task. No latest-wins interpretation,
+physical equivalence or automatic scientific judgment follows from a relation.
+Receiving remains an explicit selection, not complete prior-art coverage.
+
+The qualification report renders the same records used by task_resource. The existing
+inherited_context(current=...) owner selects the successor context and retains
+the old snapshot as historical material. Bound originals and attachments use
+materials.select and ordinary task preparation/Worker reads. A cold selection
+refuses missing/changed originals. Already running Workers keep their checked
+immutable input bytes; catalogue prose is never substituted for an original.
+Target-aware catalogues still cannot enter blind numerical resources.
+
+Retained evidence control
+=========================
+Private work key: fullchain-research-receiving-20261102-yswi0pul.
+The retained control and its source map stay outside the repository because
+original documents contain operational locators. Originals are read-only.
+H/M/E/N labels are source aliases, not physical equivalence classes.
+
+Five exact physical definitions were selected with their original source and
+physical-condition bytes: H03/M034, H08/M210, H18/M077, H24/M078 and H37/M124.
+The initial nine descriptions contain these models, three original report-input
+assessments and H37's earlier E0759 report. Six subsequent original documents
+are received through the existing public document manifest:
+
+- H03/E1399: fixed positive-field size growth, YYYY omitted/restored, original
+  question, comparison-bound derivation and regional measurements. It answers
+  the repeated recommendation, preserving that the report predates it. The
+  5x5 result reuses zero-field states and bounds; it is not a fresh positive-field
+  eigensolve or an infinite-size stability result.
+- H08/E0955: complete two-body candidate's scoped finite evidence, original
+  question and observable summary. Discoverability does not restore its research
+  priority or make a toric-code deformation a new topological mechanism.
+- H18/N0325: original attribution to 1503.05050v1, pp.6–8, Eqs.42–51 and
+  Figs.6–7, with its actual model/convention correspondence, continuum assumptions
+  and declared source-inspection limits. The note already existed when the
+  report wording failed to use it; this is not newly performed literature work.
+- H24/N0330: original attribution to 1906.00807v2, Eq.(1), ell=2 star lattice,
+  retaining long-chain and numerical-geometry limits and no transferred phase
+  conclusion. Its relation corrects the earlier report's novelty framing.
+- H37/NE08 and NE09: later wider-cylinder numerical evidence and independent
+  comparison update the available view. E0759 remains an accurate earlier scoped
+  source. Later unconverged geometry evidence is not a family-wide phase no-go.
+
+Each subject exported alone receives the intended evidence without receiving
+the other four physical definitions. Reimport adds zero records. All 15 received
+descriptions were read through the real Worker query/read path. All 27 selected
+originals/attachments were paged through that reader and matched their complete
+byte bindings. Definitions, units, conditions, geometry, state quality and
+literature limitations remain in the original texts, without receiver invention.
+The qualification report and successor task share the current snapshot. The earlier
+snapshot and task remain unchanged; the active scientific campaigns were not
+modified. The old scope was reconstructed for this receiving control, not
+represented as a newly discovered historical snapshot.
+
+Old snapshot: 112862 bytes,
+  ec5a3044f5569bc321c396cbe1112bb16315769a2f9e1fedc1c2da46db91e237
+Current snapshot: 216495 bytes,
+  80c496d22687a623cef06aec8edb42f2faee832f125c6e73920bb4c96f44c33e
+Original E1399: e7fc9853cba60896500db1d4c33b9ade089f06f0666b5ac9b631bdd93913bde7
+Original E0955: 823f796607bc14eb248a84fc35c5789dcf1aad6b35a3c695e9eec9ab404855ad
+Original N0325: 446a9a31bcffe954da8684958d2dea001f377fed1207635ae33d4468c48eede8
+Original N0330: 83f288533beffbd5487728e4891bae95615e0be0d2e8da62d93f2a9b987f09a9
+
+Validation and measurement limits
+================================
+The unchanged dependency-only implementation fails the new old-subject receiving
+regression. The repaired catalogue/receiving modules pass 20 tests, including
+conflict retention, shared-dependency isolation, repeat import, public CLI delta,
+original-material checks, absent/empty/unreadable catalogues, unindexed research,
+ordinary continuation and blind numerical exclusion. Three new regression cases
+are included in the existing --fullchain gate, whose 80 selected checks pass;
+no research campaign is added.
+
+The retained script completes in 0.432 seconds, excluding source discovery,
+manual selection, implementation and preparation. Its 137 scripted Worker calls
+read 790208 characters for complete byte/description comparison; these are test
+reads, not a required runtime read-all workflow or measured model context cost.
+Preparation required explicit H/M mapping and original source-map inspection.
+Diagnostic attempts corrected a comparison filename, full-text query cardinality
+and a TSV's permitted flat text locator; original bytes were never changed.
+A final sample audit corrected an H03 completed-question annotation inadvertently
+attached to H08. The corrected receiving control passes with the current binding
+above; H08 carries only a discoverability-control annotation. Production code
+and the original scientific materials are unchanged by that sample correction.
+There is no before/after research-decision timing, measured solver saving or
+discovery-rate result. Import counts are not scientific yield.
+
+Independent review and deliberate useful-task adoption remain separate. The
+consumption owner receives the reviewed source revision and selected records
+under #553; #627 is not closed merely by these engineering checks. H03 reuse
+means the completed question is delivered, not a claim that a live agent has
+already avoided repetition. #629 requires actual outer-caller wakeup evidence
+at its own natural task boundary. This unit changes neither active jobs nor
+scientific investment choices and launches no many-body solve.

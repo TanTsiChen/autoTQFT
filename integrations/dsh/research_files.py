@@ -380,8 +380,33 @@ class Files:
             return expired_submission(name, error)
         return self._local_job(job.name)
 
-    def job(self, name=None, stop=False, destination=None):
-        """Discover every authorized original; read output when a name is selected."""
+    def job(self, name=None, stop=False, destination=None, details=None):
+        """Fresh observations; discovery is compact, named inspection is detailed."""
+        if details is not None and type(details) is not bool:
+            raise ValueError('Job details must be a boolean.')
+        if details is False and (stop or destination is not None):
+            raise ValueError('Use detailed inspection when stopping or adjusting an original job.')
+        detailed = name is not None if details is None else details
+        result = self._job(name, stop=stop, destination=destination, include_output=detailed)
+        if detailed:
+            return result
+
+        def summary(facts):
+            # Drop only known descriptive detail, never an allowlist of states
+            # or diagnostics. New execution diagnostics remain visible. C owns
+            # the fresh observation; no cached status or second registry here.
+            row = {key: value for key, value in facts.items() if key not in
+                   {'requirements', 'reservation', 'eligible_destinations',
+                    'submitted_destination', 'output_tail', 'process_usage'}}
+            if row.get('startup', {}).get('status') == 'available':
+                row.pop('startup')
+            return row
+
+        if 'jobs' in result:
+            return {**result, 'jobs': [summary(row) for row in result['jobs']]}
+        return summary(result)
+
+    def _job(self, name=None, stop=False, destination=None, *, include_output=True):
         if destination is not None and (stop or name is None):
             raise ValueError('Select one original job to adjust, separately from stopping it.')
         if name is not None:
@@ -397,10 +422,11 @@ class Files:
                 # A prospective directory is not an established execution name.
                 # Keep the native missing-original diagnostic and the retry label.
                 return dict(self.pbs_job(PurePosixPath(original['directory']).name,
-                                        stop=stop, destination=destination), name=name)
+                                        stop=stop, destination=destination,
+                                        include_output=include_output), name=name)
             name = PurePosixPath(original['directory']).name
         if self.pbs is not None:
-            return self.pbs_job(name, stop=stop, destination=destination)
+            return self.pbs_job(name, stop=stop, destination=destination, include_output=include_output)
         if destination is not None:
             raise ValueError('Destination adjustment applies to PBS commands.')
         self.pool.resolve(strict=True)
@@ -413,7 +439,7 @@ class Files:
                 if Path(value['cwd']).resolve() == self.workspace:
                     jobs.append(self._local_job(request.parent.name, include_output=False))
             return {'jobs': jobs}
-        return self._local_job(name, stop=stop)
+        return self._local_job(name, stop=stop, include_output=include_output)
 
     def _local_job(self, name, *, stop=False, include_output=True):
         from autotqft.execution import local
@@ -466,7 +492,7 @@ class Files:
         from autotqft.execution import pbs
         return pbs.Cluster(**self.pbs)
 
-    def pbs_job(self, name, *, stop=False, destination=None):
+    def pbs_job(self, name, *, stop=False, destination=None, include_output=True):
         """Use C's original job directory, not a second host job registry.
 
         The execution owner reads inventory, original requests and observations.
@@ -522,7 +548,7 @@ class Files:
                 facts = pbs.retarget(cluster, str(job), destination=destination)
             else:
                 operation = 'inspect'
-                facts = pbs.inspect(cluster, str(job))
+                facts = pbs.inspect(cluster, str(job), include_output=include_output)
         except (OSError, subprocess.SubprocessError) as error:
             return control_unavailable(name, operation, error)
         return self.pbs_job_view(facts)
@@ -576,7 +602,7 @@ class Files:
         try:
             if self.pbs is None:
                 self.pool.resolve(strict=True)
-            inventory = self.job()
+            inventory = self.job(details=True)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             return {'status': 'unavailable', 'error_type': type(error).__name__,
                     'message': 'Computation use could not be observed; do not treat it as zero.'}

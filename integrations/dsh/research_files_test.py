@@ -126,6 +126,15 @@ class ConfinementLifetimeTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'mutable alias'):
                 _confinement_command(command, self.workspace)
 
+    def test_isolated_cleanup_bootstrap_imports_without_project_pythonpath(self):
+        # The Linux cleanup owner runs this file with -I, outside scientific
+        # and project imports. Optional admission policy must not break startup.
+        adapter = Path(__file__).with_name('research_files.py')
+        result = subprocess.run([sys.executable, '-I', '-c',
+            'import runpy,sys;runpy.run_path(sys.argv[1],run_name="cleanup_bootstrap")', str(adapter)],
+            capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_unavailable_subreaping_does_not_launch(self):
         library = Mock(); library.prctl.return_value = -1
         with patch('research_files.sys.platform', 'linux'), \
@@ -286,6 +295,49 @@ class FileResearchTest(unittest.TestCase):
             self.files.run('duration', 'work.py', 64*1024**2, 1, walltime_seconds=900)
         self.assertEqual(list((self.pool/'jobs').iterdir()), [])
         self.assertFalse((self.workspace/'unexpected').exists())
+
+    def test_expired_allocation_keeps_reading_originals_and_final_delivery(self):
+        self.files.write('work.py', 'print("accepted evidence")\n')
+        original = self.files.run('accepted', 'work.py', 64*1024**2, 1)
+        self.wait(original['name'])
+        bounded = Files({**self.config, 'time_allocation': {
+            'started_at': 0, 'deadline': 1, 'previous_deadlines': []}})
+        refused = bounded.run('additional', 'work.py', 64*1024**2, 1)
+        self.assertEqual(refused['status'], 'allocation_expired')
+        recovered = bounded.run('accepted', 'work.py', 64*1024**2, 1)
+        self.assertEqual(recovered['name'], original['name'])
+        self.assertEqual(recovered['status'], 'completed')
+        self.assertEqual(len(bounded.job()['jobs']), 1)
+        bounded.write('changed.py', 'print("another command")\n')
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            bounded.run('accepted', 'changed.py', 64*1024**2, 1)
+        bounded.write('report.txt', 'Finite evidence remains unresolved; no further work allocated.')
+        self.assertIn('unresolved', bounded.read('report.txt')['text'])
+        self.assertEqual(bounded.finish('report.txt')['file'], str(self.workspace/'report.txt'))
+        # The same pool can still accept work from an unrelated, unbounded caller.
+        self.files.run('unrelated', 'work.py', 64*1024**2, 1)
+        self.wait('unrelated')
+
+    def test_expired_allocation_can_observe_and_stop_an_active_original(self):
+        self.files.write('active.py', 'import time\nfrom pathlib import Path\n'
+                         'Path("started").touch()\nwhile True: time.sleep(.02)\n')
+        original = self.files.run('active', 'active.py', 64*1024**2, 1)
+        job = self.pool/'jobs'/original['name']
+        try:
+            deadline = time.monotonic()+10
+            while not (self.workspace/'started').exists():
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.02)
+            bounded = Files(self.config | {'time_allocation': dict(started_at=0, deadline=1, previous_deadlines=[])})
+            self.assertEqual(bounded.job('active')['status'], 'running')
+            bounded.job('active', stop=True)
+            while bounded.job('active')['status'] not in local.TERMINAL:
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.02)
+            self.assertEqual(len(bounded.job()['jobs']), 1)
+            self.assertTrue((self.workspace/'started').exists())
+        finally:
+            local.stop(job, force=True)
 
     def test_command_read_subset_keeps_history_available_to_the_role(self):
         history = self.root/'history'; history.mkdir()

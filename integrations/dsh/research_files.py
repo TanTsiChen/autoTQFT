@@ -18,6 +18,20 @@ import sys
 import tempfile
 import time
 
+def command_deadline(allocation, supplied=None):
+    from autotqft.execution.grants import submission_deadline, time_allocation
+    supplied = submission_deadline(supplied)
+    selected = time_allocation(allocation)
+    deadlines = ([selected['deadline']] if selected is not None else [])
+    if supplied is not None:
+        deadlines.append(supplied)
+    return min(deadlines) if deadlines else None
+
+
+def expired_submission(name, error):
+    return {'name': name, 'status': 'allocation_expired', 'submit_before': error.deadline,
+            'message': str(error)}
+
 
 class RemoteControlUnavailable(RuntimeError):
     """No complete reply from the file owner; remote effects remain unknown."""
@@ -25,6 +39,8 @@ class RemoteControlUnavailable(RuntimeError):
 
 class Files:
     def __init__(self, config):
+        from autotqft.execution.grants import time_allocation
+        self.time_allocation = time_allocation(config.get('time_allocation'))
         self.workspace = Path(config['workspace']).resolve(strict=True)
         # Grants are locations, not lifetime dependencies of every tool call.
         # Reads check the requested original; execution checks its pool/runtime.
@@ -306,7 +322,10 @@ class Files:
         return dict(directory=directories[0], status='absent')
 
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
-            sharing=None, walltime_seconds=None, read_paths=None):
+            sharing=None, walltime_seconds=None, read_paths=None, submit_before=None):
+        from autotqft.execution.grants import AdmissionExpired
+        deadline = command_deadline(self.time_allocation, submit_before)
+        admission = {} if deadline is None else {'submit_before': deadline}
         if self.pbs is None and walltime_seconds is not None:
             raise ValueError('walltime_seconds applies to PBS commands; the local executor does not enforce it.')
         source = self.path(script)
@@ -339,7 +358,9 @@ class Files:
                            memory_bytes=memory_bytes, threads=threads, env=env,
                            walltime_seconds=walltime_seconds,
                            compute_hosts=[self.pbs_hosts[key] for key in eligible],
-                           destination=destination, sharing=sharing)
+                           destination=destination, sharing=sharing, **admission)
+            except AdmissionExpired as error:
+                return expired_submission(name, error)
             except pbs.PlacementUnavailable as error:
                 return dict(name=name, status='not_submitted', placement=error.facts,
                             message='No destination currently qualifies; a new attempt will observe again.')
@@ -351,9 +372,12 @@ class Files:
         from autotqft.execution import local
         self.pool.resolve(strict=True)
         original = self._original(name, submitting=True)
-        job = local.submit(self.pool, Path(original['directory']).name,
-            command,
-            cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env)
+        try:
+            job = local.submit(self.pool, Path(original['directory']).name,
+                command,
+                cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env, **admission)
+        except AdmissionExpired as error:
+            return expired_submission(name, error)
         return self._local_job(job.name)
 
     def job(self, name=None, stop=False, destination=None):
@@ -643,6 +667,12 @@ def remote_call(config, operation, arguments):
     """
     if operation == 'pause':
         return pause(**arguments, default_seconds=config.get('review_interval_seconds', 300))
+    if operation == 'run':
+        deadline = command_deadline(config.get('time_allocation'), arguments.get('submit_before'))
+        if deadline is not None:
+            # Forward the restriction to the actual admission owner. Transport
+            # latency cannot turn a pre-deadline RPC into an unlimited new job.
+            arguments = {**arguments, 'submit_before': deadline}
     remote = config['remote']
     command = remote['command']
     if (not isinstance(command, list) or not command

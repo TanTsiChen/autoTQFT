@@ -883,6 +883,30 @@ print(identifier)
         self.assertEqual(len(originals), 2)
         self.assertEqual(len({(Path(row['directory'])/'job_id').read_text() for row in originals}), 2)
 
+    def test_remote_time_allocation_reaches_owner_and_keeps_original_job_access(self):
+        owner = self.root/'bounded-owner.json'; owner.write_text(json.dumps(self.config))
+        receiver = self.root/'bounded-receiver'; receiver.mkdir()
+        control = dict(workspace=str(receiver), remote=dict(workspace=str(self.workspace),
+            read_paths=self.config['read_paths'], command=[sys.executable, '-B',
+                str(Path(__file__).with_name('research_files.py')), str(owner)]))
+        self.files.write('work.py', 'print("original numerical evidence")\n')
+        arguments = dict(name='original', script='work.py', memory_bytes=64*1024**2, threads=1)
+        original = remote_call(control, 'run', arguments)
+        self.wait(original['name'])
+        control['time_allocation'] = dict(started_at=0, deadline=1, previous_deadlines=[])
+        expired = remote_call(control, 'run', dict(arguments, name='additional'))
+        self.assertEqual(expired['status'], 'allocation_expired')
+        self.assertEqual(expired['submit_before'], 1)
+        self.assertEqual(remote_call(control, 'run', arguments)['name'], original['name'])
+        self.assertEqual(remote_call(control, 'job', {'name': 'original'})['status'], 'completed')
+        self.assertEqual(len(self.submissions()), 1)
+        # An owner-side restriction cannot be loosened by a forwarding caller.
+        owner.write_text(json.dumps(self.config | {'time_allocation': control['time_allocation']}))
+        control['time_allocation'] = dict(started_at=0, deadline=time.time()+60, previous_deadlines=[1])
+        refused = remote_call(control, 'run', dict(arguments, name='still-expired'))
+        self.assertEqual(refused['submit_before'], 1)
+        self.assertEqual(len(self.submissions()), 1)
+
     def test_unqualified_pbs_original_reentry_and_incomplete_names(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

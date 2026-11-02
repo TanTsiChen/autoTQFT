@@ -58,6 +58,13 @@ unfinished disposition. Preserving an original attempt does not require keeping
 its process alive. This does not authorize cancelling another role's jobs,
 scanning all pending work or stopping by elapsed time alone.
 
+An explicit caller time allocation can prevent additional invocations or numerical
+commands. Reaching it is an investment boundary, not evidence against the model.
+Retain the original question, useful findings, pending jobs and what an extension
+would resolve. Do not duplicate an original or reset its allowance by renaming it.
+The caller chooses renewal; an admitted computation keeps its own execution limits,
+and authorized scientific checkpoint decisions still determine whether it is useful.
+
 Your calculations, independent checks, category proofs and numerical phase
 evidence have separate authority. Neither exact solvability nor a successful
 commutator test is a requirement for a numerical candidate. An optional tool's

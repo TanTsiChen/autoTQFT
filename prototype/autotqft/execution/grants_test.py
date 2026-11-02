@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from autotqft.execution.grants import continuation
+from autotqft.execution.grants import continuation, time_allocation, time_continuation
 
 
 class GrantContinuationTest(unittest.TestCase):
@@ -60,6 +60,31 @@ class GrantContinuationTest(unittest.TestCase):
                                       dict(self.before, execution_limit=True)))
         self.assertFalse(continuation(dict(self.before, execution_limit=1),
                                       dict(self.after, execution_limit=True)))
+
+    def test_time_renewal_preserves_origin_history_and_all_other_permissions(self):
+        original = dict(started_at=10, deadline=20, previous_deadlines=[])
+        renewed = dict(started_at=10, deadline=30, previous_deadlines=[20])
+        before = dict(self.before, time_allocation=original)
+        self.assertTrue(continuation(self.before, before))
+        self.assertTrue(continuation(before, dict(self.before, time_allocation=renewed)))
+        self.assertTrue(continuation(before, dict(self.after, time_allocation=renewed)))
+        for value in (None, original | {'started_at': 11}, renewed | {'previous_deadlines': []}):
+            self.assertFalse(continuation(before, dict(self.before, time_allocation=value)))
+        self.assertFalse(time_continuation(renewed, original))
+        self.assertFalse(continuation(before, dict(self.before, workspace='/changed', time_allocation=renewed)))
+        copy_of_allocation = time_allocation(renewed)
+        copy_of_allocation['previous_deadlines'].append(40)
+        self.assertEqual(renewed['previous_deadlines'], [20])
+
+    def test_invalid_time_selection_is_not_accepted_even_when_unchanged(self):
+        valid = dict(started_at=10, deadline=20, previous_deadlines=[])
+        for allocation in ([20], {}, valid | {'extra': 1}, valid | {'previous_deadlines': '10'},
+                           valid | {'previous_deadlines': [30]}, valid | {'deadline': 10},
+                           *(valid | {'deadline': x} for x in (True, '20', -1, float('nan'), float('inf'), 10**400))):
+            with self.subTest(allocation=allocation):
+                with self.assertRaises(ValueError): time_allocation(allocation)
+                grants = dict(self.before, time_allocation=allocation)
+                with self.assertRaises(ValueError): continuation(grants, grants)
 
 
 if __name__ == '__main__':

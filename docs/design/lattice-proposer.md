@@ -173,6 +173,24 @@ turning the stop into a completed calculation or a scientific refutation.
 This is a decision about relevant owned work, not an all-job/peer scan, automatic
 timeout or permission to control another role's jobs.
 
+The caller can separately allocate a finite window for additional work through
+`research_host`'s optional `time_allocation`. Its original start, absolute deadline
+and explicit renewal history survive recovery and completed-research continuation.
+Related roles and numerical commands share that window; parallel work does not
+receive independent clocks. Expiry stops new role/study admission and new numerical
+commands, while original-job observation, evidence delivery and authorized stopping
+remain available. An already admitted role or command keeps its original execution
+limits; this is not a hard end-to-end timeout or a replacement for scientific
+checkpoint decisions. Allocation expiry grants no negative physical verdict.
+
+Full-chain chooses the next investment from the outstanding question, useful
+solve-plus-measurement cost, existing evidence and relevant alternatives. Renewal
+is explicit and can be generous for valuable difficult work. Numerical research
+still chooses methods and accuracy within that scope. No universal duration,
+fixed size ladder, forced route switch or reduction in release evidence follows.
+The [operating procedure](../INSTALL_AND_OPERATE.md#research-time-allocation)
+defines adoption and recovery; this capability does not change frozen searches.
+
 Analytical construction and independent checks can themselves be costly.
 Resource cost does not change their scientific role: exact rank or root
 calculations are not automatically blind numerical studies. Select methods,

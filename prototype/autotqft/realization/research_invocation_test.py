@@ -83,6 +83,46 @@ class InvocationTest(unittest.TestCase):
         self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
         self.assertGreaterEqual(visits[0], deadline)
 
+    def test_allocation_expiry_and_renewal_preserve_provider_wait_and_retry_count(self):
+        clock, visits = [10.0], []
+        state = self.root/'allocated.json'
+        def step():
+            visits.append(clock[0])
+            return {'status': 'research_pending', 'host': 'original', 'stage': 'numerical',
+                    'review_at': clock[0]+100, 'retry_delay_seconds': 100,
+                    'failure': {'retryable': True}}
+        def sleep(seconds): clock[0] += seconds
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+             patch.object(invocation.time, 'sleep', side_effect=sleep):
+            expired = invocation.supervise(step, state, admit_before=20)
+            self.assertEqual(expired['status'], 'research_allocation_expired')
+            self.assertEqual(visits, [10])
+            self.assertEqual(clock[0], 20)
+            self.assertEqual(expired['pending']['review_at'], 110)
+            self.assertEqual(expired['pending']['inference_retry']['failures'], 1)
+            # Re-entry and renewal do not reset or shorten Retry-After.
+            self.assertEqual(invocation.supervise(step, state, admit_before=20), expired)
+            second = invocation.supervise(step, state, admit_before=120)
+            self.assertEqual(visits, [10, 110])
+            self.assertEqual(second['pending']['inference_retry']['failures'], 2)
+            self.assertEqual(second['pending']['inference_retry']['first_failed_at'], 10)
+            self.assertEqual(second['pending']['review_at'], 310)
+
+    def test_expiry_receives_one_existing_work_review_without_automatic_followup(self):
+        clock, visits = [10.0], []
+        state = self.root/'scientific-pause.json'
+        def step():
+            visits.append(clock[0])
+            return {'status': 'research_pending', 'review_at': 1000,
+                    'reason': 'Original calculation remains running; no delivery yet.'}
+        def sleep(seconds): clock[0] += seconds
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+             patch.object(invocation.time, 'sleep', side_effect=sleep):
+            result = invocation.supervise(step, state, admit_before=20)
+        self.assertEqual(result['status'], 'research_allocation_expired')
+        self.assertEqual(visits, [10, 20])
+        self.assertEqual(result['pending']['review_at'], 1000)
+
     def test_access_failure_is_not_an_agent_selected_research_pause(self):
         run = self.root/'access'; run.mkdir()
         failure = {'operation': 'run', 'error': 'Lost submission reply', 'observed_at': 1000}

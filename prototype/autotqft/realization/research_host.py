@@ -18,7 +18,8 @@ import tempfile
 import time
 
 from autotqft.lattice import materials
-from autotqft.execution.grants import continuation as continuing_grants
+from autotqft.execution.grants import (continuation as continuing_grants,
+    time_allocation as checked_allocation, AdmissionExpired)
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
@@ -216,15 +217,36 @@ def runtime_locations(runtime):
 
 
 class Host:
-    def __init__(self, runtime=None, *, comparison_runtime=None, launch=None):
+    def __init__(self, runtime=None, *, comparison_runtime=None, launch=None, time_allocation=None):
         # Ordinary-file grants belong to numerical/comparison episodes. A
         # standalone Worker receives its prepared task and confined tools only.
         self.runtime = None if runtime is None else runtime_locations(runtime)
         self.comparison_runtime = (None if comparison_runtime is None
                                    else runtime_locations(comparison_runtime))
+        if any(grants.get('time_allocation') is not None
+               for grants in (self.runtime or {}, self.comparison_runtime or {})):
+            raise ValueError('Select the caller time_allocation separately from runtime grants; '
+                             'the host derives each role restriction from that one selection.')
         self.launch = launch or self.launch_native
         self.review_seconds = research_invocation.interval((self.runtime or {}).get('review_interval_seconds', 300))
         self._lock_fd = None
+        self.time_allocation = checked_allocation(time_allocation)
+
+    def inherit_allocation(self, previous):
+        self.time_allocation = research_invocation.inherit_allocation(previous, self.time_allocation)
+
+    def bind_allocation(self, root):
+        self.time_allocation = research_invocation.bind_allocation(root, self.time_allocation)
+
+    def allocation_expired(self):
+        return self.time_allocation is not None and time.time() >= self.time_allocation['deadline']
+
+    def allocation_wait(self, host, **details):
+        return {**details, 'status': 'research_allocation_expired', 'host': str(host),
+                'inference_attempted': False,
+                'time_allocation': self.time_allocation,
+                'reason': 'No additional work is allocated. Retain original jobs and evidence; '
+                          'receive or safely stop accepted work, or explicitly renew this allocation.'}
 
     def launch_native(self, program, task, run, *, prompt='', resume=None):
         flags = {'lattice-proposal': '--lattice-task', 'proposal-check': '--check-task',
@@ -271,7 +293,10 @@ class Host:
         # The unchanged candidate and the current task are separate selections.
         # Validate their association before publishing or launching an episode.
         inherited_context(candidate['context'], current=lattice_context)
+        if self.allocation_expired():
+            raise AdmissionExpired(self.time_allocation['deadline'])
         root.mkdir(parents=True, exist_ok=False)
+        self.bind_allocation(root)
         retain_candidate(root / 'candidate', candidate)
         declared = candidate['proposal'].get('physical_conditions')
         physical = (prepare_numerical_study(candidate['model'], declared) if declared is not None
@@ -361,6 +386,8 @@ class Host:
                           if (p / 'delivered.json').is_file()), None)
         if delivered is None:
             context = file_context(previous)
+            if context is None and self.allocation_expired():
+                return self.allocation_wait(hosts, stage=role)
             handoff = next((p / 'pending.json' for p in reversed(previous)
                             if (p / 'pending.json').is_file()), None)
             pending = None if handoff is None else research_invocation.read_pause(handoff, review_seconds)
@@ -368,7 +395,8 @@ class Host:
             # Honor the latest committed time before launching another model.
             if (pending is not None and handoff.parent == context
                     and not (context / 'access-failure.json').exists()
-                    and 'attention_error' not in pending and pending['review_at'] > time.time()):
+                    and 'attention_error' not in pending and pending['review_at'] > time.time()
+                    and not self.allocation_expired()):
                 return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
             run = next_attempt(hosts, role, previous)
             if context is not None:
@@ -378,6 +406,14 @@ class Host:
             config = {**runtime, 'workspace': str(workspace),
                       'review_interval_seconds': review_seconds,
                       'read_paths': [*runtime['read_paths'], *map(str, reads)]}
+            if self.time_allocation is not None:
+                config['time_allocation'] = self.time_allocation
+                prompt += ('\nThe caller has allocated new work until Unix time '
+                           + str(self.time_allocation['deadline']) + '. After expiry do not expand research; '
+                           'inspect and receive original jobs, request supported safe stopping where appropriate, '
+                           'and deliver the available evidence and unresolved questions. This allocation is '
+                           'not a physical conclusion and does not relax accuracy. Accepted commands keep '
+                           'their original identity and execution limits.')
             while True:
                 grants = root / (run.name + '-grants.json')
                 if not grants.exists():
@@ -397,9 +433,12 @@ class Host:
                 # No new invocation, conversation or scientific request.
                 # Retain the original pause/context; the same caller probes
                 # again at its operational interval without invoking a model.
-                return {**research_invocation.access_wait(unavailable),
+                result = {**research_invocation.access_wait(unavailable),
                         'stage': role, 'inference_attempted': False,
                         **({'host': str(context)} if context is not None else {})}
+                return result
+            if context is None and self.allocation_expired():
+                return self.allocation_wait(hosts, stage=role)
             if pending is not None:
                 # Same-role notes, not scientific authority or another role's
                 # target-aware context. Original jobs/output remain the source.
@@ -451,11 +490,14 @@ class Host:
             if delivery is not None:
                 return delivery, {'status': 'delivered', 'host': str(context),
                                   'delivery_available': True}
+        if self.allocation_expired():
+            return None, self.allocation_wait(context or hosts)
         run = next_attempt(hosts, role, previous)
-        return research_invocation.invoke(run,
+        result, disposition = research_invocation.invoke(run,
             lambda: self.launch(program, task, run,
                 **({'resume': context} if context is not None else {'prompt': prompt})),
             lambda: read(run), self.review_seconds)
+        return result, disposition
 
     def receive(self, program, task, root, read, *, follow=True, retry_inference=False, prompt=''):
         """Receive one Worker role using the existing bounded invocation supervisor.
@@ -475,10 +517,12 @@ class Host:
         with research_invocation.exclusive(root) as descriptor:
             if descriptor is None:
                 return None, {'status': 'host_active', 'host': str(root)}
+            self.bind_allocation(root)
             previous_fd, self._lock_fd = self._lock_fd, descriptor
             try:
                 outcome = research_invocation.supervise(step, root / 'continuation.json',
-                    follow=follow, retry_inference=retry_inference)
+                    follow=follow, retry_inference=retry_inference,
+                    admit_before=None if self.time_allocation is None else self.time_allocation['deadline'])
                 return delivery, outcome
             finally:
                 self._lock_fd = previous_fd
@@ -495,10 +539,12 @@ class Host:
         with research_invocation.exclusive(root) as descriptor:
             if descriptor is None:
                 return {'status': 'host_active', 'episode': str(root)}
+            self.bind_allocation(root)
             self._lock_fd = descriptor
             try:
                 return research_invocation.supervise(lambda: self._episode(root),
-                    root / 'continuation.json', follow=follow, retry_inference=retry_inference)
+                    root / 'continuation.json', follow=follow, retry_inference=retry_inference,
+                    admit_before=None if self.time_allocation is None else self.time_allocation['deadline'])
             finally:
                 self._lock_fd = None
 
@@ -600,8 +646,14 @@ def continue_research(root):
     result = json.loads(result_path.read_bytes())
     if result['status'] not in {'study_limit_reached', 'research_round_limit_reached',
                                 'check_round_limit_reached', 'research_continuation_required',
-                                'candidate_checks_required', 'definition_or_source_repair_required'}:
+                                'candidate_checks_required', 'definition_or_source_repair_required',
+                                'research_allocation_expired'}:
         raise ValueError('Continue an allocation-deferred decision; recover pending operations at their original episode.')
+    if result.get('pending_episode', {}).get('episode'):
+        raise ValueError('Receive the original pending episode before continuing research.')
+    if result['status'] == 'research_allocation_expired' and result.get('stage'):
+        raise ValueError('Receive the retained partial research/check stage at its original inputs '
+                         'before routing a new round; do not repeat completed checks.')
     request_path = root / 'request.json'
     request = json.loads(request_path.read_bytes()) if request_path.exists() else None
     episodes = [Path(row['episode']).resolve(strict=True) for row in result.get('studies', [])
@@ -638,7 +690,9 @@ def continue_research(root):
     return {'research_run': result['research_run'], 'candidate': result['candidate'],
             'history': history, 'previous_result': selected_file(result_path),
             'question': question, 'question_subject': subject,
-            'category_root': None if request is None else request['category_root']}
+            'category_root': None if request is None else request['category_root'],
+            'time_allocation': checked_allocation(json.loads((root / 'time-allocation.json').read_bytes())
+                if (root / 'time-allocation.json').exists() else result.get('time_allocation'))}
 
 
 def main():
@@ -654,6 +708,7 @@ def main():
     parser.add_argument('--comparison-runtime', help='Optional separate research-files grants for target-aware comparison; retain the same selection on re-entry.')
     parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')
     parser.add_argument('--max-studies', type=int, required=True, help='Additional episodes, not a scientific criterion.')
+    parser.add_argument('--time-allocation', help='Explicit JSON time allocation: original started_at, absolute deadline and previous_deadlines. Continuations inherit it unless explicitly renewed; expiry stops new admissions, not accepted jobs.')
     parser.add_argument('--max-check-rounds', type=int, default=1)
     parser.add_argument('--max-research-rounds', type=int, default=1)
     parser.add_argument('--completed-check-run', help='Reuse a completed independent candidate check after checking its original inputs; continue at lattice feedback.')
@@ -672,13 +727,15 @@ def main():
         parser.error('Research allocations must be nonnegative; they are not scientific stopping rules.')
     root.mkdir(parents=True, exist_ok=False)
     host = Host(json.loads(Path(args.runtime).read_bytes()), comparison_runtime=(
-        None if args.comparison_runtime is None else json.loads(Path(args.comparison_runtime).read_bytes())))
+        None if args.comparison_runtime is None else json.loads(Path(args.comparison_runtime).read_bytes())),
+        time_allocation=None if args.time_allocation is None else json.loads(Path(args.time_allocation).read_bytes()))
     history = []
     selected = None
     question, question_subject = None, None
     previous_result = None
     if args.continue_research:
         previous = continue_research(args.continue_research)
+        host.inherit_allocation(previous['time_allocation'])
         if (previous['category_root'] is not None
                 and Path(previous['category_root']).resolve() != Path(args.category_root).resolve()):
             raise ValueError('Continue the original target; another category is a separate inquiry.')
@@ -689,6 +746,7 @@ def main():
     elif args.continue_episode:
         received = host.episode(args.continue_episode, follow=not args.once,
                                 retry_inference=args.retry_inference)
+        host.bind_allocation(root)
         store(root / 'continued.json', received)
         if received['status'] != 'feedback_ready':
             print(json_text(received))
@@ -706,6 +764,7 @@ def main():
                     'revision': PurePosixPath(selection['candidate']['resource']).parent.name,
                     'checks': [str(checked_file(ref)) for ref in selection['checks']]}
     elif args.proposal_task:
+        host.bind_allocation(root)
         research = root / 'proposal-run'
         task = Path(args.proposal_task).resolve()
         _, disposition = host.receive('lattice-proposal', task, research,
@@ -718,14 +777,24 @@ def main():
     else:
         research = Path(args.research_run).resolve(strict=True)
 
+    host.bind_allocation(root)
     store(root / 'request.json', {'category_root': str(Path(args.category_root).resolve(strict=True)),
         'history': history, 'previous_result': previous_result,
         'additional_studies': args.max_studies, 'additional_research_rounds': args.max_research_rounds,
-        'additional_check_rounds': args.max_check_rounds})
+        'additional_check_rounds': args.max_check_rounds,
+        **({'time_allocation': host.time_allocation} if host.time_allocation is not None else {})})
 
     def study(directory, candidate, question, checks, *, lattice_context):
-        host.prepare(directory, candidate, question, args.category_root,
-            history=history, checks=checks, lattice_context=lattice_context)
+        if host.allocation_expired():
+            return host.allocation_wait(directory, stage='numerical_episode')
+        try:
+            host.prepare(directory, candidate, question, args.category_root,
+                history=history, checks=checks, lattice_context=lattice_context)
+        except AdmissionExpired:
+            # Preparation refused before creating an episode. Keep the same
+            # renewable boundary as the precheck, without masking input errors
+            # or permitting a prepared episode to restart as fresh research.
+            return host.allocation_wait(directory, stage='numerical_episode')
         result = host.episode(directory, follow=not args.once)
         if result['status'] == 'feedback_ready':
             history.append(str(directory))
@@ -737,6 +806,7 @@ def main():
         completed_check_run=args.completed_check_run,
         max_rounds=args.max_research_rounds, max_check_rounds=args.max_check_rounds,
         max_studies=args.max_studies, study=study,
+        time_allocation=host.time_allocation,
         receive=lambda *a: host.receive(*a, follow=not args.once))
     print(json_text(result))
     return 1 if result['status'] in research_invocation.INCOMPLETE else 0

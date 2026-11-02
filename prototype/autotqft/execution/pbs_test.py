@@ -61,6 +61,56 @@ elif name=='qdel': (root/'cancelled').touch()
     def calls(self):
         return [json.loads(line) for line in (self.root/'calls.jsonl').read_text().splitlines()]
 
+    def test_time_admission_keeps_originals_and_rechecks_at_control_owner(self):
+        from autotqft.execution.grants import AdmissionExpired
+        directory = self.submit(submit_before=time.time()+60)
+        self.assertEqual(self.submit(submit_before=0), directory)
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            self.submit(code='print("changed")', submit_before=0)
+        with self.assertRaises(AdmissionExpired): self.submit(name='expired', submit_before=0)
+        # Model an earlier successful client admission check; the actual
+        # control process is now past the deadline and must refuse before qsub.
+        with patch('autotqft.execution.grants.require_submission_time'):
+            with self.assertRaises(AdmissionExpired): self.submit(name='late', submit_before=1)
+        self.assertFalse((self.root/'jobs/late').exists())
+        self.assertFalse((self.root/'jobs/expired').exists())
+        self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
+        self.assertEqual(pbs.inspect(self.cluster, directory)['status'], 'completed')
+
+    def test_native_exit_74_is_not_misreported_as_time_expiry_or_success(self):
+        program = self.bin/'qsub'
+        program.write_text('#!'+sys.executable+'\nimport sys\n'
+                           'print("native qsub failure", file=sys.stderr)\nsys.exit(74)\n')
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            self.submit(submit_before=time.time()+60)
+        self.assertIn('native qsub failure', caught.exception.stderr)
+        self.assertTrue((self.root/'jobs/probe/request.json').exists())
+        self.assertFalse((self.root/'jobs/probe/job_id').exists())
+
+    def test_expiry_during_placement_recovers_a_concurrent_original(self):
+        select = pbs._select
+        original = []
+        def peer_submit(cluster, intent):
+            with patch.object(pbs, '_select', side_effect=select):
+                original.append(self.submit(name='racing'))
+            return select(cluster, intent)
+        with patch('autotqft.execution.grants.require_submission_time'), \
+             patch.object(pbs, '_select', side_effect=peer_submit):
+            recovered = self.submit(name='racing', submit_before=1)
+        self.assertEqual(recovered, original[0])
+        self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
+        self.assertEqual(pbs.inspect(self.cluster, recovered)['status'], 'completed')
+
+    def test_admission_does_not_require_compute_python_on_control_host(self):
+        from autotqft.execution.grants import AdmissionExpired
+        self.cluster.launcher_python = '/compute-only/python'
+        (self.root/'defer-command').touch()
+        directory = self.submit(submit_before=time.time()+60)
+        self.assertTrue((Path(directory)/'job_id').exists())
+        with patch('autotqft.execution.grants.require_submission_time'):
+            with self.assertRaises(AdmissionExpired): self.submit(name='late', submit_before=1)
+        self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
+
     def native(self, state='R', **updates):
         record=dict(job_state=state,queue='example',server='server.example.invalid',
                     Resource_List={'walltime':'240:00:00','ncpus':3},

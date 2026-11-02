@@ -1377,6 +1377,9 @@ with Path('observed.json').open('x') as output:
         self.assertFalse((self.pool/'jobs'/'unavailable').exists())
 
     def test_shared_pool_does_not_grant_other_jobs(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
         other = self.root/'other'
         other.mkdir()
         job = local.submit(self.pool, 'other', [sys.executable, '-c', 'pass'],

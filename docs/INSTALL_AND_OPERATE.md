@@ -3829,6 +3829,14 @@ Use scientific checkpoints and the existing stop interface for an accepted job
 that no longer merits completion; numerical accuracy and physical conclusions
 are not changed by time expiry. The command backend does not choose investments.
 
+If input validation reaches the deadline before a new episode is created, the
+caller retains a `research_allocation_expired` result with its selected decision,
+question and blind history. Explicit renewal uses `--continue-research` because
+there is no new episode to recover. Direct `Host.prepare` callers receive
+`AdmissionExpired`, a `ValueError` subtype, for this specific refusal. Actual
+input or retention errors remain failures even when the allocation also expires;
+they must not be recast as safe admission deferrals.
+
 For an unfinished episode use `--continue-episode` with the explicit extension.
 Expiry retains the episode and stage in the caller result, including when an
 invocation returns pending or a provider retry is waiting. `--continue-research`

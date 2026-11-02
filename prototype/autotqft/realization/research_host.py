@@ -19,7 +19,7 @@ import time
 
 from autotqft.lattice import materials
 from autotqft.execution.grants import (continuation as continuing_grants,
-    time_allocation as checked_allocation)
+    time_allocation as checked_allocation, AdmissionExpired)
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
@@ -294,7 +294,7 @@ class Host:
         # Validate their association before publishing or launching an episode.
         inherited_context(candidate['context'], current=lattice_context)
         if self.allocation_expired():
-            raise ValueError('Do not prepare a new numerical inquiry after its time allocation expires.')
+            raise AdmissionExpired(self.time_allocation['deadline'])
         root.mkdir(parents=True, exist_ok=False)
         self.bind_allocation(root)
         retain_candidate(root / 'candidate', candidate)
@@ -787,8 +787,14 @@ def main():
     def study(directory, candidate, question, checks, *, lattice_context):
         if host.allocation_expired():
             return host.allocation_wait(directory, stage='numerical_episode')
-        host.prepare(directory, candidate, question, args.category_root,
-            history=history, checks=checks, lattice_context=lattice_context)
+        try:
+            host.prepare(directory, candidate, question, args.category_root,
+                history=history, checks=checks, lattice_context=lattice_context)
+        except AdmissionExpired:
+            # Preparation refused before creating an episode. Keep the same
+            # renewable boundary as the precheck, without masking input errors
+            # or permitting a prepared episode to restart as fresh research.
+            return host.allocation_wait(directory, stage='numerical_episode')
         result = host.episode(directory, follow=not args.once)
         if result['status'] == 'feedback_ready':
             history.append(str(directory))

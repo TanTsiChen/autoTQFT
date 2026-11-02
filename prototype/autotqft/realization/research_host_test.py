@@ -21,6 +21,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 from autotqft.dshworker import Worker
+from autotqft.execution.grants import AdmissionExpired
 from autotqft.lattice import materials
 from autotqft.realization import lattice_task, research_host, research_loop, study_handoff
 from autotqft.realization.lattice_program_test import candidate_ref
@@ -394,8 +395,9 @@ class ResearchHostTest(unittest.TestCase):
                 self.root/'unstarted', lambda run: None)
             self.assertIsNone(delivery)
             self.assertEqual(disposition['status'], 'research_allocation_expired')
-            with self.assertRaisesRegex(ValueError, 'expires'):
+            with self.assertRaises(AdmissionExpired) as expired:
                 cold.prepare(self.root/'new-episode', self.candidate, None, self.category)
+            self.assertEqual(expired.exception.deadline, 20)
         self.assertFalse((self.root/'new-episode').exists())
         self.assertEqual(self.calls, calls)
 
@@ -471,6 +473,111 @@ class ResearchHostTest(unittest.TestCase):
         episode = self.root/'renewed/research/study-0001'
         self.assertEqual(json.loads((episode/'episode.json').read_bytes())['history'], [str(first)])
         self.assertEqual(json.loads((episode/'input/question.json').read_bytes()), expired['numerical_research'])
+
+    def test_cli_preparation_expiry_preserves_the_recovery_boundary(self):
+        for boundary in ('before_episode', 'after_episode', 'invalid_context'):
+            with self.subTest(boundary=boundary):
+                self.stop = False
+                first = self.prepare(boundary+'-first')
+                self.assertEqual(self.host.episode(first)['status'], 'feedback_ready')
+                original = {p: p.read_bytes() for p in
+                            (first/'episode.json', first/'numerical-report.json', self.check)}
+                calls = list(self.calls)
+                config, policy = self.root/(boundary+'-runtime.json'), self.root/(boundary+'-allocation.json')
+                config.write_text(json.dumps(self.runtime))
+                allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+                policy.write_text(json.dumps(allocation))
+                clock, preparing, entered = [10], [False], []
+                prepare, inherit = research_host.Host.prepare, research_host.inherited_context
+
+                def observed_prepare(*args, **kwargs):
+                    entered.append(clock[0])
+                    preparing[0] = True
+                    try:
+                        result = prepare(*args, **kwargs)
+                    finally:
+                        preparing[0] = False
+                    if boundary == 'after_episode':
+                        clock[0] = 20
+                    return result
+
+                def validate(context, *, current=None):
+                    if preparing[0] and boundary == 'invalid_context':
+                        clock[0] = 20
+                        current = {'category.json': ('category', b'{"different":"target"}')}
+                    result = inherit(context, current=current)
+                    if preparing[0] and boundary == 'before_episode':
+                        clock[0] = 20
+                    return result
+
+                def cli(start, previous, name, *, selected=True):
+                    output = self.root/(boundary+'-'+name)
+                    args = ['research-host', start, str(previous), '--category-root', str(self.category),
+                            '--runtime', str(config), '--output', str(output), '--max-studies', '1', '--once']
+                    if selected:
+                        args += ['--time-allocation', str(policy)]
+                    with patch('sys.argv', args), patch('builtins.print'), \
+                         patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+                        code = research_host.main()
+                    return output, code, json.loads((output/'research/result.json').read_bytes())
+
+                with patch.object(research_host.time, 'time', side_effect=lambda: clock[0]):
+                    with patch.object(research_host.Host, 'prepare', observed_prepare), \
+                         patch.object(research_host, 'inherited_context', validate):
+                        output, code, result = cli('--continue-episode', first, 'expired')
+                    self.assertEqual(entered, [10])
+                    self.assertEqual(code, 1)
+                    self.assertEqual(self.calls, calls)
+                    episode = output/'research/study-0001'
+                    if boundary == 'invalid_context':
+                        self.assertEqual(result['status'], 'stage_incomplete')
+                        self.assertEqual(result['error_type'], 'ValueError')
+                        self.assertIn('cannot change the candidate category', result['error_message'])
+                        self.assertFalse(episode.exists())
+                        with self.assertRaisesRegex(ValueError, 'allocation-deferred decision'):
+                            research_host.continue_research(output)
+                        self.assertEqual({p: p.read_bytes() for p in original}, original)
+                        continue
+                    self.assertEqual(result['status'], 'research_allocation_expired')
+                    self.assertNotIn('stage', result)
+                    self.assertEqual(result['numerical_research']['question'], self.followup_question)
+                    if boundary == 'before_episode':
+                        self.assertFalse(episode.exists())
+                        self.assertNotIn('episode', result['pending_episode'])
+                        continued = research_host.continue_research(output)
+                        self.assertEqual(continued['history'], [str(first)])
+                        self.assertEqual(continued['question'], result['numerical_research'])
+                        self.assertEqual(continued['candidate'], result['candidate'])
+                        previous, code, waiting = cli('--continue-research', output, 'waiting', selected=False)
+                        self.assertEqual((code, waiting['status']), (1, 'research_allocation_expired'))
+                        self.assertEqual(waiting['time_allocation'], allocation)
+                        self.assertEqual(self.calls, calls)
+                        policy.write_text(json.dumps(dict(started_at=0, deadline=40, previous_deadlines=[])))
+                        with self.assertRaisesRegex(ValueError, 'explicitly extend'):
+                            cli('--continue-research', previous, 'invalid-renewal')
+                        start = '--continue-research'
+                    else:
+                        self.assertTrue(episode.exists())
+                        self.assertEqual(result['pending_episode']['episode'], str(episode))
+                        with self.assertRaisesRegex(ValueError, 'original pending episode'):
+                            research_host.continue_research(output)
+                        original[episode/'episode.json'] = (episode/'episode.json').read_bytes()
+                        start, previous = '--continue-episode', episode
+                    renewed = dict(started_at=0, deadline=40, previous_deadlines=[20])
+                    policy.write_text(json.dumps(renewed))
+                    self.stop = True
+                    resumed, code, delivered = cli(start, previous, 'renewed')
+                    self.assertEqual((code, delivered['status']), (0, 'stopped_by_proposer'))
+                    self.assertEqual(delivered['time_allocation'], renewed)
+                    self.assertEqual(self.calls[len(calls):], ['numerical', 'comparison', 'lattice'])
+                    if boundary == 'before_episode':
+                        episode = resumed/'research/study-0001'
+                    else:
+                        self.assertFalse((resumed/'research/study-0001').exists())
+                    self.assertEqual(json.loads((episode/'episode.json').read_bytes())['history'], [str(first)])
+                    self.assertEqual(json.loads((episode/'input/question.json').read_bytes()),
+                                     result['numerical_research'])
+                    self.assertEqual({p: p.read_bytes() for p in original}, original)
 
     def test_expired_pending_episode_requires_original_cli_recovery(self):
         for wait in ('research_pause', 'provider_retry'):

@@ -46,7 +46,7 @@ def time_continuation(previous, current):
 
 
 class AdmissionExpired(ValueError):
-    """The supplied deadline forbids a new command, not original-job access."""
+    """The supplied deadline refuses new work without revoking original access."""
     def __init__(self, deadline):
         self.deadline = deadline
         super().__init__('The time allocation expired; inspect original work or explicitly renew it.')

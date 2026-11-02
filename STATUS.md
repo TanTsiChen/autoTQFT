@@ -361,14 +361,17 @@ ordinary command path. Original start/deadline history survives continuation;
 expiry preserves original jobs, evidence and receiving while refusing new work.
 This is separate from native job walltime, numerical scientific judgment and
 first-release acceptance. Independent review of PR #624 exposed lost pending
-episode identity, retry history and refused-stage allocation bindings at expiry.
+episode identity, retry history, refused-stage allocation bindings and a blocked
+renewal when input preparation crossed the deadline.
 The correction retains pending state, rejects fresh-study routing around an
 unfinished episode, and preserves retries when the same stage refuses admission
 without inference. Prepared check/feedback stages retain their allocation before
 refusal, so cold receiving needs explicit renewal and does not repeat completed
-checks. The repair passes 201 caller/routing tests, including hosted and direct
-routing, both refused stages and late delivery, plus two native DSH renewal/expiry
-controls. The unchanged TypeScript source retains its earlier build qualification.
+checks. Expiry before episode creation remains a renewable caller boundary;
+prepared episodes require original receiving and genuine input errors stay
+failures. The repair passes 202 caller/routing tests, 11 shared allocation/command
+admission controls and two native DSH renewal/expiry controls. The unchanged
+TypeScript source retains its earlier build qualification.
 The unchanged execution path retains its 301-test selection (14 platform skips)
 and prior admission controls. Independent re-review, live-site deployment and
 actual search benefit remain unqualified. The remaining numerical case-210 receiving

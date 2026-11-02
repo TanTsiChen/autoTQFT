@@ -35,6 +35,25 @@ numerical environment setup and physical-host assignments remain separate;
 separate profiles do not justify separate submission mechanisms. Shared
 execution does not grant access to another role's scientific inputs or outputs.
 
+Both ordinary command backends accept optional `submit_before`, an absolute Unix
+timestamp supplied by the caller. An unchanged original is matched first. A new
+local command checks the deadline under the existing pool publication lock; PBS
+checks again in the actual control process before claiming its job directory.
+Expiry raises `AdmissionExpired`, without a new submission. The hosted file
+adapter exposes this as `allocation_expired` and forwards its caller restriction
+to a remote file owner. Any stricter owner restriction also applies. Host clocks
+must be synchronized for this absolute-time deployment contract. The control
+endpoint uses `date` and `awk`, without requiring compute-side Python there.
+Its second-resolution check rounds a fractional deadline down, so admission
+may close less than one second early.
+
+This admission restriction adds no site policy or scientific decision to C.
+It does not expire an accepted queued job, cancel a running command, or change
+native `walltime_seconds`. Original-job inspection, reuse and explicit stopping
+retain their existing contracts. A native control failure remains a control
+failure, even when a time restriction was selected. Caller renewal and cumulative
+investment remain with [research allocation](../../../docs/INSTALL_AND_OPERATE.md#research-time-allocation).
+
 The boundaries apply to direct and hosted callers alike:
 
 | Owner | Responsibility |

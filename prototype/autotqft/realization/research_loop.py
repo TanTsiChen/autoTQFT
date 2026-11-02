@@ -16,6 +16,9 @@ from pathlib import Path
 from autotqft.lattice import materials as material_store
 import shutil
 import subprocess
+import time
+
+from autotqft.execution.grants import time_allocation as checked_allocation
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
@@ -363,7 +366,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          category_root=None, max_rounds=None, max_check_rounds=None,
                          completed_check_run=None, successor_revision=None, successor_checks=(),
                          study=None, max_studies=0, receive=None,
-                         question=None, question_subject=None):
+                         question=None, question_subject=None, time_allocation=None):
     """Consume every lattice decision through one research/check/study/stop loop.
 
     A caller may start with a committed decision or an explicitly selected
@@ -380,9 +383,16 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     A retained question carries its original physical subject. A new explicit
     decision replaces it; a changed subject cannot inherit it.
     """
-    if receive is None:
-        def receive(program, task, run, read):
-            return research_invocation.invoke(run, lambda: launch(program, task, run), lambda: read(run))
+    time_allocation = checked_allocation(time_allocation)
+    receiver = receive
+    def receive(program, task, run, read):
+        # Every destination in this fresh routing output is new work. Already
+        # completed checks are received separately, without invoking a role.
+        if time_allocation is not None and time.time() >= time_allocation['deadline']:
+            return None, {'status': 'research_allocation_expired', 'host': str(run)}
+        if receiver is not None:
+            return receiver(program, task, run, read)
+        return research_invocation.invoke(run, lambda: launch(program, task, run), lambda: read(run))
     for value in (max_rounds, max_check_rounds):
         if value is not None and (type(value) is not int or value < 0):
             raise ValueError('Select nonnegative research/check allocations or leave them unallocated.')
@@ -431,6 +441,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                   'numerical_research': question,
                   'numerical_research_subject': question_subject if question is not None else None, **details,
                   'authority': 'Delivery of selected work and original evidence; no phase or checker qualification.'}
+        if time_allocation is not None:
+            result['time_allocation'] = time_allocation
         if study is not None:
             result.update(studies=studies, study_limit=max_studies)
         store('result.json', result)
@@ -439,7 +451,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     store('request.json', {'research_run': str(run) if run else None, 'candidate': selected,
         'numerical_research': question, 'numerical_research_subject': question_subject,
         'round_limit': max_rounds, 'check_round_limit': max_check_rounds,
-        'completed_check_run': str(completed_check_run) if completed_check_run else None})
+        'completed_check_run': str(completed_check_run) if completed_check_run else None,
+        **({'time_allocation': time_allocation} if time_allocation is not None else {})})
     while True:
         stage = 'read_research'
         try:
@@ -492,6 +505,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             if action == 'study':
                 successor_revision, successor_checks = None, ()
             if action in {'research', 'check'}:
+                if time_allocation is not None and time.time() >= time_allocation['deadline']:
+                    return finish('research_allocation_expired')
                 if successor_revision is not None or successor_checks or max_rounds is None:
                     return finish('research_continuation_required')
                 if completed >= max_rounds:
@@ -643,6 +658,9 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             question_subject = physical_subject
             if decision and decision.get('numerical_research') is not None:
                 question = study_handoff.numerical_research(None, response=decision)
+            if (time_allocation is not None and time.time() >= time_allocation['deadline']
+                    and not (check_completed == 0 and completed_check_run is not None and not selected['checks'])):
+                return finish('research_allocation_expired')
             if study is not None and len(studies) >= max_studies:
                 return finish('study_limit_reached')
             if decision and not selected['checks']:
@@ -691,6 +709,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 if study is None:
                     return finish('candidate_ready')
                 stage = 'numerical_episode'
+                if time_allocation is not None and time.time() >= time_allocation['deadline']:
+                    return finish('research_allocation_expired')
                 received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question,
                     selected['checks'], lattice_context=context)
                 studies.append(received)

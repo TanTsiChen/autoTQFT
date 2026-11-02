@@ -377,6 +377,101 @@ class ResearchHostTest(unittest.TestCase):
         self.host.prepare(root, self.candidate, None, self.category, checks=[self.check], **extra)
         return root
 
+    def test_time_expiry_blocks_new_roles_but_receives_committed_deliveries(self):
+        allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+        self.host.time_allocation = allocation
+        with patch('autotqft.realization.research_host.time.time', return_value=10):
+            episode = self.prepare()
+            self.assertEqual(self.host.episode(episode)['status'], 'feedback_ready')
+        calls = list(self.calls)
+        # Cold re-entry inherits the original absolute allocation, even when
+        # the operator supplies no new selection.
+        cold = research_host.Host(self.runtime, launch=lambda *a, **k: self.fail('No new invocation'))
+        with patch('autotqft.realization.research_host.time.time', return_value=20):
+            self.assertEqual(cold.episode(episode)['status'], 'feedback_ready')
+            self.assertEqual(cold.time_allocation, allocation)
+            delivery, disposition = cold.receive('lattice-proposal', self.root/'task',
+                self.root/'unstarted', lambda run: None)
+            self.assertIsNone(delivery)
+            self.assertEqual(disposition['status'], 'research_allocation_expired')
+            with self.assertRaisesRegex(ValueError, 'expires'):
+                cold.prepare(self.root/'new-episode', self.candidate, None, self.category)
+        self.assertFalse((self.root/'new-episode').exists())
+        self.assertEqual(self.calls, calls)
+
+    def test_expiry_receives_existing_numerical_work_then_requires_explicit_renewal(self):
+        allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+        self.host.time_allocation = allocation
+        def pause(program, task, run, **options):
+            run.mkdir(parents=True)
+            research_host.store(run/'pending.json', {'reason': 'Original command is still running',
+                                                      'review_at': 1000})
+            return 0
+        with patch('autotqft.realization.research_host.time.time', return_value=10):
+            episode = self.prepare()
+            self.host.launch = pause
+            pending = self.host.episode(episode, follow=False)
+            self.assertEqual(pending['review_at'], 1000)
+        old_grants = (episode/'numerical-0001-grants.json').read_bytes()
+        def receive_original(program, task, run, **options):
+            self.assertEqual(options['resume'], episode/'hosts/numerical-0001')
+            self.assertIn('After expiry do not expand research', options['prompt'])
+            self.assertEqual(json.loads(task.read_bytes())['time_allocation'], allocation)
+            return self.launch(program, task, run, **options)
+        self.host.launch = receive_original
+        with patch('autotqft.realization.research_host.time.time', return_value=20):
+            stopped = self.host.episode(episode)
+            self.assertEqual(stopped['status'], 'research_allocation_expired')
+            self.assertEqual(stopped['stage'], 'comparison')
+            self.assertTrue((episode/'numerical-report.json').exists())
+            self.assertFalse((episode/'comparison-report.json').exists())
+            for value in (dict(started_at=1, deadline=40, previous_deadlines=[20]),
+                          dict(started_at=0, deadline=40, previous_deadlines=[])):
+                invalid = research_host.Host(self.runtime, launch=self.launch, time_allocation=value)
+                with self.assertRaisesRegex(ValueError, 'original time allocation'):
+                    invalid.episode(episode)
+            renewed = dict(started_at=0, deadline=40, previous_deadlines=[20])
+            next_host = research_host.Host(self.runtime, launch=self.launch, time_allocation=renewed)
+            self.assertEqual(next_host.episode(episode)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        self.assertEqual((episode/'numerical-0001-grants.json').read_bytes(), old_grants)
+        self.assertEqual(json.loads((episode/'time-allocation.json').read_bytes()), renewed)
+
+    def test_cli_research_continuation_inherits_time_and_retains_question_and_history(self):
+        self.stop = False
+        first = self.prepare('first'); self.host.episode(first)
+        config = self.root/'runtime.json'; config.write_text(json.dumps(self.runtime))
+        policy = self.root/'allocation.json'
+        allocation = dict(started_at=0, deadline=1, previous_deadlines=[])
+        policy.write_text(json.dumps(allocation))
+        common = ['--category-root', str(self.category), '--runtime', str(config), '--max-studies', '1']
+        def run(start, original, name, *options):
+            args = ['research-host', start, str(original), *common, '--output', str(self.root/name), *options]
+            with patch('sys.argv', args), patch('builtins.print'), \
+                 patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+                code = research_host.main()
+            return code, json.loads((self.root/name/'research/result.json').read_bytes())
+        code, expired = run('--continue-episode', first, 'expired', '--time-allocation', str(policy))
+        self.assertEqual(code, 1)
+        self.assertEqual(expired['status'], 'research_allocation_expired')
+        code, inherited = run('--continue-research', self.root/'expired', 'inherited')
+        self.assertEqual(code, 1)
+        self.assertEqual(inherited['time_allocation'], allocation)
+        self.assertEqual(inherited['numerical_research'], expired['numerical_research'])
+        self.assertEqual(inherited['candidate'], expired['candidate'])
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        renewed = dict(started_at=0, deadline=time.time()+60, previous_deadlines=[1])
+        policy.write_text(json.dumps(renewed))
+        self.stop = True
+        code, received = run('--continue-research', self.root/'inherited', 'renewed',
+                             '--time-allocation', str(policy))
+        self.assertEqual(code, 0)
+        self.assertEqual(received['time_allocation'], renewed)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+        episode = self.root/'renewed/research/study-0001'
+        self.assertEqual(json.loads((episode/'episode.json').read_bytes())['history'], [str(first)])
+        self.assertEqual(json.loads((episode/'input/question.json').read_bytes()), expired['numerical_research'])
+
     def test_standalone_workers_receive_and_reenter_without_file_runtime(self):
         from autotqft.realization import proposal_check_program
 

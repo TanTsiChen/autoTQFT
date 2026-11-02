@@ -728,6 +728,28 @@ class ConstructionResearchTest(unittest.TestCase):
         self.assertEqual(result['status'], 'research_paused', result)
         self.assertEqual(calls, ['proposal-check', 'lattice-proposal'])
 
+    def test_expiry_between_check_and_feedback_retains_completed_check_without_dispatch(self):
+        from autotqft.realization import research_host
+        self.request(self.worker)
+        calls, clock = [], [10]
+        execute = self.research_launcher(calls)
+        def launch(program, task, run):
+            code = execute(program, task, run)
+            clock[0] = 20
+            return code
+        output = self.root/'timed-caller'
+        with patch('autotqft.realization.research_loop.time.time', side_effect=lambda: clock[0]):
+            result = self.run_research(output/'research', research_run=self.worker.run_root,
+                max_rounds=1, launch=launch,
+                time_allocation=dict(started_at=0, deadline=20, previous_deadlines=[]))
+        self.assertEqual(result['status'], 'research_allocation_expired')
+        self.assertEqual(result['stage'], 'lattice-proposal')
+        self.assertEqual([row[0] for row in calls], ['proposal-check'])
+        self.assertTrue((output/'research/research-0001/check-result-0001.json').exists())
+        self.assertTrue((output/'research/research-0001/feedback-request.json').exists())
+        with self.assertRaisesRegex(ValueError, 'retained partial'):
+            research_host.continue_research(output)
+
     def test_changed_committed_check_report_is_refused_on_first_delivery(self):
         self.request(self.worker)
         calls = []

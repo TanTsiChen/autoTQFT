@@ -19,7 +19,7 @@ import time
 # Operational outcomes that do not authorize another scientific dispatch.
 # Only supervise() may revisit research_pending at its declared review time.
 INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
-                        'host_active', 'research_pending'})
+                        'host_active', 'research_pending', 'research_allocation_expired'})
 
 # Access is an operational precondition, not an agent-selected review interval.
 # Keep a fixed short cadence; inference failures have their own bounded policy.
@@ -249,18 +249,26 @@ def inference_backoff(result, previous, *, max_retries, max_delay_seconds):
 
 
 def supervise(step, state_path, *, follow=True, max_inference_retries=5,
-              max_retry_seconds=1800, retry_inference=False):
+              max_retry_seconds=1800, retry_inference=False, admit_before=None):
     """Call again at the saved attention time, independent of output movement.
 
     The caller holds exclusive ownership. A one-step/manual caller receives the
     same pending status and deadline; it must arrange re-entry itself. Signals
     interrupt this host, not accepted commands. No job is submitted here.
+    admit_before wakes an allocated caller for expiry/receiving and stops
+    automatic pending followups. The step owns refusing new work while it
+    receives accepted work. Original provider retry timing remains binding.
     """
     if type(max_inference_retries) is not int or max_inference_retries < 0:
         raise ValueError('The inference retry allowance must be a nonnegative integer.')
     max_retry_seconds = interval(max_retry_seconds)
+    if admit_before is not None:
+        admit_before = interval(admit_before)
     path = Path(state_path)
     previous = json.loads(path.read_bytes()) if path.is_file() else {}
+    if previous.get('status') == 'research_allocation_expired' and previous.get('pending'):
+        # Expiry never consumes or shortens the original retry allowance/wait.
+        previous = previous['pending']
     if previous.get('status') == 'host_unavailable' and (
             previous.get('inference_retry') or
             previous.get('failure', {}).get('recovery') == 'operator_action_required'):
@@ -271,8 +279,11 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
         # This flag does not shorten a pending backoff or scientific pause.
         previous = {}
     while True:
+        expired_wait = None
         if previous.get('status') == 'research_pending':
-            delay = previous['review_at'] - time.time()
+            review_at = previous['review_at']
+            wake_at = review_at if admit_before is None else min(review_at, admit_before)
+            delay = wake_at - time.time()
             if delay > 0:
                 if follow:
                     # Relative sleeps may exclude system suspend. Recheck the
@@ -280,13 +291,26 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
                     # this does not poll remote jobs or invoke the researcher.
                     while delay > 0:
                         time.sleep(min(delay, 30.))
-                        delay = previous['review_at'] - time.time()
+                        delay = wake_at - time.time()
                 elif previous.get('inference_retry'):
                     return previous
+            if admit_before is not None and time.time() >= admit_before:
+                # A scientific pause may be revisited to receive accepted
+                # work. A provider Retry-After cannot be bypassed for closeout.
+                if previous.get('inference_retry') and time.time() < review_at:
+                    expired_wait = {'status': 'research_allocation_expired',
+                        'host': previous.get('host'), 'pending': previous,
+                        'submit_before': admit_before,
+                        'reason': 'Allocation expired during an inference wait; preserve original work and retry timing.'}
         result = None
         try:
-            result = inference_backoff(step(), previous,
+            result = expired_wait or inference_backoff(step(), previous,
                 max_retries=max_inference_retries, max_delay_seconds=max_retry_seconds)
+            if (result.get('status') == 'research_pending' and admit_before is not None
+                    and time.time() >= admit_before):
+                result = {'status': 'research_allocation_expired', 'host': result.get('host'),
+                          'pending': result, 'submit_before': admit_before,
+                          'reason': 'No additional work is allocated; retain originals and explicitly review continuation.'}
         except Exception as exc:
             # Preserve the original exception for diagnosis. A failed caller
             # is not still waiting, and no automatic scientific retry follows.

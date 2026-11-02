@@ -159,7 +159,7 @@ it('retains a native pause without contacting an unavailable remote file owner',
   } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
 }, 150000)
 
-it.each(['plain', 'pause', 'working', 'remote-handoff', 'remote-handoff-after-access'])('re-enters actual native file research after a %s return', async (mode) => {
+it.each(['plain', 'pause', 'working', 'remote-handoff', 'remote-handoff-after-access', 'time-renewal'])('re-enters actual native file research after a %s return', async (mode) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
@@ -175,8 +175,9 @@ root, node, launcher, overlay, mode = sys.argv[1:]
 root = pathlib.Path(root)
 after_access_failure = mode == 'remote-handoff-after-access'
 remote_handoff = mode.startswith('remote-handoff')
+time_renewal = mode == 'time-renewal'
 resumed_ordinal = 3 if after_access_failure else 2
-if remote_handoff: mode = 'working'
+if remote_handoff or time_renewal: mode = 'working'
 pool = local.configure(root/'execution', memory_bytes=536870912, threads=2)
 visits, outcomes, preparations = [], [], {}
 def launch(program, grants, run, **options):
@@ -212,7 +213,13 @@ if remote_handoff:
         route.insert(2, str(transport))
     runtime['remote'] = dict(workspace=str(workspace), read_paths=[str(root/'input.txt')], command=route)
 host = research_host.Host(runtime, launch=launch)
+if time_renewal:
+    allocation = dict(started_at=time.time(), deadline=time.time()+3600, previous_deadlines=[])
+    host.time_allocation = allocation
 def step():
+    if time_renewal and len(outcomes) == 1:
+        host.time_allocation = dict(allocation, deadline=allocation['deadline']+3600,
+                                    previous_deadlines=[allocation['deadline']])
     if remote_handoff and len(outcomes) == 1:
         previous = root/'hosts/numerical-0001'
         if after_access_failure:
@@ -264,6 +271,11 @@ assert second['start_seq'] >= first['end_seq'] > 0
 homes = [json.loads((root/f'hosts/numerical-{i:04d}/launch.json').read_text())['dsh_home'] for i in (1,resumed_ordinal)]
 assert homes[0] == homes[1]
 assert not (root/f'hosts/numerical-{resumed_ordinal:04d}/dsh-home').exists()
+if time_renewal:
+    first_grants = json.loads((root/'numerical-0001-grants.json').read_bytes())
+    second_grants = json.loads((root/'numerical-0002-grants.json').read_bytes())
+    assert first_grants['time_allocation'] == allocation
+    assert second_grants['time_allocation'] == host.time_allocation
 if remote_handoff:
     first_grants = json.loads((root/'numerical-0001-grants.json').read_bytes())
     second_grants = json.loads((root/f'numerical-{resumed_ordinal:04d}-grants.json').read_bytes())

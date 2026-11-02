@@ -355,6 +355,19 @@ have distinct consequences. It preserves numerical autonomy and the release
 standard. Entry exposure and existing action controls are the qualified scope;
 actual adoption and sustained consequential choices remain open.
 
+The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
+adds explicit, renewable admission windows to the existing full-chain caller and
+ordinary command path. Original start/deadline history survives continuation;
+expiry preserves original jobs, evidence and receiving while refusing new work.
+This is separate from native job walltime, numerical scientific judgment and
+first-release acceptance. The 301-test execution selection (14 platform skips),
+161 host/continuation checks, additional admission controls and 29 native DSH
+checks pass, alongside the TypeScript build and common/full-chain development
+gate. Independent review, live-site deployment and actual search benefit remain
+unqualified. The remaining numerical case-210 receiving
+under #622 does not block this caller capability; active frozen searches are
+not changed by its implementation.
+
 The [lattice research database increment](docs/reports/fullchain-research-database-2026-10-25.md),
 tracked in [#557](https://github.com/TanTsiChen/autoTQFT/issues/557),
 separates a general record/query core from literature and project-product

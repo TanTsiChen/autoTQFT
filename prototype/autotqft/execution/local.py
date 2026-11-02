@@ -227,7 +227,7 @@ def _observation(job):
     return dict(state, driver_alive=driver_alive, resources_held=held)
 
 
-def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
+def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None, submit_before=None):
     """Submit once and return a job directory; inspect that handle to reconnect.
 
     Repeating the same named submission never starts a second calculation.
@@ -242,7 +242,11 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
     environment before startup, including MKL_NUM_THREADS,
     VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. These are not a
     process-wide CPU limit; independent native thread pools can overlap.
+    Optional submit_before is a new-command admission deadline. It neither
+    changes an original request nor stops an already admitted command.
     """
+    from autotqft.execution.grants import require_submission_time, submission_deadline
+    submit_before = submission_deadline(submit_before)
     requirements = _requirements(memory_bytes, threads)
     if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
         raise ValueError('Use a single job name.')
@@ -269,6 +273,7 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
                 # Resource corrections do not select a new lifetime owner.
                 _write(job/'request.json', dict(old, **requirements))
             return job
+        require_submission_time(submit_before)
         if not working.is_dir():
             raise ValueError('Working directory must be a directory.')
         try:

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -73,6 +74,42 @@ class LocalCommandTest(unittest.TestCase):
         self.assertEqual(job, again)
         self.complete(again)
         self.assertEqual((self.root/'calls').read_text(), 'x')
+
+    def test_expired_admission_preserves_original_command_and_diagnostics(self):
+        from autotqft.execution.grants import AdmissionExpired
+        command = [sys.executable, '-c', 'print("original")']
+        args = dict(cwd=self.root, memory_bytes=60, threads=1)
+        job = local.submit(self.pool, 'allocated', command, **args, submit_before=time.time()+60)
+        self.jobs.append(job)
+        self.complete(job)
+        self.assertEqual(local.submit(self.pool, 'allocated', command, **args, submit_before=0), job)
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            local.submit(self.pool, 'allocated', [sys.executable, '-c', 'print("different")'],
+                         **args, submit_before=0)
+        with self.assertRaises(AdmissionExpired):
+            local.submit(self.pool, 'new', command, **args, submit_before=0)
+        self.assertFalse((self.pool/'jobs/new').exists())
+        self.assertEqual(local.inspect(job)['status'], 'completed')
+
+    def test_admission_is_rechecked_after_waiting_for_pool_publication(self):
+        from autotqft.execution.grants import AdmissionExpired
+        # Simulate a blocked caller crossing the deadline before it owns the
+        # existing publication lock; no sleep or process is needed.
+        entered = threading.Event()
+        clock = [10]
+        original = local._lock
+        def delayed(*args, **kwargs):
+            entered.set()
+            return original(*args, **kwargs)
+        with ThreadPoolExecutor(1) as workers, patch.object(local, '_lock', side_effect=delayed), \
+             patch('autotqft.execution.grants.time.time', side_effect=lambda: clock[0]):
+            with original(self.pool):
+                pending = workers.submit(local.submit, self.pool, 'late', [sys.executable, '-c', 'pass'],
+                    cwd=self.root, memory_bytes=60, threads=1, submit_before=20)
+                self.assertTrue(entered.wait(5))
+                clock[0] = 20
+            with self.assertRaises(AdmissionExpired): pending.result(timeout=5)
+        self.assertFalse((self.pool/'jobs/late').exists())
 
     def test_wait_releases_without_client_resubmission(self):
         a = self.submit('a', "from pathlib import Path; import time; Path('a-start').touch();\nwhile not Path('release').exists(): time.sleep(.02)")

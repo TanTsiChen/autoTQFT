@@ -1498,6 +1498,15 @@ does not mean reducing budgets, precision or the required scientific question.
 and proposer roles retain scientific decisions. Full-chain receives the evidence,
 decision and actual next action across proposals to qualify useful throughput.
 
+The full-chain admission window under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
+can be developed and received independently of #622's remaining case-210 result.
+Qualify expiry, original-job access and explicit renewal first, then select
+actual research windows and adopt through the existing caller/owner handoff.
+Evaluate the next scientific decision and elapsed-time benefit in real searches;
+do not infer throughput from passing transport controls. Numerical owns
+within-inquiry methods/accuracy and its outstanding delivery. Neither a fixed
+duration nor a new scientific completion threshold is introduced.
+
 Run autonomous studies from the ordinary Hamiltonian and physical conditions
 on one clean common candidate, using the same general numerical role and
 qualified tools. No retained research states, researcher history, benchmark

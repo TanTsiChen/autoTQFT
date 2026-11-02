@@ -561,7 +561,8 @@ def control_error(error):
 
 
 def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
-           walltime_seconds=None, compute_hosts=None, destination=None, sharing=None):
+           walltime_seconds=None, compute_hosts=None, destination=None, sharing=None,
+           submit_before=None):
     """Submit a named foreground command or return its unchanged original.
 
     Inputs/runtime must already be available on eligible compute nodes. Reuse a
@@ -582,7 +583,11 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     including MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. Aggregate CPU
     enforcement is site-dependent;
     library settings alone do not enforce a process-wide quota.
+    Optional submit_before is checked at new-command admission, including at
+    the actual control endpoint. It is separate from accepted-job walltime.
     """
+    from autotqft.execution.grants import AdmissionExpired, require_submission_time, submission_deadline
+    submit_before = submission_deadline(submit_before)
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Use an ordinary PBS name of at most 64 characters.')
     intent = _command_request(cluster, command, cwd=cwd, memory_bytes=memory_bytes,
@@ -595,6 +600,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             raise ValueError('Use a new name for a changed PBS command or requirement.')
         return directory
     try:
+        require_submission_time(submit_before)
         node, observation = _select(cluster, intent)
     except (PlacementUnavailable, ValueError):
         # A concurrent same-name caller may have claimed the original while
@@ -630,8 +636,17 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             args.extend([flag, value])
     args.append(directory+'/run.sh')
     q = shlex.quote
+    expired_message = 'Time allocation expired before command admission.'
+    # launcher_python belongs to compute startup and need not exist on the
+    # control host. Use its ordinary shell tools, conservatively to seconds.
+    admission = [] if submit_before is None else [
+        'admission_now=$(date +%s)',
+        'awk -v observed="$admission_now" -v deadline='+q(str(int(submit_before)))+
+        " 'BEGIN { exit (observed < deadline ? 0 : 74) }' || { code=$?; "
+        '[ "$code" -ne 74 ] || printf "%s\\n" '+q(expired_message)+' >&2; exit "$code"; }']
     prepare = '\n'.join([
         'set -eu', 'umask 077', 'mkdir -p -- '+q(cluster.work_root),
+        *admission,
         'mkdir -- '+q(directory)+' || exit 73',
         'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json.tmp'),
         'mv -- '+q(directory+'/request.json.tmp')+' '+q(directory+'/request.json'),
@@ -649,7 +664,9 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
         # Atomic mkdir owns same-name concurrency. If the winner has published
         # an identical original, return it even when our selection differed.
         # Otherwise preserve the original control failure and never retry qsub.
-        if error.returncode != 73:
+        expired = (submit_before is not None and error.returncode == 74
+                   and (error.stderr or '').strip() == expired_message)
+        if error.returncode != 73 and not expired:
             raise
         try:
             retained = _read(cluster, directory, 'request.json')
@@ -657,6 +674,10 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             raise
         if retained and _matches(cluster, json.loads(retained), intent, legacy_sharing=sharing):
             return directory
+        if expired:
+            if retained:
+                raise ValueError('Use a new name for a changed PBS command or requirement.') from error
+            raise AdmissionExpired(submit_before) from error
         raise
     _job_id(result.stdout.strip())
     return directory

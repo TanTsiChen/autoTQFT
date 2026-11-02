@@ -88,8 +88,8 @@ represented as a newly discovered historical snapshot.
 
 Old snapshot: 112862 bytes,
   ec5a3044f5569bc321c396cbe1112bb16315769a2f9e1fedc1c2da46db91e237
-Current snapshot: 216547 bytes,
-  8b660587f7c298c9c954d357e868bca0cb0e0d11eeb7d6aa167f6dfa21ce6320
+Current snapshot: 216495 bytes,
+  80c496d22687a623cef06aec8edb42f2faee832f125c6e73920bb4c96f44c33e
 Original E1399: e7fc9853cba60896500db1d4c33b9ade089f06f0666b5ac9b631bdd93913bde7
 Original E0955: 823f796607bc14eb248a84fc35c5789dcf1aad6b35a3c695e9eec9ab404855ad
 Original N0325: 446a9a31bcffe954da8684958d2dea001f377fed1207635ae33d4468c48eede8
@@ -105,13 +105,17 @@ ordinary continuation and blind numerical exclusion. Three new regression cases
 are included in the existing --fullchain gate, whose 80 selected checks pass;
 no research campaign is added.
 
-The retained script completes in 0.396 seconds, excluding source discovery,
+The retained script completes in 0.432 seconds, excluding source discovery,
 manual selection, implementation and preparation. Its 137 scripted Worker calls
-read 790260 characters for complete byte/description comparison; these are test
+read 790208 characters for complete byte/description comparison; these are test
 reads, not a required runtime read-all workflow or measured model context cost.
 Preparation required explicit H/M mapping and original source-map inspection.
 Diagnostic attempts corrected a comparison filename, full-text query cardinality
 and a TSV's permitted flat text locator; original bytes were never changed.
+A final sample audit corrected an H03 completed-question annotation inadvertently
+attached to H08. The corrected receiving control passes with the current binding
+above; H08 carries only a discoverability-control annotation. Production code
+and the original scientific materials are unchanged by that sample correction.
 There is no before/after research-decision timing, measured solver saving or
 discovery-rate result. Import counts are not scientific yield.
 

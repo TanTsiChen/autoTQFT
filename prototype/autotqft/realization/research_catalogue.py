@@ -213,6 +213,9 @@ def main():
     query.add_argument('--count', type=int, default=20)
     export = sub.add_parser('export')
     export.add_argument('--record', action='append')
+    export.add_argument('--related', nargs='*', metavar='RELATION',
+                        help='Receive subject statements and these incoming relations from selected records.')
+    export.add_argument('--previous', help='Compare with this frozen snapshot without changing it.')
     export.add_argument('--output', required=True)
     args = parser.parse_args()
     if args.command == 'import':
@@ -221,11 +224,19 @@ def main():
         result = catalogue.query(args.database,
             **{key: getattr(args, key) for key in ('query', 'kind', 'origin', 'aspect', 'status', 'offset', 'count')})
     else:
-        value = catalogue.snapshot(args.database, selected=args.record)
+        value = catalogue.snapshot(args.database, selected=args.record, related=args.related)
         raw = (catalogue.encoded(value)+'\n').encode()
+        result = {'records': len(value['records']), **binding(raw)}
+        if args.previous:
+            previous_raw = Path(args.previous).read_bytes()
+            previous = catalogue.read_snapshot(json.loads(previous_raw))
+            old_ids = {row['id'] for row in previous['records']}
+            new_ids = {row['id'] for row in value['records']}
+            result.update(previous=binding(previous_raw),
+                          added_records=sorted(new_ids-old_ids),
+                          omitted_records=sorted(old_ids-new_ids))
         with Path(args.output).open('xb') as stream:
             stream.write(raw)
-        result = {'records': len(value['records']), **binding(raw)}
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
 

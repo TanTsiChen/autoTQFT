@@ -219,6 +219,9 @@ if [ "$fullchain" -eq 1 ]; then
     "$PY" autotqft/realization/operator_program_test.py
     handoff_suite=autotqft.realization.study_handoff_test
     "$PY" -B -m unittest -v \
+        autotqft.lattice.catalogue_test.CatalogueTest.test_receive_from_old_subject_without_following_shared_dependencies \
+        autotqft.lattice.catalogue_test.CatalogueTest.test_related_receiving_is_explicit_and_accepts_producer_relation_names \
+        autotqft.realization.research_catalogue_test.ResearchCatalogueTest.test_incremental_export_shares_report_and_successor_context \
         autotqft.realization.category_handoff_test.CategoryHandoffTest.test_actual_program_output_becomes_a_complete_readable_lattice_task \
         autotqft.realization.category_handoff_test.CategoryHandoffTest.test_prepared_task_reaches_lattice_worker_when_optional_diagnostic_is_unavailable \
         autotqft.realization.category_handoff_test.CategoryHandoffTest.test_unavailable_interpretation_preserves_verified_category_status \

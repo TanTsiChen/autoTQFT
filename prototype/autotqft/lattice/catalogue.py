@@ -167,16 +167,48 @@ def ingest(path, records, *, coverage):
         return {'import_id': import_id, 'selected': len(rows), 'added': total-before, 'total': total}
 
 
-def snapshot(path, *, selected=None):
-    """Export records and dependency closure from one database read transaction."""
+def snapshot(path, *, selected=None, related=None):
+    """Export a selection, optionally receiving incoming scientific descriptions.
+
+    ``related`` names incoming relations to follow from the selected roots,
+    alongside statements about those subjects. None preserves dependency-only
+    export; an explicit empty iterable receives subject statements alone.
+    Dependencies are added afterwards, so a shared paper or comparison model
+    does not pull unrelated inquiries into the selected receiving scope.
+    No relation establishes physical equivalence or supersedes a claim.
+    """
+    if selected is not None:
+        selected = sorted(set(selected))
+    if related is not None:
+        if not selected or isinstance(related, str):
+            raise ValueError('Related receiving needs selected subjects and a list of relation names.')
+        try:
+            related = list(related)
+        except TypeError as exc:
+            raise ValueError('Use an iterable of incoming relation names.') from exc
+        for relation in related:
+            _text(relation)
+        related = sorted(set(related))
     with _connection(path) as db:
         rows = {key: json.loads(body) for key, body in db.execute('SELECT id,body FROM records ORDER BY id')}
         coverage = [json.loads(value) for value, in db.execute('SELECT coverage FROM imports ORDER BY id')]
     if selected is not None:
-        selected = sorted(set(selected))
         wanted = set(selected)
         if not wanted <= rows.keys():
             raise ValueError('Unknown catalogue record.')
+        if related is not None:
+            incoming = {}
+            for key, row in rows.items():
+                subjects = {claim['subject'] for claim in row['statements']}
+                subjects.update(link['record'] for link in row['relations']
+                                if link['relation'] in related)
+                for subject in subjects:
+                    incoming.setdefault(subject, set()).add(key)
+            pending = list(wanted)
+            while pending:
+                additions = incoming.get(pending.pop(), set()) - wanted
+                wanted.update(additions)
+                pending.extend(additions)
         pending = list(wanted)
         while pending:
             for key in dependencies(rows[pending.pop()]) - wanted:
@@ -185,6 +217,7 @@ def snapshot(path, *, selected=None):
         rows = {key: row for key, row in rows.items() if key in wanted}
     return {'format': FORMAT, 'records': [{'id': key, **row} for key, row in rows.items()],
             'coverage': coverage, 'selection': selected,
+            **({'related': related} if related is not None else {}),
             'scope': 'Original-source descriptions and scoped assertions. Indexing is not scientific verification, identity, novelty or an admission verdict.'}
 
 
@@ -205,6 +238,13 @@ def read_snapshot(value):
         ids.add(row['id'])
     if any(dependencies(row) - ids for row in value['records']):
         raise ValueError('Snapshot omits selected research dependencies.')
+    if 'related' in value:
+        if (not isinstance(value['related'], list) or
+                not isinstance(value.get('selection'), list) or not value['selection'] or
+                any(not isinstance(key, str) or key not in ids for key in value['selection'])):
+            raise ValueError('Related receiving must retain its selected subjects and relation names.')
+        for relation in value['related']:
+            _text(relation)
     return value
 
 
@@ -280,4 +320,5 @@ def search(value, *, query='', kind=None, origin=None, aspect=None, status=None,
     return {'matches': matches[offset:end], 'total': len(matches), 'offset': offset,
             'next_offset': end if end < len(matches) else None,
             'coverage': value['coverage'], 'selection': value.get('selection'),
+            **({'related': value['related']} if 'related' in value else {}),
             'scope': value['scope']}

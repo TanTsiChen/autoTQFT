@@ -86,6 +86,61 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(len(catalogue.snapshot(self.db)['coverage']), 1)
         self.assertTrue(all(not r['statements'] for r in catalogue.snapshot(self.db)['records']))
 
+    def test_receive_from_old_subject_without_following_shared_dependencies(self):
+        paper = item('Shared paper', kind='evidence')
+        pid = catalogue.identifier(paper)
+        model = item(relations=[{'relation': 'described_in', 'record': pid}])
+        mid = catalogue.identifier(model)
+        old = item('Earlier interpretation', kind='assessment', statements=[{
+            'aspect': 'identity', 'status': 'unresolved', 'subject': mid,
+            'scope': {'geometry': 'narrow'}, 'reasoning': 'Limited original evidence.', 'evidence': []}])
+        self.put([paper, model, old])
+        frozen = catalogue.snapshot(self.db, selected=[mid], related=[])
+        old_bytes = catalogue.encoded(frozen)
+        later = item('Wider geometry', kind='evidence',
+                     relations=[{'relation': 'studies', 'record': mid}])
+        corrected = item('Correction', kind='assessment', relations=[
+            {'relation': 'corrects', 'record': catalogue.identifier(old)},
+            {'relation': 'based_on', 'record': catalogue.identifier(later)}])
+        conflict = item('Conflicting interpretation', kind='assessment', statements=[{
+            'aspect': 'identity', 'status': 'disputed', 'subject': mid,
+            'scope': {'geometry': 'narrow'}, 'reasoning': 'Unresolved conflict.', 'evidence': []}])
+        unrelated = item('Different physical model', source='other-inquiry',
+                         relations=[{'relation': 'described_in', 'record': pid}])
+        peer = item('Available context is not a result', kind='research',
+                    relations=[{'relation': 'available_research_context', 'record': mid}])
+        additions = [later, corrected, conflict, unrelated, peer]
+        self.put(additions)
+        self.assertEqual(self.put(additions)['added'], 0)
+        received = catalogue.read_snapshot(catalogue.snapshot(
+            self.db, selected=[mid], related=['studies', 'corrects']))
+        self.assertEqual(received['selection'], [mid])
+        self.assertEqual({r['id'] for r in received['records']},
+                         {catalogue.identifier(r) for r in (paper, model, old, later, corrected, conflict)})
+        self.assertEqual(catalogue.encoded(frozen), old_bytes)
+        self.assertEqual({r['id'] for r in catalogue.snapshot(self.db, selected=[mid])['records']}, {mid, pid})
+        # The new correction can itself be an explicit root; no latest-wins rule.
+        self.assertEqual({r['id'] for r in catalogue.snapshot(
+            self.db, selected=[catalogue.identifier(old)], related=['corrects'])['records']},
+            {catalogue.identifier(r) for r in (paper, model, old, later, corrected)})
+
+    def test_related_receiving_is_explicit_and_accepts_producer_relation_names(self):
+        model = item()
+        mid = catalogue.identifier(model)
+        note = item('New relation vocabulary', kind='research', relations=[
+            {'relation': 'investigates_new_mechanism', 'record': mid}])
+        self.put([model, note])
+        received = catalogue.snapshot(self.db, selected=iter([mid]),
+                                      related=iter(['investigates_new_mechanism']))
+        self.assertEqual(len(received['records']), 2)
+        for selected, related in [(None, []), ([], ['studies']), ([mid], 'studies'),
+                                  ([mid], 1), ([mid], [[]]), (['r'+'0'*64], [])]:
+            with self.subTest(selected=selected, related=related), self.assertRaises(ValueError):
+                catalogue.snapshot(self.db, selected=selected, related=related)
+        for changes in ({'related':'studies'}, {'selection':[]}, {'selection':['r'+'0'*64]}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                catalogue.read_snapshot({**received, **changes})
+
     def test_concurrent_writers_keep_all_origins_without_duplicate_imports(self):
         shared = item('Shared historical input')
         def write(i):

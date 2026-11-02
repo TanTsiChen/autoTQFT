@@ -1377,6 +1377,9 @@ with Path('observed.json').open('x') as output:
         self.assertFalse((self.pool/'jobs'/'unavailable').exists())
 
     def test_shared_pool_does_not_grant_other_jobs(self):
+        if sys.platform == 'linux':
+            self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+            self.files = Files(self.config)
         other = self.root/'other'
         other.mkdir()
         job = local.submit(self.pool, 'other', [sys.executable, '-c', 'pass'],
@@ -1401,6 +1404,8 @@ with Path('observed.json').open('x') as output:
             return opened(path, *args, **kwargs)
         with patch.object(Path, 'open', without_output):
             jobs = restarted.job()['jobs']
+            compact = restarted.job(jobs[0]['name'], details=False)
+            detailed = restarted.job(details=True)['jobs']
             self.assertEqual(restarted.usage()['status'], 'complete')
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0]['name'], submitted['name'])
@@ -1408,7 +1413,17 @@ with Path('observed.json').open('x') as output:
         self.assertNotIn('output_tail', jobs[0])
         named = restarted.job(jobs[0]['name'])
         self.assertIn('retained computation', named.pop('output_tail'))
-        self.assertEqual(jobs[0], named)
+        self.assertEqual(detailed[0], named)
+        self.assertEqual(compact, jobs[0])
+        self.assertEqual(compact['script'], named['script'])
+        self.assertNotIn('process_usage', compact)
+        self.assertEqual(compact['cost'], named['cost'])
+        self.assertLess(len(json.dumps(compact)), len(json.dumps(named)))
+        for invalid in ('false', 0, []):
+            with self.assertRaisesRegex(ValueError, 'boolean'):
+                restarted.job(details=invalid)
+        with self.assertRaisesRegex(ValueError, 'detailed inspection'):
+            restarted.job(jobs[0]['name'], stop=True, details=False)
         with self.assertRaises(ValueError):
             restarted.job(stop=True)
 

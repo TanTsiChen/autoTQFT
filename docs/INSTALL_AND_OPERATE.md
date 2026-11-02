@@ -3660,6 +3660,28 @@ continuation checkpoint was not saved. A callback exception records
 pending status or automatically retry scientific work. Process interruption
 is recognized before reading auxiliary terminal metadata.
 
+Keep that original caller running through a scheduled wait. Its local deadline
+checks do not require outer model turns. Do not wrap it in a second polling loop
+that emits an unchanged heartbeat to the model after every tool yield. Retain
+monitoring in the caller's existing files; use the host's available wait/notification
+facility to return for a result, error, due review or user intervention. If the
+external tool host necessarily returns every yield to a model, record that as a
+remaining host limitation; quieter output alone does not eliminate inference.
+Do not use `--once` for unattended work unless its existing caller owns re-entry.
+Quiet scientific commands still receive their selected reviews, and stopping a
+monitor does not authorize stopping or resubmitting the accepted command.
+
+For routine original-job discovery, `research_job({})` returns compact fresh
+observations for every authorized job, including failed and uncertain originals.
+It keeps each script locator while omitting resource descriptions, successful
+startup detail, duplicate telemetry and output tails. Status, failure diagnostics,
+cost values and their qualifications remain visible; unknown cost is not zero. Select a returned name
+for full metadata and output, or pass `details:false` with that name for a routine
+status check without reading output. `details:true` without a name returns full
+inventory metadata without output tails. Stop or placement changes use detailed
+inspection. `research_usage` retains complete execution-owned cost records and
+accounting; these display choices do not cache state or alter original jobs.
+
 Preparation, invocation and retained-result reading keep bounded failure details
 in their existing local outcome records: `error_type`, `error_message`, and
 available native `exit_code`, `errno` or `timeout_seconds`. A simultaneous

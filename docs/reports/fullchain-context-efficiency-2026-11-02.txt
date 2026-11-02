@@ -1,0 +1,91 @@
+Full-chain job observations and caller waiting — 2026-11-02
+
+Scope
+
+Issues #628 and #629 follow the retained public-trajectory audit. The source
+base is main 69d963a05afde52ea319d9f430fbb2b96476f50a. This unit changes the
+ordinary-file role's job presentation and documents existing caller waiting.
+It changes no scientific stopping policy, execution scheduler or live inquiry.
+
+Observed redundancy
+
+One retained numerical inquiry made 90 research_job calls, including 22
+inventories. The replies contained 263 job objects; 139 canonical objects were
+identical repeats (107 completed, 32 failed). Their 347042 characters are 38.6%
+of 900194 job-object characters. These are repeated descriptions, not evidence
+of 139 repeated calculations or an equivalent fraction of total research time.
+The earlier inventory repair already omitted output tails.
+
+Two outer caller traces separately made 89 waits over about 81 minutes and 81
+waits over about 94 minutes. An inner deterministic caller was already waiting
+for its selected review boundary while emitting unchanged notifications. That
+elapsed time includes useful original computation; it is not all wasted time.
+
+Repair and measurement
+
+Files.job now defaults to compact discovery, retaining every authorized
+original, script locator, fresh state, diagnostics and the exact execution-owned
+cost object. It omits resource/placement descriptions, successful startup detail
+and duplicate telemetry. Busy/unavailable startup diagnostics remain visible.
+Named inspection remains detailed by default. details=False provides compact
+named observation without reading output; details=True exposes full inventory
+metadata without output tails. Stopping and retargeting require detailed
+inspection. Usage keeps its complete accounting route. No status cache, job
+limit, second registry or original-record rewrite is introduced.
+
+Canonical UTF-8 JSON measurements (sorted keys, compact separators):
+
+  Observation                              Before       After     Reduction
+  Existing 131-original PBS fixture        122757 B      98391 B      19.85%
+  Retained 22 inventory responses          490725 B     349150 B      28.85%
+  All 90 retained job responses            900611 B     759036 B      15.72%
+
+The fixture retains all 131 names and all cost objects, 786 known CPU-slot
+seconds, and identical original file bytes. It uses the real PBS record reader
+with scheduler fixtures, not a live cluster. The trajectory measurement replays
+only the changed presentation over retained public response bodies, using their
+original call arguments. Named calls retain their old default; hypothetical
+use of details=False is not counted as a saving. The retained input SHA-256 is
+b0fe27b42e698cb938b2eccafc6024824a7a0e8c9330e9ea17e96f22b9b197ee.
+The full-response denominator includes inventory containers; it therefore
+differs from the job-object character denominator above. No live scientific
+inference, scientific output or wall-clock improvement was measured here.
+
+Waiting boundary
+
+research_invocation.supervise already sleeps until the retained review_at
+without invoking research, and reviews quiet work when due. Its absolute-time
+checks handle controller suspend and clock corrections. No additional runtime
+patch is justified by the outer-loop trace. The operating interface now applies
+the existing mechanism explicitly to full-chain callers: preserve the original
+caller and avoid heartbeat-only outer model control. Existing tests exercise
+quiet review, interrupted callers, allocation expiry and provider retry state.
+
+An external tool host that returns each yield to a model remains outside this
+repair. The original outer trajectories were not restarted or rewritten. #629
+remains open for actual caller adoption and measurement of remaining outer
+wakeups. Less logging is not evidence that those wakeups disappeared.
+
+Validation and limits
+
+Local file controls: 53 tests, four platform/runtime controls skipped on macOS.
+PBS file controls: 98 tests, including incomplete inventories, failed and
+uncertain originals, malformed records, changing startup observations, stale
+mounts and original-job reuse. Remote file controls: 31 tests. Continuation
+unit controls: 32 tests. Native continuation: 15 tests, including unchanged
+quiet output before two reviews, the same question/session/command, access
+recovery, interruption and explicit delivery. Five native file-owner variants
+pass on the final implementation (local absolute/relative, PBS, remote local
+and remote PBS). The broader 14-control native file suite also passed during
+development. TypeScript build, selected full-chain checks, lifecycle inventory,
+ledger validation and changed-file privacy checks pass. The exact outbound
+common gate and publication result are recorded in the PR.
+
+The TypeScript surface and scripted native role exercise compact discovery,
+compact named observation and full named output through local and remote
+owners. Model choices and scheduler responses in these controls are scripted;
+they qualify the transport/continuation contract, not scientific judgment or
+live PBS placement. Ongoing inquiries must explicitly receive a reviewed
+immutable source at a suitable idle boundary. #606 context recovery, #553
+scientific consumption and #627 incremental corrections retain their own
+acceptance; none is closed by a smaller job response.

@@ -2027,6 +2027,14 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The ordinary-file host provides compact original-job discovery and optional
+compact named observations, retaining exact costs, failures and uncertain states;
+named full detail remains available. The [bounded efficiency qualification](docs/reports/fullchain-context-efficiency-2026-11-02.txt)
+records fixture and retained-response measurements for #628. Existing scheduled
+research reviews remain unchanged. #629 tracks outer caller adoption and
+remaining heartbeat-only model wakeups; no scientific throughput improvement
+or recovery of an ongoing inquiry is established by these display measurements.
+
 The [per-command PBS placement reconstruction](docs/reports/shared-pbs-placement-refactor-2026-10-20.txt)
 implements fresh compute-node observations and selection through the common
 owner for direct and hosted calls. Original-job re-entry precedes observation;

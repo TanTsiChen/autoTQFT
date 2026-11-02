@@ -29,11 +29,19 @@ class FileMock extends LlmAdapter {
     const submittedName = results.find(r => typeof r.name === 'string' && r.requirements)?.name
     if (inventory && (inventory.jobs.length !== 1 || inventory.jobs[0].name !== submittedName
         || !inventory.jobs[0].status || !inventory.jobs[0].cost
-        || inventory.jobs.some(job => 'output_tail' in job)))
-      throw new Error('Discovery lost an original or included command output')
+        || inventory.jobs.some(job => 'output_tail' in job || !job.script || 'requirements' in job)))
+      throw new Error('Compact discovery lost an original or included full detail')
     const inspected = priorCalls.some(call => call.name === 'research_job'
       && ['control', submittedName].includes(JSON.parse(call.arguments).name)
       && JSON.parse(call.arguments).name !== undefined)
+    const compactInspected = priorCalls.some(call => call.name === 'research_job'
+      && JSON.parse(call.arguments).name === submittedName && JSON.parse(call.arguments).details === false)
+    if (compactInspected && priorCalls.at(-1)?.name === 'research_job') {
+      const observed = results.at(-1)
+      if (observed.name !== submittedName || !observed.status || !observed.cost
+          || 'output_tail' in observed || !observed.script || 'requirements' in observed)
+        throw new Error('Named compact observation lost state or returned full detail')
+    }
     const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
     if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
     if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'failure') {
@@ -88,6 +96,8 @@ class FileMock extends LlmAdapter {
       operation = 'job'; args = {}
     } else if (!inspected) {
       operation = 'job'; args = { name: inventory.jobs[0].name }
+    } else if (completed && !compactInspected && !timeoutControl && !accessLoss && !working) {
+      operation = 'job'; args = { name: inventory.jobs[0].name, details: false }
     } else if (!completed) {
       const failure = results.find(r => ['failed', 'stopped', 'interrupted'].includes(r.status))
       if (failure) throw new Error(JSON.stringify(failure))

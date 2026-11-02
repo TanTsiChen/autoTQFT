@@ -266,6 +266,7 @@ class Host:
 
     def allocation_wait(self, host, **details):
         return {**details, 'status': 'research_allocation_expired', 'host': str(host),
+                'inference_attempted': False,
                 'time_allocation': self.time_allocation,
                 'reason': 'No additional work is allocated. Retain original jobs and evidence; '
                           'receive or safely stop accepted work, or explicitly renew this allocation.'}

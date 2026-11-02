@@ -3830,6 +3830,14 @@ that no longer merits completion; numerical accuracy and physical conclusions
 are not changed by time expiry. The command backend does not choose investments.
 
 For an unfinished episode use `--continue-episode` with the explicit extension.
+Expiry retains the episode and stage in the caller result, including when an
+invocation returns pending or a provider retry is waiting. `--continue-research`
+refuses that unfinished episode; renewal does not create a replacement workspace.
+A same-stage admission refusal performs no inference and retains its failure
+count, first failure time and retry deadline, even when that retry is already due.
+Renewing time does not renew exhausted inference retries. A successful delivery
+or transition to another stage keeps its existing retry semantics.
+
 For a completed routing boundary use `--continue-research`. If expiry interrupts
 a multi-check/feedback round, receive the retained stage using its saved task,
 original host and `Host.receive` before routing the resulting decision. This

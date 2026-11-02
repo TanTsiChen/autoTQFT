@@ -360,11 +360,15 @@ adds explicit, renewable admission windows to the existing full-chain caller and
 ordinary command path. Original start/deadline history survives continuation;
 expiry preserves original jobs, evidence and receiving while refusing new work.
 This is separate from native job walltime, numerical scientific judgment and
-first-release acceptance. The 301-test execution selection (14 platform skips),
-161 host/continuation checks, additional admission controls and 29 native DSH
-checks pass, alongside the TypeScript build and common/full-chain development
-gate. Independent review, live-site deployment and actual search benefit remain
-unqualified. The remaining numerical case-210 receiving
+first-release acceptance. Independent review of PR #624 exposed lost pending
+episode identity and lost retry history at expiry. The correction retains the
+complete pending state, rejects fresh-study routing around an unfinished episode,
+and preserves retries when the same stage refuses admission without inference.
+The repair passes 200 caller/routing tests, including the reported compositions,
+and two native DSH renewal/expiry controls; the TypeScript build also passes.
+The unchanged execution path retains its 301-test selection (14 platform skips)
+and prior admission controls. Independent re-review, live-site deployment and
+actual search benefit remain unqualified. The remaining numerical case-210 receiving
 under #622 does not block this caller capability; active frozen searches are
 not changed by its implementation.
 

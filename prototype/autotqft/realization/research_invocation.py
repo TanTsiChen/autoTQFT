@@ -298,17 +298,24 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
                 # A scientific pause may be revisited to receive accepted
                 # work. A provider Retry-After cannot be bypassed for closeout.
                 if previous.get('inference_retry') and time.time() < review_at:
-                    expired_wait = {'status': 'research_allocation_expired',
-                        'host': previous.get('host'), 'pending': previous,
-                        'submit_before': admit_before,
-                        'reason': 'Allocation expired during an inference wait; preserve original work and retry timing.'}
+                    expired_wait = previous
         result = None
         try:
             result = expired_wait or inference_backoff(step(), previous,
                 max_retries=max_inference_retries, max_delay_seconds=max_retry_seconds)
-            if (result.get('status') == 'research_pending' and admit_before is not None
+            if (result.get('status') == 'research_allocation_expired'
+                    and result.get('inference_attempted') is False
+                    and previous.get('status') == 'research_pending'
+                    and result.get('stage') == previous.get('stage')):
+                # A due step may read an existing delivery before refusing
+                # inference. That refusal neither resets nor consumes the
+                # same stage's retry history; renewal restores its pending state.
+                result = {**previous, **result, 'pending': previous}
+            elif (result.get('status') == 'research_pending' and admit_before is not None
                     and time.time() >= admit_before):
-                result = {'status': 'research_allocation_expired', 'host': result.get('host'),
+                # Retain the caller's episode/stage locators at the receiving
+                # boundary as well as its complete pending recovery snapshot.
+                result = {**result, 'status': 'research_allocation_expired',
                           'pending': result, 'submit_before': admit_before,
                           'reason': 'No additional work is allocated; retain originals and explicitly review continuation.'}
         except Exception as exc:

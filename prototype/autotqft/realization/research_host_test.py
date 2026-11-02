@@ -472,6 +472,166 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(json.loads((episode/'episode.json').read_bytes())['history'], [str(first)])
         self.assertEqual(json.loads((episode/'input/question.json').read_bytes()), expired['numerical_research'])
 
+    def test_expired_pending_episode_requires_original_cli_recovery(self):
+        for wait in ('research_pause', 'provider_retry'):
+            with self.subTest(wait=wait):
+                self.stop = False
+                first = self.prepare(wait+'-first')
+                self.assertEqual(self.host.episode(first)['status'], 'feedback_ready')
+                config = self.root/(wait+'-runtime.json')
+                config.write_text(json.dumps(self.runtime))
+                policy = self.root/(wait+'-allocation.json')
+                policy.write_text(json.dumps(dict(started_at=0, deadline=20, previous_deadlines=[])))
+                clock = [10]
+                def sleep(seconds): clock[0] += seconds
+                def pending(program, task, run, **options):
+                    self.assertEqual(program, 'research-files')
+                    run.mkdir(parents=True)
+                    if wait == 'research_pause':
+                        research_host.store(run/'pending.json', dict(
+                            reason='The original calculation remains running.', review_at=1000))
+                        clock[0] = 20
+                        return 0
+                    research_host.store(run/'turn.json', dict(kind='error', code='SERVER',
+                        retryable=True, retry_after_ms=990000))
+                    return 1
+                def cli(start, original, name, launcher, studies=1):
+                    output = self.root/(wait+'-'+name)
+                    args = ['research-host', start, str(original), '--category-root', str(self.category),
+                            '--runtime', str(config), '--output', str(output), '--max-studies', str(studies),
+                            '--time-allocation', str(policy)]
+                    with patch('sys.argv', args), patch('builtins.print'), \
+                         patch.object(research_host.Host, 'launch_native', side_effect=launcher), \
+                         patch.object(research_host.time, 'time', side_effect=lambda: clock[0]), \
+                         patch.object(research_host.time, 'sleep', side_effect=sleep):
+                        code = research_host.main()
+                    return code, json.loads((output/'research/result.json').read_bytes())
+                code, expired = cli('--continue-episode', first, 'expired', pending)
+                self.assertEqual((code, expired['status']), (1, 'research_allocation_expired'))
+                caller = self.root/(wait+'-expired')
+                episode = caller/'research/study-0001'
+                self.assertEqual(expired['pending_episode'].get('episode'), str(episode))
+                self.assertEqual(expired['pending_episode'].get('stage'), 'numerical')
+                self.assertEqual(expired['studies'][0]['episode'], str(episode))
+                original = episode/'hosts/numerical-0001'
+                selection = (episode/'episode.json').read_bytes()
+                grants = (episode/'numerical-0001-grants.json').read_bytes()
+                policy.write_text(json.dumps(dict(started_at=0, deadline=2000, previous_deadlines=[20])))
+                with self.assertRaisesRegex(ValueError, 'original pending episode'):
+                    cli('--continue-research', caller, 'wrong-continuation',
+                        lambda *a, **k: self.fail('Unfinished research must not launch a fresh episode.'))
+                self.assertFalse(list((self.root/(wait+'-wrong-continuation')).rglob('study-*')))
+                self.stop = True
+                resumed = []
+                def deliver(program, task, run, **options):
+                    if program == 'research-files' and run.name.startswith('numerical-'):
+                        resumed.append(run)
+                        self.assertEqual(options['resume'], original)
+                        self.assertEqual(json.loads(task.read_bytes())['workspace'], str(episode/'numerical'))
+                    return self.launch(program, task, run, **options)
+                code, received = cli('--continue-episode', episode, 'received', deliver, studies=0)
+                self.assertEqual((code, received['status']), (0, 'stopped_by_proposer'))
+                self.assertEqual(resumed, [episode/'hosts/numerical-0002'])
+                self.assertEqual((episode/'episode.json').read_bytes(), selection)
+                self.assertEqual((episode/'numerical-0001-grants.json').read_bytes(), grants)
+                self.assertTrue((episode/'numerical-report.json').exists())
+                request = json.loads((self.root/(wait+'-received')/'request.json').read_bytes())
+                self.assertEqual(request['history'], [str(first), str(episode)])
+
+    def test_expiry_preserves_due_worker_retry_and_receives_original_delivery(self):
+        for expired_at, retry_after_ms in ((20, 0), (25, 0), (20, 10000)):
+            for follow in (False, True):
+                with self.subTest(expired_at=expired_at, retry_after_ms=retry_after_ms, follow=follow):
+                    root = self.root/f'worker-{expired_at}-{retry_after_ms}-{follow}'
+                    task = self.root/'task'
+                    clock, workers, launches = [19], [], []
+                    def fail(program, selected, run, **options):
+                        context = options.get('resume')
+                        self.assertEqual(context, launches[-1] if launches else None)
+                        worker = Worker(run, program, lattice_task=selected, lattice_context=context)
+                        self.addCleanup(worker.close)
+                        worker.dispatch('lattice-proposal.write', {
+                            'name': f'note-{len(launches)}.md', 'text': 'Retained research; no phase claim.'})
+                        worker.checkpoint()
+                        workers.append(worker); launches.append(run)
+                        research_host.store(run/'turn.json', dict(kind='error', code='SERVER',
+                            retryable=True, retry_after_ms=retry_after_ms))
+                        return 1
+                    allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+                    host = research_host.Host(launch=fail, time_allocation=allocation)
+                    host.review_seconds = 1
+                    def receive(follow=False):
+                        return host.receive('lattice-proposal', task, root,
+                            lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task),
+                            follow=follow)
+                    with patch.object(research_host.time, 'time', side_effect=lambda: clock[0]):
+                        _, first = receive()
+                        original = (launches[0]/'worker/ledger.json').read_bytes()
+                        clock[0] = expired_at
+                        _, expired = receive(follow)
+                        self.assertEqual(expired['status'], 'research_allocation_expired')
+                        self.assertEqual(expired.get('pending'), first)
+                        self.assertEqual(len(launches), 1)
+                        self.assertEqual(receive(follow)[1], expired)
+                        host.time_allocation = dict(started_at=0, deadline=100, previous_deadlines=[20])
+                        clock[0] += 1
+                        if clock[0] < first['review_at']:
+                            _, waiting = receive()
+                            self.assertEqual(waiting, first)
+                            self.assertEqual(len(launches), 1)
+                            clock[0] = first['review_at']
+                        _, renewed = receive()
+                        self.assertEqual(renewed['inference_retry'], dict(failures=2, first_failed_at=19,
+                            backoff_seconds=first['inference_retry']['backoff_seconds']*2))
+                        self.assertEqual(len(launches), 2)
+                        self.assertEqual((launches[0]/'worker/ledger.json').read_bytes(), original)
+                        # Accepted work can publish a decision after the last
+                        # return. Expiry must still allow the owning reader.
+                        workers[-1].dispatch('lattice-proposal.decide', dict(action='stop',
+                            stop_kind='complete_episode', sources=['inputs/brief.md'],
+                            reason='This transport control is complete; no scientific claim.'))
+                        workers[-1].checkpoint()
+                        clock[0] = 100
+                        delivery, result = receive(follow)
+                        self.assertIsNotNone(delivery)
+                        self.assertEqual(result['status'], 'delivered')
+                        self.assertNotIn('inference_retry', result)
+                        self.assertEqual(len(launches), 2)
+
+    def test_expiry_at_completed_stage_boundary_does_not_carry_old_retries(self):
+        clock, launched = [19], []
+        allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+        def launch(program, task, run, **options):
+            launched.append(run.name)
+            if run.name == 'numerical-0002':
+                return self.launch(program, task, run, **options)
+            run.mkdir(parents=True)
+            research_host.store(run/'turn.json', dict(kind='error', code='SERVER', retryable=True))
+            return 1
+        host = research_host.Host({**self.runtime, 'review_interval_seconds': 1},
+                                  launch=launch, time_allocation=allocation)
+        with patch.object(research_host.time, 'time', side_effect=lambda: clock[0]):
+            episode = host.prepare(self.root/'stage-boundary', self.candidate, None,
+                                   self.category, checks=[self.check])
+            first = host.episode(episode, follow=False)
+            self.assertEqual(first['inference_retry']['failures'], 1)
+            self.assertEqual(first['stage'], 'numerical')
+            clock[0] = 20
+            expired = host.episode(episode)
+            self.assertEqual(expired['status'], 'research_allocation_expired')
+            self.assertEqual(expired['stage'], 'comparison')
+            self.assertNotIn('pending', expired)
+            self.assertNotIn('inference_retry', expired)
+            report = (episode/'numerical-report.json').read_bytes()
+            host.time_allocation = dict(started_at=0, deadline=40, previous_deadlines=[20])
+            clock[0] = 21
+            renewed = host.episode(episode, follow=False)
+            self.assertEqual(renewed['stage'], 'comparison')
+            self.assertEqual(renewed['inference_retry'], dict(failures=1, first_failed_at=21,
+                                                            backoff_seconds=1))
+            self.assertEqual((episode/'numerical-report.json').read_bytes(), report)
+        self.assertEqual(launched, ['numerical-0001', 'numerical-0002', 'comparison-0001'])
+
     def test_standalone_workers_receive_and_reenter_without_file_runtime(self):
         from autotqft.realization import proposal_check_program
 

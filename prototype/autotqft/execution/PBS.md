@@ -844,6 +844,14 @@ incomplete without exposing their contents. Status/cost observation can omit
 log reads with `include_output=False` on `pbs.inspect` or `pbs.inspect_many`.
 The file host's `usage()` takes that path for every authorized original;
 ordinary `job()` observation retains bounded output.
+The selected local `job(names=[...])` adapter likewise retains healthy rows when
+another selected original cannot be read. It returns a partial batch with a
+per-original unavailable diagnostic. Failed workspace authorization exposes no
+request, execution facts or output, and does not authorize mutation or resubmission.
+Selected local reads use `local.inspect(..., include_pool=False)` so an unreadable
+active peer cannot hide a healthy original through aggregate occupation reads.
+The omitted pool view is not zero occupation; ordinary inspection and resource
+admission retain their complete accounting requirements.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost

@@ -322,17 +322,22 @@ def request(directory, name):
         return original
 
 
-def inspect(job):
-    """Return facts, retained exit costs and paths; never load scientific data."""
+def inspect(job, *, include_pool=True):
+    """Read one original; optionally include the shared pool's resource view.
+
+    Original-only result attention must not depend on other jobs' records.
+    Omitted pool facts do not establish spare capacity or relax admission.
+    """
     job = Path(job).resolve()
     pool = job.parent.parent
     request = _read(job/'request.json')
     state = _observation(job)
-    _, occupied = _occupied(pool)
-    allocation = _read(pool/'allocation.json')
     from . import command_cost
-    result = dict(state, request=request, allocation=allocation, occupied=occupied,
+    result = dict(state, request=request,
                   job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
+    if include_pool:
+        _, occupied = _occupied(pool)
+        result.update(allocation=_read(pool/'allocation.json'), occupied=occupied)
     from . import process_usage
     try:
         if observed := process_usage.read(job/'process-usage.json'):

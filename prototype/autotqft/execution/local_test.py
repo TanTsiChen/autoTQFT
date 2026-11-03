@@ -75,6 +75,28 @@ class LocalCommandTest(unittest.TestCase):
         self.complete(again)
         self.assertEqual((self.root/'calls').read_text(), 'x')
 
+    def test_original_only_inspection_survives_an_unreadable_active_peer(self):
+        job = self.submit('original', 'print("completed evidence")')
+        completed = self.complete(job)
+        original = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
+        bad = self.pool/'jobs'/'unreadable'; bad.mkdir()
+        (bad/'state.json').write_text('{')
+        active = self.pool/'active.json'
+        saved = active.read_bytes()
+        active.write_text(json.dumps(['unreadable']))
+        try:
+            result = local.inspect(job, include_pool=False)
+            self.assertEqual(result['status'], 'completed')
+            self.assertEqual(result['cost'], completed['cost'])
+            self.assertNotIn('occupied', result)
+            self.assertNotIn('allocation', result)
+            self.assertEqual({p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}, original)
+            # The ordinary resource view still refuses unavailable accounting.
+            with self.assertRaises(ValueError):
+                local.inspect(job)
+        finally:
+            active.write_bytes(saved)
+
     def test_expired_admission_preserves_original_command_and_diagnostics(self):
         from autotqft.execution.grants import AdmissionExpired
         command = [sys.executable, '-c', 'print("original")']

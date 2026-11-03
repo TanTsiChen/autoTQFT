@@ -41,6 +41,25 @@ QUESTION = {
 }
 
 
+def _observe_jobs(grants, lifetime):
+    """Private entry for one disposable file-owner read in its own process group."""
+    import runpy
+    import threading
+
+    os.set_inheritable(lifetime, False)
+    def caller_closed():
+        try:
+            while os.read(lifetime, 1):
+                pass
+        finally:
+            # Only the caller owns the pipe's write end. Its loss must not
+            # leave an observation alive after the query deadline disappears.
+            os.killpg(os.getpgrp(), signal.SIGKILL)
+    threading.Thread(target=caller_closed, daemon=True).start()
+    sys.argv = [str(REPO / 'integrations/dsh/research_files.py'), grants]
+    runpy.run_path(sys.argv[0], run_name='__main__')
+
+
 def store(path, value):
     """Publish a complete immutable record; failed writes leave no commitment."""
     path = Path(path)
@@ -357,26 +376,37 @@ class Host:
     def review_jobs(self, grants, names, timeout):
         """Bound one read-only pull; its failure says nothing about original work.
 
-        Kill only this observation's local process group on interruption/timeout.
+        End only this observation's local group on caller loss or query timeout.
         Accepted C commands have their own lifetime. Ordinary file operations,
         especially submissions, do not acquire this background-query deadline.
         """
         environment = {key: os.environ[key] for key in ('PATH', 'SSH_AUTH_SOCK') if key in os.environ}
         environment.update(PYTHONPATH=str(REPO / 'prototype'), PYTHONDONTWRITEBYTECODE='1')
-        with subprocess.Popen([sys.executable, '-B', str(REPO / 'integrations/dsh/research_files.py'),
-                               str(grants)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, text=True, env=environment,
-                              start_new_session=True) as process:
-            try:
-                stdout, stderr = process.communicate(json.dumps({'operation': 'job',
-                    'arguments': {'names': names, 'details': False}}), timeout=timeout)
-            except BaseException:
+        lifetime, owner = os.pipe()
+        process, completed = None, False
+        try:
+            process = subprocess.Popen([sys.executable, '-B', '-c',
+                'import sys; from autotqft.realization.research_host import _observe_jobs; '
+                '_observe_jobs(sys.argv[1], int(sys.argv[2]))', str(grants), str(lifetime)],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, env=environment, start_new_session=True, pass_fds=(lifetime,))
+            os.close(lifetime)
+            lifetime = None
+            stdout, stderr = process.communicate(json.dumps({'operation': 'job',
+                'arguments': {'names': names, 'details': False}}), timeout=timeout)
+            completed = True
+        finally:
+            # This also fences a child created before Popen returns its handle.
+            # Process exit closes owner even when Python cannot run this finally.
+            os.close(owner)
+            if lifetime is not None:
+                os.close(lifetime)
+            if process is not None and not completed:
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 process.communicate()
-                raise
         answer = json.loads(stdout)
         if not isinstance(answer, dict):
             raise ValueError('File owner returned no observation envelope.')

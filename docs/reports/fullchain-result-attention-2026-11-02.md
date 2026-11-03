@@ -49,7 +49,7 @@ measurement, not a bound for every possible retained category.
 
 ## Qualification
 
-Affected checks passed:
+Before independent review, the following affected checks passed:
 
 - Research host: 94 tests across its unchanged controls and seven new early
   attention controls; invocation caller: 34 tests.
@@ -75,6 +75,53 @@ numerical native session before its selected 120-second review time, preserving
 the original question. Its role choices are scripted transport controls, not
 autonomous scientific acceptance. The unchanged base fails the added completion
 control because the selected-job pause is not propagated.
+
+## Review correction
+
+Independent reviews of `cb118f7950abf3b195b5cb556bab41cd7d398957` identified two
+defects under #634. The local mixed-batch defect appears in both reviews; it is
+one issue, not two independent failures.
+
+The local selected batch previously promoted one unreadable original into a
+whole-query exception. Actual file-owner and Host controls reproduced missed
+early receiving with either a malformed request or a malformed state beside a
+completed command. The correction preserves healthy observations alongside
+per-original unavailable diagnostics. Unreadable and foreign requests expose
+no execution facts or output; they authorize neither mutation nor replacement.
+Single-name recovery and command-control paths keep their existing behavior.
+
+A composed review found the same coupling one level deeper: `local.inspect`
+also read aggregate occupation, so an unreadable active peer still hid a
+healthy original. Selected attention now uses optional original-only inspection
+from the shared executor. It retains the original status and cost while omitting
+the pool resource view. Default inspection and resource admission remain
+unchanged; unavailable accounting is never reported as zero occupation.
+
+The second defect was a lifetime mismatch. Default SIGTERM bypassed Python
+exception cleanup, leaving the detached read and its transport without their
+query deadline owner. Each disposable observer now reads one lifetime pipe
+whose write end belongs only to its caller. Closure ends that local observation
+group even when Python cleanup cannot run. This uses the same observation
+process, with no permanent monitor or process-global signal handler. Query
+timeouts, accepted-command lifetimes and scientific review times remain separate.
+
+Added actual-process controls cover SIGTERM from a normal and threaded caller,
+SIGINT, forced caller loss and interruption before the created process handle
+is returned. Accepted original computation continues. Mixed-result receiving
+uses the actual file-owner subprocess and the same native context; the original
+pause remains byte-identical and the original command executes once. Malformed,
+missing and wrong-shaped records, foreign requests and active-peer coupling are
+covered separately. Fourteen focused controls pass after the composed repair.
+
+Final affected-path validation ran 390 local-execution, caller, host, file-owner,
+PBS-adapter and remote-control tests: 379 passed and 11 platform/optional-runtime
+controls were skipped. All 16 native continuation tests and all 80 selected
+full-chain gate checks passed. The unchanged TypeScript sources retain the
+earlier build/surface qualification; the native receiving path was exercised
+again with the repaired Python owner. Implementation review covered original
+identity, workspace authorization, aggregate-resource nonclaims, process-start
+handoff, caller termination and ordinary deadline preservation. These checks
+do not establish live scientific adoption or unexercised platform behavior.
 
 ## Remaining acceptance
 

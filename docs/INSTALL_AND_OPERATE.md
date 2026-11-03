@@ -3667,14 +3667,20 @@ that finished between its last observation and committing the pause.
 These observations use fresh, independent requests to the existing file owner;
 they do not require remote push, a callback listener or a continuously connected
 SSH session. A lost reply, stalled pull or unavailable per-job observation
-preserves the original commands and scientific deadline. Pending records retain
+preserves the original commands and scientific deadline. Selected local batches
+retain readable results alongside per-original unavailable diagnostics; an
+unreadable or foreign request exposes no execution details. Pending records retain
 the latest observation/diagnostic and the next `observe_at`; the same caller
 retries without model turns. A validated result can be received after reconnecting.
 The original timed scientific review remains due even without a result change.
 Provider retry waits and explicit interruption retain their separate authority;
 completion attention never bypasses them. The background-query timeout applies
 only to this disposable read, not submissions, other file operations or accepted
-calculations. Stop only its local observer process group on query timeout.
+calculations. Query timeout or loss of the caller ends only the local observer
+process group. Each disposable observer holds the read end of a lifetime pipe;
+the caller alone holds its write end. Closing that end, including automatic
+closure on caller termination, ends the observation without changing signal
+handlers or stopping accepted commands. No additional persistent monitor runs.
 Adoption requires this interface on both the calling source and the selected
 file-owner source. Move an existing inquiry at a safe role boundary using the
 normal source/transport handoff, preserving its native context and original

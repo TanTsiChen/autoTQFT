@@ -394,8 +394,19 @@ class Files:
                     n in {'', '.', '..'} or '/' in n or '\0' in n for n in names)):
                 raise ValueError('Select a nonempty list of original execution names.')
             names = list(dict.fromkeys(names))
-            result = (self.pbs_job(None, names=names, include_output=False) if self.pbs is not None
-                      else {'jobs': [self._local_job(n, include_output=False) for n in names]})
+            if self.pbs is not None:
+                result = self.pbs_job(None, names=names, include_output=False)
+            else:
+                result = {'jobs': []}
+                for original in names:
+                    try:
+                        row = self._local_job(original, include_output=False, include_pool=False)
+                    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                        # A failed read or authorization never exposes a partial
+                        # original, and never discards other readable originals.
+                        row = control_unavailable(original, 'inspect', error)
+                        result['status'] = 'partial'
+                    result['jobs'].append(row)
         else:
             result = self._job(name, stop=stop, destination=destination, include_output=detailed)
         if detailed:
@@ -451,7 +462,7 @@ class Files:
             return {'jobs': jobs}
         return self._local_job(name, stop=stop, include_output=include_output)
 
-    def _local_job(self, name, *, stop=False, include_output=True):
+    def _local_job(self, name, *, stop=False, include_output=True, include_pool=True):
         from autotqft.execution import local
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
@@ -463,7 +474,7 @@ class Files:
             raise ValueError('Job belongs to another research workspace.')
         if stop:
             local.stop(job)
-        facts = local.inspect(job)
+        facts = local.inspect(job, include_pool=include_pool)
         request = facts.pop('request')
         facts['name'] = name
         facts['requirements'] = {key: request[key] for key in ('memory_bytes', 'threads')}

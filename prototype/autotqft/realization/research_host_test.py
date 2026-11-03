@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -263,6 +264,14 @@ class WorkerStartupRecoveryTest(unittest.TestCase):
 class EarlyResultReviewTest(unittest.TestCase):
     """Real original commands and file-owner reads, with scripted research decisions."""
 
+    @staticmethod
+    def process_alive(pid):
+        import psutil
+        try:
+            return psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+        except psutil.NoSuchProcess:
+            return False
+
     def setUp(self):
         from autotqft.execution import local
         temporary = tempfile.TemporaryDirectory()
@@ -277,12 +286,13 @@ class EarlyResultReviewTest(unittest.TestCase):
         self.host = research_host.Host(self.runtime, launch=self.launch)
         self.state = self.root/'continuation.json'
         self.deadline = time.time()+120
+        self.selected_jobs = ['original']
 
     def launch(self, program, grants, run, **options):
         self.launches.append((run, options))
         if len(self.launches) == 1:
             research_host.store(run/'pending.json', {'review_at': self.deadline,
-                'review_jobs': ['original'], 'reason': 'The selected result permits a useful decision.'})
+                'review_jobs': self.selected_jobs, 'reason': 'The selected result permits a useful decision.'})
         else:
             self.assertEqual(options['resume'], self.launches[0][0])
             self.assertIn('finished before the saved review time', options['prompt'])
@@ -345,6 +355,37 @@ class EarlyResultReviewTest(unittest.TestCase):
         self.assertEqual(received['status'], 'delivered')
         self.assertEqual(len(self.launches), 2)
         self.assertIn('failed', self.launches[-1][1]['prompt'])
+
+    def mixed_originals(self, filename):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command()
+        self.selected_jobs = ['unreadable', 'original']
+        invocation.supervise(self.step, self.state, follow=False)
+        original_pause = self.launches[0][0]/'pending.json'
+        saved = original_pause.read_bytes()
+        self.complete(job)
+        bad = self.pool/'jobs'/'unreadable'; bad.mkdir()
+        for name in ('request.json', 'state.json'):
+            (bad/name).write_bytes((job/name).read_bytes())
+        (bad/filename).write_text('{')
+        active = self.pool/'active.json'
+        saved_active = active.read_bytes()
+        self.addCleanup(active.write_bytes, saved_active)
+        active.write_text(json.dumps(['unreadable']))
+        # Actual file-owner CLI and receiving; no mocked batch response.
+        received = invocation.supervise(self.step, self.state, follow=False)
+        self.assertEqual(received['status'], 'delivered')
+        self.assertEqual(len(self.launches), 2)
+        self.assertEqual(original_pause.read_bytes(), saved)
+        self.assertEqual((self.workspace/'executions').read_text(), 'once')
+        self.assertEqual((bad/filename).read_text(), '{')
+        self.assertEqual({p.name for p in (self.pool/'jobs').iterdir()}, {'original', 'unreadable'})
+
+    def test_completed_original_is_received_alongside_an_unreadable_request(self):
+        self.mixed_originals('request.json')
+
+    def test_completed_original_is_received_alongside_an_unreadable_state(self):
+        self.mixed_originals('state.json')
 
     def test_unavailable_or_partial_observations_do_not_invoke_or_lose_original(self):
         from autotqft.realization import research_invocation as invocation
@@ -427,13 +468,82 @@ class EarlyResultReviewTest(unittest.TestCase):
             self.host.review_jobs(config, ['original'], .4)
         self.assertLess(time.monotonic()-started, 3)
         self.assertTrue(marker.exists())
-        import psutil
         child = int(marker.read_text())
         until = time.monotonic()+2
-        while psutil.pid_exists(child) and psutil.Process(child).status() != psutil.STATUS_ZOMBIE and time.monotonic() < until:
+        while self.process_alive(child) and time.monotonic() < until:
             time.sleep(.01)
-        self.assertTrue(not psutil.pid_exists(child) or psutil.Process(child).status() == psutil.STATUS_ZOMBIE)
+        self.assertFalse(self.process_alive(child))
         self.assertEqual(local.inspect(job)['status'], 'running')
+        self.complete(job)
+
+    def test_interruption_before_observer_handle_return_closes_its_lifetime(self):
+        created = []
+        popen = subprocess.Popen
+        grants = self.root/'owner.json'
+        grants.write_text(json.dumps({**self.runtime, 'workspace': str(self.workspace)}))
+        def interrupted(*args, **kwargs):
+            created.append(popen(*args, **kwargs))
+            raise KeyboardInterrupt
+        try:
+            with patch.object(research_host.subprocess, 'Popen', side_effect=interrupted), \
+                    self.assertRaises(KeyboardInterrupt):
+                self.host.review_jobs(grants, ['original'], 1)
+            process, = created
+            # Keep its stdin open: only the observation lifetime closure can
+            # finish this child while it waits for the never-published request.
+            process.wait(timeout=3)
+            self.assertEqual(process.returncode, -signal.SIGKILL)
+        finally:
+            for process in created:
+                if process.poll() is None:
+                    os.killpg(process.pid, signal.SIGKILL)
+                process.communicate(timeout=3)
+
+    def test_caller_loss_cleans_observation_groups_without_stopping_original(self):
+        from autotqft.execution import local
+        job = self.command()
+        transport = self.root/'stalled.py'
+        marker = self.root/'observer.json'
+        transport.write_text('import json,os,pathlib,subprocess,sys,time\n'
+            "child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)'])\n"
+            f'pathlib.Path({str(marker)!r}).write_text(json.dumps(dict(observer=os.getppid(),'
+            'transport=os.getpid(),group=os.getpgrp(),child=child.pid)))\n'
+            'time.sleep(30)\n')
+        config = self.root/'remote.json'
+        config.write_text(json.dumps({**self.runtime, 'workspace': str(self.workspace),
+            'remote': {'command': [sys.executable, str(transport)]}}))
+        for signum, threaded in ((signal.SIGTERM, False), (signal.SIGTERM, True),
+                                 (signal.SIGINT, False), (signal.SIGKILL, False)):
+            with self.subTest(signum=signum, threaded=threaded):
+                marker.unlink(missing_ok=True)
+                code = ('import threading\nfrom autotqft.realization.research_host import Host\n'
+                        f'def observe(): Host({self.runtime!r}).review_jobs({str(config)!r},["original"],1.0)\n')
+                code += ('worker=threading.Thread(target=observe);worker.start();worker.join()\n'
+                         if threaded else 'observe()\n')
+                caller = subprocess.Popen([sys.executable, '-B', '-c', code],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+                owned = None
+                try:
+                    limit = time.monotonic()+5
+                    while not marker.exists() and caller.poll() is None and time.monotonic()<limit:
+                        time.sleep(.01)
+                    self.assertTrue(marker.exists())
+                    owned = json.loads(marker.read_text())
+                    self.assertNotIn(owned['group'], (os.getpgrp(), caller.pid))
+                    caller.send_signal(signum)
+                    caller.communicate(timeout=3)
+                    self.assertEqual(caller.returncode, -signum)
+                    limit = time.monotonic()+1.25
+                    while any(self.process_alive(owned[n]) for n in ('observer','transport','child')) and time.monotonic()<limit:
+                        time.sleep(.01)
+                    self.assertFalse(any(self.process_alive(owned[n]) for n in ('observer','transport','child')))
+                    self.assertEqual(local.inspect(job)['status'], 'running')
+                finally:
+                    if owned is not None:
+                        try: os.killpg(owned['group'], signal.SIGKILL)
+                        except ProcessLookupError: pass
+                    if caller.poll() is None: caller.kill()
+                    caller.communicate(timeout=3)
         self.complete(job)
 
     def test_pull_timeout_does_not_postpone_the_original_scientific_review(self):

@@ -692,8 +692,13 @@ class FileResearchTest(unittest.TestCase):
         result = self.files.job(names=['selected', 'selected'])
         self.assertEqual([r['name'] for r in result['jobs']], ['selected'])
         self.assertNotIn('output_tail', result['jobs'][0])
-        with self.assertRaisesRegex(ValueError, 'another research workspace'):
-            self.files.job(names=['foreign'])
+        refused = self.files.job(names=['selected', 'foreign'])
+        self.assertEqual(refused['status'], 'partial')
+        self.assertEqual(refused['jobs'][0]['status'], 'completed')
+        self.assertEqual(refused['jobs'][1]['status'], 'observation_unavailable')
+        self.assertIn('another research workspace', refused['jobs'][1]['control_error']['message'])
+        self.assertNotIn('script', refused['jobs'][1])
+        self.assertNotIn('cost', refused['jobs'][1])
         for options in ({'stop': True}, {'name': 'selected'}, {'destination': 'any'}):
             with self.assertRaises(ValueError):
                 self.files.job(names=['selected'], **options)
@@ -707,6 +712,39 @@ class FileResearchTest(unittest.TestCase):
         for names in ('selected', [None], ['../outside']):
             with self.assertRaises(ValueError):
                 self.files.pause('Receive original', review_jobs=names)
+
+    def test_selected_local_reads_isolate_bad_records_without_losing_valid_rows(self):
+        healthy = self.pool/'jobs'/'healthy'; healthy.mkdir()
+        request = json.dumps(dict(cwd=str(self.workspace), command=[sys.executable, 'original.py'],
+                                  memory_bytes=1024, threads=1))
+        state = json.dumps({'status': 'completed'})
+        (healthy/'request.json').write_text(request)
+        (healthy/'state.json').write_text(state)
+        bad = self.pool/'jobs'/'unreadable'; bad.mkdir()
+        (self.pool/'active.json').write_text(json.dumps(['unreadable']))
+        for filename in ('request.json', 'state.json'):
+            for content in ('{', '[]', 'null', '{}', None):
+                with self.subTest(filename=filename, content=content):
+                    (bad/'request.json').write_text(request)
+                    (bad/'state.json').write_text(state)
+                    path = bad/filename
+                    if content is None:
+                        path.unlink()
+                    else:
+                        path.write_text(content)
+                    result = self.files.job(names=['unreadable', 'healthy', 'absent'])
+                    self.assertEqual(result['status'], 'partial')
+                    rows = {row['name']: row for row in result['jobs']}
+                    self.assertEqual(rows['healthy']['status'], 'completed')
+                    self.assertNotIn('occupied', rows['healthy'])
+                    self.assertNotIn('allocation', rows['healthy'])
+                    for name in ('unreadable', 'absent'):
+                        self.assertEqual(rows[name]['status'], 'observation_unavailable')
+                        self.assertIn('error_type', rows[name]['control_error'])
+                        self.assertNotIn('script', rows[name])
+                        self.assertNotIn('cost', rows[name])
+                    self.assertEqual((healthy/'request.json').read_text(), request)
+                    self.assertEqual((healthy/'state.json').read_text(), state)
 
     def test_fresh_report_delivery_does_not_need_a_producer(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')

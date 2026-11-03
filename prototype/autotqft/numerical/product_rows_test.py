@@ -1,6 +1,7 @@
 """Explicit-support rows against physical matrices and unchanged NumPy action."""
 
 from copy import deepcopy
+from itertools import product
 import importlib.util
 import math
 import sys
@@ -40,6 +41,106 @@ def strides(dimensions):
 
 @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
 class CompiledProducts(unittest.TestCase):
+    def test_fused_supports_preserve_mixed_dimensions_and_complex_columns(self):
+        rng = np.random.default_rng(632)
+        dimensions = [2, 3, 4]
+        indices = np.arange(math.prod(dimensions), dtype=np.int64)
+        for dtype in (np.float64, np.complex128):
+            products = []
+            expected = np.zeros((len(indices),)*2, dtype=dtype)
+            # Independent tensor products include overlapping, unsorted and
+            # disconnected supports, plus a constant and an onsite term.
+            for i in range(24):
+                axes = [2, 0] if i < 20 else [1]
+                local = []
+                for axis in axes:
+                    d = dimensions[axis]
+                    m = rng.normal(size=(d, d)).astype(dtype)
+                    if dtype == np.complex128:
+                        m += 1j*rng.normal(size=(d, d))
+                    m[0] = 0
+                    local.append((axis, m))
+                coefficient = 1/(i+1)
+                products.append((coefficient, tuple(local)))
+                matrices = dict(local)
+                matrix = np.array([[coefficient]], dtype=dtype)
+                for axis, d in enumerate(dimensions):
+                    matrix = np.kron(matrix, matrices.get(axis, np.eye(d)))
+                expected += matrix
+            products.append((0.25, ()))
+            expected += 0.25*np.eye(len(indices))
+            rows = row_products(products)
+            self.assertIsNotNone(product_rows._block_tables(rows, strides(dimensions), dtype))
+            action = product_rows.compile_action(rows, indices, strides(dimensions), dtype)
+            values = rng.normal(size=(len(indices), 6))+1j*rng.normal(size=(len(indices), 6))
+            before = values.copy()
+            np.testing.assert_allclose(action(values[:, ::2]), expected@values[:, ::2],
+                                       atol=3e-13, rtol=0)
+            np.testing.assert_array_equal(values, before)
+            with patch.object(product_rows, '_block_tables', return_value=None):
+                plain = product_rows.compile_action(rows, indices, strides(dimensions), dtype)
+            np.testing.assert_allclose(action(values), plain(values), atol=3e-13, rtol=0)
+
+    def test_fusion_keeps_tiny_couplings_exact_cancellation_and_constant_terms(self):
+        maximum = np.iinfo(np.int64).max
+        indices = np.array([0, 1, 2**40, 2**40+1, maximum-1, maximum], np.int64)
+        tiny = np.array([[0., 1e-18], [1e-18, 0.]])
+        products = [(1., ((0, tiny),))]*20 + [(0.25, ())]
+        action = product_rows.compile_action(row_products(products), indices, [1], np.float64)
+        result = action(np.eye(len(indices)))
+        self.assertGreater(result[0, 1], 0.)
+        np.testing.assert_allclose(result[[0,2,4],[1,3,5]], 20e-18, atol=0, rtol=1e-15)
+        np.testing.assert_array_equal(np.diag(result), np.full(len(indices), .25))
+        cancelled = [(sign, ((0, tiny),)) for _ in range(10) for sign in (1., -1.)]
+        action = product_rows.compile_action(row_products(cancelled), indices, [1], np.float64)
+        np.testing.assert_array_equal(action(np.ones((len(indices), 2))), np.zeros((len(indices), 2)))
+        constant = product_rows.compile_action(row_products([(0.5, ())]*20),
+                                               np.array([maximum]), [], np.float64)
+        np.testing.assert_array_equal(constant(np.array([[2.,3.]])), [[20.,30.]])
+
+    def test_fused_fermionic_momentum_action_and_physical_sector(self):
+        h = Hamiltonian(interpret(periodic('spinful_fermion', 4, complex_hopping=True)))
+        space = h.translations([0], charges=[[0,1,1,2]]*4, target=[3])
+        physical = reference(h.model)[np.ix_(space.indices, space.indices)]
+        # An equivalent deliberately redundant factorization exercises fusion
+        # without changing the independently constructed graded operator.
+        products = [(c/32, f) for c, f in space._terms for _ in range(32)]
+        self.assertIsNotNone(product_rows._block_tables(products, space._strides, np.complex128))
+        whole = product_rows.compile_action(products, space.indices, space._strides, np.complex128)
+        np.testing.assert_allclose(whole(np.eye(len(space.indices))), physical, atol=5e-13, rtol=0)
+        for k in range(4):
+            _, q = space.sector([k])
+            eye = np.eye(len(q.sizes), dtype=np.complex128)
+            Q = q.expand(eye)
+            action = product_rows.compile_action(products, space.indices, space._strides,
+                                                 np.complex128, coordinates=q)
+            np.testing.assert_allclose(action(eye), Q.conj().T@physical@Q, atol=5e-13, rtol=0)
+
+    def test_wide_support_falls_back_without_building_local_dense_blocks(self):
+        dimensions = [2]*17
+        products = [(0.25, tuple((i, np.eye(2)) for i in range(17)))]*20
+        rows = row_products(products)
+        self.assertIsNone(product_rows._block_tables(rows, strides(dimensions), np.float64))
+        action = product_rows.compile_action(rows, np.array([0,1]), strides(dimensions), np.float64)
+        np.testing.assert_array_equal(action(np.eye(2)), 5*np.eye(2))
+
+    def test_fused_complex_factors_preserve_proved_real_public_action(self):
+        doc = chain('spin_one', 7)
+        doc['terms'] = [{'id': f'square{i}', 'domain': 'bonds', 'coefficient': 1,
+                         'operators': [['q', a, 'a'], ['q', a, 'b'],
+                                       ['q', b, 'a'], ['q', b, 'b']]}
+                        for i, (a, b) in enumerate(product('xyz', repeat=2))]
+        h = Hamiltonian(interpret(doc))
+        with patch.object(product_rows, '_compile_blocks', wraps=product_rows._compile_blocks) as dispatch, \
+             patch.object(product_rows, '_blocks_compiled', None):
+            action, rows = h.sector([[0, 0, 0]]*7, [0])
+            dispatch.assert_called_once()
+            self.assertEqual(action.dtype, np.dtype('float64'))
+            values = np.random.default_rng(77).normal(size=(len(rows), 3))
+            actual = action@values
+        self.assertEqual(actual.dtype, np.dtype('float64'))
+        np.testing.assert_allclose(actual, h.action()@values, atol=2e-13, rtol=0)
+
     def test_sparse_int64_endpoints_and_local_transitions(self):
         # A two-level local operator with widely separated spectator labels.
         # The last transition reaches int64's maximum; no ambient array fits.

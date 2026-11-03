@@ -1,0 +1,153 @@
+Repeated local ED actions and momentum composition: numerical qualification
+2026-11-03; issue #632
+
+Outcome and boundary
+
+The existing MomentumBasis expansion/compression already composes a qualified
+physical LinearOperator with SciPy's Q.H @ A @ Q. No missing mathematical
+interface was reproduced. H37 nevertheless exposes substantial repeated work:
+many local products on the same small support are evaluated separately at every
+physical/momentum row. The candidate combines these local products once in the
+existing optional compiled action. It improves both selected-charge and direct
+momentum actions without changing their interfaces or the eigensolver.
+
+This is tool qualification, not an autonomous research trial. The original H37
+inquiry answered a broader mechanism question and was not refused a momentum
+job. Neither incorrect stopping nor instruction causation follows from the
+external expert's richer plot. The remaining #632 decision controls must test
+whether the agent selects scientifically useful work, including justified stops.
+They must not require a complete spectrum, preset rank or desired phase.
+
+Implementation
+
+Owner: prototype/autotqft/numerical/product_rows.py. It groups identical local
+supports, sums their double-precision matrices, and uses SciPy CSR for the local
+rows. Only exact zeros disappear; there is no dropped-entry tolerance. A local
+block has at most its dimension many destinations per row, so fusion is selected
+only when some support has more product terms than that bound. Dense temporary
+local matrices are bounded to 65,536 entries (1 MiB for complex128); larger
+supports and unsafe int64 offset ranges retain the previous product path.
+This representation choice does not omit physical terms or restrict a solve.
+
+The representation remains local: no ambient Hamiltonian, many-body transition
+table, new eigensolver, symmetry verifier, scheduler or agent parameter is added.
+Existing charge and translation construction proves the selected support;
+existing physical coordinates, fermionic signs and dtype boundaries are reused.
+Binary fixed-population ranking and unavailable-Numba fallbacks remain intact.
+The existing ED operations note documents optional native SciPy composition.
+
+The frozen implementation has SHA-256:
+b9f8bf50e31227d56c4a5cbd0b6243a4612528b72eed6c01e3368ffdd2b608f4
+The baseline is ae8c547aefc68de657c2cda13501a3ce97c23663. Receiving on main
+899d86d59 preserves the tested numerical implementation exactly. Later receiving
+adds an additional public real-arithmetic control, documentation and observations.
+
+Correctness controls
+
+114 distinct affected tests pass when native real and complex PETSc operations
+run in their required separate processes. The first combined run had 112/113
+passes and one native scalar-build conflict; all 26 translation tests pass in a
+fresh process. The additional fused-real-action test also passes. Do not describe
+the mixed-runtime invocation itself as passing.
+
+Controls cover independent tensor-product matrices, real/complex arithmetic,
+mixed local dimensions, unsorted/disconnected supports, zero rows, scalar shifts,
+exact cancellation, noncontiguous complex right-hand sides, tiny 1e-18 couplings,
+int64 endpoints, long-support fallback and graded fermionic momentum blocks.
+A public spin-one biquadratic action with complex local factors remains real
+float64 after the existing real-Hamiltonian proof. Original public action,
+translation, state retention and solve/measurement controls remain passing.
+
+During development, the expanded tests caught an unreleased candidate regression:
+a local-factor column variable shadowed momentum coordinates in the fallback
+closure. It was corrected before freezing the compute-site candidate; this is
+not an existing main-branch defect or a scientific finding about H37.
+
+Two complete small controls additionally check every momentum block and compare
+the union of the fused blocks' full spectra with the original physical action:
+
+* H37, 3-by-3 torus, computational weight [16,1]: 81 physical rows, nine momentum
+  blocks of dimension 9. Maximum block action difference is 8.75e-14 in Frobenius
+  norm; complete-spectrum difference is 2.03e-13. Physical translation labels
+  and closure are checked with independently constructed coordinate permutations.
+* A five-site periodic interacting spin-one transfer control, total doubled Sz
+  zero: 51 physical rows, all five momentum blocks. Its full-spectrum and block
+  comparisons are retained in the accompanying JSON.
+
+These small weights are method controls, not assertions about global ground
+sectors or topological degeneracy. The original H37 experimental fusion is an
+additional comparison only; its dropped-entry threshold is not adopted.
+
+Matched compute-site comparisons
+
+Seven sequential commands completed in one PBS allocation, with 8 computation
+threads, MKL and a 4 GiB request. Baseline and candidate use separate processes
+and frozen sources. Complete command time includes Hamiltonian and coordinate
+construction, first calls, steady calls and comparison/receiving. Timings are
+observations of this workload, not universal speedup estimates. Steady times
+below are medians of three warmed calls for one right-hand side.
+
+Workload                         Baseline             Candidate
+H37 balanced weight [6,6]
+  Physical rows / k=(0,0) rows   352,128 / 39,144      unchanged
+  Steady action                 0.79124 s             0.05422 s
+  Whole comparison command      34.6529 s             29.1293 s
+  Process peak RSS               681,758,720 B         683,171,840 B
+  Relative action difference                          2.8895e-15
+
+H37 weight [12,3], k=(0,0)
+  Physical rows / momentum rows 18,648 / 2,080         unchanged
+  Three-state GD solve           7.6156 s              1.4704 s
+  Whole comparison command      32.9721 s             26.7116 s
+  Process peak RSS               683,466,752 B         683,048,960 B
+  Maximum energy difference                           1.244e-14
+  Largest original-action residual                    8.517e-9
+
+The requested absolute residual is 1e-8. All three pairs return and satisfy it.
+These are states in the explicit [12,3] weight block, not the original H37 global
+ground-energy result. The k=(0,0) dimension is 2,080, obtained from actual orbits;
+dividing the physical dimension by nine would give the incorrect value 2,072.
+
+Independent 11-site spin-one biquadratic transfer
+  Physical rows / k=0 rows      25,653 / 2,333         unchanged
+  Steady action                 0.000916 s            0.000336 s
+  Whole comparison command      0.3805 s              0.3777 s
+  Process peak RSS               241,991,680 B         244,776,960 B
+  Relative action difference                          3.903e-16
+
+This transfer has a faster repeated action but negligible whole-command benefit
+at this size. Its interaction adds 0.4 (Si dot Sj)^2 to the complex-hopping spin-one
+periodic control in translations_test.periodic. The action improvement is general;
+the timing gain depends on how much of the research cost is repeated application.
+
+Existing SciPy composition also passes for the [12,3] block: relative action
+difference 3.50e-15, maximum original-action residual 8.52e-9, solve 2.5919 s.
+Here its complete command costs 40.8042 s, including 11.4621 s to construct the
+additional physical action. Direct fused momentum application avoids expanding
+each vector to 18,648 rows. When an external action is already available, its
+sunk construction cost differs; choose on the actual complete path.
+
+The H37 physical input used J=1, B=-0.2, K=-0.7 and G=0.5 on its valid 3-by-3
+torus. Its retained model bytes have SHA-256:
+9acf8e03a4747b92113a7b5315ce8a4e5a0c01e05f2f29f9229655c9bad75fd9
+Benchmark script hashes, individual timings, solver diagnostics, returned energies
+and small-control errors are in numerical-local-support-action-2026-11-03.json.
+The seven original commands exited zero; no eigenvector/MPS archive was exported.
+
+Reproduction and remaining work
+
+Run the product_rows_test, hamiltonian_test, translations_test and solving_test
+modules separately with the qualified NumPy/SciPy/Numba and matching PETSc/SLEPc
+builds. The new tests contain independent small physical references; no private
+H37 input is needed for those controls. Compute comparisons use the frozen source
+and original physical input identified above, with ordinary public Hamiltonian
+sector/translation calls, ed.solve(method='gd', count=3, seed=21) and existing
+MomentumBasis/SciPy composition. Their JSON does not claim replay independence
+from the underlying Hamiltonian input or automatic whole-spectrum coverage.
+
+Independent review and actual agent method-selection qualification remain open.
+Next controls under #632 cover a requested window dominated by a repeated
+excitation multiplet, consequential unresolved symmetry coverage and sufficient
+evidence for stopping or useful geometry growth. Supply no expected phase,
+state count, symmetry label or required next algorithm. Do not change currently
+running full-chain inquiries, their credentials, ownership or scientific inputs.

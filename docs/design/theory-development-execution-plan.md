@@ -33,6 +33,10 @@ Optional scalar `identify(validation_ordinal, seconds)` reads that original
 proof; a stopped identity run is retried without construction or verification.
 The mathematical TQFT producer takes data and necessary witnesses directly;
 the downstream category-view join belongs to the consumer adapter.
+The optional [category-level qualification](categorical-refinement-profiles.md#category-level-topological-qualification)
+additionally derives supported structures from an original verified category;
+it does not require a caller-selected profile. Its theory producer (#637) and
+downstream interpretation receiving (#638) are separate implementation units.
 Historical archive nesting is translated only at `evidence.category.read`,
 not reproduced in current mathematical products.
 

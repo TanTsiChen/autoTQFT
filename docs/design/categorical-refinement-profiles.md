@@ -93,6 +93,55 @@ This supplement changes none of those interfaces or their physical claims. Theor
 co-reviews the mathematical join; full-chain owns downstream receiving. See the
 [direct operation](../INSTALL_AND_OPERATE.md#optional-category-properties).
 
+## Category-level topological qualification
+
+[#637](https://github.com/TanTsiChen/autoTQFT/issues/637) is a distinct operation:
+given an original positive complete NF/NFR proof, determine supported 2+1D
+topological interpretations without asking the caller to choose a profile or
+guess all extra witnesses. `evidence.tqft.qualify(root)` reads that proof;
+`verification.qualification` calls the existing exact mathematical owners.
+The operation returns a derived report, not an editable proof supplement, a
+replacement category, another DB or a mandatory acceptance gate.
+
+The first implementation decides spherical-structure existence on the fixed
+NF using the full pivotal operators and [Bartlett's Theorem 5.4](https://arxiv.org/abs/1502.02882v2).
+The scalar sign equations are solved over F2 and replayed exactly; no list of
+all refinements is materialized. For NFR, the spherical trace of self-braiding
+produces candidate twists, independently checked by full balancing and
+Drinfeld/pivotal lineage. The chosen positive structure is used when it exists.
+
+| Branch | Exact proposition and data | Does not claim |
+| --- | --- | --- |
+| `state_sum` | Spherical C gives TV(C), with bulk **Z(C)**; report input dimensions and bulk total quantum dimension. | Input objects are bulk anyons, or complete center S/T was constructed. |
+| `bosonic_modular` | The **given braiding** and derived ribbon structure are nondegenerate; derive exact S/T, Gauss anomaly and closed-surface dimensions. Unitarity remains separate. | A nonunitary mathematical TQFT is a Hermitian gapped phase, or a degenerate supplied R excludes every alternative R. |
+| `fermionic_anyon` | The **given braiding** has center sVec and the selected ribbon structure has a positive-dimension local fermion of twist -1; report full premodular S, twists and fermion action. | A selected spin TQFT, invertible sector, spin-surface dimensions, absolute central charge or microscopic realization. |
+
+Each branch says `PROVED`, `DISPROVED` or `UNRESOLVED` at its stated subject.
+`unitarizable.value` is true from an exact positive metric or the pointed-category
+theorem; false from non-pseudounitarity; otherwise null. A failed identity metric
+is never a negative existence result. Sphericity and nonunitary TQFT remain useful
+independently of positive metrics. An sVec center with an incompatible selected
+ribbon structure leaves alternative spherical choices unresolved, not excluded.
+NF alone leaves direct braided interpretations unresolved; state-sum qualification
+does not solve for another braiding or full center data. Operational failure is a
+nonresult, not a mathematical negative. There is no universal unitarizability,
+all-braidings or microscopic-phase decision claim.
+
+This does not alter the supplied-witness `PropertyRecord` contract above. The
+optional `properties` argument reuses a positive compatible-metric predicate
+only after the existing evidence owner has associated the original record with
+this exact category, presentation and NF/NFR scope. It does not select the
+record's twists or mistake a negative ribbon child for a nonunitary parent.
+The result names the original property reference, and no metric algebra is
+repeated. Direct mathematical callers owe that same positive premise, just as
+they owe the original coherence proof; their argument is not new proof admission.
+Without such evidence, an unsuccessful nonpointed identity-metric trial remains
+unresolved. A general positive-metric search is outside this operation.
+The existing profile-based interpreter retains its supplied-witness contract. Receiving this new
+report into category input, lattice tasks and comparison belongs to the separate
+[#638](https://github.com/TanTsiChen/autoTQFT/issues/638) issue/PR, jointly reviewed
+for mathematical meaning; no downstream automatic invocation is introduced here.
+
 ## Exhaustive-catalogue quantifiers (separate research scope)
 
 These obligations govern an explicit exhaustive-catalogue claim. They do not

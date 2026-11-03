@@ -41,25 +41,6 @@ QUESTION = {
 }
 
 
-def _observe_jobs(grants, lifetime):
-    """Private entry for one disposable file-owner read in its own process group."""
-    import runpy
-    import threading
-
-    os.set_inheritable(lifetime, False)
-    def caller_closed():
-        try:
-            while os.read(lifetime, 1):
-                pass
-        finally:
-            # Only the caller owns the pipe's write end. Its loss must not
-            # leave an observation alive after the query deadline disappears.
-            os.killpg(os.getpgrp(), signal.SIGKILL)
-    threading.Thread(target=caller_closed, daemon=True).start()
-    sys.argv = [str(REPO / 'integrations/dsh/research_files.py'), grants]
-    runpy.run_path(sys.argv[0], run_name='__main__')
-
-
 def store(path, value):
     """Publish a complete immutable record; failed writes leave no commitment."""
     path = Path(path)
@@ -385,9 +366,9 @@ class Host:
         lifetime, owner = os.pipe()
         process, completed = None, False
         try:
-            process = subprocess.Popen([sys.executable, '-B', '-c',
-                'import sys; from autotqft.realization.research_host import _observe_jobs; '
-                '_observe_jobs(sys.argv[1], int(sys.argv[2]))', str(grants), str(lifetime)],
+            process = subprocess.Popen([sys.executable, '-B',
+                str(REPO / 'integrations/dsh/research_files.py'), str(grants),
+                '--observe-jobs', str(lifetime)],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, env=environment, start_new_session=True, pass_fds=(lifetime,))
             os.close(lifetime)

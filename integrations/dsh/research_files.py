@@ -995,21 +995,48 @@ def _wait_confinement(command):
     return code
 
 
+def _own_observation(lifetime):
+    """Bind this read's group to its caller before reading grants or requests."""
+    import signal
+    import threading
+
+    if os.getpgrp() != os.getpid():
+        raise ValueError('An observation requires its own process group.')
+    os.set_inheritable(lifetime, False)
+    def caller_closed():
+        try:
+            while os.read(lifetime, 1):
+                pass
+        finally:
+            # The caller alone owns the writer. OS closure on caller loss
+            # still cleans this group when no Python finally can run there.
+            os.killpg(os.getpgrp(), signal.SIGKILL)
+    threading.Thread(target=caller_closed, daemon=True).start()
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
+    options = sys.argv[2:]
+    observation = len(options) == 2 and options[0] == '--observe-jobs'
+    if observation:
+        _own_observation(int(options[1]))
     config = read_config(sys.argv[1])
-    if sys.argv[2:] == ['--check-execution']:
+    if options == ['--check-execution']:
         return check_execution(config)
-    if sys.argv[2:]:
+    if options and not observation:
         raise ValueError('Use a grants file and optional --check-execution.')
     request = json.load(sys.stdin)
     operation = request['operation']
     if operation not in {'read', 'read_pages', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
+    arguments = request['arguments']
+    if observation and (operation != 'job' or not isinstance(arguments, dict)
+            or not arguments.get('names') or set(arguments) - {'names', 'details'}):
+        raise ValueError('Observation requires selected read-only job names.')
     if config.get('remote') is not None:
-        return remote_call(config, operation, request['arguments'])
+        return remote_call(config, operation, arguments)
     files = Files(config)
-    return getattr(files, operation)(**request['arguments'])
+    return getattr(files, operation)(**arguments)
 
 
 if __name__ == '__main__':

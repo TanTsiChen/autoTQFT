@@ -460,12 +460,42 @@ class EarlyResultReviewTest(unittest.TestCase):
         self.assertEqual((self.workspace/'executions').read_text(), 'once')
         self.assertEqual(len(self.launches), 2)
 
+    def test_selected_observation_needs_no_scientific_imports(self):
+        job = self.command()
+        self.complete(job)
+        source = self.root/'observer-source'
+        prototype = source/'prototype'
+        adapter = source/'integrations/dsh'
+        prototype.mkdir(parents=True)
+        adapter.mkdir(parents=True)
+        (prototype/'autotqft').symlink_to(research_host.REPO/'prototype/autotqft', target_is_directory=True)
+        (adapter/'research_files.py').symlink_to(research_host.REPO/'integrations/dsh/research_files.py')
+        installed = self.root/'import-boundary.txt'
+        (prototype/'sitecustomize.py').write_text(
+            'import pathlib,sys\n'
+            'class ObservationImports:\n'
+            '    def find_spec(self, fullname, path=None, target=None):\n'
+            '        if any(fullname == name or fullname.startswith(name+".")\n'
+            '               for name in ("sympy","autotqft.lattice","autotqft.realization")):\n'
+            '            raise ImportError("Scientific modules unavailable to observation: "+fullname)\n'
+            'sys.meta_path.insert(0, ObservationImports())\n'
+            f'pathlib.Path({str(installed)!r}).write_text("installed")\n')
+        config = self.root/'owner.json'
+        config.write_text(json.dumps({**self.runtime, 'workspace': str(self.workspace)}))
+        with patch.object(research_host, 'REPO', source):
+            result = self.host.review_jobs(config, ['original'], 5)
+        self.assertEqual(installed.read_text(), 'installed')
+        row, = result['jobs']
+        self.assertEqual((row['name'], row['status']), ('original', 'completed'))
+        self.assertEqual((self.workspace/'executions').read_text(), 'once')
+
     def test_stalled_observation_is_bounded_without_stopping_original_command(self):
         from autotqft.execution import local
         job = self.command()
         transport = self.root/'stalled.py'
         marker = self.root/'observer-child.pid'
         transport.write_text('import pathlib,subprocess,sys,time\n'
+            'time.sleep(1)\n'
             "child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)'])\n"
             f'pathlib.Path({str(marker)!r}).write_text(str(child.pid))\n'
             'time.sleep(30)\n')
@@ -474,8 +504,10 @@ class EarlyResultReviewTest(unittest.TestCase):
             'remote': {'command': [sys.executable, str(transport)]}}))
         started = time.monotonic()
         with self.assertRaises(subprocess.TimeoutExpired):
-            self.host.review_jobs(config, ['original'], .4)
-        self.assertLess(time.monotonic()-started, 3)
+            # Startup is inside the production deadline. Leave headroom for a
+            # cold interpreter and delayed transport before testing cleanup.
+            self.host.review_jobs(config, ['original'], 5)
+        self.assertLess(time.monotonic()-started, 8)
         self.assertTrue(marker.exists())
         child = int(marker.read_text())
         until = time.monotonic()+2
@@ -526,14 +558,16 @@ class EarlyResultReviewTest(unittest.TestCase):
             with self.subTest(signum=signum, threaded=threaded):
                 marker.unlink(missing_ok=True)
                 code = ('import threading\nfrom autotqft.realization.research_host import Host\n'
-                        f'def observe(): Host({self.runtime!r}).review_jobs({str(config)!r},["original"],1.0)\n')
+                        f'def observe(): Host({self.runtime!r}).review_jobs({str(config)!r},["original"],30)\n')
                 code += ('worker=threading.Thread(target=observe);worker.start();worker.join()\n'
                          if threaded else 'observe()\n')
                 caller = subprocess.Popen([sys.executable, '-B', '-c', code],
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
                 owned = None
                 try:
-                    limit = time.monotonic()+5
+                    # Establish the process tree before terminating the caller;
+                    # its query deadline must not race this lifetime control.
+                    limit = time.monotonic()+10
                     while not marker.exists() and caller.poll() is None and time.monotonic()<limit:
                         time.sleep(.01)
                     self.assertTrue(marker.exists())

@@ -167,6 +167,48 @@ earlier build/surface qualification. This session reviewed the complete repair
 diff and composed receiving path; independent review of the corrected PR and
 live adoption remain separate.
 
+## Observer startup correction
+
+Independent review of `d3e1401854a970ea94daef389e1f1ff8a7a4bb58` reproduced a
+failure in the stalled-observer regression under a fresh CPython 3.12 environment
+with the pinned requirements. Its 0.4-second query deadline expired during
+imports, before the transport created its test child. The failure therefore
+did not exercise descendant cleanup. A two-second diagnostic control passed
+the unchanged cleanup and original-command assertions; this did not establish
+a defect in the production 15-second deadline.
+
+The observer had imported the complete research host to obtain its lifetime
+watcher, bringing in lattice, SymPy and category/handoff dependencies before a
+read-only query. The existing file-owner entry now installs that watcher before
+reading grants or the request. The caller retains its private process group,
+exclusive lifetime writer and whole-query deadline. The observer entry accepts
+selected read-only job requests only, preventing this lifetime from being used
+for submissions or command mutation. Ordinary file operations, accepted commands,
+per-original isolation and the original scientific review keep their existing
+boundaries. No persistent process or new observation framework is added.
+
+The timeout regression allows five seconds for complete startup and observation,
+including an explicit one-second transport startup delay. It still requires an
+actual child, timeout, descendant cleanup and a surviving original computation.
+Caller-loss controls first receive transport/child readiness, then terminate
+the caller well before a separate 30-second query deadline. This prevents the
+query timeout from competing with the intended termination control. A new actual
+Host/file-owner control disables scientific imports in the child and still
+receives the original completed result. It fails on the earlier implementation.
+Additional CLI controls refuse submissions, unselected reads and command mutation
+through the observation entry.
+
+The first focused selection passed all 21 controls. The final affected selection
+ran 398 tests in the retained CPython 3.12 environment with pinned requirements,
+with no failures or errors and 11 reported skips for Linux-only behavior and the
+optional Numba runtime. All 16 native continuation tests passed without skips,
+including selected-result receiving in the original native role. All 80 selected
+full-chain gate controls passed. The tested implementation/test hashes were
+checked before publication; source-lifecycle, ledger and diff checks passed.
+Unchanged TypeScript sources retain their earlier build and 38-check evidence.
+The implementing session reviewed the final code and analogous lifecycle paths;
+independent review of the new commit and measured live adoption remain separate.
+
 ## Remaining acceptance
 
 No live scientific source, credentials, original commands or retained pauses

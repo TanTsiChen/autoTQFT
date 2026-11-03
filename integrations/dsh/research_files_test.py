@@ -713,6 +713,42 @@ class FileResearchTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.files.pause('Receive original', review_jobs=names)
 
+    def test_observation_entry_rejects_unselected_or_mutating_operations(self):
+        config = self.root/'owner.json'
+        config.write_text(json.dumps(self.config))
+        checkout = Path(__file__).resolve().parents[2]
+        requests = [
+            {'operation': 'run', 'arguments': {'script': 'work.py'}},
+            {'operation': 'job', 'arguments': {}},
+            {'operation': 'job', 'arguments': {'names': []}},
+            {'operation': 'job', 'arguments': {'name': 'original'}},
+            {'operation': 'job', 'arguments': {'names': ['original'], 'stop': True}},
+            {'operation': 'job', 'arguments': {'names': ['original'], 'destination': 'other'}},
+        ]
+        for request in requests:
+            with self.subTest(request=request):
+                lifetime, owner = os.pipe()
+                process = None
+                try:
+                    process = subprocess.Popen([sys.executable, '-B',
+                        str(checkout/'integrations/dsh/research_files.py'), str(config),
+                        '--observe-jobs', str(lifetime)], start_new_session=True,
+                        pass_fds=(lifetime,), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE, text=True)
+                    stdout, stderr = process.communicate(json.dumps(request), timeout=5)
+                    self.assertEqual(process.returncode, 1, stderr)
+                    self.assertIn('selected read-only job names', json.loads(stdout)['error'])
+                finally:
+                    os.close(owner)
+                    os.close(lifetime)
+                    if process is not None:
+                        if process.poll() is None:
+                            import signal
+                            try: os.killpg(process.pid, signal.SIGKILL)
+                            except ProcessLookupError: pass
+                        process.communicate(timeout=3)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+
     def test_selected_local_reads_isolate_bad_records_without_losing_valid_rows(self):
         healthy = self.pool/'jobs'/'healthy'; healthy.mkdir()
         request = json.dumps(dict(cwd=str(self.workspace), command=[sys.executable, 'original.py'],

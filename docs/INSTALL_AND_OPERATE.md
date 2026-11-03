@@ -3685,6 +3685,11 @@ process group. Each disposable observer holds the read end of a lifetime pipe;
 the caller alone holds its write end. Closing that end, including automatic
 closure on caller termination, ends the observation without changing signal
 handlers or stopping accepted commands. No additional persistent monitor runs.
+The observer starts directly in the existing file-owner entry, without loading
+the scientific research host or symbolic dependencies. Its lifetime watcher is
+installed before reading grants or the request. This entry permits selected
+read-only job queries only; ordinary file operations keep their existing entry.
+Interpreter and transport startup remain inside the query deadline.
 Adoption requires this interface on both the calling source and the selected
 file-owner source. Move an existing inquiry at a safe role boundary using the
 normal source/transport handoff, preserving its native context and original

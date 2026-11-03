@@ -136,6 +136,35 @@ or requires automatic window expansion. Preserve revised labels and their
 diagnostics in the report consumed downstream rather than continuing to cite
 superseded phase guesses.
 
+## Composing an independently qualified action with momentum coordinates
+
+For the structured Hamiltonian, `space.sector(k)` already constructs a direct
+matrix-free momentum action. Its optional compiled path combines repeated small
+local supports without dropping small coefficients; it does not build a many-body
+matrix or change the selected states, symmetry proof or eigensolver.
+
+A separately qualified `LinearOperator` A can instead use the same coordinates
+through SciPy's existing composition. A must act on exactly `coordinates.indices`
+in that order and represent the same translation-invariant physical operator:
+
+```python
+from scipy.sparse.linalg import LinearOperator
+
+Q = LinearOperator((len(coordinates.indices), len(coordinates.sizes)),
+    dtype=coordinates.amplitudes.dtype,
+    matvec=lambda x: coordinates.expand(x.reshape(-1, 1)).ravel(),
+    rmatvec=lambda x: coordinates.compress(x.reshape(-1, 1)).ravel(),
+    matmat=coordinates.expand, rmatmat=coordinates.compress)
+momentum_action = Q.H @ A @ Q
+```
+
+This composition expands each trial vector into the selected physical support.
+Compare its complete construction/solve cost with the direct action. Check new
+actions on independent small controls and receive resulting eigenvectors with
+the physical action; coordinates do not validate an arbitrary replacement A.
+Choosing which momentum blocks or levels answer the question remains research,
+not a requirement to complete every block.
+
 ## Entropy
 
 Select integer `region` positions with `basis.indices(physical_factors)` from

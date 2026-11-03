@@ -44,6 +44,10 @@ class ContinuationMock extends LlmAdapter {
     } else if (first) {
       if (values.some(v => v.review_at)) throw new Error('Inference resumed after pause')
       operation = 'pause'; args = { reason: 'Inspect the existing quiet command on the next review.', review_after_seconds: .05 }
+      if (mode === 'completion-review') {
+        args.review_after_seconds = 120
+        args.review_jobs = [values.find(v => typeof v.name === 'string' && v.requirements).name]
+      }
     } else if (this.step === firstStep) {
       operation = 'job'; args = {} // Reconnect by observing, never resubmit.
     } else if (quiet && Number(process.env.AUTOTQFT_MOCK_ATTEMPT) >= 3 &&

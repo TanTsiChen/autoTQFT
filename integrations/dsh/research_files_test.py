@@ -681,6 +681,33 @@ class FileResearchTest(unittest.TestCase):
             with self.subTest(interval=interval), self.assertRaises(ValueError):
                 self.files.pause('Pending research', interval)
 
+    def test_selected_pause_is_local_and_batch_observation_keeps_workspace_scope(self):
+        for name in ('selected', 'unselected', 'foreign'):
+            job = self.pool/'jobs'/name
+            job.mkdir()
+            (job/'request.json').write_text(json.dumps(dict(
+                cwd=str(self.root if name == 'foreign' else self.workspace),
+                command=[sys.executable, name+'.py'], memory_bytes=1024, threads=1)))
+            (job/'state.json').write_text(json.dumps({'status': 'completed'}))
+        result = self.files.job(names=['selected', 'selected'])
+        self.assertEqual([r['name'] for r in result['jobs']], ['selected'])
+        self.assertNotIn('output_tail', result['jobs'][0])
+        with self.assertRaisesRegex(ValueError, 'another research workspace'):
+            self.files.job(names=['foreign'])
+        for options in ({'stop': True}, {'name': 'selected'}, {'destination': 'any'}):
+            with self.assertRaises(ValueError):
+                self.files.job(names=['selected'], **options)
+        for names in ([], 'selected', [None], ['../outside']):
+            with self.assertRaises(ValueError):
+                self.files.job(names=names)
+        with patch.object(self.files, 'job', side_effect=AssertionError('Pause needs no remote access')):
+            pending = self.files.pause('Receive original result', 600, review_jobs=['selected', 'selected'])
+        self.assertEqual(pending['review_jobs'], ['selected'])
+        self.assertNotIn('review_jobs', self.files.pause('Timed review', 600, review_jobs=[]))
+        for names in ('selected', [None], ['../outside']):
+            with self.assertRaises(ValueError):
+                self.files.pause('Receive original', review_jobs=names)
+
     def test_fresh_report_delivery_does_not_need_a_producer(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')
         self.files.write('observations.json', '{"finite":true}\n')

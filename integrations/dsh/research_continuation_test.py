@@ -283,6 +283,9 @@ class NativeContinuationTest(unittest.TestCase):
             'runtime_paths': [sys.prefix, sys.base_prefix], 'review_interval_seconds': .05,
             'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}}
         fixture.host = research_host.Host(fixture.runtime)
+        if mode == 'completion-review':
+            cadence = patch.object(research_host.research_invocation, 'JOB_OBSERVATION_SECONDS', .05)
+            cadence.start(); self.addCleanup(cadence.stop)
         native = fixture.host.launch_native
         numerical_calls = []
         contexts = []
@@ -302,6 +305,9 @@ class NativeContinuationTest(unittest.TestCase):
                     retry_deadlines.append(previous)
                 if mode == 'quiet-review':
                     self.assertGreaterEqual(time.time(), previous['review_at'])
+                elif mode == 'completion-review':
+                    self.assertLess(time.time(), previous['review_at'])
+                    self.assertIn('finished before the saved review time', options['prompt'])
             if mode == 'quiet-review':
                 grants = json.loads(task.read_bytes())
                 question_path = root/'input/question.json'
@@ -388,6 +394,13 @@ class NativeContinuationTest(unittest.TestCase):
                           for name in numerical_calls]
             self.assertEqual(len(set(identities)), 1)
             self.assertEqual((root/'input/question.json').read_bytes(), question_bytes)
+        if mode == 'completion-review':
+            self.assertEqual(len(numerical_calls), 2)
+            self.assertEqual(contexts, [None, root/'hosts'/numerical_calls[0]])
+            identities = [json.loads((root/'hosts'/name/'native-session.json').read_bytes())['session_id']
+                          for name in numerical_calls]
+            self.assertEqual(len(set(identities)), 1)
+            self.assertEqual((root/'input/question.json').read_bytes(), question_bytes)
         if mode == 'repeated-failure':
             self.assertEqual([r['inference_retry']['failures'] for r in retry_deadlines], [1, 2, 3])
             self.assertEqual([r['inference_retry']['backoff_seconds'] for r in retry_deadlines],
@@ -395,6 +408,9 @@ class NativeContinuationTest(unittest.TestCase):
 
     def test_explicit_pause_reenters_and_delivers_without_resubmitting(self):
         self.control('pause')
+
+    def test_selected_completion_reenters_before_deadline_in_the_same_native_role(self):
+        self.control('completion-review')
 
     def test_quiet_original_is_reviewed_before_completion_with_unchanged_question(self):
         self.control('quiet-review')

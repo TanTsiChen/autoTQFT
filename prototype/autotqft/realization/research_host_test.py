@@ -260,6 +260,211 @@ class WorkerStartupRecoveryTest(unittest.TestCase):
         with self.assertRaises(ValueError): research_host.worker_resume_context(run, fixture.root/'next')
 
 
+class EarlyResultReviewTest(unittest.TestCase):
+    """Real original commands and file-owner reads, with scripted research decisions."""
+
+    def setUp(self):
+        from autotqft.execution import local
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.workspace = self.root/'numerical'
+        self.workspace.mkdir()
+        self.pool = local.configure(self.root/'pool', memory_bytes=128*1024**2, threads=1)
+        self.runtime = {'read_paths': [], 'runtime_paths': [], 'python': sys.executable,
+                        'pool': str(self.pool), 'environment': {}}
+        self.launches = []
+        self.host = research_host.Host(self.runtime, launch=self.launch)
+        self.state = self.root/'continuation.json'
+        self.deadline = time.time()+120
+
+    def launch(self, program, grants, run, **options):
+        self.launches.append((run, options))
+        if len(self.launches) == 1:
+            research_host.store(run/'pending.json', {'review_at': self.deadline,
+                'review_jobs': ['original'], 'reason': 'The selected result permits a useful decision.'})
+        else:
+            self.assertEqual(options['resume'], self.launches[0][0])
+            self.assertIn('finished before the saved review time', options['prompt'])
+            self.assertLess(time.time(), self.deadline)
+            report = self.workspace/'report.txt'
+            report.write_text('Original command received. Transport control, no scientific claim.')
+            reference = research_host.selected_file(report)
+            research_host.store(run/'delivered.json', dict(file=reference['file'],
+                sha256=reference['sha256'], bytes=reference['byte_count']))
+        return 0
+
+    def step(self):
+        return self.host._files_role(self.root, 'numerical', [], 'Receive a selected original result.')
+
+    def command(self, *, failing=False):
+        from autotqft.execution import local
+        code = ("from pathlib import Path\nimport time\n"
+                "while not Path('release').exists(): time.sleep(.01)\n"
+                "Path('executions').write_text('once')\n" + ('raise RuntimeError("failure control")' if failing else ''))
+        job = local.submit(self.pool, 'original', [sys.executable, '-c', code],
+                           cwd=self.workspace, memory_bytes=64*1024**2, threads=1)
+        self.addCleanup(lambda: local.stop(job, force=True)
+                        if local.inspect(job)['status'] not in local.TERMINAL else None)
+        return job
+
+    def complete(self, job):
+        from autotqft.execution import local
+        (self.workspace/'release').touch()
+        limit = time.monotonic()+5
+        while local.inspect(job)['status'] not in local.TERMINAL and time.monotonic() < limit:
+            time.sleep(.02)
+        self.assertIn(local.inspect(job)['status'], local.TERMINAL)
+
+    def test_selected_completion_after_pause_is_received_without_another_solve(self):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command()
+        first = invocation.supervise(self.step, self.state, follow=False)
+        self.assertEqual(first['review_jobs'], ['original'])
+        raw = (self.launches[0][0]/'pending.json').read_bytes()
+        waiting = invocation.supervise(self.step, self.state, follow=False)
+        self.assertFalse(waiting['inference_attempted'])
+        self.assertEqual(waiting['review_at'], self.deadline)
+        self.assertLess(waiting['observe_at'], self.deadline)
+        self.assertEqual(len(self.launches), 1)
+        self.complete(job)
+        # A cold caller retains the same committed native context and grants.
+        self.host = research_host.Host(self.runtime, launch=self.launch)
+        received = invocation.supervise(self.step, self.state, follow=False)
+        self.assertEqual(received['status'], 'delivered')
+        self.assertEqual(len(self.launches), 2)
+        self.assertEqual((self.workspace/'executions').read_text(), 'once')
+        self.assertEqual((self.launches[0][0]/'pending.json').read_bytes(), raw)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_failure_already_finished_before_pause_is_not_missed(self):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command(failing=True)
+        self.complete(job)
+        received = invocation.supervise(self.step, self.state)
+        self.assertEqual(received['status'], 'delivered')
+        self.assertEqual(len(self.launches), 2)
+        self.assertIn('failed', self.launches[-1][1]['prompt'])
+
+    def test_unavailable_or_partial_observations_do_not_invoke_or_lose_original(self):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command()
+        invocation.supervise(self.step, self.state, follow=False)
+        for value in (OSError('Lost connection'), subprocess.TimeoutExpired('read-only pull', .1),
+                      {'status': 'partial', 'jobs': [{'name': 'original', 'status': 'observation_unavailable'}]},
+                      {'jobs': [{'name': 'unselected', 'status': 'completed'},
+                                {'name': 'original', 'status': 'running'}]}):
+            with self.subTest(value=value):
+                options = {'side_effect': value} if isinstance(value, Exception) else {'return_value': value}
+                with patch.object(self.host, 'review_jobs', **options):
+                    pending = invocation.supervise(self.step, self.state, follow=False)
+                self.assertFalse(pending['inference_attempted'])
+                self.assertEqual(pending['review_at'], self.deadline)
+                self.assertEqual(len(self.launches), 1)
+        self.complete(job)
+        self.assertEqual(invocation.supervise(self.step, self.state, follow=False)['status'], 'delivered')
+
+    def test_validated_payload_completion_warrants_review_without_scheduler_release(self):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command()
+        invocation.supervise(self.step, self.state, follow=False)
+        self.complete(job)
+        observation = {'jobs': [{'name': 'original', 'status': 'observation_unavailable',
+                                'command_exit': {'started_at': 1, 'finished_at': 2, 'exit_code': 0}}]}
+        with patch.object(self.host, 'review_jobs', return_value=observation):
+            self.assertEqual(invocation.supervise(self.step, self.state, follow=False)['status'], 'delivered')
+        self.assertIn('not scientific acceptance or proof of allocation release', self.launches[-1][1]['prompt'])
+
+    def test_disconnected_selected_pulls_recover_through_the_real_file_owner(self):
+        from autotqft.realization import research_invocation as invocation
+        job = self.command()
+        owner = self.root/'owner.json'
+        owner.write_text(json.dumps({**self.runtime, 'workspace': str(self.workspace)}))
+        transport = self.root/'intermittent.py'
+        calls = self.root/'pulls.jsonl'
+        adapter = research_host.REPO/'integrations/dsh/research_files.py'
+        transport.write_text('import json,pathlib,subprocess,sys\n'
+            f'calls=pathlib.Path({str(calls)!r})\n'
+            'raw=sys.stdin.read();request=json.loads(raw)\n'
+            "if request['operation']=='job':\n"
+            " count=len(calls.read_text().splitlines()) if calls.exists() else 0\n"
+            " with calls.open('a') as stream: stream.write(raw+'\\n')\n"
+            " if count<2: sys.stderr.write('Connection unavailable');sys.exit(255)\n"
+            f'run=subprocess.run([sys.executable,{str(adapter)!r},{str(owner)!r}],input=raw,text=True,capture_output=True)\n'
+            'sys.stdout.write(run.stdout);sys.stderr.write(run.stderr);sys.exit(run.returncode)\n')
+        self.runtime = {**self.runtime, 'remote': {'workspace': str(self.workspace), 'read_paths': [],
+            'command': [sys.executable, str(transport)]}}
+        self.host = research_host.Host(self.runtime, launch=self.launch)
+        invocation.supervise(self.step, self.state, follow=False)
+        self.complete(job)
+        for _ in range(2):
+            waiting = invocation.supervise(self.step, self.state, follow=False)
+            self.assertEqual(waiting['status'], 'research_pending')
+            self.assertFalse(waiting['inference_attempted'])
+            self.assertIn('Connection unavailable', waiting['observation_error']['error_message'])
+            self.assertEqual(waiting['review_at'], self.deadline)
+            self.assertEqual(len(self.launches), 1)
+        self.assertEqual(invocation.supervise(self.step, self.state, follow=False)['status'], 'delivered')
+        requests = [json.loads(line) for line in calls.read_text().splitlines()]
+        self.assertEqual(requests, [{'operation': 'job', 'arguments': {'names': ['original'], 'details': False}}]*3)
+        self.assertEqual((self.workspace/'executions').read_text(), 'once')
+        self.assertEqual(len(self.launches), 2)
+
+    def test_stalled_observation_is_bounded_without_stopping_original_command(self):
+        from autotqft.execution import local
+        job = self.command()
+        transport = self.root/'stalled.py'
+        marker = self.root/'observer-child.pid'
+        transport.write_text('import pathlib,subprocess,sys,time\n'
+            "child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)'])\n"
+            f'pathlib.Path({str(marker)!r}).write_text(str(child.pid))\n'
+            'time.sleep(30)\n')
+        config = self.root/'remote.json'
+        config.write_text(json.dumps({**self.runtime, 'workspace': str(self.workspace),
+            'remote': {'command': [sys.executable, str(transport)]}}))
+        started = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.host.review_jobs(config, ['original'], .4)
+        self.assertLess(time.monotonic()-started, 3)
+        self.assertTrue(marker.exists())
+        import psutil
+        child = int(marker.read_text())
+        until = time.monotonic()+2
+        while psutil.pid_exists(child) and psutil.Process(child).status() != psutil.STATUS_ZOMBIE and time.monotonic() < until:
+            time.sleep(.01)
+        self.assertTrue(not psutil.pid_exists(child) or psutil.Process(child).status() == psutil.STATUS_ZOMBIE)
+        self.assertEqual(local.inspect(job)['status'], 'running')
+        self.complete(job)
+
+    def test_pull_timeout_does_not_postpone_the_original_scientific_review(self):
+        from autotqft.realization import research_invocation as invocation
+        self.deadline = 100
+        clock = [90.]
+        with patch.object(research_host.time, 'time', side_effect=lambda: clock[0]), \
+             patch.object(self.host, 'file_access', return_value=None):
+            invocation.supervise(self.step, self.state, follow=False)
+            prior = self.launches[0][0]
+            original = (prior/'pending.json').read_bytes()
+            clock[0] = 98.
+            def timeout(grants, names, seconds):
+                self.assertEqual((names, seconds), (['original'], 2.))
+                clock[0] = 100.
+                raise subprocess.TimeoutExpired('selected read', seconds)
+            def due_review(program, grants, run, **options):
+                self.assertEqual(options['resume'], prior)
+                self.assertIn('original scientific review is now due', options['prompt'])
+                self.assertIn('TimeoutExpired', options['prompt'])
+                self.assertNotIn('finished before the saved review time', options['prompt'])
+                research_host.store(run/'pending.json', {'review_at': 150,
+                    'reason': 'Due review received the diagnostic; original work remains pending.'})
+                return 0
+            self.host.launch = due_review
+            with patch.object(self.host, 'review_jobs', side_effect=timeout):
+                result = invocation.supervise(self.step, self.state, follow=False)
+            self.assertEqual(result['review_at'], 150)
+            self.assertEqual((prior/'pending.json').read_bytes(), original)
+
+
 class ResearchHostTest(unittest.TestCase):
     def test_local_conditions_reach_the_ordinary_numerical_input(self):
         from autotqft.lattice import interpret

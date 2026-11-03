@@ -174,6 +174,47 @@ supervise(step, state, follow=count > 0)
             result = invocation.supervise(lambda: {'status': 'delivered'}, state)
         self.assertEqual(result['status'], 'delivered')
 
+    def test_observation_deadlines_do_not_move_scientific_review_or_provider_backoff(self):
+        for retry in (False, True):
+            with self.subTest(retry=retry):
+                state = self.root/'observing.json'
+                first = {'status': 'research_pending', 'stage': 'numerical',
+                         'review_at': 110., 'observe_at': 20.}
+                if retry:
+                    first['inference_retry'] = {'failures': 2, 'first_failed_at': 0., 'backoff_seconds': 100.}
+                state.write_text(json.dumps(first))
+                clock, visits = [10.], []
+                def sleep(seconds): clock[0] += seconds
+                def step():
+                    visits.append(clock[0])
+                    if clock[0] < 110:
+                        return {'status': 'research_pending', 'stage': 'numerical',
+                                'review_at': 110., 'observe_at': clock[0]+30,
+                                'inference_attempted': False}
+                    return {'status': 'delivered'}
+                with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+                     patch.object(invocation.time, 'sleep', side_effect=sleep):
+                    self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
+                self.assertEqual(visits, [110.] if retry else [20., 50., 80., 110.])
+
+    def test_selected_review_jobs_survive_return_and_malformed_selection_is_diagnostic(self):
+        run = self.root/'selected'; run.mkdir()
+        pending = run/'pending.json'
+        for jobs in (['original'], [], 'original', [None], ['../outside']):
+            with self.subTest(jobs=jobs):
+                pending.write_text(json.dumps({'reason': 'Review original work', 'review_at': time.time()+100,
+                                               'review_jobs': jobs}))
+                raw = pending.read_bytes()
+                result = invocation.returned(run, 0)
+                if jobs == ['original']:
+                    self.assertEqual(result['review_jobs'], jobs)
+                    self.assertLess(result['observe_at'], result['review_at'])
+                elif jobs == []:
+                    self.assertNotIn('observe_at', result)
+                else:
+                    self.assertIn('attention_error', result)
+                self.assertEqual(pending.read_bytes(), raw)
+
     def test_suspended_controller_rechecks_absolute_deadline_after_wake(self):
         state = self.root/'suspended.json'
         state.write_text(json.dumps({'status': 'research_pending', 'review_at': 1600.}))

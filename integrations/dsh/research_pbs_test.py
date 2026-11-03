@@ -150,6 +150,33 @@ elif name=='pbsnodes':
 
 
 class PBSFilesTest(unittest.TestCase):
+    def test_selected_batch_reads_only_originals_and_preserves_per_job_failures(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 1},
+                                usage={'walltime': '00:00:04'})
+                            for name in ('selected', 'other', 'broken')])
+        (self.files.pool/'broken/request.json').write_bytes(b'not JSON')
+        originals = pbs.requests
+        inspected = pbs.inspect_many
+        with patch.object(pbs, 'requests', wraps=originals) as requests, \
+             patch.object(pbs, 'inspect_many', wraps=inspected) as reads, self.stale_local_pool():
+            observed = self.files.job(names=['selected', 'broken'])
+        self.assertEqual(requests.call_count, 1)
+        self.assertEqual(requests.call_args.args[1], [str(self.files.pool/n) for n in ('selected', 'broken')])
+        self.assertEqual(reads.call_args.args[1], [str(self.files.pool/'selected')])
+        by_name = {row['name']: row for row in observed['jobs']}
+        self.assertEqual(set(by_name), {'selected', 'broken'})
+        self.assertEqual(by_name['selected']['status'], 'completed')
+        self.assertEqual(by_name['broken']['status'], 'observation_unavailable')
+        self.assertFalse(observed['inventory_complete'])
+        self.assertNotIn('output_tail', by_name['selected'])
+        request = self.files.pool/'other/request.json'
+        value = json.loads(request.read_bytes()); value['cwd'] = str(self.root)
+        request.write_text(json.dumps(value))
+        with patch.object(pbs, 'inspect_many', side_effect=AssertionError('No unauthorized observation')):
+            refused = self.files.job(names=['other'])
+        self.assertEqual(refused['status'], 'observation_unavailable')
+        self.assertEqual(refused['jobs'], [])
+
     def directory(self, name):
         return self.files.pool / self.files.job(name)['name']
 

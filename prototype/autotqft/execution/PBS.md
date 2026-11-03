@@ -875,6 +875,17 @@ transport refusals without exposing the control argv. `research_pause` belongs
 to the calling host: saving its reason and next review time does not contact
 the remote file owner or PBS, and therefore remains available during an outage.
 That handoff neither accepts scientific results nor changes an existing job.
+An optional pause `review_jobs` list selects original execution names for
+earlier result attention. The existing research caller pulls a read-only
+`job(names=[...], details=False)` batch through this same owner. It authorizes
+only the selected originals and reuses C's request and observation readers;
+other workspaces and unselected jobs are not inspected. This disposable
+background pull has a caller-owned short deadline, separate from ordinary
+file operations and their native query limits. Failure preserves the originals
+and the scientific review deadline; it is not command failure. The
+[caller contract](../../../docs/INSTALL_AND_OPERATE.md) owns the attention
+schedule and same-context continuation, not PBS. No callback or persistent
+remote connection is required.
 Only selected execution facts and scientific log tails enter the tool result;
 the native scheduler comment, queued time, holds, resources (including `select`)
 and execution evidence are included so persistent waiting can be diagnosed.

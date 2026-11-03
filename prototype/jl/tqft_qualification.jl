@@ -1,0 +1,36 @@
+#!/usr/bin/env julia
+# Qualification only: the public reader owns the complete category proof.
+include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "TQFTQualification.jl"))
+using .Verify, Nemo
+
+function main()
+    length(ARGS) in (2,3) && ARGS[2] in ("NF", "NFR") || error("usage: tqft_qualification.jl SPEC NF|NFR [CHECKED_METRIC]")
+    progress(event) = (println(stderr, Verify.SpecIO.canonical_json(Dict(
+        string(k)=>v for (k,v) in pairs(event)))); flush(stderr))
+    document = Verify.SpecIO.load_spec_document(ARGS[1])
+    scalar = document["indexing"] == "scalar@v1"
+    loaded = scalar ? Verify.SpecIO._load_spec_v3_scalar_envelope(
+        ARGS[1]; document=document, progress=progress, native_field=false) :
+        Verify._load_matrix_spec_envelope(ARGS[1]; document=document, progress=progress,
+            native_field=false, read_only=true)
+    labels, unit, N, F, R = loaded.data
+    if scalar
+        F = Dict(k=>Dict((1,1,1,1)=>v) for (k,v) in F)
+        R = Dict(k=>Dict((1,1)=>v) for (k,v) in R)
+    end
+    metric_check = length(ARGS) == 3 ? Verify.SpecIO.load_spec_document(ARGS[3]) : nothing
+    result = TQFTQualification.qualify(labels,unit,N,F,ARGS[2] == "NFR" ? R : nothing;
+        metric_check=metric_check,progress=progress)
+    result["status"] = "evaluated"
+    cache = Dict{QQBarFieldElem,Any}()
+    encode(value::QQBarFieldElem) = get!(cache,value) do
+        Verify.Exact.serialize_qqbar(value)
+    end
+    encode(value::AbstractDict) = Dict(string(k)=>encode(v) for (k,v) in value)
+    encode(value::AbstractVector) = [encode(v) for v in value]
+    encode(value) = value
+    println(Verify.SpecIO.canonical_json(encode(result)))
+end
+
+main()

@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-27 UTC. Full-chain and numerical qualifications
+Theory qualification increment: 2026-11-03; prior theory state reconciled 2026-10-27 UTC. Full-chain and numerical qualifications
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -19,6 +19,22 @@ immutable record and derive summaries from predicates rather than storing them
 independently; the writer cannot rebind edited witnesses or summaries.
 The [scoped report](docs/reports/theory-category-properties-2026-10-24.txt) records
 the confirmed defects, correction and 87 passing property/consumer controls.
+
+The separate [category-level qualification](docs/design/categorical-refinement-profiles.md#category-level-topological-qualification)
+under [#637](https://github.com/TanTsiChen/autoTQFT/issues/637) now has a local
+implementation based on accepted main `2cbe8e137`. It derives spherical/ribbon
+structures without a supplied profile, distinguishes TV(C) with bulk Z(C) from
+the given braided category, and separates unitary, nonunitary and fermionic
+data. The original category proof and supplied-witness supplement are unchanged.
+An optional original property record supplies its already checked positive
+metric on the exact same presentation, without another isometry replay or
+automatically selecting its twists.
+This is not universal unitarizability, braiding-existence or physical-phase
+classification. [#638](https://github.com/TanTsiChen/autoTQFT/issues/638) owns
+separate downstream receiving; it is not implemented or accepted by this batch.
+See the [implementation and handoff report](docs/reports/theory-topological-qualification-2026-11-03.md)
+for actual test scope and remaining publication/receiving work.
+
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,
 task resources, candidate cold reopening and inherited context. Compatible

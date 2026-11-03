@@ -13,8 +13,8 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Paul Bruillard, Cesar Galindo, Tobias Hagge, Siu-Hung Ng, Julia Yael Plavnik, Eric C. Rowell and Zhenghan Wang, [*Fermionic Modular Categories and the 16-fold Way*](https://arxiv.org/abs/1603.09294v3).
 - **Pin:** arXiv:1603.09294v3, inspected 2026-10-07.
-- **Locator:** Section 2.4, Proposition 2.5 and Theorem 2.6 (fermion-orbit normalization and fusion data), Section 2.5 (S and squared T); Section 3.1, Theorem 3.5 and its proof (super-modular block S/T and free pairing); Section 2 and Sections 3.3–3.4 distinguish spin modular categories, super-modular categories and their modular extensions.
-- **Repository role:** the pointed interpretation checks a positive unitary ribbon presentation whose complete transparent center is exactly sVec, then derives fermion orbits, reduced S and squared twists. The original object list and twists remain separate from the quotient data.
+- **Locator:** Section 2.4, Proposition 2.5 and Theorem 2.6 (fermion-orbit normalization and fusion data), Section 2.5 (S and squared T); Definition 3.1 and its immediately following nonunitary distinction; Section 3.1, Theorem 3.5 and its proof (super-modular block S/T and free pairing); Section 2 and Sections 3.3–3.4 distinguish spin modular categories, super-modular categories and their modular extensions.
+- **Repository role:** the pointed interpretation checks a positive unitary ribbon presentation whose complete transparent center is exactly sVec, then derives fermion orbits, reduced S and squared twists. The category-level qualification also reports the full ribbon data and fermion action for nonpointed inputs, with unitarity as a separate proven/unknown/refuted axis. The original object list and twists remain separate from quotient data; neither result selects a spin extension.
 - **Applicability:** complete exact N/F/R coherence is an upstream prerequisite; identity-metric unitarity, balancing, dual twists, the entire monodromy kernel, order-two fermion with twist -1, free pairing, orbit independence and reduced S relations are checked exactly. The pointed bicharacter and unitary S prove the quotient fusion character identity locally. The implementation uses conjugate monodromy and normalizes reduced S by sqrt(full rank/2). It does not construct a modular extension, identify a microscopic phase, prove general super-fusion coherence or supply spin-sector state spaces, central charge, TEE or an invertible-sector choice.
 
 ### `Python_FLINT_certified_balls@0.9.0`
@@ -404,12 +404,28 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies intrinsic global dimension, its Galois transport, the necessary equality `dim(C)=FPdim(C)` for unitarizability, and the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
 - **Applicability:** complete fusion-category hypotheses and the relevant exact dimensions must be established first. Unequal dimensions exclude a compatible unitary structure; equality alone does not prove unitarizability. The canonical pivotal/spherical child requires pseudo-unitarity and does not erase other children. Galois transport requires one consistent field embedding, not unrelated choices of coefficient roots.
 
+### `GHR_pointed_unitarizability@arxiv_1105_5048v1`
+
+- **Source:** César Galindo, Seung-Moon Hong and Eric C. Rowell, [*Generalized and quasi-localizations of braid group representations*](https://arxiv.org/abs/1105.5048v1).
+- **Pin:** arXiv:1105.5048v1.
+- **Locator:** Remark 5.14, Proposition 5.15, and the proof of Corollary 5.25 for the braided case.
+- **Repository role:** a complete pointed complex fusion category is intrinsically unitarizable, including a presentation in a nonorthonormal vertex basis; a given braiding is compatible with a transported unitary structure.
+- **Applicability:** independent complete NF/NFR verification and exact pointedness precede the theorem application. This is existence of a positive structure, not a claim that the displayed basis has identity Gram matrices or that every ribbon choice is positive.
+
+### `TV_center_TQFT@arxiv_1006_3501v5`
+
+- **Source:** Vladimir Turaev and Alexis Virelizier, [*On two approaches to 3-dimensional TQFTs*](https://arxiv.org/abs/1006.3501v5).
+- **Pin:** arXiv:1006.3501v5.
+- **Locator:** Theorem 10.3, Theorems 11.1–11.2 and Corollary 11.6.
+- **Repository role:** an exactly established spherical fusion category over C with nonzero dimension defines a state-sum TQFT with bulk Z(C); its bulk total quantum dimension is dim(C). A positive unitary input structure makes this TQFT unitary.
+- **Applicability:** this branch concerns the center, not the input anyon labels or a chosen input braiding. It neither computes all center simples/S/T nor establishes a microscopic realization. Nonunitary mathematical state sums remain allowed.
+
 ### `Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2`
 
 - **Source:** Bruce Bartlett, [*Fusion categories via string diagrams*](https://arxiv.org/abs/1502.02882) (2015).
 - **Pin:** arXiv:1502.02882v2.
 - **Locator:** Definitions 3.1–3.2; section 4.2, Corollary 4.7; the remaining section 4 pivotal-indicator/operator formulae; Theorem 5.4 for the pivotal-structure equations.
-- **Repository role:** binds the positive Frobenius–Perron dimension character, inverse dual-bubble product for intrinsic squared norms, fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
+- **Repository role:** binds positive paired fusion dimensions (not in general Frobenius–Perron dimensions), inverse dual-bubble products for intrinsic squared norms, the fair-duality/pairing convention used to reconstruct pivotal blocks, and the self-dual indicator separating the two `Rep(A4)` lifts. Theorem 5.4 also makes spherical existence on a fixed verified NF a finite sign-equation problem, reduced to F2 linear algebra without enumerating all solutions.
 - **Applicability:** the implementation must translate its `F` convention to Bartlett's pairing convention and independently replay every exact block; a source citation does not establish that translation.
 
 ### `Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2`

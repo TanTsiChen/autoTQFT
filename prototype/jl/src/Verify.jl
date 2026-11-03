@@ -3852,56 +3852,81 @@ relations and predictions remain checked here; no tag selects or proves them.
 """
 function derive_unitary_modular_data_v2(
         labels, unit, Nd, theta, child; transparent=nothing, progress=nothing)
+    derive_modular_data_v2(labels, unit, Nd, theta, child;
+        transparent=transparent, progress=progress, require_unitary=true)
+end
+
+"Normalized ribbon S in the existing dual-first convention, also for degenerate braidings."
+function ribbon_S_matrix(labels, unit, Nd, theta, d)
+    # scientific-ref: EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17
+    dual = Dict(a => only([b for b in labels if get(Nd,(a,b,unit),0) == 1]) for a in labels)
+    products = Dict((a,b) => Tuple{String,Int}[] for a in labels for b in labels)
+    for ((a,b,c),m) in Nd
+        m > 0 && push!(products[(a,b)],(c,m))
+    end
+    total = sqrt(sum(d[a]^2 for a in labels))
+    s = matrix(QQBAR, [sum((QQBAR(m)*d[c]*theta[c]/(theta[a]*theta[b])
+        for (c,m) in products[(dual[a],b)]);init=QQBAR(0))/total for a in labels,b in labels])
+    total,s
+end
+
+"""Derive RT data from a checked spherical ribbon child, not necessarily unitary.
+
+The caller supplies the same-parent ribbon/dimension proof. The optional unitary
+requirement preserves the stronger existing consumer; modular relations alone
+never establish unitarizability of the fusion category.
+"""
+function derive_modular_data_v2(
+        labels, unit, Nd, theta, child; transparent=nothing, progress=nothing,
+        require_unitary=false)
     d = child["quantum_dimensions"]
+    phase_prefix = require_unitary ? "UNITARY_MODULAR" : "MODULAR"
     n = length(labels)
     dual = Dict(a => only([b for b in labels if get(Nd, (a,b,unit), 0) == 1]) for a in labels)
     channels = [(a,b,c,m) for ((a,b,c),m) in Nd if m > 0]
     if transparent === nothing
-        transparent = _observed_exact_operation(progress, "UNITARY_MODULAR_CENTER") do
+        transparent = _observed_exact_operation(progress, phase_prefix * "_CENTER") do
             [a for a in labels if all(theta[c] == theta[a] * theta[b]
                 for (x,b,c,_) in channels if x == a)]
         end
     end
     checks = Dict{String,Any}(
         "coherence_reverified" => false,
-        "parent_associator_blocks_checked" => child["parent_associator_blocks_checked"],
-        "parent_braiding_blocks_checked" => child["parent_braiding_blocks_checked"],
+        "parent_associator_blocks_checked" => get(child, "parent_associator_blocks_checked", nothing),
+        "parent_braiding_blocks_checked" => get(child, "parent_braiding_blocks_checked", nothing),
         "balancing_channels" => length(channels),
         "transparency_method" => "complete_matrix_balancing_then_exact_channel_scalars",
-        "positive_dimensions" => true)
+        "positive_dimensions" => all(isreal(d[a]) && d[a] > 0 for a in labels))
     if transparent != [unit]
-        return (:DEGENERATE, "the supplied unitary ribbon category has nontrivial transparent simples",
+        return (:DEGENERATE, "the supplied ribbon category has nontrivial transparent simples",
             Dict("transparent_simple_objects" => transparent, "checks" => checks))
     end
     products = Dict((a,b) => Tuple{String,Int}[] for a in labels for b in labels)
     for (a,b,c,m) in channels
         push!(products[(a,b)], (c,m))
     end
-    D, S = _observed_exact_operation(progress, "UNITARY_MODULAR_DATA") do
-        total = sqrt(sum(d[a]^2 for a in labels))
-        s = matrix(QQBAR, [sum((QQBAR(m) * d[c] * theta[c] /
-            (theta[a]*theta[b]) for (c,m) in products[(dual[a],b)]); init=QQBAR(0))/total
-            for a in labels, b in labels])
-        total, s
+    D, S = _observed_exact_operation(progress, phase_prefix * "_DATA") do
+        ribbon_S_matrix(labels,unit,Nd,theta,d)
     end
     C = matrix(QQBAR, [QQBAR(b == dual[a]) for a in labels, b in labels])
     theta_vector = [theta[a] for a in labels]
     ST = S * diagonal_matrix(theta_vector)
     xi = sum(d[a]^2 * theta[a] for a in labels)/D
-    modular = _observed_exact_operation(progress, "UNITARY_MODULAR_RELATIONS") do
+    modular = _observed_exact_operation(progress, phase_prefix * "_RELATIONS") do
         S == transpose(S) && S*S == C &&
-        S * matrix(QQBAR, [conj(S[j,i]) for i in 1:n, j in 1:n]) == identity_matrix(QQBAR,n) &&
+        (!require_unitary || (checks["positive_dimensions"] &&
+            S * matrix(QQBAR, [conj(S[j,i]) for i in 1:n, j in 1:n]) == identity_matrix(QQBAR,n))) &&
         ST*ST*ST == xi*C && xi*conj(xi) == 1 &&
         all(S[findfirst(==(unit), labels),j] == d[labels[j]]/D for j in 1:n)
     end
     modular || return (:UNRESOLVED, "derived modular data failed an exact consistency relation",
         Dict("checks" => checks))
-    # N_a S = S diag(S_a,l/S_1,l), together with S unitarity above, proves
+    # N_a S = S diag(S_a,l/S_1,l), together with S invertibility above, proves
     # every Verlinde coefficient. Sparse fusion products avoid a second
     # quartic contraction; no coordinate or coefficient is sampled.
     positions = Dict(a=>i for (i,a) in enumerate(labels))
     vacuum = positions[unit]
-    tracker = start_progress(progress, "UNITARY_MODULAR_VERLINDE", () -> n^3)
+    tracker = start_progress(progress, phase_prefix * "_VERLINDE", () -> n^3)
     for a in labels, b in labels, l in 1:n
         lhs = sum((QQBAR(m)*S[positions[c],l] for (c,m) in products[(a,b)]); init=QQBAR(0))
         rhs = S[positions[a],l]*S[positions[b],l]/S[vacuum,l]
@@ -3913,22 +3938,22 @@ function derive_unitary_modular_data_v2(
         advance_progress!(tracker, (a,b,labels[l]))
     end
     finish_progress!(tracker)
-    genus = _observed_exact_operation(progress, "UNITARY_MODULAR_PREDICTIONS") do
+    genus = _observed_exact_operation(progress, phase_prefix * "_PREDICTIONS") do
         [sum((d[a]/D)^(2-2*g) for a in labels) for g in 0:3]
     end
     all(v -> is_integer(v) && v >= 1, genus) || return (
         :UNRESOLVED, "closed-surface dimensions are not positive exact integers", Dict("checks"=>checks))
     is_root_of_unity(xi) || return (
         :UNRESOLVED, "the exact Gauss anomaly was not certified as finite order", Dict("checks"=>checks))
-    merge!(checks, Dict("S_unitarity"=>true, "S_squared_is_charge_conjugation"=>true,
+    merge!(checks, Dict("S_unitarity"=>require_unitary ? true : nothing, "S_squared_is_charge_conjugation"=>true,
         "projective_modular_relation"=>true, "Verlinde_coefficients"=>n^3,
-        "Verlinde_method"=>"complete_fusion_characters_and_S_unitarity"))
-    (:PROVED, "complete supplied unitary ribbon witness and exact modular data checked",
+        "Verlinde_method"=>require_unitary ? "complete_fusion_characters_and_S_unitarity" : "complete_fusion_characters_and_S_invertibility"))
+    (:PROVED, "checked spherical ribbon structure and exact modular data",
         Dict("labels"=>labels, "unit"=>unit, "duals"=>[dual[a] for a in labels],
             "quantum_dimensions"=>[d[a] for a in labels], "total_quantum_dimension"=>D,
             "normalized_S"=>[[S[i,j] for j in 1:n] for i in 1:n], "twists"=>theta_vector,
             "multiplicative_central_charge"=>xi,
-            "chiral_central_charge_mod_8"=>QQBAR(8*_root_of_unity_phase(xi)),
+            (require_unitary ? "chiral_central_charge_mod_8" : "gauss_sum_phase_times_8_mod_8")=>QQBAR(8*_root_of_unity_phase(xi)),
             "closed_surface_dimensions"=>genus, "transparent_simple_objects"=>transparent,
             "checks"=>checks))
 end

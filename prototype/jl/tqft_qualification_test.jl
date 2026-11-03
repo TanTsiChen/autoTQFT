@@ -1,0 +1,155 @@
+#!/usr/bin/env julia
+include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "TQFTQualification.jl"))
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .Verify, .MatrixPresentationFixtures, Nemo, Test
+const Q = Verify.QQBAR
+
+# Every positive control first obtains its independent complete coherence
+# proof. Neither a recognizable fusion ring nor successful qualification is
+# allowed to replace this check. All generated source files are temporary.
+function checked(labels, N, F, R; unit=first(labels))
+    template = Dict{String,Any}("labels"=>labels, "unit"=>unit,
+        "N"=>[Any[a,b,c,n] for ((a,b,c),n) in N],
+        "unrecognised"=>String[], "multiplicity_free"=>maximum(values(N)) == 1)
+    mktempdir() do directory
+        path = write_document(joinpath(directory,"parent.json"),
+            exact_matrix_document(template,F,R === nothing ? Dict() : R))
+        @test (R === nothing ? Verify.verify_fusion_category_v2(path) : verify_braided_v2(path))[1] == :PROVED
+        TQFTQualification.qualify(labels,unit,N,F,R)
+    end
+end
+
+@testset "C2, semion and sVec have different interpretation subjects" begin
+    labels = ["1", "x"]
+    N = Dict(("1","1","1")=>1, ("1","x","x")=>1,
+        ("x","1","x")=>1, ("x","x","1")=>1)
+    for (f,r,modular,fermionic) in ((Q(1),Q(1),false,false),
+            (Q(-1),root_of_unity(Q,4),true,false), (Q(1),Q(-1),false,true))
+        F = scalar_blocks(Dict(("x","x","x","x","1","1")=>f),4)
+        R = scalar_blocks(Dict(("x","x","1")=>r),2)
+        result = checked(labels,N,F,R)
+        @test result["unitarizable"]["value"] === true
+        @test result["spherical"]["value"] === true
+        branches = result["interpretations"]
+        @test branches["state_sum"]["subject"] == "Drinfeld_center_of_input"
+        @test branches["state_sum"]["data"]["bulk_total_quantum_dimension"] == 2
+        @test branches["state_sum"]["data"]["bulk_S_T"] === nothing
+        @test branches["bosonic_modular"]["status"] == (modular ? "PROVED" : "DISPROVED")
+        @test branches["fermionic_anyon"]["status"] == (fermionic ? "PROVED" : "DISPROVED")
+        if modular
+            data = branches["bosonic_modular"]["data"]
+            @test data["closed_surface_dimensions"] == [Q(1),Q(2),Q(4),Q(8)]
+            @test data["twists"] == [Q(1),r]
+            @test data["checks"]["S_unitarity"] === true
+        end
+        if fermionic
+            @test branches["fermionic_anyon"]["data"]["spin_TQFT"] == "not_selected"
+        end
+        nf = checked(labels,N,F,nothing)
+        @test nf["interpretations"]["state_sum"]["status"] == "PROVED"
+        @test all(nf["interpretations"][key]["status"] == "UNRESOLVED"
+            for key in ("bosonic_modular","fermionic_anyon"))
+    end
+end
+
+@testset "Fibonacci and nonunitary Yang-Lee: existence is not positive-metric guessing" begin
+    labels = ["1","t"]
+    N = Dict(("1","1","1")=>1, ("1","t","t")=>1,
+        ("t","1","t")=>1, ("t","t","1")=>1, ("t","t","t")=>1)
+    zeta10 = root_of_unity(Q,10)
+    for sign in (1,-1)
+        d = (Q(1) + sign*sqrt(Q(5)))/2
+        F = scalar_blocks(Dict(("t","t","t","1","t","t")=>Q(1),
+            ("t","t","t","t","1","1")=>1/d,
+            ("t","t","t","t","1","t")=>sqrt(1/d),
+            ("t","t","t","t","t","1")=>sqrt(1/d),
+            ("t","t","t","t","t","t")=>-1/d),4)
+        # Galois conjugation zeta10 -> zeta10^3 exchanges the two dimensions.
+        power = sign == 1 ? 1 : 3
+        R = scalar_blocks(Dict(("t","t","1")=>zeta10^(6*power),
+            ("t","t","t")=>zeta10^(3*power)),2)
+        result = checked(labels,N,F,R)
+        @test result["unitarizable"]["value"] === (sign == 1)
+        @test result["checks"]["pseudo_unitary"] === (sign == 1)
+        @test result["checks"]["spherical"]["quantum_dimensions"]["t"] == d
+        branch = result["interpretations"]["bosonic_modular"]
+        @test branch["status"] == "PROVED"
+        @test branch["unitary"] === (sign == 1)
+        @test branch["data"]["closed_surface_dimensions"] == Q.([1,2,5,15])
+        @test haskey(branch["data"],"chiral_central_charge_mod_8") == (sign == 1)
+        @test result["interpretations"]["state_sum"]["status"] == "PROVED"
+        @test result["checks"]["coherence_reverified"] === false
+        if sign == -1
+            # A contradictory alleged positive premise is not allowed to
+            # override the independent non-pseudounitarity obstruction.
+            @test_throws ErrorException TQFTQualification.qualify(labels,"1",N,F,R;
+                metric_check=Dict("outcome"=>"PROVED","data"=>Dict("compatible_unitarity"=>true)))
+        end
+    end
+end
+
+@testset "multiplicity-two category and nonorthonormal gauge" begin
+    path = joinpath(@__DIR__,"..","fixtures","mult_control_a4.spec.json")
+    @test verify_braided_v2(path)[1] == :PROVED
+    loaded = Verify._load_matrix_spec_envelope(path;native_field=false,read_only=true)
+    labels,unit,N,F,R = loaded.data
+    @test maximum(values(N)) == 2
+    result = TQFTQualification.qualify(labels,unit,N,F,R)
+    @test result["spherical"]["value"] === true
+    @test result["interpretations"]["state_sum"]["status"] == "PROVED"
+    @test result["interpretations"]["bosonic_modular"]["status"] == "DISPROVED"
+    @test result["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
+    @test result["unitarizable"]["value"] !== false
+
+    gram = Dict(k=>(unit in (k[1],k[2]) || k[3] != "3" ? 1 : 3)*identity_matrix(Q,n)
+        for (k,n) in N if n > 0)
+    metric = Verify.verify_compatible_unitary_witness_v2(labels,unit,N,F,gram;RM=R)
+    @test metric[1] == :PROVED
+    phases = String[]
+    reused = TQFTQualification.qualify(labels,unit,N,F,R;
+        metric_check=Dict("outcome"=>string(metric[1]),"reason"=>metric[2],"data"=>metric[3]),
+        progress=event->push!(phases,event.phase))
+    @test reused["unitarizable"]["value"] === true
+    @test reused["checks"]["metric_reused"] === true
+    @test reused["checks"]["metric"]["data"] == metric[3]
+    @test !haskey(reused["checks"],"identity_metric")
+    @test !("UNITARY_METRIC_POSITIVITY" in phases)
+    @test !("UNITARY_ASSOCIATOR_ISOMETRY" in phases)
+    @test !("UNITARY_BRAIDING_ISOMETRY" in phases)
+
+    # An arbitrary exact basis does not come with the identity metric. This
+    # failure must leave metric existence unresolved, never a negative.
+    gauge = Dict(k=>(k[1] == unit || k[2] == unit ? 1 : 2)*identity_matrix(Q,n) for (k,n) in N)
+    Fg,Rg = gauge_tables(labels,unit,N,F,R,gauge)
+    changed = checked(labels,N,Fg,Rg;unit=unit)
+    @test changed["unitarizable"]["value"] === nothing
+    @test changed["checks"]["identity_metric"]["outcome"] == "DISPROVED"
+    @test changed["spherical"]["value"] === true
+    @test changed["interpretations"]["state_sum"]["status"] == "PROVED"
+end
+
+@testset "non-self-dual fermionic data do not invent a spin theory" begin
+    labels = ["a$i" for i in 0:5]
+    label(i) = labels[mod(i,6)+1]
+    N = Dict((label(a),label(b),label(a+b))=>1 for a in 0:5 for b in 0:5)
+    F = scalar_blocks(Dict((label(a),label(b),label(c),label(a+b+c),label(a+b),label(b+c))=>Q(1)
+        for a in 1:5 for b in 1:5 for c in 1:5),4)
+    zeta = root_of_unity(Q,6)
+    R = scalar_blocks(Dict((label(a),label(b),label(a+b))=>zeta^(a*b) for a in 1:5 for b in 1:5),2)
+    result = checked(labels,N,F,R)
+    @test result["unitarizable"]["value"] === true
+    @test result["interpretations"]["bosonic_modular"]["status"] == "DISPROVED"
+    branch = result["interpretations"]["fermionic_anyon"]
+    @test branch["status"] == "PROVED"
+    data = branch["data"]
+    @test data["local_fermion"] == "a3"
+    @test data["fermion_action"] == [label(a+3) for a in 0:5]
+    @test data["twists"] == [zeta^(a*a) for a in 0:5]
+    S = matrix(Q,[data["normalized_premodular_S"][i][j] for i in 1:6,j in 1:6])
+    @test rank(S) == 3
+    @test all(S[i,j] == S[mod(i+2,6)+1,j] for i in 1:6 for j in 1:6)
+    @test data["spin_TQFT"] == "not_selected"
+    @test !haskey(data,"closed_surface_dimensions")
+    @test !haskey(data,"chiral_central_charge_mod_8")
+end

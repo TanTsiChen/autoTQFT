@@ -690,6 +690,40 @@ These are mathematical classifications, not lattice realization or spin-TQFT
 predictions. The downstream interpreter/view integration is a separate issue/PR
 (#538), not an automatic effect of storing this supplement.
 
+### Category-level topological qualification
+
+To ask which supported topological interpretations follow from an already
+verified category, rather than validate caller-selected witnesses:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.tqft "$AUTOTQFT_WORK/category-proof"
+```
+
+No profile, Gram matrix or twist input is required. The optional `--seconds`
+allowance bounds the extra operation; it is not a mathematical decision rule.
+Python callers use `autotqft.evidence.tqft.qualify(root, properties=None, seconds=None, progress=None)`.
+The original complete proof stays read-only, and pentagons/hexagons are not
+repeated. Exact extra-structure progress goes to stderr; stdout is escaped JSON.
+Exit 0 means the operation was evaluated, not that every interpretation is proved;
+inspect the separately scoped `PROVED`/`DISPROVED`/`UNRESOLVED` branches. Exit 2 is
+an operational nonresult. No new retained proof or category DB is written.
+
+If the same category already has a checked Gram supplement, pass its original
+`PropertyRecord` as `properties`, or use `--properties <original-property-file>`.
+The existing property reader checks the exact category, presentation and NF/NFR
+association once. A proved compatible metric is reused without repeating its
+positivity or F/R isometries; missing/failed metric checks leave the ordinary
+qualification route available. The supplement's selected twists are **not**
+automatically selected here. An editable summary, different original subject or
+changed witness is not accepted as original property evidence.
+
+The report distinguishes original anyon data from a state-sum theory with bulk
+Z(C), and separates nonunitary mathematical TQFT from physical realization.
+Fermionic data do not select a spin extension. See the
+[exact decisions and remaining limits](design/categorical-refinement-profiles.md#category-level-topological-qualification).
+The existing lattice/comparison consumers have not yet received this new entry:
+that is separate work under #638, not implied by a successful command.
+
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
 caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.

@@ -119,6 +119,7 @@ The maintained scalar/matrix theory implementation is stage-shaped:
 | exact completion | `prototype/autotqft/completion/` |
 | exact verification | `prototype/autotqft/verification/` |
 | conditional TQFT mathematics | `prototype/autotqft/verification/tqft.py`, independent of the downstream view adapter |
+| category-level topological qualification | `prototype/autotqft/evidence/tqft.py` reads the original proof; `verification/qualification.py` calls exact pivotal, ribbon and modular mathematics without a preselected profile. [Scope](docs/design/categorical-refinement-profiles.md#category-level-topological-qualification); downstream receiving remains separate. |
 | identity/equivalence | `prototype/autotqft/identity/` |
 | retained evidence | `prototype/autotqft/evidence/` |
 | exact runtime boundary | `prototype/autotqft/backends/` and selected `prototype/jl/` kernels |

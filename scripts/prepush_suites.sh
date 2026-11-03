@@ -150,7 +150,8 @@ if [ "$theory" -eq 1 ]; then
         autotqft.verification.category_test.CategoryCoreTest \
         autotqft.verification.category_test.CategoryBatchTest \
         autotqft.verification.category_test.CategoryCommandTest \
-        autotqft.verification.properties_test
+        autotqft.verification.properties_test \
+        autotqft.verification.qualification_test
 
     if [ "$theory_regressions" -eq 1 ]; then
         echo "suite: complete Worker and method-development regressions"
@@ -203,6 +204,10 @@ if [ "$theory" -eq 1 ]; then
             "$method_suite.MethodDevelopmentConfinementTest.test_generated_code_cannot_alter_trusted_validation_or_evidence" \
             "$method_suite.MethodDevelopmentConfinementTest.test_generated_code_cannot_reach_the_network_child_processes_the_checkout_or_the_ledger"
     fi
+
+    echo "suite: category-level topological qualification"
+    "$JULIA_BIN" --startup-file=no --history-file=no \
+        --project="$JULIA_VERIFY_PROJECT" jl/tqft_qualification_test.jl
 
     echo "suite: complete exact verifier block execution"
     "$JULIA_BIN" --startup-file=no --history-file=no \

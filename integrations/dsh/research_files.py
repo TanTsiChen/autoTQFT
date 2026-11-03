@@ -380,16 +380,13 @@ class Files:
             return expired_submission(name, error)
         return self._local_job(job.name)
 
-    def job(self, name=None, stop=False, destination=None, details=None):
+    def job(self, name=None, stop=False, destination=None, details=None, names=None):
         """Fresh observations; discovery is compact, named inspection is detailed."""
         if details is not None and type(details) is not bool:
             raise ValueError('Job details must be a boolean.')
         if details is False and (stop or destination is not None):
             raise ValueError('Use detailed inspection when stopping or adjusting an original job.')
         detailed = name is not None if details is None else details
-        result = self._job(name, stop=stop, destination=destination, include_output=detailed)
-        if detailed:
-            return result
 
         def summary(facts):
             # Drop only known descriptive detail, never an allowlist of states
@@ -401,6 +398,36 @@ class Files:
             if row.get('startup', {}).get('status') == 'available':
                 row.pop('startup')
             return row
+
+        if names is not None:
+            if name is not None or stop or destination is not None:
+                raise ValueError('Selected original lists allow read-only observation only.')
+            if (not isinstance(names, list) or not names or any(not isinstance(n, str) or
+                    n in {'', '.', '..'} or '/' in n or '\0' in n for n in names)):
+                raise ValueError('Select a nonempty list of original execution names.')
+            names = list(dict.fromkeys(names))
+            if self.pbs is not None:
+                result = self.pbs_job(None, names=names, include_output=False)
+            else:
+                result = {'jobs': []}
+                for original in names:
+                    try:
+                        row = self._local_job(original, include_output=False, include_pool=False)
+                        if not detailed:
+                            row = summary(row)
+                    except Exception as error:
+                        # A failed read or authorization never exposes a partial
+                        # original, and never discards other readable originals.
+                        # Include unexpected reader/projection failures; control
+                        # exits such as KeyboardInterrupt still propagate.
+                        row = control_unavailable(original, 'inspect', error)
+                        result['status'] = 'partial'
+                    result['jobs'].append(row)
+                return result
+        else:
+            result = self._job(name, stop=stop, destination=destination, include_output=detailed)
+        if detailed:
+            return result
 
         if 'jobs' in result:
             return {**result, 'jobs': [summary(row) for row in result['jobs']]}
@@ -441,7 +468,7 @@ class Files:
             return {'jobs': jobs}
         return self._local_job(name, stop=stop, include_output=include_output)
 
-    def _local_job(self, name, *, stop=False, include_output=True):
+    def _local_job(self, name, *, stop=False, include_output=True, include_pool=True):
         from autotqft.execution import local
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
@@ -453,7 +480,7 @@ class Files:
             raise ValueError('Job belongs to another research workspace.')
         if stop:
             local.stop(job)
-        facts = local.inspect(job)
+        facts = local.inspect(job, include_pool=include_pool)
         request = facts.pop('request')
         facts['name'] = name
         facts['requirements'] = {key: request[key] for key in ('memory_bytes', 'threads')}
@@ -492,7 +519,7 @@ class Files:
         from autotqft.execution import pbs
         return pbs.Cluster(**self.pbs)
 
-    def pbs_job(self, name, *, stop=False, destination=None, include_output=True):
+    def pbs_job(self, name, *, stop=False, destination=None, include_output=True, names=None):
         """Use C's original job directory, not a second host job registry.
 
         The execution owner reads inventory, original requests and observations.
@@ -507,22 +534,29 @@ class Files:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
             try:
-                originals = pbs.requests(cluster)
-                directories, incomplete = [], False
+                originals = pbs.requests(cluster, None if names is None else
+                    [str(PurePosixPath(cluster.work_root) / n) for n in names])
+                directories, incomplete, unreadable = [], False, []
                 for original in originals:
                     request = original.get('request', {})
                     if not isinstance(request.get('cwd'), str):
                         incomplete = True
+                        if names is not None:
+                            unreadable.append(self.pbs_job_view(original))
                         continue
                     try:
                         if Path(request['cwd']).resolve() == self.workspace:
                             directories.append(original['directory'])
+                        elif names is not None:
+                            raise PermissionError('Job belongs to another research workspace.')
                     except (OSError, ValueError):
+                        if names is not None:
+                            raise
                         incomplete = True
                 facts = pbs.inspect_many(cluster, directories, include_output=False)
             except (OSError, subprocess.SubprocessError, ValueError) as error:
                 return dict(control_unavailable(None, 'inventory', error), jobs=[])
-            result = {'jobs': [self.pbs_job_view(fact) for fact in facts]}
+            result = {'jobs': [self.pbs_job_view(fact) for fact in facts] + unreadable}
             if incomplete:
                 # An unreadable request cannot be attributed to this workspace.
                 # Expose incompleteness without disclosing another owner's job.
@@ -614,9 +648,9 @@ class Files:
             result.update(status='partial', inventory_complete=False, message=inventory['message'])
         return result
 
-    def pause(self, reason, review_after_seconds=None):
+    def pause(self, reason, review_after_seconds=None, review_jobs=None):
         """Return control without delivering science or changing any command."""
-        return pause(reason, review_after_seconds, default_seconds=self.review_seconds)
+        return pause(reason, review_after_seconds, review_jobs, default_seconds=self.review_seconds)
 
     def finish(self, report, files=()):
         def delivery_path(name, *, relative=False):
@@ -662,13 +696,20 @@ class Files:
         return result
 
 
-def pause(reason, review_after_seconds=None, *, default_seconds=300):
+def pause(reason, review_after_seconds=None, review_jobs=None, *, default_seconds=300):
     """A host handoff needs no remote files, scheduler or computation."""
     delay = default_seconds if review_after_seconds is None else review_after_seconds
     if (not isinstance(reason, str) or not reason.strip() or isinstance(delay, bool)
             or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay <= 0):
         raise ValueError('Supply a reason/next action and a finite positive review interval.')
-    return {'reason': reason, 'review_at': time.time() + delay}
+    result = {'reason': reason, 'review_at': time.time() + delay}
+    if review_jobs is not None:
+        if (not isinstance(review_jobs, list) or any(not isinstance(name, str) or
+                name in {'', '.', '..'} or '/' in name or '\0' in name for name in review_jobs)):
+            raise ValueError('Select original execution names for early result review.')
+        if review_jobs:
+            result['review_jobs'] = list(dict.fromkeys(review_jobs))
+    return result
 
 
 def control_unavailable(name, operation, error):
@@ -954,21 +995,48 @@ def _wait_confinement(command):
     return code
 
 
+def _own_observation(lifetime):
+    """Bind this read's group to its caller before reading grants or requests."""
+    import signal
+    import threading
+
+    if os.getpgrp() != os.getpid():
+        raise ValueError('An observation requires its own process group.')
+    os.set_inheritable(lifetime, False)
+    def caller_closed():
+        try:
+            while os.read(lifetime, 1):
+                pass
+        finally:
+            # The caller alone owns the writer. OS closure on caller loss
+            # still cleans this group when no Python finally can run there.
+            os.killpg(os.getpgrp(), signal.SIGKILL)
+    threading.Thread(target=caller_closed, daemon=True).start()
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
+    options = sys.argv[2:]
+    observation = len(options) == 2 and options[0] == '--observe-jobs'
+    if observation:
+        _own_observation(int(options[1]))
     config = read_config(sys.argv[1])
-    if sys.argv[2:] == ['--check-execution']:
+    if options == ['--check-execution']:
         return check_execution(config)
-    if sys.argv[2:]:
+    if options and not observation:
         raise ValueError('Use a grants file and optional --check-execution.')
     request = json.load(sys.stdin)
     operation = request['operation']
     if operation not in {'read', 'read_pages', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
+    arguments = request['arguments']
+    if observation and (operation != 'job' or not isinstance(arguments, dict)
+            or not arguments.get('names') or set(arguments) - {'names', 'details'}):
+        raise ValueError('Observation requires selected read-only job names.')
     if config.get('remote') is not None:
-        return remote_call(config, operation, request['arguments'])
+        return remote_call(config, operation, arguments)
     files = Files(config)
-    return getattr(files, operation)(**request['arguments'])
+    return getattr(files, operation)(**arguments)
 
 
 if __name__ == '__main__':

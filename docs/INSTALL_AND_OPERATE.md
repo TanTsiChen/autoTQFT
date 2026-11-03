@@ -3645,9 +3645,56 @@ classifier, walltime stop or numerical accuracy change in this mechanism.
 The caller retains an absolute wall-clock review time and rechecks it during
 local sleep segments of at most 30 seconds. This prevents a long relative wait
 from delaying an overdue review after controller suspend, and honors the saved
-deadline after a clock correction. It neither wakes a suspended computer nor
-polls jobs or invokes inference during those local checks. Accepted remote
-calculations continue independently; the agent-selected interval is unchanged.
+deadline after a clock correction. These local clock checks do not invoke
+inference. Accepted remote calculations continue independently. A suspended
+controller cannot observe or receive them: run unattended research on an
+authorized control host that remains awake. `tmux` and a shorter review interval
+do not prevent system suspend; no remote callback or credential migration is
+implied.
+
+When particular original commands can enable a useful decision before that
+deadline, include their returned execution names in `research_pause`'s optional
+`review_jobs` list. The existing caller immediately checks those selected
+originals and, while waiting, schedules another read-only pull 30 seconds after
+each observation, without inference. A background pull is bounded to 15 seconds
+or the remaining review/allocation time, whichever is shorter. Completed, failed or stopped commands,
+or a validated payload-exit receipt, permit an earlier same-context review;
+they do not establish scientific acceptance or scheduler resource release.
+Select needed pending results, not peers or already-consumed results. Omission
+or an empty list preserves timer-only review. This also covers a short command
+that finished between its last observation and committing the pause.
+
+These observations use fresh, independent requests to the existing file owner;
+they do not require remote push, a callback listener or a continuously connected
+SSH session. A lost reply, stalled pull or unavailable per-job observation
+preserves the original commands and scientific deadline. Selected local batches
+retain readable results alongside per-original unavailable diagnostics; an
+unreadable or foreign request exposes no execution details. This isolation covers
+each selected original's read, authorization and result projection, including
+valid JSON with invalid command arguments. Ordinary failures keep their existing
+bounded diagnostic; control exits such as `KeyboardInterrupt` and `SystemExit`
+propagate. Pending records retain
+the latest observation/diagnostic and the next `observe_at`; the same caller
+retries without model turns. A validated result can be received after reconnecting.
+The original timed scientific review remains due even without a result change.
+Provider retry waits and explicit interruption retain their separate authority;
+completion attention never bypasses them. The background-query timeout applies
+only to this disposable read, not submissions, other file operations or accepted
+calculations. Query timeout or loss of the caller ends only the local observer
+process group. Each disposable observer holds the read end of a lifetime pipe;
+the caller alone holds its write end. Closing that end, including automatic
+closure on caller termination, ends the observation without changing signal
+handlers or stopping accepted commands. No additional persistent monitor runs.
+The observer starts directly in the existing file-owner entry, without loading
+the scientific research host or symbolic dependencies. Its lifetime watcher is
+installed before reading grants or the request. This entry permits selected
+read-only job queries only; ordinary file operations keep their existing entry.
+Interpreter and transport startup remain inside the query deadline.
+Adoption requires this interface on both the calling source and the selected
+file-owner source. Move an existing inquiry at a safe role boundary using the
+normal source/transport handoff, preserving its native context and original
+jobs; do not hot-edit its frozen runtime. Earlier timer-only pauses remain
+unchanged until the researcher selects a new pause.
 
 Network-access waiting is not a scientific review decision and must not be
 scheduled with `research_pause`.
@@ -3704,7 +3751,10 @@ It keeps each script locator while omitting resource descriptions, successful
 startup detail, duplicate telemetry and output tails. Status, failure diagnostics,
 cost values and their qualifications remain visible; unknown cost is not zero. Select a returned name
 for full metadata and output, or pass `details:false` with that name for a routine
-status check without reading output. `details:true` without a name returns full
+status check without reading output. `names:[...]` selects a read-only batch of
+returned original execution names, without enumerating other jobs or reading
+output tails; it cannot combine with `name`, `stop` or `destination`.
+`details:true` without a name or selected list returns full
 inventory metadata without output tails. Stop or placement changes use detailed
 inspection. `research_usage` retains complete execution-owned cost records and
 accounting; these display choices do not cache state or alter original jobs.

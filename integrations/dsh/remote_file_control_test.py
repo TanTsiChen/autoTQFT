@@ -46,6 +46,15 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertEqual(list(self.remote.iterdir()), before)
         self.assertFalse((self.root/'unused-pool').exists())
 
+    def test_selected_pause_survives_disconnected_remote_without_contacting_it(self):
+        self.config['remote']['command'] = [sys.executable, '-c',
+                                           'raise AssertionError("Pause contacted owner")']
+        value = self.call('pause', reason='Receive a selected result',
+                          review_after_seconds=600, review_jobs=['original'])
+        self.assertEqual(value['review_jobs'], ['original'])
+        self.assertGreater(value['review_at'], time.time()+590)
+        self.assertFalse((self.root/'unused-pool').exists())
+
     def test_no_reply_is_distinct_from_an_owner_operation_error(self):
         with self.assertRaises(RuntimeError) as caught:
             self.call('read', path='absent.txt')

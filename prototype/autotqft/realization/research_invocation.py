@@ -20,13 +20,15 @@ from autotqft.execution.grants import time_allocation as checked_allocation, tim
 
 
 # Operational outcomes that do not authorize another scientific dispatch.
-# Only supervise() may revisit research_pending at its declared review time.
+# The caller revisits research_pending at its review or read-only observation time.
 INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
                         'host_active', 'research_pending', 'research_allocation_expired'})
 
 # Access is an operational precondition, not an agent-selected review interval.
 # Keep a fixed short cadence; inference failures have their own bounded policy.
 ACCESS_RETRY_SECONDS = 30
+JOB_OBSERVATION_SECONDS = 30
+JOB_OBSERVATION_TIMEOUT_SECONDS = 15
 
 
 def access_wait(error):
@@ -146,8 +148,15 @@ def read_pause(path, review_seconds=300):
         reason = pending.get('reason')
         if not isinstance(reason, str):
             reason = json.dumps(reason, ensure_ascii=False) if reason is not None else ''
-        return {'review_at': review_at, 'reason': reason.strip() or
-                'Review the original jobs and output; no handoff note was supplied.'}
+        result = {'review_at': review_at, 'reason': reason.strip() or
+                  'Review the original jobs and output; no handoff note was supplied.'}
+        jobs = pending.get('review_jobs', [])
+        if (not isinstance(jobs, list) or any(not isinstance(name, str) or
+                name in {'', '.', '..'} or '/' in name or '\0' in name for name in jobs)):
+            raise ValueError('Select original command names for early result review.')
+        if jobs:
+            result.update(review_jobs=list(dict.fromkeys(jobs)), observe_at=time.time())
+        return result
     except (OSError, ValueError, KeyError, TypeError) as exc:
         error = f'{type(exc).__name__}: {exc}'
         return {'review_at': time.time() + interval(review_seconds),
@@ -288,7 +297,7 @@ def inference_backoff(result, previous, *, max_retries, max_delay_seconds):
 
 def supervise(step, state_path, *, follow=True, max_inference_retries=5,
               max_retry_seconds=1800, retry_inference=False, admit_before=None):
-    """Call again at the saved attention time, independent of output movement.
+    """Revisit at a saved review or read-only observation time.
 
     The caller holds exclusive ownership. A one-step/manual caller receives the
     same pending status and deadline; it must arrange re-entry itself. Signals
@@ -320,7 +329,11 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
         expired_wait = None
         if previous.get('status') == 'research_pending':
             review_at = previous['review_at']
-            wake_at = review_at if admit_before is None else min(review_at, admit_before)
+            wake_at = review_at
+            if not previous.get('inference_retry') and previous.get('wait_for') != 'remote_access':
+                wake_at = min(wake_at, previous.get('observe_at', wake_at))
+            if admit_before is not None:
+                wake_at = min(wake_at, admit_before)
             delay = wake_at - time.time()
             if delay > 0:
                 if follow:

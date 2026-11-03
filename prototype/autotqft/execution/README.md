@@ -87,8 +87,13 @@ The small public surface is:
 - `request(directory, name)`: read an original request under submission's
   publication lock. Only a genuinely absent directory returns `None`;
   incomplete or unreadable originals remain errors. This does not reserve a name.
-- `inspect(job)`: status, request, current allocation/occupancy, log path and
-  available execution costs, with driver liveness and this job's resource hold.
+- `inspect(job, include_pool=True)`: status, request, current allocation/occupancy,
+  log path and available execution costs, with driver liveness and this job's
+  resource hold. `include_pool=False` omits aggregate allocation/occupancy reads
+  so original-result attention does not depend on other jobs' readable records.
+  Omission establishes no spare capacity and does not change admission checks.
+  Retained command arguments must satisfy the same validation as submission;
+  inspection rejects invalid arguments without rewriting the original.
 - `stop(job, force=False)`: request explicit process-group termination and return
   its current inspection. A request is not confirmation that the process exited.
 

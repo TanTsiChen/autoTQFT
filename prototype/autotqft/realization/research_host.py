@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -353,6 +354,51 @@ class Host:
             raise ValueError('File-owner access probe returned no valid observation.')
         return None
 
+    def review_jobs(self, grants, names, timeout):
+        """Bound one read-only pull; its failure says nothing about original work.
+
+        End only this observation's local group on caller loss or query timeout.
+        Accepted C commands have their own lifetime. Ordinary file operations,
+        especially submissions, do not acquire this background-query deadline.
+        """
+        environment = {key: os.environ[key] for key in ('PATH', 'SSH_AUTH_SOCK') if key in os.environ}
+        environment.update(PYTHONPATH=str(REPO / 'prototype'), PYTHONDONTWRITEBYTECODE='1')
+        lifetime, owner = os.pipe()
+        process, completed = None, False
+        try:
+            process = subprocess.Popen([sys.executable, '-B',
+                str(REPO / 'integrations/dsh/research_files.py'), str(grants),
+                '--observe-jobs', str(lifetime)],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, env=environment, start_new_session=True, pass_fds=(lifetime,))
+            os.close(lifetime)
+            lifetime = None
+            stdout, stderr = process.communicate(json.dumps({'operation': 'job',
+                'arguments': {'names': names, 'details': False}}), timeout=timeout)
+            completed = True
+        finally:
+            # This also fences a child created before Popen returns its handle.
+            # Process exit closes owner even when Python cannot run this finally.
+            os.close(owner)
+            if lifetime is not None:
+                os.close(lifetime)
+            if process is not None and not completed:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.communicate()
+        answer = json.loads(stdout)
+        if not isinstance(answer, dict):
+            raise ValueError('File owner returned no observation envelope.')
+        if process.returncode or 'error' in answer:
+            raise RuntimeError(answer.get('error') or stderr[-4000:] or 'Job observation failed.')
+        result = answer['result']
+        if (not isinstance(result, dict) or not isinstance(result.get('jobs'), list)
+                or any(not isinstance(row, dict) for row in result['jobs'])):
+            raise ValueError('File owner returned no selected job observations.')
+        return result
+
     def _files_role(self, root, role, reads, prompt):
         runtime = (self.comparison_runtime if role == 'comparison' and self.comparison_runtime is not None
                    else self.runtime)
@@ -396,7 +442,7 @@ class Host:
             if (pending is not None and handoff.parent == context
                     and not (context / 'access-failure.json').exists()
                     and 'attention_error' not in pending and pending['review_at'] > time.time()
-                    and not self.allocation_expired()):
+                    and not self.allocation_expired() and not pending.get('review_jobs')):
                 return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
             run = next_attempt(hosts, role, previous)
             if context is not None:
@@ -428,6 +474,46 @@ class Host:
                 # Keep that preparation immutable; an authorized transport handoff
                 # gets a fresh record, but still resumes the same native context.
                 run = hosts / (role + '-%04d' % (int(run.name.rsplit('-', 1)[1]) + 1))
+            if (pending is not None and handoff.parent == context and pending.get('review_jobs')
+                    and not (context / 'access-failure.json').exists()
+                    and pending['review_at'] > time.time() and not self.allocation_expired()):
+                # The same caller wakes for a bounded observation, not inference.
+                # A late/failed pull never postpones the saved scientific review.
+                deadline = pending['review_at']
+                if self.time_allocation is not None:
+                    deadline = min(deadline, self.time_allocation['deadline'])
+                timeout = min(research_invocation.JOB_OBSERVATION_TIMEOUT_SECONDS,
+                              max(.001, deadline - time.time()))
+                observation, observation_error = None, None
+                try:
+                    observation = self.review_jobs(grants, pending['review_jobs'], timeout)
+                except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
+                    observation_error = research_invocation.failure_details(error)
+                # C validates command receipts. A finished payload can warrant
+                # review even if native allocation status is still unavailable.
+                terminal = [] if observation is None else [row for row in observation['jobs']
+                    if row.get('name') in pending['review_jobs'] and
+                    (row.get('status') in {'completed', 'failed', 'stopped'} or row.get('command_exit'))]
+                if not terminal and time.time() < deadline:
+                    result = {'status': 'research_pending', 'host': str(context), 'stage': role,
+                              **pending, 'inference_attempted': False,
+                              'observe_at': time.time() + research_invocation.JOB_OBSERVATION_SECONDS}
+                    if observation_error is not None:
+                        result['observation_error'] = observation_error
+                    elif observation is not None:
+                        result['job_observation'] = observation
+                    return result
+                if terminal:
+                    prompt += ('\nA caller-side read-only observation found selected original commands '
+                               'finished before the saved review time. Inspect their original results; '
+                               'completion is not scientific acceptance or proof of allocation release.\n'
+                               + json.dumps([{'name': row['name'], 'status': row.get('status'),
+                                              'command_exit': row.get('command_exit')}
+                                             for row in terminal]) + '\n')
+                elif observation_error is not None:
+                    prompt += ('\nThe last optional result pull was unavailable; the original '
+                               'scientific review is now due. Inspect original work before acting.\n'
+                               + json.dumps(observation_error) + '\n')
             unavailable = self.file_access(grants)
             if unavailable is not None:
                 # No new invocation, conversation or scientific request.
@@ -454,6 +540,11 @@ class Host:
                        'with the next review interval and its reason. Choose the interval from the observed '
                        'stage, progress rate and next decision or possible intervention; review unfamiliar '
                        'initialization sooner. The host interval is a fallback, not a fixed cadence. '
+                       'When particular original commands can enable the next decision before that time, '
+                       'supply their returned execution names as review_jobs in research_pause. The caller '
+                       'pulls their status without inference and resumes on completion or failure; '
+                       'otherwise the saved review time still applies. Select useful result dependencies, '
+                       'not peer work or results already received. '
                        'Remote-access failures are handled by the runtime with fixed-cadence probes '
                        'without inference. Do not schedule network recovery with research_pause. '
                        'For persistent PBS waiting, inspect the scheduler reason and use research_site to '

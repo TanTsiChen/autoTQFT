@@ -844,6 +844,14 @@ incomplete without exposing their contents. Status/cost observation can omit
 log reads with `include_output=False` on `pbs.inspect` or `pbs.inspect_many`.
 The file host's `usage()` takes that path for every authorized original;
 ordinary `job()` observation retains bounded output.
+The selected local `job(names=[...])` adapter likewise retains healthy rows when
+another selected original cannot be read. It returns a partial batch with a
+per-original unavailable diagnostic. Failed workspace authorization exposes no
+request, execution facts or output, and does not authorize mutation or resubmission.
+Selected local reads use `local.inspect(..., include_pool=False)` so an unreadable
+active peer cannot hide a healthy original through aggregate occupation reads.
+The omitted pool view is not zero occupation; ordinary inspection and resource
+admission retain their complete accounting requirements.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost
@@ -875,6 +883,17 @@ transport refusals without exposing the control argv. `research_pause` belongs
 to the calling host: saving its reason and next review time does not contact
 the remote file owner or PBS, and therefore remains available during an outage.
 That handoff neither accepts scientific results nor changes an existing job.
+An optional pause `review_jobs` list selects original execution names for
+earlier result attention. The existing research caller pulls a read-only
+`job(names=[...], details=False)` batch through this same owner. It authorizes
+only the selected originals and reuses C's request and observation readers;
+other workspaces and unselected jobs are not inspected. This disposable
+background pull has a caller-owned short deadline, separate from ordinary
+file operations and their native query limits. Failure preserves the originals
+and the scientific review deadline; it is not command failure. The
+[caller contract](../../../docs/INSTALL_AND_OPERATE.md) owns the attention
+schedule and same-context continuation, not PBS. No callback or persistent
+remote connection is required.
 Only selected execution facts and scientific log tails enter the tool result;
 the native scheduler comment, queued time, holds, resources (including `select`)
 and execution evidence are included so persistent waiting can be diagnosed.

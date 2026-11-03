@@ -746,6 +746,91 @@ class FileResearchTest(unittest.TestCase):
                     self.assertEqual((healthy/'request.json').read_text(), request)
                     self.assertEqual((healthy/'state.json').read_text(), state)
 
+    def test_selected_local_cli_isolates_invalid_command_fields_in_either_order(self):
+        request = dict(cwd=str(self.workspace), command=[sys.executable, 'original.py'],
+                       memory_bytes=1024, threads=1)
+        for name in ('healthy', 'unreadable'):
+            job = self.pool/'jobs'/name; job.mkdir()
+            (job/'request.json').write_text(json.dumps(request))
+            (job/'state.json').write_text(json.dumps({'status': 'completed'}))
+        config = self.root/'owner.json'
+        config.write_text(json.dumps(self.config))
+        checkout = Path(__file__).resolve().parents[2]
+        bad = self.pool/'jobs'/'unreadable'/'request.json'
+        for command in ([], None, 'work.py', {'script': 'work.py'}, [1], ['bad\0argument']):
+            bad.write_text(json.dumps(dict(request, command=command)))
+            before = {str(p): p.read_bytes() for p in (self.pool/'jobs').glob('*/*') if p.is_file()}
+            for names in (['unreadable', 'healthy'], ['healthy', 'unreadable']):
+                with self.subTest(command=command, names=names):
+                    reply = subprocess.run([sys.executable, '-B',
+                        str(checkout/'integrations/dsh/research_files.py'), str(config)],
+                        input=json.dumps({'operation': 'job', 'arguments': {'names': names}}),
+                        env=dict(os.environ, PYTHONPATH=str(checkout/'prototype')),
+                        capture_output=True, text=True, timeout=15)
+                    self.assertEqual(reply.returncode, 0, reply.stderr)
+                    result = json.loads(reply.stdout)['result']
+                    self.assertEqual(result['status'], 'partial')
+                    self.assertEqual([row['name'] for row in result['jobs']], names)
+                    rows = {row['name']: row for row in result['jobs']}
+                    self.assertEqual(rows['healthy']['status'], 'completed')
+                    failed = rows['unreadable']
+                    self.assertEqual(failed['status'], 'observation_unavailable')
+                    self.assertEqual(failed['control_error']['error_type'], 'ValueError')
+                    self.assertIn('argument list', failed['control_error']['message'])
+                    for field in ('script', 'cost', 'request', 'output_tail'):
+                        self.assertNotIn(field, failed)
+                    self.assertEqual({str(p): p.read_bytes() for p in (self.pool/'jobs').glob('*/*')
+                                      if p.is_file()}, before)
+
+    def test_selected_local_errors_are_isolated_but_control_exits_propagate(self):
+        healthy = self.pool/'jobs'/'healthy'; healthy.mkdir()
+        (healthy/'request.json').write_text(json.dumps(dict(cwd=str(self.workspace),
+            command=[sys.executable, 'original.py'], memory_bytes=1024, threads=1)))
+        (healthy/'state.json').write_text(json.dumps({'status': 'completed'}))
+        inspect = self.files._local_job
+        for failure in (RuntimeError('Unavailable original'), KeyboardInterrupt(), SystemExit(17)):
+            def failed_original(name, **options):
+                if name == 'unreadable':
+                    raise failure
+                return inspect(name, **options)
+            with self.subTest(failure=type(failure).__name__), \
+                    patch.object(self.files, '_local_job', side_effect=failed_original):
+                if isinstance(failure, Exception):
+                    result = self.files.job(names=['unreadable', 'healthy'])
+                    self.assertEqual(result['status'], 'partial')
+                    failed, completed = result['jobs']
+                    self.assertEqual(completed['status'], 'completed')
+                    self.assertEqual(failed['status'], 'observation_unavailable')
+                    self.assertEqual(failed['control_error']['error_type'], 'RuntimeError')
+                    self.assertNotIn('cost', failed)
+                    self.assertNotIn('script', failed)
+                else:
+                    with self.assertRaises(type(failure)) as raised:
+                        self.files.job(names=['healthy', 'unreadable'])
+                    self.assertIs(raised.exception, failure)
+
+    def test_selected_local_summary_failure_is_isolated_per_original(self):
+        request = dict(cwd=str(self.workspace), command=[sys.executable, 'original.py'],
+                       memory_bytes=1024, threads=1)
+        for name in ('healthy', 'unreadable'):
+            job = self.pool/'jobs'/name; job.mkdir()
+            (job/'request.json').write_text(json.dumps(request))
+            state = {'status': 'completed'}
+            if name == 'unreadable':
+                state['startup'] = None
+            (job/'state.json').write_text(json.dumps(state))
+        for names in (['unreadable', 'healthy'], ['healthy', 'unreadable']):
+            with self.subTest(names=names):
+                result = self.files.job(names=names)
+                self.assertEqual(result['status'], 'partial')
+                rows = {row['name']: row for row in result['jobs']}
+                self.assertEqual(rows['healthy']['status'], 'completed')
+                failed = rows['unreadable']
+                self.assertEqual(failed['status'], 'observation_unavailable')
+                self.assertEqual(failed['control_error']['error_type'], 'AttributeError')
+                for field in ('script', 'cost', 'request', 'output_tail'):
+                    self.assertNotIn(field, failed)
+
     def test_fresh_report_delivery_does_not_need_a_producer(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')
         self.files.write('observations.json', '{"finite":true}\n')

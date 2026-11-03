@@ -387,6 +387,18 @@ class Files:
         if details is False and (stop or destination is not None):
             raise ValueError('Use detailed inspection when stopping or adjusting an original job.')
         detailed = name is not None if details is None else details
+
+        def summary(facts):
+            # Drop only known descriptive detail, never an allowlist of states
+            # or diagnostics. New execution diagnostics remain visible. C owns
+            # the fresh observation; no cached status or second registry here.
+            row = {key: value for key, value in facts.items() if key not in
+                   {'requirements', 'reservation', 'eligible_destinations',
+                    'submitted_destination', 'output_tail', 'process_usage'}}
+            if row.get('startup', {}).get('status') == 'available':
+                row.pop('startup')
+            return row
+
         if names is not None:
             if name is not None or stop or destination is not None:
                 raise ValueError('Selected original lists allow read-only observation only.')
@@ -401,27 +413,21 @@ class Files:
                 for original in names:
                     try:
                         row = self._local_job(original, include_output=False, include_pool=False)
-                    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                        if not detailed:
+                            row = summary(row)
+                    except Exception as error:
                         # A failed read or authorization never exposes a partial
                         # original, and never discards other readable originals.
+                        # Include unexpected reader/projection failures; control
+                        # exits such as KeyboardInterrupt still propagate.
                         row = control_unavailable(original, 'inspect', error)
                         result['status'] = 'partial'
                     result['jobs'].append(row)
+                return result
         else:
             result = self._job(name, stop=stop, destination=destination, include_output=detailed)
         if detailed:
             return result
-
-        def summary(facts):
-            # Drop only known descriptive detail, never an allowlist of states
-            # or diagnostics. New execution diagnostics remain visible. C owns
-            # the fresh observation; no cached status or second registry here.
-            row = {key: value for key, value in facts.items() if key not in
-                   {'requirements', 'reservation', 'eligible_destinations',
-                    'submitted_destination', 'output_tail', 'process_usage'}}
-            if row.get('startup', {}).get('status') == 'available':
-                row.pop('startup')
-            return row
 
         if 'jobs' in result:
             return {**result, 'jobs': [summary(row) for row in result['jobs']]}

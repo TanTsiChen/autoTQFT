@@ -311,7 +311,8 @@ class EarlyResultReviewTest(unittest.TestCase):
         from autotqft.execution import local
         code = ("from pathlib import Path\nimport time\n"
                 "while not Path('release').exists(): time.sleep(.01)\n"
-                "Path('executions').write_text('once')\n" + ('raise RuntimeError("failure control")' if failing else ''))
+                "with Path('executions').open('a') as output: output.write('once')\n"
+                + ('raise RuntimeError("failure control")' if failing else ''))
         job = local.submit(self.pool, 'original', [sys.executable, '-c', code],
                            cwd=self.workspace, memory_bytes=64*1024**2, threads=1)
         self.addCleanup(lambda: local.stop(job, force=True)
@@ -356,10 +357,10 @@ class EarlyResultReviewTest(unittest.TestCase):
         self.assertEqual(len(self.launches), 2)
         self.assertIn('failed', self.launches[-1][1]['prompt'])
 
-    def mixed_originals(self, filename):
+    def mixed_originals(self, filename, *, empty_command=False, bad_first=True):
         from autotqft.realization import research_invocation as invocation
         job = self.command()
-        self.selected_jobs = ['unreadable', 'original']
+        self.selected_jobs = ['unreadable', 'original'] if bad_first else ['original', 'unreadable']
         invocation.supervise(self.step, self.state, follow=False)
         original_pause = self.launches[0][0]/'pending.json'
         saved = original_pause.read_bytes()
@@ -367,7 +368,9 @@ class EarlyResultReviewTest(unittest.TestCase):
         bad = self.pool/'jobs'/'unreadable'; bad.mkdir()
         for name in ('request.json', 'state.json'):
             (bad/name).write_bytes((job/name).read_bytes())
-        (bad/filename).write_text('{')
+        content = (json.dumps(dict(json.loads((bad/filename).read_bytes()), command=[]))
+                   if empty_command else '{')
+        (bad/filename).write_text(content)
         active = self.pool/'active.json'
         saved_active = active.read_bytes()
         self.addCleanup(active.write_bytes, saved_active)
@@ -378,7 +381,7 @@ class EarlyResultReviewTest(unittest.TestCase):
         self.assertEqual(len(self.launches), 2)
         self.assertEqual(original_pause.read_bytes(), saved)
         self.assertEqual((self.workspace/'executions').read_text(), 'once')
-        self.assertEqual((bad/filename).read_text(), '{')
+        self.assertEqual((bad/filename).read_text(), content)
         self.assertEqual({p.name for p in (self.pool/'jobs').iterdir()}, {'original', 'unreadable'})
 
     def test_completed_original_is_received_alongside_an_unreadable_request(self):
@@ -386,6 +389,12 @@ class EarlyResultReviewTest(unittest.TestCase):
 
     def test_completed_original_is_received_alongside_an_unreadable_state(self):
         self.mixed_originals('state.json')
+
+    def test_completed_original_is_received_after_an_empty_command(self):
+        self.mixed_originals('request.json', empty_command=True)
+
+    def test_completed_original_is_received_before_an_empty_command(self):
+        self.mixed_originals('request.json', empty_command=True, bad_first=False)
 
     def test_unavailable_or_partial_observations_do_not_invoke_or_lose_original(self):
         from autotqft.realization import research_invocation as invocation

@@ -3669,7 +3669,11 @@ they do not require remote push, a callback listener or a continuously connected
 SSH session. A lost reply, stalled pull or unavailable per-job observation
 preserves the original commands and scientific deadline. Selected local batches
 retain readable results alongside per-original unavailable diagnostics; an
-unreadable or foreign request exposes no execution details. Pending records retain
+unreadable or foreign request exposes no execution details. This isolation covers
+each selected original's read, authorization and result projection, including
+valid JSON with invalid command arguments. Ordinary failures keep their existing
+bounded diagnostic; control exits such as `KeyboardInterrupt` and `SystemExit`
+propagate. Pending records retain
 the latest observation/diagnostic and the next `observe_at`; the same caller
 retries without model turns. A validated result can be received after reconnecting.
 The original timed scientific review remains due even without a result change.

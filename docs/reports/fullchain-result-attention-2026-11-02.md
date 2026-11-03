@@ -113,7 +113,8 @@ pause remains byte-identical and the original command executes once. Malformed,
 missing and wrong-shaped records, foreign requests and active-peer coupling are
 covered separately. Fourteen focused controls pass after the composed repair.
 
-Final affected-path validation ran 390 local-execution, caller, host, file-owner,
+Affected-path validation of that first correction ran 390 local-execution,
+caller, host, file-owner,
 PBS-adapter and remote-control tests: 379 passed and 11 platform/optional-runtime
 controls were skipped. All 16 native continuation tests and all 80 selected
 full-chain gate checks passed. The unchanged TypeScript sources retain the
@@ -122,6 +123,49 @@ again with the repaired Python owner. Implementation review covered original
 identity, workspace authorization, aggregate-resource nonclaims, process-start
 handoff, caller termination and ordinary deadline preservation. These checks
 do not establish live scientific adoption or unexercised platform behavior.
+
+## Field-shape and projection correction
+
+The next independent reviews of `d72bda1de7c895f76305cbaf4378ad49e1aabf20`
+identified one remaining local isolation defect, reported twice under #634.
+An authorized retained request with `command: []` passed the reader and raised
+`IndexError` during script projection. The selected batch caught only an
+enumerated subset of ordinary exceptions. Its file-owner process consequently
+returned no JSON, and the Host recorded a whole-query parsing failure instead
+of receiving a separately completed original. Both batch orders reproduce this
+on the reviewed revision. Submission already refused such command arguments;
+the gap was the retained-record observation boundary.
+
+Local submission and inspection now share the existing argument validation.
+Invalid fields fail before metadata projection; supported argument lists and
+tuples, including empty-string arguments, keep their behavior. Selected local
+batches isolate ordinary exceptions across each original's read, authorization
+and compact projection, preserving healthy rows and bounded per-original
+diagnostics. Review of the composed path also reproduced a failure in compact
+projection outside the previous catch boundary; that step is now inside it.
+`KeyboardInterrupt` and `SystemExit` propagate. Failed originals expose no partial
+execution facts, and no record is repaired, resubmitted or declared scientifically
+failed by this observation path. Pool admission and observer lifetimes retain
+their existing owners.
+
+Seven focused controls passed after repair. They include six invalid-command
+shapes through the actual file-owner CLI in both orders, unchanged retained
+bytes, valid empty arguments, unexpected ordinary failures, control exits and
+projection failure. Two composed Host controls receive the healthy completion
+before the saved review time in the same context, with the pause unchanged and
+one original command execution. The execution marker appends on each actual
+run, so duplicate execution cannot overwrite the evidence. The new adverse
+controls fail before their respective repairs; the valid-argument control
+already passed. These controls use scripted research decisions, not live-agent
+scientific acceptance.
+
+The corrected paths passed the complete affected selection: 396 tests, with
+385 passes and 11 platform/optional-runtime skips. All 16 native continuation
+tests and all 80 selected full-chain gate controls passed. Lifecycle inventory
+and diff integrity checks passed. TypeScript sources remain unchanged from the
+earlier build/surface qualification. This session reviewed the complete repair
+diff and composed receiving path; independent review of the corrected PR and
+live adoption remain separate.
 
 ## Remaining acceptance
 

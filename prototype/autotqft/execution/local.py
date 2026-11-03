@@ -57,6 +57,12 @@ def _requirements(memory_bytes, threads):
     return {'memory_bytes': memory_bytes, 'threads': threads}
 
 
+def _validate_command(command):
+    if (not command or not isinstance(command, (list, tuple))
+            or any(not isinstance(x, str) or '\0' in x for x in command)):
+        raise ValueError('Command must be an argument list.')
+
+
 def _launcher(job, *mode):
     # Preserve absent/empty LC_CTYPE across Python's control-process startup.
     return [sys.executable, '-B', str(Path(__file__).resolve()),
@@ -250,9 +256,7 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None, su
     requirements = _requirements(memory_bytes, threads)
     if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
         raise ValueError('Use a single job name.')
-    if (not command or not isinstance(command, (list, tuple))
-            or any(not isinstance(x, str) or '\0' in x for x in command)):
-        raise ValueError('Command must be an argument list.')
+    _validate_command(command)
     overrides = {} if env is None else dict(env)
     if any(not isinstance(k, str) or not isinstance(v, str) or '=' in k or not k
            or '\0' in k+v for k, v in overrides.items()):
@@ -331,6 +335,7 @@ def inspect(job, *, include_pool=True):
     job = Path(job).resolve()
     pool = job.parent.parent
     request = _read(job/'request.json')
+    _validate_command(request['command'])
     state = _observation(job)
     from . import command_cost
     result = dict(state, request=request,

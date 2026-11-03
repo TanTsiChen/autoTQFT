@@ -92,6 +92,8 @@ The small public surface is:
   resource hold. `include_pool=False` omits aggregate allocation/occupancy reads
   so original-result attention does not depend on other jobs' readable records.
   Omission establishes no spare capacity and does not change admission checks.
+  Retained command arguments must satisfy the same validation as submission;
+  inspection rejects invalid arguments without rewriting the original.
 - `stop(job, force=False)`: request explicit process-group termination and return
   its current inspection. A request is not confirmation that the process exited.
 

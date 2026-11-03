@@ -97,6 +97,27 @@ class LocalCommandTest(unittest.TestCase):
         finally:
             active.write_bytes(saved)
 
+    def test_inspection_rejects_the_same_invalid_commands_as_submission(self):
+        job = self.submit('original', 'print("retained evidence")')
+        self.complete(job)
+        path = job/'request.json'
+        saved = path.read_bytes()
+        try:
+            for command in ([], None, 'work.py', {'script': 'work.py'}, [1], ['bad\0argument']):
+                with self.subTest(command=command):
+                    with self.assertRaisesRegex(ValueError, 'argument list'):
+                        local.submit(self.pool, 'refused', command, cwd=self.root,
+                                     memory_bytes=60, threads=1)
+                    self.assertFalse((self.pool/'jobs'/'refused').exists())
+                    path.write_text(json.dumps(dict(json.loads(saved), command=command)))
+                    before = {p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}
+                    for include_pool in (False, True):
+                        with self.assertRaisesRegex(ValueError, 'argument list'):
+                            local.inspect(job, include_pool=include_pool)
+                    self.assertEqual({p.name: p.read_bytes() for p in job.iterdir() if p.is_file()}, before)
+        finally:
+            path.write_bytes(saved)
+
     def test_expired_admission_preserves_original_command_and_diagnostics(self):
         from autotqft.execution.grants import AdmissionExpired
         command = [sys.executable, '-c', 'print("original")']
@@ -869,10 +890,12 @@ class LocalCommandTest(unittest.TestCase):
 
     def test_command_arguments_are_not_shell_code(self):
         argument = "spaces ; $(touch unwanted) `touch unwanted` ' \""
-        job = local.submit(self.pool, 'argv', [sys.executable, '-c', 'import sys; print(sys.argv[1])', argument],
+        command = (sys.executable, '-c', 'import json,sys; print(json.dumps(sys.argv[1:]))', argument, '')
+        job = local.submit(self.pool, 'argv', command,
                            cwd=self.root, memory_bytes=60, threads=1)
         self.jobs.append(job); self.complete(job)
-        self.assertEqual((job/'output.log').read_text().strip(), argument)
+        self.assertEqual(json.loads((job/'output.log').read_text()), [argument, ''])
+        self.assertEqual(local.inspect(job)['request']['command'], list(command))
         self.assertFalse((self.root/'unwanted').exists())
 
     def test_native_command_preserves_subprocess_signal_defaults(self):

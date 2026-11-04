@@ -22,7 +22,127 @@ from autotqft.realization import lattice_task, research_loop, study_handoff
 from autotqft.realization.tqft_qualification import check_qualification, select_branch
 from autotqft.realization.comparison_program import finite_quantity_comparison
 from autotqft.realization.research_question import validate_research
-from autotqft.dshworker import Worker
+from autotqft.dshworker import Worker, WorkerRefused
+
+
+class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
+    """Ordinary accepted metadata must not select an optional qualification."""
+
+    scopes = ({'geometry': 'closed connected oriented surface'}, ['closed surface'],
+              None, 'closed surface', 'fixed_NF', 'fixed_NF_and_given_braiding')
+
+    @classmethod
+    def setUpClass(cls):
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization.tqft_interpretation import interpret_category_input
+        from autotqft.verification.tqft import POINTED_PROFILE
+        from autotqft.realization.legacy_study_test_support import Worker as TinyWorker, prepare_task
+
+        temporary = tempfile.TemporaryDirectory(prefix='autotqft-supplied-scope-')
+        cls.addClassCleanup(temporary.cleanup)
+        cls.root = Path(temporary.name)
+        cls.category = cls.root/'category'; cls.category.mkdir()
+        RECORD.retain(check(semion(), braided=True), cls.category/RECORD.FILE)
+        cls.prediction = interpret_category_input(export_category_input(cls.category), profile=POINTED_PROFILE)
+        cls.brief = cls.root/'brief.md'
+        cls.brief.write_text('Finite interface control; no microscopic phase claim.')
+        cls.model = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/binary-cell.json'
+        prepare_task(cls.model, cls.root/'num-input', {'max_dimension': 256, 'max_cells': 8,
+                                                    'max_runs': 1, 'quality_tolerance': 1e-9})
+        numerical = TinyWorker(cls.root/'numerical', 'numerical-study', numerical_task=cls.root/'num-input')
+        cls.addClassCleanup(numerical.close)
+        numerical.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'reason': 'Complete tiny control.'})
+        numerical.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+        numerical.dispatch('numerical-study.analyze', {'observations': 'Complete tiny spectrum.',
+            'limitations': 'No physical realization claim.', 'next_questions': 'None for this interface control.'})
+        numerical.checkpoint()
+
+    def comparison(self, prediction):
+        root = Path(tempfile.mkdtemp(dir=self.root))
+        raw = json.dumps(prediction).encode()
+        lattice_task.prepare_lattice_task(root/'task', category_root=self.category, brief=self.brief,
+                                         interpretation=raw)
+        author = Worker(root/'proposal', 'lattice-proposal', root/'task')
+        self.addCleanup(author.close)
+        author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': self.model.read_text()})
+        author.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Tiny density-model transport control.'})
+        author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+                                                  'assembly_notes': ['No topological realization claim.']})
+        author.checkpoint()
+        study_handoff.prepare_comparison_task(root/'cmp-input', proposal_run=root/'proposal', revision='r0001',
+            category_root=self.category, numerical_run=self.root/'numerical')
+        worker = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-input')
+        self.addCleanup(worker.close)
+        session = worker.comparison_session
+        observation = 'inputs/'+session.index['numerical_resources']['runs/p0001/prefixes.json']['name']
+        request = {'quantity': 'closed_surface_dimension', 'observation': observation,
+                   'prediction': 'inputs/interpretation.json'}
+        self.assertEqual(bytes(session.resources['inputs/interpretation.json']), raw)
+        return worker, request, raw
+
+    def test_public_supplied_scope_metadata_remains_an_ordinary_interpretation(self):
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No optional qualification requested')):
+            for scope in self.scopes:
+                with self.subTest(scope=scope):
+                    prediction = {**deepcopy(self.prediction), 'scope': scope}
+                    worker, request, raw = self.comparison(prediction)
+                    answer = worker.dispatch('target-comparison.compare_quantity', request)
+                    result = json.loads(worker.comparison_session.resources[answer['resource']])
+                    self.assertEqual((result['status'], result['predicted_dimension']), ('compared', 2))
+                    self.assertNotIn('qualification_selection', result)
+                    self.assertEqual(bytes(worker.comparison_session.resources[request['prediction']]), raw)
+
+    def test_scope_metadata_preserves_all_three_quantity_results(self):
+        import numpy as np
+        from autotqft.realization import topological_observables as topo
+
+        s = np.asarray([[1, 1], [1, -1]], dtype=np.complex128)/np.sqrt(2.)
+        operation = np.diag(np.asarray([1, 1j], dtype=np.complex128)) @ s.conj().T
+        modular = {'status': 'computed', 'request': {'kind': 'mapping_class', 'generator_product': 'U*S^-1'},
+            'result': topo.modular_generator_candidates(topo.mapping_class_matrix(
+                np.eye(2, dtype=np.complex128), operation), word='U*S^-1')}
+        tee = {'status': 'computed', 'request': {'kind': 'tee'},
+               'result': {'status': 'computed', 'states': [{'state_index': 0, 'gamma_estimate_nats': .3}]}}
+        spectrum = {'prefixes': [], 'candidate_q': []}
+        model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
+        for quantity, observation in [('closed_surface_dimension', spectrum), ('tee_gamma', tee),
+                                       ('modular_data', modular)]:
+            options = ({'correspondence': {'target_indices': [0, 1], 's_direction': 'forward',
+                         'twist_direction': 'forward', 'reason': 'Declared independent semion algebra control.'},
+                        'tolerance': 1e-10} if quantity == 'modular_data' else {})
+            expected = finite_quantity_comparison(quantity, self.prediction, observation, model, **options)
+            self.assertEqual(expected['status'], 'compared')
+            for scope in self.scopes:
+                with self.subTest(quantity=quantity, scope=scope):
+                    prediction = {**deepcopy(self.prediction), 'scope': scope}
+                    original = deepcopy(prediction)
+                    self.assertEqual(finite_quantity_comparison(quantity, prediction, observation, model, **options), expected)
+                    self.assertEqual(prediction, original)
+
+    def test_unavailable_interpretations_stay_nonresults_with_colliding_scope(self):
+        for status in ['unsupported', 'inapplicable', 'unresolved']:
+            for scope in self.scopes:
+                with self.subTest(status=status, scope=scope):
+                    prediction = {**deepcopy(self.prediction), 'status': status, 'derived_data': None, 'scope': scope}
+                    worker, request, _ = self.comparison(prediction)
+                    answer = worker.dispatch('target-comparison.compare_quantity', request)
+                    result = json.loads(worker.comparison_session.resources[answer['resource']])
+                    self.assertEqual(result['status'], 'prediction_unavailable')
+                    self.assertEqual(result['prediction_status'], status)
+                    self.assertNotIn('qualification_selection', result)
+
+    def test_explicit_branch_does_not_upgrade_a_supplied_interpretation(self):
+        for scope in self.scopes:
+            with self.subTest(scope=scope):
+                prediction = {**deepcopy(self.prediction), 'scope': scope}
+                worker, request, _ = self.comparison(prediction)
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch('target-comparison.compare_quantity',
+                                    {**request, 'qualification_branch': 'bosonic_modular'})
+                with self.assertRaises(ValueError):
+                    finite_quantity_comparison('closed_surface_dimension', prediction, {}, {},
+                                               qualification_branch='bosonic_modular')
+                self.assertEqual(worker.comparison_session.ledger['quantity_comparisons'], [])
 
 
 @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
@@ -202,6 +322,9 @@ class QualificationReceivingTest(unittest.TestCase):
         observation = 'inputs/'+session.index['numerical_resources'][run['prefixes']['resource']]['name']
         request = {'quantity': 'closed_surface_dimension', 'prediction': 'inputs/qualification.json',
                    'observation': observation, 'qualification_branch': 'bosonic_modular'}
+        with self.assertRaisesRegex(WorkerRefused, 'branch explicitly'):
+            comparison.dispatch('target-comparison.compare_quantity',
+                                {key: value for key, value in request.items() if key != 'qualification_branch'})
         answer = comparison.dispatch('target-comparison.compare_quantity', request)
         record = json.loads(session.resources[answer['resource']])
         self.assertEqual(record['predicted_dimension'], 2)
@@ -295,6 +418,10 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertEqual(report['status'], 'unresolved')
         self.assertEqual(report['interpretations'], {})
         self.assertIn('injected unavailable runtime', report['reason'])
+        for branch in [None, 'bosonic_modular']:
+            result = finite_quantity_comparison('closed_surface_dimension', report, {}, {},
+                                                 qualification_branch=branch)
+            self.assertEqual(result['status'], 'prediction_unavailable')
 
     def test_new_kind_cannot_enter_blind_numerical_research(self):
         research = {'question': 'Which low-energy behavior is supported?', 'target_answers': 'not_supplied',

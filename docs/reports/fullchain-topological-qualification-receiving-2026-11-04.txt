@@ -58,8 +58,9 @@ NUM/comparison delivery through a public proposer decision. This caught and
 corrected a separate target-file allowlist that would otherwise omit the report.
 
 These are deterministic interface controls, not an autonomous research campaign
-or evidence of a microscopic phase. All 315 affected tests pass across the
-qualification, category, lattice, comparison, catalogue and research-host suites.
+or evidence of a microscopic phase. The initial increment's 315 affected tests
+passed across the qualification, category, lattice, comparison, catalogue and
+research-host suites.
 The initial expanded run exposed missing local igraph and launcher setup, not
 scientific failures: the three identity assertions also failed on unchanged main.
 Supplying the declared isolated dependency made all 24 category tests pass;
@@ -72,9 +73,38 @@ native work or changing proof bytes. Original prediction hashes are
 034e46702e9b014629d9f0c310f686d38d4b6082fb425f61fc48384ae68055b7 and
 97cc38e720942369cf89cbe34878fa98b3fffa4c4d42cc7e10ab9fdce7a806be.
 
-The completed consumer increment can be published as a draft for review.
-Independent exact-byte review and theory semantic co-review remain required
-before merge and acceptance; the implementation session's audit supplies neither.
+Supplied-interpretation compatibility repair (#643)
+
+Independent review of PR #642 reproduced a structured scope metadata crash.
+The quantity reader used descriptive scope as an input-type discriminator:
+dict/list metadata raised TypeError, while ordinary interpretations whose scope
+string matched a qualification scope were also wrongly refused. Both kinds of
+input succeeded through the base public comparison handler. A hashability guard
+alone would leave the string collision unresolved.
+
+The repair preserves the existing owners. Public comparison uses the retained
+resource kind and original-category validation for qualification and requires an
+explicit branch. Without a branch, the quantity helper reads ordinary prediction
+availability from interpretation status and ignores descriptive scope metadata.
+The distinct evaluated status still requires branch selection; unresolved inputs
+supply no prediction. Explicit selection checks the operation's statuses and
+scope without hashing arbitrary metadata. No new schema, prediction conversion,
+mathematical producer, solver or physical acceptance rule is introduced.
+
+The four added compatibility tests reproduce the failure before repair and pass
+afterward. They cover the public proposal/numerical/comparison path, original
+byte preservation, structured and colliding metadata, unavailable interpretations,
+all three quantity readers and refusal to upgrade an interpretation by selecting
+a qualification branch. The full native qualification suite passes all 14 tests;
+the affected study, fermionic comparison and interpretation suites run 174 tests
+with 172 passing and two optional tests skipped. Existing center, nonunitary,
+fermionic, binding and blind-input controls pass. The full-chain gate passes.
+These are repair checks, not a repeat of the initial 315-test campaign or a new
+scientific research campaign.
+
+PR #642 remains a draft. Independent review of the repaired bytes and theory
+semantic co-review remain required before merge and acceptance; the
+implementation session's audit supplies neither.
 
 Theory co-review should check branch subjects, unitary eligibility, the exact
 closed-surface dimension read view, label/vacuum association and full-versus-

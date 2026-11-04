@@ -399,12 +399,17 @@ def _prediction_parts(prediction, qualification_branch=None):
     bosonic unitary finite-quantity comparison supported here.
     """
     if qualification_branch is None:
-        if prediction.get('scope') in {'fixed_NF', 'fixed_NF_and_given_braiding'}:
+        # Supplied interpretations permit arbitrary scope metadata. Their
+        # status owns prediction availability; scope is not a type tag.
+        # The public reader requires a branch for every qualification kind,
+        # including operational nonresults with the shared unresolved status.
+        if prediction.get('status') == 'evaluated':
             raise ValueError('Choose a qualification branch explicitly for quantity comparison.')
         return (prediction.get('derived_data', {}) if prediction.get('status') == 'interpreted' else None,
                 prediction.get('physical_scope', {}))
     from autotqft.realization.tqft_qualification import select_branch
-    if prediction.get('scope') not in {'fixed_NF', 'fixed_NF_and_given_braiding'}:
+    if (prediction.get('status') not in ('evaluated', 'unresolved') or
+            prediction.get('scope') not in ('fixed_NF', 'fixed_NF_and_given_braiding')):
         raise ValueError('A qualification branch needs its original category-level report.')
     selected = select_branch(prediction, qualification_branch)
     if (selected['report_status'] != 'evaluated' or selected['status'] != 'PROVED' or

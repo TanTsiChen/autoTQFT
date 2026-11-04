@@ -245,7 +245,7 @@ and trusted operator actions remain outside this program's guarantee.
     def binding(self, work):
         return investment.selection({'database': str(self.database), 'work': work})
 
-    def dispatch(self, request, host, *, follow=True):
+    def dispatch(self, request, host, *, follow=True, retry_inference=False):
         """Execute/re-enter only the original Host entry selected by this owner.
 
         No output root, Host/runtime selection or successor action is accepted
@@ -283,7 +283,7 @@ and trusted operator actions remain outside this program's guarantee.
                            (selected['work'], str(workspace)))
         with _host_investment(host, grant, root):
             if entry['program'] == 'numerical-episode':
-                outcome = host.episode(root, follow=follow)
+                outcome = host.episode(root, follow=follow, retry_inference=retry_inference)
             else:
                 if entry['program'] == 'lattice-proposal':
                     read = lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task)
@@ -294,7 +294,8 @@ and trusted operator actions remain outside this program's guarantee.
                         ref = json.loads(materials.read(run, 'worker/ledger.json'))['proposal_check']['report']
                         return None if ref is None else proposal_check_program.read_check_product(
                             Path(run) / 'checks', task, report=ref)
-                _, outcome = host.receive(entry['program'], task, root, read, follow=follow)
+                _, outcome = host.receive(entry['program'], task, root, read, follow=follow,
+                                          retry_inference=retry_inference)
         return {**outcome, 'investment_request': request, 'original_request': selected['original_request'],
                 'consumption_owner': self.owner}
 
@@ -343,6 +344,9 @@ def main():
     dispatch.add_argument('request')
     dispatch.add_argument('--runtime', help='Original numerical runtime, only for an episode.')
     dispatch.add_argument('--comparison-runtime')
+    dispatch.add_argument('--time-allocation', help='Explicit Host allocation JSON; re-entry inherits the original unless its deadline history is explicitly extended.')
+    dispatch.add_argument('--retry-inference', action='store_true',
+        help='Explicitly renew the original Host inference retry allowance after inspecting its failure; does not renew investment or time allocation.')
     dispatch.add_argument('--once', action='store_true')
     args = parser.parse_args()
     if args.operation == 'create':
@@ -369,7 +373,10 @@ def main():
         else:
             runtime = None if args.runtime is None else json.loads(Path(args.runtime).read_bytes())
             comparison = None if args.comparison_runtime is None else json.loads(Path(args.comparison_runtime).read_bytes())
-            result = program.dispatch(args.request, research_host.Host(runtime, comparison_runtime=comparison), follow=not args.once)
+            allocation = None if args.time_allocation is None else json.loads(Path(args.time_allocation).read_bytes())
+            host = research_host.Host(runtime, comparison_runtime=comparison, time_allocation=allocation)
+            result = program.dispatch(args.request, host, follow=not args.once,
+                                      retry_inference=args.retry_inference)
     print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
 
 

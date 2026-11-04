@@ -109,6 +109,8 @@ class NativeInvestmentTest(unittest.TestCase):
         program = Program.create(fixture.root/'control', owner='consumption owner',
                                  purpose='Native authority transport control.')
         request = program.request('proposal-check', fixture.root/'task', purpose=SCOPE['purpose'])['request']
+        self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'investment_pending')
+        self.assertFalse((program.root/'calls').exists())
         work = program.accept([request], scope=SCOPE, reason='Actual native boundary control.')
         host = research_host.Host()
         native, calls = host.launch_native, []
@@ -131,6 +133,16 @@ class NativeInvestmentTest(unittest.TestCase):
         ledger = json.loads((calls[0]/'worker/ledger.json').read_bytes())
         self.assertEqual(len(ledger['proposal_check']['calculations']), 1)
         self.assertTrue(any(e['class'] == 'investment_required' for e in ledger['errors']), ledger['errors'])
+        manifest = json.loads((calls[0]/'autotqft-dsh-run.json').read_bytes())['body']
+        self.assertNotIn('bash', manifest['dsh']['registered_tools'])
+        tools = json.loads((calls[0]/'session/tool-ledger.json').read_bytes())['tool_calls']
+        denied = [call for call in tools if call['tool'] == 'bash']
+        self.assertEqual(len(denied), 1)
+        self.assertTrue(denied[0]['is_error'])
+        authority_reads = [call for call in tools if call['tool'] == 'autotqft_proposal_check_read']
+        self.assertEqual(len(authority_reads), 1)
+        self.assertTrue(authority_reads[0]['is_error'])
+        self.assertEqual(list(fixture.root.rglob('shell-bypass')), [])
         self.assertEqual(program.inspect(request)['status'], 'ended')
         original = (calls[0]/'worker/ledger.json').read_bytes()
         self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'delivered')

@@ -5,6 +5,8 @@ judgment, physical equivalence, autonomous research yield or live adoption.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
 import shutil
@@ -69,6 +71,140 @@ class InvestmentTest(unittest.TestCase):
             self.assertEqual(restarted.request('proposal-check', self.task, purpose=SCOPE['purpose']), first)
         self.assertEqual(self.calls, [])
         self.assertFalse((self.program.root/'calls').exists())
+
+    def dispatch_cli(self, request, *options, launch=None):
+        output = io.StringIO()
+        def invoke(host, *args, **kwargs):
+            self.host = host
+            return (launch or self.launch)(*args, **kwargs)
+        with patch('sys.argv', ['investment', '--root', str(self.program.root),
+                'dispatch', request, '--once', *options]), redirect_stdout(output), \
+             patch.object(research_host.Host, 'launch_native', invoke):
+            research_investment.main()
+        return json.loads(output.getvalue())
+
+    def test_cli_allocation_survives_cold_dispatch_and_needs_explicit_extension(self):
+        request = self.request()
+        self.accept(request)
+        now = time.time()
+        allocation = dict(started_at=now-10, deadline=now-1, previous_deadlines=[])
+        selected = self.root/'allocation.json'; selected.write_text(json.dumps(allocation))
+        first = self.dispatch_cli(request, '--time-allocation', str(selected))
+        self.assertEqual(first['status'], 'research_allocation_expired')
+        original = Path(self.program.inspect(request)['original_root'])
+        binding = (original/'investment.json').read_bytes()
+        self.assertEqual(self.dispatch_cli(request)['status'], 'research_allocation_expired')
+        self.assertEqual(self.dispatch_cli(request, '--retry-inference')['status'], 'research_allocation_expired')
+        self.assertEqual(json.loads((original/'time-allocation.json').read_bytes()), allocation)
+        self.assertEqual(self.calls, [])
+        selected.write_text(json.dumps({**allocation, 'deadline': now+60}))
+        with self.assertRaisesRegex(ValueError, 'Preserve the original time allocation'):
+            self.dispatch_cli(request, '--time-allocation', str(selected))
+        selected.write_text(json.dumps({**allocation, 'deadline': now+60,
+                                       'previous_deadlines': [allocation['deadline']]}))
+        self.assertEqual(self.dispatch_cli(request, '--time-allocation', str(selected))['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual((original/'investment.json').read_bytes(), binding)
+
+    def exhaust_inference(self, request, host):
+        failures = []
+        def unavailable(program, task, run, **options):
+            if program == 'proposal-check':
+                worker = Worker(run, program, check_task=task, check_context=options.get('resume'),
+                    investment={'binding': host.investment, 'root': str(host.investment_root)})
+                worker.checkpoint()
+            else:
+                run.mkdir()
+            (run/'turn.json').write_text(json.dumps(
+                {'kind': 'error', 'code': 'SERVER', 'retryable': True}))
+            failures.append(run)
+            return 1
+        host.launch = unavailable
+        host.review_seconds = .001
+        result = self.program.dispatch(request, host)
+        self.assertEqual(result['status'], 'host_unavailable')
+        self.assertEqual(len(failures), 6)
+        return Path(self.program.inspect(request)['original_root'])
+
+    def test_cli_retry_is_explicit_and_retains_the_original_worker_entry(self):
+        request = self.request()
+        self.accept(request)
+        original = self.exhaust_inference(request, self.host)
+        binding = (original/'investment.json').read_bytes()
+        self.assertEqual(self.dispatch_cli(request)['status'], 'host_unavailable')
+        self.assertEqual(self.calls, [])
+        result = self.dispatch_cli(request, '--retry-inference')
+        self.assertEqual(result['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.calls[0].parent, original)
+        self.assertEqual((original/'investment.json').read_bytes(), binding)
+        self.assertEqual(self.dispatch_cli(request)['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
+
+    def test_cli_retry_receives_the_original_numerical_episode(self):
+        from autotqft.realization.research_host_test import ResearchHostTest
+        fixture = ResearchHostTest(); fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        episode = fixture.prepare()
+        request = self.program.request('numerical-episode', episode, purpose=SCOPE['purpose'])['request']
+        self.accept(request)
+        self.assertEqual(self.exhaust_inference(request, fixture.host), episode)
+        runtime = self.root/'runtime.json'; runtime.write_text(json.dumps(fixture.runtime))
+        self.assertEqual(self.dispatch_cli(request, '--runtime', str(runtime),
+            launch=fixture.launch)['status'], 'host_unavailable')
+        self.assertEqual(fixture.calls, [])
+        self.assertEqual(self.dispatch_cli(request, '--runtime', str(runtime),
+            '--retry-inference', launch=fixture.launch)['status'], 'feedback_ready')
+        self.assertEqual(fixture.calls, ['numerical', 'comparison', 'lattice'])
+        self.assertEqual(self.program.inspect(request)['original_root'], str(episode))
+
+    def test_saved_lattice_selection_receives_original_during_authority_outage(self):
+        from autotqft.realization import lattice_task, study_handoff
+        task = self.root/'proposal-task'
+        lattice_task.freeze_task(task, role='lattice_proposer', files={
+            'category.json': ('category', b'{"fixture":"transport only, no category validity claim"}'),
+            'brief.md': ('brief', b'Receive the selected original; no new scientific inquiry.')})
+        request = self.program.request('lattice-proposal', task, purpose=SCOPE['purpose'])['request']
+        self.accept(request)
+        attempts = []
+        def launch(host, program, selected, run, **options):
+            attempts.append(run)
+            worker = Worker(run, program, lattice_task=selected, lattice_context=options.get('resume'),
+                investment={'binding': host.investment, 'root': str(host.investment_root)})
+            self.addCleanup(worker.close)
+            if len(attempts) == 1:
+                worker.dispatch('lattice-proposal.write', {'name': 'notes.md', 'text': 'Retained original finding.'})
+                worker.checkpoint()
+                return 130
+            self.assertEqual(options['resume'], attempts[0])
+            self.assertEqual(worker.dispatch('lattice-proposal.read',
+                {'resource': 'drafts/notes.md'})['text'], 'Retained original finding.')
+            with self.assertRaises(WorkerRefused) as refused:
+                worker.dispatch('lattice-proposal.calculate', {'code': 'notes.md', 'seconds': 1})
+            self.assertEqual(refused.exception.cls, 'implementation_failure')
+            worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
+                'reason': 'Receive this control only; no scientific finding.', 'sources': ['inputs/brief.md']})
+            worker.checkpoint()
+            return 0
+        with patch.object(research_host.Host, 'launch_native', launch):
+            self.assertEqual(self.program.dispatch(request, research_host.Host())['status'], 'host_interrupted')
+            saved = json.loads(json.dumps(self.program.inspect(request)))
+            original = Path(saved['original_root'])
+            retained = (attempts[0]/'worker/ledger.json').read_bytes()
+            self.program.database.rename(self.program.database.with_suffix('.offline'))
+            with self.assertRaises(FileNotFoundError):
+                research_investment.Program(self.program.root)
+            # The documented outage path reads the saved original, without a
+            # new Program, new root or replacement investment binding.
+            research_host.checked_file(saved['entry']['source'])
+            self.assertTrue((original/'investment.json').is_file())
+            _, result = research_host.Host().receive('lattice-proposal', task, original,
+                lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task))
+            self.assertEqual(result['status'], 'delivered')
+            self.assertEqual((attempts[0]/'worker/ledger.json').read_bytes(), retained)
+            self.program.database.with_suffix('.offline').rename(self.program.database)
+            self.assertEqual(self.program.dispatch(request, research_host.Host())['status'], 'delivered')
+            self.assertEqual(len(attempts), 2)
 
     def test_same_task_copies_and_ended_work_return_the_original(self):
         request = self.request()

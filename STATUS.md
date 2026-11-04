@@ -390,9 +390,14 @@ reply without duplicate execution and refuses an unaccepted successor. Independe
 review of PR #641 found terminal-state reopening and blocked cold receiving
 during authority outages. The repair enforces terminal closure and permits only
 original native receiving offline, with new-command and next-role refusal;
-local and remote native controls retain one original execution. Re-review of
-the corrected source, numerical co-review, controller deployment and useful
-actual adoption remain open.
+local and remote native controls retain one original execution. Independent
+re-review accepted the corrected source; PR #641 is merged at `f25e20b5b`.
+The [controlled-deployment increment](docs/reports/fullchain-controlled-deployment-2026-11-04.txt)
+exposes original Host allocation/retry options through trusted Program dispatch
+and qualifies the existing restricted DSH entry, with a concrete start/recovery
+recipe. It leaves current shell-capable outer researchers unchanged and outside
+that guarantee. Review of this increment, numerical scientific co-review and
+useful original-owner adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)

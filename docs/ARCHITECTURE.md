@@ -879,6 +879,14 @@ comparison and public quantity comparison receive it; blind numerical grants
 do not. The given category, its Drinfeld center and fermionic spin-extension
 questions remain different subjects.
 
+`evidence.tqft.qualify_spin` joins two original complete N/F/R proofs and a
+supplied same-basis embedding. `verification.qualification` checks that exact
+association and reuses the same native qualification entry; `SpinTorus` owns
+only the selected-extension torus mathematics. No extension search, new DB,
+host dependency or downstream comparison is introduced. Missing punctured S
+blocks and higher-genus capabilities stay explicit; see the
+[refinement boundary](design/categorical-refinement-profiles.md#selected-fermionic-torus-refinement).
+
 ### Bounded completion, coverage and independent evidence
 
 The claim-scoped generic route is `completion.scalar`, not a second main

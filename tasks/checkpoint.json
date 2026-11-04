@@ -190,6 +190,16 @@
       "disposition": "Theory #637 was independently reviewed and merged through PR #640 at 68c6f7a1e42837daad79ef46e566f3cfeba1324d. Separate full-chain #638 receiving remains with its existing development owner.",
       "boundary": "No private research or auth material, new model trial, original-DB rewrite, theory reconstruction restart, numerical/lattice implementation or shared-runtime change."
     },
+    "theory_selected_spin_647": {
+      "task": "T-THEORY-SPIN-INPUT-647-20261104",
+      "selected_unit": "Selected genus-one spin refinement from two original complete proofs, same-basis embedding and a distinguished fermion.",
+      "expected_value": "Supply usable parity dimensions and sector-changing mapping-class data without confusing reduced anyon data with a selected spin theory.",
+      "alternative": "Reuse the original evidence, exact coordinate comparison and modular qualification owners; add only torus projection mathematics, not an extension finder or new classification framework.",
+      "ending_condition": "Original-proof controls for abelian, non-self-dual and nonabelian extensions, missing odd RR S, bad association and operational nonresults; unchanged ordinary qualification and general category admission; independent review of the finite producer unit.",
+      "validation": "27 distinct focused Python tests and 134 native assertions pass. Five original-proof consumers cover toric code, C4, Ising, Fibonacci times toric code and non-split PSU(2)6 into SU(2)6. Every original remains unchanged; selected embedding and projection adverse controls pass. Existing qualification, metric receiving and cold CLI behavior are preserved. Independent review and downstream receiving remain pending.",
+      "remaining": "Punctured odd RR S and higher-genus refinement remain #647 obligations, not completed by the first torus unit. Full-chain receiving/comparison remains #648. No absolute central-charge lift is inferred.",
+      "boundary": "No private tests, research agents, original DB changes, extension enumeration, microscopic-phase claims, shared-runtime or numerical/lattice implementation. #646 producer is closed through independently reviewed PR652."
+    },
     "fullchain_qualification_638": {
       "selected_unit": "Repair #643 supplied-interpretation compatibility within the #638 category-qualification consumer",
       "expected_value": "Use established exact topological data in current construction/comparison without profile guessing, hidden qualification or target substitution.",

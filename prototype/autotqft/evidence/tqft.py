@@ -3,6 +3,19 @@
 from autotqft.evidence import category, category_properties as PROPERTIES, exact_json as JSON
 
 
+def _metric(original, spec, properties):
+    if properties is None:
+        return None, None
+    received = PROPERTIES.inspect_record(properties,
+        category_reference=original["result_reference"],
+        presentation_reference=original["complete_presentation_reference"],
+        spec=spec, braided=original["proposition_profile"] == "braided-fusion-category-validity@v1")
+    metric = received["assessment"]["checks"].get("metric")
+    if metric is not None and metric["outcome"] == "PROVED":
+        return metric, received["reference"]
+    return None, None
+
+
 def qualify(retained_root, *, properties=None, seconds=None, progress=None):
     """Read the original complete proof once, then qualify its mathematical data.
 
@@ -16,21 +29,45 @@ this exact presentation. Its selected twists are not selected by this operation.
     original = category.read(retained_root, include_construction=False)
     braided = original["proposition_profile"] == "braided-fusion-category-validity@v1"
     spec = JSON.loads_source_json(original["complete_spec_raw"])
-    metric_check = None
-    if properties is not None:
-        received = PROPERTIES.inspect_record(properties,
-            category_reference=original["result_reference"],
-            presentation_reference=original["complete_presentation_reference"],
-            spec=spec, braided=braided)
-        metric = received["assessment"]["checks"].get("metric")
-        if metric is not None and metric["outcome"] == "PROVED":
-            metric_check = metric
+    metric_check, metric_reference = _metric(original,spec,properties)
     result = mathematics(spec, braided=braided, metric_check=metric_check,
                          seconds=seconds, progress=progress)
     result.update(retained_result_reference=original["result_reference"],
                   complete_presentation_reference=original["complete_presentation_reference"])
     if metric_check is not None:
-        result["metric_property_reference"] = received["reference"]
+        result["metric_property_reference"] = metric_reference
+    return result
+
+
+def qualify_spin(retained_root, extension_root, *, fermion, embedding,
+                 extension_properties=None, seconds=None, progress=None):
+    """Selected genus-one spin refinement with two original complete proofs.
+
+    `embedding` maps every parent simple into the supplied extension in the same
+    fusion bases. No name, partial data, current constructor or guessed gauge
+    can authenticate this relation. The native operation then qualifies the
+    unitary modular extension and checks that the image is the full centralizer.
+    Missing punctured S blocks are returned as uncomputed, never discarded.
+    """
+    from autotqft.verification import qualification as mathematics
+
+    originals = [category.read(root,include_construction=False) for root in (retained_root,extension_root)]
+    if any(record["proposition_profile"] != "braided-fusion-category-validity@v1" for record in originals):
+        raise ValueError("spin refinement requires original complete N/F/R proofs for both inputs")
+    parent,extension = [JSON.loads_source_json(record["complete_spec_raw"]) for record in originals]
+    # Detach the selected map before using it for mathematics and reporting.
+    embedding = dict(embedding) if type(embedding) is dict else embedding
+    labels = mathematics.check_spin_embedding(parent,extension,embedding)
+    metric_check,metric_reference = _metric(originals[1],extension,extension_properties)
+    result = mathematics.qualify_spin(extension,fermion=fermion,parent_labels=labels,
+        metric_check=metric_check,seconds=seconds,progress=progress)
+    result.update(retained_result_reference=originals[0]["result_reference"],
+        complete_presentation_reference=originals[0]["complete_presentation_reference"],
+        extension_result_reference=originals[1]["result_reference"],
+        extension_presentation_reference=originals[1]["complete_presentation_reference"],
+        embedding=embedding,embedding_convention="same complete fusion bases; no inferred gauge equivalence")
+    if metric_reference is not None:
+        result["extension_metric_property_reference"] = metric_reference
     return result
 
 

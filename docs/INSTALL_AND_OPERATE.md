@@ -753,6 +753,18 @@ readable/citable, but their unsupported physical quantity comparisons return
 `prediction_unavailable`. This entry derives no entropy prediction. Target
 reports stay outside the blind numerical research input.
 
+For an explicitly selected fermionic modular extension, the separate Python
+operation is `autotqft.evidence.tqft.qualify_spin(parent_root, extension_root,
+fermion=extension_label, embedding=parent_to_extension_labels,
+extension_properties=None, seconds=None, progress=None)`. Both roots must hold
+original positive complete N/F/R proofs. The injection uses the same fusion
+bases; it is checked against the actual coordinates, not category names.
+This operation derives only torus spin sectors, with parity dimensions and
+explicit source/target S/T maps. Read each block's status: fixed vortices leave
+odd RR S uncomputed. It does not choose an extension, supply an absolute central
+charge or write a new DB. The existing qualification CLI and lattice preparation
+do not automatically invoke it; full-chain receiving remains #648.
+
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
 caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.

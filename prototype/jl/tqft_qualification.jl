@@ -2,10 +2,11 @@
 # Qualification only: the public reader owns the complete category proof.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "TQFTQualification.jl"))
+include(joinpath(@__DIR__, "src", "SpinTorus.jl"))
 using .Verify, Nemo
 
 function main()
-    length(ARGS) in (2,3) && ARGS[2] in ("NF", "NFR") || error("usage: tqft_qualification.jl SPEC NF|NFR [CHECKED_METRIC]")
+    length(ARGS) in (2,3) && ARGS[2] in ("NF", "NFR") || error("usage: tqft_qualification.jl SPEC NF|NFR [OPTIONS]")
     progress(event) = (println(stderr, Verify.SpecIO.canonical_json(Dict(
         string(k)=>v for (k,v) in pairs(event)))); flush(stderr))
     document = Verify.SpecIO.load_spec_document(ARGS[1])
@@ -19,10 +20,23 @@ function main()
         F = Dict(k=>Dict((1,1,1,1)=>v) for (k,v) in F)
         R = Dict(k=>Dict((1,1)=>v) for (k,v) in R)
     end
-    metric_check = length(ARGS) == 3 ? Verify.SpecIO.load_spec_document(ARGS[3]) : nothing
+    options = length(ARGS) == 3 ? Verify.SpecIO.load_spec_document(ARGS[3]) : Dict()
+    metric_check = get(options,"metric_check",nothing)
     result = TQFTQualification.qualify(labels,unit,N,F,ARGS[2] == "NFR" ? R : nothing;
         metric_check=metric_check,progress=progress)
     result["status"] = "evaluated"
+    if haskey(options,"spin_selection")
+        selection = options["spin_selection"]
+        modular = result["interpretations"]["bosonic_modular"]
+        if modular["status"] != "PROVED" || get(modular,"unitary",nothing) !== true
+            result = Dict("status"=>"unresolved","scope"=>"selected_spin_torus",
+                "reason"=>"The supplied extension was not qualified as unitary modular.","data"=>nothing,
+                "extension_unitarizable"=>result["unitarizable"],"extension_modular_status"=>modular["status"])
+        else
+            data = SpinTorus.derive(labels,unit,N,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
+            result = Dict("status"=>"evaluated","scope"=>"selected_spin_torus","data"=>data)
+        end
+    end
     cache = Dict{QQBarFieldElem,Any}()
     encode(value::QQBarFieldElem) = get!(cache,value) do
         Verify.Exact.serialize_qqbar(value)

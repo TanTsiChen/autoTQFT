@@ -437,5 +437,182 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(final['status'], 'search_complete')
 
 
+class UnstartedClosureTest(unittest.TestCase):
+    def case(self):
+        case = SearchTest()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        return case
+
+    def episode(self, case):
+        from autotqft.realization.research_host_test import ResearchHostTest
+        from autotqft.realization.research_investment_test import SCOPE
+        fixture = ResearchHostTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        root = fixture.prepare()
+        request = case.program.request('numerical-episode', root,
+                                       purpose='Original closure control.')['request']
+        case.program.accept([request], scope=SCOPE, reason='Explicit bounded inquiry.')
+        return fixture, root, request
+
+    def close(self, case, request, host, disposition):
+        before = case.program.inspect(request)
+        case.program.dispose(before['work'], disposition, reason='Explicitly close this original.')
+        case.program = research_investment.Program(case.program.root)
+        case.search = research_search.Search(case.program)
+        token = case.search.status()['entries'][request]['review']
+        if token is not None:
+            case.choose(request, received=[token])
+        returned = case.search.run(request, host, follow=False)
+        self.assertEqual(case.program.inspect(request)['original_root'], before['original_root'])
+        return returned
+
+    def assert_closed(self, case, request, returned, disposition):
+        self.assertEqual(returned['entries'][request]['outcome']['status'], disposition)
+        closed = case.choose(received=[returned['entries'][request]['review']], disposition='complete')
+        self.assertEqual(closed['status'], 'search_complete')
+        self.assertEqual(case.calls, [])
+
+    def test_reserved_worker_and_episode_close_after_expiry(self):
+        for kind in ('worker', 'episode'):
+            for disposition in ('ended', 'answered'):
+                with self.subTest(kind=kind, disposition=disposition):
+                    case = self.case()
+                    fixture = None
+                    if kind == 'worker':
+                        request, host = case.request('expired'), case.host
+                    else:
+                        fixture, _, request = self.episode(case)
+                        host = fixture.host
+                    case.choose(request)
+                    host.time_allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+                    first = case.search.run(request, host, follow=False)
+                    self.assertEqual(first['entries'][request]['outcome']['status'], 'research_allocation_expired')
+                    original = Path(case.program.inspect(request)['original_root'])
+                    saved = (original/'continuation.json').read_bytes()
+                    returned = self.close(case, request, host, disposition)
+                    self.assert_closed(case, request, returned, disposition)
+                    self.assertEqual((original/'continuation.json').read_bytes(), saved)
+                    if fixture is not None:
+                        self.assertEqual(fixture.calls, [])
+
+    def test_startup_only_attempts_can_close_without_another_launch(self):
+        for directory in (False, True):
+            for disposition in ('ended', 'answered'):
+                with self.subTest(directory=directory, disposition=disposition):
+                    case = self.case()
+                    request = case.request('startup-only')
+                    launches = []
+                    def failed_start(program, task, run, **options):
+                        launches.append(run)
+                        if directory:
+                            research_host.store(run/'launch.json', {'program': program})
+                            research_host.store(run/'turn.json', {'kind': 'interrupted'})
+                        return 1
+                    case.host.launch = failed_start
+                    case.choose(request)
+                    first = case.search.run(request, case.host, follow=False)
+                    self.assertEqual(first['entries'][request]['outcome']['status'],
+                                     'host_interrupted' if directory else 'stage_incomplete')
+                    returned = self.close(case, request, case.host, disposition)
+                    self.assert_closed(case, request, returned, disposition)
+                    self.assertEqual(len(launches), 1)
+
+    def test_withdrawal_between_reservation_and_host_entry_closes_on_receiving(self):
+        case = self.case()
+        request = case.request('withdraw-at-entry')
+        case.choose(request)
+        bind = case.host.bind_investment
+        def withdrawn(root):
+            bind(root)
+            case.program.dispose(case.program.inspect(request)['work'], 'ended',
+                                 reason='Withdraw before any role starts.')
+        with patch.object(case.host, 'bind_investment', side_effect=withdrawn):
+            first = case.search.run(request, case.host, follow=False)
+        self.assertEqual(first['entries'][request]['outcome']['status'], 'investment_required')
+        returned = self.close(case, request, case.host, 'ended')
+        self.assert_closed(case, request, returned, 'ended')
+
+    def test_original_lock_prevents_early_closure(self):
+        from autotqft.realization import research_invocation
+        case = self.case()
+        request = case.request('held-original')
+        case.choose(request)
+        case.host.time_allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+        case.search.run(request, case.host, follow=False)
+        original = Path(case.program.inspect(request)['original_root'])
+        with research_invocation.exclusive(original) as lock:
+            self.assertIsNotNone(lock)
+            held = self.close(case, request, case.host, 'ended')
+        self.assertEqual(held['entries'][request]['outcome']['status'], 'host_active')
+        returned = case.search.run(request, case.host, follow=False)
+        self.assert_closed(case, request, returned, 'ended')
+
+    def test_reserved_paused_original_does_not_close(self):
+        case = self.case()
+        request = case.request('reserved-pause')
+        case.choose(request)
+        case.host.time_allocation = dict(started_at=0, deadline=20, previous_deadlines=[])
+        case.search.run(request, case.host, follow=False)
+        returned = self.close(case, request, case.host, 'paused')
+        self.assertEqual(returned['entries'][request]['outcome']['status'], 'investment_required')
+        with self.assertRaises(ValueError):
+            case.choose(received=[returned['entries'][request]['review']], disposition='complete')
+        self.assertEqual(case.calls, [])
+
+    def test_prior_numerical_delivery_prevents_unstarted_episode_closure(self):
+        for lost_receipt in (False, True):
+            with self.subTest(lost_receipt=lost_receipt):
+                case = self.case()
+                fixture, root, request = self.episode(case)
+                fixture.fail_role = 'comparison'
+                case.choose(request)
+                store = research_host.store
+                def publication(path, value):
+                    if lost_receipt and Path(path) == root/'numerical-report.json':
+                        raise OSError('Lost aggregate receipt publication after NUM delivery.')
+                    return store(path, value)
+                with patch.object(fixture.host, 'file_access', return_value=None), \
+                     patch.object(research_host, 'store', side_effect=publication):
+                    if lost_receipt:
+                        with self.assertRaises(OSError):
+                            case.search.run(request, fixture.host, follow=False)
+                    else:
+                        case.search.run(request, fixture.host, follow=False)
+                self.assertTrue((root/'hosts/numerical-0001/delivered.json').exists())
+                calls = list(fixture.calls)
+                returned = self.close(case, request, fixture.host, 'ended')
+                self.assertEqual(returned['entries'][request]['outcome']['status'], 'investment_required')
+                self.assertTrue((root/'numerical-report.json').exists())
+                self.assertEqual(fixture.calls, calls)
+                with self.assertRaises(ValueError):
+                    case.choose(received=[returned['entries'][request]['review']], disposition='complete')
+
+    def test_committed_worker_product_survives_authority_outage_during_closed_receiving(self):
+        case = self.case()
+        request = case.request('committed-before-outage')
+        case.choose(request)
+        def interrupted(*args, **kwargs):
+            case.launch(*args, **kwargs)
+            return 130
+        case.host.launch = interrupted
+        first = case.search.run(request, case.host, follow=False)
+        case.program.dispose(case.program.inspect(request)['work'], 'ended', reason='Receive existing product only.')
+        case.choose(request, received=[first['entries'][request]['review']])
+        bind = case.host.bind_investment
+        database = case.program.database
+        def unavailable(root):
+            bind(root)
+            database.rename(database.with_suffix('.offline'))
+        with patch.object(case.host, 'bind_investment', side_effect=unavailable):
+            try:
+                returned = case.program.dispatch(request, case.host, follow=False)
+            finally:
+                database.with_suffix('.offline').rename(database)
+        self.assertEqual(returned['status'], 'delivered')
+        self.assertEqual(len(case.calls), 1)
+
+
 if __name__ == '__main__':
     unittest.main()

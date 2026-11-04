@@ -1,0 +1,117 @@
+Reserved-original closure repair — issue #659
+2026-11-04
+
+Base and proposition
+
+Main 43ba1b06b contains merged PR #650 and has the same tree as reviewed 07e0571e9.
+Issue #659 is a real remaining composition defect; #660/#661 are duplicate reports.
+An entry can reserve original_root and then expire or fail startup before any
+role starts. Explicit ending/answering subsequently returns investment_required,
+leaving Search unable to receive closure. Direct Program receiving has the same
+operational refusal. This is not invalid numerical evidence or a PBS defect.
+
+Root cause and repair boundary
+
+Program must reserve identity before launch to preserve original recovery after
+a lost reply. That reservation is not proof of execution. Its earlier shortcut
+only returned terminal disposition when no root was reserved; Host correctly
+refused an unstarted role after withdrawal, and Search correctly refused to count
+that operational refusal as scientific receiving or explicit closure.
+
+Program now supplies its existing ended/answered selection to Host. Terminal
+investment cannot renew. Under the existing original lock, Host validates that
+selection's work/root and checks its existing retained-context readers. For a
+Worker entry, its context remains authoritative. For an episode, both ordinary-
+file roles, their direct deliveries, aggregate reports and proposer-feedback
+context count as prior work. Startup-only attempts do not replace real context.
+When no role work exists and investment is inactive, Host returns the explicit
+terminal disposition without starting a role or resetting operational history.
+
+If any role work exists, original receiving is unchanged. In particular, absent
+comparison context cannot erase a completed NUM role. Known products are checked
+before a fresh authority query, retaining receiving during an authority outage.
+An occupied original lock cannot produce a premature closure. Paused work remains
+nonterminal. Search's completion predicate is unchanged; investment_required,
+expiry, failure and missing current-role context are not general closure rules.
+
+No new persistent state, schema, scheduler, scientific policy or numerical method
+is introduced. This does not adopt or modify frozen scientific studies. The
+separate PR #649 recovery-option forwarding remains its existing responsibility;
+its Host kwargs must be retained when integrating the two call-site changes.
+
+Validation
+
+Seven added test methods exercise ten failing-before closure subcases and
+preservation controls. Before repair, ten subcases fail; after repair all seven
+methods pass. All 183 affected Search/Program/invocation/Host tests pass without
+skips. Controls include expired Worker and numerical entries, startup failure
+with/without preparation-only directories, withdrawal between reservation and
+Host entry, an active original lock, paused investment, prior NUM with a missing
+next-role context, lost aggregate receipt publication and a committed Worker
+product received during an authority outage. Original identities and retained
+continuation records remain unchanged; no extra scientific launch closes work.
+
+The common/full-chain gate and implementation-side source review pass. Fresh
+E2E uses implementation commit 694b716948d1670a548ce2067e35eba2ff10c828; its five
+runtime source bindings remain unchanged after the run. Scoped results are in
+docs/reports/evidence/unstarted-closure-2026-11-04/native-e2e.json.
+
+Six cold public-CLI controls cover ended/answered disposition after expired
+proposal-check, failed native startup and expired numerical-episode admission.
+Each preserves its original identity and any previous continuation record,
+receives closure and explicitly completes Search with zero model invocations.
+The first actual native attempt also encountered a missing local Node dependency
+before inference. Its preparation-only original was retained and closed through
+the public CLI, providing a seventh closure case. The qualified full episode
+then used the existing pinned dependencies and a fresh, distinct test original.
+
+Three actual native roles completed numerical -> comparison -> proposer feedback.
+The numerical role solved the repository's fixed 3x2 six-mode fermion control at
+N=2, retaining all 15 eigenstates in complex128 and energies in float64. Reopening
+the arrays confirms maximum residual 9.67e-15, Gram error 4.74e-15 and zero stored
+Hermiticity error. The independent Jordan-Wigner construction differs by
+2.51e-15 in matrix norm. The first finite fixed-charge spacing is about 0.877613;
+this is no phase or bulk-gap claim. Comparison correctly retained the distinction
+between that finite result and the supplied conditional category interpretation.
+Proposer feedback selected stop/complete_episode for this completed control.
+
+The driver injects interruption only after an actual committed NUM delivery,
+pauses investment, and cold-receives that original without opening comparison.
+After explicit renewal, comparison and feedback run. A second interruption is
+injected after actual feedback delivery; the owner ends investment and a cold
+receiver returns feedback_ready, not unstarted closure. Search then completes.
+Exactly one invocation of each role occurs, with no repeated numerical role.
+All declared report/file hashes, feedback bytes and unchanged numerical arrays
+were reopened after receiving. This tests both the repaired positive closure
+path and the preservation of genuinely begun work.
+
+Boundary and limits
+
+Owner choices and interruption points are supplied by the E2E driver; scientific
+reports and proposer feedback come from real model roles. The run uses the
+configured model at max effort, default service tier and fast mode disabled.
+Configured provider recovery was not triggered, so this run does not qualify
+failover. Its known-light local calculation uses a 2-thread/2-GiB pool and one
+numerical-library thread. It is not heavy ED/DMRG, live-cluster, discovery,
+production-adoption or search-yield qualification. Raw native/scientific records
+remain retained locally; the public evidence contains scoped bindings/results.
+Four independent reviews of 854d8c3c566a2a6dabbaaf1c022fcbfa3b665b23 found no
+actionable defects. Each reran all 183 affected tests and reproduced the ten
+failing-before subcases. Additional adverse controls qualify authority outages,
+retained-context markers and reservation/startup boundaries; the latest review
+also reran all 127 full-chain tests. Those reviews checked all five E2E runtime
+bindings but did not independently reopen the private native/scientific outputs
+or rerun model E2E. Review: https://github.com/TanTsiChen/autoTQFT/pull/662#pullrequestreview-5776002742
+
+Main integration
+
+Main e65d8e40e received theory PR #658 before this repair merged. Its sole textual
+conflict with this branch is the task ledger. Integration preserves the exact
+main ledger prefix and replays this repair's two events through the existing
+writer. Both parents' event contents survive, apart from sequence allocation.
+The reviewed repair implementation/tests and all five recorded native E2E
+runtime hashes are unchanged. The theory producer's changes remain its reviewed
+main delivery; this integration does not claim new scientific adoption of it.
+All 183 affected tests and 127 full-chain checks pass on the integrated tree.
+No runtime change requires repeating the unchanged model E2E; the source bindings
+above establish which original evidence is being retained, with the same limits.

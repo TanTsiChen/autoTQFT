@@ -229,6 +229,15 @@
       "ending_condition": "Exact repaired source passes the composed regressions, scoped gates, native proposer/owner/successor E2E and source review; publish fixes with explicit validation limits.",
       "next_decision": "Receive independent repaired-head review, then adopt at a useful accepted inquiry without hot-editing running research.",
       "validation": "176 affected tests, common/full-chain gate, implementation-side review and two native E2Es pass. Five real role invocations cover proposer-to-successor receiving and a complete original numerical/comparison/feedback chain with intermediate interruption, withdrawn receiving, explicit renewal and no repeated numerical work. See the implementation report and scoped evidence."
+    },
+    "fullchain_unstarted_closure_659": {
+      "task": "F-UNSTARTED-CLOSURE-659-20261104",
+      "outcome": "Receive explicit terminal closure for reserved originals that never acquired role work.",
+      "reason": "Merged PR650 exposes a reproduced inability to close zero-launch originals; it obstructs owner decisions and search completion.",
+      "boundary": "Program owns terminal disposition; Host checks original context/deliveries under its existing lock. Search completion, authority, NUM methods, PBS and frozen studies are unchanged. Keep PR649 recovery forwarding separately owned.",
+      "ending_condition": "Failing-before composed regressions, affected suites, source review and fresh native E2E pass; publish a focused reviewable repair with limits.",
+      "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests, common/full-chain gates and implementation-side review pass. Six public CLI cases and one actual native startup failure close zero-start originals. Three real native roles complete NUM/comparison/feedback with interruption, withdrawal, renewal and terminal original receiving, without repeated numerical work. Scoped evidence binds implementation 694b71694; no cluster or production-yield claim.",
+      "next_decision": "Four independent reviews on 854d8c3c5 found no actionable defects. Receive current main and complete authorized PR662 integration; preserve both closure and PR649 recovery kwargs when that separate increment arrives. Production adoption at a safe original boundary remains separate."
     }
   }
 }

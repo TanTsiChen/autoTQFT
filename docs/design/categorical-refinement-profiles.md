@@ -112,9 +112,31 @@ Drinfeld/pivotal lineage. The chosen positive structure is used when it exists.
 
 | Branch | Exact proposition and data | Does not claim |
 | --- | --- | --- |
-| `state_sum` | Spherical C gives TV(C), with bulk **Z(C)**; report input dimensions and bulk total quantum dimension. | Input objects are bulk anyons, or complete center S/T was constructed. |
-| `bosonic_modular` | The **given braiding** and derived ribbon structure are nondegenerate; derive exact S/T, Gauss anomaly and closed-surface dimensions. Unitarity remains separate. | A nonunitary mathematical TQFT is a Hermitian gapped phase, or a degenerate supplied R excludes every alternative R. |
-| `fermionic_anyon` | The **given braiding** has center sVec and the selected ribbon structure has a positive-dimension local fermion of twist -1; report full premodular S, twists and fermion action. | A selected spin TQFT, invertible sector, spin-surface dimensions, absolute central charge or microscopic realization. |
+| `state_sum` | Spherical C gives TV(C), with bulk **Z(C)**; report input dimensions and bulk total quantum dimension. For proved unitary C, conditional disk TEE uses that bulk dimension. | Input objects are bulk anyons, or complete center S/T was constructed. |
+| `bosonic_modular` | The **given braiding** and derived ribbon structure are nondegenerate; derive exact S, twists/spins, Gauss anomaly and closed-surface dimensions. Proved unitary inputs also supply conditional disk TEE. | A nonunitary mathematical TQFT is a Hermitian gapped phase, or a degenerate supplied R excludes every alternative R. |
+| `fermionic_anyon` | The **given braiding** has center sVec and the selected ribbon structure has a positive-dimension local fermion of twist -1; retain full premodular S and twists, plus exactly checked orbit S/T², fusion numbers and spins modulo 1/2. | A quotient complete category, selected spin TQFT, invertible sector, spin-surface dimensions, absolute central charge or microscopic realization. |
+
+The [#646 observable increment](https://github.com/TanTsiChen/autoTQFT/issues/646)
+has no pointedness or multiplicity restriction. Original-object spins are modulo
+one; fermion-orbit spins are modulo one half. Reduced S is sqrt(2) times the
+parent-normalized S block. Quotient fusion numbers sum the two output channels
+in each orbit; their complete character identities are checked with reduced S.
+The output never asserts that these quotient numbers have their own N/F/R.
+Failed optional reduction preserves the already qualified full ribbon data.
+
+For a proved unitary interpretation, TEE is the exact descriptor ln(D), not a
+floating-point entropy or finite-size prediction. The fermionic branch explicitly
+identifies the local fermion with the vacuum and uses D_parent/sqrt(2). Thus
+sVec gives gamma=0. This convention is ordinary vacuum-disk von Neumann entropy,
+not a parity-projected or symmetry-resolved entropy. Nonunitary branches do not
+receive this physical prediction. Bosonic T is diag(twists), without a framing
+factor; c modulo eight does not determine absolute c or exp(-2*pi*i*c/24).
+
+Selected fermionic spin-sector maps and GSD need additional input and remain
+separate [#647 work](https://github.com/TanTsiChen/autoTQFT/issues/647).
+Full-chain receiving/comparison is [#648](https://github.com/TanTsiChen/autoTQFT/issues/648),
+not part of this mathematical producer. Entanglement spectrum is excluded from
+this batch. Neither outstanding issue blocks ordinary complete FC/BFC validity.
 
 Each branch says `PROVED`, `DISPROVED` or `UNRESOLVED` at its stated subject.
 `unitarizable.value` is true from an exact positive metric or the pointed-category

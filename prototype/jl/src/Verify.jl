@@ -3870,6 +3870,108 @@ function ribbon_S_matrix(labels, unit, Nd, theta, d)
     total,s
 end
 
+"Vacuum-disk entropy offset, conditional on a gapped unitary realization."
+function vacuum_disk_tee(total; sectors="all simple objects of the modular category")
+    # scientific-ref: Kitaev_Preskill_vacuum_disk_entropy@arxiv_hep_th_0510092v2
+    Dict("gamma_nats"=>Dict("log_base"=>"e", "argument"=>total),
+        "entropy_convention"=>"von Neumann; S(A)=alpha*boundary_length-gamma+corrections",
+        "sectors"=>sectors,
+        "assumptions"=>"Vacuum-sector ground state and contractible disk; gapped unitary realization; region and complement large compared with correlation length; controlled boundary corrections. No extra parity projection or symmetry-resolved entropy.",
+        "discrimination"=>"Total quantum dimension only; equal gamma does not identify equal topological orders.")
+end
+
+"Check every fusion character using sparse products, without a quartic Verlinde contraction."
+function _check_fusion_characters(labels, unit, products, S, progress, phase)
+    positions = Dict(a=>i for (i,a) in enumerate(labels))
+    vacuum = positions[unit]
+    tracker = start_progress(progress, phase, () -> length(labels)^3)
+    for a in labels, b in labels, l in eachindex(labels)
+        lhs = sum((QQBAR(m)*S[positions[c],l] for (c,m) in products[(a,b)]); init=QQBAR(0))
+        if iszero(S[vacuum,l]) || lhs*S[vacuum,l] != S[positions[a],l]*S[positions[b],l]
+            fail_progress!(tracker, (a,b,labels[l]))
+            return false
+        end
+        advance_progress!(tracker, (a,b,labels[l]))
+    end
+    finish_progress!(tracker)
+    true
+end
+
+"""Fermion-orbit invariants of the same checked ribbon category with center sVec.
+
+No pointedness, rank or multiplicity restriction. The quotient fusion numbers
+and S/T² are not a new complete category or a selected spin TQFT. The caller
+owns coherence, ribbon and center proofs; reduced relations are checked here.
+"""
+function derive_fermion_orbit_data_v2(labels, unit, Nd, theta, d, fermion, total, S;
+        require_unitary=false, progress=nothing)
+    # scientific-ref: Bruillard_et_al_super_modular@arxiv_1603_09294v3
+    positions = Dict(a=>i for (i,a) in enumerate(labels))
+    products = Dict((a,b)=>Tuple{String,Int}[] for a in labels for b in labels)
+    for ((a,b,c),m) in Nd
+        m > 0 && push!(products[(a,b)],(c,m))
+    end
+    unresolved(reason) = (:UNRESOLVED, reason)
+    fermion in labels && get(Nd,(fermion,fermion,unit),0) == 1 &&
+        products[(fermion,fermion)] == [(unit,1)] && theta[fermion] == -1 && d[fermion] == 1 ||
+        return unresolved("the supplied local fermion failed its order, twist or dimension check")
+    all(length(products[(fermion,a)]) == 1 && only(products[(fermion,a)])[2] == 1 for a in labels) ||
+        return unresolved("tensoring by the local fermion is not a permutation of simples")
+    partners = Dict(a=>only(products[(fermion,a)])[1] for a in labels)
+    all(partners[a] != a && partners[partners[a]] == a &&
+        d[partners[a]] == d[a] && theta[partners[a]] == -theta[a] for a in labels) ||
+        return unresolved("fermion pairing, equal dimensions or opposite twists failed")
+    all(is_root_of_unity(theta[a]) for a in labels) ||
+        return unresolved("the exact twists were not certified as finite order")
+    all(S[positions[partners[a]],positions[b]] == S[positions[a],positions[b]] &&
+        S[positions[a],positions[partners[b]]] == S[positions[a],positions[b]] for a in labels,b in labels) ||
+        return unresolved("premodular S did not descend to the fermion orbits")
+    pairs = Vector{String}[]
+    representative = Dict{String,String}()
+    for a in vcat([unit], [a for a in labels if a != unit])
+        haskey(representative,a) && continue
+        b = partners[a]
+        push!(pairs,[a,b])
+        representative[a] = representative[b] = a
+    end
+    reps = first.(pairs)
+    q = length(reps)
+    dual = Dict(a=>only([b for b in labels if get(Nd,(a,b,unit),0) == 1]) for a in labels)
+    reduced_dual = Dict(a=>representative[dual[a]] for a in reps)
+    reduced_total = total/sqrt(QQBAR(2))
+    s = matrix(QQBAR,[sqrt(QQBAR(2))*S[positions[a],positions[b]] for a in reps,b in reps])
+    C = matrix(QQBAR,[QQBAR(b == reduced_dual[a]) for a in reps,b in reps])
+    positive = all(isreal(d[a]) && d[a] > 0 for a in labels)
+    relations = _observed_exact_operation(progress,"FERMION_ORBIT_RELATIONS") do
+        reduced_total^2 == sum(d[a]^2 for a in reps) && s == transpose(s) && s*s == C &&
+        all(s[1,j] == d[reps[j]]/reduced_total for j in 1:q) &&
+        (!require_unitary || (positive &&
+            s*matrix(QQBAR,[conj(s[j,i]) for i in 1:q,j in 1:q]) == identity_matrix(QQBAR,q)))
+    end
+    relations || return unresolved("reduced S failed exact normalization, duality or required unitarity")
+    # Nhat_ab^[c] = N_ab^c + N_ab^(fc), not the unquotiented fusion tensor.
+    reduced_products = Dict((a,b)=>[(c,m) for c in reps
+        for m in (get(Nd,(a,b,c),0)+get(Nd,(a,b,partners[c]),0),) if m > 0] for a in reps,b in reps)
+    _check_fusion_characters(reps,unit,reduced_products,s,progress,"FERMION_ORBIT_VERLINDE") ||
+        return unresolved("reduced S disagrees with the complete orbit fusion coefficients")
+    (:PROVED,"exact fermion-orbit data; not a selected spin TQFT",Dict(
+        "fermion_pairs"=>pairs,
+        "topological_spins_mod_1"=>[QQBAR(_root_of_unity_phase(theta[a])) for a in labels],
+        "reduced"=>Dict(
+            "representatives"=>reps, "vacuum_index"=>0,
+            "duals"=>[reduced_dual[a] for a in reps],
+            "N"=>[Any[a,b,c,m] for a in reps for b in reps for (c,m) in reduced_products[(a,b)]],
+            "quantum_dimensions"=>[d[a] for a in reps], "total_quantum_dimension"=>reduced_total,
+            "normalized_S"=>[[s[i,j] for j in 1:q] for i in 1:q],
+            "twist_squares"=>[theta[a]^2 for a in reps],
+            "topological_spins_mod_half"=>[QQBAR(_root_of_unity_phase(theta[a]^2)/2) for a in reps],
+            "scope"=>"Fermion-orbit invariants, not complete category data or full spin-sector modular maps.",
+            "checks"=>Dict("free_fermion_pairing"=>true,"representative_independent"=>true,
+                "positive_dimensions"=>positive,"S_unitarity"=>require_unitary ? true : nothing,
+                "S_squared_is_charge_conjugation"=>true,"Verlinde_coefficients"=>q^3,
+                "Verlinde_method"=>"complete_orbit_fusion_characters_and_S_invertibility"))))
+end
+
 """Derive RT data from a checked spherical ribbon child, not necessarily unitary.
 
 The caller supplies the same-parent ribbon/dimension proof. The optional unitary
@@ -3924,38 +4026,32 @@ function derive_modular_data_v2(
     # N_a S = S diag(S_a,l/S_1,l), together with S invertibility above, proves
     # every Verlinde coefficient. Sparse fusion products avoid a second
     # quartic contraction; no coordinate or coefficient is sampled.
-    positions = Dict(a=>i for (i,a) in enumerate(labels))
-    vacuum = positions[unit]
-    tracker = start_progress(progress, phase_prefix * "_VERLINDE", () -> n^3)
-    for a in labels, b in labels, l in 1:n
-        lhs = sum((QQBAR(m)*S[positions[c],l] for (c,m) in products[(a,b)]); init=QQBAR(0))
-        rhs = S[positions[a],l]*S[positions[b],l]/S[vacuum,l]
-        if lhs != rhs
-            fail_progress!(tracker, (a,b,labels[l]))
-            return (:UNRESOLVED, "derived modular data disagree with the complete fusion tensor",
-                Dict("checks" => checks))
-        end
-        advance_progress!(tracker, (a,b,labels[l]))
-    end
-    finish_progress!(tracker)
+    _check_fusion_characters(labels,unit,products,S,progress,phase_prefix * "_VERLINDE") ||
+        return (:UNRESOLVED, "derived modular data disagree with the complete fusion tensor", Dict("checks"=>checks))
     genus = _observed_exact_operation(progress, phase_prefix * "_PREDICTIONS") do
         [sum((d[a]/D)^(2-2*g) for a in labels) for g in 0:3]
     end
     all(v -> is_integer(v) && v >= 1, genus) || return (
         :UNRESOLVED, "closed-surface dimensions are not positive exact integers", Dict("checks"=>checks))
-    is_root_of_unity(xi) || return (
-        :UNRESOLVED, "the exact Gauss anomaly was not certified as finite order", Dict("checks"=>checks))
+    is_root_of_unity(xi) && all(is_root_of_unity,theta_vector) || return (
+        :UNRESOLVED, "the exact Gauss anomaly or twists were not certified as finite order", Dict("checks"=>checks))
     merge!(checks, Dict("S_unitarity"=>require_unitary ? true : nothing, "S_squared_is_charge_conjugation"=>true,
         "projective_modular_relation"=>true, "Verlinde_coefficients"=>n^3,
         "Verlinde_method"=>require_unitary ? "complete_fusion_characters_and_S_unitarity" : "complete_fusion_characters_and_S_invertibility"))
-    (:PROVED, "checked spherical ribbon structure and exact modular data",
-        Dict("labels"=>labels, "unit"=>unit, "duals"=>[dual[a] for a in labels],
+    data = Dict{String,Any}("labels"=>labels, "unit"=>unit, "duals"=>[dual[a] for a in labels],
             "quantum_dimensions"=>[d[a] for a in labels], "total_quantum_dimension"=>D,
             "normalized_S"=>[[S[i,j] for j in 1:n] for i in 1:n], "twists"=>theta_vector,
+            "topological_spins_mod_1"=>[QQBAR(_root_of_unity_phase(z)) for z in theta_vector],
+            "T_convention"=>"diag(twists); no framing or exp(-2*pi*i*c/24) factor",
             "multiplicative_central_charge"=>xi,
             (require_unitary ? "chiral_central_charge_mod_8" : "gauss_sum_phase_times_8_mod_8")=>QQBAR(8*_root_of_unity_phase(xi)),
+            "absolute_chiral_central_charge"=>nothing,
             "closed_surface_dimensions"=>genus, "transparent_simple_objects"=>transparent,
-            "checks"=>checks))
+            "closed_surface_dimension_formula"=>"sum_a (d_a/D)^(2-2*g), integer g>=0; examples indexed by genus 0,1,2,3",
+            "closed_surface_assumptions"=>"Closed connected oriented vacuum surface, without punctures, boundaries or defects; not exact finite-lattice degeneracy.",
+            "checks"=>checks)
+    require_unitary && (data["topological_entanglement_entropy"] = vacuum_disk_tee(D))
+    (:PROVED, "checked spherical ribbon structure and exact modular data", data)
 end
 
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."

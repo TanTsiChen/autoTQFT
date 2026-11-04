@@ -1,0 +1,213 @@
+Continuing-search receiving and owner-selected follow-through — 2026-11-04
+
+Problem and ownership
+
+On the accepted main baseline 5ed93f5ed, Program/Host preserves inquiry authority
+and original execution. It has no persistent position for the larger continuing
+search. A stopped or delivered candidate can end an operator turn even though
+its search assignment remains open. Local instructions to choose another useful
+mechanism do not establish generic execution/receiving behavior.
+
+This increment belongs to #553. #626 retains protected dispatch, restricted-role
+deployment and authority qualification; its separate recovery-option change is
+not copied here. Mathematical targets, numerical methods and shared PBS remain
+with their existing owners. The new source does not alter running frozen work.
+
+Design and implemented path
+
+realization.research_search.Search is an optional owner-only receiver in the
+existing Program database. It retains selected originals, original outcomes,
+exact received-return tokens and explicit overall search decisions. It does not
+accept investment: new selections must already be accepted by Program. Scientific
+roles do not receive control state or a new tool granting successor authority.
+
+The owner can receive a candidate stop and call advance with a different already
+accepted inquiry. Selection commits before Program/Host dispatch; the latter
+owns inference, operational waits, time allocation, original jobs and recovery.
+A lost response/publication recovers that same entry. The saved dispatch intent
+is not represented as observed inference or computation; those retain their
+original Host/C receipts.
+
+Several explicitly selected inquiries can progress, including concurrent run
+calls. No fixed branch count, scientific priority function, resource scheduler,
+all-peer monitor or native model wakeup is added. Only owner choices increment
+the decision revision; unrelated background returns remain pending rather than
+invalidating an independent choice. Exact tokens prevent acknowledging a changed
+selected result, and concurrent owner choices cannot overwrite one another.
+
+Overall waiting/pausing defers new search entries. A dispatch committed before
+that choice remains an original; existing inquiry authority and jobs are not
+retroactively cancelled. Program disposition and original scientific job owners
+retain that responsibility. Waiting requires a finite owner review time; expiry
+returns a decision boundary, not permission. Completion is explicit and refused
+while a selected original/return remains incomplete. Allocation-expiry results
+retain their entire episode/retry context. No phase verdict follows from any
+investment or operational disposition.
+
+Validation and implementation-side review
+
+The receiving controls use actual Program, Host, Worker and public role product
+readers, with scripted role choices. They cover a public lattice-proposal stop,
+an accepted independent successor that actually enters, original receiving after
+lost publication, concurrent owner/entry controls, aliases, withdrawn authority,
+pause/dispatch interleaving, pending episodes, explicit completion, and the
+operator CLI. These establish transport/control consequences, not autonomous
+mechanism selection or a physical topological-order result.
+
+Implementation-side review tightened two boundaries before publication:
+- an incomplete original hidden under allocation expiry cannot be acknowledged
+  away into search completion;
+- unrelated returned inquiries do not cause global decision-version churn or
+  require the owner to reread all other progress before an independent choice.
+
+An initial wider native preflight control failed because the test environment
+omitted the required Python/work settings. After preparing the existing compiled
+launcher and setting those documented variables, all three role subcases pass.
+A new test fixture initially omitted required proposer sources; the fixture now
+uses the actual valid public stop contract. Neither setup correction changes
+production Host, Worker, native adapter or numerical code.
+
+Initial source validation passed 170 affected Search/Program/invocation/Host tests,
+including 15 new continuing-search controls; the selected full-chain gate passed
+114 tests. The existing TypeScript launcher builds, source lifecycle inventory
+and diff checks pass. Publication-hook validation is reported with the PR.
+The subsequent independent reviews exposed missing combinations despite those
+passes; the repairs and their validation are below. Local search
+trajectories already contain useful mechanism replacements, but they run their
+original source and are not evidence of adopting this increment.
+
+Independent findings and repaired boundary
+
+Four reviews of 81a9d72ee identified three distinct P2 defects. Issues #656 and
+#657 repeat #653 and #654 respectively; #655 is the third independent defect.
+All three are in the new Search receiver, not the existing Program/Host recovery.
+
+- #653: a Worker can commit a valid product and then return an interruption.
+  Search cleared ready but rejected reselection on delivery_available, while
+  its incomplete return blocked completion. Direct Program receiving worked.
+- #654: the accepted-only check also applied to already selected originals.
+  Withdrawal therefore prevented Search from receiving an unfinished original,
+  even though Program/Host preserves original receiving with inactive authority.
+- #655: the completion check used only Host's incomplete statuses. An unstarted
+  Program inquiry returning paused could be acknowledged into irreversible
+  overall completion. No scientific execution had occurred.
+
+The repair distinguishes first selection, original receiving and completion.
+First selection still requires accepted Program work. An already selected
+original can be explicitly reselected after acknowledging its exact return,
+including after withdrawal or a later change of Program disposition. Program
+retains admission and original associations; Search never accepts or renews work.
+Products retained during interruption remain recoverable. Only delivered Worker
+products and feedback_ready episodes count as complete scientific receiving.
+An unstarted inquiry can instead return an explicit ended/answered disposition.
+Pause, missing returns and intermediate episode results cannot complete Search.
+After an unstarted pause, an owner can end the inquiry and receive that closure
+without launching; explicit Program renewal permits entering that same question.
+
+Incomplete outcomes were not made automatically runnable. Existing caller retry
+exhaustion, explicit interruption and allocation renewal remain unchanged. No
+Program, Host, NUM, category, PBS or native adapter implementation changed.
+
+Six new test methods cover three interrupted-delivery exit codes, both failed
+and interrupted unfinished originals under paused/ended/answered investment,
+pause-to-closure and pause-to-renewal, an unselected withdrawn refusal, and the
+intermediate numerical-product versus final-feedback distinction. Five regression
+methods failed before repair (twelve failing subcases); the unselected-refusal
+control already passed. All 176 affected tests pass after repair. The resumed
+Worker returns its report but an attempted new calculation is specifically
+refused as investment_required. The common/full-chain gate also passes.
+
+Native E2E: proposer, receiving and actual successor
+
+A real native lattice proposer received complete retained Fibonacci data and its
+given-braiding interpretation. The bounded question concerned the ordinary
+commuting-projector Fibonacci string-net route, not a new model search. It
+retained its reasoning and delivered a scoped stop: the doubled bulk of that
+construction does not equal the selected pure chiral target. The broader Search
+remained open. The test injected return code 130 after that actual delivery;
+the public Search CLI then received the original without another native launch.
+
+The owner received that return, ended the scoped inquiry, accepted a distinct
+finite-operator question and actually dispatched a native independent checker.
+The checker examined normalized spin-1 lowering versus a truncated canonical
+boson using all three local basis states, retained one calculation and delivered
+its report. A second injected post-delivery interruption was followed by ending
+investment. Search received the committed product without launching again or
+reactivating investment. An additional unstarted pause could not complete Search;
+receiving its explicit ended disposition allowed completion with zero launches.
+
+Both role products came from real model/tool execution, not scripted reports.
+The interruption codes were deliberately injected at the process-return boundary;
+this is not a claim of a live provider or operating-system failure. The owner
+supplied the inquiry selection; no autonomous novelty or increased search yield
+is inferred. Reopened manifests show one native launch per scientific original.
+The standalone native driver initially expected an extra result envelope from
+an already-public product reader. Correcting that fixture resumed receiving from
+the original committed product; it did not rerun the proposer or change runtime
+source. The separate numerical fixture initially omitted required question
+metadata and was corrected before any numerical inference or computation.
+
+Native E2E: complete numerical episode
+
+A second native chain used the repository square-fermion control at its fixed
+3 by 2 periodic instance with total particle number two. Its physical dimension
+is 15. The developer supplied the control candidate through the public Worker
+writer; the numerical, independent-comparison and feedback roles then used real
+model/tool execution through Search, Program, Host and ordinary file ownership.
+The numerical question contained no target answers. Qualified local execution
+was appropriate for this bounded matrix; no production cluster job was involved.
+
+NUM delivered all 15 states with complex128 matrices/states and float64 energies.
+Reopening the retained arrays gave maximum residual 9.6661e-15, Gram error
+4.7360e-15 and zero assembled Hermiticity error. The ground energy was
+-9.785006983855189, with first finite separation 0.8776129954781471. These checks
+confirm actual computation and retained-array consistency, not a new independent
+source-to-H qualification or topological-order result.
+
+An injected exit 130 after that native delivery returned host_interrupted with
+its original episode and available numerical product. After Program pause,
+Search received the committed numerical report but correctly returned
+investment_required before starting the new comparison role. It could not
+complete overall. Explicit Program renewal citing the original numerical receipt
+then permitted comparison and original proposer feedback. Neither the numerical
+solve nor its native role was repeated. The comparison preserved the distinction
+between a unique finite ground level and refuting a thermodynamic topological
+phase. The original episode returned feedback_ready; only subsequent explicit
+owner receipt and completion produced search_complete.
+
+This chain made exactly three native launches: numerical-0001, comparison-0001
+and feedback-0001. Together with the first chain, five native invocations completed.
+The tested runtime file digests remained unchanged throughout and match the
+published repair. The compact scoped evidence is retained in
+reports/evidence/continuing-search-2026-11-04/native-e2e.json (relative to docs/).
+Actual unfinished Worker context restoration after withdrawal is covered by the
+composed tests; native withdrawal here receives already committed products.
+No provider-failure, live-cluster, large ED/DMRG, autonomous mechanism-selection
+or scientific-yield qualification follows from these control E2Es.
+
+Current-main integration
+
+The repair at 0e6bcffff was integrated with main 0e9c47bc2 after PR #652 landed.
+The only conflict was the append-only task ledger: the complete main prefix was
+preserved and the five branch events were replayed through its committed writer.
+Search implementation/tests and all four native-tested runtime file digests
+remain unchanged. The 21 Search tests and 14 affected qualification-receiving
+tests pass together on the integrated source, without skips. All 120 checks in
+the selected full-chain gate also pass, without skips.
+
+The native E2Es above consume retained category/interpretation data; they do not
+invoke the changed mathematical producers. Their unchanged runtime evidence is
+therefore retained, with the incoming producer's actual receiving boundary
+checked by the qualification tests. This integration does not assert completion
+of the separate #648 scientific adoption or production campaign acceptance.
+
+Remaining acceptance
+
+Use a subsequent useful owner-selected boundary to receive original evidence,
+choose the next contribution-bearing question and execute it through this entry.
+Keep result/decision/actual-entry times and human involvement distinct. A pending
+owner is explicit; this module cannot compel an unavailable human or native agent
+to reason. It preserves the open obligation and executes accepted selections,
+rather than inventing an automatic research policy. #553 remains open for this
+actual adoption and sustained useful research; #626 deployment qualification and
+the independent scientific release obligations remain separate.

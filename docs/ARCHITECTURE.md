@@ -1164,6 +1164,17 @@ at the remote owner after withdrawal. It does not copy decision state or own
 remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
+The optional `realization.research_search` retains continuing-search receiving
+in that same protected Program: explicit selected originals, their returns and
+the consumption owner's next decision. It uses Program/Host for actual dispatch,
+waiting and original recovery; it does not acquire investment authority. Inquiry
+completion yields owner attention, while overall wait/pause/completion is explicit.
+Receiving a selected original remains possible after investment withdrawal;
+first selection requires accepted work. An available interrupted product is not
+a completed return, and an unstarted paused inquiry is not overall completion.
+Multiple selected inquiries remain possible. No mechanism selection, native model
+wakeup, scientific evidence store or cluster scheduler is introduced.
+
 The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the
 route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and

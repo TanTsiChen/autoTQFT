@@ -348,6 +348,8 @@ prototype/autotqft/realization/research_invocation_test.py,claim-scoped
 prototype/autotqft/realization/research_loop.py,live-core
 prototype/autotqft/realization/research_question.py,live-core
 prototype/autotqft/realization/research_report.py,live-core
+prototype/autotqft/realization/research_search.py,live-core
+prototype/autotqft/realization/research_search_test.py,claim-scoped
 prototype/autotqft/realization/resource_read.py,live-core
 prototype/autotqft/realization/slepc_solver.py,live-core
 prototype/autotqft/realization/slepc_solver_test.py,claim-scoped

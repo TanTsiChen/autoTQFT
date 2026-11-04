@@ -1,0 +1,117 @@
+{
+  "scope": "Native control-path E2E, not autonomous model discovery or production adoption.",
+  "base_commit": "81a9d72ee09b4102d9f0e5add7ff3b7bbd1fe8da",
+  "tested_runtime_file_sha256": {
+    "prototype/autotqft/realization/research_search.py": "b0570152513126691477ea62cb140e8962e218677aa0d5c6873528ff1456e509",
+    "prototype/autotqft/realization/research_investment.py": "8875217986f7a5c6cf8d680ca29e880da7968f449b97892fa89c213cc75699cb",
+    "prototype/autotqft/realization/research_host.py": "10ee69b2faa2898a5f9841a263f9e17608ae398d38f50b6c1958a5d8378cddc9",
+    "integrations/dsh/packages/bundle/lib/launch.js": "109f342ded0456286a7133f95362a58d1cc6d30d3ddcffe919d608952aacf5a4"
+  },
+  "proposer_and_successor": [
+    {
+      "case": "native_proposer_delivery_interruption",
+      "received": "delivered",
+      "native_launches": 1,
+      "same_original": true,
+      "phase_claim": false
+    },
+    {
+      "case": "actual_independent_successor_and_withdrawn_receiving",
+      "received": "delivered",
+      "native_launches": 1,
+      "investment_after": "ended",
+      "new_acceptance_on_recovery": false
+    },
+    {
+      "case": "unstarted_pause_then_explicit_closure",
+      "paused_completion_refused": true,
+      "final": "search_complete",
+      "native_launches": 0
+    }
+  ],
+  "retained_array_review": {
+    "states": 15,
+    "matrix_dtype": "complex128",
+    "energies_dtype": "float64",
+    "max_residual": 9.666098536718414e-15,
+    "gram_error": 4.736038282020257e-15,
+    "hermiticity_error": 0.0,
+    "ground_energy": -9.785006983855189,
+    "first_separation": 0.8776129954781471,
+    "scope": "Reopened retained array invariants; not a new independent source-to-H qualification or phase claim."
+  },
+  "failure_injection": "Exit 130 injected at the caller process-return boundary after actual native delivery; live provider/OS signal failure not claimed.",
+  "limits": [
+    "Owner choices were supplied by the test driver.",
+    "Unfinished-context recovery after withdrawal has composed Worker coverage; the native withdrawal controls receive committed products.",
+    "Known-light local calculations do not qualify live-cluster placement or large ED/DMRG performance."
+  ],
+  "numerical_episode": {
+    "status": "passed",
+    "native_launches": [
+      {
+        "program": "research-files",
+        "run": "numerical-0001",
+        "actual_returncode": 0
+      },
+      {
+        "program": "research-files",
+        "run": "comparison-0001",
+        "actual_returncode": 0
+      },
+      {
+        "program": "lattice-proposal",
+        "run": "feedback-0001",
+        "actual_returncode": 0
+      }
+    ],
+    "intermediate_delivery_not_completion": true,
+    "withdrawn_receiving_keeps_new_roles_closed": true,
+    "original_episode_preserved": true,
+    "completion": "search_complete"
+  },
+  "numerical_fixture": {
+    "repository_path": "harness/contracts/examples/lattice-v2/square-fermion.json",
+    "sha256": "f386dc1bf8185f9938a56dd9be3064aae89a2bad7154d5a0634207495030c058",
+    "shape": [
+      3,
+      2
+    ],
+    "total_particles": 2,
+    "physical_dimension": 15,
+    "target_answers": "not_supplied"
+  },
+  "actual_native_invocations": [
+    {
+      "program": "proposal-check",
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "terminal": "completed"
+    },
+    {
+      "program": "lattice-proposal",
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "terminal": "completed"
+    },
+    {
+      "program": "research-files",
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "terminal": "completed"
+    },
+    {
+      "program": "research-files",
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "terminal": "completed"
+    },
+    {
+      "program": "lattice-proposal",
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "terminal": "completed"
+    }
+  ],
+  "numerical_feedback": "feedback_ready before explicit search_complete; exactly one native invocation for each numerical, comparison and feedback role."
+}

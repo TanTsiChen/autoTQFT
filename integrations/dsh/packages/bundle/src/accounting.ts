@@ -60,7 +60,7 @@ export async function apply(ctx: Context): Promise<void> {
       tool: exec.name,
       is_error: result.isError === true,
       seconds: (Date.now() - begin) / 1000,
-      policy_decision: result.isError === true && /outside the program allowlist|budget_exhausted|canary/.test(text) ? 'deny' : 'allow',
+      policy_decision: result.isError === true && /outside the program allowlist|budget_exhausted|investment_required|canary/.test(text) ? 'deny' : 'allow',
     })
   })
   ctx.provide('autotqftAccounting', ledger)

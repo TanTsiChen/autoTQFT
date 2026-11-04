@@ -21,6 +21,123 @@ from autotqft.realization import proposal_check_feedback_test
 from autotqft.realization import proposal_check_program_test
 
 
+class NativeInvestmentTest(unittest.TestCase):
+    def test_cold_local_receiving_during_authority_outage(self):
+        self.authority_outage_control(remote=False)
+
+    def test_cold_remote_receiving_during_authority_outage(self):
+        self.authority_outage_control(remote=True)
+
+    def authority_outage_control(self, *, remote):
+        from autotqft.execution import investment
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        from research_files import Files
+        fixture = research_host_test.ResearchHostTest(); fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        selected = fixture.root/'selected.txt'; selected.write_text('selected original')
+        pool = local.configure(fixture.root/'execution', memory_bytes=512*1024**2, threads=2)
+        runtime = {**fixture.runtime, 'python': sys.executable, 'pool': str(pool),
+                   'runtime_paths': [sys.prefix, sys.base_prefix], 'read_paths': [str(selected)],
+                   'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}}
+        if remote:
+            science = fixture.root/'remote-science'; science.mkdir()
+            owner = fixture.root/'remote-owner.json'
+            owner.write_text(json.dumps({**runtime, 'workspace': str(science)}))
+            runtime['remote'] = {'workspace': str(science), 'read_paths': [str(selected)],
+                'command': [sys.executable, '-B', str(research_host.REPO/'integrations/dsh/research_files.py'), str(owner)]}
+        program = Program.create(fixture.root/'control', owner='consumption owner', purpose='Native receiving control.')
+        host = research_host.Host(runtime)
+        root = host.prepare(fixture.root/'outage-episode', fixture.candidate, None, fixture.category)
+        request = program.request('numerical-episode', root, purpose=SCOPE['purpose'])['request']
+        program.accept([request], scope=SCOPE, reason='One original native inquiry.')
+        invocations = []
+        def attach(caller):
+            native = caller.launch_native
+            def launch(role, task, run, **options):
+                invocations.append((run, options))
+                execute = subprocess.run
+                def selected_command(command, **kwargs):
+                    command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                        '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-files.patch.yml')]
+                    kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_FILES_CONTEXT': 'investment-outage',
+                                     'AUTOTQFT_MOCK_FILES_INPUT': str(selected)}
+                    kwargs['timeout'] = 60
+                    return execute(command, **kwargs)
+                with patch.object(research_host.subprocess, 'run', side_effect=selected_command):
+                    return native(role, task, run, **options)
+            caller.launch = launch
+        attach(host)
+        first = program.dispatch(request, host, follow=False)
+        self.assertEqual(first['status'], 'research_pending', first)
+        original = invocations[0][0]
+        pause = (original/'pending.json').read_bytes()
+        if remote:
+            files = Files(json.loads(owner.read_bytes()))
+        else:
+            files = Files(json.loads((root/'numerical-0001-grants.json').read_bytes()))
+        deadline = time.monotonic()+20
+        while files.job('control')['status'] != 'completed':
+            if time.monotonic() >= deadline:
+                files.job('control', stop=True)
+                self.fail('Original command did not complete.')
+            time.sleep(.05)
+        program.database.rename(program.database.with_suffix('.offline'))
+        if remote:
+            program.database.write_bytes(b'Unreadable SQLite authority control.')
+        cold = research_host.Host(runtime); attach(cold)
+        # The original NUM delivery succeeds; the unstarted comparison is refused.
+        with self.assertRaises(investment.InvestmentUnavailable):
+            cold.episode(root, follow=False)
+        self.assertTrue((root/'numerical-report.json').is_file(), {
+            'calls': len(invocations), 'log': invocations[-1][0].with_suffix('.log').read_text()[-6000:]})
+        self.assertEqual(len(invocations), 2)
+        self.assertEqual(invocations[1][1]['resume'], original)
+        self.assertEqual((original/'pending.json').read_bytes(), pause)
+        self.assertEqual(files.read('executions.txt')['text'], 'once\n')
+        self.assertEqual(len(files.job()['jobs']), 1)
+        self.assertEqual(files.job('control')['status'], 'completed')
+        self.assertFalse(any(p.name.startswith('comparison-') for p in (root/'hosts').iterdir()))
+        if remote:
+            self.assertNotIn('investment', json.loads(owner.read_bytes()))
+
+    def test_native_worker_receives_withdrawal_and_delivers_original_calculation(self):
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        fixture = proposal_check_program_test.CheckRoleTest()
+        fixture.setUp(); self.addCleanup(fixture.doCleanups)
+        program = Program.create(fixture.root/'control', owner='consumption owner',
+                                 purpose='Native authority transport control.')
+        request = program.request('proposal-check', fixture.root/'task', purpose=SCOPE['purpose'])['request']
+        work = program.accept([request], scope=SCOPE, reason='Actual native boundary control.')
+        host = research_host.Host()
+        native, calls = host.launch_native, []
+        def launch(role, task, run, **options):
+            calls.append(run)
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-investment.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_PROGRAM_ROOT': str(program.root),
+                                 'AUTOTQFT_MOCK_WORK': work}
+                kwargs['timeout'] = 60
+                return execute(command, **kwargs)
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                return native(role, task, run, **options)
+        host.launch = launch
+        result = program.dispatch(request, host, follow=False)
+        self.assertEqual(result['status'], 'delivered',
+                         {'result': result, 'log': calls[0].with_suffix('.log').read_text()[-6000:]})
+        ledger = json.loads((calls[0]/'worker/ledger.json').read_bytes())
+        self.assertEqual(len(ledger['proposal_check']['calculations']), 1)
+        self.assertTrue(any(e['class'] == 'investment_required' for e in ledger['errors']), ledger['errors'])
+        self.assertEqual(program.inspect(request)['status'], 'ended')
+        original = (calls[0]/'worker/ledger.json').read_bytes()
+        self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'delivered')
+        self.assertEqual((calls[0]/'worker/ledger.json').read_bytes(), original)
+        self.assertEqual(len(calls), 1)
+
+
 class NativeAccessWaitTest(unittest.TestCase):
     def test_lost_reply_waits_without_inference_and_resumes_original_context(self):
         self.access_wait_control()

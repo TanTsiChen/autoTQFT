@@ -3916,6 +3916,116 @@ same question when the latest same-subject feedback does not restate it.
 One study can include many sizes, commands and agent turns, so study counts do
 not measure computation or establish an adequate research allocation.
 
+#### External investment control
+
+`autotqft.realization.research_investment` is the consumption owner's entry for
+one explicitly controlled program. A request is pending until that owner
+accepts its question, purpose, physical conditions, method freedom and return
+boundary. Accepting an inquiry allows necessary method/size/accuracy choices;
+it does not approve each solve separately. Delivered proposer decisions return
+to the owner. This entry never automatically routes an independent successor.
+
+Deploy the Program, Host, original prepared tasks, credentials and command
+configuration on the trusted side. Researchers use the existing restricted
+DSH role tools and confined Python calculations. Do not expose the Program CLI,
+database, control directory, host configuration or credentials through role
+read/runtime grants or an unrestricted shell. A researcher able to launch
+another credentialed Host or execution backend is outside this deployment's
+guarantee. Keep the control directory outside research workspaces and granted
+ancestors; the file owner refuses visible or research-writable authority paths.
+Scientific subprocesses do not receive the protected Worker environment.
+
+The investment database remains at the protected Host/File entry. Local owners
+use their existing local or PBS backend. With `runtime.remote`, the proxy holds
+the authority transaction through the remote submission call; the database,
+scope and decision history are never copied or sent to the remote owner.
+After withdrawal or loss of authority access, it sends `original_only=true`:
+the remote owner may receive the same C original but cannot create an absent
+command. Changed command arguments still fail C's original-identity checks.
+Every controlled remote run includes this boolean, so older owners that lack
+the argument refuse before submission. Upgrade the remote file-owner adapter
+alongside the proxy when preparing a new controlled deployment.
+
+The operator-selected proxy must be the researcher's only remote submission
+route. Protect its transport/configuration and retain the remote owner's file
+confinement; a shell or credentials that can invoke the owner directly bypass
+this entry. A call admitted before withdrawal may finish remotely after a lost
+reply. Inspect its original C identity; do not replay it under a new name.
+Withdrawal serializes with dispatch, not the later scheduler/compute start,
+and does not cancel admitted jobs. Existing remote-file research is not
+automatically adopted. Qualify the selected deployment before adoption. Trusted
+operator actions, other programs and numerical-private work remain outside the
+selected program.
+
+Prepare a frozen proposer/check task or an unstarted numerical episode using
+the existing public preparation API. Keep the episode outside the protected
+control directory. Then, on the trusted side:
+
+```sh
+python -m autotqft.realization.research_investment --root "$control_dir" create \
+  --owner consumption-owner --purpose "$program_purpose"
+python -m autotqft.realization.research_investment --root "$control_dir" request \
+  --program proposal-check --task "$prepared_task" --purpose "$inquiry_purpose" \
+  --material "$selected_original"
+python -m autotqft.realization.research_investment --root "$control_dir" inspect "$request_id"
+python -m autotqft.realization.research_investment --root "$control_dir" accept "$request_id" \
+  --scope "$scope_file" --reason "$owner_reason"
+python -m autotqft.realization.research_investment --root "$control_dir" dispatch "$request_id" --once
+```
+
+The scope file is JSON with nonempty `question`, `purpose`, `conditions`,
+`freedom` and `return_boundary` strings. The owner reviews the original
+materials and relevant alternatives before writing it; a researcher-supplied
+statement is not acceptance. `accept` may select several necessary entries
+for one inquiry atomically. For a `numerical-episode`, supply its original
+`--runtime` and, if needed, `--comparison-runtime` at dispatch. The Python
+API accepts an existing `research_host.Host`, including its time allocation.
+Omitting `--once` uses the existing Host's following/recovery behavior.
+
+Repeated requests with identical input bytes, purpose and materials reuse one
+pending record. Renaming roots confers no authority. `inspect` attaches compact
+same-subject request history for the owner; matching bytes are only a lookup
+lead. Use `associate REQUEST ORIGINAL --reason ...` only after accepting that
+the scoped physical question and purpose are the same. Different independent
+replications and implementation improvements can be separately accepted even
+on the same physical inputs. There is no family blacklist or novelty threshold.
+
+`dispose WORK paused|ended|answered --reason ... --evidence ORIGINAL` withdraws
+new work without changing the scientific verdict or cancelling admitted jobs.
+Original job inspection, read, finish and owner-controlled stop remain available.
+Re-entry receives the same original; it does not reset authorization. Only a
+paused inquiry may `renew WORK --reason ... --evidence NEW_BASIS`; stale
+`accept` calls and elapsed waiting do not reactivate work. Ended/answered work
+needs a new accepted purpose before further investment. An unavailable authority
+refuses new commands with an operational nonresult while original file/job
+receiving remains available.
+
+Ended/answered dispositions cannot become paused, including a delayed pause
+after closure. Repeated closure and terminal-to-terminal annotations keep
+investment inactive. During an authority outage, a cold Host can resume an
+existing receiving context with its original binding, caller root and native
+context/grants. New calculations and commands still check authority at their
+owner. An unstarted role cannot enter offline: an earlier role's completed
+delivery is retained, and subsequent receiving reuses it when control returns.
+Readable authority with an unknown work or workspace remains a refusal.
+
+The machine checks original input bindings, selected entry/workspace and current
+authority. It does not decide physical equivalence or prove that arbitrary code
+inside an admitted command stays scientifically useful. Commands admitted before
+withdrawal may finish; their existing limits remain. Worker calculation admission
+and C submission have explicit start boundaries, not retroactive cancellation.
+The control database's request/acceptance/entry times describe owner transitions;
+`entered_at` is dispatch association time, not observed inference or compute
+start. Measure those separately from the original Host/C records.
+
+For adoption, the original consumption owner selects useful new work, qualifies
+all exposed controller/tool/direct-execution routes, then records actual
+delivery-to-decision-to-entry delay and human involvement. Pending responsibility
+belongs to that owner, not another user-confirmation loop. Existing frozen
+research is not hot-edited, restarted or rerun for this acceptance. The
+[implementation report](reports/fullchain-external-investment-2026-11-03.txt)
+separates control tests and historical-record replay from actual adoption.
+
 #### Research time allocation
 
 Select `research_host --time-allocation <operator-allocation.json>` or

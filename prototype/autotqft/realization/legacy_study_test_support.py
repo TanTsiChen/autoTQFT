@@ -33,6 +33,7 @@ def Worker(run_root, program, *args, **kwargs):
     if program != 'numerical-study':
         return ProductionWorker(run_root, program, *args, **kwargs)
     worker = ProductionWorker.__new__(ProductionWorker)
+    worker.investment = None
     worker.run_root, worker.program = Path(run_root).absolute(), program
     entry = PROGRAMS.Program(Path(__file__).resolve().parents[3]/'integrations/dsh/programs'/program)
     entry.manifest['verbs'] = [dict(name=name, role=role, firewall_class='prepared_context',

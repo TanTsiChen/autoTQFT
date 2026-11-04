@@ -295,7 +295,8 @@ class PBSFilesTest(unittest.TestCase):
             with self.subTest(root=selected):
                 config = dict(self.config, pbs=dict(self.config['pbs'], work_root=str(selected)))
                 files = Files(config)
-                self.assertEqual(files.job()['status'], 'observation_unavailable')
+                observed = files.job()
+                self.assertEqual(observed.get('status'), 'observation_unavailable', observed)
                 costs = files.usage()
                 self.assertEqual(costs['status'], 'unavailable')
                 self.assertNotIn('known_cpu_slot_seconds', costs)

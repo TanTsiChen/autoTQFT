@@ -189,7 +189,7 @@ end of input.
 | `shutdown` | none | `{ok: true}`, then the process exits |
 
 Errors: `{code, message, data: {class, reason}}` with class one of
-`invalid_request`, `unsupported`, `unresolved`, `budget_exhausted`,
+`invalid_request`, `unsupported`, `unresolved`, `budget_exhausted`, `investment_required`,
 `implementation_failure`; codes `-32010` (typed refusal) and `-32011`
 (implementation failure; the traceback stays in the on-disk ledger). The
 bridge adds `-32000` (worker exited or could not be spawned), `-32001`
@@ -198,6 +198,10 @@ cancellation signal). A refusal is raised in verbs as `WorkerRefused(cls,
 reason)`; the server recognizes it by shape so the class survives the
 `python -m` entry point (the module runs as `__main__` and re-enters through
 the package module).
+
+`investment_required` refuses new work in an owner-controlled inquiry while
+preserving original receiving. It is an operational nonresult, not a scientific
+verdict; the decision and scope remain with the protected consumption owner.
 
 The existing `autotqft-worker.config.requestTimeoutMs` controls the bridge
 timer. Timeout/cancellation drops that reply as `unresolved`; it does not

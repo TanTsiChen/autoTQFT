@@ -48,8 +48,8 @@ export interface WorkerHello {
   readonly programs: readonly WorkerProgram[]
 }
 
-/** Typed nonresult classes the worker may return instead of a value (ADR 0051 vocabulary). */
-export type WorkerErrorClass = 'unsupported' | 'unresolved' | 'implementation_failure' | 'budget_exhausted' | 'invalid_request'
+/** Typed scientific and operational nonresults the worker may return instead of a value. */
+export type WorkerErrorClass = 'unsupported' | 'unresolved' | 'implementation_failure' | 'budget_exhausted' | 'invalid_request' | 'investment_required'
 
 /** JSON-RPC error `data` shape from the worker. */
 export interface WorkerErrorData {

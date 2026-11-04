@@ -47,7 +47,8 @@ class FileMock extends LlmAdapter {
     if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'failure') {
       throw new LlmError('Injected provider unavailability between access-only waits.', 'SERVER')
     }
-    const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working'
+    const authorityOutage = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'investment-outage'
+    const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working' || authorityOutage
     const resumed = working && priorCalls.some(call => call.name === 'research_pause')
     const timeoutControl = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'pbs-timeout'
     const timeoutRequested = results.some(r => r.file?.endsWith('request-scheduler-timeout'))
@@ -82,11 +83,15 @@ class FileMock extends LlmAdapter {
       if (!priorCalls.some(call => call.name === 'research_run') || !priorCalls.some(call => call.name === 'research_write'))
         throw new Error('The original command and file creation are missing from native context')
       operation = 'job'; args = {}
+    } else if (authorityOutage && resumed && !priorCalls.some(call => call.name === 'research_run'
+        && JSON.parse(call.arguments).name === 'unaccepted')) {
+      operation = 'run'; args = { name: 'unaccepted', script: 'check.py', memory_bytes: 67108864, threads: 1 }
     } else if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'pause') {
       if (this.step !== 0) throw new Error('Inference resumed after an accepted pause')
       operation = 'pause'; args = { reason: 'Initialization reviewed; inspect original output at next review.', review_after_seconds: .08 }
     } else if (!resumed && this.step === 0) {
       operation = 'write'; args = { path: 'check.py', text: `import os\nfrom pathlib import Path\nassert not any(k in os.environ for k in ('CODEX_HOME','AUTOTQFT_CODEX_HOME','OPENAI_API_KEY','AUTOTQFT_COMPARISON_TASK'))\nassert Path(${JSON.stringify(process.env.AUTOTQFT_MOCK_FILES_INPUT)}).read_text() == 'selected original'\nPath('observation.txt').write_text('read selected original; authentication absent')\nprint('COMPLETED_CONTROL')\n` }
+      if (authorityOutage) args.text += 'with Path("executions.txt").open("a") as out: out.write("once\\n")\n'
     } else if (!resumed && this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
       if (eligible) args.eligible_destinations = eligible
@@ -108,6 +113,8 @@ class FileMock extends LlmAdapter {
         throw new Error('Named inspection did not expose the original output')
       operation = 'write'; args = { path: 'assessment.md', text: 'Scripted integration control only. See observation.txt. No phase assessment.\n' }
     } else {
+      if (authorityOutage && !results.some(r => r.status === 'observation_unavailable' && r.control_operation === 'investment'))
+        throw new Error('New computation was not refused during the authority outage')
       if (results.some(r => r.sha256)) throw new Error('Inference resumed after durable report delivery')
       operation = 'finish'; args = { report: 'assessment.md' }
     }

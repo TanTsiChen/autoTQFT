@@ -1132,6 +1132,21 @@ dependencies. The scientific product readers still consume ordinary bytes.
 Neither the locator index nor DSH state is a scientific contract or numerical
 storage format. The [material qualification](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-material-ownership-2026-10-04.md)
 records affected direct, host and real-agent controls.
+
+For an explicitly controlled program, `realization.research_investment`
+keeps the consumption owner's accepted question, purpose, scope and original
+dispatch associations outside research grants. It enters the existing Host
+once per selected original and returns delivered successor decisions to the
+owner. The neutral `execution.investment` check admits new commands against
+that protected decision; it neither ranks science nor owns job lifecycle.
+Withdrawal preserves original receiving. Within-question method choices need
+no new decision. Byte bindings authenticate inputs; physical same-work
+associations require an explicit owner decision. A protected remote-file proxy
+serializes submission with that authority and requires original-only receiving
+at the remote owner after withdrawal. It does not copy decision state or own
+remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
+and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
+
 The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the
 route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and

@@ -191,6 +191,7 @@ export default class AutotqftWorker extends Service {
       AUTOTQFT_WORKER_CLIENT_PID: String(process.pid),
       AUTOTQFT_WORKER_CONNECTION: this.connection,
       PYTHONDONTWRITEBYTECODE: '1',
+      ...process.env.AUTOTQFT_INVESTMENT === undefined ? {} : { AUTOTQFT_INVESTMENT: process.env.AUTOTQFT_INVESTMENT },
       ...executionThreads === undefined ? {} : {
         AUTOTQFT_EXECUTION_THREADS: executionThreads,
         ...Object.fromEntries(['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',

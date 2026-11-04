@@ -61,6 +61,17 @@ integer, rational or algebraic encodings before binary64 comparison. Unresolved
 two-cut overlaps and uninterpreted physical actions are not silently promoted
 to S. Dimensions derived from S share that measurement's limitations.
 
+An original `topological_qualification` can also supply the prediction. Select
+its `qualification_branch` explicitly. The quantity comparator currently uses
+the proved **unitary bosonic** branch for closed-surface dimensions and modular
+data, retaining the original exact data and given-braiding subject. State-sum
+Z(C), nonunitary and fermionic branches remain readable and citable; unsupported
+quantity comparisons return `prediction_unavailable`, not a physical negative.
+In particular, the full fermionic premodular S is neither the existing pointed
+reduced S nor a spin-sector mapping-class representation. This report supplies
+no TEE prediction. Preserve operational nonresults and branch-specific unknowns;
+do not select another theory or infer a new qualification from serialization.
+
 Use `assess` once to freeze a candidate `summary` and scoped comparisons.
 The summary names its hypothesis and physical/finite-size scope, uses the
 existing direction, discrimination, robustness and data-adequacy axes, and

@@ -721,8 +721,37 @@ The report distinguishes original anyon data from a state-sum theory with bulk
 Z(C), and separates nonunitary mathematical TQFT from physical realization.
 Fermionic data do not select a spin extension. See the
 [exact decisions and remaining limits](design/categorical-refinement-profiles.md#category-level-topological-qualification).
-The existing lattice/comparison consumers have not yet received this new entry:
-that is separate work under #638, not implied by a successful command.
+Lattice preparation can explicitly run this operation and retain its original
+report as `qualification.json` with kind `topological_qualification`:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.lattice_task \
+  --category-root "$AUTOTQFT_WORK/category-proof" \
+  --brief "$AUTOTQFT_WORK/brief.md" --output "$AUTOTQFT_WORK/lattice-task" \
+  --qualify --qualification-seconds 120
+```
+
+The allowance above is an example, not a scientific stopping rule. The
+`category_handoff prepare` entry accepts the same two options. Omitting
+`--qualify` performs no qualification. An operational nonresult or unresolved
+branch remains available research context and does not reject the category.
+Already produced reports can be supplied through the existing typed `resources`
+argument; their original category/presentation association is checked without
+native work. Continuation, candidate reopening and comparison preserve the
+original bytes. Neither receipt nor a matching binding is a new mathematical
+proof or a physical realization claim.
+
+In `target-comparison.compare_quantity`, select
+`prediction="inputs/qualification.json"` and an explicit
+`qualification_branch`. The proved unitary `bosonic_modular` branch supports
+closed-surface dimensions and extracted modular-data comparison under the
+existing finite-size and correspondence conditions. The `state_sum` subject is
+Z(C), not the given category. `fermionic_anyon` retains the full premodular S
+and its unselected spin extension; it is not coerced to the older pointed
+reduced-S profile. These branches and nonunitary mathematical data remain
+readable/citable, but their unsupported physical quantity comparisons return
+`prediction_unavailable`. This entry derives no entropy prediction. Target
+reports stay outside the blind numerical research input.
 
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python

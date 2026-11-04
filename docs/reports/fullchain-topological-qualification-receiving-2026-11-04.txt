@@ -1,0 +1,84 @@
+Original topological qualification receiving — 2026-11-04 UTC
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/638
+Accepted producer: #640, main 68c6f7a1e42837daad79ef46e566f3cfeba1324d.
+Owner: full-chain. This increment changes no qualification mathematics,
+numerical solver, blind research question or shared execution policy.
+
+Problem and resulting behavior
+
+The producer could determine supported topological interpretations from an
+original complete NF/NFR category, but a lattice task had only the older
+caller-selected interpretation profile path. The consumer now receives the
+producer's original derived report as topological_qualification. Its scope,
+original result/presentation references, optional metric-property association,
+branch reasons, exact data and nonresults are preserved. Receipt is not a new
+proof or authentication of arbitrary edited mathematical assertions.
+
+prepare_lattice_task and category_handoff prepare run qualification only when
+explicitly requested with qualify/--qualify. An optional seconds allowance
+belongs to that operation. Ordinary preparation, read, continuation and cold
+reopening do not start native work. A supplied original report uses the existing
+typed-resource path. Operational unresolved outcomes do not reject FC/BFC.
+
+Standing context carries the report through pre-candidate research, proposal,
+comparison and feedback. The comparison retains the original report bytes and
+records the selected branch. Its existing numerical dependency and observation
+bindings remain authoritative; an exact mathematical prediction supplies no
+state precision, ground-space coverage or finite-lattice realization evidence.
+
+Scientific boundary
+
+- state_sum concerns the Drinfeld center Z(C), not the given braiding. It is
+  readable/citable but is not substituted for the research target.
+- bosonic_modular supplies physical quantity predictions only when PROVED and
+  unitary is true. Existing closed-surface dimensions and measured S/relative
+  twist comparisons consume the exact data with explicit branch, label and
+  convention choices. No label search or target-fit state selection is added.
+- A proved nonunitary mathematical modular theory remains in the original
+  report. Its data do not become a unitary physical prediction.
+- fermionic_anyon retains the full premodular S, transparent fermion and
+  unselected spin extension. It is not the older pointed reduced-S profile or
+  a selected spin-sector mapping-class representation. There is no inferred
+  torus degeneracy, entropy prediction or invertible sector.
+- An unavailable branch/quantity returns prediction_unavailable, not physical
+  failure. Existing explicitly chosen interpretation profiles remain available.
+
+Validation and handoff
+
+The consumer tests use complete original category proofs, public lattice
+Workers, continuation, a tiny numerical transport control, actual comparison
+records and cold feedback reopening. Independent semion matrices exercise
+complex S and relative-twist comparison without an old interpretation envelope.
+Native bosonic, nonpointed fermionic, NF-only and nonunitary controls distinguish
+the mathematical subjects. Additional controls cover original-proof immutability,
+an unavailable native runtime, changed associations and blind input rejection.
+The ordinary-file Host test inspects the actual grants and follows scripted
+NUM/comparison delivery through a public proposer decision. This caught and
+corrected a separate target-file allowlist that would otherwise omit the report.
+
+These are deterministic interface controls, not an autonomous research campaign
+or evidence of a microscopic phase. All 315 affected tests pass across the
+qualification, category, lattice, comparison, catalogue and research-host suites.
+The initial expanded run exposed missing local igraph and launcher setup, not
+scientific failures: the three identity assertions also failed on unchanged main.
+Supplying the declared isolated dependency made all 24 category tests pass;
+reusing unchanged compiled launcher bytes and configuring its documented Python
+and work environment made the native preflight control pass for all three roles.
+No assertion or production behavior was relaxed to resolve setup failures.
+The common/full-chain gate passed. Two original retained targets, ranks six and
+four, also entered typed tasks and supplied their torus dimensions without
+native work or changing proof bytes. Original prediction hashes are
+034e46702e9b014629d9f0c310f686d38d4b6082fb425f61fc48384ae68055b7 and
+97cc38e720942369cf89cbe34878fa98b3fffa4c4d42cc7e10ab9fdce7a806be.
+
+Independent review
+and theory semantic co-review remain required before publication; they have not
+been supplied by the implementation session's own audit.
+
+Theory co-review should check branch subjects, unitary eligibility, the exact
+closed-surface dimension read view, label/vacuum association and full-versus-
+reduced fermionic S. Full-chain review should check public task preparation,
+pre-candidate continuation, original resource binding, comparison reopening and
+unchanged blind numerical exposure. No fresh many-body campaign is required to
+review this interface increment.

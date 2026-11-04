@@ -83,6 +83,14 @@ these are optional ways of examining source material.
 Category completeness and physical interpretation are distinct. Complete N/F
 supplies no braiding; complete N/F/R still needs the stated physical premises.
 An unavailable optional interpretation leaves category research possible.
+When supplied, `topological_qualification` is the original category-level
+report, with separately scoped proved, disproved or unresolved branches. Read
+the branch relevant to the construction: TV(C) concerns the Drinfeld center
+Z(C), while given-braiding anyon data concern the input category. Nonunitary
+mathematical data do not establish unitary physical eligibility; fermionic
+premodular data do not select a spin extension. Keep the original target and
+these distinctions when choosing a construction. Reading or continuing the
+task does not rerun qualification, and its result is not lattice evidence.
 `category_data` returns fusion rules or complete ordered F/R blocks with bases
 and gauge conventions. A multiplicity-one vertex may still belong to a larger
 intermediate fusion space. Construction groups, invertible objects, grading,

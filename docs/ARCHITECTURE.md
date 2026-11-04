@@ -870,6 +870,15 @@ checked category-input view. Full-chain owns task/Worker/comparison integration 
 numerical methods co-reviews affected observable meaning. See the
 [producer/consumer handoff](reports/theory-p1r-owner-handoff-2026-09-30.md).
 
+`evidence.tqft.qualify` separately derives category-level interpretations through
+the theory qualification owner. `realization.tqft_qualification` checks the
+original report's association and exposes an explicitly selected branch; it
+neither repeats mathematics nor creates a new proof or interpretation envelope.
+Lattice tasks retain that report as standing context. Both ordinary-file Host
+comparison and public quantity comparison receive it; blind numerical grants
+do not. The given category, its Drinfeld center and fermionic spin-extension
+questions remain different subjects.
+
 ### Bounded completion, coverage and independent evidence
 
 The claim-scoped generic route is `completion.scalar`, not a second main

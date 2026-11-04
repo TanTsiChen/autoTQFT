@@ -391,7 +391,44 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
             'limitation': 'Original state precision, manifold coverage, cuts, physical operations and spin/parity correspondence remain independent obligations. Squared twists do not recover unsquared twists, an invertible sector, charge response or absolute central charge. No ground-space or entropy prediction follows from orbit count or normalization.'}
 
 
-def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None):
+def _prediction_parts(prediction, qualification_branch=None):
+    """Read conditional data, preserving a qualification's explicitly chosen subject.
+
+    A local read view is not a new interpretation envelope or proof. In
+    particular no center, nonunitary or premodular branch is coerced into the
+    bosonic unitary finite-quantity comparison supported here.
+    """
+    if qualification_branch is None:
+        if prediction.get('scope') in {'fixed_NF', 'fixed_NF_and_given_braiding'}:
+            raise ValueError('Choose a qualification branch explicitly for quantity comparison.')
+        return (prediction.get('derived_data', {}) if prediction.get('status') == 'interpreted' else None,
+                prediction.get('physical_scope', {}))
+    from autotqft.realization.tqft_qualification import select_branch
+    if prediction.get('scope') not in {'fixed_NF', 'fixed_NF_and_given_braiding'}:
+        raise ValueError('A qualification branch needs its original category-level report.')
+    selected = select_branch(prediction, qualification_branch)
+    if (selected['report_status'] != 'evaluated' or selected['status'] != 'PROVED' or
+            qualification_branch != 'bosonic_modular' or selected['unitary'] is not True):
+        return None, selected
+    original = prediction['interpretations'][qualification_branch]['data']
+    data = deepcopy(original)
+    data['vacuum_index'] = data['labels'].index(data['unit'])
+    examples = []
+    for genus, value in enumerate(data.get('closed_surface_dimensions', [])):
+        if (isinstance(value, dict) and set(value) == {'rat'} and
+                isinstance(value['rat'], list) and len(value['rat']) == 2 and
+                type(value['rat'][0]) is int and value['rat'][0] > 0 and value['rat'][1] == 1):
+            examples.append({'genus': genus, 'dimension': value['rat'][0]})
+    data['closed_surface_ground_space'] = {
+        'examples': examples,
+        'assumptions': 'A gapped topological regime on a closed connected oriented vacuum surface without punctures, boundaries or defects; not exact finite-lattice degeneracy.'}
+    return data, {**selected, 'type': 'bosonic_unitary_modular',
+        'S': 'The producer normalized_S in original label order; retain its braiding convention.',
+        'T': 'Vacuum-relative twists; no selected absolute framing phase or central-charge lift.'}
+
+
+def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None,
+                                qualification_branch=None):
     """Compare already extracted modular data under one explicit correspondence.
 
     Hu's raw/processed distinction and Xiao's inverse-twist branches are
@@ -413,9 +450,9 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
         "correspondence": deepcopy(correspondence), "tolerance": tolerance,
         "tolerance_scope": "Maximum absolute complex-entry discrepancy; for normalized twists this is chord distance. It is not a state/observable error bound.",
         "scientific_scope": "Conditional finite S, relative twists and S-derived dimensions versus a bosonic modular prediction. No label search, vacuum selection, phase identification or numerical-accuracy certification."}
-    if prediction.get('status') != 'interpreted' or prediction.get('physical_scope', {}).get('type') != 'bosonic_unitary_modular':
+    data, conventions = _prediction_parts(prediction, qualification_branch)
+    if data is None or conventions.get('type') != 'bosonic_unitary_modular':
         return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
-    data = prediction['derived_data']
     labels, vacuum = data['labels'], data['vacuum_index']
     q = len(labels)
     if type(vacuum) is not int or not 0 <= vacuum < q:
@@ -441,7 +478,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
             not all(np.all(np.isfinite(a)) for a in (expected_s, expected_t, expected_d, expected_total))):
         return {**result, 'status': 'prediction_unavailable', 'reason': 'Prediction needs finite binary64 modular data.'}
     result.update(prediction_labels=deepcopy(labels), prediction_vacuum_index=vacuum,
-                  prediction_conventions=deepcopy(prediction['physical_scope']), floating_point_certified=False)
+                  prediction_conventions=deepcopy(conventions), floating_point_certified=False)
     kind, measured = observation.get('request', {}).get('kind'), observation.get('result', {})
     generator = (kind == 'mapping_class' and measured.get('word') in {'S', 'U*S^-1'}
                  and observation['request'].get('generator_product') == measured['word'])
@@ -524,7 +561,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
 
 
 def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None,
-                               correspondence=None, tolerance=None):
+                               correspondence=None, tolerance=None, qualification_branch=None):
     """Compare retained quantities with conditional predictions, never fit a phase.
 
     Ordered-prefix coverage, state precision and geometry remain separate.
@@ -532,14 +569,15 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
     limit. All numerical candidates/states are retained, without target selection.
     """
     if quantity == 'modular_data':
-        return modular_quantity_comparison(prediction, observation, correspondence=correspondence, tolerance=tolerance)
+        return modular_quantity_comparison(prediction, observation, correspondence=correspondence,
+            tolerance=tolerance, qualification_branch=qualification_branch)
     if correspondence is not None or tolerance is not None:
         raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
     result = {"quantity": quantity, "physical_regime": "not_established_by_this_comparison",
               "scientific_scope": "Finite quantities versus conditional theory predictions; no bulk extrapolation, complete-category identification or admission."}
-    if prediction.get("status") != "interpreted":
+    data, _ = _prediction_parts(prediction, qualification_branch)
+    if data is None:
         return {**result, "status": "prediction_unavailable", "prediction_status": prediction.get("status")}
-    data = prediction.get("derived_data", {})
     if quantity == "closed_surface_dimension":
         predicted = data.get("closed_surface_ground_space", {})
         examples = [row["dimension"] for row in predicted.get("examples", []) if row.get("genus") == genus]
@@ -612,6 +650,8 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
 
 @verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data"]},
        "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0},
+       "qualification_branch": {"type": "string", "enum": ["state_sum", "bosonic_modular", "fermionic_anyon"],
+           "description": "Explicit branch of an original category-level qualification. The physical quantity comparator currently supports its proved unitary bosonic branch; center and fermionic data remain separate."},
        "correspondence": MODULAR_CORRESPONDENCE,
        "tolerance": {"type": "number", "exclusiveMinimum": 0, 'description':
            'Optional empirical modular-data comparison threshold: maximum absolute complex-entry '
@@ -629,7 +669,7 @@ def compare_quantity(params, session):
     if params['quantity'] != 'modular_data' and {'correspondence', 'tolerance'} & params.keys():
         raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
     observation, prediction = params["observation"], params["prediction"]
-    if (session.kinds.get(prediction) not in {"physical_interpretation", "reference"}
+    if (session.kinds.get(prediction) not in {"physical_interpretation", "topological_qualification", "reference"}
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
         raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
@@ -658,6 +698,12 @@ def compare_quantity(params, session):
         analysis_refs.append(experiment_reference(prefix, old['analysis']))
     predicted = json.loads(session.resources[prediction])
     category = json.loads(session.resources["inputs/category.json"])
+    qualification_branch = params.get('qualification_branch')
+    if session.kinds.get(prediction) == 'topological_qualification' or qualification_branch is not None:
+        from autotqft.realization.tqft_qualification import check_qualification, select_branch
+        check_qualification(session.resources[prediction], category)
+        if qualification_branch is None:
+            raise ValueError('Select the original qualification branch explicitly.')
     if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
         raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
     size_matches = [ref for ref in size_refs
@@ -727,7 +773,8 @@ def compare_quantity(params, session):
                 spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
             view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
                 genus=params.get("genus", 1),
-                numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
+                numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None,
+                qualification_branch=qualification_branch)
             points.append({"plan": key, "instance": deepcopy(model["instance"]),
                 'availability': 'retained_sector_union' if union else request['availability'],
                 "run_status": source.get("status", "not_run"),
@@ -746,6 +793,7 @@ def compare_quantity(params, session):
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
             read_numerical(source["model"]), genus=params.get("genus", 1),
             correspondence=params.get('correspondence'), tolerance=params.get('tolerance'),
+            qualification_branch=qualification_branch,
             numerical_summary=read_numerical(source["summary"])
                 if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
         dependencies = {(str(i)+':'+k if len(sources) > 1 else k): row[k]
@@ -764,6 +812,8 @@ def compare_quantity(params, session):
                     result['numerical_interpretations'].append({**deepcopy(interpretation),
                         'measurement': measured, 'analysis': deepcopy(ref)})
                     dependencies['interpretation:'+ref['resource']] = ref
+    if qualification_branch is not None:
+        result['qualification_selection'] = select_branch(predicted, qualification_branch)
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},
@@ -810,7 +860,7 @@ SUMMARY = {"type": "object", "additionalProperties": False,
                           "Describe evidence strength with its basis; no acceptance score or calibrated probability is implied."}
 
 CITATION_KINDS = {
-    "target_resources": ("category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"),
+    "target_resources": ("category", "physical_interpretation", "topological_qualification", "reference", "numerical_evidence", "blind_feedback"),
     "evidence_resources": ("blind_feedback", "numerical_evidence", "reference", "quantity_comparison"),
 }
 
@@ -896,7 +946,7 @@ def assessment_facts(params, session):
             "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
     alternative_indices = {i for item in tested for i in item['comparison_indices']}
     target_indices = [i for i, row in enumerate(rows) if i not in alternative_indices or
-                      any(session.kinds.get(key) in {'category', 'physical_interpretation'}
+                      any(session.kinds.get(key) in {'category', 'physical_interpretation', 'topological_qualification'}
                           for key in row['target_resources'])]
     if not target_indices:
         raise ValueError('The original target requires its own comparison rows.')

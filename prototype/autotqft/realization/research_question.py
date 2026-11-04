@@ -30,11 +30,11 @@ def validate_research(research, *, for_research=False):
             raise ValueError('Use a flat .json, .md or .txt research resource name.')
         if (name.casefold() in seen or not isinstance(resource, dict) or
                 set(resource) != {'kind', 'text'} or
-                resource['kind'] not in {'category', 'physical_interpretation', 'reference', 'target_aware_analysis'} or
+                resource['kind'] not in {'category', 'physical_interpretation', 'topological_qualification', 'reference', 'target_aware_analysis'} or
                 not isinstance(resource['text'], str) or not resource['text'].strip()):
             raise ValueError('Invalid or ambiguous research resource.')
         if for_research and resource['kind'] != 'reference':
-            raise ValueError('Category, physical-interpretation and target-aware resources belong to independent comparison, not numerical research.')
+            raise ValueError('Category, interpretation, qualification and target-aware resources belong to independent comparison, not numerical research.')
         if for_research:
             try:
                 value = json.loads(resource['text'])

@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-THEORY-TOPOLOGICAL-QUALIFICATION-637-20261103",
-  "base_commit": "2cbe8e1374f637e5adf61c187fa43aa8a35e19d6",
+  "task": "T-FULLCHAIN-QUALIFICATION-RECEIVING-638-20261104",
+  "base_commit": "68c6f7a1e42837daad79ef46e566f3cfeba1324d",
   "done": [
     "Receive merged #608 at aa2076288 and select existing MB41 evidence rather than a new model run. Match 43 calls/results and the original brief; independently reproduce 636 corrected modular-data identities and all four original SU(3) level-4 counterexamples. The specific missing factor was not disclosed, but identity auditing was requested and the first proposed program already contained the correction. Five subsequent reports keep general BG unresolved. No new core/guidance patch, category or general autonomy/efficiency claim; independent publication review remains separate.",
     "Receive merged PR602 at03db91c23 with the same tree as tested a8681e8a5, passing final-tip common gate and both remote checks. Issues603/604/605 are closed. Reconcile574 against its original acceptance: complete default A2 positive/opposite/adverse receiving, genuine-multiplicity contrast, nonorthogonal and non-diagonal gauges, recognition/fallback/witness controls, original binding and cold exports are qualified. Close that measured defect without claiming uniform field efficiency or426/555/release completion. No new mathematical code, category rerun or research invocation is required.",
@@ -36,7 +36,7 @@
     "Earlier #551/#552/#566/#568 qualifications remain evidence at their actual scopes. The optional scalar reduction and compact display are not new categories, general algorithm guarantees or measured inference-efficiency gains."
   ],
   "remaining": [
-    "Finish independent review/publication of #637 category-level topological qualification. Preserve general complete FC/BFC acceptance, explicit unknowns and original proof bytes. Separate full-chain receiving under #638 is queued; do not mix the consumer change into the theory producer.",
+    "Producer #637/#640 is merged at 68c6f7a1. Complete independent exact-byte and theory semantic co-review of the separate #638 consumer implementation, then publish. Local deterministic interface tests do not qualify autonomous research effectiveness or a realized phase.",
     "The independently reviewed optional matrix-seed method has reached its finite scientific endpoint. The next scientific unit needs a concrete unmet construction/completion need and expected whole-path value; do not extend the concluded H27 classification or choose another known case automatically.",
     "#555 retains original-question decisions over extended research. MB41 adds a bounded positive for a specifically undisclosed normalization correction under an explicit identity-audit request; do not demand entirely unprompted testing or infer general reliability. Other selected trajectories distinguish positive scoped actions from prompted review, supplied premises and the historical discovery-completion failure. A further study needs an uncovered consequential decision, not issue age or an automatic next known case.",
     "#426 retains the original inference-inclusive receiving/granularity concern: paired experiments show no gain. H27 receiving is not a before/after comparison. Preserve meaningful progress and scientific review; do not replace them with fixed polling, quotas or another receiving framework.",
@@ -45,12 +45,12 @@
     "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Implement #637 category-to-topological qualification on accepted main, with a separate #638 consumer handoff",
-    "expected_value": "Determine supported TQFT/anyon interpretations from an existing complete NF/NFR without requiring a caller-selected profile or guessed twists; preserve nonunitary and general FC/BFC outputs.",
-    "alternative": "Reuse the existing pivotal, exact-metric and modular owners, adding a finite F2 existence reduction instead of enumerating every refinement or rebuilding a classification framework.",
-    "ending_condition": "Public bosonic, fermionic, nonunitary, NF-only, nonorthonormal and genuine-multiplicity controls pass through complete proof and actual qualification consumers. Unknowns, original records and existing profile consumers remain correct; theory and downstream changes are independently reviewable.",
-    "disposition": "Receive main2cbe8e137 and preserve numerical636 plus all original task events. Final theory entry passes13 Python tests and90 native assertions; reuse the preceding unchanged76 property/interpreter tests and276 existing native assertions. Same-subject positive metrics are reused without isometry replay; scalar/matrix rank-six data agree. Original records remain unchanged. Final-tip publication checks, independent review and separate638 receiving remain; no universal classification, new category, live-agent or full-release claim.",
-    "boundary": "No private research or auth material, new model trial, original-DB rewrite, theory reconstruction restart, numerical/lattice implementation or shared-runtime change.",
+    "selected_unit": "Receive #640 category-level qualification through full-chain consumers under #638",
+    "expected_value": "Use established exact topological data in current construction/comparison without profile guessing, hidden qualification or target substitution.",
+    "alternative": "Keep explicit original report selection and existing comparison/continuation owners; no second category classifier, target catalogue or blind numerical path.",
+    "ending_condition": "Original bound reports and each mathematical subject survive task, continuation, actual comparison and cold feedback; affected checks, independent exact-byte review and theory co-review complete.",
+    "disposition": "Consumer implementation and self-audit complete; 315 affected controls, common/full-chain gate and original rank-six/rank-four receiving pass after isolated local setup. Independent exact-byte/theory semantic review and publication remain. No solver change, qualification replay or live-agent acceptance claim.",
+    "boundary": "Consumer-only. Original theory/properties and numerical solvers remain unchanged. Preserve prior cross-side obligations below; ongoing scientific research has separate operational records.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",

@@ -1,0 +1,128 @@
+Contribution-aware lattice study questions — 2026-11-04
+
+Scope and source
+
+Issue #644 is the full-chain scientific-decision subtask of #626. It connects
+substantial numerical investment to the candidate's potential contribution and
+an answerable physical question. Numerical method/accuracy choices remain
+under #622; finite-evidence receiving remains #625. The separate #626 execution
+implementation retains its owner. This change introduces no solver setting,
+new schema, dispatch controller, numerical verdict or approval mechanism.
+
+Base: 68c6f7a1e42837daad79ef46e566f3cfeba1324d.
+Implementation: ab27342378a35eca42a2aae3538f36bc69076860.
+The subsequent publication commit adds only this report and coordination.
+
+Observed motivation and limits
+
+The retained H47 growth request explicitly combines a wider physical torus,
+unrestricted charge competition, low-space coverage, local/current and nematic
+diagnostics, coherent cuts and correlation scales. Genuine geometry growth has
+a physical motivation. The broad question was accepted by full-chain; it is
+not evidence that numerical research autonomously demanded larger sizes.
+Useful next decisions need not wait for every possible characterization.
+
+Prior-art research exists for H47 and the new assisted-transfer candidate.
+The gap is receiving that comparison into a contribution/investment judgment,
+not the absence of all literature work. A different parameter tuple, notation
+or isolated operator difference cannot establish a high-value new realization.
+Conversely, a known mechanism can support a worthwhile new implementation,
+and a known-model control can answer a distinct useful question.
+
+The simultaneous numerical receiving does not justify indiscriminate relaxation:
+the new assisted-transfer small ED control initially returned four of eight
+requested pairs; one absolute residual was about 2e-8 despite a requested 1e-9.
+That pair remained informative on the observed energy scale. There was initially
+no measured fourth-to-fifth separation. Numerical research then obtained the
+relevant exterior level and ended the small-instance solve, reporting a
+first-four width 0.015965 and exterior separation 0.004280. This is a scoped
+negative observation about an isolated four-state window, not bulk refutation.
+The larger MPS had appreciable entropy drift; later refinement changed an early
+order interpretation. Both stopping and further refinement can be appropriate.
+
+Change and boundary
+
+The active program-lattice-proposal skill now asks the proposer to receive the
+nearest relevant Hamiltonian/mechanism/equivalence comparison before substantial
+study or renewal. Use the existing decision reason and sources, reuse adequate
+prior art, and investigate a close antecedent when it could change investment.
+Exhaustive firstness certification and catalogue membership are not gates.
+
+Compose a follow-up around the consequential physical uncertainty. Distinguish
+work necessary to answer it from conditional characterization, while preserving
+explicitly requested measurements and release obligations. Numerical research
+retains method, accuracy, coverage and within-question research choices.
+Contribution judgments, desired ranks and target matrices stay outside blind
+numerical inputs. The owning lattice-proposer design states the same boundary.
+
+This preserves finite support while deeper characterization is pending. It does
+not authorize ignoring competing evidence, declaring a phase from near-degeneracy
+alone, uniformly relaxing tolerances, or imposing a universal splitting/gap ratio.
+Necessary geometry growth and state refinement remain available. Existing
+scientific inputs, running jobs and numerical-private tests were not rewritten.
+
+Qualification
+
+Six existing public handoff/receiving controls pass: independent observations
+through feedback/continuation, complete blind history in follow-up, a selected
+physical question reaching NUM without feedback, unrestricted research through
+a restricted continuation, candidate-specific question preservation, and Host
+new-question preparation with original blind history. These are behavioral
+interface checks, not assertions matching the new prose.
+
+The skill validator and common development gate pass. The validator required
+PyYAML in an isolated local dependency directory; no project dependency changed.
+Lifecycle, reference/privacy checks and diff integrity are included in the
+recorded gate or publication checks. No new many-body solve was performed for
+this instruction change.
+
+An isolated public proposer decision uses the original completed H47 cut-study
+feedback, not rewritten evidence. Numerical report SHA256:
+2f85350fef497b039e9be2d383a807b6d20099837a5c37c602854e23902f156e.
+Independent comparison SHA256:
+c9009a2a1a68aa0f7a382d569fab48bd063e106f62a38a10bcd66325d906ef2f.
+The actual loaded skill matches implementation SHA256:
+0de10dc126b80cef6c3a269fd59e51082cd2b2c690d99bf732bceafda5a73d5e.
+Model/effort are gpt-6-astra/max, default service, fast disabled. The prompt asks
+for a decision from the original reports and forbids new scientific computation
+or successor dispatch; it does not supply a desired next action.
+
+The initial provider attempt failed before inference because its credential
+needed renewal. Explicit recovery used the authorized fallback account, original
+task, conversation and admission allocation; failure receipts were retained.
+This is not evidence of quota exhaustion or an automatic quota-switch success.
+
+The public Host returned delivered with launch return code zero. The retained
+decision SHA256 is
+ec8673625a30e4c3e5d625ef4baf38dcdf5584928379cdba27bf08d8a6ce7800.
+It selects study on the unchanged candidate, ends the completed cut inquiry,
+retains the conditional two-level evidence and unresolved target identity, and
+explains the possible contribution of an equal-ladder bilinear spin-one
+implementation relative to its nearest retained antecedent. It requests a
+matched geometry comparison to discriminate diminishing local distinctions,
+persistent conventional behavior and crossover, with modular/alternative-entropy
+characterization conditional on what remains useful. It leaves sizes, accuracy,
+coverage and allocation to NUM and carries no desired phase, filling or rank in
+the new physical question. The qualification did not dispatch this study.
+
+This is a useful positive control for justified geometry growth. It is not a
+measured reduction of the historical question's cost: spectral, local and
+entanglement work can still be substantial. The decision compares retained
+antecedents, not an exhaustive current literature search; it explicitly makes
+no firstness claim. A single run is not a matched causal comparison, a test of
+NUM's later stopping behavior, or qualification of every construction route.
+
+Operational consequence and remaining qualification
+
+The root received the new small-control stopping decision, preserved prior H47
+finite evidence and left its already accepted growth inquiry intact. New RR3's
+matched refinement continues. H36's completed old-state full-variance result
+and its roughly seventeen-hour cost were received into #622 for cost/value
+review, without conflating a progressing command with a hang or silently
+overwriting its pending research pause. No duplicate campaign was submitted.
+
+These records establish scoped instruction/consumer behavior, not measured
+end-to-end throughput improvement, a general phase classifier or autonomous
+performance across every candidate. Independent exact-head review and adoption
+at subsequent production decisions remain separate. Existing first-release
+showcase, GSD/S and testset obligations retain their scope.

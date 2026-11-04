@@ -97,6 +97,28 @@ remain with the [numerical protocol](first-round-numerical-protocol.md).
 
 ### Numerical follow-up questions
 
+Before substantial study or renewed investment, the proposer and consumption
+owner relate the proposed work to its potential construction contribution.
+Receive relevant Hamiltonian, geometry, local-space and equivalence comparisons
+with the nearest prior art; an unmatched parameter tuple does not establish
+novelty. Reuse an adequate comparison, investigate a consequential unresolved
+antecedent, and distinguish a known control's purpose from a proposed new
+realization. Neither exhaustive firstness certification nor catalogue membership
+is required for useful exploration. Contribution judgments remain in the
+existing target-aware decision reason and sources, outside numerical inputs.
+
+Compose the physical question around the uncertainty that can change the next
+decision, with an answerable scope and conditional further characterization.
+A list of useful diagnostics does not make each one a completion requirement.
+Explicitly requested measurements and release obligations retain their scope.
+Size growth and state refinement remain available when they address that
+uncertainty; a larger size or smaller tolerance is not itself the scientific
+endpoint. The numerical owner judges whether its uncertainty matters to the
+physical assessment and may explain why secondary work is deferred. Existing
+finite support remains available while deeper characterization is pending.
+This uses the same free-text question, reason and sources, without new required
+fields, automatic thresholds or per-computation approval.
+
 The caller may request a particular physical size or geometry, growth of the
 shortest circumference, or better state accuracy and low-energy coverage at an
 already studied size. State which physical conditions define the question and

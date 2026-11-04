@@ -3935,13 +3935,27 @@ guarantee. Keep the control directory outside research workspaces and granted
 ancestors; the file owner refuses visible or research-writable authority paths.
 Scientific subprocesses do not receive the protected Worker environment.
 
-The current implementation requires the investment database and hosted command
-admission at one file owner. That owner may use its existing local or PBS
-backend. A runtime with `remote` is refused; copying the database to a remote
-file proxy would allow stale decisions. Existing remote-file research is not
-automatically adopted. Linux confinement and a live PBS site still need their
-own deployment qualification. Trusted operator actions, other programs and
-numerical-private work remain outside the selected program.
+The investment database remains at the protected Host/File entry. Local owners
+use their existing local or PBS backend. With `runtime.remote`, the proxy holds
+the authority transaction through the remote submission call; the database,
+scope and decision history are never copied or sent to the remote owner.
+After withdrawal or loss of authority access, it sends `original_only=true`:
+the remote owner may receive the same C original but cannot create an absent
+command. Changed command arguments still fail C's original-identity checks.
+Every controlled remote run includes this boolean, so older owners that lack
+the argument refuse before submission. Upgrade the remote file-owner adapter
+alongside the proxy when preparing a new controlled deployment.
+
+The operator-selected proxy must be the researcher's only remote submission
+route. Protect its transport/configuration and retain the remote owner's file
+confinement; a shell or credentials that can invoke the owner directly bypass
+this entry. A call admitted before withdrawal may finish remotely after a lost
+reply. Inspect its original C identity; do not replay it under a new name.
+Withdrawal serializes with dispatch, not the later scheduler/compute start,
+and does not cancel admitted jobs. Existing remote-file research is not
+automatically adopted. Qualify the selected deployment before adoption. Trusted
+operator actions, other programs and numerical-private work remain outside the
+selected program.
 
 Prepare a frozen proposer/check task or an unstarted numerical episode using
 the existing public preparation API. Keep the episode outside the protected

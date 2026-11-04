@@ -288,14 +288,13 @@ class InvestmentTest(unittest.TestCase):
         with self.assertRaises(investment.InvestmentRequired):
             cold.receive('proposal-check', self.task, self.root/'new-caller', lambda run: None)
 
-    def test_remote_authority_copy_is_refused_before_new_invocation(self):
+    def test_unused_remote_runtime_does_not_block_a_worker_entry(self):
         request = self.request()
         self.accept(request)
-        host = research_host.Host({'python': '/operator/python', 'read_paths': [], 'runtime_paths': [],
-            'remote': {'command': ['/operator/control']}})
-        with self.assertRaisesRegex(ValueError, 'one file owner'):
-            self.program.dispatch(request, host)
-        self.assertNotIn('original_root', self.program.inspect(request))
+        self.host.runtime = {'python': '/operator/python', 'read_paths': [], 'runtime_paths': [],
+            'remote': {'command': ['/unused/operator/control']}}
+        self.assertEqual(self.program.dispatch(request, self.host)['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
 
 
 if __name__ == '__main__':

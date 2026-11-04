@@ -38,7 +38,7 @@ successor is a new owner decision, not automatically routed by this Program.
 Cold Host re-entry preserves the original control binding. Changing its root
 or using it to prepare another episode does not extend that acceptance.
 
-The actual Worker/File owners check current authority. The protected native
+The protected Worker/File entries check current authority. The protected native
 configuration forwards only an opaque authority locator and work identifier;
 blind numerical inputs and replies contain no target/category expectation,
 rank, modular data or novelty assessment. Withdrawal is not a physical
@@ -47,6 +47,16 @@ submission, including uncertain replies; already admitted jobs remain originals.
 Long Worker operations do not hold that lock after their admission. Original
 reads, reports, job inspection and owner stopping survive withdrawal. Failure
 to read authority refuses new work rather than treating silence as approval.
+
+Remote-file dispatch now uses the existing protected proxy. Its authority lock
+is held through the remote submission call, serializing it with withdrawal.
+The remote owner receives no database, scope or decision history. After
+withdrawal or authority loss, original_only=true permits only C's existing
+original; a changed command still fails its identity check and an absent command
+is refused before submission. The flag is present on active calls too, so older
+adapters reject the unsupported protocol before admitting a command. Calls
+admitted before withdrawal may finish after transport reply loss; existing C
+records, not a new registry or repeated submission, recover those originals.
 
 Qualification
 
@@ -65,13 +75,49 @@ scientific judgment, autonomous value assessment or throughput improvement.
 - The PBS fixture executes actual confined commands with its scheduler replaced.
   Two within-question methods run under one acceptance. After withdrawal a
   successor is refused, original receiving succeeds and qsub remains at two.
-  This does not qualify a live scheduler or a remote-file authority transport.
+  These fixture checks alone do not qualify a live scheduler or deployment.
 - A real native DSH invocation with a mock inference provider admits one actual
   calculation. The external test owner then withdraws authorization; the next
   calculation is refused, the first is delivered and cold re-entry does not
   execute it again. Owner CLI access is a fixture hook, not a researcher tool.
 - H08-like implementation improvements, independently accepted replication and
   unindexed constructions remain positive controls; none requires novelty proof.
+
+Remote increment receiving (4 November UTC):
+
+- Actual proxy/owner subprocess controls cover lost replies, original receiving
+  after withdrawal and authority loss, changed/forged bindings, a competing
+  disposition transaction and rejection by an older adapter. A composed remote
+  NUM/local comparison case preserves target blindness and cold Host binding.
+- The affected Program/File/remote/Host/invocation selection ran 195 tests.
+  One preflight test failed in three role subcases because the launcher lacked
+  AUTOTQFT_PYTHON/AUTOTQFT_WORK; its retained diagnostic names that configuration
+  omission. Loading the existing machine environment makes the same test pass.
+  The other 194 tests passed. This is not a code correction or a hidden skip.
+- The current full-chain gate passes all 96 tests. Unchanged TypeScript evidence
+  retains its earlier scope and optional PETSc/SLEPc limitation below.
+- The complete File/PBS selections plus native investment and remote-access
+  recovery controls run 167 tests in 212.839 seconds: 163 pass and four
+  Linux-only tests skip on macOS. The isolated live Linux control below does
+  not replace those four tests or qualify every Linux process-lifetime case.
+- A real Linux/PBS qualification uses a separate source/configuration/workspace
+  and one lightweight confined command, without inference or physical science.
+  A deliberately lost submission reply is recovered by original identity;
+  the command executes once, withdrawal refuses another name and final text
+  is received. The command cannot read the operator configuration or write
+  the execution pool. The protected authority remains local. The retained
+  command and proxy/owner source hashes identify this control exactly.
+- Preparation initially lost its transfer reply to a 50-second timeout. A
+  read-only audit confirmed all 15 selected source-file hashes, the owner
+  configuration and an empty job root before continuing. No staging or job
+  submission was blindly repeated. The subsequent dispatch-to-receiving control
+  took 60.997 seconds; this is an interface timing, not scientific throughput.
+- The earlier intermittent PBS inventory failure remains unexplained. In a
+  bounded diagnostic, 100 repetitions of its original test produced 800 native
+  nonzero find replies and no unexpected successful empty result. An additional
+  200 direct alias probes also failed as expected. The assertion now retains
+  the full unexpected observation if it recurs; no speculative PBS repair or
+  claim that repetition fixed the original failure is made.
 
 Observed results and review corrections:
 
@@ -149,11 +195,12 @@ identifies the retained driver, original references and output summary.
 
 Boundaries and remaining acceptance
 
-1. Authority and command admission must be at one file owner, using its existing
-   local or PBS backend. Remote-file proxies are explicitly refused rather than
-   receiving stale authority copies. The currently remote full-chain deployment
-   is not automatically covered. A transport or colocated deployment needs its
-   own integration and qualification before adopting this program there.
+1. Authority stays at the protected Host/File entry. Remote deployment requires
+   the updated proxy and owner adapter, existing remote confinement and no
+   researcher route that can bypass the proxy. Dispatch is serialized with
+   withdrawal; admitted calls may still complete remotely. The isolated real
+   remote/PBS control qualifies this path, not an automatic cutover of existing
+   full-chain controllers or all remote environments.
 2. The outer researcher must be restricted to selected DSH research tools.
    Program/Host/credentials/configuration remain trusted. An unrestricted shell
    able to create another credentialed caller is not a controlled deployment.
@@ -171,5 +218,6 @@ Boundaries and remaining acceptance
    execution, measurement and receiving costs from original Host/C records.
    Refusal counts and lower token use are not measured scientific gains.
 6. No live background research, original job, H16 disposition, H08 evidence or
-   current candidate priority was changed. #638 consumer integration, #632
+   current candidate priority was changed. #638 consumer integration (draft
+   PR #642 at 3a9a99977cf55db0e08b5462f6f1e1a1f0024d7b when checked), #632
    numerical delivery receiving and #553 adoption remain separately owned.

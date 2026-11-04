@@ -1194,7 +1194,7 @@ class ResearchHostTest(unittest.TestCase):
             self.assertNotIn('pool', grants)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
-    def test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(self):
+    def test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(self, controlled=False):
         remote_workspace = self.root/'remote-workspace'; remote_workspace.mkdir()
         remote_inputs = self.root/'remote-inputs'; remote_inputs.mkdir()
         owner_path = self.root/'remote-owner.json'
@@ -1210,6 +1210,12 @@ class ResearchHostTest(unittest.TestCase):
         comparison = {**self.runtime, 'python': sys.executable, 'review_interval_seconds': 20}
         self.host = research_host.Host(numerical, comparison_runtime=comparison)
         root = self.prepare()
+        if controlled:
+            from autotqft.realization.research_investment import Program
+            from autotqft.realization.research_investment_test import SCOPE
+            control_program = Program.create(self.root/'control', owner='consumption owner', purpose='Remote receiving control.')
+            request = control_program.request('numerical-episode', root, purpose='Blind remote receiving.')['request']
+            work = control_program.accept([request], scope=SCOPE, reason='Select the finite transport control.')
         for path in (root/'input').iterdir():
             (remote_inputs/path.name).write_bytes(path.read_bytes())
         target = materials.select(root/'candidate',
@@ -1234,6 +1240,10 @@ class ResearchHostTest(unittest.TestCase):
             target_read = call(task, 'read', path=str(target))
             if role == 'numerical':
                 self.assertEqual(grants['remote'], remote)
+                if controlled:
+                    self.assertEqual(grants['investment'], control_program.binding(work))
+                    self.assertNotIn('investment', json.loads(owner_path.read_bytes()))
+                    self.assertNotIn('TARGET_CONTEXT', json.dumps(grants))
                 self.assertEqual(grants['review_interval_seconds'], 90)
                 self.assertIn('error', target_read)
                 self.assertIn('lattice-model@v2', call(task, 'read',
@@ -1258,7 +1268,8 @@ class ResearchHostTest(unittest.TestCase):
             return 0
 
         self.host.launch = launch
-        result = self.host.episode(root, follow=False)
+        result = (control_program.dispatch(request, self.host, follow=False) if controlled
+                  else self.host.episode(root, follow=False))
         self.assertEqual((result['status'], result['stage']), ('stage_incomplete', 'comparison'))
         originals = {p: p.read_bytes() for p in [owner_path, root/'runtime.json',
             root/'comparison-runtime.json', root/'numerical-report.json',
@@ -1277,6 +1288,9 @@ class ResearchHostTest(unittest.TestCase):
         with patch.object(self.host, 'file_access', side_effect=AssertionError('Already delivered')):
             self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
         self.assertEqual(observed, ['numerical', 'comparison', 'comparison'])
+
+    def test_controlled_remote_blind_delivery_keeps_original_authority_on_cold_reentry(self):
+        self.test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(controlled=True)
 
     def test_comparison_owner_handoff_preserves_blind_originals_and_prepared_grants(self):
         route = ['/operator/original-comparison']

@@ -326,9 +326,11 @@ class Files:
         return dict(directory=directories[0], status='absent')
 
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
-            sharing=None, walltime_seconds=None, read_paths=None, submit_before=None):
+            sharing=None, walltime_seconds=None, read_paths=None, submit_before=None, original_only=False):
         from autotqft.execution.grants import AdmissionExpired
         from autotqft.execution.investment import admit, InvestmentRequired, InvestmentUnavailable
+        if type(original_only) is not bool:
+            raise ValueError('Original-only receiving must be a boolean.')
         deadline = command_deadline(self.time_allocation, submit_before)
         admission = {} if deadline is None else {'submit_before': deadline}
         if self.pbs is None and walltime_seconds is not None:
@@ -359,6 +361,8 @@ class Files:
                     # must resolve the caller's label, not hash a derived name again.
                     return dict(self.pbs_job_view(original), name=name)
                 execution_name = PurePosixPath(original['directory']).name
+                if original_only and 'request' not in original:
+                    raise InvestmentRequired()
                 with admit(self.investment, self.workspace, original='request' in original):
                     pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
                                memory_bytes=memory_bytes, threads=threads, env=env,
@@ -383,6 +387,8 @@ class Files:
         self.pool.resolve(strict=True)
         original = self._original(name, submitting=True)
         try:
+            if original_only and 'request' not in original:
+                raise InvestmentRequired()
             with admit(self.investment, self.workspace, original='request' in original):
                 job = local.submit(self.pool, Path(original['directory']).name,
                     command,
@@ -750,8 +756,6 @@ def remote_call(config, operation, arguments):
     if operation == 'pause':
         return pause(**arguments, default_seconds=config.get('review_interval_seconds', 300))
     if operation == 'run':
-        if config.get('investment') is not None:
-            raise ValueError('Controlled investment requires authority and commands at one file owner.')
         deadline = command_deadline(config.get('time_allocation'), arguments.get('submit_before'))
         if deadline is not None:
             # Forward the restriction to the actual admission owner. Transport
@@ -781,7 +785,26 @@ def remote_call(config, operation, arguments):
             raise RuntimeError(value.get('error', process.stderr or 'Remote file control failed.'))
         return value['result']
 
-    result = call(operation, arguments)
+    if operation == 'run' and config.get('investment') is not None:
+        from autotqft.execution.investment import admit, require_private, InvestmentRequired, InvestmentUnavailable
+        require_private(config['investment'], workspace=config['workspace'],
+                        reads=config.get('read_paths', ()), runtime=config.get('runtime_paths', ()))
+        try:
+            # This protected proxy is the only research-facing submission route.
+            # Serialize dispatch with withdrawal; never copy authority to the
+            # remote owner. An admitted call may outlive a lost transport reply,
+            # just as C's original submission can. C still owns that original.
+            with admit(config['investment'], config['workspace']):
+                result = call(operation, {'original_only': False, **arguments})
+        except (InvestmentRequired, InvestmentUnavailable) as error:
+            # The actual owner must enforce this restriction. It may receive
+            # an existing command, but must not create an absent original.
+            # Older owners reject the unknown argument before any submission.
+            result = call(operation, {**arguments, 'original_only': True})
+            if result.get('status') == 'investment_required' and isinstance(error, InvestmentUnavailable):
+                result = control_unavailable(arguments.get('name'), 'investment', error)
+    else:
+        result = call(operation, arguments)
     if operation != 'finish':
         return result
     workspace = Path(config['workspace']).resolve(strict=True)

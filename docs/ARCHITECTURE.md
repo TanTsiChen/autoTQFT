@@ -1141,9 +1141,10 @@ owner. The neutral `execution.investment` check admits new commands against
 that protected decision; it neither ranks science nor owns job lifecycle.
 Withdrawal preserves original receiving. Within-question method choices need
 no new decision. Byte bindings authenticate inputs; physical same-work
-associations require an explicit owner decision. This first implementation
-requires authority and commands at one file owner and refuses remote-file
-proxies. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
+associations require an explicit owner decision. A protected remote-file proxy
+serializes submission with that authority and requires original-only receiving
+at the remote owner after withdrawal. It does not copy decision state or own
+remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
 The lattice proposer owns method selection;

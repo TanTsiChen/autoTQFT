@@ -6,9 +6,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import time
+import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
@@ -627,6 +629,126 @@ class RemoteFileControlTest(unittest.TestCase):
                 self.call('job', name='existing-job')
         self.assertIn('Permission denied starting file owner', str(caught.exception))
         self.assertNotIn('operator-argv-must-not-be-exposed', str(caught.exception))
+
+
+class ControlledRemoteFileTest(unittest.TestCase):
+    """Actual proxy/owner subprocesses; only the PBS scheduler is substituted."""
+
+    def setUp(self):
+        import research_files_test
+        research_files_test.InvestmentFileTest.setUp(self)
+        from autotqft.execution import investment
+        self.receive = self.root/'receive'; self.receive.mkdir()
+        with investment.transaction(self.program.database) as db:
+            db.execute('INSERT INTO investment_surface VALUES (?,?)', (self.work, str(self.receive)))
+        # The remote owner has no authority copy. Its existing grants and C
+        # own the workspace, confinement, command identity and recovery.
+        self.owner = self.root/'remote-owner.json'
+        self.owner.write_text(json.dumps({k: v for k, v in self.config.items() if k != 'investment'}))
+        self.endpoint = [sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(self.owner)]
+        self.proxy = {'workspace': str(self.receive), 'read_paths': [], 'runtime_paths': [],
+                      'investment': self.config['investment'], 'remote': {'command': self.endpoint}}
+        self.arguments = dict(name='original', script='work.py', memory_bytes=64*1024**2, threads=1)
+        self.files.write('work.py', 'from pathlib import Path\n'
+                         'with Path("executions.txt").open("a") as out: out.write("once\\n")\n')
+
+    def call(self, operation, **arguments):
+        return remote_call(self.proxy, operation, arguments)
+
+    def wait(self, name):
+        import research_files_test
+        return research_files_test.FileResearchTest.wait(self, name)
+
+    def test_lost_reply_withdrawal_and_unavailable_authority_keep_one_original(self):
+        self.proxy['remote']['command'] = [sys.executable, '-B', '-c',
+            'import subprocess,sys; '
+            f'subprocess.run({self.endpoint!r},input=sys.stdin.read(),text=True,capture_output=True,check=True); '
+            'sys.stderr.write("Lost reply after admission");sys.exit(255)']
+        with self.assertRaises(RemoteControlUnavailable):
+            self.call('run', **self.arguments)
+        self.wait('original')
+        self.proxy['remote']['command'] = self.endpoint
+        self.program.dispose(self.work, 'answered', reason='Receive original result before any independent successor.')
+        original = self.call('run', **self.arguments)
+        self.assertEqual(original['status'], 'completed')
+        refused = self.call('run', **{**self.arguments, 'name': 'successor', 'original_only': False})
+        self.assertEqual(refused['status'], 'investment_required')
+        self.files.write('different.py', 'print("a different command")\n')
+        with self.assertRaisesRegex(RuntimeError, 'different command'):
+            self.call('run', **{**self.arguments, 'script': 'different.py'})
+        self.program.database.rename(self.root/'unavailable.sqlite')
+        self.assertEqual(self.call('run', **self.arguments)['name'], original['name'])
+        unavailable = self.call('run', **{**self.arguments, 'name': 'new-without-authority'})
+        self.assertEqual(unavailable['status'], 'observation_unavailable')
+        self.assertNotIn(str(self.program.database), json.dumps(unavailable))
+        self.assertEqual(self.call('job', name=original['name'])['status'], 'completed')
+        self.assertEqual(self.call('read', path='executions.txt')['text'], 'once\n')
+        self.assertTrue(self.call('finish', report='executions.txt')['sha256'])
+        self.assertEqual((self.receive/'executions.txt').read_text(), 'once\n')
+        self.assertEqual(len(self.call('job')['jobs']), 1)
+        self.assertNotIn('investment', json.loads(self.owner.read_bytes()))
+
+    def test_pbs_dispatch_holds_authority_until_reply_and_remote_owner_refuses_new_work(self):
+        from research_files import Files
+        from research_pbs_test import fixture, PBSFilesTest
+        scheduler = self.root/'scheduler'; scheduler.mkdir()
+        config = {**json.loads(self.owner.read_bytes()), 'pbs': fixture(scheduler)}
+        config.pop('pool')
+        self.owner.write_text(json.dumps(config))
+        self.config = config
+        self.files = Files(config)
+        original_run = subprocess.run
+        submitted, release = threading.Event(), threading.Event()
+
+        def hold_reply(command, **options):
+            result = original_run(command, **options)
+            submitted.set()
+            if not release.wait(15):
+                raise AssertionError('Submission reply was not released.')
+            return result
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            with patch('research_files.subprocess.run', side_effect=hold_reply):
+                pending = executor.submit(self.call, 'run', **self.arguments)
+                try:
+                    self.assertTrue(submitted.wait(15))
+                    with sqlite3.connect(self.program.database, timeout=0) as competing:
+                        with self.assertRaisesRegex(sqlite3.OperationalError, 'locked'):
+                            competing.execute('BEGIN IMMEDIATE')
+                finally:
+                    release.set()
+                first = pending.result(timeout=15)
+        self.assertEqual(PBSFilesTest.wait(self, first['name'])['status'], 'completed')
+        self.program.dispose(self.work, 'paused', reason='Receive admitted command.')
+        self.assertEqual(self.call('run', **self.arguments)['name'], first['name'])
+        self.assertEqual(self.call('run', **{**self.arguments, 'name': 'later'})['status'], 'investment_required')
+        self.assertEqual((self.workspace/'executions.txt').read_text(), 'once\n')
+        submissions = [json.loads(line) for line in (scheduler/'calls.jsonl').read_text().splitlines()
+                       if json.loads(line)[0] == 'qsub']
+        self.assertEqual(len(submissions), 1)
+
+    def test_changed_binding_and_visible_authority_cannot_admit_a_remote_command(self):
+        import uuid
+        original = self.proxy['investment']
+        self.proxy['investment'] = {**original, 'work': str(uuid.uuid4())}
+        self.assertEqual(self.call('run', **self.arguments)['status'], 'investment_required')
+        self.proxy['investment'] = original
+        self.proxy['workspace'] = str(self.root)
+        with self.assertRaisesRegex(ValueError, 'authority must be outside'):
+            self.call('run', **self.arguments)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+
+    def test_older_owner_without_original_only_support_fails_before_submission(self):
+        self.proxy['remote']['command'] = [sys.executable, '-B', '-c',
+            'import json,sys\n'
+            'args=json.load(sys.stdin)["arguments"]\n'
+            'def run(name,script,memory_bytes,threads):\n raise AssertionError("OLD_OWNER_ENTERED")\n'
+            'run(**args)']
+        with self.assertRaises(RemoteControlUnavailable) as caught:
+            self.call('run', **self.arguments)
+        self.assertIn('unexpected keyword argument', str(caught.exception))
+        self.assertNotIn('AssertionError: OLD_OWNER_ENTERED', str(caught.exception))
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
 
 
 if __name__ == '__main__':

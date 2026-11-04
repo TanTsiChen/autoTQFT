@@ -1752,11 +1752,14 @@ class InvestmentFileTest(unittest.TestCase):
         self.assertTrue(self.files.finish('answer.txt')['sha256'])
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
-    def test_remote_proxy_cannot_silently_ignore_local_authority(self):
-        from research_files import remote_call
-        config = {**self.config, 'remote': {'command': ['/not-an-authority-transport']}}
-        with self.assertRaisesRegex(ValueError, 'one file owner'):
-            remote_call(config, 'run', {'name': 'new', 'script': 'work.py'})
+    def test_original_only_receiving_cannot_create_a_command_without_local_authority(self):
+        owner = Files({k: v for k, v in self.config.items() if k != 'investment'})
+        owner.write('work.py', 'print("original-only control")\n')
+        self.assertEqual(owner.run('new', 'work.py', 64*1024**2, 1,
+                                   original_only=True)['status'], 'investment_required')
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+        with self.assertRaisesRegex(ValueError, 'boolean'):
+            owner.run('new', 'work.py', 64*1024**2, 1, original_only='false')
 
     def test_pbs_commands_share_the_authority_and_keep_method_freedom(self):
         from research_pbs_test import fixture, PBSFilesTest

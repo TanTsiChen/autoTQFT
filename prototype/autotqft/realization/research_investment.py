@@ -39,11 +39,10 @@ def _text(value):
 class Program:
     """Trusted owner API. Never expose this object or its database to a role.
 
-The supported deployment uses one file owner for authority and hosted commands,
-with its existing local or PBS backend. Remote-file proxies require a separate
-authority transport and are refused here rather than receiving a stale copy of
-the decision. Other programs and trusted operator actions remain outside this
-program's guarantee.
+Authority remains at the protected Host/File entry. A remote-file proxy holds
+admission through its submission call and requires original-only receiving at
+the remote owner after withdrawal; it never copies the database. Other programs
+and trusted operator actions remain outside this program's guarantee.
 """
 
     def __init__(self, root):
@@ -262,10 +261,6 @@ program's guarantee.
             for ref in decision['evidence']:
                 if 'file' in ref:
                     research_host.checked_file(ref)
-        for runtime in (host.runtime, host.comparison_runtime):
-            if runtime is not None and runtime.get('remote') is not None:
-                raise ValueError('Controlled investment requires authority and commands at one file owner; '
-                                 'do not copy authority to a remote-file proxy.')
         if selected['status'] != 'accepted' and 'original_root' not in selected:
             return selected
         task = Path(entry['task'])

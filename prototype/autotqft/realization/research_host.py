@@ -496,8 +496,6 @@ class Host:
                       'review_interval_seconds': review_seconds,
                       'read_paths': [*runtime['read_paths'], *map(str, reads)]}
             if self.investment is not None:
-                if config.get('remote') is not None:
-                    raise ValueError('Controlled investment requires the original authority at the file owner.')
                 config['investment'] = self.investment
                 investment_control.require_private(self.investment, workspace=workspace,
                     reads=config['read_paths'], runtime=config['runtime_paths'])

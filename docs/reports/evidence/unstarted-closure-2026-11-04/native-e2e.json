@@ -1,0 +1,193 @@
+{
+  "date": "2026-11-04",
+  "subject": "Issue #659: explicit closure of reserved originals with no retained role work; preservation of begun episode receiving",
+  "source_commit": "694b716948d1670a548ce2067e35eba2ff10c828",
+  "base_commit": "43ba1b06b9b7ea7a68725a906129aa5b60a3d487",
+  "runtime_source_sha256": {
+    "prototype/autotqft/realization/research_search.py": "b0570152513126691477ea62cb140e8962e218677aa0d5c6873528ff1456e509",
+    "prototype/autotqft/realization/research_investment.py": "ce7802160079a48eb3dc7ec0147cc19c21e2c8bede869f9a96d7dc4610fbbb13",
+    "prototype/autotqft/realization/research_host.py": "cdfa98716918f982d3179c3865f89a840decb23c9e69408643b1a137f16539ca",
+    "prototype/autotqft/realization/research_invocation.py": "6cc89d58cb3763b35a39c33406988eead80b4b8a8ac6648237083c872959847b",
+    "integrations/dsh/packages/bundle/lib/launch.js": "109f342ded0456286a7133f95362a58d1cc6d30d3ddcffe919d608952aacf5a4"
+  },
+  "source_unchanged_after_run": true,
+  "regression_validation": {
+    "added_methods": 7,
+    "failing_before_subcases": 10,
+    "affected_tests": 183,
+    "skips": 0,
+    "common_and_fullchain_gate": "passed",
+    "review": "implementation-side; independent review pending"
+  },
+  "public_cli_closure": {
+    "status": "passed",
+    "cases": [
+      {
+        "trigger": "expired-check",
+        "disposition": "ended",
+        "initial": "research_allocation_expired",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      },
+      {
+        "trigger": "expired-check",
+        "disposition": "answered",
+        "initial": "research_allocation_expired",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      },
+      {
+        "trigger": "failed-native-check",
+        "disposition": "ended",
+        "initial": "stage_incomplete",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      },
+      {
+        "trigger": "failed-native-check",
+        "disposition": "answered",
+        "initial": "stage_incomplete",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      },
+      {
+        "trigger": "expired-episode",
+        "disposition": "ended",
+        "initial": "research_allocation_expired",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      },
+      {
+        "trigger": "expired-episode",
+        "disposition": "answered",
+        "initial": "research_allocation_expired",
+        "final": "search_complete",
+        "original_preserved": true,
+        "prior_continuation_unchanged": true,
+        "model_invocations": 0
+      }
+    ]
+  },
+  "actual_native_dependency_failure_closure": {
+    "status": "passed",
+    "initial": "stage_incomplete",
+    "closure": "ended",
+    "final": "search_complete",
+    "model_invocations": 0,
+    "original_root_preserved": true
+  },
+  "native_episode": {
+    "status": "passed",
+    "native_launches": [
+      {
+        "program": "research-files",
+        "run": "numerical-0001",
+        "actual_returncode": 0
+      },
+      {
+        "program": "research-files",
+        "run": "comparison-0001",
+        "actual_returncode": 0
+      },
+      {
+        "program": "lattice-proposal",
+        "run": "feedback-0001",
+        "actual_returncode": 0
+      }
+    ],
+    "intermediate_delivery_not_completion": true,
+    "withdrawn_receiving_keeps_new_roles_closed": true,
+    "original_episode_preserved": true,
+    "ended_original_receives_feedback_instead_of_unstarted_closure": true,
+    "completion": "search_complete",
+    "roles": [
+      {
+        "role": "numerical",
+        "attempt": "0001",
+        "native_terminal": "completed",
+        "model": "gpt-6-astra",
+        "reasoning_effort": "max",
+        "product_sha256": "0bb027ff17926b9204a96af9120901d2bdeb23405d0e9de5962b0ab12f503f51"
+      },
+      {
+        "role": "comparison",
+        "attempt": "0001",
+        "native_terminal": "completed",
+        "model": "gpt-6-astra",
+        "reasoning_effort": "max",
+        "product_sha256": "441681350cf9f42753868d4100c8a90acf54f95079a50ddf7d1a5432af085781"
+      },
+      {
+        "role": "feedback",
+        "attempt": "0001",
+        "native_terminal": "completed",
+        "model": "gpt-6-astra",
+        "reasoning_effort": "max",
+        "product_sha256": "7d156be68dd692eaba54e3b05df648a05c5ff8102e9bd4c0d56a5342519f0632"
+      }
+    ],
+    "feedback_action": "stop",
+    "feedback_stop_kind": "complete_episode",
+    "retained_product_hashes_reopened": true
+  },
+  "finite_control": {
+    "fixture": "harness/contracts/examples/lattice-v2/square-fermion.json",
+    "geometry": [
+      3,
+      2
+    ],
+    "particle_number": 2,
+    "question": "Complete fixed-sector spectrum and numerical accuracy; no phase-identification request",
+    "arrays": {
+      "sha256": "69eb496894503bf884d7d4648858271c90bb5b99b095d4da85635ef733ce4eef",
+      "dimension": 15,
+      "states": 15,
+      "state_dtype": "complex128",
+      "energy_dtype": "float64",
+      "max_residual": 9.666098536718414e-15,
+      "gram_error": 4.736038282020257e-15,
+      "hermiticity_error": 0.0,
+      "jw_matrix_difference": 2.5142170279169984e-15,
+      "ground_energy": -9.785006983855189,
+      "first_separation": 0.8776129954781471,
+      "unique_basis_states": 15,
+      "correct_particle_number": true
+    },
+    "comparison": "Finite numerical conclusion supported; supplied given-braiding category correspondence unresolved",
+    "proposer_feedback": "Complete the scoped finite control; no phase verdict or follow-up solve"
+  },
+  "test_design": {
+    "owner_choices": "Supplied by the E2E driver",
+    "injected_interruptions": [
+      "After committed numerical delivery",
+      "After committed proposer feedback delivery"
+    ],
+    "actual_native_role_invocations": 3,
+    "repeated_numerical_role_invocations": 0,
+    "resource_scope": "Known-light local control: shared 2-thread, 2-GiB pool; one numerical library thread",
+    "inference_configuration": {
+      "model": "gpt-6-astra",
+      "effort": "max",
+      "service_tier": "default",
+      "fast_mode": false,
+      "provider_failover_observed": false
+    }
+  },
+  "limits": [
+    "No live-cluster or heavy ED/DMRG qualification",
+    "No new model, novelty, phase identification, scientific yield or production adoption claim",
+    "The independent numerical method check is not an independent code review",
+    "Provider failover was configured but not triggered in this run",
+    "Raw native records and scientific arrays are retained locally; this file publishes scoped bindings and results"
+  ]
+}

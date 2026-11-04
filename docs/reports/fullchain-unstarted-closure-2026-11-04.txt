@@ -39,7 +39,7 @@ is introduced. This does not adopt or modify frozen scientific studies. The
 separate PR #649 recovery-option forwarding remains its existing responsibility;
 its Host kwargs must be retained when integrating the two call-site changes.
 
-Validation checkpoint
+Validation
 
 Seven added test methods exercise ten failing-before closure subcases and
 preservation controls. Before repair, ten subcases fail; after repair all seven
@@ -51,7 +51,49 @@ next-role context, lost aggregate receipt publication and a committed Worker
 product received during an authority outage. Original identities and retained
 continuation records remain unchanged; no extra scientific launch closes work.
 
-Implementation-side source review and fresh E2E are in progress. Final publication
-checks and independent review remain open. Earlier PR #650 real-agent evidence
-does not qualify this newly changed closure path by itself. This checkpoint
-records no live-cluster qualification or new scientific discovery.
+The common/full-chain gate and implementation-side source review pass. Fresh
+E2E uses implementation commit 694b716948d1670a548ce2067e35eba2ff10c828; its five
+runtime source bindings remain unchanged after the run. Scoped results are in
+docs/reports/evidence/unstarted-closure-2026-11-04/native-e2e.json.
+
+Six cold public-CLI controls cover ended/answered disposition after expired
+proposal-check, failed native startup and expired numerical-episode admission.
+Each preserves its original identity and any previous continuation record,
+receives closure and explicitly completes Search with zero model invocations.
+The first actual native attempt also encountered a missing local Node dependency
+before inference. Its preparation-only original was retained and closed through
+the public CLI, providing a seventh closure case. The qualified full episode
+then used the existing pinned dependencies and a fresh, distinct test original.
+
+Three actual native roles completed numerical -> comparison -> proposer feedback.
+The numerical role solved the repository's fixed 3x2 six-mode fermion control at
+N=2, retaining all 15 eigenstates in complex128 and energies in float64. Reopening
+the arrays confirms maximum residual 9.67e-15, Gram error 4.74e-15 and zero stored
+Hermiticity error. The independent Jordan-Wigner construction differs by
+2.51e-15 in matrix norm. The first finite fixed-charge spacing is about 0.877613;
+this is no phase or bulk-gap claim. Comparison correctly retained the distinction
+between that finite result and the supplied conditional category interpretation.
+Proposer feedback selected stop/complete_episode for this completed control.
+
+The driver injects interruption only after an actual committed NUM delivery,
+pauses investment, and cold-receives that original without opening comparison.
+After explicit renewal, comparison and feedback run. A second interruption is
+injected after actual feedback delivery; the owner ends investment and a cold
+receiver returns feedback_ready, not unstarted closure. Search then completes.
+Exactly one invocation of each role occurs, with no repeated numerical role.
+All declared report/file hashes, feedback bytes and unchanged numerical arrays
+were reopened after receiving. This tests both the repaired positive closure
+path and the preservation of genuinely begun work.
+
+Boundary and limits
+
+Owner choices and interruption points are supplied by the E2E driver; scientific
+reports and proposer feedback come from real model roles. The run uses the
+configured model at max effort, default service tier and fast mode disabled.
+Configured provider recovery was not triggered, so this run does not qualify
+failover. Its known-light local calculation uses a 2-thread/2-GiB pool and one
+numerical-library thread. It is not heavy ED/DMRG, live-cluster, discovery,
+production-adoption or search-yield qualification. Raw native/scientific records
+remain retained locally; the public evidence contains scoped bindings/results.
+Independent repaired-head code review remains open; implementation-side review
+and a separate numerical construction are not substitutes for that review.

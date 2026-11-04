@@ -422,8 +422,12 @@ The subsequent [#659 repair](docs/reports/fullchain-unstarted-closure-2026-11-04
 receives explicit terminal closure for a reserved original that never acquired
 role work. Program supplies the decision; Host checks all original context and
 delivery under its lock. Seven new methods cover closure and preservation, with
-ten failing-before subcases; all 183 affected tests pass. Final E2E and independent
-review remain pending. Useful production adoption is separate; no frozen research,
+ten failing-before subcases; all 183 affected tests and common/full-chain gates pass.
+Six public-CLI controls and an actual native startup failure receive explicit
+zero-start closure. A fresh three-role native E2E preserves numerical evidence,
+withdrawn receiving, renewal and completed feedback without repeated numerical
+work. Independent repaired-head review remains pending. Useful production
+adoption is separate; no frozen research,
 numerical method, PBS policy or native model supervisor changes.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)

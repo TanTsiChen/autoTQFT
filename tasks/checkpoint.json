@@ -226,8 +226,8 @@
       "reason": "Merged PR650 exposes a reproduced inability to close zero-launch originals; it obstructs owner decisions and search completion.",
       "boundary": "Program owns terminal disposition; Host checks original context/deliveries under its existing lock. Search completion, authority, NUM methods, PBS and frozen studies are unchanged. Keep PR649 recovery forwarding separately owned.",
       "ending_condition": "Failing-before composed regressions, affected suites, source review and fresh native E2E pass; publish a focused reviewable repair with limits.",
-      "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests pass without skips. Real-agent and native CLI E2E remain pending.",
-      "next_decision": "Freeze the focused-tested source, qualify the changed closure and original receiving paths, then request independent repaired-head review."
+      "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests, common/full-chain gates and implementation-side review pass. Six public CLI cases and one actual native startup failure close zero-start originals. Three real native roles complete NUM/comparison/feedback with interruption, withdrawal, renewal and terminal original receiving, without repeated numerical work. Scoped evidence binds implementation 694b71694; no cluster or production-yield claim.",
+      "next_decision": "Publish the completed repair and E2E evidence for independent repaired-head review. Preserve both closure and PR649 recovery kwargs at later integration; production adoption is separate."
     }
   }
 }

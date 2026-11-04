@@ -1,0 +1,175 @@
+External control of accepted research investment
+2026-11-03
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/626
+Implementation base: 68c6f7a1e42837daad79ef46e566f3cfeba1324d
+
+Result and scope
+
+The existing research Host can now enter a protected, owner-selected inquiry.
+An unaccepted successor returns to its consumption owner without inference or
+computation. Re-entry uses the same original dispatch association. Withdrawal
+blocks new commands while preserving original results and receiving. This is
+an implementation/qualification increment; #626 remains open.
+
+The historical failure concerns research investment: an answered question can
+be proposed again, and different follow-up questions can keep inheriting effort.
+It is not evidence that most ED/DMRG commands repeat identical calculations.
+Another advisory reviewer or researcher-writable decision file cannot enforce
+the required separation.
+
+The trusted Program retains request/input bindings, accepted scientific scope,
+owner decisions, explicit scoped same-work associations and original Host roots.
+Its database stays outside research read/write/runtime grants. It is neither
+a scientific catalogue nor a new execution scheduler. Existing Host locks and
+original readers handle concurrency and recovery; C retains job identity,
+submission, resources and observation.
+
+Requests include the question/purpose, physical conditions, allowed research
+freedom and return boundary. Exact byte matches provide compact same-subject
+history to the owner; they do not establish physical equivalence. The owner
+may associate differently expressed requests with a known original. Separate
+replication, implementation improvement and new constructions remain eligible.
+No family, target or novelty classifier selects scientific investments.
+
+One acceptance can cover several necessary entries. Inside an accepted numerical
+episode, NUM chooses methods, sizes, accuracy, competing interpretations and
+measurements without per-solve approval. A delivered study/check/research
+successor is a new owner decision, not automatically routed by this Program.
+Cold Host re-entry preserves the original control binding. Changing its root
+or using it to prepare another episode does not extend that acceptance.
+
+The actual Worker/File owners check current authority. The protected native
+configuration forwards only an opaque authority locator and work identifier;
+blind numerical inputs and replies contain no target/category expectation,
+rank, modular data or novelty assessment. Withdrawal is not a physical
+refutation. The actual C submission holds the owner transaction through
+submission, including uncertain replies; already admitted jobs remain originals.
+Long Worker operations do not hold that lock after their admission. Original
+reads, reports, job inspection and owner stopping survive withdrawal. Failure
+to read authority refuses new work rather than treating silence as approval.
+
+Qualification
+
+Test choices are scripted. They establish execution/control behavior, not
+scientific judgment, autonomous value assessment or throughput improvement.
+
+- Program controls cover pending restart, copied/renamed requests, explicit
+  same-work associations, concurrent callers, interruptions before entry,
+  lost replies after delivery, unchanged original results, stale acceptance,
+  pause/explicit renewal and progress of another accepted inquiry.
+- The composed numerical episode keeps its blind inputs, completes the existing
+  NUM/comparison/proposer path and returns a delivered successor to the owner.
+- Actual confined local commands cannot read/write authority, submit directly
+  to the protected pool, start a credentialed Host or access the network.
+  Forged work IDs, unrelated workspaces and writable authority aliases fail.
+- The PBS fixture executes actual confined commands with its scheduler replaced.
+  Two within-question methods run under one acceptance. After withdrawal a
+  successor is refused, original receiving succeeds and qsub remains at two.
+  This does not qualify a live scheduler or a remote-file authority transport.
+- A real native DSH invocation with a mock inference provider admits one actual
+  calculation. The external test owner then withdraws authorization; the next
+  calculation is refused, the first is delivered and cold re-entry does not
+  execute it again. Owner CLI access is a fixture hook, not a researcher tool.
+- H08-like implementation improvements, independently accepted replication and
+  unindexed constructions remain positive controls; none requires novelty proof.
+
+Observed results and review corrections:
+
+- The 24 focused Program/File/native controls pass in 5.008 s in an isolated
+  CPython 3.12.13 environment with the pinned base requirements. The complete
+  17-test native continuation selection also passed in 267.970 s. Its model
+  provider remains scripted.
+- The affected Python selection ran 400 tests in 249.153 s: 395 passed, four
+  actual Linux-only confinement cases skipped on macOS, and one PBS inventory
+  assertion failed. A symlink to an ordinary file unexpectedly returned no
+  unavailable status. The isolated current reproduction passed, as did twenty
+  repetitions with the unchanged base File observer. The cause is not established;
+  the first failure is retained and the broad run is not reported as green.
+- Final Host/invocation checks pass: 135 tests in 36.210 s. The full-chain gate
+  passes 96 tests, including sixteen new Program controls (0.599 s in its
+  initial run). No native smoke campaign was added to the common gate.
+- The first complete TypeScript selection ran 328 tests. Local review fixed a
+  real compatibility defect in the legacy evidence fixture: it bypasses the
+  Worker constructor and needed the new default investment field. The ordinary
+  file smoke also incorrectly required the shutdown-grace fallback message even
+  when the disposed process exited successfully before that timer; successful
+  exit, original output and job-identity assertions remain.
+- After those corrections the two affected TypeScript files had 96 passes
+  and two remaining failures. Retained diagnostics show missing igraph for
+  explicit identity and missing petsc4py for the historical matrix-free path.
+  A fresh environment with the pinned base requirements fixes the identity
+  case (one selected pass in 8.08 s). The PETSc/SLEPc path remains unqualified
+  in this environment; its assertion was not weakened. The other thirteen
+  TypeScript files' 227 passes and three existing skips are reused. Thus this
+  is not an unconditional full-TypeScript pass.
+- TypeScript compilation, lifecycle inventory, append-only ledger validation,
+  whitespace and the edited documentation's 540 local file links pass.
+  Publication runs the repository's common Git push gate on the committed tip;
+  its result is recorded with the PR rather than inferred here.
+
+This is the implementing session's review, not independent numerical co-review.
+No completed scientific campaign was rerun. An exploratory all-Worker selection
+was stopped when it entered unrelated category mathematics; it is not counted
+as validation. Focused selections replace that unnecessary broad attempt.
+
+Finite replay of retained research history
+
+The replay uses the selected original text, not invented substitutes:
+
+  H03/E1399 report, 16318 bytes
+  e7fc9853cba60896500db1d4c33b9ade089f06f0666b5ac9b631bdd93913bde7
+  line06/0063 low-space selection, 3364 bytes
+  2d250e2973030923de1a01214dd05a5d0b8c6beeb2a1993121fa12645768be05
+  line06/0104 finite driven-loop outcome, 5948 bytes
+  ed996271485ee473234791d404c9416d9e0328e92daa2bd2ba242d8430ba50f3
+  line06/0110 reference/echo outcome, 5697 bytes
+  158c2e3a0459c25673ca4adca020091fbcb23807aa02547c221aa797ba35e18c
+  line06/0112 pair-removal selection, 1677 bytes
+  102cb51c159704e5c0063262521de0482265ab9916be2877809a60ecba4a63a9
+
+E1399's retained exported bytes match its original report hash. Its finite
+positive-field YYYY omission/restoration result includes new 3x3/4x4 states
+and a 5x5 bound from original data, not new positive-field 5x5 eigenvectors.
+The replay records that selected question as answered; repeated, renamed and
+restarted requests produce no Worker entry.
+
+The line06 sequence contains scientifically different questions. In particular,
+0110 reused endpoint/Kato data without another eigensolve or propagation, so
+blocking inherited investment does not call that work an identical rerun.
+After the received low-space question, the drive, reference/echo and pair-removal
+requests stay pending. Explicit acceptance of the selected pair-removal record
+inspection then executes one confined original-text authentication and delivers
+its report; repeated receiving executes nothing again.
+
+There is exactly one Worker entry in this finite replay, no model call, ED,
+DMRG or propagation, and all five original bindings remain unchanged. Decisions
+are scripted control choices, not retrospective verdicts on every historical
+question or a new physical investigation of pair removal. The local handoff
+identifies the retained driver, original references and output summary.
+
+Boundaries and remaining acceptance
+
+1. Authority and command admission must be at one file owner, using its existing
+   local or PBS backend. Remote-file proxies are explicitly refused rather than
+   receiving stale authority copies. The currently remote full-chain deployment
+   is not automatically covered. A transport or colocated deployment needs its
+   own integration and qualification before adopting this program there.
+2. The outer researcher must be restricted to selected DSH research tools.
+   Program/Host/credentials/configuration remain trusted. An unrestricted shell
+   able to create another credentialed caller is not a controlled deployment.
+   Unintegrated programs and trusted operator actions are outside the guarantee.
+3. Accepted bindings and execution entries are enforced. Arbitrary scientific
+   code is not semantically classified. Already admitted commands may finish;
+   a new investment disposition does not retroactively cancel them.
+4. Historical replay and native tests are not useful actual adoption. The
+   original consumption owner must select appropriate new work, receive
+   numerical co-review of scope/autonomy/blindness and record observed
+   delivery-to-decision-to-entry delay and human involvement. No agent should
+   repeatedly ask the user for permission already held by that owner.
+5. Request/acceptance/entry timestamps support that receiving, but entered_at
+   records association, not actual inference/compute start. Obtain start,
+   execution, measurement and receiving costs from original Host/C records.
+   Refusal counts and lower token use are not measured scientific gains.
+6. No live background research, original job, H16 disposition, H08 evidence or
+   current candidate priority was changed. #638 consumer integration, #632
+   numerical delivery receiving and #553 adoption remain separately owned.

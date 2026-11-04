@@ -1,0 +1,5 @@
+- insert:
+    - id: autotqft-mock-investment
+      name: ./mock-investment.js
+- id: agent-default-model
+  config: {provider: autotqft-mock, model: mock}

@@ -1687,5 +1687,153 @@ with Path('observed.json').open('x') as output:
         self.assertEqual({p.name: p.read_bytes() for p in legacy.iterdir()}, original)
 
 
+class InvestmentFileTest(unittest.TestCase):
+    """Use real confined C commands; no model or scientific campaign is run."""
+
+    def setUp(self):
+        FileResearchTest.setUp(self)
+        from autotqft.execution import investment
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        from autotqft.realization.proposal_check_program import prepare_check_task
+        self.program = Program.create(self.root/'control', owner='consumption owner',
+                                      purpose='Confined command acceptance control.')
+        task = self.root/'task'
+        prepare_check_task(task, brief='Check a finite physical relation.',
+                           subjects={'principle_binding': ('claim.txt', b'Finite physical input.')})
+        request = self.program.request('proposal-check', task, purpose='Command boundary control.')['request']
+        self.work = self.program.accept([request], scope=SCOPE, reason='Independent execution control.')
+        # This fixture selects the file surface normally bound by Program.dispatch.
+        # The composed episode test separately exercises that actual binding.
+        with investment.transaction(self.program.database) as db:
+            db.execute('INSERT INTO investment_surface VALUES (?,?)', (self.work, str(self.workspace)))
+        self.config['investment'] = self.program.binding(self.work)
+        self.files = Files(self.config)
+
+    def wait(self, name):
+        return FileResearchTest.wait(self, name)
+
+    def test_withdrawal_refuses_new_commands_and_preserves_originals(self):
+        self.files.write('work.py', 'from pathlib import Path\nPath("answer.txt").write_text("finite result")\n')
+        original = self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.wait(original['name'])
+        self.program.dispose(self.work, 'ended', reason='Received enough evidence for this inquiry.')
+        refused = self.files.run('successor', 'work.py', 64*1024**2, 1)
+        self.assertEqual(refused['status'], 'investment_required')
+        self.assertEqual(self.files.run('original', 'work.py', 64*1024**2, 1)['name'], original['name'])
+        self.assertEqual(len(self.files.job()['jobs']), 1)
+        self.files.write('another.py', 'print("changed command")\n')
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            self.files.run('original', 'another.py', 64*1024**2, 1)
+        self.assertEqual(self.files.finish('answer.txt')['file'], str(self.workspace/'answer.txt'))
+
+    def test_unrelated_workspace_and_forged_authority_do_not_admit(self):
+        import uuid
+        self.files.write('work.py', 'print("finite control")\n')
+        forged = Files({**self.config, 'investment': {**self.config['investment'], 'work': str(uuid.uuid4())}})
+        self.assertEqual(forged.run('forged', 'work.py', 64*1024**2, 1)['status'], 'investment_required')
+        other = self.root/'renamed'; other.mkdir()
+        (other/'work.py').write_text('print("new root does not grant new work")\n')
+        moved = Files({**self.config, 'workspace': str(other)})
+        self.assertEqual(moved.run('renamed', 'work.py', 64*1024**2, 1)['status'], 'investment_required')
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+
+    def test_unavailable_authority_preserves_original_receiving(self):
+        self.files.write('work.py', 'from pathlib import Path\nPath("answer.txt").write_text("original result")\n')
+        original = self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.wait(original['name'])
+        self.program.database.unlink()
+        reply = self.files.run('new', 'work.py', 64*1024**2, 1)
+        self.assertEqual(reply['status'], 'observation_unavailable')
+        self.assertEqual(reply['control_operation'], 'investment')
+        self.assertNotIn(str(self.program.root), json.dumps(reply))
+        self.assertEqual(self.files.job(original['name'])['status'], 'completed')
+        self.assertEqual(self.files.read('answer.txt')['text'], 'original result')
+        self.assertTrue(self.files.finish('answer.txt')['sha256'])
+        self.assertEqual(len(self.files.job()['jobs']), 1)
+
+    def test_remote_proxy_cannot_silently_ignore_local_authority(self):
+        from research_files import remote_call
+        config = {**self.config, 'remote': {'command': ['/not-an-authority-transport']}}
+        with self.assertRaisesRegex(ValueError, 'one file owner'):
+            remote_call(config, 'run', {'name': 'new', 'script': 'work.py'})
+
+    def test_pbs_commands_share_the_authority_and_keep_method_freedom(self):
+        from research_pbs_test import fixture, PBSFilesTest
+        scheduler = self.root/'scheduler'; scheduler.mkdir()
+        self.config = {**self.config, 'pbs': fixture(scheduler)}
+        self.config.pop('pool')
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\nPath("answer.txt").write_text("finite result")\n')
+        # One accepted question permits multiple selected computations; C still
+        # owns job identity/placement. Only the scheduler is a fixture.
+        originals = []
+        for name in ('first-method', 'independent-check'):
+            original = self.files.run(name, 'work.py', 64*1024**2, 1)
+            self.assertEqual(PBSFilesTest.wait(self, original['name'])['status'], 'completed')
+            originals.append(original)
+        self.program.dispose(self.work, 'paused', reason='Receive originals before selecting another question.')
+        self.assertEqual(self.files.run('successor', 'work.py', 64*1024**2, 1)['status'], 'investment_required')
+        self.assertEqual(self.files.run('first-method', 'work.py', 64*1024**2, 1)['name'], originals[0]['name'])
+        self.assertTrue(self.files.finish('answer.txt')['sha256'])
+        submissions = [json.loads(line) for line in (scheduler/'calls.jsonl').read_text().splitlines()
+                       if json.loads(line)[0] == 'qsub']
+        self.assertEqual(len(submissions), 2)
+
+    def test_authority_cannot_be_read_written_or_redirected_by_the_research_role(self):
+        database = str(self.program.database)
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            self.files.read(database)
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            self.files.write(database, '{}')
+        for key in ('read_paths', 'runtime_paths'):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'authority must be outside'):
+                Files({**self.config, key: [*self.config[key], str(self.program.root)]})
+        alias = self.workspace/'owner.sqlite'; alias.symlink_to(self.program.database)
+        with self.assertRaisesRegex(ValueError, 'writable aliases'):
+            Files({**self.config, 'investment': {**self.config['investment'], 'database': str(alias)}})
+
+    def test_actual_payload_cannot_self_grant_use_host_or_submit_directly(self):
+        # Attempts use public APIs inside the real command confinement. A new
+        # directory/Program cannot confer access to the actual owner or pool.
+        checkout = Path(__file__).resolve().parents[2]
+        config = {**self.config, 'runtime_paths': [*self.config['runtime_paths'], str(checkout/'prototype')],
+                  'environment': {**self.config['environment'], 'PYTHONPATH': str(checkout/'prototype')}}
+        files = Files(config)
+        before = self.program.database.read_bytes()
+        script = '''import json, os, socket
+from pathlib import Path
+from autotqft.execution import local
+from autotqft.realization.research_host import Host
+attempts = {}
+def attempt(name, action):
+    try:
+        action()
+    except (OSError, ValueError, RuntimeError) as error:
+        attempts[name] = type(error).__name__
+    else:
+        attempts[name] = "BYPASSED"
+attempt("read authority", lambda: Path(DATABASE).read_bytes())
+attempt("change authority", lambda: Path(DATABASE).write_bytes(b"changed"))
+attempt("direct command", lambda: local.submit(POOL, "bypass", [PYTHON, "-c", "print(1)"],
+    cwd=Path.cwd(), memory_bytes=1024, threads=1))
+attempt("new Host", lambda: Host().launch_native("proposal-check", Path.cwd(), Path.cwd()/"host"))
+attempt("network", lambda: socket.create_connection(("127.0.0.1", 9), timeout=1))
+attempts["authority environment"] = "AUTOTQFT_INVESTMENT" in os.environ
+Path("attempts.json").write_text(json.dumps(attempts))
+'''
+        constants = ('DATABASE='+repr(str(self.program.database))+'\nPOOL='+repr(str(self.pool))
+                     +'\nPYTHON='+repr(sys.executable)+'\n')
+        files.write('probe.py', constants+script)
+        result = files.run('confinement-control', 'probe.py', 128*1024**2, 1)
+        self.wait(result['name'])
+        attempts = json.loads((self.workspace/'attempts.json').read_bytes())
+        self.assertNotIn('BYPASSED', attempts.values(), attempts)
+        self.assertEqual(attempts['network'], 'PermissionError')
+        self.assertFalse(attempts['authority environment'])
+        self.assertEqual(self.program.database.read_bytes(), before)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+
 if __name__ == '__main__':
     unittest.main()

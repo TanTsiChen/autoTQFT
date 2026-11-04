@@ -371,6 +371,16 @@ have distinct consequences. It preserves numerical autonomy and the release
 standard. Entry exposure and existing action controls are the qualified scope;
 actual adoption and sustained consequential choices remain open.
 
+The [external-investment implementation](docs/reports/fullchain-external-investment-2026-11-03.txt)
+under [#626](https://github.com/TanTsiChen/autoTQFT/issues/626) adds owner-selected
+question scope and original dispatch association to the existing Host/role/C
+boundaries. Unaccepted successors and withdrawn new commands are refused;
+original receiving and within-question numerical freedom remain. Local command,
+PBS-fixture and native-host controls plus a finite retained-record replay qualify
+the selected single-file-owner implementation. Remote-file authority transport,
+independent numerical co-review and useful actual adoption remain open. These
+controls do not establish improved scientific yield or close #626.
+
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and
 ordinary command path. Original start/deadline history survives continuation;

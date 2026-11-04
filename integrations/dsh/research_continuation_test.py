@@ -21,6 +21,44 @@ from autotqft.realization import proposal_check_feedback_test
 from autotqft.realization import proposal_check_program_test
 
 
+class NativeInvestmentTest(unittest.TestCase):
+    def test_native_worker_receives_withdrawal_and_delivers_original_calculation(self):
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        fixture = proposal_check_program_test.CheckRoleTest()
+        fixture.setUp(); self.addCleanup(fixture.doCleanups)
+        program = Program.create(fixture.root/'control', owner='consumption owner',
+                                 purpose='Native authority transport control.')
+        request = program.request('proposal-check', fixture.root/'task', purpose=SCOPE['purpose'])['request']
+        work = program.accept([request], scope=SCOPE, reason='Actual native boundary control.')
+        host = research_host.Host()
+        native, calls = host.launch_native, []
+        def launch(role, task, run, **options):
+            calls.append(run)
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-investment.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_PROGRAM_ROOT': str(program.root),
+                                 'AUTOTQFT_MOCK_WORK': work}
+                kwargs['timeout'] = 60
+                return execute(command, **kwargs)
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                return native(role, task, run, **options)
+        host.launch = launch
+        result = program.dispatch(request, host, follow=False)
+        self.assertEqual(result['status'], 'delivered',
+                         {'result': result, 'log': calls[0].with_suffix('.log').read_text()[-6000:]})
+        ledger = json.loads((calls[0]/'worker/ledger.json').read_bytes())
+        self.assertEqual(len(ledger['proposal_check']['calculations']), 1)
+        self.assertTrue(any(e['class'] == 'investment_required' for e in ledger['errors']), ledger['errors'])
+        self.assertEqual(program.inspect(request)['status'], 'ended')
+        original = (calls[0]/'worker/ledger.json').read_bytes()
+        self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'delivered')
+        self.assertEqual((calls[0]/'worker/ledger.json').read_bytes(), original)
+        self.assertEqual(len(calls), 1)
+
+
 class NativeAccessWaitTest(unittest.TestCase):
     def test_lost_reply_waits_without_inference_and_resumes_original_context(self):
         self.access_wait_control()

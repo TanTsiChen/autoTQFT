@@ -38,7 +38,7 @@ _REPO = _HERE.parents[2]
 
 
 class WorkerRefused(Exception):
-    """A typed nonresult: ``cls`` is an ADR 0051 class, ``reason`` one line."""
+    """A typed scientific or operational nonresult with a one-line reason."""
 
     def __init__(self, cls, reason):
         super().__init__(reason)
@@ -59,7 +59,15 @@ class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
                  operator_roots=None, operator_briefs=None, lattice_context=None, research_products=None,
-                 check_context=None):
+                 check_context=None, investment=None):
+        self.investment = investment
+        if investment is not None:
+            from autotqft.execution.investment import selection
+            if program not in {'lattice-proposal', 'proposal-check'}:
+                raise ValueError('Investment-controlled Workers serve only their selected research role.')
+            selection(investment['binding'])
+            if not Path(run_root).resolve().is_relative_to(Path(investment['root']).resolve()):
+                raise ValueError('Use the original investment caller.')
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         if program == "numerical-study" and not numerical_context:
@@ -230,6 +238,16 @@ class Worker:
             raise WorkerRefused(
                 "invalid_request", "program not served in this session: " +
                 program_name)
+        if self.investment is not None and verb not in {
+                'describe', 'read', 'write', 'decide', 'report', 'category_data', 'catalogue', 'recall'}:
+            from autotqft.execution.investment import admit, InvestmentRequired, InvestmentUnavailable
+            try:
+                with admit(self.investment['binding'], self.investment['root']):
+                    pass  # Admission precedes this operation, not its completion.
+            except InvestmentRequired as error:
+                raise WorkerRefused('investment_required', str(error)) from None
+            except InvestmentUnavailable as error:
+                raise WorkerRefused('implementation_failure', str(error)) from None
         return program.call(verb, params, self)
 
 
@@ -286,7 +304,8 @@ def configured_worker():
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
                     os.environ.get("AUTOTQFT_LATTICE_CONTEXT"),
                     os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None,
-                    os.environ.get("AUTOTQFT_CHECK_CONTEXT"))
+                    os.environ.get("AUTOTQFT_CHECK_CONTEXT"),
+                    json.loads(os.environ['AUTOTQFT_INVESTMENT']) if os.environ.get('AUTOTQFT_INVESTMENT') else None)
 
 
 def execute(worker, request_id, method, params):

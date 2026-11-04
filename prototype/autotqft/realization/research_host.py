@@ -21,6 +21,7 @@ import time
 from autotqft.lattice import materials
 from autotqft.execution.grants import (continuation as continuing_grants,
     time_allocation as checked_allocation, AdmissionExpired)
+from autotqft.execution import investment as investment_control
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
@@ -232,6 +233,32 @@ class Host:
         self.review_seconds = research_invocation.interval((self.runtime or {}).get('review_interval_seconds', 300))
         self._lock_fd = None
         self.time_allocation = checked_allocation(time_allocation)
+        self.investment = None
+        self.investment_root = None
+
+    def bind_investment(self, root):
+        """A new Host must retain an original controlled caller's authority."""
+        path = Path(root) / 'investment.json'
+        if path.exists():
+            original = json.loads(path.read_bytes())
+            grant = investment_control.selection(original['binding'])
+            original_root = Path(original['root']).resolve(strict=True)
+            if self.investment is not None and (self.investment, self.investment_root) != (grant, original_root):
+                raise ValueError('Continue with the original investment authority.')
+            self.investment, self.investment_root = grant, original_root
+        elif self.investment is not None:
+            if Path(root).resolve() != self.investment_root:
+                raise investment_control.InvestmentRequired()
+            store(path, {'binding': self.investment, 'root': str(self.investment_root)})
+        if self.investment is not None and Path(root).resolve() != self.investment_root:
+            raise investment_control.InvestmentRequired()
+
+    def investment_active(self):
+        return investment_control.active(self.investment, self.investment_root)
+
+    def investment_wait(self, root):
+        return {'status': 'investment_required', 'host': str(root), 'inference_attempted': False,
+                'reason': str(investment_control.InvestmentRequired())}
 
     def inherit_allocation(self, previous):
         self.time_allocation = research_invocation.inherit_allocation(previous, self.time_allocation)
@@ -265,6 +292,16 @@ class Host:
         elif prompt:
             command.append(prompt)
         environment = dict(os.environ)
+        environment.pop('AUTOTQFT_INVESTMENT', None)
+        if self.investment is not None:
+            if not Path(run).resolve().is_relative_to(self.investment_root):
+                raise investment_control.InvestmentRequired()
+            # An accepted invocation may finish receiving after withdrawal.
+            # Each newly requested calculation still checks at its own owner.
+            with investment_control.admit(self.investment, self.investment_root,
+                                           original=resume is not None):
+                environment['AUTOTQFT_INVESTMENT'] = json.dumps({
+                    'binding': self.investment, 'root': str(self.investment_root)})
         if self._lock_fd is not None:
             environment['AUTOTQFT_RESEARCH_LOCK_FD'] = str(self._lock_fd)
         for key in ('AUTOTQFT_NUMERICAL_EXECUTION', 'AUTOTQFT_NUMERICAL_CONTEXT',
@@ -281,6 +318,10 @@ class Host:
 
     def prepare(self, root, candidate, question, category_root, *, history=(), checks=(),
                 lattice_context=None):
+        if self.investment is not None:
+            # A controlled entry finishes its original question. A new episode
+            # is prepared by the owner and accepted as an explicit next request.
+            raise investment_control.InvestmentRequired()
         if self.runtime is None:
             raise ValueError('Numerical episodes require explicit ordinary-file runtime grants.')
         root = Path(root).resolve()
@@ -432,6 +473,8 @@ class Host:
                           if (p / 'delivered.json').is_file()), None)
         if delivered is None:
             context = file_context(previous)
+            if context is None and not self.investment_active():
+                return self.investment_wait(hosts)
             if context is None and self.allocation_expired():
                 return self.allocation_wait(hosts, stage=role)
             handoff = next((p / 'pending.json' for p in reversed(previous)
@@ -452,6 +495,16 @@ class Host:
             config = {**runtime, 'workspace': str(workspace),
                       'review_interval_seconds': review_seconds,
                       'read_paths': [*runtime['read_paths'], *map(str, reads)]}
+            if self.investment is not None:
+                if config.get('remote') is not None:
+                    raise ValueError('Controlled investment requires the original authority at the file owner.')
+                config['investment'] = self.investment
+                investment_control.require_private(self.investment, workspace=workspace,
+                    reads=config['read_paths'], runtime=config['runtime_paths'])
+                if not self.investment_active():
+                    prompt += ('\nThis inquiry is no longer accepting new computation. '
+                               'Receive original results and deliver their scoped assessment; '
+                               'any independent successor returns to the consumption owner.')
             if self.time_allocation is not None:
                 config['time_allocation'] = self.time_allocation
                 prompt += ('\nThe caller has allocated new work until Unix time '
@@ -581,6 +634,8 @@ class Host:
             if delivery is not None:
                 return delivery, {'status': 'delivered', 'host': str(context),
                                   'delivery_available': True}
+        if context is None and not self.investment_active():
+            return None, self.investment_wait(hosts)
         if self.allocation_expired():
             return None, self.allocation_wait(context or hosts)
         run = next_attempt(hosts, role, previous)
@@ -608,6 +663,7 @@ class Host:
         with research_invocation.exclusive(root) as descriptor:
             if descriptor is None:
                 return None, {'status': 'host_active', 'host': str(root)}
+            self.bind_investment(root)
             self.bind_allocation(root)
             previous_fd, self._lock_fd = self._lock_fd, descriptor
             try:
@@ -630,6 +686,7 @@ class Host:
         with research_invocation.exclusive(root) as descriptor:
             if descriptor is None:
                 return {'status': 'host_active', 'episode': str(root)}
+            self.bind_investment(root)
             self.bind_allocation(root)
             self._lock_fd = descriptor
             try:

@@ -89,7 +89,7 @@ sys.exit(153)
         join(checkout, 'integrations/dsh/research_files.py'), owner] } }))
   }
   try {
-    const result = await promisify(execFile)(process.execPath, [join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
+    await promisify(execFile)(process.execPath, [join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
       '--program', 'research-files', '--file-config', config, '--run-root', run,
       '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
       '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Exercise ordinary file delivery.'],
@@ -97,7 +97,8 @@ sys.exit(153)
       ...(usesPBS ? { AUTOTQFT_MOCK_FILES_ELIGIBLE: '["default"]', AUTOTQFT_MOCK_FILES_WALLTIME: '900' } : {}),
       ...(backend === 'remote-pbs' ? { AUTOTQFT_MOCK_FILES_CONTEXT: 'pbs-timeout' } : {}),
       AUTOTQFT_COMPARISON_TASK: '/unexposed/target' }, timeout: 120000 })
-    expect(result.stderr).toContain('exiting disposed host after shutdown grace')
+    // execFile requires a successful exit. A disposed host may exit before
+    // the grace timer, so that timer's fallback diagnostic is not mandatory.
     expect(existsSync(join(run, 'worker'))).toBe(false)
     expect(existsSync(join(run, 'numerical'))).toBe(false)
     if (usesPBS) {

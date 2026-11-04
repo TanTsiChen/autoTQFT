@@ -1,0 +1,379 @@
+"""Owner-selected research investment through the existing Host entries.
+
+Researchers produce tasks and decisions; this protected caller retains requests
+and enforces the consumption owner's selections. It does not judge physical
+equivalence, infer novelty, schedule jobs or copy scientific evidence. A work
+can contain several explicitly selected necessary entries. Numerical methods
+inside an entry need no further investment decision. A delivered proposer
+decision is returned to the owner, never automatically dispatched as a successor.
+"""
+
+from contextlib import contextmanager
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import time
+import uuid
+
+from autotqft.execution import investment
+from autotqft.realization import research_host, study_handoff
+from autotqft.realization.lattice_task import read_task
+
+
+ROLES = {'lattice-proposal': 'lattice_proposer', 'proposal-check': 'proposal_check'}
+SCOPE = {'question', 'purpose', 'conditions', 'freedom', 'return_boundary'}
+
+
+def _json(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                      separators=(',', ':'))
+
+
+def _text(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('Retain a substantive owner decision and its scope.')
+    return value
+
+
+class Program:
+    """Trusted owner API. Never expose this object or its database to a role.
+
+The supported deployment uses one file owner for authority and hosted commands,
+with its existing local or PBS backend. Remote-file proxies require a separate
+authority transport and are refused here rather than receiving a stale copy of
+the decision. Other programs and trusted operator actions remain outside this
+program's guarantee.
+"""
+
+    def __init__(self, root):
+        self.root = Path(root).resolve(strict=True)
+        self.database = self.root / 'investment.sqlite'
+        with investment.transaction(self.database) as db:
+            self.owner = db.execute('SELECT owner FROM investment_program').fetchone()['owner']
+
+    @classmethod
+    def create(cls, root, *, owner, purpose):
+        root = Path(root).resolve()
+        _text(owner); _text(purpose)
+        root.mkdir(mode=0o700, parents=True, exist_ok=False)
+        db = sqlite3.connect(root / 'investment.sqlite')
+        try:
+            db.executescript('''
+                CREATE TABLE investment_program(owner TEXT NOT NULL, purpose TEXT NOT NULL);
+                CREATE TABLE investment_request(
+                    id TEXT PRIMARY KEY, entry TEXT NOT NULL, purpose TEXT NOT NULL,
+                    materials TEXT NOT NULL, requested_at REAL NOT NULL);
+                CREATE TABLE investment_subject(
+                    request TEXT NOT NULL REFERENCES investment_request(id), binding TEXT NOT NULL,
+                    PRIMARY KEY(request, binding));
+                CREATE INDEX investment_subject_binding ON investment_subject(binding);
+                CREATE TABLE investment_work(
+                    id TEXT PRIMARY KEY, scope TEXT NOT NULL, status TEXT NOT NULL,
+                    active INTEGER NOT NULL CHECK(active IN (0,1)), accepted_at REAL NOT NULL);
+                CREATE TABLE investment_association(
+                    request TEXT PRIMARY KEY REFERENCES investment_request(id),
+                    work TEXT NOT NULL REFERENCES investment_work(id),
+                    original TEXT NOT NULL REFERENCES investment_request(id));
+                CREATE TABLE investment_surface(
+                    work TEXT NOT NULL REFERENCES investment_work(id), workspace TEXT NOT NULL,
+                    PRIMARY KEY(work, workspace));
+                CREATE TABLE investment_decision(
+                    ordinal INTEGER PRIMARY KEY, work TEXT NOT NULL REFERENCES investment_work(id),
+                    disposition TEXT NOT NULL, reason TEXT NOT NULL, evidence TEXT NOT NULL,
+                    decided_at REAL NOT NULL);
+                CREATE TABLE investment_entry(
+                    request TEXT PRIMARY KEY REFERENCES investment_request(id),
+                    root TEXT NOT NULL UNIQUE, entered_at REAL NOT NULL);
+            ''')
+            db.execute('INSERT INTO investment_program VALUES (?,?)', (owner, purpose))
+            db.commit()
+        finally:
+            db.close()
+        return cls(root)
+
+    def request(self, program, task, *, purpose, materials=()):
+        """Retain selected original inputs once; a new request grants no work.
+
+        Exact task bytes and purpose deduplicate copied/renamed requests. They
+        do not prove physical equivalence. The owner explicitly associates a
+        differently expressed request with a known original when appropriate.
+        """
+        _text(purpose)
+        task = Path(task).resolve(strict=True)
+        if program in ROLES:
+            manifest, _, raw = read_task(task, role=ROLES[program])
+            source = research_host.selected_file(task / 'inputs.json')
+            subjects = [e for e in manifest['files'] if e['kind'] in {'check_subject', 'predecessor'}]
+        elif program == 'numerical-episode':
+            source = research_host.selected_file(task / 'episode.json')
+            raw = (task / 'episode.json').read_bytes()
+            for ref in json.loads(raw)['inputs'].values():
+                research_host.checked_file(ref)
+            subjects = [ref for name, ref in json.loads(raw)['inputs'].items() if name != 'question.json']
+        else:
+            raise ValueError('Select a prepared proposer, independent check or numerical episode.')
+        selected = [research_host.selected_file(p) for p in materials]
+        # Context and original evidence stay with their owners; retain references.
+        identity = {'program': program, 'input': {k: source[k] for k in ('sha256', 'byte_count')},
+                    'purpose': purpose, 'materials': [{k: r[k] for k in ('sha256', 'byte_count')} for r in selected]}
+        identifier = hashlib.sha256(_json(identity).encode()).hexdigest()
+        entry = {'program': program, 'task': str(task), 'source': source}
+        with investment.transaction(self.database) as db:
+            if db.execute('SELECT 1 FROM investment_request WHERE id=?', (identifier,)).fetchone() is None:
+                if program == 'numerical-episode' and (task / 'hosts').exists():
+                    raise ValueError('Receive running original work explicitly; do not adopt it as a fresh inquiry.')
+                db.execute('INSERT INTO investment_request VALUES (?,?,?,?,?)',
+                           (identifier, _json(entry), purpose, _json(selected), time.time()))
+                db.executemany('INSERT OR IGNORE INTO investment_subject VALUES (?,?)',
+                               [(identifier, _json({k: r[k] for k in ('sha256', 'byte_count')})) for r in subjects])
+        return self.inspect(identifier)
+
+    def inspect(self, request):
+        """Owner-facing request/decision context; never a blind numerical input."""
+        with investment.transaction(self.database) as db:
+            row = db.execute('SELECT * FROM investment_request WHERE id=?', (request,)).fetchone()
+            if row is None:
+                raise ValueError('Unknown original investment request.')
+            result = {'request': request, 'owner': self.owner, 'requested_at': row['requested_at'],
+                      'purpose': row['purpose'], 'entry': json.loads(row['entry']),
+                      'materials': json.loads(row['materials']), 'status': 'investment_pending'}
+            # Selected same-subject history is attached by this owner, not by a
+            # researcher's assertion that they already searched it. Shared bytes
+            # are a lead; they never automatically confer physical equivalence.
+            related = db.execute('''SELECT DISTINCT r.id, r.purpose, w.status, e.root,
+                    (SELECT reason FROM investment_decision d WHERE d.work=a.work
+                     ORDER BY ordinal DESC LIMIT 1) AS reason
+                FROM investment_subject s JOIN investment_subject t ON s.binding=t.binding
+                JOIN investment_request r ON r.id=t.request
+                LEFT JOIN investment_association a ON a.request=r.id
+                LEFT JOIN investment_work w ON w.id=a.work
+                LEFT JOIN investment_entry e ON e.request=a.original
+                WHERE s.request=? AND r.id!=? ORDER BY r.id''', (request, request)).fetchall()
+            result['related_originals'] = [dict(r) for r in related]
+            link = db.execute('SELECT * FROM investment_association WHERE request=?', (request,)).fetchone()
+            if link is not None:
+                work = db.execute('SELECT * FROM investment_work WHERE id=?', (link['work'],)).fetchone()
+                original = db.execute('SELECT * FROM investment_entry WHERE request=?', (link['original'],)).fetchone()
+                decisions = db.execute('SELECT * FROM investment_decision WHERE work=? ORDER BY ordinal',
+                                       (link['work'],)).fetchall()
+                result.update(work=link['work'], original_request=link['original'], status=work['status'],
+                              scope=json.loads(work['scope']), accepted_at=work['accepted_at'],
+                              decisions=[{**dict(d), 'evidence': json.loads(d['evidence'])} for d in decisions])
+                if original is not None:
+                    result.update(original_root=original['root'], entered_at=original['entered_at'])
+            return result
+
+    def accept(self, requests, *, scope, reason):
+        """Accept one question and its selected necessary entries, atomically."""
+        if not isinstance(requests, (list, tuple)) or not requests or len(set(requests)) != len(requests):
+            raise ValueError('Select distinct original requests for this inquiry.')
+        if not isinstance(scope, dict) or set(scope) != SCOPE:
+            raise ValueError('Specify the question, purpose, conditions, freedom and return_boundary.')
+        for value in scope.values():
+            _text(value)
+        _text(reason)
+        with investment.transaction(self.database) as db:
+            for request in requests:
+                if db.execute('SELECT 1 FROM investment_request WHERE id=?', (request,)).fetchone() is None:
+                    raise ValueError('Accept an original pending request.')
+            links = [db.execute('SELECT work FROM investment_association WHERE request=?', (r,)).fetchone()
+                     for r in requests]
+            if any(links):
+                if not all(links) or len({r['work'] for r in links}) != 1:
+                    raise ValueError('Do not replace an existing work association.')
+                work = db.execute('SELECT * FROM investment_work WHERE id=?', (links[0]['work'],)).fetchone()
+                if work['scope'] != _json(scope):
+                    raise ValueError('An accepted inquiry cannot acquire a different purpose by re-entry.')
+                return work['id']  # An old accept call never reactivates ended work.
+            work = str(uuid.uuid4())
+            now = time.time()
+            db.execute('INSERT INTO investment_work VALUES (?,?,?,?,?)',
+                       (work, _json(scope), 'accepted', 1, now))
+            db.executemany('INSERT INTO investment_association VALUES (?,?,?)',
+                           [(r, work, r) for r in requests])
+            db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
+                       (work, 'accepted', reason, '[]', now))
+        return work
+
+    def associate(self, request, original, *, reason):
+        """Owner-accepted same-work relation; labels/families do not create it."""
+        _text(reason)
+        with investment.transaction(self.database) as db:
+            prior = db.execute('SELECT * FROM investment_association WHERE request=?', (original,)).fetchone()
+            if prior is None:
+                raise ValueError('Select an original accepted work association.')
+            existing = db.execute('SELECT * FROM investment_association WHERE request=?', (request,)).fetchone()
+            if existing is not None:
+                if (existing['work'], existing['original']) != (prior['work'], prior['original']):
+                    raise ValueError('The request already belongs to another work.')
+                return
+            db.execute('INSERT INTO investment_association VALUES (?,?,?)',
+                       (request, prior['work'], prior['original']))
+            db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
+                       (prior['work'], 'association', reason, _json([{'request': request, 'original': original}]), time.time()))
+
+    def dispose(self, work, status, *, reason, evidence=()):
+        """End/pause investment independently of physics; retain old evidence."""
+        if status not in {'paused', 'ended', 'answered'}:
+            raise ValueError('Select a scoped investment disposition, not a physical verdict.')
+        _text(reason)
+        references = [research_host.selected_file(p) for p in evidence]
+        with investment.transaction(self.database) as db:
+            if db.execute('SELECT 1 FROM investment_work WHERE id=?', (work,)).fetchone() is None:
+                raise ValueError('Unknown accepted inquiry.')
+            db.execute('UPDATE investment_work SET status=?, active=0 WHERE id=?', (status, work))
+            db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
+                       (work, status, reason, _json(references), time.time()))
+
+    def renew(self, work, *, reason, evidence):
+        """Explicit owner renewal of the same paused question, never a successor."""
+        _text(reason)
+        references = [research_host.selected_file(p) for p in evidence]
+        if not references:
+            raise ValueError('Renewal needs its selected new basis; waiting is not approval.')
+        with investment.transaction(self.database) as db:
+            row = db.execute('SELECT status FROM investment_work WHERE id=?', (work,)).fetchone()
+            if row is None or row['status'] != 'paused':
+                raise ValueError('Only a paused original can renew; a new purpose needs a new accepted request.')
+            db.execute("UPDATE investment_work SET status='accepted',active=1 WHERE id=?", (work,))
+            db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
+                       (work, 'renewed', reason, _json(references), time.time()))
+
+    def binding(self, work):
+        return investment.selection({'database': str(self.database), 'work': work})
+
+    def dispatch(self, request, host, *, follow=True):
+        """Execute/re-enter only the original Host entry selected by this owner.
+
+        No output root, Host/runtime selection or successor action is accepted
+        from the researcher. The canonical association commits before launch;
+        Host locks and original readers own concurrent entry and interruptions.
+        """
+        selected = self.inspect(request)
+        if selected['status'] == 'investment_pending':
+            return selected
+        original = self.inspect(selected['original_request'])
+        entry = original['entry']
+        research_host.checked_file(entry['source'])
+        for ref in original['materials']:
+            research_host.checked_file(ref)
+        for decision in original['decisions']:
+            for ref in decision['evidence']:
+                if 'file' in ref:
+                    research_host.checked_file(ref)
+        for runtime in (host.runtime, host.comparison_runtime):
+            if runtime is not None and runtime.get('remote') is not None:
+                raise ValueError('Controlled investment requires authority and commands at one file owner; '
+                                 'do not copy authority to a remote-file proxy.')
+        if selected['status'] != 'accepted' and 'original_root' not in selected:
+            return selected
+        task = Path(entry['task'])
+        if entry['program'] in ROLES:
+            read_task(task, role=ROLES[entry['program']])
+            root = self.root / 'calls' / selected['original_request']
+        else:
+            root = task
+        grant = self.binding(selected['work'])
+        with investment.transaction(self.database) as db:
+            # Bind before entering Host, including a crash before any native
+            # directory or a crash after submission but before reply publication.
+            db.execute('INSERT OR IGNORE INTO investment_entry VALUES (?,?,?)',
+                       (selected['original_request'], str(root), time.time()))
+            for workspace in (root, root / 'numerical', root / 'comparison'):
+                db.execute('INSERT OR IGNORE INTO investment_surface VALUES (?,?)',
+                           (selected['work'], str(workspace)))
+        with _host_investment(host, grant, root):
+            if entry['program'] == 'numerical-episode':
+                outcome = host.episode(root, follow=follow)
+            else:
+                if entry['program'] == 'lattice-proposal':
+                    read = lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task)
+                else:
+                    from autotqft.lattice import materials
+                    from autotqft.realization import proposal_check_program
+                    def read(run):
+                        ref = json.loads(materials.read(run, 'worker/ledger.json'))['proposal_check']['report']
+                        return None if ref is None else proposal_check_program.read_check_product(
+                            Path(run) / 'checks', task, report=ref)
+                _, outcome = host.receive(entry['program'], task, root, read, follow=follow)
+        return {**outcome, 'investment_request': request, 'original_request': selected['original_request'],
+                'consumption_owner': self.owner}
+
+
+@contextmanager
+def _host_investment(host, grant, root):
+    previous = host.investment, host.investment_root
+    if previous[0] is not None and previous != (grant, root):
+        raise ValueError('A controlled Host cannot switch its accepted inquiry.')
+    host.investment, host.investment_root = grant, root
+    try:
+        yield
+    finally:
+        host.investment, host.investment_root = previous
+
+
+def main():
+    """Trusted operator entry; never install it as a research-role shell tool."""
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', required=True, help='Protected program control directory.')
+    commands = parser.add_subparsers(dest='operation', required=True)
+    create = commands.add_parser('create')
+    create.add_argument('--owner', required=True)
+    create.add_argument('--purpose', required=True)
+    request = commands.add_parser('request')
+    request.add_argument('--program', choices=[*ROLES, 'numerical-episode'], required=True)
+    request.add_argument('--task', required=True)
+    request.add_argument('--purpose', required=True)
+    request.add_argument('--material', action='append', default=[])
+    inspect = commands.add_parser('inspect'); inspect.add_argument('request')
+    accept = commands.add_parser('accept')
+    accept.add_argument('requests', nargs='+')
+    accept.add_argument('--scope', required=True, help='Owner-selected JSON question/purpose/conditions/freedom/return_boundary.')
+    accept.add_argument('--reason', required=True)
+    associate = commands.add_parser('associate')
+    associate.add_argument('request'); associate.add_argument('original')
+    associate.add_argument('--reason', required=True)
+    for name in ('dispose', 'renew'):
+        command = commands.add_parser(name)
+        command.add_argument('work'); command.add_argument('--reason', required=True)
+        command.add_argument('--evidence', action='append', default=[])
+        if name == 'dispose':
+            command.add_argument('status', choices=['paused', 'ended', 'answered'])
+    dispatch = commands.add_parser('dispatch')
+    dispatch.add_argument('request')
+    dispatch.add_argument('--runtime', help='Original numerical runtime, only for an episode.')
+    dispatch.add_argument('--comparison-runtime')
+    dispatch.add_argument('--once', action='store_true')
+    args = parser.parse_args()
+    if args.operation == 'create':
+        program = Program.create(args.root, owner=args.owner, purpose=args.purpose)
+        result = {'status': 'created', 'owner': program.owner}
+    else:
+        program = Program(args.root)
+        if args.operation == 'request':
+            result = program.request(args.program, args.task, purpose=args.purpose, materials=args.material)
+        elif args.operation == 'inspect':
+            result = program.inspect(args.request)
+        elif args.operation == 'accept':
+            result = {'work': program.accept(args.requests, scope=json.loads(Path(args.scope).read_bytes()), reason=args.reason)}
+        elif args.operation == 'associate':
+            program.associate(args.request, args.original, reason=args.reason)
+            result = program.inspect(args.request)
+        elif args.operation in {'dispose', 'renew'}:
+            keywords = dict(reason=args.reason, evidence=args.evidence)
+            if args.operation == 'dispose':
+                program.dispose(args.work, args.status, **keywords)
+            else:
+                program.renew(args.work, **keywords)
+            result = {'status': args.operation, 'work': args.work}
+        else:
+            runtime = None if args.runtime is None else json.loads(Path(args.runtime).read_bytes())
+            comparison = None if args.comparison_runtime is None else json.loads(Path(args.comparison_runtime).read_bytes())
+            result = program.dispatch(args.request, research_host.Host(runtime, comparison_runtime=comparison), follow=not args.once)
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

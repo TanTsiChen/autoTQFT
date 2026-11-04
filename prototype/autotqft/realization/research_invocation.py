@@ -22,7 +22,8 @@ from autotqft.execution.grants import time_allocation as checked_allocation, tim
 # Operational outcomes that do not authorize another scientific dispatch.
 # The caller revisits research_pending at its review or read-only observation time.
 INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
-                        'host_active', 'research_pending', 'research_allocation_expired'})
+                        'host_active', 'research_pending', 'research_allocation_expired',
+                        'investment_required'})
 
 # Access is an operational precondition, not an agent-selected review interval.
 # Keep a fixed short cadence; inference failures have their own bounded policy.

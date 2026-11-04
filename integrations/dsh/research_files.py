@@ -40,6 +40,7 @@ class RemoteControlUnavailable(RuntimeError):
 class Files:
     def __init__(self, config):
         from autotqft.execution.grants import time_allocation
+        from autotqft.execution import investment
         self.time_allocation = time_allocation(config.get('time_allocation'))
         self.workspace = Path(config['workspace']).resolve(strict=True)
         # Grants are locations, not lifetime dependencies of every tool call.
@@ -90,6 +91,9 @@ class Files:
         self.bubblewrap = None if launcher is None else str(Path(launcher).resolve())
         self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
         self.environment = dict(config.get('environment', {}))
+        investment.require_private(config.get('investment'), workspace=self.workspace,
+                                   reads=self.reads, runtime=self.runtime)
+        self.investment = investment.selection(config.get('investment'))
         self.review_seconds = config.get('review_interval_seconds', 300)
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
                for p in [*self.reads, *self.runtime, self.pool]):
@@ -324,6 +328,7 @@ class Files:
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
             sharing=None, walltime_seconds=None, read_paths=None, submit_before=None):
         from autotqft.execution.grants import AdmissionExpired
+        from autotqft.execution.investment import admit, InvestmentRequired, InvestmentUnavailable
         deadline = command_deadline(self.time_allocation, submit_before)
         admission = {} if deadline is None else {'submit_before': deadline}
         if self.pbs is None and walltime_seconds is not None:
@@ -354,11 +359,16 @@ class Files:
                     # must resolve the caller's label, not hash a derived name again.
                     return dict(self.pbs_job_view(original), name=name)
                 execution_name = PurePosixPath(original['directory']).name
-                pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
-                           memory_bytes=memory_bytes, threads=threads, env=env,
-                           walltime_seconds=walltime_seconds,
-                           compute_hosts=[self.pbs_hosts[key] for key in eligible],
-                           destination=destination, sharing=sharing, **admission)
+                with admit(self.investment, self.workspace, original='request' in original):
+                    pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
+                               memory_bytes=memory_bytes, threads=threads, env=env,
+                               walltime_seconds=walltime_seconds,
+                               compute_hosts=[self.pbs_hosts[key] for key in eligible],
+                               destination=destination, sharing=sharing, **admission)
+            except InvestmentRequired as error:
+                return {'name': name, 'status': 'investment_required', 'message': str(error)}
+            except InvestmentUnavailable as error:
+                return control_unavailable(name, 'investment', error)
             except AdmissionExpired as error:
                 return expired_submission(name, error)
             except pbs.PlacementUnavailable as error:
@@ -373,9 +383,14 @@ class Files:
         self.pool.resolve(strict=True)
         original = self._original(name, submitting=True)
         try:
-            job = local.submit(self.pool, Path(original['directory']).name,
-                command,
-                cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env, **admission)
+            with admit(self.investment, self.workspace, original='request' in original):
+                job = local.submit(self.pool, Path(original['directory']).name,
+                    command,
+                    cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env, **admission)
+        except InvestmentRequired as error:
+            return {'name': name, 'status': 'investment_required', 'message': str(error)}
+        except InvestmentUnavailable as error:
+            return control_unavailable(name, 'investment', error)
         except AdmissionExpired as error:
             return expired_submission(name, error)
         return self._local_job(job.name)
@@ -735,6 +750,8 @@ def remote_call(config, operation, arguments):
     if operation == 'pause':
         return pause(**arguments, default_seconds=config.get('review_interval_seconds', 300))
     if operation == 'run':
+        if config.get('investment') is not None:
+            raise ValueError('Controlled investment requires authority and commands at one file owner.')
         deadline = command_deadline(config.get('time_allocation'), arguments.get('submit_before'))
         if deadline is not None:
             # Forward the restriction to the actual admission owner. Transport

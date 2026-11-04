@@ -433,6 +433,7 @@ prototype/autotqft/verification/scalar_coverage.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_integration_test.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_test.py,claim-scoped
 prototype/autotqft/verification/scalar_spec.py,live-core
+prototype/autotqft/verification/spin_test.py,claim-scoped
 prototype/autotqft/verification/tqft.py,live-core
 prototype/autotqft/worker_transport.py,live-core
 prototype/autotqft/worker_transport_test.py,claim-scoped
@@ -563,6 +564,7 @@ prototype/jl/src/ScalarRefinements.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
+prototype/jl/src/SpinTorus.jl,live-core
 prototype/jl/src/TQFTQualification.jl,live-core
 prototype/jl/src/Toric.jl,claim-scoped
 prototype/jl/src/Verify.jl,live-core

@@ -1,6 +1,7 @@
 #!/usr/bin/env julia
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "TQFTQualification.jl"))
+include(joinpath(@__DIR__, "src", "SpinTorus.jl"))
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .Verify, .MatrixPresentationFixtures, Nemo, Test
 const Q = Verify.QQBAR
@@ -18,6 +19,35 @@ function checked(labels, N, F, R; unit=first(labels))
         @test (R === nothing ? Verify.verify_fusion_category_v2(path) : verify_braided_v2(path))[1] == :PROVED
         TQFTQualification.qualify(labels,unit,N,F,R)
     end
+end
+
+@testset "selected spin projection checks every sector and preserves failed observation" begin
+    labels = ["0","e","m","f"]
+    label(a) = labels[a+1]
+    N = Dict((label(a),label(b),label(xor(a,b)))=>1 for a in 0:3 for b in 0:3)
+    F = scalar_blocks(Dict((label(a),label(b),label(c),label(xor(xor(a,b),c)),
+        label(xor(a,b)),label(xor(b,c)))=>Q(1) for a in 1:3 for b in 1:3 for c in 1:3),4)
+    R = scalar_blocks(Dict((label(a),label(b),label(xor(a,b)))=>Q((-1)^((a>>1)*(b&1)))
+        for a in 1:3 for b in 1:3),2)
+    qualification = checked(labels,N,F,R;unit="0")
+    modular = qualification["interpretations"]["bosonic_modular"]["data"]
+    derive(data=modular; f="f", parent=["0","f"], progress=nothing) =
+        SpinTorus.derive(labels,"0",N,f,parent,data;progress=progress)
+    result = derive()
+    @test result["mapping_class_actions_complete"]
+    @test derive(progress=event->error("observer unavailable")) == result
+    @test result["maps"]["S"]["01"]["target_sector"] == "10"
+    @test result["maps"]["T"]["01"]["target_sector"] == "00"
+    @test all(m["even"]["matrix"] == [[Q(1)]] for m in values(result["maps"]["S"]))
+    @test all(m["odd"]["matrix"] == [] for m in values(result["maps"]["S"]))
+    bad = deepcopy(modular)
+    bad["normalized_S"][1][1] += 1
+    @test_throws ErrorException derive(bad)
+    @test_throws ErrorException derive(;f="e",parent=["0","e"])
+    @test_throws ErrorException derive(;parent=["0"])
+    @test_throws ErrorException SpinTorus.project((i,j)->Q(i==j),[Dict(1=>Q(2))],[Dict(1=>Q(1))],1)
+    @test_throws ErrorException SpinTorus.project((i,j)->Q(i==j),[Dict(1=>Q(1)),Dict(1=>Q(1))],
+        [Dict(1=>Q(1)),Dict(2=>Q(1))],2)
 end
 
 @testset "C2, semion and sVec have different interpretation subjects" begin

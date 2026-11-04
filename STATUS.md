@@ -41,8 +41,10 @@ separates interface validation from pending independent/theory review and accept
 See the [implementation and handoff report](docs/reports/theory-topological-qualification-2026-11-03.md)
 for the mathematical producer's test scope and remaining scientific limits.
 
-The next observable increment is a review candidate under
-[#646](https://github.com/TanTsiChen/autoTQFT/issues/646): category-derived disk TEE,
+The observable increment under
+[#646](https://github.com/TanTsiChen/autoTQFT/issues/646) is independently reviewed
+and merged through [#652](https://github.com/TanTsiChen/autoTQFT/pull/652) at
+`0e9c47bc2`: category-derived disk TEE,
 explicit spin/framing conventions, and nonpointed fermion-orbit S/T² and fusion
 data. It keeps unitary physical predictions separate from nonunitary mathematical
 data and from original complete FC/BFC validity. Selected fermionic spin-sector
@@ -52,8 +54,22 @@ receiving/comparison belongs to [#648](https://github.com/TanTsiChen/autoTQFT/is
 Entanglement spectrum is outside this batch. The first producer increment passes
 36 focused Python tests, 291 native assertions and the common development gate;
 see the [implementation checkpoint](https://github.com/TanTsiChen/autoTQFT/issues/646).
-Independent review and downstream acceptance remain pending; these tests do not
-qualify a microscopic phase or an autonomous research run.
+The integration tree equals reviewed `ea951335a`; #646's finite theory-producer
+scope is closed. Downstream acceptance under #648 remains separate; these tests
+do not qualify a microscopic phase or an autonomous research run.
+
+The current #647 unit implements selected genus-one spin refinement from two
+original complete proofs, a supplied same-basis embedding and a distinguished
+fermion. It checks unitary modularity and the full-centralizer association,
+then derives parity dimensions and sector-changing S/T maps. Fixed vortices
+retain their odd RR states; their punctured S block remains uncomputed, not
+replaced by ordinary S or dropped. Higher-genus refinement, general embedding
+search and absolute central-charge selection are not delivered by this unit.
+All 27 focused Python tests and 134 native assertions pass, including original
+proof receiving for toric code, C4, Ising, Fibonacci times toric code and the
+non-split PSU(2)6 inclusion into SU(2)6. Exact adverse projections, opaque labels,
+unchanged originals and ordinary qualification regressions pass. Independent
+review and downstream receiving remain pending; #647 is not closed.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,

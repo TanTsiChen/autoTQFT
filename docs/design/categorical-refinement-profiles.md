@@ -132,8 +132,8 @@ not a parity-projected or symmetry-resolved entropy. Nonunitary branches do not
 receive this physical prediction. Bosonic T is diag(twists), without a framing
 factor; c modulo eight does not determine absolute c or exp(-2*pi*i*c/24).
 
-Selected fermionic spin-sector maps and GSD need additional input and remain
-separate [#647 work](https://github.com/TanTsiChen/autoTQFT/issues/647).
+Selected fermionic spin-sector maps and GSD need additional input; see the
+bounded [#647 operation below](#selected-fermionic-torus-refinement).
 Full-chain receiving/comparison is [#648](https://github.com/TanTsiChen/autoTQFT/issues/648),
 not part of this mathematical producer. Entanglement spectrum is excluded from
 this batch. Neither outstanding issue blocks ordinary complete FC/BFC validity.
@@ -163,6 +163,35 @@ The existing profile-based interpreter retains its supplied-witness contract. Re
 report into category input, lattice tasks and comparison belongs to the separate
 [#638](https://github.com/TanTsiChen/autoTQFT/issues/638) issue/PR, jointly reviewed
 for mathematical meaning; no downstream automatic invocation is introduced here.
+
+## Selected fermionic torus refinement
+
+`evidence.tqft.qualify_spin` takes original complete parent and extension proofs,
+a unit-preserving simple-label injection in the same fusion bases, and a
+distinguished extension fermion. It compares every parent N/F/R coordinate
+against the selected full subcategory, including exact coefficient embeddings.
+Ordering, annotations and scalar versus one-channel matrix encodings are not
+mathematical restrictions. Different fusion gauges must first be explicitly
+transported; no equivalence or extension search is hidden in qualification.
+An optional original extension property record reuses its proved metric.
+
+The extension must qualify as unitary modular, with the parent image exactly
+the fermion centralizer and twice its global dimension. `SpinTorus` then computes
+the four torus spin sectors using the
+[selected-extension construction](https://arxiv.org/html/2109.10922v3#S2.SS1).
+The report distinguishes even and odd parity, source and target sectors, basis
+coordinates and unframed T. Fixed vortices give odd RR states: their T is diagonal,
+but their S needs a punctured-torus calculation and is explicitly `UNRESOLVED`.
+All even maps are checked by exact invariant-subspace projection. Thus
+`mapping_class_actions_complete` is false precisely when that odd block is missing.
+
+This first #647 unit is genus one only. It returns the selected extension's
+central-charge congruence modulo eight, not an absolute lift, and the parent's
+disk-entropy convention. These are conditional topological predictions, not
+microscopic finite-size GSD or a lattice-phase identification. Failed supplied
+association or uncompleted qualification does not invalidate either category
+or disprove the existence of another extension. General FC/BFC admission stays
+independent. #647 remains open; #648 owns downstream receiving separately.
 
 ## Exhaustive-catalogue quantifiers (separate research scope)
 

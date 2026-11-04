@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Bulmash_Barkeshli_spin_torus@arxiv_2109_10922v3`
+
+- **Source:** Daniel Bulmash and Maissam Barkeshli, [*Anomaly cascade in (2+1)D fermionic topological phases*](https://arxiv.org/html/2109.10922v3).
+- **Pin:** arXiv:2109.10922v3, inspected 2026-11-04.
+- **Locator:** II.A, equations (17)--(20); VI.C discussion following (117); Appendix A, equation (183).
+- **Repository role:** exact torus spin-sector bases, parity dimensions and mapping-class projections of a selected modular extension.
+- **Applicability:** independently verified unitary modular extension, invertible fermion and checked full-centralizer embedding. The odd RR S block needs punctured-torus data and is not inferred from ordinary S. No higher-genus or absolute-central-charge claim.
+
 ### `Kitaev_Preskill_vacuum_disk_entropy@arxiv_hep_th_0510092v2`
 
 - **Source:** Alexei Kitaev and John Preskill, [*Topological entanglement entropy*](https://arxiv.org/pdf/hep-th/0510092v2).

@@ -22,13 +22,13 @@ from autotqft.lattice.checks import read_scoped_check
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 
 
-KINDS = {"category", "brief", "reference", "physical_interpretation",
+KINDS = {"category", "brief", "reference", "physical_interpretation", "topological_qualification",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "research_preference", "check_subject",
          "research_catalogue"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
 TASK_SETTINGS = {'research_policy', 'research_preference'}
-STANDING_CONTEXT = {'category', 'physical_interpretation', 'research_catalogue'} | TASK_SETTINGS
+STANDING_CONTEXT = {'category', 'physical_interpretation', 'topological_qualification', 'research_catalogue'} | TASK_SETTINGS
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -214,6 +214,10 @@ def read_task(root, *, role="lattice_proposer"):
             raise ValueError("A symbolic task requires its physical model, specification, subject and brief.")
     elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
+    for name, kind in kinds.items():
+        if kind == 'topological_qualification':
+            from autotqft.realization.tqft_qualification import check_qualification
+            check_qualification(files[name], json.loads(files['category.json']))
     research_policy(manifest, files)
     research_preference(manifest, files)
     return manifest, files, raw_manifest
@@ -283,6 +287,9 @@ def inherited_context(context, *, current=None):
             if kind == 'physical_interpretation' and materials.data(raw) not in original_interpretations:
                 from autotqft.realization.tqft_interpretation import check_supplied_interpretation
                 check_supplied_interpretation(materials.data(raw), category)
+            if kind == 'topological_qualification':
+                from autotqft.realization.tqft_qualification import check_qualification
+                check_qualification(materials.data(raw), category)
     standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
     if 'construction-context.json' in context:
         standing.add('construction-context.json')
@@ -357,7 +364,8 @@ def candidate_context(manifest, inputs):
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
                          allow_uninterpreted=False, interpretation_witness=None,
-                         interpretation_seconds=None, preference=None, category_properties=None):
+                         interpretation_seconds=None, preference=None, category_properties=None,
+                         qualify=False, qualification_seconds=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
@@ -367,6 +375,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     """
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
+    if type(qualify) is not bool or qualification_seconds is not None and not qualify:
+        raise ValueError('Qualification is an explicit operation; its allowance needs qualify=True.')
     from autotqft.verification.tqft import MATRIX_PROFILE
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
             interpretation_profile != MATRIX_PROFILE):
@@ -433,6 +443,11 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
         check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
+    if qualify:
+        from autotqft.evidence import tqft
+        qualified = tqft.qualify(category_root, properties=properties, seconds=qualification_seconds,
+            progress=lambda event: print(json_text(event), file=sys.stderr, flush=True))
+        selected.append(('qualification.json', 'topological_qualification', json_text(qualified).encode()))
     selected.extend(resources)
     for name, kind, path in selected:
         artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
@@ -452,6 +467,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--category-root", required=True)
     parser.add_argument("--category-properties", help="Original optional property supplement for this category and selected structures.")
+    parser.add_argument('--qualify', action='store_true', help='Explicitly derive category-level qualification; unresolved outcomes do not reject the task.')
+    parser.add_argument('--qualification-seconds', type=float, help='Optional allowance for the explicit qualification operation.')
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
@@ -479,7 +496,8 @@ def main(argv=None):
                                        allow_uninterpreted=args.allow_uninterpreted,
                                        resources=resources, literature_access=args.literature_access,
                                        preference=args.preference,
-                                       category_properties=args.category_properties)
+                                       category_properties=args.category_properties,
+                                       qualify=args.qualify, qualification_seconds=args.qualification_seconds)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

@@ -765,11 +765,14 @@ class Host:
         if numerical['status'] != 'delivered':
             return {**numerical, 'episode': str(root)}
         target = [raw.path for kind, raw in current.values()
-                  if kind in {'category', 'physical_interpretation'}]
+                  if kind in {'category', 'physical_interpretation', 'topological_qualification'}]
         comparison = self._files_role(root, 'comparison',
             [*numerical_inputs, root / 'numerical', *target],
             'Compare the original numerical observations and assessment with the separately supplied '
-            'category and any conditional TQFT interpretation. Read the actual assumptions and '
+            'category and any conditional TQFT interpretation or category-level qualification. '
+            'Preserve the explicitly selected branch: state-sum center, given-braiding anyon data '
+            'and unselected fermionic spin extension have different subjects. '
+            'Read the actual assumptions and '
             'geometry before matching data. This is independent target-aware comparison, not new '
             'numerical evidence. Optional finite-quantity helpers are documented in '
             'autotqft.realization.comparison_program; their conditional comparisons do not '

@@ -365,6 +365,8 @@ prototype/autotqft/realization/topological_observables.py,live-core
 prototype/autotqft/realization/topological_observables_test.py,claim-scoped
 prototype/autotqft/realization/tqft_interpretation.py,live-core
 prototype/autotqft/realization/tqft_interpretation_test.py,claim-scoped
+prototype/autotqft/realization/tqft_qualification.py,live-core
+prototype/autotqft/realization/tqft_qualification_test.py,claim-scoped
 prototype/autotqft/realization/translation_sectors.py,live-core
 prototype/autotqft/realization/translation_sectors_test.py,claim-scoped
 prototype/autotqft/search/__init__.py,live-core

@@ -1406,7 +1406,7 @@ def reopen_comparison(run):
         material = read_file(root, ref["resource"], ref)
         quantity = json.loads(material)
         for field, allowed in (("observation", {"blind_feedback", "numerical_evidence"}),
-                               ("prediction", {"physical_interpretation", "reference"})):
+                               ("prediction", {"physical_interpretation", "topological_qualification", "reference"})):
             cited = quantity[field]
             if (kinds.get(cited["resource"]) not in allowed or
                     binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
@@ -1589,8 +1589,8 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
     if comparison["inputs"]["category.json"] != proposal["context"]["category.json"][1]:
         raise ValueError("Comparison changed the proposal's verified category input.")
     for name, (kind, raw) in proposal['context'].items():
-        if kind == 'physical_interpretation' and comparison['inputs'].get(name) != raw:
-            raise ValueError("Comparison changed the supplied physical interpretation.")
+        if kind in {'physical_interpretation', 'topological_qualification'} and comparison['inputs'].get(name) != raw:
+            raise ValueError("Comparison changed the supplied interpretation or qualification.")
     for key in ("raw_arrays", "ledger_binding", "input_bindings", "analysis", "runs", "attempts", "request_errors"):
         if index["numerical"][key] != numerical[key]:
             raise ValueError("Comparison differs from the reopened complete numerical study.")

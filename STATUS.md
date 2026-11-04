@@ -400,8 +400,12 @@ under #553 keeps selected originals, returned inquiries and owner decisions in
 the protected Program. A candidate stop returns responsibility to the owner;
 an accepted successor selection persists before actual Program/Host entry.
 Recovery, concurrency, explicit overall wait/pause/completion and original episode
-identity have composed controls. The [implementation report](docs/reports/fullchain-continuing-search-2026-11-04.txt)
-separates these tests from pending independent review and useful actual adoption.
+identity have composed controls. Review findings #653–655 are repaired: interrupted
+products and withdrawn originals remain receivable, and an unstarted pause cannot
+complete the search. All 176 affected tests and the common/full-chain gate pass;
+two native E2Es include an actual successor and a complete numerical/comparison/
+proposer-feedback episode. The [implementation report](docs/reports/fullchain-continuing-search-2026-11-04.txt)
+separates these controls from repaired-head independent review and useful production adoption.
 No frozen search, numerical method, PBS policy or native model supervisor changes.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)

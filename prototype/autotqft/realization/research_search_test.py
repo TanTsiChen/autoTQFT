@@ -10,7 +10,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from autotqft.dshworker import Worker
+from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_task, research_host, research_investment, research_search
 from autotqft.realization.proposal_check_program import prepare_check_task
 
@@ -49,6 +49,9 @@ class SearchTest(unittest.TestCase):
         self.calls.append(run)
         worker = Worker(run, program, check_task=task, check_context=options.get('resume'),
             investment={'binding': self.host.investment, 'root': str(self.host.investment_root)})
+        return self.deliver(worker)
+
+    def deliver(self, worker):
         report = {'checks': [{'id': 'premise', 'role': 'subject_claim', 'area': 'mechanism',
             'status': 'unresolved', 'claim': 'Finite physical premise', 'scope': 'Selected input only',
             'findings': 'No phase or novelty claim in this receiving control.'}], 'phase_assessment': 'not_assessed'}
@@ -308,6 +311,130 @@ class SearchTest(unittest.TestCase):
         returned = self.search.run(first, self.host)
         self.assertEqual(returned['status'], 'search_decision_required')
         self.assertEqual(len(self.calls), 1)
+
+    def test_committed_delivery_survives_interruption_and_cold_search_receiving(self):
+        for code in (130, 143, -15):
+            with self.subTest(code=code):
+                request = self.request('interrupted-'+str(code))
+                self.choose(request)
+                def interrupted(*args, **kwargs):
+                    self.launch(*args, **kwargs)
+                    return code
+                self.host.launch = interrupted
+                state = self.search.run(request, self.host, follow=False)
+                outcome = state['entries'][request]['outcome']
+                self.assertEqual(outcome['status'], 'host_interrupted')
+                self.assertTrue(outcome['delivery_available'])
+                token = state['entries'][request]['review']
+                with self.assertRaises(ValueError):
+                    self.choose(received=[token], disposition='complete')
+                calls = len(self.calls)
+                original = self.program.inspect(request)['original_root']
+                self.search = research_search.Search(research_investment.Program(self.program.root))
+                received = self.search.advance(lambda _: self.host, decision={
+                    'revision': state['revision'], 'reason': 'Receive the retained original product.',
+                    'requests': [request], 'received': [token]})
+                self.assertEqual(received['entries'][request]['outcome']['status'], 'delivered')
+                self.assertEqual(len(self.calls), calls)
+                self.assertEqual(self.program.inspect(request)['original_root'], original)
+
+    def test_withdrawal_preserves_original_receiving_without_new_calculation_authority(self):
+        for code in (130, 1):
+            for disposition in ('paused', 'ended', 'answered'):
+                with self.subTest(code=code, disposition=disposition):
+                    request = self.request('withdrawn-'+str(code)+'-'+disposition)
+                    self.choose(request)
+                    def unfinished(program, task, run, **options):
+                        self.calls.append(run)
+                        Worker(run, program, check_task=task, investment={
+                            'binding': self.host.investment, 'root': str(self.host.investment_root)}).checkpoint()
+                        return code
+                    self.host.launch = unfinished
+                    state = self.search.run(request, self.host, follow=False)
+                    original = self.calls[-1]
+                    calls = len(self.calls)
+                    work = self.program.inspect(request)['work']
+                    self.program.dispose(work, disposition, reason='Receive original work; no new investment.')
+                    def receive(program, task, run, **options):
+                        self.assertEqual(options['resume'], original)
+                        self.calls.append(run)
+                        worker = Worker(run, program, check_task=task, check_context=options['resume'],
+                            investment={'binding': self.host.investment, 'root': str(self.host.investment_root)})
+                        with self.assertRaises(WorkerRefused) as caught:
+                            worker.dispatch('proposal-check.calculate', {'script': 'not-admitted'})
+                        self.assertEqual(caught.exception.cls, 'investment_required')
+                        return self.deliver(worker)
+                    self.host.launch = receive
+                    self.search = research_search.Search(research_investment.Program(self.program.root))
+                    self.choose(request, received=[state['entries'][request]['review']])
+                    received = self.search.run(request, self.host, follow=False)
+                    self.assertEqual(received['entries'][request]['outcome']['status'], 'delivered')
+                    self.assertEqual(len(self.calls), calls+1)
+                    self.assertEqual(self.program.inspect(request)['status'], disposition)
+
+    def test_paused_unstarted_inquiry_requires_receiving_explicit_closure(self):
+        request = self.request('paused-before-entry')
+        self.choose(request)
+        work = self.program.inspect(request)['work']
+        self.program.dispose(work, 'paused', reason='Await a changed premise.')
+        paused = self.search.run(request, self.host)
+        token = paused['entries'][request]['review']
+        with self.assertRaises(ValueError):
+            self.choose(received=[token], disposition='complete')
+        self.assertEqual(self.search.status(), paused)
+        self.program.dispose(work, 'ended', reason='Explicitly abandon this unstarted inquiry.')
+        # Disposition changes are received through Program, not inferred from an old return.
+        with self.assertRaises(ValueError):
+            self.choose(received=[token], disposition='complete')
+        self.choose(request, received=[token])
+        ended = self.search.run(request, self.host)
+        self.assertEqual(ended['entries'][request]['outcome']['status'], 'ended')
+        final = self.choose(received=[ended['entries'][request]['review']], disposition='complete')
+        self.assertEqual(final['status'], 'search_complete')
+        self.assertEqual(self.calls, [])
+        self.assertNotIn('original_root', self.program.inspect(request))
+
+    def test_paused_unstarted_inquiry_can_only_enter_after_explicit_program_renewal(self):
+        request = self.request('renewable')
+        self.choose(request)
+        work = self.program.inspect(request)['work']
+        self.program.dispose(work, 'paused', reason='Await a useful premise.')
+        paused = self.search.run(request, self.host)
+        self.choose(request, received=[paused['entries'][request]['review']])
+        paused = self.search.run(request, self.host)
+        self.assertEqual(self.calls, [])
+        basis = self.root/'renewal.txt'
+        basis.write_text('Owner-selected basis for renewing the same question.')
+        self.program.renew(work, reason='Accept the changed premise.', evidence=[basis])
+        self.choose(request, received=[paused['entries'][request]['review']])
+        received = self.search.run(request, self.host)
+        self.assertEqual(received['entries'][request]['outcome']['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
+
+    def test_unselected_withdrawn_original_cannot_acquire_search_selection(self):
+        request = self.request('never-selected')
+        self.program.dispose(self.program.inspect(request)['work'], 'ended', reason='Do not enter this inquiry.')
+        with self.assertRaises(ValueError):
+            self.choose(request)
+        self.assertEqual(self.search.status()['entries'], {})
+        self.assertEqual(self.calls, [])
+
+    def test_intermediate_numerical_delivery_is_not_a_completed_episode(self):
+        request = self.request('episode-receiving')
+        self.choose(request)
+        interrupted = {'status': 'host_interrupted', 'delivery_available': True,
+                       'stage': 'numerical', 'episode': 'original-episode'}
+        with patch.object(self.program, 'dispatch', return_value=interrupted):
+            state = self.search.run(request, self.host)
+        token = state['entries'][request]['review']
+        with self.assertRaises(ValueError):
+            self.choose(received=[token], disposition='complete')
+        self.choose(request, received=[token])
+        complete = {**interrupted, 'status': 'feedback_ready', 'stage': 'lattice_feedback'}
+        with patch.object(self.program, 'dispatch', return_value=complete):
+            state = self.search.run(request, self.host)
+        final = self.choose(received=[state['entries'][request]['review']], disposition='complete')
+        self.assertEqual(final['status'], 'search_complete')
 
 
 if __name__ == '__main__':

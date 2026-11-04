@@ -17,6 +17,11 @@ from autotqft.realization import research_host, research_invocation
 from autotqft.realization.research_investment import Program
 
 
+# Program returns either a received Worker product or a completed episode's
+# feedback. A product retained during interruption is not yet either return.
+DELIVERED = frozenset({'delivered', 'feedback_ready'})
+
+
 def encoded(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
@@ -84,8 +89,9 @@ class Search:
                disposition='active', review_at=None, evidence=()):
         """Persist owner selection before dispatch, or an explicit search pause.
 
-        requests are already accepted Program originals, never researcher claims
-        of authorization. received contains exact return tokens from status(); a
+        New requests are accepted Program originals. Reselecting an existing
+        entry receives that original or its changed disposition; it never renews
+        investment. received contains exact return tokens from status(); a
         changed selected result invalidates that stale decision. No return token
         is required to admit a useful independent parallel inquiry. The revision
         serializes owner decisions, not unrelated background observations.
@@ -108,11 +114,13 @@ class Search:
         elif review_at is not None:
             raise ValueError('Only waiting carries an owner review time.')
         selected = []
+        originals = {}
         for request in requests:
             original = self.program.inspect(request)
-            if original['status'] != 'accepted':
+            if 'original_request' not in original:
                 raise ValueError('Select already accepted work; search continuation grants no authority.')
             selected.append(original['original_request'])
+            originals[original['original_request']] = original
         if len(set(selected)) != len(selected) or len(set(received)) != len(received):
             raise ValueError('Select distinct originals and original returns.')
         references = [research_host.selected_file(p) for p in evidence]
@@ -130,9 +138,11 @@ class Search:
                     entry['review'] = None
             for request in selected:
                 entry = state['entries'].get(request)
+                if entry is None and originals[request]['status'] != 'accepted':
+                    raise ValueError('Select already accepted work; search continuation grants no authority.')
                 if entry and entry['review'] is not None:
                     raise ValueError('Receive the original return before resuming it.')
-                if entry and entry['outcome'] and entry['outcome'].get('delivery_available'):
+                if entry and (entry['outcome'] or {}).get('status') in DELIVERED:
                     raise ValueError('Receive the completed original; a different inquiry needs its own acceptance.')
                 if entry is None:
                     entry = {'outcome': None, 'review': None, 'ready': True, 'dispatch_intent_at': None}
@@ -140,7 +150,7 @@ class Search:
                 entry['ready'] = True
             if disposition == 'complete' and any(
                     e['ready'] or e['review'] or
-                    (e['outcome'] or {}).get('status') in research_invocation.INCOMPLETE
+                    (e['outcome'] or {}).get('status') not in DELIVERED | {'ended', 'answered'}
                     for e in state['entries'].values()):
                 raise ValueError('Receive selected originals and outstanding decisions before completing the search.')
             state.update(disposition=disposition, reason=reason, review_at=review_at,

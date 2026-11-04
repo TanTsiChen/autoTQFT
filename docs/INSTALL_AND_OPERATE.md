@@ -4094,6 +4094,15 @@ committed handoff to dispatch; the original Host/C receipts establish actual
 inference and computation. After a lost reply or receiving publication, reopen
 `Search(program)` and call `advance(host_for)` without another decision. The
 existing selected original is recovered; neither acceptance nor clocks reset.
+After an explicit interruption or other nonautomatic return, acknowledge its
+token and select that same original again to receive it. A retained product's
+`delivery_available` does not mean its interrupted invocation, or the entire
+numerical episode, has been received. Program/Host reads the original product
+before launching another attempt. Selecting an existing entry remains possible
+after its investment is paused, ended or answered; this does not reactivate
+investment or authorize new calculations. A new Search selection still requires
+an accepted Program inquiry. Retry exhaustion and time-allocation renewal remain
+with the original caller and are not reset by this selection.
 The revision serializes owner decisions and each received token identifies an
 exact return. Unrelated background results remain pending without invalidating
 an independent selection. Do not replay an old decision with a new revision to
@@ -4126,7 +4135,14 @@ not permission to run. Unknown/unavailable owners leave the decision durable;
 unrelated already selected work can still progress while another return is due.
 
 Only an explicit `complete` decision ends the search, after selected returns are
-received and no original remains incomplete. Candidate failure, `stop`, delivery,
+received and each entry has a complete Worker delivery (`delivered`), complete
+episode feedback (`feedback_ready`), or an explicit unstarted inquiry closure
+(`ended`/`answered`) received from Program. A paused, unstarted inquiry is not
+complete. After ending or renewing it in Program, select the same entry again
+to receive that changed disposition or execute the renewed original; an old
+pause token cannot stand in for the new return. Explicitly ending unstarted
+work permits closure without forcing a scientific calculation. Candidate failure,
+`stop`, delivery,
 allocation expiry and an operator model's final answer never imply completion.
 An expired result retains its original episode and retry context. The lifecycle
 does not select new science, wake a native model session or prove search yield.

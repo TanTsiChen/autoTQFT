@@ -1161,6 +1161,9 @@ in that same protected Program: explicit selected originals, their returns and
 the consumption owner's next decision. It uses Program/Host for actual dispatch,
 waiting and original recovery; it does not acquire investment authority. Inquiry
 completion yields owner attention, while overall wait/pause/completion is explicit.
+Receiving a selected original remains possible after investment withdrawal;
+first selection requires accepted work. An available interrupted product is not
+a completed return, and an unstarted paused inquiry is not overall completion.
 Multiple selected inquiries remain possible. No mechanism selection, native model
 wakeup, scientific evidence store or cluster scheduler is introduced.
 

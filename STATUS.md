@@ -381,7 +381,12 @@ the protected entry. The remote-file increment keeps authority at the proxy,
 serializes dispatch with withdrawal and enforces original-only receiving at the
 remote owner. One isolated real Linux/PBS control receives a lost submission
 reply without duplicate execution and refuses an unaccepted successor. Independent
-numerical co-review, controller deployment and useful actual adoption remain open.
+review of PR #641 found terminal-state reopening and blocked cold receiving
+during authority outages. The repair enforces terminal closure and permits only
+original native receiving offline, with new-command and next-role refusal;
+local and remote native controls retain one original execution. Re-review of
+the corrected source, numerical co-review, controller deployment and useful
+actual adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)

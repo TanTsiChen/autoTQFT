@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -211,6 +212,120 @@ class InvestmentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.program.dispatch(request, self.host)
         self.assertEqual(self.calls, [])
+
+    def test_terminal_work_cannot_be_paused_and_renewed(self):
+        basis = self.root/'basis.txt'; basis.write_text('Original control evidence.')
+        for terminal in ('ended', 'answered'):
+            with self.subTest(terminal=terminal):
+                request = self.request('Terminal control: ' + terminal)
+                work = self.accept(request)
+                self.program.dispose(work, terminal, reason='Owner closes further investment.')
+                closed = self.program.inspect(request)
+                with self.assertRaises(ValueError):
+                    self.program.dispose(work, 'paused', reason='Delayed pause after closure.')
+                self.assertEqual(self.program.inspect(request), closed)
+                with self.assertRaises(ValueError):
+                    self.program.renew(work, reason='Resume the original purpose.', evidence=[basis])
+                self.program.dispose(work, terminal, reason='Repeated closure remains inactive.')
+                self.assertEqual(self.accept(request), work)
+                self.assertEqual(self.program.dispatch(request, self.host)['status'], terminal)
+                other_terminal = 'answered' if terminal == 'ended' else 'ended'
+                self.program.dispose(work, other_terminal, reason='Annotate closure without new investment.')
+                with self.assertRaises(ValueError):
+                    self.program.dispose(work, 'paused', reason='Closure annotation is not renewal.')
+                self.assertEqual(self.program.dispatch(request, self.host)['status'], other_terminal)
+        self.assertEqual(self.calls, [])
+
+    def test_cold_files_receiving_survives_authority_outage_without_starting_next_role(self):
+        from autotqft.realization.research_host_test import ResearchHostTest
+        fixture = ResearchHostTest(); fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        episode = fixture.prepare()
+        request = self.program.request('numerical-episode', episode, purpose='Original receiving control.')['request']
+        self.accept(request)
+        calls = []
+        def pause(program, task, run, **options):
+            calls.append(run)
+            research_host.store(run/'pending.json', {'review_at': time.time()-1,
+                'reason': 'Receive the original numerical result.'})
+            return 0
+        fixture.host.launch = pause
+        with patch.object(fixture.host, 'file_access', return_value=None):
+            self.program.dispatch(request, fixture.host, follow=False)
+        original = calls[0]
+        saved = (original/'pending.json').read_bytes()
+        self.program.database.rename(self.program.database.with_suffix('.offline'))
+        received = []
+        def receive(program, task, run, **options):
+            received.append(run)
+            self.assertEqual(options['resume'], original)
+            self.assertIn('Investment authority is unavailable', options['prompt'])
+            return fixture.launch(program, task, run, **options)
+        cold = research_host.Host(fixture.runtime, launch=receive)
+        # NUM is received; comparison has no original context and cannot start.
+        with patch.object(cold, 'file_access', return_value=None), self.assertRaises(investment.InvestmentUnavailable):
+            cold.episode(episode, follow=False)
+        self.assertEqual(len(received), 1)
+        self.assertTrue((episode/'numerical-report.json').is_file())
+        self.assertEqual(fixture.calls, ['numerical'])
+        self.assertEqual((original/'pending.json').read_bytes(), saved)
+        self.assertEqual(cold.investment, json.loads((episode/'investment.json').read_bytes())['binding'])
+        self.program.database.with_suffix('.offline').rename(self.program.database)
+        cold.launch = fixture.launch
+        with patch.object(cold, 'file_access', return_value=None):
+            self.assertEqual(cold.episode(episode, follow=False)['status'], 'feedback_ready')
+        self.assertEqual(fixture.calls, ['numerical', 'comparison', 'lattice'])
+        self.assertEqual(len(received), 1)
+
+    def test_native_resume_keeps_binding_and_refuses_new_entry_during_outage(self):
+        request = self.request(); work = self.accept(request)
+        def pause(program, task, run, **options):
+            worker = Worker(run, program, check_task=task,
+                investment={'binding': self.host.investment, 'root': str(self.host.investment_root)})
+            worker.dispatch('proposal-check.write', {'name': 'original.txt', 'text': 'Retained finding.'})
+            worker.checkpoint()
+            return 0
+        self.host.launch = pause
+        self.program.dispatch(request, self.host, follow=False)
+        root = Path(self.program.inspect(request)['original_root'])
+        original = root/'attempt-0001'
+        self.program.database.rename(self.program.database.with_suffix('.offline'))
+        cold = research_host.Host(); cold.bind_investment(root)
+        with patch.object(research_host.subprocess, 'run') as launch:
+            launch.return_value.returncode = 0
+            self.assertEqual(cold.launch_native('proposal-check', self.task, root/'attempt-0002', resume=original), 0)
+            binding = json.loads(launch.call_args.kwargs['env']['AUTOTQFT_INVESTMENT'])
+            self.assertEqual(binding, {'binding': cold.investment, 'root': str(root)})
+            with self.assertRaises(investment.InvestmentUnavailable):
+                cold.launch_native('proposal-check', self.task, root/'new-entry')
+            with self.assertRaises(investment.InvestmentRequired):
+                cold.launch_native('proposal-check', self.task, root/'wrong-context', resume=self.task)
+            with self.assertRaises(ValueError):
+                cold.launch_native('proposal-check', self.task, original, resume=original)
+            self.assertEqual(launch.call_count, 1)
+        worker = Worker(root/'received', 'proposal-check', check_task=self.task, check_context=original,
+                        investment=binding)
+        self.assertIn('Retained finding.', worker.dispatch('proposal-check.read', {'resource': 'drafts/original.txt'})['text'])
+        with self.assertRaises(WorkerRefused) as caught:
+            worker.dispatch('proposal-check.calculate', {'code': 'original.txt', 'seconds': 1})
+        self.assertEqual(caught.exception.cls, 'implementation_failure')
+        worker.dispatch('proposal-check.write', {'name': 'closeout.txt', 'text': 'Original received.'})
+        worker.checkpoint()
+        # Unavailability is not permission to ignore a readable refusal or to
+        # change the protected caller binding when cold-receiving an original.
+        self.program.database.with_suffix('.offline').rename(self.program.database)
+        with investment.transaction(self.program.database) as db:
+            db.execute('DELETE FROM investment_surface WHERE work=?', (work,))
+        with patch.object(research_host.subprocess, 'run') as launch:
+            with self.assertRaises(investment.InvestmentRequired):
+                cold.launch_native('proposal-check', self.task, root/'unregistered', resume=original)
+            import uuid
+            cold.investment = {**cold.investment, 'work': str(uuid.uuid4())}
+            with self.assertRaises(ValueError):
+                cold.bind_investment(root)
+            with self.assertRaises(investment.InvestmentRequired):
+                cold.launch_native('proposal-check', self.task, root/'unknown-work', resume=original)
+            launch.assert_not_called()
 
     def test_withdrawn_worker_can_deliver_but_cannot_start_calculations(self):
         request = self.request()

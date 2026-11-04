@@ -296,12 +296,22 @@ class Host:
         if self.investment is not None:
             if not Path(run).resolve().is_relative_to(self.investment_root):
                 raise investment_control.InvestmentRequired()
-            # An accepted invocation may finish receiving after withdrawal.
-            # Each newly requested calculation still checks at its own owner.
-            with investment_control.admit(self.investment, self.investment_root,
-                                           original=resume is not None):
-                environment['AUTOTQFT_INVESTMENT'] = json.dumps({
-                    'binding': self.investment, 'root': str(self.investment_root)})
+            if resume is not None:
+                if not Path(resume).resolve(strict=True).is_relative_to(self.investment_root):
+                    raise investment_control.InvestmentRequired()
+                research_invocation.check_invocation_root(run, context=resume)
+            try:
+                with investment_control.admit(self.investment, self.investment_root,
+                                               original=resume is not None):
+                    pass
+            except investment_control.InvestmentUnavailable:
+                if resume is None:
+                    raise
+                # Resume the original receiving context, still validated by the
+                # native adapter. Keep its binding: each new calculation/command
+                # checks authority at its owner and remains refused offline.
+            environment['AUTOTQFT_INVESTMENT'] = json.dumps({
+                'binding': self.investment, 'root': str(self.investment_root)})
         if self._lock_fd is not None:
             environment['AUTOTQFT_RESEARCH_LOCK_FD'] = str(self._lock_fd)
         for key in ('AUTOTQFT_NUMERICAL_EXECUTION', 'AUTOTQFT_NUMERICAL_CONTEXT',
@@ -499,10 +509,14 @@ class Host:
                 config['investment'] = self.investment
                 investment_control.require_private(self.investment, workspace=workspace,
                     reads=config['read_paths'], runtime=config['runtime_paths'])
-                if not self.investment_active():
-                    prompt += ('\nThis inquiry is no longer accepting new computation. '
-                               'Receive original results and deliver their scoped assessment; '
-                               'any independent successor returns to the consumption owner.')
+                try:
+                    restriction = None if self.investment_active() else str(investment_control.InvestmentRequired())
+                except investment_control.InvestmentUnavailable as error:
+                    if context is None:
+                        raise
+                    restriction = str(error)
+                if restriction is not None:
+                    prompt += '\n' + restriction
             if self.time_allocation is not None:
                 config['time_allocation'] = self.time_allocation
                 prompt += ('\nThe caller has allocated new work until Unix time '

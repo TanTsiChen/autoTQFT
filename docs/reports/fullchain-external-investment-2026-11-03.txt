@@ -58,6 +58,82 @@ adapters reject the unsupported protocol before admitting a command. Calls
 admitted before withdrawal may finish after transport reply loss; existing C
 records, not a new registry or repeated submission, recover those originals.
 
+PR #641 repair plan (4 November UTC)
+
+The two independent reviews of c3fda1a5e identify two distinct defects, both
+reproduced on b972c43e0: terminal work can be changed to paused and renewed,
+and an authority outage prevents unfinished original Host receiving. The
+earlier implementing review and passing component tests missed these composed
+paths. This unit repairs the existing investment boundary under #626.
+
+1. Check the previous disposition in the same transaction as its update.
+   Ended/answered work cannot become paused; delayed or repeated pause calls
+   cannot reopen it. Normal paused renewal remains available. Repeated closure
+   and terminal-to-terminal annotations remain inactive; stale accept calls
+   cannot restore authority. Further investment requires a new accepted purpose.
+2. Let a retained original Host context resume receiving when authority cannot
+   be read. Keep the original binding, caller root, separate output root and
+   native context/grant validation. Both the files-role prompt check and native
+   launch admission need correction. Do not relax common calculation or command
+   admission: unavailable authority still denies new work, and readable authority
+   with an unknown work/surface still refuses entry. No new role starts offline.
+3. First retain failing regression controls, then repair and review the affected
+   transitions. Qualify cold local and remote file receiving, native resume,
+   Worker receiving, refusal of changed bindings/roots, original-job identity
+   and no additional command. Use small isolated controls, the affected suites
+   and required gates; reuse unrelated unchanged validation.
+
+Completion means corrected source, adversarial receiving controls, scoped test
+results and an updated draft PR for re-review. Independent scientific co-review,
+controller adoption, the previously disclosed PBS inventory intermittency and
+optional PETSc/SLEPc qualification remain separate. This repair does not merge
+the PR, alter active research, choose a new inquiry or rerun scientific results.
+
+Repair results and implementing review
+
+The disposition transaction now refuses terminal-to-paused transitions before
+writing either state or decision history. Original receiving catches only an
+unavailable authority at the Host boundary. It retains the controlled binding,
+requires resume/output roots inside the original caller, keeps them separate,
+and leaves native context/grant readers in force. Common Worker/File/C admission
+is unchanged. A readable authority refusing an unknown work or workspace is
+not converted into receiving permission.
+
+Three new regression methods failed on the prior source: both terminal-state
+subcases reopened, cold files receiving made zero receiving calls, and native
+resume raised InvestmentUnavailable. After correction:
+
+- All 26 Program/File investment tests pass. Their Worker continuation control
+  receives retained text but refuses calculation without authority; wrong
+  contexts, overlapping output roots, changed bindings and readable authority
+  refusals remain rejected. A test-only read argument was corrected from name
+  to the public resource parameter before this passing run.
+- The affected Program/File/Host/invocation selection passes 162 test cases.
+  The aggregate command also contained one mistyped remote class selector,
+  reported as a loader error; the corrected four-test remote selection passes
+  separately. No product defect or broad repeat run is inferred from that typo.
+- All three native investment controls pass in 30.797 seconds. In the new local
+  case the database is absent; in the new remote case it contains invalid SQLite
+  bytes. Actual native cold receiving retains the original conversation, refuses
+  a new command and delivers the original NUM report. The original command's
+  execution counter stays at one. The unstarted comparison remains refused,
+  and no database is sent to the remote owner. Native model choices are scripted.
+- All 99 full-chain gate tests pass. A final targeted extension also verifies
+  that restoring authority permits comparison/feedback while reusing the
+  original NUM receipt, without another numerical invocation.
+- All 14 research-files native smoke tests pass in 174.18 seconds, including
+  local/PBS/remote delivery, retained conversations, transport handoffs and
+  time-allocation expiry/renewal. The mock fixture's new outage branch does not
+  change those ordinary paths. JavaScript syntax, source lifecycle inventory,
+  ledger validation and whitespace checks pass. TypeScript production source
+  is unchanged; its prior compilation qualification is reused.
+
+The implementing review traced both rejection and recovery branches, including
+transaction ordering, native admission, unchanged tool guards and retained
+deliveries. It found no additional actionable defect in this repair. Independent
+re-review of the corrected PR remains pending; these controls do not establish
+scientific validity, live scheduler recovery during this outage, or adoption.
+
 Qualification
 
 Test choices are scripted. They establish execution/control behavior, not

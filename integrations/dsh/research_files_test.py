@@ -1718,6 +1718,8 @@ class InvestmentFileTest(unittest.TestCase):
         original = self.files.run('original', 'work.py', 64*1024**2, 1)
         self.wait(original['name'])
         self.program.dispose(self.work, 'ended', reason='Received enough evidence for this inquiry.')
+        with self.assertRaises(ValueError):
+            self.program.dispose(self.work, 'paused', reason='A delayed pause cannot reopen the inquiry.')
         refused = self.files.run('successor', 'work.py', 64*1024**2, 1)
         self.assertEqual(refused['status'], 'investment_required')
         self.assertEqual(self.files.run('original', 'work.py', 64*1024**2, 1)['name'], original['name'])

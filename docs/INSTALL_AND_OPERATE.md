@@ -4000,6 +4000,15 @@ needs a new accepted purpose before further investment. An unavailable authority
 refuses new commands with an operational nonresult while original file/job
 receiving remains available.
 
+Ended/answered dispositions cannot become paused, including a delayed pause
+after closure. Repeated closure and terminal-to-terminal annotations keep
+investment inactive. During an authority outage, a cold Host can resume an
+existing receiving context with its original binding, caller root and native
+context/grants. New calculations and commands still check authority at their
+owner. An unstarted role cannot enter offline: an earlier role's completed
+delivery is retained, and subsequent receiving reuses it when control returns.
+Readable authority with an unknown work or workspace remains a refusal.
+
 The machine checks original input bindings, selected entry/workspace and current
 authority. It does not decide physical equivalence or prove that arbitrary code
 inside an admitted command stays scientifically useful. Commands admitted before

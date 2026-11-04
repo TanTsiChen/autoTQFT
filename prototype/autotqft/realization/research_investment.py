@@ -219,8 +219,11 @@ and trusted operator actions remain outside this program's guarantee.
         _text(reason)
         references = [research_host.selected_file(p) for p in evidence]
         with investment.transaction(self.database) as db:
-            if db.execute('SELECT 1 FROM investment_work WHERE id=?', (work,)).fetchone() is None:
+            previous = db.execute('SELECT status FROM investment_work WHERE id=?', (work,)).fetchone()
+            if previous is None:
                 raise ValueError('Unknown accepted inquiry.')
+            if previous['status'] in {'ended', 'answered'} and status == 'paused':
+                raise ValueError('Closed investment cannot be paused; a new purpose needs a new accepted request.')
             db.execute('UPDATE investment_work SET status=?, active=0 WHERE id=?', (status, work))
             db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
                        (work, status, reason, _json(references), time.time()))

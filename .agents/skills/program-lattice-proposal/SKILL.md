@@ -30,6 +30,18 @@ question. Known quantum-double/string-net constructions are available knowledge,
 not mandatory rediscovery goals or grounds for automatic rejection. An imported
 method's original preference is provenance, not the current task's instruction.
 
+Before a substantial numerical study or renewed investment, use the nearest
+relevant models and mechanisms to explain the contribution being pursued.
+Compare actual Hamiltonians, local spaces, geometry and relevant equivalences
+or reductions; a different parameter tuple or notation does not establish a
+new model. Reuse pertinent literature comparisons already received, and examine
+an unresolved close antecedent when it could change the investment. Distinguish
+an established result, a proposed contribution and an unanswered novelty claim.
+Known controls need their own useful purpose; a new implementation may be worth
+studying even when its mechanism is known. Record this in the existing reason
+and sources, outside blind numerical inputs. Exhaustive novelty certification
+is not a prerequisite to an informative exploratory calculation.
+
 Distinguish the authorized target and explicit physical restrictions from an
 initial division of work or assumptions of the current construction. An initial
 implementation direction can be reconsidered before it is exhausted; explicit
@@ -213,6 +225,17 @@ research chooses methods and numerical settings within the requested physical
 scope, including sizes and parameter points left open by the question.
 An unchanged model can receive further study without being reauthored. A changed
 parameter point does not inherit an old spectrum.
+
+Compose a substantial follow-up around the physical uncertainty whose answer
+could change the next decision. State what would answer that question and which
+further characterization is conditional on still-relevant uncertainty; a list
+of possible measurements is not the required deliverable. Preserve explicitly
+requested measurements and release obligations. Growth or refinement
+should address that uncertainty, rather than merely complete a larger size or
+smaller solver tolerance. Retain useful finite evidence while later questions
+remain open. Numerical research judges sufficient accuracy for its physical
+assessment and explains any necessary refinement or deferred work. Do not send
+novelty judgments, expected ranks or target matrices as numerical instructions.
 
 Target mismatch can coexist with useful evidence for another topological
 phase. Preserve that evidence and its unresolved identification; unique category

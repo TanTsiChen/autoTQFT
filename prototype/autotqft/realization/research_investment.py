@@ -282,8 +282,12 @@ and trusted operator actions remain outside this program's guarantee.
                 db.execute('INSERT OR IGNORE INTO investment_surface VALUES (?,?)',
                            (selected['work'], str(workspace)))
         with _host_investment(host, grant, root):
+            # A terminal owner decision cannot renew. Host, under its original
+            # lock, decides whether this reservation ever became retained work.
+            closure = ({'closed_original': selected}
+                       if selected['status'] in {'ended', 'answered'} else {})
             if entry['program'] == 'numerical-episode':
-                outcome = host.episode(root, follow=follow)
+                outcome = host.episode(root, follow=follow, **closure)
             else:
                 if entry['program'] == 'lattice-proposal':
                     read = lambda run: study_handoff.read_lattice_decision(run, checkpoint=True, task=task)
@@ -294,7 +298,7 @@ and trusted operator actions remain outside this program's guarantee.
                         ref = json.loads(materials.read(run, 'worker/ledger.json'))['proposal_check']['report']
                         return None if ref is None else proposal_check_program.read_check_product(
                             Path(run) / 'checks', task, report=ref)
-                _, outcome = host.receive(entry['program'], task, root, read, follow=follow)
+                _, outcome = host.receive(entry['program'], task, root, read, follow=follow, **closure)
         return {**outcome, 'investment_request': request, 'original_request': selected['original_request'],
                 'consumption_owner': self.owner}
 

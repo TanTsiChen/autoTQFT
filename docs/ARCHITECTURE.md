@@ -1164,6 +1164,9 @@ completion yields owner attention, while overall wait/pause/completion is explic
 Receiving a selected original remains possible after investment withdrawal;
 first selection requires accepted work. An available interrupted product is not
 a completed return, and an unstarted paused inquiry is not overall completion.
+Program supplies explicit terminal disposition; Host qualifies never-started
+closure under the original lock using its existing context and delivery readers.
+This includes reserved roots and preserves every earlier role in an episode.
 Multiple selected inquiries remain possible. No mechanism selection, native model
 wakeup, scientific evidence store or cluster scheduler is introduced.
 

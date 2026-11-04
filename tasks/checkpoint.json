@@ -219,6 +219,15 @@
       "ending_condition": "Exact repaired source passes the composed regressions, scoped gates, native proposer/owner/successor E2E and source review; publish fixes with explicit validation limits.",
       "next_decision": "Receive independent repaired-head review, then adopt at a useful accepted inquiry without hot-editing running research.",
       "validation": "176 affected tests, common/full-chain gate, implementation-side review and two native E2Es pass. Five real role invocations cover proposer-to-successor receiving and a complete original numerical/comparison/feedback chain with intermediate interruption, withdrawn receiving, explicit renewal and no repeated numerical work. See the implementation report and scoped evidence."
+    },
+    "fullchain_unstarted_closure_659": {
+      "task": "F-UNSTARTED-CLOSURE-659-20261104",
+      "outcome": "Receive explicit terminal closure for reserved originals that never acquired role work.",
+      "reason": "Merged PR650 exposes a reproduced inability to close zero-launch originals; it obstructs owner decisions and search completion.",
+      "boundary": "Program owns terminal disposition; Host checks original context/deliveries under its existing lock. Search completion, authority, NUM methods, PBS and frozen studies are unchanged. Keep PR649 recovery forwarding separately owned.",
+      "ending_condition": "Failing-before composed regressions, affected suites, source review and fresh native E2E pass; publish a focused reviewable repair with limits.",
+      "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests pass without skips. Real-agent and native CLI E2E remain pending.",
+      "next_decision": "Freeze the focused-tested source, qualify the changed closure and original receiving paths, then request independent repaired-head review."
     }
   }
 }

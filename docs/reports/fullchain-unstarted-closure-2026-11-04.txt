@@ -1,0 +1,57 @@
+Reserved-original closure repair — issue #659
+2026-11-04
+
+Base and proposition
+
+Main 43ba1b06b contains merged PR #650 and has the same tree as reviewed 07e0571e9.
+Issue #659 is a real remaining composition defect; #660/#661 are duplicate reports.
+An entry can reserve original_root and then expire or fail startup before any
+role starts. Explicit ending/answering subsequently returns investment_required,
+leaving Search unable to receive closure. Direct Program receiving has the same
+operational refusal. This is not invalid numerical evidence or a PBS defect.
+
+Root cause and repair boundary
+
+Program must reserve identity before launch to preserve original recovery after
+a lost reply. That reservation is not proof of execution. Its earlier shortcut
+only returned terminal disposition when no root was reserved; Host correctly
+refused an unstarted role after withdrawal, and Search correctly refused to count
+that operational refusal as scientific receiving or explicit closure.
+
+Program now supplies its existing ended/answered selection to Host. Terminal
+investment cannot renew. Under the existing original lock, Host validates that
+selection's work/root and checks its existing retained-context readers. For a
+Worker entry, its context remains authoritative. For an episode, both ordinary-
+file roles, their direct deliveries, aggregate reports and proposer-feedback
+context count as prior work. Startup-only attempts do not replace real context.
+When no role work exists and investment is inactive, Host returns the explicit
+terminal disposition without starting a role or resetting operational history.
+
+If any role work exists, original receiving is unchanged. In particular, absent
+comparison context cannot erase a completed NUM role. Known products are checked
+before a fresh authority query, retaining receiving during an authority outage.
+An occupied original lock cannot produce a premature closure. Paused work remains
+nonterminal. Search's completion predicate is unchanged; investment_required,
+expiry, failure and missing current-role context are not general closure rules.
+
+No new persistent state, schema, scheduler, scientific policy or numerical method
+is introduced. This does not adopt or modify frozen scientific studies. The
+separate PR #649 recovery-option forwarding remains its existing responsibility;
+its Host kwargs must be retained when integrating the two call-site changes.
+
+Validation checkpoint
+
+Seven added test methods exercise ten failing-before closure subcases and
+preservation controls. Before repair, ten subcases fail; after repair all seven
+methods pass. All 183 affected Search/Program/invocation/Host tests pass without
+skips. Controls include expired Worker and numerical entries, startup failure
+with/without preparation-only directories, withdrawal between reservation and
+Host entry, an active original lock, paused investment, prior NUM with a missing
+next-role context, lost aggregate receipt publication and a committed Worker
+product received during an authority outage. Original identities and retained
+continuation records remain unchanged; no extra scientific launch closes work.
+
+Implementation-side source review and fresh E2E are in progress. Final publication
+checks and independent review remain open. Earlier PR #650 real-agent evidence
+does not qualify this newly changed closure path by itself. This checkpoint
+records no live-cluster qualification or new scientific discovery.

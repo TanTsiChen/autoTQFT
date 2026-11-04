@@ -260,6 +260,37 @@ class Host:
         return {'status': 'investment_required', 'host': str(root), 'inference_attempted': False,
                 'reason': str(investment_control.InvestmentRequired())}
 
+    def _unstarted_closure(self, root, closed, *, episode=False):
+        """Receive Program's terminal selection while holding the original lock.
+
+        Reservation and startup-only attempts do not prove role entry. Existing
+        context readers and deliveries own that distinction; an episode must
+        account for every role, not just its next unstarted one. No owner policy
+        is inferred here, and existing work always keeps its receiving path.
+        """
+        if closed is None:
+            return None
+        if (not isinstance(closed, dict) or closed.get('status') not in ('ended', 'answered')
+                or self.investment is None or closed.get('work') != self.investment['work']
+                or closed.get('original_root') != str(root.resolve())):
+            raise ValueError('Use the original Program terminal selection for unstarted closure.')
+        hosts = root / 'hosts' if episode else root
+        if worker_context(attempts(hosts, 'feedback' if episode else 'attempt')) is not None:
+            return None
+        if episode:
+            for role in ('numerical', 'comparison'):
+                previous = attempts(hosts, role)
+                if ((root / (role + '-report.json')).exists()
+                        or any((run / 'delivered.json').exists() for run in previous)
+                        or file_context(previous) is not None):
+                    return None
+        # Known work above remains readable even when authority is unavailable.
+        # For a never-started entry, confirm withdrawal before receiving closure.
+        if self.investment_active():
+            raise ValueError('Active investment cannot close as an unstarted original.')
+        return {'status': closed['status'], 'host': str(root), 'inference_attempted': False,
+                'reason': 'The owner explicitly closed this original before any retained role work.'}
+
     def inherit_allocation(self, previous):
         self.time_allocation = research_invocation.inherit_allocation(previous, self.time_allocation)
 
@@ -657,7 +688,8 @@ class Host:
             lambda: read(run), self.review_seconds)
         return result, disposition
 
-    def receive(self, program, task, root, read, *, follow=True, retry_inference=False, prompt=''):
+    def receive(self, program, task, root, read, *, follow=True, retry_inference=False, prompt='',
+                closed_original=None):
         """Receive one Worker role using the existing bounded invocation supervisor.
 
         Attempts are operational history, not new scientific rounds. Only the
@@ -677,6 +709,9 @@ class Host:
                 return None, {'status': 'host_active', 'host': str(root)}
             self.bind_investment(root)
             self.bind_allocation(root)
+            closure = self._unstarted_closure(root, closed_original)
+            if closure is not None:
+                return None, closure
             previous_fd, self._lock_fd = self._lock_fd, descriptor
             try:
                 outcome = research_invocation.supervise(step, root / 'continuation.json',
@@ -686,7 +721,7 @@ class Host:
             finally:
                 self._lock_fd = previous_fd
 
-    def episode(self, root, *, follow=True, retry_inference=False):
+    def episode(self, root, *, follow=True, retry_inference=False, closed_original=None):
         """Follow one research episode, or explicitly hand re-entry to a caller.
 
         The host's attention timer never stops computation or decides science.
@@ -700,6 +735,9 @@ class Host:
                 return {'status': 'host_active', 'episode': str(root)}
             self.bind_investment(root)
             self.bind_allocation(root)
+            closure = self._unstarted_closure(root, closed_original, episode=True)
+            if closure is not None:
+                return {**closure, 'episode': str(root)}
             self._lock_fd = descriptor
             try:
                 return research_invocation.supervise(lambda: self._episode(root),

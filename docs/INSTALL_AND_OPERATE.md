@@ -4141,8 +4141,15 @@ episode feedback (`feedback_ready`), or an explicit unstarted inquiry closure
 complete. After ending or renewing it in Program, select the same entry again
 to receive that changed disposition or execute the renewed original; an old
 pause token cannot stand in for the new return. Explicitly ending unstarted
-work permits closure without forcing a scientific calculation. Candidate failure,
-`stop`, delivery,
+work permits closure without forcing a scientific calculation.
+`original_root` is a reservation, not proof that a role started. If expiry or
+startup failure left only preparation, Program supplies its explicit terminal
+selection and Host receives closure under the existing original lock. Worker
+context and all episode roles, direct deliveries and aggregate reports are checked;
+an unstarted next role cannot erase earlier work. A paused inquiry still needs
+an owner decision, and a retained context or product keeps its original receiving
+path. This neither renews investment nor discards retry/allocation history.
+Candidate failure, `stop`, delivery,
 allocation expiry and an operator model's final answer never imply completion.
 An expired result retains its original episode and retry context. The lifecycle
 does not select new science, wake a native model session or prove search yield.

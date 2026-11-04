@@ -908,6 +908,18 @@ def local_second_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes=320*
                                       runtime_bytes=runtime_bytes, energy=False)
 
 
+def product_matrix_elements_requirements(bra, mpo, ket, insertions, *, runtime_bytes=320*2**20):
+    """Estimate one mps_moments.product_matrix_elements call.
+
+    Use the selected native insertions, actual bra/ket charge layouts, and the
+    same complete MPO. This shares the moment contraction's metadata planning;
+    insertions need not sum to H. Include other caller-retained states or work
+    separately. No transformed test MPS or full-variance workspace is reserved.
+    """
+    return _local_moment_requirements(bra, mpo, ket, insertions,
+                                      runtime_bytes=runtime_bytes, energy=False)
+
+
 def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
     layout = _source(bra)
     shared = bra is ket or (isinstance(bra, (str, Path)) and isinstance(ket, (str, Path))

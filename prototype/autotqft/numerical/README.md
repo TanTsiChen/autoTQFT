@@ -127,6 +127,7 @@ Do not reconstruct an absent full spectrum from a smaller saved state window.
 | Native state storage, overlap, regional entropy and cut preparation | `mps` |
 | Optional lower-workspace centered MPS energy variance, using complete native Hamiltonian terms | `mps_moments.variance` |
 | Raw centered second-moment matrix element between original native MPS, without constructing their coherent sum | `mps_moments.second_moment` |
+| Selected local-product matrix elements, sharing the complete shifted-H environment | `mps_moments.product_matrix_elements` |
 | Shared ordinary-translation orbits, explicit momentum blocks and physical expansion/compression | `Hamiltonian.translations(...).sector(momenta)` |
 | One explicit standard Hermitian solve, optional retained initial columns and caller-requested native checkpoint return | `ed.solve` |
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
@@ -141,6 +142,7 @@ Do not reconstruct an absent full spectrum from a smaller saved state window.
 | Requirements for one selected native entropy, reorder or MES operation | `mps_memory.entropy_requirements`, `mps_memory.reorder_requirements`, `mps_memory.mes_requirements` |
 | Requirements for the explicitly selected local-product variance route | `mps_memory.local_variance_requirements` |
 | Requirements for one selected two-MPS local-product second moment | `mps_memory.local_second_moment_requirements` |
+| Requirements for selected local-product matrix elements in one shared H environment | `mps_memory.product_matrix_elements_requirements` |
 | Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
 | Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
 | ED entropy minimization in an explicit span/cut: default `n=2`, optional von Neumann `n=1`, raw overlaps and convergence diagnostics | `mes.minimize_entropy` |

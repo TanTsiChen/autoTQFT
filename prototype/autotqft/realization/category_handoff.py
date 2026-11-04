@@ -214,8 +214,9 @@ def select_category(*, category_run=None, validation=None, category_root=None):
 
 def prepare_category_run_task(output, *, run_root, validation, brief, profile=None,
                               resources=(), interpretation=None, allow_uninterpreted=False,
-                              interpretation_witness=None, interpretation_seconds=None):
-    """Prepare one selected category with only an explicitly requested interpretation.
+                              interpretation_witness=None, interpretation_seconds=None,
+                              qualify=False, qualification_seconds=None):
+    """Prepare one category with explicitly requested interpretation/qualification.
 
     Omission preserves complete category input without assigning a physical
     scope. Other outcomes remain in the original run.
@@ -234,6 +235,7 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=No
             interpretation_profile=profile,
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
             interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
+            qualify=qualify, qualification_seconds=qualification_seconds,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),
                        *resources])
     except InterpretationUnavailable as exc:
@@ -253,6 +255,8 @@ def main(argv=None):
     prepare.add_argument("--brief", required=True)
     prepare.add_argument("--output", required=True)
     prepare.add_argument("--profile", help="Explicit mathematical interpretation scope; omitted means no interpretation.")
+    prepare.add_argument('--qualify', action='store_true', help='Explicit category-level qualification, separate from a chosen interpretation profile.')
+    prepare.add_argument('--qualification-seconds', type=float)
     prepare.add_argument("--interpretation", help="Supplied, independently scoped physical interpretation of this exact category.")
     prepare.add_argument("--interpretation-witness", help="Exact JSON metric/twists for the supplied matrix profile.")
     prepare.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")
@@ -267,7 +271,8 @@ def main(argv=None):
                                                profile=args.profile, interpretation=args.interpretation,
                                                interpretation_witness=args.interpretation_witness,
                                                interpretation_seconds=args.interpretation_seconds,
-                                               allow_uninterpreted=args.allow_uninterpreted)
+                                               allow_uninterpreted=args.allow_uninterpreted,
+                                               qualify=args.qualify, qualification_seconds=args.qualification_seconds)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(result), end="")

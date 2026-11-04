@@ -1024,7 +1024,7 @@ def _local_moment_requirements(bra, mpo, ket, terms, *, runtime_bytes, energy):
                 next_shift, next_dtype = shift, working_dtype
                 if name is not None:
                     operator = mpo.sites[i].get_op(name)
-                    require_double_dtype(operator.dtype, 'Native Hamiltonian local operator estimate')
+                    require_double_dtype(operator.dtype, 'Native local-product operator estimate')
                     next_shift = _add(shift,tuple(map(int,operator.qtotal)),mod)
                     next_dtype = np.result_type(working_dtype,operator.dtype)
                     dtype = np.result_type(dtype,next_dtype)

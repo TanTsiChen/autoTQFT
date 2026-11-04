@@ -52,6 +52,7 @@ docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-s
 harness/benchmarks/numerical/literature_assets.py,claim-scoped
 harness/benchmarks/numerical/literature_assets_test.py,claim-scoped
 harness/benchmarks/numerical/mps_moment_comparison.py,claim-scoped
+harness/benchmarks/numerical/mps_products_comparison.py,claim-scoped
 harness/benchmarks/numerical/nonbinary_action_comparison.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped

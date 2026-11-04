@@ -227,7 +227,7 @@ def _measure(bra, mpo, ket, terms, *, shift, observer, elementwise=False):
     require_double_dtype(mpo.dtype, 'Hamiltonian MPO')
     roots, scalars, sites, support = product_prefixes(terms, ket.L)
     for name, i in {(name, i) for term in terms.terms for name, i in term}:
-        require_double_dtype(mpo.sites[i].get_op(name).dtype, 'Native Hamiltonian local operator')
+        require_double_dtype(mpo.sites[i].get_op(name).dtype, 'Native local-product operator')
 
     started, failures = time.monotonic(), 0
     normalized = shift is None

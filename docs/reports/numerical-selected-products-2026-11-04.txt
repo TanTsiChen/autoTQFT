@@ -1,0 +1,162 @@
+Finite-MPS state-quality research and selected-product contractions
+2026-11-04
+
+Scope and decision
+
+Issue #622 owns evidence-driven numerical effort and preparation quality.
+This work receives actual H47/H36 decisions and adds one optional mathematical
+operation. It does not prescribe another preparation ladder, make variance
+mandatory, change accuracy defaults or alter an accepted research question.
+NUM chooses a useful calculation; full-chain owns further candidate investment.
+Original researchers, jobs, states and reports remain unchanged.
+
+Trajectory findings
+
+H47's completed 6x6 preparation did not qualify an unrestricted low manifold.
+The 24 prepared endpoints had native_sweep_stable=false. The N15 pair's Ritz
+splitting was 0.00380828, while complete-H residuals were about 0.280/0.308;
+N16 gave 0.0027546 with residuals 0.428/0.443. The researcher retained these
+limitations and did not turn close variational energies into topological GSD.
+Several short refinements and an explicit early stop remain evidence about
+optimization/cost choice, not a reproduced engine cap or false-convergence bug.
+The earlier conditional 4x4 observations remain separate. Final original
+report SHA-256:
+8058f39d1b43a7ede4fc2bfd178a2351e9accfea05982df6613fa427b99d322e.
+
+H36's two complete chi64 variance passes took approximately 122355 seconds
+in total. The lambda=4 pass took 61243.84 seconds; 122350.19 seconds recorded
+with the lambda=32 result is cumulative, not another independent 34-hour pass.
+They measured the unchanged full Hamiltonian over 13754 terms:
+
+  lambda    energy             full variance       residual norm
+  4         81.2760897621       211.8555756202       14.5553
+  32        91.2573164001       198.6060999230       14.0928
+
+These are old-state accuracy findings, not errors assigned to later chi128
+states. The researcher subsequently developed selected full-H residual
+witnesses instead of repeating the complete contraction at every checkpoint.
+That is useful existing autonomous behavior. Sixteen Hermitian one-/two-site
+test products give a residual projection lower bound; the original research
+checks its Gram conditioning and explicitly refuses to use a small lower
+bound as an eigenstate certificate. Its baseline projection captures only
+about 0.645 percent of the known variance, demonstrating why no universal
+calibration or replacement of the full residual is justified.
+
+The separate NASS study supplies a cost counterexample: one complete grouped
+state variance took 158.332 seconds. It does not follow from H36 that all full
+variance calculations should be avoided. The latest observed researcher also
+inspected native local-iteration counts and selected a same-cap continuation
+to examine local-solver accuracy. That result is pending; changed iteration
+and reorthogonalization settings do not isolate a single causal parameter.
+
+Implementation boundary
+
+The original selected-witness method copied each MPS, applied local operators
+with native zero-cutoff canonicalization, and constructed a separate native
+Hamiltonian environment for every test ray. TeNPy 1.1.1 does not expose a
+single insertion operation on MPOEnvironment for these ordered O_j H products.
+Its ordinary expectation_value_terms_sum builds the supplied operator's MPO;
+it does not insert those terms into the environment's existing Hamiltonian.
+
+mps_moments.product_matrix_elements now exposes the existing exact local-product
+contraction. It returns coefficient_j * <bra|O_j (H-shift)|ket> in caller order,
+including stored norms and tensor phases. It shares the full H environment and
+identical product prefixes without constructing transformed MPS, H|ket>, a
+dense state, a double-MPO environment or a new eigensolver. There is no
+truncation or implicit adjoint. Callers supply prepared native states, the
+complete physical MPO, and ordered native insertions with explicit JW strings.
+The existing full variance and second-moment operations retain their meanings.
+
+mps_memory.product_matrix_elements_requirements reuses their metadata planner
+for the actual selected insertions and both charge layouts. Cached environments
+can increase memory relative to sequential fresh contractions. The estimate
+includes that storage; completed solves and unselected measurements are not
+reserved. Planning performs no amplitude read or contraction.
+
+The operation returns components, not a residual norm or a pass/fail label.
+Test-vector choice, Gram construction, numerical conditioning and physical
+interpretation remain scientific research. A two-spin adverse control has a
+zero selected component but full variance one. No small-component certificate,
+default witness set or native-variance replacement is introduced.
+
+Focused qualification
+
+Sixty affected tests pass, covering full-moment regressions, independent
+Kronecker references for bosons/fermions, explicit JW signs, non-Hermitian
+insertions, different charges, stored norms and phases, constants, duplicate
+terms and order. Native allocations and retained-input metadata checks pass.
+Serial success and failure paths release environments with cyclic garbage
+collection disabled. The public common/numerical development gates also pass.
+These are operation-level controls, not autonomous research/release acceptance.
+
+Complete-call transfer comparison
+
+harness/benchmarks/numerical/mps_products_comparison.py uses actual interacting
+catalogue Hamiltonians, represented random complex sector rays and sixteen
+selected local products. State preparation is outside the compared operation.
+Both measurements use that same prepared ray and complete H; neither truncates.
+Three timed calls alternate ordering; medians below are seconds, one thread.
+Traced allocation measurements are separate calls, not process RSS.
+
+  input    actual chi   native     shared     ratio   maximum absolute difference
+  210      32           0.485485   0.069294   7.006   3.58e-17
+  210      128          0.828269   0.130410   6.351   2.40e-16
+  210      512          1.989822   0.313518   6.347   7.28e-16
+  103      32           0.540670   0.079672   6.786   1.25e-16
+  103      128          0.815085   0.145277   5.611   5.42e-16
+  103      176          0.962129   0.175905   5.470   6.91e-16
+
+Input 210 is the 18-spin 2x3 kagome geometry at population nine; input 103 is
+the 18-site 3x3 honeycomb hard-core-boson geometry at population six. These
+selected sectors are contraction controls, not claims about catalogue phases.
+The latter ray's actual largest Schmidt bond is 176 at requested cap 512.
+At chi512 for 210, traced transient payload was 60.91 MiB native versus
+103.64 MiB shared; the selected operation's estimate was 207.26 MiB including
+resident arrays and size-dependent spare capacity, with runtime_bytes=0 for
+this allocation comparison. Faster execution is not lower memory in every case.
+No speedup for a whole DMRG research episode is inferred.
+
+Reproduce with the qualified environment, PYTHONPATH=prototype and one thread
+set before importing numerical libraries:
+
+  python harness/benchmarks/numerical/mps_products_comparison.py 210 comparison-210.jsonl
+  python harness/benchmarks/numerical/mps_products_comparison.py 103 comparison-103.jsonl
+
+Retained physical input and remaining qualification
+
+An independent PBS comparison completed on the original H36 lambda=4 chi64
+state, full native MPO and the researcher's sixteen physical test products.
+The numerical implementation is frozen at 4aef01a582e014115a449dc7eb6c59fe9b2971f0.
+Its compared routes run in separate processes with MKL and four threads.
+The driver SHA-256 is
+c547ad30680dc38b52ad31ec03d4ebb62aba33e03da4b0938aa60ff42b18b111.
+Inputs are read-only; only small new comparison records are written.
+Both routes returned all sixteen complex elements. Maximum absolute difference
+is 5.6884907634e-14; input tensor/norm signatures are unchanged. The original
+energy is 81.27608976211661, the largest MPS bond is 64 and the MPO bond is 1397.
+The following are one complete call per route, not repeated timing medians:
+
+  route                         call seconds    process peak bytes
+  native transformed test rays  260.26535       5974921216
+  shared local products          49.30261       7021178880
+
+The matched call is 5.279 times faster, with about 1.05 GB more peak memory.
+The selected-operation estimate, including its 512 MiB runtime allowance, is
+9486237272 bytes; its metadata planning takes about 0.066 seconds. The 365-second
+combined command includes both fresh-process loads, common energy/planning
+work and both measured routes, and exits zero. Per-process peaks are native
+getrusage high-water RSS; they are distinct from PBS's sampled aggregate RSS.
+The scientific inputs were not copied or rewritten. This is a measurement
+comparison, not a speed comparison with the different complete-variance task
+and not a measured improvement of a whole research episode.
+
+Later source changes only generalize two operator-error labels and add the
+bounded benchmark, status and this report; numerical contraction and planning
+arithmetic remain those of the frozen compute source.
+
+Actual role adoption and effect on useful scientific decisions remain open.
+Do not inject this tool or a desired choice into running H36/H47/NASS contexts.
+Next qualification should receive a separate appropriate consumer, preserving
+the freedom to use native variance, components, another diagnostic or no
+measurement. H47 preparation and testset release #136 remain separate open
+capabilities; neither is closed by an exact faster contraction.

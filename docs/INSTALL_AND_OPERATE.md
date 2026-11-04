@@ -4055,6 +4055,85 @@ research is not hot-edited, restarted or rerun for this acceptance. The
 [implementation report](reports/fullchain-external-investment-2026-11-03.txt)
 separates control tests and historical-record replay from actual adoption.
 
+#### Continuing-search receiving
+
+For an explicitly continuing assignment, the trusted consumption owner can add
+`research_search.Search` to its existing Program. It stores its position in the
+same protected database; do not expose either API, state or CLI to research
+roles. Existing programs are not automatically adopted. Configure the scientific
+objective, owner, account/runtime and resource choices locally; the receiving
+semantics do not depend on a particular model or deployment.
+
+```python
+from autotqft.realization.research_search import Search
+
+search = Search.create(program)  # Once; use Search(program) on restart.
+position = search.status()
+# request_id is an original already accepted using Program.accept(...).
+position = search.advance(host_for, decision={
+    "revision": position["revision"],
+    "requests": [request_id],
+    "reason": "Investigate the accepted mechanism's unresolved finite premise.",
+})
+```
+
+`host_for(request_id)` supplies the existing trusted Host configuration for that
+original. `advance` commits the decision before entering Program/Host and runs
+the explicitly selected entries; `follow=False` returns at the existing caller's
+next receiving boundary. `run(request_id, host, follow=...)` permits independent
+selected entries to progress concurrently without adding a scheduler. There is
+no fixed branch count, new resource reservation or additional numerical method
+approval. Root/model/job completion remains with its existing owner.
+
+An inquiry return yields `search_decision_required` with original `returns` and
+their exact tokens. The consumption owner reads the scientific originals, may
+dispose of the old inquiry through Program, and accepts any new scope there.
+It then supplies those received tokens and the accepted successor requests to
+`advance`. Selection alone is not execution: `dispatch_intent_at` records the
+committed handoff to dispatch; the original Host/C receipts establish actual
+inference and computation. After a lost reply or receiving publication, reopen
+`Search(program)` and call `advance(host_for)` without another decision. The
+existing selected original is recovered; neither acceptance nor clocks reset.
+The revision serializes owner decisions and each received token identifies an
+exact return. Unrelated background results remain pending without invalidating
+an independent selection. Do not replay an old decision with a new revision to
+bypass a conflicting owner choice or acknowledge a changed return.
+
+The trusted CLI exposes the same steps:
+
+```sh
+python -m autotqft.realization.research_search --root "$control_dir" create
+python -m autotqft.realization.research_search --root "$control_dir" status
+python -m autotqft.realization.research_search --root "$control_dir" decide \
+  --revision "$received_revision" --request "$accepted_request" \
+  --reason "$selection_reason"
+python -m autotqft.realization.research_search --root "$control_dir" run \
+  "$accepted_request" --once
+```
+
+For numerical entries supply the existing `--runtime`, `--comparison-runtime`
+and explicit `--time-allocation` when appropriate. Omitting the request from
+`run` advances the persisted selected entries. The Python entry forwards explicit
+Program dispatch options unchanged; it does not invent retry or deadline renewal.
+
+The owner can explicitly select `waiting` with a finite future `review_at`, or
+`paused`. This defers new search entries without withdrawing already admitted
+inquiries or cancelling jobs. Use Program disposition for the latter authority
+decision and the original scientific owner for job control. A dispatch intent
+committed before a search pause remains recoverable; a queued successor cannot
+start after that pause. Wait expiry returns responsibility to the owner and is
+not permission to run. Unknown/unavailable owners leave the decision durable;
+unrelated already selected work can still progress while another return is due.
+
+Only an explicit `complete` decision ends the search, after selected returns are
+received and no original remains incomplete. Candidate failure, `stop`, delivery,
+allocation expiry and an operator model's final answer never imply completion.
+An expired result retains its original episode and retry context. The lifecycle
+does not select new science, wake a native model session or prove search yield.
+The owner must consume pending decisions and execute useful selections; integration
+qualification needs actual follow-through, not just an active client or written
+suggestion. Adopt at a new accepted boundary without editing frozen studies.
+
 #### Research time allocation
 
 Select `research_host --time-allocation <operator-allocation.json>` or

@@ -1,0 +1,88 @@
+Continuing-search receiving and owner-selected follow-through — 2026-11-04
+
+Problem and ownership
+
+On the accepted main baseline 5ed93f5ed, Program/Host preserves inquiry authority
+and original execution. It has no persistent position for the larger continuing
+search. A stopped or delivered candidate can end an operator turn even though
+its search assignment remains open. Local instructions to choose another useful
+mechanism do not establish generic execution/receiving behavior.
+
+This increment belongs to #553. #626 retains protected dispatch, restricted-role
+deployment and authority qualification; its separate recovery-option change is
+not copied here. Mathematical targets, numerical methods and shared PBS remain
+with their existing owners. The new source does not alter running frozen work.
+
+Design and implemented path
+
+realization.research_search.Search is an optional owner-only receiver in the
+existing Program database. It retains selected originals, original outcomes,
+exact received-return tokens and explicit overall search decisions. It does not
+accept investment: requests must already be accepted by Program. Scientific
+roles do not receive control state or a new tool granting successor authority.
+
+The owner can receive a candidate stop and call advance with a different already
+accepted inquiry. Selection commits before Program/Host dispatch; the latter
+owns inference, operational waits, time allocation, original jobs and recovery.
+A lost response/publication recovers that same entry. The saved dispatch intent
+is not represented as observed inference or computation; those retain their
+original Host/C receipts.
+
+Several explicitly selected inquiries can progress, including concurrent run
+calls. No fixed branch count, scientific priority function, resource scheduler,
+all-peer monitor or native model wakeup is added. Only owner choices increment
+the decision revision; unrelated background returns remain pending rather than
+invalidating an independent choice. Exact tokens prevent acknowledging a changed
+selected result, and concurrent owner choices cannot overwrite one another.
+
+Overall waiting/pausing defers new search entries. A dispatch committed before
+that choice remains an original; existing inquiry authority and jobs are not
+retroactively cancelled. Program disposition and original scientific job owners
+retain that responsibility. Waiting requires a finite owner review time; expiry
+returns a decision boundary, not permission. Completion is explicit and refused
+while a selected original/return remains incomplete. Allocation-expiry results
+retain their entire episode/retry context. No phase verdict follows from any
+investment or operational disposition.
+
+Validation and implementation-side review
+
+The receiving controls use actual Program, Host, Worker and public role product
+readers, with scripted role choices. They cover a public lattice-proposal stop,
+an accepted independent successor that actually enters, original receiving after
+lost publication, concurrent owner/entry controls, aliases, withdrawn authority,
+pause/dispatch interleaving, pending episodes, explicit completion, and the
+operator CLI. These establish transport/control consequences, not autonomous
+mechanism selection or a physical topological-order result.
+
+Implementation-side review tightened two boundaries before publication:
+- an incomplete original hidden under allocation expiry cannot be acknowledged
+  away into search completion;
+- unrelated returned inquiries do not cause global decision-version churn or
+  require the owner to reread all other progress before an independent choice.
+
+An initial wider native preflight control failed because the test environment
+omitted the required Python/work settings. After preparing the existing compiled
+launcher and setting those documented variables, all three role subcases pass.
+A new test fixture initially omitted required proposer sources; the fixture now
+uses the actual valid public stop contract. Neither setup correction changes
+production Host, Worker, native adapter or numerical code.
+
+Final source validation passes 170 affected Search/Program/invocation/Host tests,
+including 15 new continuing-search controls; the selected full-chain gate passes
+114 tests. The existing TypeScript launcher builds, source lifecycle inventory
+and diff checks pass. Publication-hook validation is reported with the PR.
+Independent exact-head review and useful
+real owner adoption are not claimed by these scripted controls. Local search
+trajectories already contain useful mechanism replacements, but they run their
+original source and are not evidence of adopting this increment.
+
+Remaining acceptance
+
+Use a subsequent useful owner-selected boundary to receive original evidence,
+choose the next contribution-bearing question and execute it through this entry.
+Keep result/decision/actual-entry times and human involvement distinct. A pending
+owner is explicit; this module cannot compel an unavailable human or native agent
+to reason. It preserves the open obligation and executes accepted selections,
+rather than inventing an automatic research policy. #553 remains open for this
+actual adoption and sustained useful research; #626 deployment qualification and
+the independent scientific release obligations remain separate.

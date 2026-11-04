@@ -395,6 +395,15 @@ the corrected source, numerical co-review, controller deployment and useful
 actual adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
+The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
+under #553 keeps selected originals, returned inquiries and owner decisions in
+the protected Program. A candidate stop returns responsibility to the owner;
+an accepted successor selection persists before actual Program/Host entry.
+Recovery, concurrency, explicit overall wait/pause/completion and original episode
+identity have composed controls. The [implementation report](docs/reports/fullchain-continuing-search-2026-11-04.txt)
+separates these tests from pending independent review and useful actual adoption.
+No frozen search, numerical method, PBS policy or native model supervisor changes.
+
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and
 ordinary command path. Original start/deadline history survives continuation;

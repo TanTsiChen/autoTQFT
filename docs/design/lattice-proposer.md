@@ -213,6 +213,27 @@ fixed size ladder, forced route switch or reduction in release evidence follows.
 The [operating procedure](../INSTALL_AND_OPERATE.md#research-time-allocation)
 defines adoption and recovery; this capability does not change frozen searches.
 
+For a continuing search, receiving or stopping one inquiry returns investment
+to its consumption owner; it does not complete the broader assignment. The
+optional `realization.research_search.Search` retains selected original requests,
+their returns and the owner's next decision in the existing protected Program.
+The owner may accept a different mechanism, another candidate, useful parallel
+work, or an explicit wait/pause. A completed search requires its own decision.
+The return's physical evidence and the inquiry's investment disposition retain
+their original meanings.
+
+This receiving position is separate from investment authority: selecting a next
+entry requires already accepted Program work. Researchers cannot write either
+control state. A changed model needs its own applicable checks and question;
+renaming an original, a role's `stop`, waiting, or allocation expiry grants no
+new scope. NUM keeps its methods and accuracy choices within the accepted
+question. The [continuing-search entry](../INSTALL_AND_OPERATE.md#continuing-search-receiving)
+commits owner selection before actual dispatch and recovers the original after
+an interrupted return. It does not choose mechanisms, wake native model sessions,
+schedule cluster jobs or require a fixed number of alternatives. The responsible
+human or agent must consume a pending decision and execute the selected entry;
+recording a plan alone is not follow-through or search completion.
+
 Analytical construction and independent checks can themselves be costly.
 Resource cost does not change their scientific role: exact rank or root
 calculations are not automatically blind numerical studies. Select methods,

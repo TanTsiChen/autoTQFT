@@ -72,9 +72,9 @@ native work or changing proof bytes. Original prediction hashes are
 034e46702e9b014629d9f0c310f686d38d4b6082fb425f61fc48384ae68055b7 and
 97cc38e720942369cf89cbe34878fa98b3fffa4c4d42cc7e10ab9fdce7a806be.
 
-Independent review
-and theory semantic co-review remain required before publication; they have not
-been supplied by the implementation session's own audit.
+The completed consumer increment can be published as a draft for review.
+Independent exact-byte review and theory semantic co-review remain required
+before merge and acceptance; the implementation session's audit supplies neither.
 
 Theory co-review should check branch subjects, unitary eligibility, the exact
 closed-surface dimension read view, label/vacuum association and full-versus-

@@ -37,7 +37,7 @@ support finite quantity comparison with an explicit branch. Center, nonunitary
 and fermionic subjects retain their own meanings and limitations. Blind numerical
 inputs and original category proofs are unchanged. The
 [receiving record](docs/reports/fullchain-topological-qualification-receiving-2026-11-04.txt)
-separates local validation from pending independent/theory review and publication.
+separates interface validation from pending independent/theory review and acceptance.
 See the [implementation and handoff report](docs/reports/theory-topological-qualification-2026-11-03.md)
 for the mathematical producer's test scope and remaining scientific limits.
 

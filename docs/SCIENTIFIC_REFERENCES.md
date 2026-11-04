@@ -9,13 +9,21 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Kitaev_Preskill_vacuum_disk_entropy@arxiv_hep_th_0510092v2`
+
+- **Source:** Alexei Kitaev and John Preskill, [*Topological entanglement entropy*](https://arxiv.org/pdf/hep-th/0510092v2).
+- **Pin:** arXiv:hep-th/0510092v2, inspected 2026-11-04.
+- **Locator:** equations (1)--(3), the following odd-denominator Laughlin example, and the large-region assumptions on page 1.
+- **Repository role:** conditional vacuum-disk entropy offset gamma=ln(D). The state-sum branch uses D of the Drinfeld center. For the unitary super-modular branch, combining this formula with the local-fermion identification in the Bruillard et al. reference gives D from one representative per fermion orbit; this is a stated physical-sector convention, not a spin-extension construction.
+- **Applicability:** ordinary spatial von Neumann entropy of a gapped unitary vacuum, with controlled boundary corrections and region/complement scales larger than the correlation length. No extra fermion-parity projection, symmetry-resolved entropy, finite-size entropy prediction, nonunitary entropy, or phase identification follows.
+
 ### `Bruillard_et_al_super_modular@arxiv_1603_09294v3`
 
 - **Source:** Paul Bruillard, Cesar Galindo, Tobias Hagge, Siu-Hung Ng, Julia Yael Plavnik, Eric C. Rowell and Zhenghan Wang, [*Fermionic Modular Categories and the 16-fold Way*](https://arxiv.org/abs/1603.09294v3).
 - **Pin:** arXiv:1603.09294v3, inspected 2026-10-07.
 - **Locator:** Section 2.4, Proposition 2.5 and Theorem 2.6 (fermion-orbit normalization and fusion data), Section 2.5 (S and squared T); Definition 3.1 and its immediately following nonunitary distinction; Section 3.1, Theorem 3.5 and its proof (super-modular block S/T and free pairing); Section 2 and Sections 3.3–3.4 distinguish spin modular categories, super-modular categories and their modular extensions.
-- **Repository role:** the pointed interpretation checks a positive unitary ribbon presentation whose complete transparent center is exactly sVec, then derives fermion orbits, reduced S and squared twists. The category-level qualification also reports the full ribbon data and fermion action for nonpointed inputs, with unitarity as a separate proven/unknown/refuted axis. The original object list and twists remain separate from quotient data; neither result selects a spin extension.
-- **Applicability:** complete exact N/F/R coherence is an upstream prerequisite; identity-metric unitarity, balancing, dual twists, the entire monodromy kernel, order-two fermion with twist -1, free pairing, orbit independence and reduced S relations are checked exactly. The pointed bicharacter and unitary S prove the quotient fusion character identity locally. The implementation uses conjugate monodromy and normalizes reduced S by sqrt(full rank/2). It does not construct a modular extension, identify a microscopic phase, prove general super-fusion coherence or supply spin-sector state spaces, central charge, TEE or an invertible-sector choice.
+- **Repository role:** the pointed interpretation and general category-level qualification derive reduced S and squared twists while preserving the full ribbon data, original labels and local fermion. The general path checks orbit fusion coefficients without a pointedness or multiplicity restriction. Neither selects a spin extension.
+- **Applicability:** complete N/F/R, compatible ribbon and center sVec are upstream prerequisites. Free pairing, opposite twists, equal dimensions, orbit-independent S, exact reduced duality and complete fusion characters are checked. Reduced S is sqrt(2) times the parent-normalized S block; positivity/unitarity remain explicit separate premises. Quotient fusion numbers are not complete category data. No spin-sector state spaces, central charge or invertible-sector choice follows. Conditional entropy uses the separate vacuum-disk reference and explicitly identifies the local fermion with the vacuum.
 
 ### `Python_FLINT_certified_balls@0.9.0`
 

@@ -189,6 +189,10 @@ class NativeQualificationTest(unittest.TestCase):
                 self.assertEqual(branch["data"]["closed_surface_dimensions"],
                                  [{"rat":[n,1]} for n in (1,6,45,405)])
                 self.assertEqual(len(branch["data"]["normalized_S"]),6)
+                self.assertEqual(branch["data"]["topological_entanglement_entropy"]["gamma_nats"],
+                                 {"log_base":"e","argument":branch["data"]["total_quantum_dimension"]})
+                self.assertIsNone(branch["data"]["absolute_chiral_central_charge"])
+                self.assertEqual(len(branch["data"]["topological_spins_mod_1"]),6)
                 self.assertEqual(before,{p.name:p.read_bytes() for p in root.iterdir() if p.is_file()})
                 results.append(result)
         self.assertNotEqual(results[0]["complete_presentation_reference"],results[1]["complete_presentation_reference"])
@@ -206,6 +210,9 @@ class NativeQualificationTest(unittest.TestCase):
             root = Path(temporary)
             RECORD.retain(check(spec),root/RECORD.FILE)
             result = tqft.qualify(root,seconds=180)
+            factor = root/"factor"; factor.mkdir()
+            RECORD.retain(check(fibonacci_presentation()),factor/RECORD.FILE)
+            reference = tqft.qualify(factor,seconds=180)
         self.assertEqual(result["status"],"evaluated",result)
         self.assertTrue(result["unitarizable"]["value"])
         self.assertEqual(result["interpretations"]["bosonic_modular"]["status"],"DISPROVED")
@@ -215,6 +222,117 @@ class NativeQualificationTest(unittest.TestCase):
         self.assertEqual(len(branch["data"]["normalized_premodular_S"]),4)
         self.assertEqual(branch["data"]["spin_TQFT"],"not_selected")
         self.assertNotIn("closed_surface_dimensions",branch["data"])
+        self.assertNotIn("chiral_central_charge_mod_8",branch["data"])
+        reduced = branch["data"]["reduced"]
+        self.assertEqual(len(reduced["representatives"]),2)
+        self.assertEqual(reduced["checks"]["Verlinde_coefficients"],8)
+        self.assertTrue(reduced["checks"]["S_unitarity"])
+        self.assertEqual(branch["data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"],
+                         reduced["total_quantum_dimension"])
+        # Independent modular factor, not agreement with a second copy of
+        # the new orbit formula. Full product data remain unquotiented.
+        modular = reference["interpretations"]["bosonic_modular"]["data"]
+        self.assertEqual(reduced["normalized_S"],modular["normalized_S"])
+        self.assertEqual(reduced["quantum_dimensions"],modular["quantum_dimensions"])
+        self.assertEqual(reduced["total_quantum_dimension"],modular["total_quantum_dimension"])
+
+    def test_pointed_orbits_agree_with_existing_independent_interpreter(self):
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization.tqft_interpretation import interpret_category_input
+        from autotqft.verification.tqft import FERMIONIC_POINTED_PROFILE
+        from autotqft.realization.tqft_interpretation_test import cyclic_sixth_root_presentation
+
+        spec = cyclic_sixth_root_presentation(n=6,k=1)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(spec),root/RECORD.FILE)
+            before = (root/RECORD.FILE).read_bytes()
+            old = interpret_category_input(export_category_input(root),profile=FERMIONIC_POINTED_PROFILE)
+            result = tqft.qualify(root,seconds=180)
+            self.assertEqual((root/RECORD.FILE).read_bytes(),before)
+        self.assertEqual(old["status"],"interpreted",old)
+        data = result["interpretations"]["fermionic_anyon"]["data"]
+        self.assertEqual(data["fermion_pairs"],old["derived_data"]["fermion_pairs"])
+        for key in ("representatives","duals","quantum_dimensions","total_quantum_dimension",
+                    "normalized_S","twist_squares","vacuum_index"):
+            self.assertEqual(data["reduced"][key],old["derived_data"]["reduced"][key],key)
+
+    def test_nonunitary_input_does_not_force_a_fermion_compatible_ribbon_or_entropy(self):
+        from autotqft.completion.deligne import product_spec
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+
+        # The same exact Yang-Lee Galois control used by native qualification;
+        # tensor sVec, then verify the whole new N/F/R before interpretation.
+        nonunitary = fibonacci_presentation()
+        for key,index in (("tau|tau|tau|tau|1|1",1),("tau|tau|tau|tau|tau|tau",2),
+                          ("tau|tau|tau|tau|1|tau",3),("tau|tau|tau|tau|tau|1",3)):
+            nonunitary["F"][key]["root_index"] = index
+        for value in nonunitary["R"].values():
+            value["root_index"] = 3
+        fermion = c2()
+        fermion["R"]["x|x|1"] = {"rat":[-1,1]}
+        spec = product_spec(nonunitary,fermion)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(spec),root/RECORD.FILE)
+            before = (root/RECORD.FILE).read_bytes()
+            result = tqft.qualify(root,seconds=180)
+            self.assertEqual((root/RECORD.FILE).read_bytes(),before)
+        self.assertEqual(result["status"],"evaluated",result)
+        self.assertIs(result["unitarizable"]["value"],False)
+        branch = result["interpretations"]["fermionic_anyon"]
+        # The existing F2 solver selects a spherical witness, not every
+        # spherical structure. Here its local-fermion sign is incompatible.
+        # This is unresolved, not nonexistence of a compatible alternative.
+        self.assertEqual(branch["status"],"UNRESOLVED",branch)
+        self.assertIs(branch["unitary"],False)
+        self.assertIsNone(branch["data"])
+        self.assertIn("other spherical structures were not excluded",branch["reason"])
+        self.assertEqual(result["interpretations"]["state_sum"]["status"],"PROVED")
+        self.assertNotIn("topological_entanglement_entropy",result["interpretations"]["state_sum"]["data"])
+
+    def test_nonsplit_psu2_six_orbit_fusion_is_not_a_modular_category(self):
+        from autotqft.completion.quantum_group import generate_a1
+        from autotqft.completion.subcategory import restrict_spec
+        from autotqft.backends.exact_algebraic import decode
+        from sympy import sqrt
+
+        # An independent construction of a non-split, nonpointed example.
+        # Opaque labels and a noninitial vacuum must survive both encodings.
+        scalar = restrict_spec(generate_a1(6),["0","2","4","6"],
+            label_map={"0":" ","2":"tau","4":"\t","6":"f"})
+        scalar["labels"] = ["f","tau"," ","\t"]
+        matrix = deepcopy(scalar)
+        matrix["indexing"] = "multiplicity@v2"
+        matrix["F"] = {k+"|1|1|1|1":v for k,v in matrix["F"].items()}
+        matrix["R"] = {k+"|1|1":v for k,v in matrix["R"].items()}
+        results = []
+        with tempfile.TemporaryDirectory() as temporary:
+            for name,spec in (("scalar",scalar),("matrix",matrix)):
+                root = Path(temporary)/name
+                root.mkdir()
+                RECORD.retain(check(spec),root/RECORD.FILE)
+                before = (root/RECORD.FILE).read_bytes()
+                result = tqft.qualify(root,seconds=180)
+                self.assertEqual(result["status"],"evaluated",result)
+                branch = result["interpretations"]["fermionic_anyon"]
+                self.assertEqual(branch["status"],"PROVED",branch)
+                self.assertTrue(branch["unitary"])
+                data = branch["data"]
+                self.assertEqual(data["labels"],spec["labels"])
+                self.assertEqual(data["fermion_pairs"],[[" ","f"],["tau","\t"]])
+                reduced = data["reduced"]
+                self.assertEqual(reduced["representatives"],[" ","tau"])
+                self.assertIn(["tau","tau","tau",2],reduced["N"])
+                self.assertEqual(decode(reduced["quantum_dimensions"][1]),1+sqrt(2))
+                self.assertEqual(reduced["twist_squares"],[{"rat":[1,1]},{"rat":[-1,1]}])
+                self.assertEqual(reduced["topological_spins_mod_half"],[{"rat":[0,1]},{"rat":[1,4]}])
+                self.assertEqual(data["spin_TQFT"],"not_selected")
+                self.assertNotIn("closed_surface_dimensions",data)
+                self.assertNotIn("chiral_central_charge_mod_8",data)
+                self.assertEqual((root/RECORD.FILE).read_bytes(),before)
+                results.append(data)
+        self.assertEqual(results[0],results[1])
 
     def test_full_public_proof_to_qualification_and_cold_cli(self):
         fermion = c2(label=" ")
@@ -241,6 +359,31 @@ class NativeQualificationTest(unittest.TestCase):
                     self.assertEqual(branches["bosonic_modular"]["status"],bosonic)
                     self.assertEqual(branches["fermionic_anyon"]["status"],fermionic)
                     self.assertEqual(branches["state_sum"]["subject"],"Drinfeld_center_of_input")
+                    self.assertEqual(branches["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"],
+                                     {"log_base":"e","argument":{"rat":[2,1]}})
+                    if name == "semion":
+                        from math import log
+                        from autotqft.realization.comparison_program import finite_quantity_comparison
+
+                        data = branches["bosonic_modular"]["data"]
+                        self.assertEqual(data["topological_spins_mod_1"],[{"rat":[0,1]},{"rat":[1,4]}])
+                        self.assertEqual(data["topological_entanglement_entropy"]["gamma_nats"]["argument"],
+                                         data["total_quantum_dimension"])
+                        # Exercise the unchanged actual receiving function;
+                        # a scripted finite number is not a phase measurement.
+                        observation = {"status":"computed","request":{"kind":"tee"},
+                            "result":{"status":"computed","states":[{"state_index":0,
+                                "gamma_estimate_nats":log(2)/2}]}}
+                        comparison = finite_quantity_comparison("tee_gamma",result,observation,{},
+                            qualification_branch="bosonic_modular")
+                        self.assertEqual(comparison["status"],"compared")
+                        self.assertAlmostEqual(comparison["states"][0]["difference_nats"],0)
+                        self.assertEqual(comparison["physical_regime"],"not_established_by_this_comparison")
+                    elif name == "svec":
+                        data = branches["fermionic_anyon"]["data"]
+                        self.assertEqual(data["fermion_pairs"],[["1"," "]])
+                        self.assertEqual(data["topological_entanglement_entropy"]["gamma_nats"],
+                                         {"log_base":"e","argument":{"rat":[1,1]}})
                     self.assertFalse(result["checks"]["coherence_reverified"])
                     self.assertEqual(before,{p.name:p.read_bytes() for p in root.iterdir() if p.is_file()})
                     observed = [json.loads(line) for line in completed.stderr.splitlines()]

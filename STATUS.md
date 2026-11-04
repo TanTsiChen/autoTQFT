@@ -41,6 +41,20 @@ separates interface validation from pending independent/theory review and accept
 See the [implementation and handoff report](docs/reports/theory-topological-qualification-2026-11-03.md)
 for the mathematical producer's test scope and remaining scientific limits.
 
+The next observable increment is a review candidate under
+[#646](https://github.com/TanTsiChen/autoTQFT/issues/646): category-derived disk TEE,
+explicit spin/framing conventions, and nonpointed fermion-orbit S/T² and fusion
+data. It keeps unitary physical predictions separate from nonunitary mathematical
+data and from original complete FC/BFC validity. Selected fermionic spin-sector
+S/T, GSD and central-charge refinement are a separate
+[#647](https://github.com/TanTsiChen/autoTQFT/issues/647) capability task; downstream
+receiving/comparison belongs to [#648](https://github.com/TanTsiChen/autoTQFT/issues/648).
+Entanglement spectrum is outside this batch. The first producer increment passes
+36 focused Python tests, 291 native assertions and the common development gate;
+see the [implementation checkpoint](https://github.com/TanTsiChen/autoTQFT/issues/646).
+Independent review and downstream acceptance remain pending; these tests do not
+qualify a microscopic phase or an autonomous research run.
+
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,
 task resources, candidate cold reopening and inherited context. Compatible

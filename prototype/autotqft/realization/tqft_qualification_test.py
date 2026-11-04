@@ -243,7 +243,7 @@ class QualificationReceivingTest(unittest.TestCase):
         self.assertEqual(result['status'], 'research_episode_completed', result)
         self.assertEqual(visits, [self.reports['bosonic']])
 
-    def test_bosonic_dimension_uses_explicit_branch_and_fermions_are_not_reduced(self):
+    def test_bosonic_dimension_uses_explicit_branch_and_fermion_orbits_are_not_gsd(self):
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
         observation = {'prefixes': [], 'candidate_q': []}
         report = self.reports['bosonic']
@@ -261,7 +261,9 @@ class QualificationReceivingTest(unittest.TestCase):
         data = self.reports['fermionic']['interpretations']['fermionic_anyon']['data']
         self.assertEqual(len(data['normalized_premodular_S']), 4)
         self.assertEqual(data['spin_TQFT'], 'not_selected')
-        self.assertNotIn('reduced', data)
+        self.assertEqual(len(data['reduced']['normalized_S']), 2)
+        self.assertNotIn('closed_surface_dimensions', data)
+        self.assertNotIn('chiral_central_charge_mod_8', data)
         self.assertEqual(select_branch(self.reports['fusion'], 'bosonic_modular')['status'], 'UNRESOLVED')
 
     def test_nonunitary_data_are_retained_but_not_a_unitary_physical_prediction(self):

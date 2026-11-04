@@ -114,6 +114,11 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
         "bulk_total_quantum_dimension"=>global_dimension,
         "bulk_S_T"=>nothing)
     branches["state_sum"]["unitary"] = result["unitarizable"]["value"]
+    if result["unitarizable"]["value"] === true
+        branches["state_sum"]["data"]["topological_entanglement_entropy"] =
+            Verify.vacuum_disk_tee(global_dimension;
+                sectors="simple objects of the Drinfeld center, not the input fusion category")
+    end
     R === nothing && return result
     # The spherical trace of self-braiding gives a candidate twist. Existing
     # full balancing/Drinfeld predicates independently validate its meaning.
@@ -163,10 +168,27 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
             "transparent_simple_objects"=>center, "spin_TQFT"=>"not_selected"))
     if fermion !== nothing
         total,S = Verify.ribbon_S_matrix(labels,unit,N,theta,d)
-        merge!(branches["fermionic_anyon"]["data"],Dict(
+        data = branches["fermionic_anyon"]["data"]
+        merge!(data,Dict(
             "unit"=>unit, "total_quantum_dimension"=>total,
             "normalized_premodular_S"=>[[S[i,j] for j in eachindex(labels)] for i in eachindex(labels)],
             "fermion_action"=>[only([c for c in labels if get(N,(fermion,a,c),0) == 1]) for a in labels]))
+        orbits = Verify.derive_fermion_orbit_data_v2(labels,unit,N,theta,d,fermion,total,S;
+            require_unitary=result["unitarizable"]["value"] === true,progress=progress)
+        result["checks"]["fermion_orbits"] = Dict("outcome"=>string(orbits[1]),"reason"=>orbits[2])
+        if orbits[1] == :PROVED
+            merge!(data,orbits[3])
+            if result["unitarizable"]["value"] === true
+                # scientific-ref: Bruillard_et_al_super_modular@arxiv_1603_09294v3
+                # scientific-ref: Kitaev_Preskill_vacuum_disk_entropy@arxiv_hep_th_0510092v2
+                # Physical anyon sectors identify the local fermion. Thus the
+                # vacuum-disk dimension is D_parent/sqrt(2), not D_parent.
+                # This does not select a spin extension or a parity projection.
+                data["topological_entanglement_entropy"] = Verify.vacuum_disk_tee(
+                    data["reduced"]["total_quantum_dimension"];
+                    sectors="local fermion identified with the vacuum; one representative per free fermion orbit")
+            end
+        end
     end
     result
 end

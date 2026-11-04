@@ -35,6 +35,7 @@ end
         @test branches["state_sum"]["subject"] == "Drinfeld_center_of_input"
         @test branches["state_sum"]["data"]["bulk_total_quantum_dimension"] == 2
         @test branches["state_sum"]["data"]["bulk_S_T"] === nothing
+        @test branches["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"] == 2
         @test branches["bosonic_modular"]["status"] == (modular ? "PROVED" : "DISPROVED")
         @test branches["fermionic_anyon"]["status"] == (fermionic ? "PROVED" : "DISPROVED")
         if modular
@@ -42,9 +43,20 @@ end
             @test data["closed_surface_dimensions"] == [Q(1),Q(2),Q(4),Q(8)]
             @test data["twists"] == [Q(1),r]
             @test data["checks"]["S_unitarity"] === true
+            @test data["topological_spins_mod_1"] == [Q(0),Q(1)/4]
+            @test data["topological_entanglement_entropy"]["gamma_nats"]["argument"] == sqrt(Q(2))
+            @test data["absolute_chiral_central_charge"] === nothing
         end
         if fermionic
-            @test branches["fermionic_anyon"]["data"]["spin_TQFT"] == "not_selected"
+            data = branches["fermionic_anyon"]["data"]
+            @test data["spin_TQFT"] == "not_selected"
+            @test data["fermion_pairs"] == [["1","x"]]
+            @test data["reduced"]["normalized_S"] == [[Q(1)]]
+            @test data["reduced"]["twist_squares"] == [Q(1)]
+            @test data["reduced"]["topological_spins_mod_half"] == [Q(0)]
+            @test data["topological_spins_mod_1"] == [Q(0),Q(1)/2]
+            # Bare sVec adds no intrinsic disk entropy: gamma=ln(1), not ln(sqrt(2)).
+            @test data["topological_entanglement_entropy"]["gamma_nats"]["argument"] == 1
         end
         nf = checked(labels,N,F,nothing)
         @test nf["interpretations"]["state_sum"]["status"] == "PROVED"
@@ -78,6 +90,8 @@ end
         @test branch["unitary"] === (sign == 1)
         @test branch["data"]["closed_surface_dimensions"] == Q.([1,2,5,15])
         @test haskey(branch["data"],"chiral_central_charge_mod_8") == (sign == 1)
+        @test haskey(branch["data"],"topological_entanglement_entropy") == (sign == 1)
+        @test haskey(result["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy") == (sign == 1)
         @test result["interpretations"]["state_sum"]["status"] == "PROVED"
         @test result["checks"]["coherence_reverified"] === false
         if sign == -1
@@ -101,6 +115,7 @@ end
     @test result["interpretations"]["bosonic_modular"]["status"] == "DISPROVED"
     @test result["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
     @test result["unitarizable"]["value"] !== false
+    @test !haskey(result["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
 
     gram = Dict(k=>(unit in (k[1],k[2]) || k[3] != "3" ? 1 : 3)*identity_matrix(Q,n)
         for (k,n) in N if n > 0)
@@ -113,6 +128,7 @@ end
     @test reused["unitarizable"]["value"] === true
     @test reused["checks"]["metric_reused"] === true
     @test reused["checks"]["metric"]["data"] == metric[3]
+    @test reused["interpretations"]["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"] == 12
     @test !haskey(reused["checks"],"identity_metric")
     @test !("UNITARY_METRIC_POSITIVITY" in phases)
     @test !("UNITARY_ASSOCIATOR_ISOMETRY" in phases)
@@ -127,6 +143,7 @@ end
     @test changed["checks"]["identity_metric"]["outcome"] == "DISPROVED"
     @test changed["spherical"]["value"] === true
     @test changed["interpretations"]["state_sum"]["status"] == "PROVED"
+    @test !haskey(changed["interpretations"]["state_sum"]["data"],"topological_entanglement_entropy")
 end
 
 @testset "non-self-dual fermionic data do not invent a spin theory" begin
@@ -152,4 +169,29 @@ end
     @test data["spin_TQFT"] == "not_selected"
     @test !haskey(data,"closed_surface_dimensions")
     @test !haskey(data,"chiral_central_charge_mod_8")
+    reduced = data["reduced"]
+    @test reduced["representatives"] == ["a0","a1","a2"]
+    @test reduced["duals"] == ["a0","a2","a1"]
+    @test reduced["twist_squares"] == [zeta^(2*a*a) for a in 0:2]
+    @test reduced["topological_spins_mod_half"] == [Q(0),Q(1)/6,Q(1)/6]
+    @test reduced["total_quantum_dimension"] == sqrt(Q(3))
+    @test data["topological_entanglement_entropy"]["gamma_nats"]["argument"] == sqrt(Q(3))
+    @test reduced["checks"]["Verlinde_coefficients"] == 27
+
+    # These are local derived-data adverse controls on an independently
+    # verified category, not a second coherence verifier.
+    theta = Dict(zip(labels,data["twists"]))
+    d = Dict(a=>Q(1) for a in labels)
+    derive(N_,theta_,S_; f="a3") = Verify.derive_fermion_orbit_data_v2(
+        labels,"a0",N_,theta_,d,f,sqrt(Q(6)),S_;require_unitary=true)
+    @test derive(N,theta,S)[1] == :PROVED
+    @test derive(N,theta,S;f="a0")[1] == :UNRESOLVED
+    @test derive(N,merge(theta,Dict("a4"=>Q(1))),S)[1] == :UNRESOLVED
+    @test derive(N,theta,2*S)[1] == :UNRESOLVED
+    badN = copy(N)
+    badN[("a1","a1","a2")] = 2
+    @test derive(badN,theta,S)[1] == :UNRESOLVED
+    badS = deepcopy(S)
+    badS[1,2] += 1
+    @test derive(N,theta,badS)[1] == :UNRESOLVED
 end

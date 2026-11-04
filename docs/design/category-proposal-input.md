@@ -566,6 +566,17 @@ graded morphism spaces (superfusion categories) are different inputs; the
 ordinary NF/NFR verifier does not acquire super-pentagon verification by naming
 a fermion.
 
+The separate category-level qualification now extends orbit derivation beyond
+that pointed profile; see its [observable boundary](categorical-refinement-profiles.md#category-level-topological-qualification)
+and [#646](https://github.com/TanTsiChen/autoTQFT/issues/646). Its original-object
+S/twists and orbit S/T² are distinct, and conditional fermionic disk TEE uses
+one sector per local-fermion orbit. This does not change the archived pointed
+profile or infer spin-sector maps, GSD or absolute central charge. Receiving
+these additions and comparing them to measurements belongs to the separate
+[#648](https://github.com/TanTsiChen/autoTQFT/issues/648) consumer work. Selected
+spin-theory capabilities are tracked in [#647](https://github.com/TanTsiChen/autoTQFT/issues/647).
+No entanglement-spectrum implementation is included.
+
 Full-chain owns target exposure, actual consumer preparation, comparison with
 observations and feedback; numerics owns measurements and their uncertainty,
 convergence and applicability. Numerical methods co-reviews changed physical

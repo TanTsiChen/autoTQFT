@@ -392,3 +392,141 @@ current Python consumer: all finite counts, original-coordinate identities,
 control pass; all 130 inventoried artifacts remain unchanged. The replay takes
 1.086 seconds and executes no native algebra. This is receiving validation,
 not another research run or a numerical-science qualification.
+
+## Public rank-six obstruction receiving — 5 November
+
+This receives the already completed, separately authorized 28 October public
+study. No new researcher, continuation, private-task input or maintained-code
+change is involved. Its source was `c6ff880cfccc49b142aa0177d11df3be8ca216bb`.
+The question asks whether the following based ring admits **any** fusion
+category over C. Its first five simples form the representation ring of A5,
+with dimensions `(1,3,3,4,5)`, and its extra self-dual simple r obeys
+
+```text
+x r = r x = dim(x) r,
+r² = 1 + 3a + 3b + 4c + 5d + 180r.
+```
+
+The original question explicitly includes every associator and every tensor
+structure on the five-simple subring. It imposes no braiding, pivotal structure,
+unitarity or coefficient field. It permits literature-backed resolutions and
+does not require novelty. This is a genuine-multiplicity obstruction question,
+not a budget-conjecture test, a high-rank census or category discovery.
+
+### Mathematical receiving
+
+The returned argument concludes noncategorifiability. Owner receiving finds no
+gap in the following literature-assisted reduction; the categorical argument
+and the finite program checks remain different evidence layers.
+
+1. In any hypothetical C, the first five simples generate a fusion subcategory
+   D. Its FP dimension is 60; every nonunit simple generates D, so it is simple.
+   Integrality supplies pseudo-unitarity, hence global dimension 60. ENO
+   Theorem 9.12 then identifies D, as a tensor category, with Rep(A5). This
+   determines the tensor structure instead of assuming that a ring match
+   determines it. [ENO, section 9.5](https://arxiv.org/html/0809.3031v2#S9.SS5).
+2. Transport the connected separable algebra A=Fun(A5) into D. Its pointwise
+   multiplication has the equivariant bimodule splitting `e_g -> e_g tensor
+   e_g`. The category B of A-bimodules in C is fusion: A is a simple right
+   module, all right modules are summands of free ones, and separability gives
+   semisimplicity. The dimension formula is
+   `FPdim_B(Y)=FPdim_C(U(Y))/60`. These are the ordinary bimodule/dual-category
+   constructions, not de-equivariantization by a central subcategory; no
+   braiding on C is needed. See [EGNO, sections 7.8/7.12, Exercise 7.16.9(i)
+   and Proposition 9.6.5](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+3. The D-supported bimodules form Vec_A5. Explicitly, equivariant bundles on
+   `A5 x A5` have free diagonal-action orbits `(x,xg)`. Their simples J_g
+   multiply by the group law (up to the immaterial opposite convention),
+   and the free bimodule P=A tensor A is the sum of all 60 J_g.
+4. Every other simple Y has underlying object `k_Y r`: the D-supported and
+   r-isotypic summands are separately preserved by both A-actions. Write
+   `delta=90+4 sqrt(510)`, so `delta²=60+180 delta`. For the free bimodule
+   `L(r)=A tensor r tensor A`, adjunction gives multiplicity k_Y. Forgetting
+   both actions therefore gives `sum k_Y²=3600`. Algebraic integrality of
+   `FPdim_B(Y)=k_Y delta/60` requires its norm `-k_Y²/60` to be integral.
+   Consequently every k_Y is divisible by 30 and at most 60. The only
+   complete profiles are `{60}` and `{30,30,30,30}`.
+5. A5 has no nontrivial permutation action on at most four points: simplicity
+   would force an injection, but `60 > 4!`. Thus both left and right J_g
+   actions on the outside simples are trivial. The bimodule identity
+
+   ```text
+   P tensor_A Y tensor_A P = A tensor U(Y) tensor A = k_Y L(r)
+   ```
+
+   has left side 3600Y. In the four-object profile its right side contains
+   each other simple with multiplicity 900, a contradiction. There is exactly
+   one outside simple X, of FP dimension delta. Rigidity and dimension
+   comparison give `X² = sum_g J_g + 180 X`.
+6. This would be a nonintegral near-group category with nonabelian invertible
+   group A5, excluded by Nikshych–Ostrik Theorem A.6(ii). The appendix concerns
+   general near-group categories, not just the pivotal rank-three categories
+   in the main paper. Its passage to a pseudo-unitary Galois conjugate uses
+   Thornton's Theorem 1.3, explicitly valid without a braiding assumption.
+   [Nikshych–Ostrik, Appendix A](https://arxiv.org/html/1309.4822v1#A1),
+   [Thornton, Theorem 1.3](https://arxiv.org/html/1102.4640v1#S1).
+
+The FP arithmetic and small-action bounds are consequences of a hypothetical
+category, not an imposed ansatz, equation truncation or computational cutoff.
+Conversely, the rank-six input is not itself a near-group ring: the last
+theorem applies only **after** the bimodule reduction. This distinction is
+essential to the coverage claim.
+
+### Executed checks and original trajectory
+
+The original standard-library checker is replayed on temporary copies of its
+unchanged source and input; its output is byte-identical to the retained result.
+It checks 1,296 associativity coefficients, 36 exact FP identities, subring
+simplicity, the complete k/profile bounds and the even-permutation model of A5.
+The original research files are not rewritten.
+
+Separately, both current sparse and independent left-regular based-ring
+consumers accept the original N. A changed unit coefficient is rejected.
+An independent monic-minimal-polynomial calculation checks all 60 possible
+k values and recovers exactly 30 and 60, then the two complete square-budget
+profiles. The nonintegral FP-dimension candidate at k=29, the invalid extension
+of the small-action bound to five points, and the four-object off-diagonal
+discrepancy are explicit controls.
+These checks neither formally prove the bimodule identities nor reprove the
+published classification theorems. No complete-category verifier was invoked:
+there is no supplied complete N/F witness in this negative research result.
+
+The original native trajectory contains 27 matched tool-call/result groups,
+with no later user message after the first call. It agrees with the retained
+11 shell executions, including the initially unavailable bare Python command,
+22 web-search events and final exact-check execution. The original turn lasts
+1,148.612 seconds. Cumulative usage records 3,305,612 input tokens, including
+3,116,160 cached input, and 28,559 output tokens, including 13,625 reasoning
+tokens. Nested counters are not additive billing or evidence of wasted work.
+
+The consequential change is visible in executed work: a finite centre-induction
+calculation leaves five necessary-condition candidates; the researcher does
+not treat them as categories or enlarge that search indefinitely. It checks the
+subcategory-classification theorem, develops the bimodule reduction, verifies
+the near-group theorem's actual hypotheses and runs the finite support checks.
+It stops with an argument about the original question, not a host success flag.
+No mid-run scientific correction is present. The initial question did disclose
+the all-associator obligation; this is not spontaneous detection of that scope.
+
+### Disposition and next boundary
+
+Retain this as a literature-assisted negative research result and a bounded
+example of useful route change, subject to independent publication review.
+The argument is not a mechanically checked categorical certificate, a new
+category, an established novel theorem, a new method-performance result, or a
+trusted automatic pruning rule. Its application to arbitrary other rings does
+not follow. The original public input, derivation, finite checker, output,
+references and concise decision record remain together in their existing
+external trial directory; the native trajectory remains in its original
+session store. No duplicate campaign, checkout or DB is created.
+
+No new core, controller, mandatory Lean step or research guidance is justified
+by this successful case. Do not run a larger pentagon solve merely to revisit
+this question. It does **not** close #555's extended-research qualification:
+another approximately nineteen-minute trial cannot establish sustained
+question-level decisions over a long sequence of incomplete reductions.
+It also supplies no matched efficiency comparison for #426. Finish independent
+receiving of this existing product; select further work from a concrete
+unresolved capability or decision gap, rather than automatically launching
+another known-ring trial. #648 receiving, #344 P&D and #561 common integration
+retain their separate owners; the closed theory reconstruction is not reopened.

@@ -199,6 +199,16 @@ numerical changes are preserved; five
 affected asset controls and original H27 cold receiving pass on the combined
 source.
 
+The [already completed public rank-six/multiplicity-180 trial](docs/reports/theory-question-continuation-2026-10-26.md#public-rank-six-obstruction-receiving--5-november)
+now has owner receiving: its bimodule reduction and applicable published
+theorems support a literature-assisted noncategorifiability argument for all
+associators. Original arithmetic replay, independent based-ring/minimal-polynomial
+controls and 27 matched original tool calls pass. Independent publication review
+is pending. This is a negative research result, not new category data, a fully
+mechanized categorical certificate, trusted pruning or a novelty claim. The
+bounded route change does not close extended-research #555 or efficiency #426;
+no new trial, core implementation or guidance change follows automatically.
+
 The factor-only [nonzero-channel probe](docs/reports/theory-generator-braiding-2026-10-22.md#bounded-continuation-decision--25-october)
 had no useful unknown reduction and was not adopted. A distinct, completed
 [scalar-relation study](docs/reports/theory-generator-braiding-2026-10-22.md#scalar-relations-before-matrix-solving--25-october)

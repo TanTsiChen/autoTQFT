@@ -1,0 +1,13 @@
+{
+  "status": "PORTABLE_OPTIMIZED_FULL_CHAIN_REPLAY_PASSED",
+  "manifest_sha256": "7dfe8e437dc86fb19f78b5c919a0dec44870eb1bc11e6a651f04a1572eec8623",
+  "fresh_receipt_sha256": "1f9575c6d1aea89766d467df72e4a13d6a0d2fe43c16156cbdb3cb2d650d3d63",
+  "temporary_input_archive_sha256": "0c54c5177f6321919fd5430f61f26b78a800ebfd5b442d14967b7fd96ec1f390",
+  "input_had_saved_verdict": false,
+  "unrelated_working_directory": true,
+  "python_optimization": "-O",
+  "scientific_fields_equal_to_baseline": true,
+  "elapsed_seconds": 98.52084154263139,
+  "largest_measured_process_rss_bytes": 186875904,
+  "scope": "All manifest-bound files were extracted and the complete verifier rerun; only observations and manifest metadata are excluded from result comparison."
+}

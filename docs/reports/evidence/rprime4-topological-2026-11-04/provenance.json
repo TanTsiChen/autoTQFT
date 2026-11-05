@@ -1,0 +1,62 @@
+{
+  "arithmetic_independence": "Python and earlier Julia implementations share FLINT; not independent backends.",
+  "category_uncompressed_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "date": "2026-11-04",
+  "external_reference": {
+    "commit": "d3fd129542428bd174d39f02b4b0862b396851ff",
+    "path": "evidence/rank6_laptop_20261002/r155_braid_scott/r155_data.json",
+    "repository": "https://github.com/sebastienpalcoux/grothendieck-ring-classification",
+    "status_note": "supplements/rank6/research/frontier/new_research/r155_models/MODULAR_IDENTIFICATION_STATUS.md"
+  },
+  "implementation_ancestry": [
+    "analysis/verify_rank6_tube_centre.jl",
+    "analysis/verify_rank6_centre_spectrum.jl",
+    "analysis/recheck_rank6_physical_certificate.py",
+    "analysis/recheck_rank6_modular_certificate.py"
+  ],
+  "parent_manifest_sha256": "a753222da7e2f3d66d806c8b8d78455cb19b5e3ba99c15bd78543f3a5d5681fc",
+  "prior_data_role": "Comparison only, after NF-derived centre verification; not construction input.",
+  "research_scope": "Author-directed draft-workspace research; no canonical database publication.",
+  "witness_sources": {
+    "fusion.json.xz": {
+      "payload_sha256": "ac0ab11af8e5398262646977960f6f8402a40dcaa2fc37b1a7a72c209cd2f9ac",
+      "source": "source-data/rank6-centre-20261104-fusion-rules.json.xz",
+      "stored_sha256": "73d04017e446a2153c710010340451f727f5a4d7f1df09def1ef562f8feab335"
+    },
+    "kernel.json.xz": {
+      "payload_sha256": "6556402d6ef1872c62e44b7bea9addd2b7b47ae425b36e4ec7fa0101dd7a8117",
+      "source": "source-data/rank6-centre-20261104-kernel.json.xz",
+      "stored_sha256": "3838a245dc1f7fd950b7636d725130eb012f5b9060e1b41cb79542ca1390b547"
+    },
+    "modular.json.xz": {
+      "payload_sha256": "64fd2ee73f74766fb87102d37ad67827e0c79445d9349083df21b47ee2abd482",
+      "source": "source-data/rank6-centre-20261104-modular-data.json.xz",
+      "stored_sha256": "bbf5728dead0421d8751b6fe334695af46a26f25f5c260e97c2857b14d5a51e2"
+    },
+    "prior-candidate.json.xz": {
+      "payload_sha256": "769250938d8bd0c8a251aaacc18832174af8175ed9b44fc487ec3f6d04357353",
+      "source": "source-data/rank6-centre-20261104-prior-candidate.json.xz",
+      "stored_sha256": "9eca0f33efafc8ef861c2fdee794db5e48c08292bb39dcb7cb2ec95d987d4e0b"
+    },
+    "prior-comparison.json": {
+      "payload_sha256": "90f86effdefc7d06923bf508bfb241ed4fe6d9dae86a4fc0236df46d34f855ab",
+      "source": "source-data/rank6-centre-20261104-modular-prior-comparison.json",
+      "stored_sha256": "90f86effdefc7d06923bf508bfb241ed4fe6d9dae86a4fc0236df46d34f855ab"
+    },
+    "rank-minor.json": {
+      "payload_sha256": "14600b7131534fdc03b7c21139350261581979499f9663cdc81ebb55e6f54c74",
+      "source": "source-data/rank6-centre-20261104-modular-rank.json",
+      "stored_sha256": "14600b7131534fdc03b7c21139350261581979499f9663cdc81ebb55e6f54c74"
+    },
+    "spectrum.json": {
+      "payload_sha256": "2ce55757ee0fcf136099ce72673f2b5b8067d7a1378b60fe7c6114e38f8fcb0f",
+      "source": "source-data/rank6-centre-20261104-spectrum.json",
+      "stored_sha256": "2ce55757ee0fcf136099ce72673f2b5b8067d7a1378b60fe7c6114e38f8fcb0f"
+    },
+    "splitting.json.xz": {
+      "payload_sha256": "3b3817f5dfd245fa2e5507d2e997b237929597421d7e34218f11a035f03cfa05",
+      "source": "source-data/rank6-centre-20261104-modular-certificate.json.xz",
+      "stored_sha256": "9934f06155e4e26e68c4adb5a4577a05f12ffdd3b66ebc30e0b77b88fba1096f"
+    }
+  }
+}

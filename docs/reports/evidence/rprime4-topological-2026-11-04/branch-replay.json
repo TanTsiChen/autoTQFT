@@ -1,0 +1,772 @@
+{
+  "status": "EXACT_TOPOLOGICAL_CATEGORY_CHAIN_PASSED",
+  "manifest_sha256": "7dfe8e437dc86fb19f78b5c919a0dec44870eb1bc11e6a651f04a1572eec8623",
+  "category_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "environment": {
+    "python": "3.12.13",
+    "python_flint": "0.9.0",
+    "optimization_level": 1
+  },
+  "parent_UFC": {
+    "status": "EXACT_UNITARY_FUSION_CATEGORY_CERTIFICATE_PASSED",
+    "claim": "The specified C_plus is a unitary categorification of Rprime(4).",
+    "manifest_sha256": "a753222da7e2f3d66d806c8b8d78455cb19b5e3ba99c15bd78543f3a5d5681fc",
+    "category_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+    "environment": {
+      "python": "3.12.13",
+      "python_flint": "0.9.0"
+    },
+    "arithmetic": "exact rational polynomial arithmetic modulo Phi_24 and t^4-A; no numerical tolerance",
+    "domain": {
+      "fusion_coordinates": 216,
+      "nonzero_fusion_coordinates": 48,
+      "ring_associativity_equations": 1296,
+      "nonempty_associator_blocks": 400,
+      "all_associator_coordinates": 19744,
+      "nonunit_associator_coordinates": 19257,
+      "block_sizes": {
+        "1": 256,
+        "4": 128,
+        "32": 8,
+        "34": 8
+      }
+    },
+    "galois": {
+      "F_coordinates_compared": 19257,
+      "map": "w -> w^5",
+      "original_global_dimension": [
+        "72",
+        "-48",
+        "0",
+        "-48",
+        "0",
+        "48",
+        "0",
+        "0"
+      ],
+      "same_fusion_ring": true,
+      "a_gauge_equivalence_is_not_claimed": true
+    },
+    "duality": {
+      "snake_identities": 12,
+      "records": [
+        {
+          "object": "1",
+          "left_dual": "1",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "bubble": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paired_dimension": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "object": "g",
+          "left_dual": "g",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "-1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "bubble": [
+            "-1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paired_dimension": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "object": "h",
+          "left_dual": "h",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "bubble": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paired_dimension": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "object": "gh",
+          "left_dual": "gh",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "-1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "bubble": [
+            "-1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paired_dimension": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "object": "X",
+          "left_dual": "Y",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "3",
+            "0",
+            "0",
+            "4",
+            "0",
+            "0",
+            "3",
+            "0"
+          ],
+          "bubble": [
+            "3/2",
+            "0",
+            "0",
+            "-2",
+            "0",
+            "0",
+            "3/2",
+            "0"
+          ],
+          "paired_dimension": [
+            "34",
+            "24",
+            "0",
+            "24",
+            "0",
+            "-24",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "object": "Y",
+          "left_dual": "X",
+          "coevaluation_scalar": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "evaluation_scalar": [
+            "3",
+            "4",
+            "0",
+            "0",
+            "0",
+            "-4",
+            "-3",
+            "0"
+          ],
+          "bubble": [
+            "3/2",
+            "-2",
+            "0",
+            "0",
+            "0",
+            "2",
+            "-3/2",
+            "0"
+          ],
+          "paired_dimension": [
+            "34",
+            "24",
+            "0",
+            "24",
+            "0",
+            "-24",
+            "0",
+            "0"
+          ]
+        }
+      ]
+    },
+    "dimensions": {
+      "rank": 6,
+      "maximum_fusion_multiplicity": 4,
+      "simple_FP_dimensions": {
+        "1": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "g": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "h": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "gh": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "X": [
+          "4",
+          "3",
+          "0",
+          "3",
+          "0",
+          "-3",
+          "0",
+          "0"
+        ],
+        "Y": [
+          "4",
+          "3",
+          "0",
+          "3",
+          "0",
+          "-3",
+          "0",
+          "0"
+        ]
+      },
+      "global_FP_dimension": [
+        "72",
+        "48",
+        "0",
+        "48",
+        "0",
+        "-48",
+        "0",
+        "0"
+      ],
+      "positive_dimension_character_equations": 36
+    },
+    "unitarity": {
+      "positive_vertex_grams": 48,
+      "associator_isometry_blocks": 400,
+      "isometry_coordinates": 19744,
+      "positive_lower_bounds": {
+        "t^4": "127051979204787/68000000000000",
+        "1|1|1|0": "1",
+        "1|X|X|0": "1",
+        "1|Y|Y|0": "1",
+        "1|gh|gh|0": "1",
+        "1|g|g|0": "1",
+        "1|h|h|0": "1",
+        "X|1|X|0": "1",
+        "X|X|X|0": "1",
+        "X|X|X|1": "1",
+        "X|X|X|2": "58093749729/32000000000000",
+        "X|X|X|3": "58093749729/32000000000000",
+        "X|X|Y|0": "8242640687119/1000000000000",
+        "X|X|Y|1": "8242640687119/1000000000000",
+        "X|X|Y|2": "1276966395059477/281250000000",
+        "X|X|Y|3": "1276966395059477/281250000000",
+        "X|X|g|0": "1",
+        "X|X|gh|0": "1",
+        "X|Y|1|0": "1",
+        "X|Y|X|0": "8242640687119/1000000000000",
+        "X|Y|X|1": "8242640687119/1000000000000",
+        "X|Y|X|2": "1276966395059477/281250000000",
+        "X|Y|X|3": "1276966395059477/281250000000",
+        "X|Y|Y|0": "1",
+        "X|Y|Y|1": "1",
+        "X|Y|Y|2": "58093749729/32000000000000",
+        "X|Y|Y|3": "58093749729/32000000000000",
+        "X|Y|h|0": "1",
+        "X|gh|Y|0": "1",
+        "X|g|Y|0": "1",
+        "X|h|X|0": "1",
+        "Y|1|Y|0": "1",
+        "Y|X|1|0": "1",
+        "Y|X|X|0": "8242640687119/1000000000000",
+        "Y|X|X|1": "8242640687119/1000000000000",
+        "Y|X|X|2": "1276966395059477/281250000000",
+        "Y|X|X|3": "1276966395059477/281250000000",
+        "Y|X|Y|0": "1",
+        "Y|X|Y|1": "1",
+        "Y|X|Y|2": "58093749729/32000000000000",
+        "Y|X|Y|3": "58093749729/32000000000000",
+        "Y|X|h|0": "1",
+        "Y|Y|X|0": "1",
+        "Y|Y|X|1": "1",
+        "Y|Y|X|2": "58093749729/32000000000000",
+        "Y|Y|X|3": "58093749729/32000000000000",
+        "Y|Y|Y|0": "8242640687119/1000000000000",
+        "Y|Y|Y|1": "8242640687119/1000000000000",
+        "Y|Y|Y|2": "1276966395059477/281250000000",
+        "Y|Y|Y|3": "1276966395059477/281250000000",
+        "Y|Y|g|0": "1",
+        "Y|Y|gh|0": "1",
+        "Y|gh|X|0": "1",
+        "Y|g|X|0": "1",
+        "Y|h|Y|0": "1",
+        "gh|1|gh|0": "1",
+        "gh|X|Y|0": "1",
+        "gh|Y|X|0": "1",
+        "gh|gh|1|0": "1",
+        "gh|g|h|0": "1",
+        "gh|h|g|0": "1",
+        "g|1|g|0": "1",
+        "g|X|Y|0": "1",
+        "g|Y|X|0": "1",
+        "g|gh|h|0": "1",
+        "g|g|1|0": "1",
+        "g|h|gh|0": "1",
+        "h|1|h|0": "1",
+        "h|X|X|0": "1",
+        "h|Y|Y|0": "1",
+        "h|gh|g|0": "1",
+        "h|g|gh|0": "1",
+        "h|h|1|0": "1"
+      },
+      "invertibility": "all square F blocks are isometries for strictly positive metrics"
+    },
+    "pentagon": {
+      "matrix_identities": 3168,
+      "fusion_tree_rows": 25920,
+      "scalar_coordinates": 2738304,
+      "strict_unit_cases": "evaluated explicitly"
+    },
+    "negative_controls": [
+      {
+        "name": "missing admissible F coordinate",
+        "rejected": true,
+        "reason": "missing admissible F coordinate: X|X|X|1|Y|Y|1|1|1|1"
+      },
+      {
+        "name": "corrupted F, pentagon check",
+        "rejected": true,
+        "reason": "pentagon failed: ('X', 'X', 'X', 'X', 'X', 'g', 'Y', 1, 1, 1)"
+      },
+      {
+        "name": "corrupted F, metric check",
+        "rejected": true,
+        "reason": "unitary metric equation failed: ('X', 'X', 'X', 'X'), 0, 0"
+      },
+      {
+        "name": "incorrect identity metric",
+        "rejected": true,
+        "reason": "unitary metric equation failed: ('X', 'X', 'X', 'X'), 0, 0"
+      },
+      {
+        "name": "negative Gram coefficient",
+        "rejected": true,
+        "reason": "Gram coefficient has no certified positive lower bound"
+      },
+      {
+        "name": "missing Gram block",
+        "rejected": true,
+        "reason": "incomplete Gram domain"
+      },
+      {
+        "name": "contradictory strict-unit coordinate",
+        "rejected": true,
+        "reason": "redundant F coordinate contradicts strict units"
+      },
+      {
+        "name": "altered fusion tensor",
+        "rejected": true,
+        "reason": "fusion tensor does not realize the stated Rprime(4) ring"
+      }
+    ],
+    "scope": {
+      "complete_NF": true,
+      "compatible_positive_metric": true,
+      "explicit_left_and_right_duals": true,
+      "braiding_verified_on_C_plus": false,
+      "novelty_proved_by_this_program": false,
+      "formal_proof_assistant_checked": false
+    },
+    "elapsed_seconds": 26.458237083628774,
+    "peak_rss_bytes": 189939712
+  },
+  "central_lifts": {
+    "half_braiding_blocks": 192,
+    "half_braiding_coordinates": 672,
+    "central_product_identities": 96,
+    "parent_fusion_subcategory_ranks": [
+      1,
+      2,
+      2,
+      2,
+      4,
+      6
+    ],
+    "negative_controls": [
+      {
+        "name": "corrupted half-braiding",
+        "rejected": true,
+        "reason": "half-braiding coherence"
+      }
+    ]
+  },
+  "centre_kernel": {
+    "tube_dimension": 432,
+    "diagonal_coordinates": 168,
+    "commutator_rows": 19744,
+    "kernel_coordinates": 1026688,
+    "minor_prime": 1009,
+    "minor_rank": 116,
+    "centre_rank": 52,
+    "boundary_unit_identities": 864,
+    "elapsed_seconds": 69.0698812501505,
+    "negative_controls": [
+      {
+        "name": "corrupted centre kernel",
+        "rejected": true,
+        "reason": "corrupted kernel violates centrality"
+      },
+      {
+        "name": "singular rank minor",
+        "rejected": true,
+        "reason": "singular rank minor rejected"
+      }
+    ]
+  },
+  "centre_objects": {
+    "primitive_idempotents": 52,
+    "restriction_trace_coordinates": 312,
+    "annular_actions_checked": [
+      "twist_inverse",
+      "g_monodromy",
+      "h_monodromy"
+    ],
+    "centre_rank": 52,
+    "bosonic_rank": 26,
+    "super_modular_rank": 16,
+    "central_lift_object_ids": {
+      "1": 7,
+      "g": 44,
+      "h": 30,
+      "gh": 15
+    },
+    "global_dimensions": [
+      [
+        "9792",
+        "6912",
+        "0",
+        "6912",
+        "0",
+        "-6912",
+        "0",
+        "0"
+      ],
+      [
+        "4896",
+        "3456",
+        "0",
+        "3456",
+        "0",
+        "-3456",
+        "0",
+        "0"
+      ],
+      [
+        "2448",
+        "1728",
+        "0",
+        "1728",
+        "0",
+        "-1728",
+        "0",
+        "0"
+      ]
+    ],
+    "gauss_sums": [
+      [
+        "72",
+        "48",
+        "0",
+        "48",
+        "0",
+        "-48",
+        "0",
+        "0"
+      ],
+      [
+        "36",
+        "48",
+        "0",
+        "0",
+        "0",
+        "-48",
+        "-36",
+        "0"
+      ]
+    ],
+    "bosonic_central_charge_mod8": "-1",
+    "negative_controls": [
+      {
+        "name": "corrupted splitting eigenvalue",
+        "rejected": true,
+        "reason": "primitive-idempotent eigen-equation"
+      },
+      {
+        "name": "corrupted semion twist",
+        "rejected": true,
+        "reason": "twist orientation mismatch"
+      }
+    ]
+  },
+  "modular_data": {
+    "strand_bending_coordinates": 28224,
+    "S_coordinates": 2704,
+    "modular_relations_exact": true,
+    "vacuum_dimensions_exact": true,
+    "orientation": "inverse geometric quarter-turn; positive ribbon twists",
+    "negative_controls": [
+      {
+        "name": "corrupted S coordinate",
+        "rejected": true,
+        "reason": "S is not the NF-derived quarter-turn"
+      }
+    ]
+  },
+  "fusion_and_structure": {
+    "fusion_coefficients": 140608,
+    "forgetful_coordinates": 16224,
+    "bosonic_fusion_subcategory_ranks": [
+      1,
+      2,
+      16,
+      26
+    ],
+    "centralizer_ranks_by_subcategory_rank": {
+      "26": 1,
+      "1": 26,
+      "16": 2,
+      "2": 16
+    },
+    "prime_modular_factor": true,
+    "non_split_super_modular": true,
+    "fermion_pairs": [
+      [
+        5,
+        31
+      ],
+      [
+        6,
+        32
+      ],
+      [
+        7,
+        30
+      ],
+      [
+        8,
+        33
+      ],
+      [
+        12,
+        39
+      ],
+      [
+        20,
+        45
+      ],
+      [
+        21,
+        46
+      ],
+      [
+        22,
+        49
+      ]
+    ],
+    "minimal_modular_extension": "B",
+    "negative_controls": [
+      {
+        "name": "corrupted fusion coefficient",
+        "rejected": true,
+        "reason": "exact Verlinde diagonalization"
+      },
+      {
+        "name": "bosonic factor mislabelled as fermion centralizer",
+        "rejected": true,
+        "reason": "B contains nonlocal fermion defects"
+      }
+    ]
+  },
+  "prior_data_comparison": {
+    "S_coordinates": 676,
+    "twists": 26,
+    "fusion_coefficients": 17576,
+    "scope": "Equality of modular data and fusion rings; no prior categorical realization or braided-equivalence claim."
+  },
+  "negative_controls_enabled": true,
+  "theorem_dependencies": "certificate.md, Section 9; supplied as mathematical dependencies, not re-proved by this program",
+  "conclusions": {
+    "unitary_categorification_Rprime4": true,
+    "rank52_UMTC_from_unitary_centre": true,
+    "semion_times_rank26_UMTC": true,
+    "rank26_UMTC_prime": true,
+    "rank16_super_modular_non_split": true,
+    "specified_minimal_modular_extension": "B, with distinguished fermion h",
+    "fermionic_theory_scope": "spin modular pair (B,h), with local sector F=h-centralizer in B"
+  },
+  "limits": {
+    "full_derived_FR_tables": false,
+    "explicit_spin_surface_state_spaces": false,
+    "microscopic_model_or_numerical_phase_claim": false,
+    "braided_equivalence_to_an_existing_category_proved": false,
+    "novelty_machine_proved": false,
+    "Lean_formalization": false,
+    "external_mathematical_review": false
+  },
+  "elapsed_seconds": 98.32703245896846,
+  "centre_peak_rss_bytes": 107921408,
+  "largest_measured_process_rss_bytes": 189939712
+}

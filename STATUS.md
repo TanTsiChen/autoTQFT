@@ -584,6 +584,19 @@ comparisons and the next calculation's incremental question; it adds no
 novelty gate, compulsory route or history service. Improved autonomous
 selection remains unqualified under #344; this correction does not own its P&D.
 
+Author-directed follow-up [research on the original rank-six parent](docs/reports/theory-rprime4-unitary-centre-2026-11-04.md)
+now supplies a complete unitary Galois conjugate with positive compatible forms
+and a standalone exact certificate. Its centre has rank 52 and decomposes into
+a semion factor and a prime rank-26 UMTC. The specified fermion centralizer is
+a non-split rank-16 unitary super-modular category with that rank-26 minimal
+modular extension. The [external comparison](docs/reports/theory-rprime4-palcoux-comparison-2026-11-04.md)
+matches the previously conditional modular data and subcategory structure;
+the increment is actual unitary realization, not priority for those invariants.
+The original nonunitary embedding and earlier campaign claims are unchanged.
+These are claim-scoped construction results with explicit theorem dependencies,
+not complete derived-NFR database admissions, maintained-core adoption,
+specialist-reviewed novelty or a microscopic phase realization.
+
 Full-chain fresh Study entry retirement is independently reviewed, numerically
 received and merged in [PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290)
 at `9035dbb03`. New numerical research retains the ordinary-file route; the old

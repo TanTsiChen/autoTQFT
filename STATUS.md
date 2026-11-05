@@ -1,11 +1,22 @@
 # Project status
 
-Theory selected-spin closeout: 2026-11-05; full-chain qualification receiving: 2026-11-04. Full-chain and numerical qualifications
+Theory selected-spin closeout: 2026-11-05; full-chain decision qualification: 2026-11-05. Full-chain and numerical qualifications
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
+
+The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
+under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and
+qualified at one retained H47 checkpoint, pending independent review and main
+adoption. With the same original reports, current main selects geometry growth;
+the correction completes the answered fixed-size question while preserving the
+candidate and treating growth as a separate, unselected investigation. All 66
+focused controls and the 127-test full-chain gate pass. This corrects the earlier
+growth-selection acceptance judgment; it does not establish general stopping
+accuracy, a phase verdict or search-throughput improvement. H47 growth remains
+closed, with no replacement larger-size study selected.
 
 The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
 is independently reviewed and merged through #542 at `77d094e65`, closing #537.

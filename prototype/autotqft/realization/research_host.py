@@ -816,7 +816,9 @@ class Host:
             'autotqft.realization.comparison_program; their conditional comparisons do not '
             'establish physical correspondence. No new solves. Preserve supported alternative physics and '
             'unresolved classification. Do not promote finite evidence to proof or treat absent '
-            'or inapplicable measurements as refutation. Cite original files and deliver a report.')
+            'or inapplicable measurements as refutation.\n\n'
+            + study_handoff.COMPARISON_INQUIRY_GUIDANCE
+            + '\nCite original files and deliver a report.')
         if comparison['status'] != 'delivered':
             return {**comparison, 'episode': str(root)}
         task = root / 'feedback-input'

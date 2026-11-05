@@ -1012,7 +1012,22 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
             'omitted_state_bytes': sum(ref['byte_count'] for key, (_, _, ref) in arrays.items() if key not in selected)}
 
 
-COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its proposed target
+# Scientific guidance shared by structured Worker and ordinary-file comparisons.
+# Keep tool names, grants and delivery instructions in their respective callers.
+COMPARISON_INQUIRY_GUIDANCE = """First assess what the original question
+can conclude from the combined finite evidence. Distinguish a limitation of that
+answer from work needed only for a stronger claim, such as asymptotic scaling or
+complete target identification. Unverified scale separation, finite-cut effects
+and incomplete identity do not by themselves erase positive finite support or
+require a larger calculation. A genuine competing explanation still matters.
+When recommending further work, explain which current conclusion it could change
+or which distinct stronger question it would answer. The caller evaluates that
+recommendation; it is not a new required physical scope. Size and geometry are
+means to answer a selected question, not default progress criteria.
+"""
+
+
+COMPARISON_BRIEF = ("""# Compare a frozen finite numerical study with its proposed target
 
 Read the complete category and its separately supplied physical interpretation,
 the physical definition, original question and frozen numerical analysis, all attempted-run
@@ -1034,17 +1049,9 @@ the proposed multiplicity using internal splitting and the exterior gap,
 including when the window-allocation heuristic did not select it. That
 heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
 estimates; accurate eigenstates are a separate requirement for state observables.
-Preserve every size and competing prefix. First assess what the original question
-can conclude from the combined finite evidence. Distinguish a limitation of that
-answer from work needed only for a stronger claim, such as asymptotic scaling or
-complete target identification. Unverified scale separation, finite-cut effects
-and incomplete identity do not by themselves erase positive finite support or
-require a larger calculation. A genuine competing explanation still matters.
-When recommending further work, explain which current conclusion it could change
-or which distinct stronger question it would answer. The caller evaluates that
-recommendation; it is not a new required physical scope. Size and geometry are
-means to answer a selected question, not default progress criteria.
-Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
+Preserve every size and competing prefix. """
+    + COMPARISON_INQUIRY_GUIDANCE
+    + """Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
 Freeze a candidate summary naming the hypothesis and its physical/finite-size
 scope, the existing direction/discrimination/robustness/data-adequacy assessment
@@ -1055,7 +1062,7 @@ or a confidence probability. A later round may revise this interpretation while
 the original assessment stays frozen.
 This role has no execution or raw-state estimator; arrays remain bound in the
 upstream numerical archive for a separately qualified reanalysis capability.
-"""
+""")
 
 
 def _legacy_numerical_model(candidate):

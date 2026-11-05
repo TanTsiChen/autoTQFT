@@ -32,7 +32,7 @@ end
     qualification = checked(labels,N,F,R;unit="0")
     modular = qualification["interpretations"]["bosonic_modular"]["data"]
     derive(data=modular; f="f", parent=["0","f"], progress=nothing) =
-        SpinTorus.derive(labels,"0",N,f,parent,data;progress=progress)
+        SpinTorus.derive(labels,"0",N,F,f,parent,data;progress=progress)
     result = derive()
     @test result["mapping_class_actions_complete"]
     @test derive(progress=event->error("observer unavailable")) == result
@@ -48,6 +48,39 @@ end
     @test_throws ErrorException SpinTorus.project((i,j)->Q(i==j),[Dict(1=>Q(2))],[Dict(1=>Q(1))],1)
     @test_throws ErrorException SpinTorus.project((i,j)->Q(i==j),[Dict(1=>Q(1)),Dict(1=>Q(1))],
         [Dict(1=>Q(1)),Dict(2=>Q(1))],2)
+end
+
+@testset "punctured contraction traces every multiplicity coordinate" begin
+    # Arithmetic control for the contraction, NOT a complete category or a
+    # new positive scientific example. Public consumers below/in spin_test
+    # separately own the complete-category and modular premises.
+    labels = ["1","f","b","x"]
+    z = root_of_unity(Q,16)
+    N = Dict(("b","1","b")=>1,("b","f","b")=>1,("b","x","b")=>2)
+    F = Dict(("f","b","f","b","b","b")=>Dict((1,1,1,1)=>Q(-1)),
+        ("f","b","x","b","b","b")=>Dict((1,i,j,1)=>Q(i == j ? (-1)^(i+1) : 0) for i in 1:2,j in 1:2))
+    modular = Dict("twists"=>[Q(1),Q(-1),z,Q(1)],"quantum_dimensions"=>fill(Q(1),4),
+        "total_quantum_dimension"=>Q(2),"multiplicative_central_charge"=>z)
+    run(f=F;progress=nothing) = SpinTorus.punctured_s(labels,"1",N,f,"f",[3],modular;progress=progress)
+    result = run()
+    @test result["status"] == "PROVED"
+    @test result["matrix"] == [[z^-2]]
+    @test run(progress=event->error("unavailable observer")) == result
+    G = matrix(Q,[1 1;1 2])
+    transformed = G*diagonal_matrix([Q(1),Q(-1)])*inv(G)
+    gauged = deepcopy(F)
+    gauged[("f","b","x","b","b","b")] = Dict((1,i,j,1)=>transformed[i,j] for i in 1:2,j in 1:2)
+    @test run(gauged) == result
+    # Losing the second channel, or an incorrect F value, must not get a
+    # positive punctured map merely because the ordinary S was already known.
+    for key in ((1,2,2,1),(1,1,1,1))
+        bad = deepcopy(F)
+        bad[("f","b","x","b","b","b")][key] = Q(0)
+        received = run(bad)
+        @test received["status"] == "UNRESOLVED"
+        @test received["matrix"] === nothing
+        @test !all(values(received["checks"]))
+    end
 end
 
 @testset "C2, semion and sVec have different interpretation subjects" begin
@@ -118,6 +151,25 @@ end
         branch = result["interpretations"]["bosonic_modular"]
         @test branch["status"] == "PROVED"
         @test branch["unitary"] === (sign == 1)
+        # Independent low-degree QQbar replay of the same predicates that
+        # production now evaluates in its checked common coefficient field.
+        s = matrix(Q,[branch["data"]["normalized_S"][i][j] for i in 1:2,j in 1:2])
+        t = diagonal_matrix(branch["data"]["twists"])
+        @test s*s == identity_matrix(Q,2)
+        @test (s*t)^3 == branch["data"]["multiplicative_central_charge"]*s*s
+        @test s == matrix(Q,[1 d; d -1])/sqrt(1+d^2)
+        observed = Verify.derive_modular_data_v2(labels,"1",N,
+            Dict(zip(labels,branch["data"]["twists"])),
+            Dict("quantum_dimensions"=>Dict("1"=>Q(1),"t"=>d));
+            transparent=["1"],require_unitary=sign == 1,
+            progress=event->error("observer unavailable"))
+        @test observed[1] == :PROVED
+        @test observed[3]["normalized_S"] == branch["data"]["normalized_S"]
+        bad_child = Dict("quantum_dimensions"=>Dict("1"=>Q(1),"t"=>Q(3)/2))
+        bad = Verify.derive_modular_data_v2(labels,"1",N,
+            Dict(zip(labels,branch["data"]["twists"])),bad_child;
+            transparent=["1"],require_unitary=sign == 1)
+        @test bad[1] == :UNRESOLVED
         @test branch["data"]["closed_surface_dimensions"] == Q.([1,2,5,15])
         @test haskey(branch["data"],"chiral_central_charge_mod_8") == (sign == 1)
         @test haskey(branch["data"],"topological_entanglement_entropy") == (sign == 1)

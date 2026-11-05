@@ -181,11 +181,16 @@ the four torus spin sectors using the
 [selected-extension construction](https://arxiv.org/html/2109.10922v3#S2.SS1).
 The report distinguishes even and odd parity, source and target sectors, basis
 coordinates and unframed T. Fixed vortices give odd RR states: their T is diagonal,
-but their S needs a punctured-torus calculation and is explicitly `UNRESOLVED`.
-All even maps are checked by exact invariant-subspace projection. Thus
-`mapping_class_actions_complete` is false precisely when that odd block is missing.
+and their S is derived from the complete associator's transverse Wilson-loop
+trace and the positive Kirby loop. The report identifies the supplied
+`Hom(b,f tensor b)` splitting basis, without assuming that a raw fusion gauge is
+orthonormal. All even maps are checked by exact invariant-subspace projection;
+the punctured map checks its rotation and projective modular relations.
+`mapping_class_actions_complete` is false if that odd replay fails. States and
+already computed even maps remain available; no ordinary-S subblock is substituted.
+See the [formula and qualification report](../reports/theory-punctured-spin-s-2026-11-04.md).
 
-This first #647 unit is genus one only. It returns the selected extension's
+This #647 operation is genus one only. It returns the selected extension's
 central-charge congruence modulo eight, not an absolute lift, and the parent's
 disk-entropy convention. These are conditional topological predictions, not
 microscopic finite-size GSD or a lattice-phase identification. Failed supplied

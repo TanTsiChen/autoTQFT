@@ -883,8 +883,10 @@ questions remain different subjects.
 supplied same-basis embedding. `verification.qualification` checks that exact
 association and reuses the same native qualification entry; `SpinTorus` owns
 only the selected-extension torus mathematics. No extension search, new DB,
-host dependency or downstream comparison is introduced. Missing punctured S
-blocks and higher-genus capabilities stay explicit; see the
+host dependency or downstream comparison is introduced. Odd RR S is derived
+by tracing the supplied complete associator around the fermion puncture and
+checking the exact mapping-class relations. Raw trivalent coordinates are not
+assumed orthonormal. Failed blocks and higher-genus capabilities stay explicit; see the
 [refinement boundary](design/categorical-refinement-profiles.md#selected-fermionic-torus-refinement).
 
 ### Bounded completion, coverage and independent evidence

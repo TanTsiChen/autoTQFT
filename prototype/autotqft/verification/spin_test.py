@@ -9,12 +9,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from autotqft.evidence import category, category_record as RECORD, tqft
+from autotqft.evidence import category, category_record as RECORD, category_properties, tqft
 from autotqft.verification import qualification as MATH
 from autotqft.verification.category_test import c2, check
 from autotqft.completion.subcategory import restrict_spec
 from autotqft.realization.tqft_interpretation_test import (
-    presentation, cyclic_four_presentation, ising_presentation, fibonacci_presentation)
+    presentation, cyclic_four_presentation, ising_presentation, fibonacci_presentation,
+    negative_indicator_presentation)
 
 
 def matrix(spec):
@@ -101,7 +102,7 @@ class SpinEmbeddingTest(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                      "native runtime not configured")
 class NativeSpinTest(unittest.TestCase):
-    def receive(self,extension,fermion,labels,*,alter_parent=None):
+    def receive(self,extension,fermion,labels,*,alter_parent=None,gram=None,seconds=180):
         parent = restrict_spec(extension,labels)
         embedding = {a:a for a in parent["labels"]}
         if alter_parent is not None:
@@ -113,13 +114,14 @@ class NativeSpinTest(unittest.TestCase):
                 result = check(spec)
                 self.assertEqual(result.outcome,"PROVED",result.checks)
                 RECORD.retain(result,root/name/RECORD.FILE)
+            properties = None if gram is None else category_properties.assess(root/"extension",gram=gram,seconds=180)
             before = {str(p.relative_to(root)):p.read_bytes() for p in root.rglob("*") if p.is_file()}
             events = []
             with patch.object(category,"read",wraps=category.read) as reader, patch(
                     "autotqft.completion.subcategory.restrict_spec",side_effect=AssertionError("receiving does not construct")), patch(
                     "autotqft.identity.presentation_pair.compare_inputs",side_effect=AssertionError("receiving does not search")):
                 result = tqft.qualify_spin(root/"parent",root/"extension",fermion=fermion,
-                    embedding=embedding,seconds=180,progress=events.append)
+                    embedding=embedding,extension_properties=properties,seconds=seconds,progress=events.append)
                 self.assertEqual(reader.call_count,2)
             self.assertEqual(result["status"],"evaluated",result)
             self.assertEqual(result["scope"],"selected_spin_torus")
@@ -127,6 +129,8 @@ class NativeSpinTest(unittest.TestCase):
             self.assertNotEqual(result["retained_result_reference"],result["extension_result_reference"])
             self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob("*") if p.is_file()})
             self.assertTrue(any(e["phase"] == "SPIN_TORUS_MAPS" and e.get("state") == "RETURNED" for e in events),events)
+            if result["data"]["fixed_vortices"]:
+                self.assertTrue(any(e["phase"] == "SPIN_PUNCTURED_MAPS" and e.get("state") == "RETURNED" for e in events),events)
             # The derived report is ordinary JSON; no original source is rewritten.
             self.assertEqual(json.loads(json.dumps(result)),result)
             return result["data"]
@@ -162,15 +166,96 @@ class NativeSpinTest(unittest.TestCase):
         extension = ising_presentation()
         data = self.receive(extension,"psi",["1","psi"])
         self.assertEqual(data["fixed_vortices"],["sigma"])
-        self.assertFalse(data["mapping_class_actions_complete"])
+        self.assertTrue(data["mapping_class_actions_complete"])
         self.assertEqual(data["sectors"]["11"]["dimensions"],{"even":0,"odd":1,"total":1})
         self.assertEqual(data["sectors"]["10"]["dimensions"],{"even":1,"odd":0,"total":1})
-        self.assertEqual(data["maps"]["S"]["11"]["odd"]["status"],"UNRESOLVED")
-        self.assertIsNone(data["maps"]["S"]["11"]["odd"]["matrix"])
+        self.assertEqual(data["maps"]["S"]["11"]["odd"]["status"],"PROVED")
+        self.assertEqual(data["maps"]["S"]["11"]["odd"]["matrix"],[[
+            {"coeffs":[1,0,0,0,1],"root_order":"real_imag_lex_exact@v1","root_index":3}]])
+        self.assertTrue(all(data["maps"]["S"]["11"]["odd"]["checks"].values()))
         self.assertEqual(data["maps"]["S"]["11"]["even"]["matrix"],[])
         self.assertEqual(data["maps"]["T"]["11"]["odd"]["status"],"PROVED")
         self.assertEqual(len(data["maps"]["T"]["11"]["odd"]["matrix"]),1)
         self.assertEqual(data["chiral_central_charge_mod_8"],{"rat":[1,2]})
+
+    def test_negative_indicator_and_reverse_chirality_fix_the_punctured_phase(self):
+        from autotqft.backends.exact_algebraic import decode, serialize
+        spec = negative_indicator_presentation()
+        for reverse,root in ((False,1),(True,2)):
+            current = deepcopy(spec)
+            if reverse:
+                current["R"] = {key:serialize(decode(value).conjugate()) for key,value in spec["R"].items()}
+            data = self.receive(current,"psi",["1","psi"])
+            self.assertTrue(data["mapping_class_actions_complete"])
+            self.assertEqual(data["maps"]["S"]["11"]["odd"]["matrix"],[[
+                {"coeffs":[1,0,0,0,1],"root_order":"real_imag_lex_exact@v1","root_index":root}]])
+
+    def test_two_fixed_nonabelian_vortices_have_the_full_product_S(self):
+        import sympy as S
+        from autotqft.backends.exact_algebraic import serialize
+        from autotqft.completion.deligne import product_spec
+        a,b = ising_presentation(),fibonacci_presentation()
+        extension = product_spec(a,b)
+        pairs = dict(zip(product(a["labels"],b["labels"]),extension["labels"]))
+        data = self.receive(extension,pairs["psi","1"],
+            [pairs[x,y] for x in ("1","psi") for y in b["labels"]])
+        phi = (1+S.sqrt(5))/2
+        phase = (1-S.I)/S.sqrt(2)
+        expected = [[serialize(phase*x/S.sqrt(1+phi**2)) for x in row]
+                    for row in ((1,phi),(phi,-1))]
+        self.assertTrue(data["mapping_class_actions_complete"])
+        self.assertEqual(data["maps"]["S"]["11"]["odd"]["matrix"],expected)
+        self.assertEqual(data["sectors"]["11"]["dimensions"],{"even":0,"odd":2,"total":2})
+
+    def test_nonselfdual_fixed_vortices_and_nonorthonormal_fusion_gauge(self):
+        import sympy as S
+        from autotqft.backends import algebraic_products as PRODUCTS
+        from autotqft.backends.exact_algebraic import serialize
+        from autotqft.completion.deligne import product_spec
+        a,b = ising_presentation(),cyclic_four_presentation()
+        extension = matrix(product_spec(a,b))
+        pairs = dict(zip(product(a["labels"],b["labels"]),extension["labels"]))
+        f = pairs["psi","0"]
+        parent = [pairs[x,y] for x in ("1","psi") for y in b["labels"]]
+        original = self.receive(extension,f,parent)
+        phase = (1-S.I)/S.sqrt(2)
+        self.assertEqual(original["maps"]["S"]["11"]["odd"]["matrix"],
+            [[serialize(phase*S.I**(-i*j)/2) for j in range(4)] for i in range(4)])
+        fixed = [pairs["sigma",y] for y in b["labels"]]
+        # Distinct complex, non-unit scalings of each puncture channel. The
+        # remaining channels also change, so a wrong local F index cannot
+        # accidentally pass by cancelling just the visible basis phases.
+        scales = {label:(i+1)*S.I**i for i,label in enumerate(fixed)}
+        def u(x,y,z):
+            if extension["unit"] in (x,y):
+                return S.Integer(1)
+            return scales[y] if x == f and y in scales else S.Integer(2)
+        gauged = deepcopy(extension)
+        for table in ("F","R"):
+            factors = []
+            for key,value in extension[table].items():
+                labels = key.split("|")
+                if table == "F":
+                    x,y,z,t,e,h = labels[:6]
+                    factor = u(x,y,e)*u(e,z,t)/(u(y,z,h)*u(x,h,t))
+                else:
+                    x,y,z = labels[:3]
+                    factor = u(x,y,z)/u(y,x,z)
+                factors.append((value,serialize(factor)))
+            gauged[table] = dict(zip(extension[table],PRODUCTS.multiply(factors)))
+        gram = {"|".join((x,y,z)):[[serialize(1/(u(x,y,z)*S.conjugate(u(x,y,z))))]]
+                for x,y,z,n in extension["N"] if n}
+        changed = self.receive(gauged,f,parent,gram=gram)
+        self.assertTrue(changed["mapping_class_actions_complete"])
+        self.assertIn("Hom(b,f tensor b) splitting",changed["sector_basis_convention"])
+        self.assertEqual(changed["fixed_vortices"],fixed)
+        old = original["maps"]["S"]["11"]["odd"]["matrix"]
+        expected = PRODUCTS.multiply((old[i][j],serialize(scales[y]/scales[x]))
+            for i,x in enumerate(fixed) for j,y in enumerate(fixed))
+        self.assertEqual(changed["maps"]["S"]["11"]["odd"]["matrix"],
+                         [expected[4*i:4*i+4] for i in range(4)])
+        for label,basis in zip(fixed,changed["sectors"]["11"]["odd_basis"]):
+            self.assertEqual(basis["fusion_channel"],[f,label,label])
 
     def test_nonabelian_product_retains_two_state_sectors(self):
         from autotqft.completion.deligne import product_spec
@@ -206,7 +291,9 @@ class NativeSpinTest(unittest.TestCase):
         self.assertEqual(data["sectors"]["11"]["dimensions"],{"even":1,"odd":1,"total":2})
         self.assertEqual(len(data["maps"]["S"]["01"]["even"]["matrix"]),2)
         self.assertEqual(len(data["maps"]["S"]["11"]["even"]["matrix"]),1)
-        self.assertIsNone(data["maps"]["S"]["11"]["odd"]["matrix"])
+        self.assertTrue(data["mapping_class_actions_complete"])
+        self.assertEqual(data["maps"]["S"]["11"]["odd"]["matrix"],[[
+            {"coeffs":[1,0,0,0,1],"root_order":"real_imag_lex_exact@v1","root_index":3}]])
         self.assertEqual(len(data["maps"]["T"]["11"]["odd"]["matrix"]),1)
         self.assertEqual(data["chiral_central_charge_mod_8"],{"rat":[9,4]})
 

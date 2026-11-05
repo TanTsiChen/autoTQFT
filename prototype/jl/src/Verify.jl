@@ -3886,7 +3886,7 @@ function _check_fusion_characters(labels, unit, products, S, progress, phase)
     vacuum = positions[unit]
     tracker = start_progress(progress, phase, () -> length(labels)^3)
     for a in labels, b in labels, l in eachindex(labels)
-        lhs = sum((QQBAR(m)*S[positions[c],l] for (c,m) in products[(a,b)]); init=QQBAR(0))
+        lhs = sum((m*S[positions[c],l] for (c,m) in products[(a,b)]); init=zero(base_ring(S)))
         if iszero(S[vacuum,l]) || lhs*S[vacuum,l] != S[positions[a],l]*S[positions[b],l]
             fail_progress!(tracker, (a,b,labels[l]))
             return false
@@ -4010,26 +4010,37 @@ function derive_modular_data_v2(
     D, S = _observed_exact_operation(progress, phase_prefix * "_DATA") do
         ribbon_S_matrix(labels,unit,Nd,theta,d)
     end
-    C = matrix(QQBAR, [QQBAR(b == dual[a]) for a in labels, b in labels])
     theta_vector = [theta[a] for a in labels]
-    ST = S * diagonal_matrix(theta_vector)
     xi = sum(d[a]^2 * theta[a] for a in labels)/D
+    vacuum = [d[a]/D for a in labels]
+    # Matrix arithmetic in QQbar repeatedly factors intermediate minimal
+    # polynomials. Reuse the checked coefficient-image owner: every original
+    # value and required conjugate is replayed before field arithmetic decides
+    # any relation. Public data retain their original QQbar values.
+    image = _observed_exact_operation(progress, phase_prefix * "_COEFFICIENT_FIELD") do
+        _matrix_coefficient_image(Dict(:modular=>Dict(enumerate(vcat(
+            [S[i,j] for i in 1:n for j in 1:n],theta_vector,[xi],vacuum))));progress=progress)
+    end
+    K,values = image.field,image.values
+    s = matrix(K,[values[S[i,j]] for i in 1:n,j in 1:n])
+    C = matrix(K,[K(b == dual[a]) for a in labels,b in labels])
+    ST = s*diagonal_matrix([values[t] for t in theta_vector])
     modular = _observed_exact_operation(progress, phase_prefix * "_RELATIONS") do
-        S == transpose(S) && S*S == C &&
+        s == transpose(s) && s*s == C &&
         (!require_unitary || (checks["positive_dimensions"] &&
-            S * matrix(QQBAR, [conj(S[j,i]) for i in 1:n, j in 1:n]) == identity_matrix(QQBAR,n))) &&
-        ST*ST*ST == xi*C && xi*conj(xi) == 1 &&
-        all(S[findfirst(==(unit), labels),j] == d[labels[j]]/D for j in 1:n)
+            s*matrix(K,[image.conjugates[s[j,i]] for i in 1:n,j in 1:n]) == identity_matrix(K,n))) &&
+        ST*ST*ST == values[xi]*C && values[xi]*image.conjugates[values[xi]] == 1 &&
+        all(s[findfirst(==(unit),labels),j] == values[vacuum[j]] for j in 1:n)
     end
     modular || return (:UNRESOLVED, "derived modular data failed an exact consistency relation",
         Dict("checks" => checks))
     # N_a S = S diag(S_a,l/S_1,l), together with S invertibility above, proves
     # every Verlinde coefficient. Sparse fusion products avoid a second
     # quartic contraction; no coordinate or coefficient is sampled.
-    _check_fusion_characters(labels,unit,products,S,progress,phase_prefix * "_VERLINDE") ||
+    _check_fusion_characters(labels,unit,products,s,progress,phase_prefix * "_VERLINDE") ||
         return (:UNRESOLVED, "derived modular data disagree with the complete fusion tensor", Dict("checks"=>checks))
     genus = _observed_exact_operation(progress, phase_prefix * "_PREDICTIONS") do
-        [sum((d[a]/D)^(2-2*g) for a in labels) for g in 0:3]
+        [sum(v^(2-2*g) for v in vacuum) for g in 0:3]
     end
     all(v -> is_integer(v) && v >= 1, genus) || return (
         :UNRESOLVED, "closed-surface dimensions are not positive exact integers", Dict("checks"=>checks))

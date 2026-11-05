@@ -763,9 +763,11 @@ extension_properties=None, seconds=None, progress=None)`. Both roots must hold
 original positive complete N/F/R proofs. The injection uses the same fusion
 bases; it is checked against the actual coordinates, not category names.
 This operation derives only torus spin sectors, with parity dimensions and
-explicit source/target S/T maps. Read each block's status: fixed vortices leave
-odd RR S uncomputed. It does not choose an extension, supply an absolute central
-charge or write a new DB. The existing qualification CLI and lattice preparation
+explicit source/target S/T maps. Fixed vortices use the complete F data for
+their odd RR S, in the reported `Hom(b,f tensor b)` splitting coordinates. Read each
+block's status; a failed exact replay stays unresolved and a supplied
+nonorthonormal basis is not silently normalized. It does not choose an extension,
+supply an absolute central charge or write a new DB. The existing qualification CLI and lattice preparation
 do not automatically invoke it; full-chain receiving remains #648.
 
 Native complete pentagon and both hexagon checks use the job's

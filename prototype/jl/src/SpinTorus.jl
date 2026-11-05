@@ -1,8 +1,8 @@
 """Torus spin sectors of a selected, separately qualified unitary modular extension.
 
 This is a derived-data operation, not category verification or extension search.
-The unpunctured torus supplies every even-parity block. Fixed vortices also
-give odd RR states: their S action is punctured data and remains uncomputed.
+The unpunctured torus supplies every even-parity block. Fixed vortices give
+odd RR states; their S action uses the associator on the fermion-punctured torus.
 """
 module SpinTorus
 using ..Verify, Nemo
@@ -40,7 +40,46 @@ function project(operator, source, target, n; tracker=nothing, coordinate=nothin
     result
 end
 
-function derive(labels,unit,N,fermion,parent_labels,modular;progress=nothing)
+"""S on the fermion-punctured torus in the supplied Hom(b, f ⊗ b) splitting bases.
+
+Closing the x leg of F^(f,b,x)_a traces over every b ⊗ x → a channel.
+The positive Kirby loop K = sum_x d_x theta_x W_x / D is T S T,
+so S = T^-1 K T^-1. This uses F, not an ordinary-S submatrix.
+"""
+function punctured_s(labels,unit,N,F,fermion,fixed,modular;progress=nothing)
+    # scientific-ref: Delmastro_Gaiotto_Gomis_punctured_torus@arxiv_2101_02218v2
+    # scientific-ref: Babakhani_Bonderson_boundary_MCG@arxiv_2210_14943v2
+    positions = Dict(labels[i]=>j for (j,i) in enumerate(fixed))
+    index = Dict(a=>i for (i,a) in enumerate(labels))
+    theta,d = modular["twists"],modular["quantum_dimensions"]
+    D = modular["total_quantum_dimension"]
+    channels = [(b,x,a,m) for ((b,x,a),m) in N
+        if m > 0 && haskey(positions,a) && haskey(positions,b)]
+    phase = Verify.start_progress(progress,"SPIN_PUNCTURED_MAPS",()->length(channels))
+    S = zero_matrix(Q,length(fixed),length(fixed))
+    for (b,x,a,m) in channels
+        # Normalized unit associators are implicit. All other entries come
+        # from the complete verified F, including every multiplicity index.
+        loop = x == unit ? Q(m) : sum((F[(fermion,b,x,a,b,a)][(1,mu,mu,1)]
+            for mu in 1:m);init=Q(0))
+        i,j,k = index[a],index[b],index[x]
+        S[positions[a],positions[b]] += d[k]*theta[k]*loop/(D*theta[i]*theta[j])
+        Verify.advance_progress!(phase,(b,x,a))
+    end
+    T = diagonal_matrix([theta[i] for i in fixed])
+    # No Euclidean-unitarity assumption on the raw trivalent bases: a
+    # nonorthonormal gauge conjugates S. These relations are gauge invariant.
+    checks = Dict("puncture_rotation"=>S^4 == -one(S),
+        "projective_modular_relation"=>(S*T)^3 == modular["multiplicative_central_charge"]*S^2)
+    Verify.finish_progress!(phase)
+    all(values(checks)) || return Dict("status"=>"UNRESOLVED","matrix"=>nothing,
+        "reason"=>"The punctured-map consistency replay failed; no odd S is certified.","checks"=>checks)
+    Dict("status"=>"PROVED","matrix"=>[[S[i,j] for j in 1:ncols(S)] for i in 1:nrows(S)],
+        "reason"=>"complete associator-channel trace and positive Kirby loop on the fermion-punctured torus",
+        "checks"=>checks)
+end
+
+function derive(labels,unit,N,F,fermion,parent_labels,modular;progress=nothing)
     n = length(labels)
     index = Dict(a=>i for (i,a) in enumerate(labels))
     fermion in labels && fermion != unit || error("selected object is not a nontrivial fermion")
@@ -69,6 +108,8 @@ function derive(labels,unit,N,fermion,parent_labels,modular;progress=nothing)
     pairs1 = [(i,action[i]) for i in 1:n if grading[i] == -1 && i < action[i]]
     fixed = [i for i in 1:n if grading[i] == -1 && action[i] == i]
     length(pairs0) == length(pairs1)+length(fixed) || error("torus spin dimensions disagree")
+    odd_S = isempty(fixed) ? Dict("status"=>"PROVED","matrix"=>[],"reason"=>"empty odd sector") :
+        punctured_s(labels,unit,N,F,fermion,fixed,modular;progress=progress)
     h = inv(sqrt(Q(2)))
     paired(pairs,sign) = [Dict(i=>h,j=>sign*h) for (i,j) in pairs]
     bases = Dict("00"=>paired(pairs0,1), "01"=>paired(pairs0,-1),
@@ -86,29 +127,29 @@ function derive(labels,unit,N,fermion,parent_labels,modular;progress=nothing)
                                "total"=>length(bases[key])+length(odd)),
             "even_basis"=>[[Dict("label"=>labels[i],"coefficient"=>column[i]) for i in sort!(collect(keys(column)))]
                 for column in bases[key]],
-            "odd_basis"=>[Dict("label"=>labels[i],"puncture"=>fermion) for i in odd])
+            "odd_basis"=>[Dict("label"=>labels[i],"puncture"=>fermion,
+                "fusion_channel"=>[fermion,labels[i],labels[i]],"multiplicity_index"=>1) for i in odd])
         for operation in ("S","T")
             target = operation == "S" ? string(nu,mu) : string(mu,mod(nu+mu+1,2))
             operator = operation == "S" ? ((i,j)->S[i][j]) : ((i,j)->i == j ? theta[i] : Q(0))
             even = project(operator,bases[key],bases[target],n;tracker=phase,coordinate=(operation,key,target))
-            odd_available = isempty(odd) || operation == "T"
-            odd_matrix = odd_available ? [[i == j ? theta[i] : Q(0) for j in odd] for i in odd] : nothing
+            odd_result = operation == "S" && !isempty(odd) ? odd_S :
+                Dict("status"=>"PROVED","matrix"=>[[i == j ? theta[i] : Q(0) for j in odd] for i in odd],
+                    "reason"=>"empty sector or exact diagonal twist on the fermion-punctured basis")
             maps[operation][key] = Dict("source_sector"=>key,"target_sector"=>target,
                 "rows"=>"target basis", "columns"=>"source basis", "parity_preserved"=>true,
                 "even"=>Dict("status"=>"PROVED","matrix"=>even),
-                "odd"=>Dict("status"=>odd_available ? "PROVED" : "UNRESOLVED","matrix"=>odd_matrix,
-                    "reason"=>odd_available ? "empty sector or exact diagonal twist on the fermion-punctured basis" :
-                        "The fermion-punctured S action is not computed by the ordinary modular S matrix."))
+                "odd"=>odd_result)
         end
     end
     Verify.finish_progress!(phase)
     Dict("genus"=>1, "spin_convention"=>"0=NS (antiperiodic), 1=R (periodic); entries ordered by alpha,beta cycles",
-        "sector_basis_convention"=>"ordinary torus simple-charge basis with normalized +/- fermion pairs; odd RR uses a fermion puncture",
+        "sector_basis_convention"=>"ordinary torus simple-charge basis with normalized +/- fermion pairs; odd RR uses the supplied Hom(b,f tensor b) splitting coordinates, not assumed orthonormal",
         "surface_assumptions"=>"closed connected spatial torus without physical quasiparticle insertions; even and odd fermion parity reported separately; not finite-lattice degeneracy",
         "fermion"=>fermion,"centralizer_labels"=>labels[centralizer],
         "vortex_pairs"=>[[labels[i],labels[j]] for (i,j) in pairs1],
         "fixed_vortices"=>labels[fixed],"sectors"=>sectors,"maps"=>maps,
-        "mapping_class_actions_complete"=>isempty(fixed),
+        "mapping_class_actions_complete"=>odd_S["status"] == "PROVED",
         "T_convention"=>modular["T_convention"],
         "multiplicative_central_charge"=>modular["multiplicative_central_charge"],
         "chiral_central_charge_mod_8"=>modular["chiral_central_charge_mod_8"],
@@ -119,7 +160,7 @@ function derive(labels,unit,N,fermion,parent_labels,modular;progress=nothing)
             "minimal_extension_dimension"=>true,"even_basis_orthonormality"=>true,"even_map_closure"=>true),
         "limitations"=>["Selected extension only; no search or uniqueness claim.",
             "Only genus one. Absolute central charge and microscopic realization require independent input.",
-            "Odd RR S is uncomputed when fixed vortices exist; those states are not dropped."])
+            "Punctured-map coordinates depend on the supplied fusion bases; a failed replay remains unresolved without dropping states."])
 end
 
 end

@@ -33,7 +33,7 @@ function main()
                 "reason"=>"The supplied extension was not qualified as unitary modular.","data"=>nothing,
                 "extension_unitarizable"=>result["unitarizable"],"extension_modular_status"=>modular["status"])
         else
-            data = SpinTorus.derive(labels,unit,N,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
+            data = SpinTorus.derive(labels,unit,N,F,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
             result = Dict("status"=>"evaluated","scope"=>"selected_spin_torus","data"=>data)
         end
     end

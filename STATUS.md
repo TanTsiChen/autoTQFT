@@ -58,18 +58,24 @@ The integration tree equals reviewed `ea951335a`; #646's finite theory-producer
 scope is closed. Downstream acceptance under #648 remains separate; these tests
 do not qualify a microscopic phase or an autonomous research run.
 
-The current #647 unit implements selected genus-one spin refinement from two
+The first #647 unit, independently reviewed and merged through #658, implements
+selected genus-one spin refinement from two
 original complete proofs, a supplied same-basis embedding and a distinguished
 fermion. It checks unitary modularity and the full-centralizer association,
 then derives parity dimensions and sector-changing S/T maps. Fixed vortices
-retain their odd RR states; their punctured S block remains uncomputed, not
-replaced by ordinary S or dropped. Higher-genus refinement, general embedding
-search and absolute central-charge selection are not delivered by this unit.
-All 27 focused Python tests and 134 native assertions pass, including original
-proof receiving for toric code, C4, Ising, Fibonacci times toric code and the
-non-split PSU(2)6 inclusion into SU(2)6. Exact adverse projections, opaque labels,
-unchanged originals and ordinary qualification regressions pass. Independent
-review and downstream receiving remain pending; #647 is not closed.
+retain their odd RR states. The current local continuation completes their
+punctured S from complete F, with explicit raw fusion bases and exact
+mapping-class checks. Its [qualification report](docs/reports/theory-punctured-spin-s-2026-11-04.md)
+records 30 focused Python tests, 325 native assertions and the common gate,
+all passing. Multiple fixed states, non-self-dual and complex nonorthonormal
+gauges, the non-split PSU(2)6 inclusion, adverse inputs and original evidence
+are covered. The same whole-path control exposed and repaired repeated QQbar
+factorization in ordinary modular replay (#663): the Ising times Fibonacci
+consumer passes in 92.4 seconds after qualification alone had timed out at
+600 seconds. No production timeout was enlarged. Higher genus, general
+embedding search and an absolute central-charge lift are outside this unit.
+Independent review/publication of this local continuation and separate #648
+receiving remain pending; neither #647 nor #663 is marked closed.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,

@@ -9,6 +9,22 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Delmastro_Gaiotto_Gomis_punctured_torus@arxiv_2101_02218v2`
+
+- **Source:** Diego Delmastro, Davide Gaiotto and Jaume Gomis, [*Global Anomalies on the Hilbert Space*](https://arxiv.org/html/2101.02218v2).
+- **Pin:** arXiv:2101.02218v2, inspected 2026-11-04.
+- **Locator:** Appendix A, (A.10)--(A.11), (A.18), (A.38); Appendix B, (B.9)--(B.10); the SU(2)6 example (4.55), (4.64)--(4.65).
+- **Repository role:** fermion-punctured torus states and the transverse Wilson-loop associator. In repository fusion coordinates its matrix element is the trace of `F^(f,b,x)_a` over every `b tensor x -> a` channel, with the remaining two indices equal to one. This is the explicit multiplicity-index version of closing that diagram, not an assumption of multiplicity freedom.
+- **Applicability:** a separately qualified unitary modular extension, invertible fermion and fixed simples. The supplied `Hom(b,f tensor b)` splitting bases are retained; no symmetric-gauge or Euclidean-unitarity claim is imported. The [local derivation](reports/theory-punctured-spin-s-2026-11-04.md) fixes orientation and normalization. This is selected genus-one data, not an extension search or physical realization.
+
+### `Babakhani_Bonderson_boundary_MCG@arxiv_2210_14943v2`
+
+- **Source:** Arman Babakhani and Parsa Bonderson, [*G-Crossed Modularity of Symmetry Enriched Topological Phases*](https://arxiv.org/html/2210.14943v2).
+- **Pin:** arXiv:2210.14943v2, inspected 2026-11-04.
+- **Locator:** Sections III and V, one-boundary torus states and operators; VI.A--E, mapping-class relations; Appendix A, the positively twisted loop identity.
+- **Repository role:** the trivial-G specialization supplies the boundary mapping-class relations and positive Kirby-loop normalization. Combining them with the Wilson action gives `S = T^-1 K T^-1`, with `K = sum_x d_x theta_x W_x / D`. Exact checks are `(ST)^3 = xi S^2` and `S^4 = theta_f^-1 I = -I`.
+- **Applicability:** unitary modular input and its canonical positive ribbon structure. No G-crossed implementation is introduced. The relations are consistency checks on a formula-derived map, not sufficient premises for inventing a punctured S matrix. Raw fusion-basis changes act by conjugation; absolute framing and higher genus remain outside this operation.
+
 ### `Bulmash_Barkeshli_spin_torus@arxiv_2109_10922v3`
 
 - **Source:** Daniel Bulmash and Maissam Barkeshli, [*Anomaly cascade in (2+1)D fermionic topological phases*](https://arxiv.org/html/2109.10922v3).

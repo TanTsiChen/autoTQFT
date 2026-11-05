@@ -191,13 +191,13 @@
       "boundary": "No private research or auth material, new model trial, original-DB rewrite, theory reconstruction restart, numerical/lattice implementation or shared-runtime change."
     },
     "theory_selected_spin_647": {
-      "task": "T-THEORY-SPIN-INPUT-647-20261104",
-      "selected_unit": "Selected genus-one spin refinement from two original complete proofs, same-basis embedding and a distinguished fermion.",
+      "task": "T-THEORY-PUNCTURED-S-647-20261104",
+      "selected_unit": "Complete the selected genus-one odd RR S using the existing complete associator and explicit puncture coordinates; the first torus unit was independently reviewed and merged in PR658.",
       "expected_value": "Supply usable parity dimensions and sector-changing mapping-class data without confusing reduced anyon data with a selected spin theory.",
-      "alternative": "Reuse the original evidence, exact coordinate comparison and modular qualification owners; add only torus projection mathematics, not an extension finder or new classification framework.",
-      "ending_condition": "Original-proof controls for abelian, non-self-dual and nonabelian extensions, missing odd RR S, bad association and operational nonresults; unchanged ordinary qualification and general category admission; independent review of the finite producer unit.",
-      "validation": "27 distinct focused Python tests and 134 native assertions pass. Five original-proof consumers cover toric code, C4, Ising, Fibonacci times toric code and non-split PSU(2)6 into SU(2)6. Every original remains unchanged; selected embedding and projection adverse controls pass. Existing qualification, metric receiving and cold CLI behavior are preserved. Independent review and downstream receiving remain pending.",
-      "remaining": "Punctured odd RR S and higher-genus refinement remain #647 obligations, not completed by the first torus unit. Full-chain receiving/comparison remains #648. No absolute central-charge lift is inferred.",
+      "alternative": "Reuse original proof/metric receiving and the selected-spin owner. Trace the actual associator channels, rather than add a punctured-category framework or infer odd S from ordinary modular data.",
+      "ending_condition": "Source-backed coordinate derivation, exact phases and multi-state controls, non-self-dual and nonorthonormal gauges, multiplicity trace and adverse replay checks; original proofs and general FC/BFC admission unchanged; independent review of this finite producer unit.",
+      "validation": "30 focused Python tests, 325 native assertions and the common gate pass. Ising times Fibonacci exposed upstream repeated QQbar factorization (#663); the existing checked coefficient-image owner now evaluates the same ordinary modular predicates and fusion characters. The original-proof whole consumer passes in 92.4 seconds, compared with prior qualification timeout at 600 seconds. Complex nonorthonormal gauges, non-split SU(2)6, adverse controls, observation failure and original evidence are covered; see the punctured-spin report for scope and nonclaims.",
+      "remaining": "Publish the qualified finite producer for independent review; #647 and #663 are not yet closed. Higher-genus refinement remains outside this unit. Full-chain receiving/comparison remains #648. No absolute central-charge lift is inferred.",
       "boundary": "No private tests, research agents, original DB changes, extension enumeration, microscopic-phase claims, shared-runtime or numerical/lattice implementation. #646 producer is closed through independently reviewed PR652."
     },
     "fullchain_qualification_638": {

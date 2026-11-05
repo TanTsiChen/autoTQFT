@@ -47,7 +47,8 @@ def qualify_spin(retained_root, extension_root, *, fermion, embedding,
     fusion bases. No name, partial data, current constructor or guessed gauge
     can authenticate this relation. The native operation then qualifies the
     unitary modular extension and checks that the image is the full centralizer.
-    Missing punctured S blocks are returned as uncomputed, never discarded.
+    Odd RR S uses the complete extension associator in its supplied fusion
+    bases. A failed punctured-map replay stays unresolved; states are not dropped.
     """
     from autotqft.verification import qualification as mathematics
 

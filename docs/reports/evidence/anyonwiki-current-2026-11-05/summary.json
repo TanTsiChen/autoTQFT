@@ -1,0 +1,49 @@
+{
+  "NF_proved": 985,
+  "by_rank": {
+    "1": {
+      "PROVED": 1
+    },
+    "2": {
+      "PROVED": 12
+    },
+    "3": {
+      "PROVED": 37
+    },
+    "4": {
+      "PROVED": 132
+    },
+    "5": {
+      "PROVED": 97
+    },
+    "6": {
+      "DISPROVED": 20,
+      "PROVED": 499
+    },
+    "7": {
+      "DISPROVED": 4,
+      "PROVED": 187
+    }
+  },
+  "by_supplied_scope": {
+    "NF": {
+      "DISPROVED": 4,
+      "PROVED": 230
+    },
+    "NFR": {
+      "DISPROVED": 20,
+      "PROVED": 735
+    }
+  },
+  "categories": 989,
+  "claim": "Complete NF/NFR candidate validation at every pinned linked source occurrence. No category identity, pivotal, unitary, modular or novelty inference.",
+  "distinct_exact_NFR_inputs": 475,
+  "distinct_exact_NF_inputs": 283,
+  "distinct_original_records": 760,
+  "outcomes": {
+    "DISPROVED": 24,
+    "PROVED": 965
+  },
+  "scientific_source_commit": "6d7d342a7",
+  "source_commit": "a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc"
+}

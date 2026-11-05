@@ -1,0 +1,43 @@
+{
+  "source_positive_record_sha256": "b6a9fd8e9a80bb8dfa16a0496b922182439a8a379ac16e0e335d35b8cb28b466",
+  "controls": [
+    {
+      "name": "zero_nonunit_F",
+      "expected": "DISPROVED",
+      "outcome": "DISPROVED",
+      "input_sha256": "839dd754fe41ce02109a823595159f67f0f42f3a9f9bab15453f9f56d91860d8",
+      "record_sha256": "379b55177fd2e70378f8d4b8f4aff148032a41f24fd8324663b04f37151c8e6b",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "rigidity: zero F-bubble for 2",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ]
+    },
+    {
+      "name": "zero_all_F",
+      "expected": "INPUT_INVALID",
+      "outcome": "INPUT_INVALID",
+      "input_sha256": "687df49bb2c8348130c42982e4493d9ec5115e12460c36c0812158cec0966069",
+      "record_sha256": "9366b232c00d34e4bbafcf35c725e26d1ca4ee80fb2cf4a0df475cead489ccc5",
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "redundant F-symbol 1|1|1|1|1|1 contradicts its canonical value 1",
+          "outcome": "INPUT_INVALID",
+          "stage": "fusion"
+        }
+      ]
+    }
+  ]
+}

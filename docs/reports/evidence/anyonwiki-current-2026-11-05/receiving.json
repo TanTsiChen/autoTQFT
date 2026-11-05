@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "73c4dd3d3c419487597413de1a30d7bd95090c5ad903ce7160f06c65a46c9650",
+  "archive_bytes": 20828784,
+  "members_checked": 2614,
+  "source_archives_checked": 989,
+  "complete_record_files_checked": 760,
+  "all_file_hashes_match": true,
+  "scope": "Transfer and archive-integrity receiving only; no mathematical recomputation.",
+  "source_positions_sha256": "b2bed8da3355a462585c74adfa572d3d66e313f6b8b7a82d4fb434ed5411e3ed",
+  "coverage_csv_sha256": "ba270d6d5ca93b947a413f253d288a9d3c1800502fbddec0fffbc5b581ef4c69",
+  "note": "The CSV is a metadata projection. Complete original records, input tables, source downloads, bindings and methods remain in the received archive."
+}

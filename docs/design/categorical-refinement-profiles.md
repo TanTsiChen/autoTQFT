@@ -196,7 +196,10 @@ disk-entropy convention. These are conditional topological predictions, not
 microscopic finite-size GSD or a lattice-phase identification. Failed supplied
 association or uncompleted qualification does not invalidate either category
 or disprove the existence of another extension. General FC/BFC admission stays
-independent. #647 remains open; #648 owns downstream receiving separately.
+independent. The finite selected unitary genus-one producer is delivered through
+#658/#664; its [scope closeout](../reports/theory-punctured-spin-s-2026-11-04.md#merged-qualification-and-scope-closeout--2026-11-05)
+does not qualify higher genus, extension discovery or an absolute central-charge
+lift. #648 owns downstream receiving separately.
 
 ## Exhaustive-catalogue quantifiers (separate research scope)
 

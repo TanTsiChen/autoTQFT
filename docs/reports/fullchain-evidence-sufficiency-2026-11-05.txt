@@ -149,7 +149,8 @@ Worker read, first-entry guidance and retained same-role continuation,
 completed-original receiving without relaunch, separate/remote comparison
 receiving, blind numerical history and explicit growth/refinement. The
 127-test full-chain gate passes again. Source lifecycle and diff checks pass.
-No source or decision instruction used by the earlier proposer pair changes.
+The proposer skills, decision help and evaluated feedback brief used by the
+earlier proposer pair remain byte-identical; that qualification is reused.
 
 Native qualification uses a fresh isolated Host.episode with the original H47
 question, physical input and numerical report plus its 27 selected attachments.

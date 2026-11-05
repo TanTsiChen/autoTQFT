@@ -1,6 +1,6 @@
 # Project status
 
-Full-chain qualification receiving: 2026-11-04; prior theory state reconciled 2026-10-27 UTC. Full-chain and numerical qualifications
+Theory selected-spin closeout: 2026-11-05; full-chain qualification receiving: 2026-11-04. Full-chain and numerical qualifications
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -63,9 +63,10 @@ selected genus-one spin refinement from two
 original complete proofs, a supplied same-basis embedding and a distinguished
 fermion. It checks unitary modularity and the full-centralizer association,
 then derives parity dimensions and sector-changing S/T maps. Fixed vortices
-retain their odd RR states. The current local continuation completes their
-punctured S from complete F, with explicit raw fusion bases and exact
-mapping-class checks. Its [qualification report](docs/reports/theory-punctured-spin-s-2026-11-04.md)
+retain their odd RR states. The independently reviewed continuation is merged
+through #664 at `6d7d342a7`; it completes their punctured S from complete F,
+with explicit raw fusion bases and exact mapping-class checks. Its
+[qualification report](docs/reports/theory-punctured-spin-s-2026-11-04.md)
 records 30 focused Python tests, 325 native assertions and the common gate,
 all passing. Multiple fixed states, non-self-dual and complex nonorthonormal
 gauges, the non-split PSU(2)6 inclusion, adverse inputs and original evidence
@@ -74,8 +75,13 @@ factorization in ordinary modular replay (#663): the Ising times Fibonacci
 consumer passes in 92.4 seconds after qualification alone had timed out at
 600 seconds. No production timeout was enlarged. Higher genus, general
 embedding search and an absolute central-charge lift are outside this unit.
-Independent review/publication of this local continuation and separate #648
-receiving remain pending; neither #647 nor #663 is marked closed.
+Both independent reviews found no actionable defects, and the merged tree
+equals reviewed `943df5ef4`. The [acceptance reconciliation](docs/reports/theory-punctured-spin-s-2026-11-04.md#merged-qualification-and-scope-closeout--2026-11-05)
+closes #647 at the selected unitary genus-one producer scope and closes the
+specific modular-replay defect #663. Higher-genus quantities and extension
+discovery are deferred capabilities, not implied by this closure or automatic
+next work. Full-chain receiving and comparison remain #648; no microscopic
+phase, genuine-multiplicity modular-extension E2E or full release is claimed.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,

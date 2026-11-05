@@ -126,4 +126,45 @@ degenerate, so it does not establish a multiplicity-two modular-extension
 end-to-end result. Exact Ising, opposite chirality/indicator, product examples
 and the existing non-split SU(2)6 extension test the positive punctured maps.
 No extension search, higher-genus, live-agent, microscopic phase or downstream
-acceptance is implied. Independent review of this finite unit remains pending.
+acceptance is implied. The subsequent independent review and finite closeout
+are recorded below.
+
+## Merged qualification and scope closeout — 2026-11-05
+
+PR #664 is merged at `6d7d342a7358715e01a99abf4da4b88fb78bd4d0`.
+The merged tree equals reviewed `943df5ef4`; both independent reviews report no
+actionable defects. The [first review](https://github.com/TanTsiChen/autoTQFT/pull/664#pullrequestreview-5780163584)
+independently reran the 30 focused Python tests and 325 native assertions above,
+plus 90 direct arithmetic controls. The second reviewed the same whole diff,
+reran the focused suites and added base/head and adverse comparisons. These
+overlapping runs are not added together as distinct coverage or a second
+independent category verifier. This report-only reconciliation reuses their
+unchanged mathematical qualification.
+
+The five theory-owned requirements of [#647](https://github.com/TanTsiChen/autoTQFT/issues/647)
+are received at this finite scope:
+
+| Requirement | Delivered scope and evidence |
+| --- | --- |
+| Authenticate the selected refinement | Two original complete N/F/R proofs, every parent coordinate under a supplied same-basis embedding, qualified unitary modular extension, distinguished fermion, full centralizer and minimal dimension. Changed symbols, incomplete images and guessed gauge changes are refused. |
+| Spin-sector maps and dimensions | All four genus-one sectors, even/odd dimensions, source/target-changing S/T and fixed-vortex odd RR S. Raw splitting coordinates, exact replay checks and per-block unresolved states are retained. |
+| Central-charge meaning | The selected extension's exact congruence modulo eight and its framing/anomaly convention; absolute central charge stays absent. A separately supplied physical lift or invertible-phase assertion remains independent consumer evidence, not an inferred output or a new argument to this operation. |
+| TEE applicability | The existing conditional vacuum-disk entropy and normalization of the parent. Already available parent quantities do not require selecting an extension. |
+| Nontrivial and adverse qualification | Original toric, Ising, non-self-dual, multi-state product and non-split PSU(2)6 consumers, complex nonorthonormal gauges, wrong association/fermion and failed-map controls. Synthetic multiplicity trace coverage is not a complete genuine-multiplicity modular-extension E2E. |
+
+This concludes #647's selected **unitary genus-one producer**, not every
+possible fermionic refinement. Earlier comments listing higher genus as
+remaining mathematics do not establish a qualified implementation or expand
+this finite delivery. Higher-genus calculations, nonunitary spin refinement,
+extension/gauge discovery and independently supplied absolute-charge data
+retain their limitations; implementing them needs a concrete selected use and
+its own scope. No missing required consumer is waived: #648 remains open for
+resource preparation, comparison and cold-feedback receiving, with theory
+semantic co-review. Entanglement spectra remain outside this batch.
+
+The separately reproduced exact modular-replay performance defect #663 is
+closed by the same reviewed implementation and actual Ising × Fibonacci
+consumer. Its completion is not a universal arithmetic performance claim.
+The agreed theory reconstruction remains closed. Further high-rank/
+genuine-multiplicity work is selected by a demonstrated capability need or
+research uncertainty, not by automatically extending this punctured-torus case.

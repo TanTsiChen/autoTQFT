@@ -226,16 +226,22 @@ scope, including sizes and parameter points left open by the question.
 An unchanged model can receive further study without being reauthored. A changed
 parameter point does not inherit an old spectrum.
 
-Compose a substantial follow-up around the physical uncertainty whose answer
-could change the next decision. State what would answer that question and which
-further characterization is conditional on still-relevant uncertainty; a list
-of possible measurements is not the required deliverable. Preserve explicitly
-requested measurements and release obligations. Growth or refinement
-should address that uncertainty, rather than merely complete a larger size or
-smaller solver tolerance. Retain useful finite evidence while later questions
-remain open. Numerical research judges sufficient accuracy for its physical
-assessment and explains any necessary refinement or deferred work. Do not send
-novelty judgments, expected ranks or target matrices as numerical instructions.
+Before composing a follow-up, assess what the combined retained evidence answers
+at the selected question's scope. Evaluate the comparison's next-work suggestions
+independently: a recommendation is neither an instruction nor an unmet delivery
+requirement. Separate uncertainties that affect the current answer from those
+belonging to a stronger claim. Finite-cut effects, unverified asymptotic scale
+separation, incomplete S/T or completion of one size do not by themselves select
+growth or refinement. An answered finite question can end with these limitations.
+
+If further work can change a consequential answer or construction decision,
+compose that physical question and explain why its scope is needed. Distinguish
+a new stronger investigation from completion of the old one. Characterization
+is conditional on the uncertainty it resolves; a list of possible measurements
+is not the required deliverable. Preserve explicitly requested measurements and
+release obligations. Numerical research judges sufficient accuracy for its
+physical assessment and explains necessary refinement or deferred work. Do not
+send novelty judgments, expected ranks or target matrices as numerical inputs.
 
 Target mismatch can coexist with useful evidence for another topological
 phase. Preserve that evidence and its unresolved identification; unique category
@@ -280,10 +286,12 @@ candidate feedback:
   from `describe.decision_guidance.candidates` or `propose.read_resources`.
   Select a new revision directly when appropriate. You may supply
   `numerical_research` with a physical question, general references and
-  `target_answers=not_supplied`. You may request a particular size/geometry,
-  growing shortest circumference, or improved state accuracy and low-energy
-  coverage at a retained size. Distinguish required physical scope from suggested
-  numerical tactics; numerical research chooses solver settings and allocations.
+  `target_answers=not_supplied`. Explicit size/geometry, growth and retained-state
+  accuracy/coverage requests remain available for the selected physical question.
+  Derive geometry constraints from that question; matching shape, parity, all
+  shortest cycles and both cut widths are not a general size-selection policy.
+  Distinguish required physical scope from suggested numerical tactics; numerical
+  research chooses solver settings and allocations.
   Exclude target predictions and target-aware interpretation. Selection by a
   target-aware lattice proposer remains part of the provenance; it is not wholly
   blind evidence.

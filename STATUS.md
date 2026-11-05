@@ -9,12 +9,17 @@ remains in the [checkpoint](tasks/checkpoint.json),
 
 The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
 under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and
-qualified at one retained H47 checkpoint, pending independent review and main
+qualified at one retained H47 checkpoint, pending independent re-review and main
 adoption. With the same original reports, current main selects geometry growth;
 the correction completes the answered fixed-size question while preserving the
 candidate and treating growth as a separate, unselected investigation. All 66
-focused controls and the 127-test full-chain gate pass. This corrects the earlier
-growth-selection acceptance judgment; it does not establish general stopping
+focused controls passed. The follow-up repair connects ordinary Host comparisons
+to the same guidance as structured comparisons: 10 affected controls and the
+127-test full-chain gate pass, and a native ordinary comparison receives the
+original numerical delivery and completes the scoped report. Numerical input is
+replayed and feedback is scripted in that qualification; no new solve ran.
+This corrects the earlier growth-selection acceptance judgment and the missed
+comparison entrypoint; it does not establish general stopping
 accuracy, a phase verdict or search-throughput improvement. H47 growth remains
 closed, with no replacement larger-size study selected.
 

@@ -97,7 +97,7 @@ as nonresults. A later local receipt-writer collision was repaired by receiving
 the already committed original product, without another inference or task.
 Neither setup time nor receiving recovery is used as a performance measurement.
 
-Validation and limits
+Initial proposer qualification and limits
 
 All 66 focused public decision/handoff/Host tests pass. They include supported
 explicit growth and fixed-size refinement, scoped stops, candidate-specific
@@ -112,7 +112,79 @@ and finds no conflicting growth mandate in the affected active entrypoints.
 Independent review remains separate. This single matched pair demonstrates
 the changed decision at one retained checkpoint, not a measured search-yield
 improvement, general stopping accuracy or complete H47 scientific acceptance.
-The comparison-role guidance itself has interface coverage but was not rerun
-with a new comparison agent: the original comparison is deliberately unchanged.
-No numerical campaign, remote solve or production search was restarted.
-Issue #644 remains open for independent review and useful production receiving.
+The initial qualification deliberately kept the original comparison unchanged.
+It did not qualify the ordinary comparison entrypoint; independent review found
+the missing connection described below. No numerical campaign, remote solve or
+production search was restarted.
+
+Ordinary Host comparison receiving — review correction
+
+Independent review at 171b2f85d found a real integration omission. Fresh
+Host.episode studies launch the comparison role through research-files with
+their own prompt. That path does not prepare COMPARISON_BRIEF, and the launcher
+correctly mounts only the selected program's skill. The initial patch therefore
+reached structured target-comparison and proposer feedback, but not the ordinary
+comparison role. The earlier proposer experiment remains valid at its bounded
+scope; it does not establish exposure in that other consumer.
+
+A separate public Host reproduction matches the review's original ordinary
+comparison prompt SHA256:
+c433f8d036109e6a3db8f574f4b25508588efcc1c12551bdcef66247310c69e2.
+Neither the new guidance nor the target-comparison skill reaches that prompt.
+Both shared-runtime and separately configured comparison cases fail the new
+exposure assertion when replayed with the original _episode implementation.
+
+Repair implementation: 7319b6c9ee69de60c3bb60f35d534e9133bf95a6.
+The common scientific paragraph now has one source,
+study_handoff.COMPARISON_INQUIRY_GUIDANCE. The structured brief and ordinary
+Host comparison both compose it into their own instructions. Structured brief
+bytes remain identical to the earlier reviewed head. Role-specific tools,
+permissions, report delivery and categorical-branch meanings stay with their
+entrypoints. No comparison skill is installed into generic research-files,
+and NUM receives neither this target-aware paragraph nor comparison context.
+
+Two new public exposure tests and eight related controls pass (10 selected
+tests). They cover both ordinary runtime selections, an actual structured
+Worker read, first-entry guidance and retained same-role continuation,
+completed-original receiving without relaunch, separate/remote comparison
+receiving, blind numerical history and explicit growth/refinement. The
+127-test full-chain gate passes again. Source lifecycle and diff checks pass.
+No source or decision instruction used by the earlier proposer pair changes.
+
+Native qualification uses a fresh isolated Host.episode with the original H47
+question, physical input and numerical report plus its 27 selected attachments.
+NUM delivery is explicitly replayed from those original bytes, not represented
+as fresh numerical inference or computation. The comparison uses actual native
+research-files inference with the ordinary Host prompt; feedback receiving is
+a scripted public Worker control, not a new autonomous investment judgment.
+The actual launch manifest binds the complete comparison prompt, including the
+shared guidance, with SHA256:
+f29785addfd6d98f165323dbc678bbf2470b1c41bebc64c3f0addabeeb8200f3.
+The mounted comparison-skill set is empty as intended for this file role.
+Model/effort are gpt-6-astra/max, default service, fast disabled.
+
+The native comparison delivers a separate report and evidence transcription;
+Host reaches feedback_ready through the scripted receiving control. The report
+explicitly concludes that the fixed-size Renyi-2 question is answered and that
+no additional physical calculation is needed to deliver that result. It retains
+the observed finite coherence, geometry/bond sensitivity, target-rank mismatch
+and unresolved broader interpretation. Its further-work table explains distinct
+questions rather than making growth a requirement. This interpretation is new
+target-aware comparison, not independent numerical confirmation or a general
+H47 phase assessment.
+
+Original NUM report and all 27 attachments retain their checked hashes.
+Native comparison report SHA256:
+63860ab06bd612e648d757168ccc776d4f04c5f8a594345e3e3732a880652849.
+Companion evidence transcription SHA256:
+bb38a55e77d065cd2ea75ffb48bf5f4b6a1b56b16b1f14c310ea9818db436168.
+
+The isolated local execution pool was not configured for commands. An optional
+text-extraction helper therefore did not run; job discovery remained empty.
+The agent reported that operational limitation and used direct reads instead.
+The helper supplies no evidence and is not among the delivered artifacts.
+This qualifies ordinary comparison exposure, native report delivery and its
+receiving consumer, not command execution, remote deployment, fresh numerical
+solving or a fully autonomous three-role scientific campaign. No original
+H47 inquiry or larger-size successor was restarted. Independent re-review and
+production adoption remain open under #644.

@@ -101,6 +101,13 @@ receiving obligations. Use the existing `research`, `check`, `study` and scoped
 threshold or compulsory completion of S/T is added. The first-release standards
 remain with the [numerical protocol](first-round-numerical-protocol.md).
 
+The structured `target-comparison` brief and the ordinary `Host.episode`
+comparison share `study_handoff.COMPARISON_INQUIRY_GUIDANCE`. The ordinary role
+receives it in its `research-files` prompt, with its own tools and report
+delivery. It is not a skill loaded into every file role: independent numerical
+research keeps its target-free instructions. Existing comparison receipts are
+received unchanged; unfinished roles retain their original conversation.
+
 ### Numerical follow-up questions
 
 Before substantial study or renewed investment, the proposer and consumption

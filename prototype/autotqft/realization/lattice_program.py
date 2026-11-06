@@ -449,7 +449,7 @@ def principle(params, session):
 
 
 @verb({"action": {"type": "string", "enum": ["research", "check", "study", "stop"]},
-       "reason": {**TEXT, "description": "State which scoped question the evidence answers or leaves open, and what the selected work or stop changes. Auxiliary completion, a candidate's realization and the continuing search are distinct; retain useful order evidence with incomplete identity."},
+       "reason": {**TEXT, "description": "Assess what the evidence answers at the selected scope, then justify the work or stop. Evaluate further-work recommendations independently; distinguish a remaining requirement from a new stronger question. Auxiliary completion, realization and continuing search are distinct; retain useful finite order evidence with incomplete identity."},
        "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "candidate": {**TEXT, "description": "Exact candidate record resource from describe or propose. Select the intended candidate directly, including a newly submitted revision."},
        "checks": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
@@ -465,7 +465,7 @@ def principle(params, session):
                    "required": ["kind", "text"], "additionalProperties": False}},
            "target_answers": {"type": "string", "enum": ["not_supplied"]}},
            "required": ["question", "resources", "target_answers"], "additionalProperties": False,
-           "description": "Optional physical question and general references for study. May request a physical size/geometry, size growth, or better accuracy/coverage of retained states. Distinguish required physical scope from suggested tactics; numerics chooses solver settings and allocations. Exclude target answers."},
+           "description": "Optional physical question and general references for a selected study. Explain the physical uncertainty to resolve; explicit geometry, growth or retained-state refinement is supported when required by that question. Distinguish required scope from suggested tactics; numerics chooses solver settings and allocations. Exclude target answers."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"]}},
       ("action", "reason", "sources"))
 def decide(params, session):

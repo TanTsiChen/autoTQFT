@@ -248,6 +248,15 @@
       "ending_condition": "Failing-before composed regressions, affected suites, source review and fresh native E2E pass; publish a focused reviewable repair with limits.",
       "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests, common/full-chain gates and implementation-side review pass. Six public CLI cases and one actual native startup failure close zero-start originals. Three real native roles complete NUM/comparison/feedback with interruption, withdrawal, renewal and terminal original receiving, without repeated numerical work. Scoped evidence binds implementation 694b71694; no cluster or production-yield claim.",
       "next_decision": "Four independent reviews on 854d8c3c5 found no actionable defects. Receive current main and complete authorized PR662 integration; preserve both closure and PR649 recovery kwargs when that separate increment arrives. Production adoption at a safe original boundary remains separate."
+    },
+    "fullchain_question_sufficiency_644": {
+      "task": "F-QUESTION-SUFFICIENCY-644-20261105",
+      "selected_unit": "Correct promotion of finite-evidence limitations and comparison recommendations into mandatory growth.",
+      "expected_value": "Consume supported finite results without an automatic larger-size successor, preserving useful question-driven growth and independent numerical judgment.",
+      "boundary": "Existing comparison/feedback/decision entrypoints only; no solver change, scientific verdict automation, fixed ladder, new schema, scheduler or running-study mutation.",
+      "ending_condition": "Original-evidence public decisions and explicit growth/refinement controls reviewed; affected gates pass; publish with actual behavior and qualification limits.",
+      "validation": "Initial retained proposer pair remains qualified. Review found the ordinary comparison prompt disconnected; implementation 7319b6c9e shares inquiry guidance across both comparison entrypoints. Two new exposure tests plus eight related controls and all 127 full-chain gate tests pass. Native Host comparison reads the unchanged original H47 report and 27 attachments, delivers a separate scoped assessment, and reaches scripted feedback receiving. NUM is replayed, no new solve; optional text extraction was refused by the unconfigured local pool.",
+      "next_decision": "Publish the ordinary-comparison repair and actual receiving evidence to PR667 and issue644 for independent re-review. Preserve H47 growth closure and source pins of other studies; production adoption and broad search-throughput qualification remain separate."
     }
   }
 }

@@ -85,15 +85,28 @@ and limitations. Different answers have different consequences:
   next construction decision; otherwise pause with the missing evidence and a
   useful reentry condition. A pause and an operational failure are not negatives.
 
-At a consequential checkpoint, identify what the next proposed work could
-change. Larger sizes, better states and expensive calculations are appropriate
-when they resolve that uncertainty. More possible checks, incomplete S/T or an
-unfinished auxiliary alone do not require continued investment. Reuse useful
+At a consequential checkpoint, assess what the combined evidence answers at the
+selected scope before proposing work. A comparison's further-work recommendation
+is scientific advice for the proposer and consumption owner to evaluate, not a
+new obligation. Distinguish a limitation affecting the current answer from an
+unmet premise of a stronger claim. Finite-cut effects, unverified asymptotic scale
+separation or incomplete identity do not alone require growth or remove positive
+finite support; retain genuinely competing explanations. Larger sizes, better
+states and expensive calculations remain appropriate when they can answer a
+selected consequential uncertainty. More possible checks or an unfinished
+auxiliary alone do not require continued investment. Reuse useful
 results when the next question changes; numerical jobs retain their owners and
 receiving obligations. Use the existing `research`, `check`, `study` and scoped
 `stop` actions. No fixed budget reduction, universal signature bundle, novelty
 threshold or compulsory completion of S/T is added. The first-release standards
 remain with the [numerical protocol](first-round-numerical-protocol.md).
+
+The structured `target-comparison` brief and the ordinary `Host.episode`
+comparison share `study_handoff.COMPARISON_INQUIRY_GUIDANCE`. The ordinary role
+receives it in its `research-files` prompt, with its own tools and report
+delivery. It is not a skill loaded into every file role: independent numerical
+research keeps its target-free instructions. Existing comparison receipts are
+received unchanged; unfinished roles retain their original conversation.
 
 ### Numerical follow-up questions
 
@@ -107,8 +120,9 @@ realization. Neither exhaustive firstness certification nor catalogue membership
 is required for useful exploration. Contribution judgments remain in the
 existing target-aware decision reason and sources, outside numerical inputs.
 
-Compose the physical question around the uncertainty that can change the next
-decision, with an answerable scope and conditional further characterization.
+Compose a new physical question only after deciding why further investigation
+is useful. Explain which conclusion it could change or which distinct stronger
+question it would answer, with an answerable scope and conditional characterization.
 A list of useful diagnostics does not make each one a completion requirement.
 Explicitly requested measurements and release obligations retain their scope.
 Size growth and state refinement remain available when they address that
@@ -119,10 +133,12 @@ finite support remains available while deeper characterization is pending.
 This uses the same free-text question, reason and sources, without new required
 fields, automatic thresholds or per-computation approval.
 
-The caller may request a particular physical size or geometry, growth of the
-shortest circumference, or better state accuracy and low-energy coverage at an
-already studied size. State which physical conditions define the question and
-which numerical tactics are suggestions. These requests use the existing
+The caller may request a particular physical size or geometry, growth, or better
+state accuracy and low-energy coverage at an already studied size. Derive geometry
+constraints from the selected question; retaining shape/parity or increasing all
+shortest cycles and both cut widths is not a universal size-selection policy.
+State which physical conditions define the question and which numerical tactics
+are suggestions. These requests use the existing
 `decide.numerical_research.question`; an unchanged candidate needs no new model
 revision. Numerical research selects compatible methods, initialization, solver
 settings, allocations and supporting calculations. Where the question leaves

@@ -487,6 +487,14 @@ class StudyHandoffTest(unittest.TestCase):
         return {str(p.relative_to(self.root)): fixture_file(p).read_bytes() for name in ("proposal", "numerical")
                 for p in fixture_tree(self.root / name) }
 
+    def test_comparison_inquiry_guidance_reaches_structured_worker(self):
+        self.prepare()
+        task = self.root/'comparison-input'
+        comparison = Worker(self.root/'comparison', 'target-comparison', comparison_task=task)
+        self.addCleanup(comparison.close)
+        brief = comparison.dispatch('target-comparison.read', {'resource': 'inputs/brief.md'})
+        self.assertEqual(brief['text'].count(handoff.COMPARISON_INQUIRY_GUIDANCE), 1)
+
     def test_numerical_feedback_preserves_preference_and_original_context_across_reuse(self):
         for preference in ('exact', 'microscopic', 'neutral'):
             with self.subTest(preference=preference):

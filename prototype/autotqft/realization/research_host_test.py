@@ -1750,7 +1750,10 @@ os._exit(19)
                 seen.setdefault(role, []).append(prompt)
                 if role == 'numerical':
                     self.assertNotIn('TARGET_CONTEXT', prompt)
+                    self.assertNotIn(study_handoff.COMPARISON_INQUIRY_GUIDANCE, prompt)
                 if run.name.endswith('-0001'):
+                    if role == 'comparison':
+                        self.assertIn(study_handoff.COMPARISON_INQUIRY_GUIDANCE, prompt)
                     run.mkdir()
                     research_host.store(run/'native-session.json', {'session_id': role + '-context'})
                     research_host.store(run/'pending.json', {'reason': reasons[role],
@@ -2245,6 +2248,29 @@ os._exit(19)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('outside the selected file grants', result.stdout)
         self.assertFalse((new/'comparison/record-copy.json').exists())
+
+    def test_comparison_inquiry_guidance_reaches_ordinary_role_without_numerical_exposure(self):
+        for separate in (False, True):
+            with self.subTest(separate_comparison_runtime=separate):
+                prompts = {}
+                def launch(program, task, run, **options):
+                    if program == 'research-files':
+                        prompts[run.name.split('-')[0]] = options['prompt']
+                    return self.launch(program, task, run, **options)
+                self.host = research_host.Host(self.runtime, launch=launch,
+                    comparison_runtime=self.runtime if separate else None)
+                root = self.prepare('inquiry-' + str(separate))
+                self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+                guidance = study_handoff.COMPARISON_INQUIRY_GUIDANCE
+                self.assertEqual(prompts['comparison'].count(guidance), 1)
+                self.assertNotIn(guidance, prompts['numerical'])
+                # Program-specific Worker instructions must not be substituted
+                # for the ordinary-file role's own tools and report delivery.
+                self.assertNotIn(study_handoff.COMPARISON_BRIEF, prompts['comparison'])
+                self.assertEqual(set(prompts), {'numerical', 'comparison'})
+                before = list(self.calls)
+                self.host.episode(root)
+                self.assertEqual(self.calls, before)
 
     def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',

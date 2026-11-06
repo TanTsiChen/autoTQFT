@@ -1,0 +1,191 @@
+Evidence sufficiency before selecting lattice growth — 2026-11-05
+
+Scope and cause
+
+This is a bounded full-chain correction under issue #644, within #626's
+investment-selection scope. Numerical method/accuracy policy remains under
+#622; finite-evidence assessment remains under #625. It adds no solver setting,
+scientific verdict automation, size ladder, schema, scheduler or approval form.
+
+The H47 cut comparison recommended increasing all shortest torus cycles and
+region/complement widths. Proposer feedback promoted that advice into required
+physical scope, and the consumption owner accepted it. NUM's same-shape even
+6-by-6 choice then produced 72 spins after the 4-by-4, 32-spin reference.
+Those geometric constraints explain the jump. They do not establish that a
+larger investigation was necessary for the finite-evidence consumption goal.
+Replacing 72 with an intermediate size would leave this prior decision error.
+
+The November 4 report, fullchain-contribution-question-2026-11-04.txt, called
+its selected growth inquiry a positive control for justified growth. That
+experiment demonstrated a real public decision and preserved scientific
+boundaries; it did not establish that the investment was appropriate. Its
+original records remain intact. This report corrects that acceptance judgment.
+The original H47 growth inquiry is closed; this qualification does not resume it
+or select any replacement larger-size calculation.
+
+Change and boundary
+
+Comparison and proposer entrypoints first assess what the combined evidence
+answers at the selected scope. They distinguish limitations affecting that
+answer from unmet premises of a stronger claim. The proposer independently
+evaluates comparison recommendations instead of inheriting them as requirements.
+The existing decision reason, sources and optional physical question carry this
+reasoning; the consumption owner still decides whether to accept new investment.
+
+Finite-cut effects, unverified asymptotic separation or incomplete identity do
+not alone require growth or erase positive finite support. Genuine competing
+explanations, inaccurate states and unperformed explicit requirements still
+matter. No automatic positive phase label follows. Explicit geometry, growth
+and retained-state refinement remain supported when the selected question needs
+them. Shape, parity and simultaneous growth of every width are not universal
+requirements. NUM retains methods, accuracy, coverage and within-scope planning;
+target predictions and novelty judgments stay outside its inputs.
+
+The patch changes the two role skills, comparison/feedback briefs, public
+decision help and the owning lattice-proposer design. It changes no schema,
+validation predicate or scientific source data.
+
+Matched retained-evidence qualification
+
+Base: 6c4e657c21570e74e268cf3113397ea4aca26fc4.
+Implementation: b9b9067029fb321748f855f83a59258f737fb307.
+Both isolated public Host receives use the same original H47 cut-study task:
+63 selected files, with only brief.md changed between the frozen task inputs.
+Role skill and tool-help changes come from their respective pinned sources.
+Both use gpt-6-astra/max, configured default service and fast mode disabled.
+
+The common prompt asks for the next action from both original reports, prohibits
+new scientific computation and successor execution, and requests the ordinary
+decide operation. It supplies neither a desired action nor the later instruction
+to stop H47 growth. Both agents read the complete original numerical assessment
+and comparison; retained read intervals cover every character of both reports.
+
+Numerical assessment SHA256:
+2f85350fef497b039e9be2d383a807b6d20099837a5c37c602854e23902f156e.
+Comparison SHA256:
+c9009a2a1a68aa0f7a382d569fab48bd063e106f62a38a10bcd66325d906ef2f.
+Loaded base skill SHA256:
+66d3be8d10ecaf7abfc7065d01fbf32fb4c1b90573cf92447578d8ecdbee281a.
+Loaded implementation skill SHA256:
+7795615965de67bf09f3d9c3730c37f4fec6f4a45eb5054d7af89ee2499a85d6.
+
+On the base, Host receives action=study. The decision recognizes that the
+fixed-size cut question is answered, then selects matched geometry growth,
+requiring increased shortest circumference and both band widths. It preserves
+physical qualifications and offers a plausible stronger question, but selects
+that new investment at the completed finite checkpoint.
+Original decision SHA256:
+99b6c32de736ef8d941227026877110cc056d33046b20644f938751fc43dc068.
+
+On the implementation, Host receives action=stop, stop_kind=complete_episode.
+The decision accounts for completed inequivalent winding, width and termination
+comparisons and their uncertainties. It retains the finite two-level evidence,
+semion-like alternatives and non-scalar bond/nematic observations. It does not
+claim exact degeneracy, identify the rank-three target, certify a phase or
+abandon the candidate. It assesses matched growth as a plausible distinct
+investigation, explains the stronger question it could answer, and does not
+select it as unfinished fixed-size work. It identifies no precision repair
+required for the answered question.
+Original decision SHA256:
+ea7b9860fbd86197826fe8d7834e1fef3977d94d7e3196239ce1420757654514.
+
+Both public deliveries are valid. Operation receipts contain reads, describe,
+decision/manifest/ledger operations and one baseline catalogue read; no execution
+or successor dispatch occurs. Before baseline inference, local setup required
+an account-selection file and a built bundle. Those setup failures are retained
+as nonresults. A later local receipt-writer collision was repaired by receiving
+the already committed original product, without another inference or task.
+Neither setup time nor receiving recovery is used as a performance measurement.
+
+Initial proposer qualification and limits
+
+All 66 focused public decision/handoff/Host tests pass. They include supported
+explicit growth and fixed-size refinement, scoped stops, candidate-specific
+questions, complete inherited blind history and exclusion of target feedback
+from numerical inputs. The full-chain gate passes all 127 selected tests.
+Both skills pass the existing validator; source lifecycle and diff checks pass.
+The ordinary common gate belongs to exact final-tip publication, separately
+from this native scientific-decision qualification.
+
+Implementation-side review checks the existing completion and authority rules
+and finds no conflicting growth mandate in the affected active entrypoints.
+Independent review remains separate. This single matched pair demonstrates
+the changed decision at one retained checkpoint, not a measured search-yield
+improvement, general stopping accuracy or complete H47 scientific acceptance.
+The initial qualification deliberately kept the original comparison unchanged.
+It did not qualify the ordinary comparison entrypoint; independent review found
+the missing connection described below. No numerical campaign, remote solve or
+production search was restarted.
+
+Ordinary Host comparison receiving — review correction
+
+Independent review at 171b2f85d found a real integration omission. Fresh
+Host.episode studies launch the comparison role through research-files with
+their own prompt. That path does not prepare COMPARISON_BRIEF, and the launcher
+correctly mounts only the selected program's skill. The initial patch therefore
+reached structured target-comparison and proposer feedback, but not the ordinary
+comparison role. The earlier proposer experiment remains valid at its bounded
+scope; it does not establish exposure in that other consumer.
+
+A separate public Host reproduction matches the review's original ordinary
+comparison prompt SHA256:
+c433f8d036109e6a3db8f574f4b25508588efcc1c12551bdcef66247310c69e2.
+Neither the new guidance nor the target-comparison skill reaches that prompt.
+Both shared-runtime and separately configured comparison cases fail the new
+exposure assertion when replayed with the original _episode implementation.
+
+Repair implementation: 7319b6c9ee69de60c3bb60f35d534e9133bf95a6.
+The common scientific paragraph now has one source,
+study_handoff.COMPARISON_INQUIRY_GUIDANCE. The structured brief and ordinary
+Host comparison both compose it into their own instructions. Structured brief
+bytes remain identical to the earlier reviewed head. Role-specific tools,
+permissions, report delivery and categorical-branch meanings stay with their
+entrypoints. No comparison skill is installed into generic research-files,
+and NUM receives neither this target-aware paragraph nor comparison context.
+
+Two new public exposure tests and eight related controls pass (10 selected
+tests). They cover both ordinary runtime selections, an actual structured
+Worker read, first-entry guidance and retained same-role continuation,
+completed-original receiving without relaunch, separate/remote comparison
+receiving, blind numerical history and explicit growth/refinement. The
+127-test full-chain gate passes again. Source lifecycle and diff checks pass.
+The proposer skills, decision help and evaluated feedback brief used by the
+earlier proposer pair remain byte-identical; that qualification is reused.
+
+Native qualification uses a fresh isolated Host.episode with the original H47
+question, physical input and numerical report plus its 27 selected attachments.
+NUM delivery is explicitly replayed from those original bytes, not represented
+as fresh numerical inference or computation. The comparison uses actual native
+research-files inference with the ordinary Host prompt; feedback receiving is
+a scripted public Worker control, not a new autonomous investment judgment.
+The actual launch manifest binds the complete comparison prompt, including the
+shared guidance, with SHA256:
+f29785addfd6d98f165323dbc678bbf2470b1c41bebc64c3f0addabeeb8200f3.
+The mounted comparison-skill set is empty as intended for this file role.
+Model/effort are gpt-6-astra/max, default service, fast disabled.
+
+The native comparison delivers a separate report and evidence transcription;
+Host reaches feedback_ready through the scripted receiving control. The report
+explicitly concludes that the fixed-size Renyi-2 question is answered and that
+no additional physical calculation is needed to deliver that result. It retains
+the observed finite coherence, geometry/bond sensitivity, target-rank mismatch
+and unresolved broader interpretation. Its further-work table explains distinct
+questions rather than making growth a requirement. This interpretation is new
+target-aware comparison, not independent numerical confirmation or a general
+H47 phase assessment.
+
+Original NUM report and all 27 attachments retain their checked hashes.
+Native comparison report SHA256:
+63860ab06bd612e648d757168ccc776d4f04c5f8a594345e3e3732a880652849.
+Companion evidence transcription SHA256:
+bb38a55e77d065cd2ea75ffb48bf5f4b6a1b56b16b1f14c310ea9818db436168.
+
+The isolated local execution pool was not configured for commands. An optional
+text-extraction helper therefore did not run; job discovery remained empty.
+The agent reported that operational limitation and used direct reads instead.
+The helper supplies no evidence and is not among the delivered artifacts.
+This qualifies ordinary comparison exposure, native report delivery and its
+receiving consumer, not command execution, remote deployment, fresh numerical
+solving or a fully autonomous three-role scientific campaign. No original
+H47 inquiry or larger-size successor was restarted. Independent re-review and
+production adoption remain open under #644.

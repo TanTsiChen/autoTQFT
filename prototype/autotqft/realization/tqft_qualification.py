@@ -28,6 +28,31 @@ def check_qualification(raw, category):
             report.get('retained_result_reference') != category['retained_result_reference'] or
             report.get('complete_presentation_reference') != subject):
         raise ValueError('Qualification must bind the selected original category and presentation.')
+    if report.get('scope') == 'selected_spin_torus':
+        from autotqft.evidence.reference import validate
+        if category['presentation_summary']['completeness'] != 'complete_N_F_R':
+            raise ValueError('A selected spin refinement needs the original complete N/F/R parent.')
+        # These are the producer's original associations, not new category
+        # verification. In particular, never reconstruct an extension on read.
+        for key in ('extension_result_reference', 'extension_presentation_reference'):
+            validate(report.get(key))
+        if 'extension_metric_property_reference' in report:
+            validate(report['extension_metric_property_reference'])
+        embedding = report.get('embedding')
+        labels = category['complete_presentation']['labels']
+        if (not isinstance(embedding, dict) or set(embedding) != set(labels) or
+                any(not isinstance(value, str) or not value for value in embedding.values()) or
+                len(set(embedding.values())) != len(labels) or
+                not isinstance(report.get('embedding_convention'), str)):
+            raise ValueError('Retain the supplied complete parent embedding and its convention.')
+        if report.get('status') == 'unresolved':
+            if report.get('data') is not None or not isinstance(report.get('reason'), str):
+                raise ValueError('A spin-refinement nonresult retains its reason and no predictions.')
+        elif report.get('status') == 'evaluated' and isinstance(report.get('data'), dict):
+            reject_floats(report['data'])
+        else:
+            raise ValueError('Expected the original selected genus-one spin qualification.')
+        return report
     scope = ('fixed_NF_and_given_braiding' if
              category['presentation_summary']['completeness'] == 'complete_N_F_R' else 'fixed_NF')
     if report.get('scope') != scope:
@@ -54,8 +79,27 @@ def check_qualification(raw, category):
 
 def select_branch(report, branch):
     """Expose a caller-selected branch; do not choose a replacement target."""
+    if branch == 'spin_torus':
+        if report.get('scope') != 'selected_spin_torus':
+            raise ValueError('spin_torus selects an original supplied spin-refinement report.')
+        available = report.get('status') == 'evaluated' and isinstance(report.get('data'), dict)
+        return {'branch': branch, 'report_status': report.get('status'),
+                'subject': 'selected_modular_extension_of_given_braiding',
+                # Preserve the producer's report disposition. Individual maps
+                # keep their own PROVED/UNRESOLVED status; no aggregate proof
+                # label is manufactured from an evaluated report.
+                'status': report.get('status'),
+                'unitary': True if available else None,
+                'reason': report.get('reason'),
+                'mapping_class_actions_complete': report.get('data', {}).get('mapping_class_actions_complete')
+                    if available else False,
+                'extension_result_reference': report.get('extension_result_reference'),
+                'extension_presentation_reference': report.get('extension_presentation_reference'),
+                'embedding': report.get('embedding')}
+    if report.get('scope') == 'selected_spin_torus':
+        raise ValueError('Select spin_torus for a selected spin-refinement report.')
     if branch not in BRANCH_SUBJECTS:
-        raise ValueError('Select state_sum, bosonic_modular or fermionic_anyon explicitly.')
+        raise ValueError('Select state_sum, bosonic_modular, fermionic_anyon or spin_torus explicitly.')
     selected = report.get('interpretations', {}).get(branch)
     return {'branch': branch, 'report_status': report.get('status'),
             'subject': BRANCH_SUBJECTS[branch],

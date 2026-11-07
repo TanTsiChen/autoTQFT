@@ -1,0 +1,194 @@
+[
+  {
+    "name": "AutoTQFT.BraidedFusionRealization.multiplicity_budget_explicit",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι}\n  (E : AutoTQFT.BraidedFusionRealization R) (F : AutoTQFT.FPDim.{0} R),\n  LE.le.{0}\n    (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (Nat.cast.{0} (AutoTQFT.FusionRingData.maxMult.{0} R)) 2)\n      (Nat.cast.{0} (AutoTQFT.FusionRingData.maxMult.{0} R)))\n    (HAdd.hAdd.{0, 0, 0}\n      (HSub.hSub.{0, 0, 0} (Finset.sum.{0, 0} Finset.univ.{0} fun i => HPow.hPow.{0, 0, 0} (AutoTQFT.FPDim.d.{0} F i) 2)\n        (Nat.cast.{0} (AutoTQFT.FusionRingData.rank.{0} R)))\n      2)",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.braided_budget_theorem",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "AutoTQFT.ConjectureFor fun x x_1 x_2 R => AutoTQFT.BraidedCategorifiable R",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.BraidedFusionRealization.exists_braided_spherical_of_rankOne",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι} {X : ι}\n  (E : AutoTQFT.BraidedFusionRealization R) (F : AutoTQFT.FPDim.{0} R),\n  AutoTQFT.FusionRingData.IsRankOneExtension.{0} R X →\n    Irrational (AutoTQFT.FPDim.d.{0} F X) →\n      LT.lt.{0} 0 (AutoTQFT.FusionRingData.rankOneKappa.{0} R X) →\n        Exists.{3} fun S => Nonempty.{2} (CategoryTheory.BraidedCategory.{0, 1} S.C)",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.FusionRealization.rankOneN_dvd_kappa",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι} {X : ι}\n  (E : AutoTQFT.FusionRealization R) (F : AutoTQFT.FPDim.{0} R),\n  AutoTQFT.FusionRingData.IsRankOneExtension.{0} R X →\n    Irrational (AutoTQFT.FPDim.d.{0} F X) →\n      Dvd.dvd.{0} (AutoTQFT.FusionRingData.rankOneN.{0} R X) (AutoTQFT.FusionRingData.rankOneKappa.{0} R X)",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.SphericalRealization.twist_root_of_unity'",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι}\n  (E : AutoTQFT.SphericalRealization R) (Z : CategoryTheory.Center.{0, 1} E.C),\n  CategoryTheory.Simple.{0, 1} Z →\n    ∀ (c : Complex),\n      Eq.{1} (AutoTQFT.twistMor.{1, 0} Z)\n          (HSMul.hSMul.{0, 0, 0} c (CategoryTheory.CategoryStruct.id.{0, 1} (Sigma.fst.{1, 1} Z))) →\n        Exists.{1} fun M => And (Ne.{1} M 0) (Eq.{1} (HPow.hPow.{0, 0, 0} c M) 1)",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.SphericalRealization.idempotent_trace_multiplicities",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι}\n  (E : AutoTQFT.SphericalRealization R) {V : E.C} (p : Quiver.Hom.{0, 1} V V),\n  Eq.{1} (CategoryTheory.CategoryStruct.comp.{0, 1} p p) p →\n    Exists.{1} fun n =>\n      Eq.{1} (E.sc (AutoTQFT.trR.{0, 1} p))\n        (Finset.sum.{0, 0} Finset.univ.{0} fun i => HMul.hMul.{0, 0, 0} (E.dimS i) (Nat.cast.{0} (n i)))",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.SphericalRealization.no_rankOne_trivial_twist",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type} [inst : Fintype.{0} ι] [inst_1 : DecidableEq.{1} ι] {R : AutoTQFT.FusionRingData.{0} ι}\n  (E : AutoTQFT.SphericalRealization R) [inst_2 : CategoryTheory.BraidedCategory.{0, 1} E.C] {X : ι},\n  AutoTQFT.FusionRingData.IsRankOneExtension.{0} R X →\n    Not\n        (Membership.mem.{0, 0} (Set.range.{0, 1} (DFunLike.coe.{1, 1, 1} (Algebra.algebraMap.{0, 0} Rat Complex)))\n          (E.dimS X)) →\n      ∀ (k : Nat),\n        Eq.{1} (AutoTQFT.FusionRingData.rankOneKappa.{0} R X)\n            (HMul.hMul.{0, 0, 0} (AutoTQFT.FusionRingData.rankOneN.{0} R X) k) →\n          (∀ (i : ι),\n              Eq.{1} (AutoTQFT.twistMor.{1, 0} (CategoryTheory.Center.ofBraidedObj.{0, 1} (E.S i)))\n                (CategoryTheory.CategoryStruct.id.{0, 1} (E.S i))) →\n            False",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  },
+  {
+    "name": "AutoTQFT.FusionRingData.exists_fpDim",
+    "is_proposition": true,
+    "is_unsafe": false,
+    "is_partial": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype.{u_1} ι] [inst_1 : DecidableEq.{u_1 + 1} ι] (R : AutoTQFT.FusionRingData.{u_1} ι),\n  Nonempty.{u_1 + 1} (AutoTQFT.FPDim.{u_1} R)",
+    "axioms": [
+      {
+        "name": "propext",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Classical.choice",
+        "standard": true,
+        "admission": false
+      },
+      {
+        "name": "Quot.sound",
+        "standard": true,
+        "admission": false
+      }
+    ]
+  }
+]

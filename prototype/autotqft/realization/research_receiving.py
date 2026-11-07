@@ -1,0 +1,178 @@
+"""Selected Program returns awaiting their original consumption owner.
+
+This is receiving in the existing protected Program, not a scheduler. A local
+operator command may queue attention in the owner's existing host. Queueing is
+not acknowledgement, a scientific decision, or authority to start more work.
+"""
+import hashlib
+import json
+import shlex
+import subprocess
+import time
+
+from autotqft.execution import investment
+from autotqft.realization import research_invocation
+
+
+QUIET = {'research_pending', 'host_active', 'investment_pending'}
+
+
+def encoded(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                      separators=(',', ':'))
+
+
+def return_identity(value):
+    value = dict(value)
+    if value.get('status') in {'delivered', 'feedback_ready'}:
+        # Cold receiving reads the already committed product without launching
+        # a process, so Host legitimately omits the earlier success exit code.
+        value.pop('launch_returncode', None)
+    return encoded(value)
+
+
+def configured(program):
+    with investment.transaction(program.database) as db:
+        return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is not None
+
+
+def configure(program, command):
+    """Explicitly select human receiving (None) or an operator-owned argv.
+
+    Each return retains its selected command; later configuration does not
+    redirect a pending original. The final argv element is the attention text.
+    The external host owns queueing, active turns, credentials and cancellation.
+    """
+    if command is not None and (not isinstance(command, list) or not command or
+            any(not isinstance(v, str) or not v or '\0' in v for v in command)):
+        raise ValueError('Select an operator argv list, or explicit human receiving.')
+    with investment.transaction(program.database) as db:
+        db.execute('CREATE TABLE IF NOT EXISTS investment_receiver (id INTEGER PRIMARY KEY CHECK(id=1), command TEXT NOT NULL)')
+        db.execute('''CREATE TABLE IF NOT EXISTS investment_return (
+            ordinal INTEGER PRIMARY KEY, request TEXT NOT NULL, token TEXT NOT NULL,
+            outcome TEXT NOT NULL, command TEXT NOT NULL, returned_at REAL NOT NULL,
+            attempted_at REAL, notified_at REAL, notification_error TEXT, received_at REAL,
+            UNIQUE(request, token))''')
+        db.execute('INSERT OR REPLACE INTO investment_receiver VALUES (1,?)', (encoded(command),))
+
+
+def publish(program, request, outcome):
+    """Retain an actual caller return; never manufacture delivery or dispatch.
+
+    A trusted existing caller may publish its original saved return at an
+    explicit adoption boundary. Scientific roles cannot use this owner API.
+    """
+    if not configured(program) or outcome.get('status') in QUIET:
+        return
+    selected = program.inspect(request)
+    if 'original_request' not in selected:
+        return
+    original = selected['original_request']
+    if (outcome.get('original_request', original) != original or
+            outcome.get('consumption_owner', program.owner) != program.owner):
+        raise ValueError('Receive the selected original and its existing owner.')
+    # Alias dispatches refer to the same return, not another attention event.
+    value = {**outcome, 'investment_request': original, 'original_request': original,
+             'consumption_owner': program.owner}
+    raw = encoded(value)
+    with investment.transaction(program.database) as db:
+        latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+                            (original,)).fetchone()
+        if latest is not None and return_identity(json.loads(latest['outcome'])) == return_identity(value):
+            return
+        # A return changing away and back is a new observation; repeated reads
+        # of the same current outcome are not. Tokens identify returns, not
+        # scientific products or proof validity.
+        token = hashlib.sha256((raw+'\0'+str(0 if latest is None else latest['ordinal'])).encode()).hexdigest()
+        command = db.execute('SELECT command FROM investment_receiver WHERE id=1').fetchone()['command']
+        db.execute('''INSERT INTO investment_return
+            (request,token,outcome,command,returned_at) VALUES (?,?,?,?,?)''',
+                   (original, token, raw, command, time.time()))
+
+
+def pending(program):
+    """Current unreceived returns; superseded operational results stay historical."""
+    if not configured(program):
+        return []
+    with investment.transaction(program.database) as db:
+        rows = db.execute('''SELECT * FROM investment_return r WHERE received_at IS NULL
+            AND ordinal=(SELECT MAX(ordinal) FROM investment_return WHERE request=r.request)
+            ORDER BY ordinal''').fetchall()
+    return [{k: json.loads(v) if k == 'outcome' else v for k, v in dict(row).items()
+             if k != 'command'} for row in rows]
+
+
+def received(program, request, token):
+    """Acknowledge reading this return, independently of the investment decision."""
+    original = program.inspect(request).get('original_request')
+    if not configured(program) or original is None:
+        raise ValueError('Select an original pending return.')
+    with investment.transaction(program.database) as db:
+        row = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+                         (original,)).fetchone()
+        if row is None or row['token'] != token:
+            raise ValueError('Receive the current original return, not a superseded result.')
+        db.execute('UPDATE investment_return SET received_at=COALESCE(received_at,?) WHERE ordinal=?',
+                   (time.time(), row['ordinal']))
+
+
+def attention(program, row):
+    root, request, token = (shlex.quote(str(v)) for v in
+                            (program.root, row['request'], row['token']))
+    return (
+        f'An original inquiry has returned to consumption owner {program.owner}. '
+        f'Request {row["request"]}; return {row["token"]}; '
+        f'status {row["outcome"]["status"]}. '
+        'Receive its original scientific/operational evidence in this SAME owner context. '
+        f'Read: python -m autotqft.realization.research_investment --root {root} returns. '
+        'After reading the referenced originals, acknowledge this exact return with '
+        f'python -m autotqft.realization.research_investment --root {root} received '
+        f'{request} --token {token}. '
+        'Record the consequential decision separately through the existing Program. '
+        'This notice does not renew investment, authorize a successor or replacement, '
+        'change an allocation, or declare a scientific result. Preserve jobs and context. '
+        'If this return was superseded, receive the current one instead. '
+        'No other-owner progress scan is needed.')
+
+
+def notify(program, *, retry=False):
+    """Queue each pending return once, without waiting for inference.
+
+    Commit attempted_at before the external call. After a lost acknowledgement,
+    retain the visible uncertain delivery; never blindly enqueue another model
+    turn. An operator may retry after checking the original host's queue/context.
+    A successful command only establishes notification, not owner receiving.
+    """
+    if not configured(program):
+        return []
+    lock_root = program.root / 'owner-receiving'
+    lock_root.mkdir(exist_ok=True)
+    with research_invocation.exclusive(lock_root) as lock:
+        if lock is None:
+            return pending(program)
+        for row in pending(program):
+            with investment.transaction(program.database) as db:
+                current = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+                                     (row['request'],)).fetchone()
+                if current['ordinal'] != row['ordinal']:
+                    continue
+                if current['received_at'] is not None or current['notified_at'] is not None:
+                    continue
+                command = json.loads(current['command'])
+                if command is None or (current['attempted_at'] is not None and not retry):
+                    continue
+                db.execute('UPDATE investment_return SET attempted_at=?,notification_error=NULL WHERE ordinal=?',
+                           (time.time(), row['ordinal']))
+            error = None
+            try:
+                result = subprocess.run([*command, attention(program, row)],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                    timeout=30, text=True)
+                if result.returncode:
+                    error = f'Receiver command exited {result.returncode}: {result.stderr[-4000:]}'
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                error = f'{type(exc).__name__}: {exc}'
+            with investment.transaction(program.database) as db:
+                db.execute('UPDATE investment_return SET notified_at=?,notification_error=? WHERE ordinal=?',
+                           (time.time() if error is None else None, error, row['ordinal']))
+    return pending(program)

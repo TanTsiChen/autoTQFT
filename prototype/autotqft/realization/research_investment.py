@@ -17,7 +17,7 @@ import time
 import uuid
 
 from autotqft.execution import investment
-from autotqft.realization import research_host, study_handoff
+from autotqft.realization import research_host, research_invocation, study_handoff, research_receiving
 from autotqft.realization.lattice_task import read_task
 
 
@@ -245,7 +245,45 @@ and trusted operator actions remain outside this program's guarantee.
     def binding(self, work):
         return investment.selection({'database': str(self.database), 'work': work})
 
-    def dispatch(self, request, host, *, follow=True):
+    def configure_receiving(self, *, command=None):
+        research_receiving.configure(self, command)
+
+    def returned(self, request, outcome, *, notify=True):
+        """Publish an actual original return to the explicitly selected receiver."""
+        research_receiving.publish(self, request, outcome)
+        if notify:
+            self.notify_returns()
+
+    def pending_returns(self):
+        return research_receiving.pending(self)
+
+    def receive_return(self, request, token):
+        research_receiving.received(self, request, token)
+
+    def notify_returns(self, *, retry=False):
+        return research_receiving.notify(self, retry=retry)
+
+    def dispatch(self, request, host, *, follow=True, notify_owner=True):
+        try:
+            outcome = self._dispatch(request, host, follow=follow)
+        except Exception as exc:
+            # Host retains its failure and original recovery state. Attention
+            # to that failure must not turn it into a delivered science result.
+            try:
+                self.returned(request, {'status': 'stage_incomplete',
+                    **research_invocation.failure_details(exc)}, notify=notify_owner)
+            except Exception:
+                # The original exception and retained Host records remain the
+                # recovery source even if owner notification is unavailable.
+                pass
+            raise
+        try:
+            self.returned(request, outcome, notify=notify_owner)
+        except Exception as exc:
+            return {**outcome, 'owner_receiving_error': research_invocation.failure_details(exc)}
+        return outcome
+
+    def _dispatch(self, request, host, *, follow=True):
         """Execute/re-enter only the original Host entry selected by this owner.
 
         No output root, Host/runtime selection or successor action is accepted
@@ -330,6 +368,15 @@ def main():
     request.add_argument('--purpose', required=True)
     request.add_argument('--material', action='append', default=[])
     inspect = commands.add_parser('inspect'); inspect.add_argument('request')
+    receiver = commands.add_parser('configure-receiving')
+    mode = receiver.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--human', action='store_true')
+    mode.add_argument('--command-json', help='Local JSON argv; the final argument is attention text.')
+    commands.add_parser('returns')
+    notify = commands.add_parser('notify-returns')
+    notify.add_argument('--retry', action='store_true', help='Retry only after reconciling the original host queue/context.')
+    received = commands.add_parser('received'); received.add_argument('request')
+    received.add_argument('--token', required=True)
     accept = commands.add_parser('accept')
     accept.add_argument('requests', nargs='+')
     accept.add_argument('--scope', required=True, help='Owner-selected JSON question/purpose/conditions/freedom/return_boundary.')
@@ -358,6 +405,18 @@ def main():
             result = program.request(args.program, args.task, purpose=args.purpose, materials=args.material)
         elif args.operation == 'inspect':
             result = program.inspect(args.request)
+        elif args.operation == 'configure-receiving':
+            command = None if args.human else json.loads(Path(args.command_json).read_bytes())
+            program.configure_receiving(command=command)
+            result = {'status': 'receiving_configured', 'owner': program.owner,
+                      'receiver': 'human' if command is None else 'operator_command'}
+        elif args.operation == 'returns':
+            result = {'owner': program.owner, 'pending': program.pending_returns()}
+        elif args.operation == 'notify-returns':
+            result = {'owner': program.owner, 'pending': program.notify_returns(retry=args.retry)}
+        elif args.operation == 'received':
+            program.receive_return(args.request, args.token)
+            result = {'status': 'received', 'request': args.request, 'token': args.token}
         elif args.operation == 'accept':
             result = {'work': program.accept(args.requests, scope=json.loads(Path(args.scope).read_bytes()), reason=args.reason)}
         elif args.operation == 'associate':

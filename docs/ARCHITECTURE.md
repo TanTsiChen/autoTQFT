@@ -1166,6 +1166,18 @@ at the remote owner after withdrawal. It does not copy decision state or own
 remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
+Explicit owner receiving uses that same protected Program. At a substantive
+original dispatch return, `realization.research_receiving` retains the actual
+outcome and its acknowledgement in the Program database. An operator-selected
+command can queue attention in the owner's existing native host; a human owner
+can receive the visible pending obligation directly. Repeated observations of
+the same return coalesce. Notification, acknowledgement and investment decisions
+are separate transitions. The external host retains responsibility for active
+turns, accounts, queueing and process recovery; this integration adds no model
+lifecycle or scientific scheduler. Optional Search publishes its position before
+the notification. See [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+for adoption, uncertain delivery and qualification limits.
+
 The optional `realization.research_search` retains continuing-search receiving
 in that same protected Program: explicit selected originals, their returns and
 the consumption owner's next decision. It uses Program/Host for actual dispatch,
@@ -1177,8 +1189,10 @@ a completed return, and an unstarted paused inquiry is not overall completion.
 Program supplies explicit terminal disposition; Host qualifies never-started
 closure under the original lock using its existing context and delivery readers.
 This includes reserved roots and preserves every earlier role in an episode.
-Multiple selected inquiries remain possible. No mechanism selection, native model
-wakeup, scientific evidence store or cluster scheduler is introduced.
+Multiple selected inquiries remain possible. Search itself provides no mechanism
+selection, native model wakeup, scientific evidence store or cluster scheduler;
+the separately selected Program receiving command connects an original return
+to an existing external host.
 
 The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the

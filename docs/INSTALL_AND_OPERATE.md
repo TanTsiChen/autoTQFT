@@ -4072,6 +4072,77 @@ research is not hot-edited, restarted or rerun for this acceptance. The
 [implementation report](reports/fullchain-external-investment-2026-11-03.txt)
 separates control tests and historical-record replay from actual adoption.
 
+#### Original inquiry owner receiving
+
+Select a receiver on the existing protected Program before entering new work.
+Both `Program.dispatch(...)` and the trusted dispatch CLI publish substantive
+original returns through this shared boundary. Construction/check products,
+category-bound episode feedback and ordinary physical comparison returns use
+the same path. Internal role transitions and quiet pending work do not notify
+the outer owner. The caller still follows original jobs through the existing
+Host; this is not a remote push service or another polling loop.
+
+```sh
+# Explicit human receiving:
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  configure-receiving --human
+# Alternatively, select a local JSON argv file for the existing owner host:
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  configure-receiving --command-json "$receiver_argv_file"
+python -m autotqft.realization.research_investment --root "$control_dir" returns
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  received "$request_id" --token "$return_token"
+```
+
+The command file contains a nonempty JSON array of executable/argument strings.
+Program appends one attention-text argument; no shell interprets it. A locally
+selected native CLI supporting `queue` can use
+`["codex", "queue", "--thread", "original-thread-id", "--message"]`.
+Use the existing owner's configured executable/account environment. Do not add
+`--resume` or launch a second owner: the selected native host owns idle/active
+turn handling. Its successful queue command establishes only notification, not
+reading the scientific evidence. A stopped host still needs its existing
+process/account recovery; a queued message does not establish live receiving.
+Qualification is specific to the installed native host and must be repeated if
+its supported queue semantics change.
+
+The pending view exposes the original return and its token. Read the referenced
+scientific or operational originals, then acknowledge that exact current token.
+An alias associated with the same original does not create a second obligation.
+Superseded returns remain historical; an old token cannot acknowledge a new
+return. Acknowledgement does not dispose or renew investment. The owner still
+records its scientific decision through Program and separately enters any newly
+accepted inquiry. Withdrawn investment preserves original receiving.
+
+`returned_at` records the caller-return publication, not remote compute
+completion. `attempted_at`, `notified_at` and `received_at` distinguish notification
+attempt, successful command and explicit owner acknowledgement. Original Host/C
+records remain the completion clock; Program decision/entry records remain
+separate. Native turn completion is not acknowledgement. Human receiving leaves
+an explicit pending obligation without pretending an unattended decision occurred.
+
+The command selection is retained with each return; reconfiguration affects
+future returns and does not silently redirect a pending original. A failed or
+interrupted notification retains the product and visible pending state. The
+attempt is committed before invoking the command. Ordinary re-entry does not
+blindly repeat an uncertain notification or scientific calculation. Inspect the
+original native queue/context before explicitly using `notify-returns --retry`.
+`notify-returns` without `--retry` sends only previously unattempted notifications.
+Neither command performs inference itself or grants new scientific work.
+
+Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
+The trusted Python caller may use `Program.returned(request, saved_outcome)` to
+receive an actual saved original at an explicit adoption boundary. It must not
+invent an outcome or treat an intermediate role report as whole-inquiry return.
+An old caller does not acquire this integration merely because its Program has
+been configured. Preserve its job/context/allocation identities and qualify the
+actual owner command on the selected source. Unconfigured programs retain their
+existing behavior. This API/state is outside scientific-role grants.
+
+The [qualification report](reports/fullchain-owner-receiving-2026-11-07.txt)
+separates composed controls, native queue controls and actual scientific adoption.
+It does not infer scientific yield from successful notification or test counts.
+
 #### Continuing-search receiving
 
 For an explicitly continuing assignment, the trusted consumption owner can add
@@ -4169,7 +4240,9 @@ path. This neither renews investment nor discards retry/allocation history.
 Candidate failure, `stop`, delivery,
 allocation expiry and an operator model's final answer never imply completion.
 An expired result retains its original episode and retry context. The lifecycle
-does not select new science, wake a native model session or prove search yield.
+does not select new science or prove search yield. Native owner attention, when
+selected, uses the shared [Program receiving boundary](#original-inquiry-owner-receiving)
+after Search has recorded the returned position; Search does not own native turns.
 The owner must consume pending decisions and execute useful selections; integration
 qualification needs actual follow-through, not just an active client or written
 suggestion. Adopt at a new accepted boundary without editing frozen studies.

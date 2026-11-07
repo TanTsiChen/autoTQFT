@@ -463,6 +463,15 @@ the corrected source, numerical co-review, controller deployment and useful
 actual adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
+The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-receiving-2026-11-07.txt)
+under #670 retains selected returns in the protected Program and optionally
+queues attention in the existing native owner. Notification, acknowledgement
+and investment remain distinct. Composed controls cover original recovery,
+withdrawal, quiet work, failures, aliases and both episode feedback paths; two
+installed-native controls cover idle and active owners with scripted responses.
+Scientific adoption and independent repaired-head review remain open. Existing
+frozen callers are not silently migrated, and these checks do not close #670.
+
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in
 the protected Program. A candidate stop returns responsibility to the owner;

@@ -1,0 +1,93 @@
+Original inquiry to consumption owner receiving — 2026-11-07
+
+Problem and responsibility
+
+Issue #670 records a valid numerical/comparison delivery followed by roughly
+49 minutes before the original outer owner received it after a root reminder.
+The retained Host caller had completed its responsibility. Its original native
+owner had ended a turn, and the Program return had no shared owner-attention
+join. Optional Search was not deployed and does not itself own native wakeup.
+This is a full-chain caller/owner integration repair, not a PBS or solver fix.
+
+Change
+
+research_receiving retains original returns and their acknowledgement in the
+existing protected Program database. Explicit receiver configuration selects
+human receiving or a local executable argv. Program.dispatch publishes after
+the selected inquiry returns, including actionable operational failures. Quiet
+pending work and internal role transitions do not notify the outer owner.
+Optional Search saves its returned position before notifying through Program.
+
+The command receives one compact attention argument identifying the original,
+return token and existing read/acknowledge commands. It may use the external
+native host's queue interface. No additional owner, model scheduler, remote
+push service, all-peer scan or solver heartbeat is implemented. The external
+host retains account, active-turn, queue and process-lifecycle ownership.
+
+Repeated observations and explicit aliases coalesce. Cold receiving may omit
+the earlier successful launch exit code; that transport difference does not
+create another notification for the same delivered product. Changed operational
+returns remain distinct. A stale token cannot acknowledge a changed return.
+Notification is not acknowledgement or permission to renew, change scope or
+start a successor. Original receiving remains possible after withdrawal.
+
+The attempt is committed before the external command. Failed or interrupted
+notification leaves a visible pending obligation and the original scientific
+product. An uncertain attempt is not blindly sent again. An explicit retry
+requires reconciling the original native queue/context. Reconfiguring the next
+receiver does not redirect commands already associated with retained returns.
+
+Qualification
+
+63 Program, Search and receiving tests pass, including 16 receiving controls:
+normal delivery; human/withdrawn receiving; concurrent repeats and cold reads;
+same-original aliases; receiver reconfiguration; quiet remote-access waiting;
+allocation/episode/retry preservation; failed return publication; uncertain and
+failed notification; stale return acknowledgement; original caller exceptions;
+Search publication ordering and notification-storage failure preservation; direct construction decision receiving; and actual Host/Files ordinary and category-bound
+episode paths. Role responses are scripted. No scientific correctness or
+scientific decision quality follows from these controls.
+
+Two opt-in installed-native tests pass. An unmodified native CLI queues a
+proposal-check return and a distinct numerical-episode feedback return to the
+same idle original thread, without another user status request. Cold re-entry
+does not add another native turn or role launch. With an active owner, one
+pending notification waits in its native queue and runs after that turn; a
+repeated observation produces no competing turn. These controls use fresh
+isolated native threads and scripted model responses. Queue success deliberately
+leaves received_at unset until explicit acknowledgement.
+
+Commands:
+  PYTHONPATH=prototype python -B -m unittest \
+    autotqft.realization.research_receiving_test \
+    autotqft.realization.research_investment_test \
+    autotqft.realization.research_search_test
+  AUTOTQFT_NATIVE_CONTROL=1 PYTHONPATH=prototype:. python -B -m unittest \
+    integrations.codex.native_receiving_test
+
+The common/full-chain gate passes. Independent review remains pending.
+The installed-native controls used native CLI 0.166.0. Native controls are opt-in and do not run in the
+ordinary hook. The focused receiving suite joins the existing full-chain gate.
+
+Adoption and limits
+
+Existing programs require explicit configuration and adoption of the shared
+caller. Frozen jobs, role contexts, retries and source are not hot-edited. A
+trusted caller can publish an actual saved original at a selected receiving
+boundary, without replaying completed ED/DMRG. Local target/account/thread/path
+selection is deployment input, not a conditional in the implementation.
+
+A successful native queue command does not establish that a stopped host has
+resumed; its existing lifecycle must restore it. Use the existing runtime queue
+without starting a second owner. The retained obligation also supports a human
+receiver. No free-standing timer scheduler or mechanism-selection policy is
+added. A caller's expiry/refusal return can notify its selected review boundary;
+arbitrary future Search review timers are not independently driven by this
+increment. Scientific completion, caller publication, notification, explicit
+receiving, decision and actual next entry remain separate timestamps.
+
+Actual useful scientific receiving, elapsed-time effects and independent review
+remain to be established on the adopted source. This report does not close
+#670, #626 or #644. #671's shared task-scope correction is separate. Numerical
+methods, physical acceptance thresholds and first-release obligations are
+unchanged. No H47 size escalation or new numerical-private test is introduced.

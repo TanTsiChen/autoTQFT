@@ -1498,6 +1498,17 @@ does not mean reducing budgets, precision or the required scientific question.
 and proposer roles retain scientific decisions. Full-chain receives the evidence,
 decision and actual next action across proposals to qualify useful throughput.
 
+[#670](https://github.com/TanTsiChen/autoTQFT/issues/670) repairs the shared
+original-inquiry return to its consumption owner. Qualify normal ended-owner
+receiving, active-owner queueing, human acknowledgement, original recovery and
+consequential adoption through the existing Program/Host boundary. Native host
+queue controls do not establish actual scientific receiving or throughput.
+[#671](https://github.com/TanTsiChen/autoTQFT/issues/671) separately owns faithful
+scientific scope in shared task preparation/re-entry. Neither repair changes
+within-inquiry numerical autonomy or supplies a scientific continuation rule.
+Continue useful existing inquiries while qualifying these affected boundaries;
+do not restart completed calculations or gate unrelated search on all repairs.
+
 The full-chain admission window under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 can be developed and received independently of #622's remaining case-210 result.
 Qualify expiry, original-job access and explicit renewal first, then select

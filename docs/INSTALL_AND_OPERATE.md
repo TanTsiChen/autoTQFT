@@ -4196,7 +4196,22 @@ the receipt ID, selected Search position and optional notification record in one
 transaction. A retained unpublished receipt takes precedence over Host entry:
 `run`/`advance` republishes it when storage recovers, without calling Host, even
 when it is a failure with no product. A committed receipt cannot consume a later
-explicit retry, including after a lost caller reply. Host's scientific context
+explicit retry, including after a lost caller reply. If the original was first
+selected into Search after that receipt was published, the new entry has not yet
+received it. `Search.record` / `Program.returned` and original re-entry through
+`run` / `advance` / `dispatch` first commit this selected receiving without
+entering Host or launching a Worker. A failed receiving write retries the same
+receipt. This distinction uses the entry's existing outcome: it is empty for
+first receiving and retained across an explicit retry selection.
+
+First receiving shares the token of an existing matching Program notice and
+preserves its sent, acknowledged or uncertain state. It does not send that notice
+again. The Search review still needs its separate owner decision; acknowledging
+a Program notice does not select further work. If receiving was configured only
+after the original return and no notification record exists, explicit first
+adoption creates that record with the selected command. Without notification
+configuration, the result is received into Search alone. A completed Search stays
+closed, and quiet progress remains quiet. Host's scientific context
 and original results remain authoritative for actual research re-entry.
 The returned `owner_receiving_error` describes publication or notification failure
 separately from the retained scientific outcome; `advance` retains these diagnostics by

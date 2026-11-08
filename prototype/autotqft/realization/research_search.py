@@ -38,7 +38,14 @@ def retained_position(db):
     return None if row is None else json.loads(row['state'])
 
 
-def record_return(db, request, outcome):
+def initial_return_missing(db, request):
+    """A selected entry has never received an outcome, unlike a ready retry."""
+    state = retained_position(db)
+    return (state is not None and state['disposition'] != 'complete' and
+            request in state['entries'] and state['entries'][request]['outcome'] is None)
+
+
+def record_return(db, request, outcome, *, existing_token=None):
     """Commit a selected observation and return its new receiving token, if any.
 
     Explicit reselection makes the original ready again. An identical failure
@@ -46,6 +53,8 @@ def record_return(db, request, outcome):
     not. Count substantive returns per original, not global owner decisions or
     polls, so an old acknowledgement cannot receive a later identical failure.
     A completed Search keeps its final position; Program receives later returns.
+    First adoption can share an already published Program token without creating
+    a second notice or changing its acknowledgement/uncertain-send state.
     """
     state = retained_position(db)
     if state is None or state['disposition'] == 'complete' or request not in state['entries']:
@@ -58,7 +67,7 @@ def record_return(db, request, outcome):
     token = None
     if not auto_receive:
         entry['return_serial'] = entry.get('return_serial', 0) + 1
-        token = hashlib.sha256(encoded([request, entry['return_serial'],
+        token = existing_token or hashlib.sha256(encoded([request, entry['return_serial'],
             research_receiving.return_identity(outcome)]).encode()).hexdigest()
     entry.update(outcome=outcome, ready=auto_receive, review=token)
     db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))

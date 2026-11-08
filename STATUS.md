@@ -467,17 +467,17 @@ The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-re
 under #670 retains selected returns in the protected Program and optionally
 queues attention in the existing native owner. The repaired dispatch publishes
 without assuming external host authority; the selected native adapter notifies
-using its operator-pinned command. Review of `a93ef89a5` reproduced delayed saved
-observations superseding newer results, rejected cross-original adoption poisoning
-the retained receipt, and a native test reading proof before its child was ready.
-The correction validates bindings before retention, coalesces saved observations
-with the current receipt, and checks an explicitly captured receipt before replacing
-it with a different external observation or recovered product. Contended replies
-made no observation and cannot overwrite a later result. No status-precedence
-policy is introduced; genuine new failures and pending progress remain visible.
-Native tests wait for child readiness or failure. Four added regression methods
-expose nine failing subcases on the complete prior source.
-All 138 affected controls, 14 installed-native controls and the 170-test
+using its operator-pinned command. Review of `c3192f9ca` reproduced one further
+regression: Program's publication marker incorrectly skipped first receiving in
+a later-selected Search entry. A saved failure could launch another Worker;
+a saved delivery could remain unnotified. The correction uses the entry's
+existing outcome to distinguish initial receiving from an explicitly selected
+retry. Initial receiving reuses the original receipt and any matching notice's
+token, send and acknowledgement state. Recovery of a failed receiving write also
+precedes Host entry. Existing stale-result, ownership, notification-uncertainty
+and completed-Search protections remain covered. Seven added regression methods
+expose fifteen failing subcases on the complete prior source.
+All 145 affected controls, 16 installed-native controls and the 177-test
 full-chain gate pass after repair; these selections overlap. Native runtime and
 queueing are real, with scripted model/role responses. They establish the tested
 receiving behavior, not scientific decision quality. Earlier `23558fc6f` was

@@ -1195,7 +1195,13 @@ return precedes database publication, after original/owner validation; outstandi
 receipt without entering Host. The receipt's publication marker, the return and
 any non-completed selected Search position commit in one transaction. Thus failure without a
 scientific product is recoverable without another scientific attempt, while a
-later explicit retry remains distinct. The notifier checks that
+later explicit retry remains distinct. A Program publication can predate a
+Search entry: a newly selected entry with no outcome still needs first receiving
+of that retained return. Saved adoption and original re-entry complete this
+receiving before Host entry, including after a receiving write failure. An
+existing matching Program notice supplies the same token without changing its
+send or acknowledgement state. An explicitly reselected entry already has an
+outcome and is not first receiving. The notifier checks that
 durable position, accepts only original identifiers, and confines lock opens to
 the selected Program without following symlinks. A completed Search retains its
 final position; genuine later Program returns have their own notification and

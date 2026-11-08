@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -39,6 +40,201 @@ class ReceivingTest(unittest.TestCase):
         path = self.program.root/'return-receiving'/self.request/'return.json'
         with investment.transaction(self.program.database) as db:
             return (path.read_bytes() if path.exists() else None, list(db.iterdump()))
+
+    def return_rows(self):
+        with investment.transaction(self.program.database) as db:
+            return [dict(row) for row in db.execute('SELECT * FROM investment_return ORDER BY ordinal')]
+
+    def failed_launch(self, program, task, run, **options):
+        self.fixture.calls.append(run)
+        Worker(run, program, check_task=task, check_context=options.get('resume'),
+            investment={'binding': self.host.investment, 'root': str(self.host.investment_root)}).checkpoint()
+        return 1
+
+    def test_first_search_selection_receives_existing_failed_and_delivered_returns(self):
+        for failed in (False, True):
+            for search_before in (False, True):
+                with self.subTest(failed=failed, search_before=search_before):
+                    f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                    if failed:
+                        f.host.launch = f.failed_launch
+                    search = research_search.Search.create(f.program) if search_before else None
+                    saved = f.program.dispatch(f.request, f.host)
+                    receipt = f.retained_state()[0]
+                    rows = f.return_rows()
+                    if search is None:
+                        search = research_search.Search.create(f.program)
+                    search.decide(revision=0, requests=[f.request], reason='First receive the existing original.')
+                    with patch.object(f.host, 'receive', side_effect=AssertionError('Adoption must not enter Host')):
+                        search.record(f.request, saved)
+                        state = search.advance(lambda request: f.host)
+                    self.assertEqual(state['status'], 'search_decision_required')
+                    review, = state['returns']
+                    self.assertEqual(review['outcome']['status'], saved['status'])
+                    self.assertEqual(review['return'], rows[0]['token'])
+                    self.assertEqual(f.return_rows(), rows)
+                    self.assertEqual(f.retained_state()[0], receipt)
+                    self.assertEqual(len(f.fixture.calls), 1)
+                    f.program.notify_returns()
+                    self.assertEqual(len(f.notices()), 1)
+                    if failed:
+                        search.decide(revision=state['revision'], requests=[f.request],
+                            received=[review['return']], reason='Explicitly retry the received failure.')
+                        f.program.receive_return(f.request, review['return'])
+                        before = f.retained_state()
+                        search.record(f.request, saved)
+                        self.assertEqual(f.retained_state(), before)
+                        retried = search.advance(lambda request: f.host)
+                        self.assertEqual(len(f.fixture.calls), 2)
+                        self.assertNotEqual(retried['returns'][0]['return'], review['return'])
+                        f.program.notify_returns()
+                        self.assertEqual(len(f.notices()), 2)
+
+    def test_first_search_adoption_preserves_notice_and_acknowledgement_state(self):
+        for notice in ('pending', 'notified', 'received', 'uncertain'):
+            with self.subTest(notice=notice):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                saved = f.program.dispatch(f.request, f.host)
+                token = f.program.pending_returns()[0]['token']
+                if notice in {'notified', 'received'}:
+                    f.program.notify_returns()
+                if notice == 'received':
+                    f.program.receive_return(f.request, token)
+                if notice == 'uncertain':
+                    with patch.object(subprocess, 'run', side_effect=KeyboardInterrupt('Lost send acknowledgement')):
+                        with self.assertRaises(KeyboardInterrupt):
+                            f.program.notify_returns()
+                rows, receipt = f.return_rows(), f.retained_state()[0]
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, requests=[f.request], reason='First receive original evidence in Search.')
+                search.record(f.request, saved)
+                state = search.status()
+                self.assertEqual(state['status'], 'search_decision_required')
+                self.assertEqual(state['returns'][0]['return'], token)
+                self.assertEqual(f.return_rows(), rows)
+                self.assertEqual(f.retained_state()[0], receipt)
+                f.program.notify_returns()
+                self.assertEqual(len(f.notices()), 0 if notice == 'uncertain' else 1)
+                search.decide(revision=state['revision'], received=[token], reason='Evidence received.')
+                f.program.receive_return(f.request, token)
+                before = f.retained_state()
+                search.record(f.request, saved)
+                f.program.returned(f.request, saved, notify=True)
+                self.assertEqual(f.retained_state(), before)
+                self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_first_search_receiving_rollback_reenters_publication_without_host(self):
+        self.host.launch = self.failed_launch
+        saved = self.program.dispatch(self.request, self.host)
+        rows, receipt = self.return_rows(), self.retained_state()[0]
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, requests=[self.request], reason='First receiving of the retained failure.')
+        with investment.transaction(self.program.database) as db:
+            db.execute(f'''CREATE TRIGGER fail_adoption BEFORE UPDATE ON continuing_search
+                WHEN json_type(NEW.state, '$.entries."{self.request}".outcome') != 'null'
+                BEGIN SELECT RAISE(ABORT, 'first receiving outage'); END''')
+        with self.assertRaisesRegex(sqlite3.IntegrityError, 'first receiving outage'):
+            search.record(self.request, saved)
+        with patch.object(self.host, 'receive', side_effect=AssertionError('Publication failure must not enter Host')):
+            unavailable = search.run(self.request, self.host)
+        self.assertEqual(unavailable['owner_receiving_error']['error_type'], 'IntegrityError')
+        self.assertIsNone(search.status()['entries'][self.request]['outcome'])
+        self.assertEqual(self.return_rows(), rows)
+        self.assertEqual(self.retained_state()[0], receipt)
+        self.program.notify_returns()
+        self.assertEqual(self.return_rows(), rows)
+        with investment.transaction(self.program.database) as db:
+            db.execute('DROP TRIGGER fail_adoption')
+        with patch.object(self.host, 'receive', side_effect=AssertionError('Recover receiving before Host entry')):
+            state = search.advance(lambda request: self.host)
+        self.assertEqual(state['returns'][0]['return'], rows[0]['token'])
+        self.assertEqual(state['returns'][0]['outcome']['status'], 'stage_incomplete')
+        self.assertEqual(self.retained_state()[0], receipt)
+        self.assertEqual(len(self.fixture.calls), 1)
+        self.program.notify_returns()
+        self.assertEqual(len(self.notices()), 1)
+
+    def test_original_reentry_first_receives_a_late_search_selection(self):
+        for entry in ('program', 'search'):
+            with self.subTest(entry=entry):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                f.host.launch = f.failed_launch
+                f.program.dispatch(f.request, f.host)
+                rows = f.return_rows()
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, requests=[f.request], reason='Select the original for first receiving.')
+                with patch.object(f.host, 'receive', side_effect=AssertionError('Original has an unreceived result')):
+                    if entry == 'program':
+                        f.program.dispatch(f.request, f.host)
+                    else:
+                        search.run(f.request, f.host)
+                self.assertEqual(search.status()['returns'][0]['return'], rows[0]['token'])
+                self.assertEqual(f.return_rows(), rows)
+                self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_first_receiving_with_no_prior_notification_record(self):
+        for configure in (False, True):
+            with self.subTest(configure=configure):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                with investment.transaction(f.program.database) as db:
+                    command = json.loads(db.execute('SELECT command FROM investment_receiver').fetchone()['command'])
+                    db.execute('DROP TABLE investment_receiver')
+                    db.execute('DROP TABLE investment_return')
+                saved = f.program.dispatch(f.request, f.host)
+                if configure:
+                    f.program.configure_receiving(command=command)
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, requests=[f.request], reason='First receiving after optional setup.')
+                search.record(f.request, saved)
+                reviews = search.status()['returns']
+                self.assertEqual(len(reviews), 1)
+                review, = reviews
+                self.assertEqual(review['outcome']['status'], 'delivered')
+                f.program.notify_returns()
+                self.assertEqual(len(f.notices()), int(configure))
+                if configure:
+                    self.assertEqual(f.program.pending_returns()[0]['token'], review['return'])
+                else:
+                    self.assertEqual(f.program.pending_returns(), [])
+                self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_first_pending_adoption_is_quiet_and_preserves_later_progress(self):
+        for review_at in (1, 2):
+            with patch.object(self.program, '_dispatch', return_value={'status': 'research_pending', 'review_at': review_at}):
+                saved = self.program.dispatch(self.request, self.host)
+        rows = self.return_rows()
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, requests=[self.request], reason='Receive original pending progress.')
+        search.record(self.request, saved)
+        state = search.status()
+        self.assertIsNotNone(state['entries'][self.request]['outcome'])
+        self.assertEqual(state['entries'][self.request]['outcome']['review_at'], 2)
+        self.assertTrue(state['entries'][self.request]['ready'])
+        self.assertEqual(state['returns'], [])
+        self.assertEqual(self.return_rows(), rows)
+        self.program.notify_returns()
+        self.assertEqual(self.notices(), [])
+        with patch.object(self.program, '_dispatch', return_value={'status': 'stage_incomplete'}):
+            state = search.run(self.request, self.host)
+        self.assertEqual(state['status'], 'search_decision_required')
+        self.program.notify_returns()
+        self.assertEqual(len(self.notices()), 1)
+
+    def test_concurrent_first_adoption_keeps_one_receipt_review_and_notice(self):
+        saved = self.program.dispatch(self.request, self.host)
+        receipt, rows = self.retained_state()[0], self.return_rows()
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, requests=[self.request], reason='First receive the saved original.')
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(lambda _: self.program.returned(self.request, saved), range(8)))
+        reviews = search.status()['returns']
+        self.assertEqual(len(reviews), 1)
+        self.assertEqual(reviews[0]['return'], rows[0]['token'])
+        self.assertEqual(self.return_rows(), rows)
+        self.assertEqual(self.retained_state()[0], receipt)
+        self.program.notify_returns()
+        self.assertEqual(len(self.notices()), 1)
+        self.assertEqual(len(self.fixture.calls), 1)
 
     def test_delayed_contended_dispatch_cannot_hide_a_later_delivery(self):
         for with_search in (False, True):

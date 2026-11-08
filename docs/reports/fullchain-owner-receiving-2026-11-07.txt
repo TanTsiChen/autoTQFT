@@ -502,3 +502,73 @@ useful scientific adoption or system-wide throughput. It changes no production
 research source, job, credential choice or scientific policy. Existing poisoned
 operational files are not silently migrated or deleted. The new head still needs
 independent review; #670 and useful original-owner adoption remain open.
+
+
+First Search receiving of an existing Program return — 2026-11-08
+
+Reviews 5818563011 and 5818583011 independently identify one P2 regression on
+c3192f9ca; the same-head passing review 5818577384 does not cover that timing.
+The implementation audit reproduces both consequences with actual disposable
+Worker/Host controls: a retained failure is not received and advance launches
+Worker2; a retained delivery has no Search review and its existing notice is
+withheld. Both creating Search after the return and selecting an existing
+Search's original after the return fail. Complete main 6dc0a3ff7 and complete
+previous a93ef89a5 receive these saved results and remain at one Worker launch.
+An additional native control reproduces zero notices until an extra original
+read, with one Worker throughout. No scientific artifact was deleted.
+
+The root is a scope error in publication idempotence. A Program receipt marker
+can predate its selected Search entry. c3192f9ca correctly stopped minting a new
+receipt for every saved-result adoption, but then treated that old marker as
+proof that the later Search had received the result too. The notifier's ordering
+check correctly refused an unmatched Search position; removing that check would
+mask the missing receiving commit.
+
+The repair remains in the existing receiving owners:
+
+- Search defines first receiving using its existing selected entry with no
+  outcome, excluding completed Search. A ready explicit retry retains its prior
+  outcome and is therefore distinct. There is no new state table or scheduler.
+- Both the retained-return reader and publication use this distinction. Initial
+  saved adoption and original re-entry first commit the retained observation;
+  a failed receiving write can recover without Host or Worker entry. An explicit
+  retry still proceeds through Host after the prior return was received.
+- When a matching Program notice already exists, Search shares its token. The
+  existing notice row, receipt ID, attempted/notified/received timestamps,
+  command and uncertainty are unchanged. A Search review still requires its
+  separate owner decision; adding Search cannot reset Program acknowledgement
+  or produce another notice for that same return.
+- If no notification record exists and the owner has explicitly configured
+  receiving before first adoption, that adoption creates the record. Without
+  receiving configuration, only Search is updated. Quiet returns stay quiet.
+- Publication and Search updates retain their existing transaction. Stale saved
+  results, wrong ownership, concurrent originals, explicit retry, completed
+  Search, native lifetime and confinement keep their existing boundaries.
+
+Validation of the final production changes
+
+- Seven new public-API methods expose fifteen assertion failures on a complete
+  c3192f9ca source export with only the final test file overlaid. They pass after
+  repair. Cases cover both first-selection timings; failed and delivered Workers;
+  pending, notified, acknowledged and uncertain notices; missing prior receiver;
+  concurrent adoption; quiet progress; write rollback and original re-entry.
+- All 145 affected Program/Search/receiving/invocation/inference-adapter tests
+  pass. The initial augmented rollback test also intercepted dispatch-intent
+  writes; its SQLite trigger was narrowed to writes of a non-null outcome so
+  it tests the intended receiving failure. The earlier failed run is retained;
+  the final affected suite and full-chain gate were rerun without that error.
+- All 16 installed-native receiving controls pass in one suite. The two additions
+  qualify delivery-first adoption into an ended native owner and failure-first
+  adoption after its original notice was sent. Neither adds a Worker or notice
+  during receiving. Explicit retry then starts Worker2 and sends its new return.
+  The native notice receipt is awaited independently of model-turn completion.
+- The full-chain gate passes 177 tests. The selections overlap and are not
+  additive. Current-head common/CI publication checks are recorded on the PR.
+
+Implementation-side review found no further actionable defect in these changed
+paths. The fixed source still requires independent review. Native macOS runtime,
+confinement and queueing are real; provider replies and scientific role products
+are scripted. This does not qualify real-agent scientific decisions, Linux-native
+receiving, useful live adoption or throughput. Issue #670 remains open. This repair
+changes no production research source, scientific job, account configuration,
+resource selection or scientific evidence criterion.

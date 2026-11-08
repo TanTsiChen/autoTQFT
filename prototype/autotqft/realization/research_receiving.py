@@ -124,13 +124,15 @@ def retained_return(program, original):
 
 def unpublished_return(program, original):
     """Read an outstanding publication, without invoking Host or inspecting jobs."""
+    from autotqft.realization import research_search
     receipt = retained_return(program, original)
     if receipt is None:
         return None
     with investment.transaction(program.database) as db:
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='investment_publication'").fetchone():
             row = db.execute('SELECT receipt FROM investment_publication WHERE request=?', (original,)).fetchone()
-            if row is not None and row['receipt'] == receipt['id']:
+            if (row is not None and row['receipt'] == receipt['id'] and
+                    not research_search.initial_return_missing(db, original)):
                 return None
     return receipt
 
@@ -141,6 +143,7 @@ def publish(program, request, outcome, *, receipt=None):
     A trusted existing caller may publish its original saved return at an
     explicit adoption boundary. Scientific roles cannot use this owner API.
     """
+    from autotqft.realization import research_search
     selected = program.inspect(request)
     if 'original_request' not in selected:
         return
@@ -153,6 +156,12 @@ def publish(program, request, outcome, *, receipt=None):
             db.execute('CREATE TABLE IF NOT EXISTS investment_publication (request TEXT PRIMARY KEY, receipt TEXT NOT NULL)')
             prior = db.execute('SELECT receipt FROM investment_publication WHERE request=?', (original,)).fetchone()
             if prior is not None and prior['receipt'] == receipt:
+                # Program publication may precede this selected Search entry.
+                # Receive it once, preserving the existing notice and receipt;
+                # a ready retry still retains its previous outcome and is not
+                # initial receiving.
+                if research_search.initial_return_missing(db, original):
+                    _publish_return(db, original, value, raw, initial=True)
                 return
         # Search, outbox and publication confirmation share one transaction.
         # Failure leaves the retained caller return due, not another Host call.
@@ -161,14 +170,19 @@ def publish(program, request, outcome, *, receipt=None):
             db.execute('INSERT OR REPLACE INTO investment_publication VALUES (?,?)', (original, receipt))
 
 
-def _publish_return(db, original, value, raw):
+def _publish_return(db, original, value, raw, *, initial=False):
     from autotqft.realization import research_search
-    search_token = research_search.record_return(db, original, value)
-    if db.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is None:
+    receiver = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone()
+    latest = None if receiver is None else db.execute(
+        'SELECT ordinal,outcome,token FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+        (original,)).fetchone()
+    reuse = (initial and latest is not None and
+             return_identity(json.loads(latest['outcome'])) == return_identity(value))
+    search_token = research_search.record_return(db, original, value,
+        existing_token=latest['token'] if reuse else None)
+    if receiver is None or reuse:
         return
-    latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
-                        (original,)).fetchone()
     if latest is not None:
         previous = json.loads(latest['outcome'])
         if (search_token is None and return_identity(previous) == return_identity(value) or

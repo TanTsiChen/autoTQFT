@@ -22,7 +22,7 @@ from integrations.codex.native_wait_test import control, FINAL, response_item
 from autotqft.execution import investment
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
-from autotqft.realization import research_search
+from autotqft.realization import research_search, research_invocation
 
 
 @unittest.skipUnless(os.environ.get('AUTOTQFT_NATIVE_CONTROL') == '1' and shutil.which('codex'),
@@ -61,6 +61,81 @@ class NativeReceivingTest(unittest.TestCase):
         native.call('turn/start', {'threadId': native.thread,
             'input': [{'type': 'text', 'text': 'Initial isolated owner control; no scientific computation.'}]})
         native.until(lambda e: e.get('method') == 'turn/completed')
+
+    def notified_return(self, f):
+        # Native turn completion and the caller's notification receipt are
+        # separate events. Wait for the latter before checking its final fields.
+        deadline = time.monotonic()+10
+        while True:
+            row, = f.program.pending_returns()
+            if row['notified_at'] is not None:
+                return row
+            self.assertLess(time.monotonic(), deadline, 'Notification receipt did not commit.')
+            time.sleep(.05)
+
+    def test_first_search_adoption_releases_existing_native_delivery_notice(self):
+        f = self.fixture()
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            # Hold only the notifier while establishing return-before-selection.
+            with research_invocation.exclusive(f.program.root/'owner-receiving', within=f.program.root) as lock:
+                self.assertIsNotNone(lock)
+                saved = f.program.dispatch(f.request, f.host)
+                original, = f.program.pending_returns()
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, requests=[f.request], reason='First receive the saved delivery.')
+                with patch.object(f.host, 'receive', side_effect=AssertionError('Saved adoption must not enter Host')):
+                    search.record(f.request, saved)
+                    state = search.advance(lambda request: f.host)
+                self.assertEqual(state['returns'][0]['return'], original['token'])
+                self.assertEqual(f.program.pending_returns(), [original])
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            row = self.notified_return(f)
+            self.assertEqual(row['token'], original['token'])
+            self.assertEqual(row['outcome']['status'], 'delivered')
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(f.fixture.calls), 1)
+            f.program.receive_return(f.request, row['token'])
+            search.decide(revision=state['revision'], received=[row['token']],
+                          disposition='complete', reason='Receive and close this control.')
+            search.record(f.request, saved)
+            time.sleep(2.5)
+            self.assertEqual(search.status()['status'], 'search_complete')
+            self.assertEqual(search.status()['returns'], [])
+            self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
+
+    def test_first_search_adoption_does_not_repeat_failure_or_notice_before_retry(self):
+        f = self.fixture()
+        f.host.launch = f.failed_launch
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            saved = f.program.dispatch(f.request, f.host)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            original = self.notified_return(f)
+            search = research_search.Search.create(f.program)
+            search.decide(revision=0, requests=[f.request], reason='First receive the notified failure.')
+            with patch.object(f.host, 'receive', side_effect=AssertionError('Receive before selecting another attempt')):
+                search.record(f.request, saved)
+                state = search.advance(lambda request: f.host)
+            self.assertEqual(state['returns'][0]['return'], original['token'])
+            self.assertEqual(f.program.pending_returns(), [original])
+            time.sleep(2.5)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(f.fixture.calls), 1)
+            self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
+            f.program.receive_return(f.request, original['token'])
+            state = search.decide(revision=state['revision'], requests=[f.request],
+                received=[original['token']], reason='Explicitly retry the original failure.')
+            search.record(f.request, saved)
+            self.assertEqual(search.status(), state)
+            search.advance(lambda request: f.host)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            retried = self.notified_return(f)
+            self.assertNotEqual(retried['token'], original['token'])
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(f.fixture.calls), 2)
 
     def test_ended_owner_receives_check_and_distinct_episode_without_status_nudge(self):
         f = self.fixture()

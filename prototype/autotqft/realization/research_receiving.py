@@ -18,6 +18,7 @@ from autotqft.realization import research_invocation
 
 
 QUIET = {'research_pending', 'host_active', 'investment_pending'}
+UNSPECIFIED = object()
 
 
 def encoded(value):
@@ -26,14 +27,25 @@ def encoded(value):
 
 
 def original_outcome(value):
-    """Separate Program's publication diagnostic from the observed return.
+    """Separate Program's receiving metadata from the observed return.
 
-    Only this reserved top-level field belongs to receiving. Other fields and
+    Only these reserved top-level fields belong to receiving. Other fields and
     nested scientific evidence remain opaque, including their diagnostics.
     """
     value = dict(value)
     value.pop('owner_receiving_error', None)
+    value.pop('owner_receiving_receipt', None)
     return value
+
+
+def bound_outcome(program, original, outcome):
+    """Validate ownership before retention, then canonicalize alias bindings."""
+    original_identifier(original)
+    if (outcome.get('original_request', original) != original or
+            outcome.get('consumption_owner', program.owner) != program.owner):
+        raise ValueError('Receive the selected original and its existing owner.')
+    return {**original_outcome(outcome), 'investment_request': original,
+            'original_request': original, 'consumption_owner': program.owner}
 
 
 def return_identity(value):
@@ -89,7 +101,10 @@ def retain_return(program, original, outcome):
     commit cannot turn an old receipt into a newly selected scientific attempt.
     """
     path = program.root / 'return-receiving' / original_identifier(original) / 'return.json'
-    receipt = {'id': uuid.uuid4().hex, 'outcome': outcome}
+    # Validate now; canonical identity is for publication/comparison. Keep the
+    # caller's selected alias in its observed return, as dispatch did before.
+    bound_outcome(program, original, outcome)
+    receipt = {'id': uuid.uuid4().hex, 'outcome': original_outcome(outcome)}
     temporary = path.with_suffix('.tmp')
     with temporary.open('w') as stream:
         stream.write(encoded(receipt)+'\n')
@@ -99,12 +114,19 @@ def retain_return(program, original, outcome):
     return receipt
 
 
-def unpublished_return(program, original):
-    """Read an outstanding publication, without invoking Host or inspecting jobs."""
+def retained_return(program, original):
+    """Read the atomically retained observation, including a published one."""
     path = program.root / 'return-receiving' / original_identifier(original) / 'return.json'
     if not path.exists():
         return None
-    receipt = json.loads(path.read_bytes())
+    return json.loads(path.read_bytes())
+
+
+def unpublished_return(program, original):
+    """Read an outstanding publication, without invoking Host or inspecting jobs."""
+    receipt = retained_return(program, original)
+    if receipt is None:
+        return None
     with investment.transaction(program.database) as db:
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='investment_publication'").fetchone():
             row = db.execute('SELECT receipt FROM investment_publication WHERE request=?', (original,)).fetchone()
@@ -123,12 +145,8 @@ def publish(program, request, outcome, *, receipt=None):
     if 'original_request' not in selected:
         return
     original = original_identifier(selected['original_request'])
-    if (outcome.get('original_request', original) != original or
-            outcome.get('consumption_owner', program.owner) != program.owner):
-        raise ValueError('Receive the selected original and its existing owner.')
     # Alias dispatches refer to the same return, not another attention event.
-    value = {**original_outcome(outcome), 'investment_request': original, 'original_request': original,
-             'consumption_owner': program.owner}
+    value = bound_outcome(program, original, outcome)
     raw = encoded(value)
     with investment.transaction(program.database) as db:
         if receipt is not None:

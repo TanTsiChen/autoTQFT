@@ -35,6 +35,154 @@ class ReceivingTest(unittest.TestCase):
     def notices(self):
         return [json.loads(s) for s in self.messages.read_text().splitlines()] if self.messages.exists() else []
 
+    def retained_state(self):
+        path = self.program.root/'return-receiving'/self.request/'return.json'
+        with investment.transaction(self.program.database) as db:
+            return (path.read_bytes() if path.exists() else None, list(db.iterdump()))
+
+    def test_delayed_contended_dispatch_cannot_hide_a_later_delivery(self):
+        for with_search in (False, True):
+            for boundary in ('launch', '_publish_return'):
+                with self.subTest(search=with_search, boundary=boundary):
+                    f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                    search = research_search.Search.create(f.program) if with_search else None
+                    if search:
+                        search.decide(revision=0, reason='Select the original.', requests=[f.request])
+                    entered, release = threading.Event(), threading.Event()
+                    owner = f.host if boundary == 'launch' else f.program
+                    original = getattr(owner, boundary)
+                    def held(*args, **kwargs):
+                        entered.set()
+                        if not release.wait(10):
+                            raise TimeoutError('Bounded original was not released.')
+                        return original(*args, **kwargs)
+                    with patch.object(owner, boundary, side_effect=held), ThreadPoolExecutor(max_workers=1) as pool:
+                        first = pool.submit(f.program.dispatch, f.request, f.host)
+                        try:
+                            self.assertTrue(entered.wait(10))
+                            saved = f.program.dispatch(f.request, f.host)
+                            self.assertEqual(saved['status'], 'host_active')
+                        finally:
+                            release.set()
+                        self.assertEqual(first.result(timeout=10)['status'], 'delivered')
+                    before = f.retained_state()
+                    f.program.returned(f.request, saved)
+                    self.assertEqual(f.retained_state(), before)
+                    f.program.notify_returns()
+                    self.assertEqual(len(f.notices()), 1)
+                    self.assertEqual(len(f.fixture.calls), 1)
+                    if search:
+                        self.assertEqual(search.status()['status'], 'search_decision_required')
+
+    def test_prior_failure_cannot_replace_successful_explicit_retry(self):
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Select original.', requests=[self.request])
+        launch = self.host.launch
+        def fail(program, task, run, **options):
+            self.fixture.calls.append(run)
+            Worker(run, program, check_task=task, check_context=options.get('resume'),
+                investment={'binding': self.host.investment, 'root': str(self.host.investment_root)}).checkpoint()
+            return 1
+        self.host.launch = fail
+        saved = self.program.dispatch(self.request, self.host)
+        self.assertEqual(saved['status'], 'stage_incomplete')
+        state = search.status()
+        search.decide(revision=state['revision'], requests=[self.request],
+                      received=[state['returns'][0]['return']], reason='Explicitly retry the original.')
+        self.host.launch = launch
+        self.assertEqual(search.run(self.request, self.host)['entries'][self.request]['outcome']['status'], 'delivered')
+        before = self.retained_state()
+        for observation in (saved, research_receiving.original_outcome(saved)):
+            with self.assertRaisesRegex(ValueError, 'current original observation'):
+                self.program.returned(self.request, observation)
+            self.assertEqual(self.retained_state(), before)
+        self.program.notify_returns()
+        self.assertEqual(len(self.notices()), 1)
+        self.assertEqual(len(self.fixture.calls), 2)
+
+    def test_rejected_binding_never_replaces_or_publishes_the_original_receipt(self):
+        for prior in ('absent', 'unpublished', 'published'):
+            with self.subTest(prior=prior):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                other = f.fixture.request('A distinct accepted original.'); f.fixture.accept(other)
+                foreign = f.program.dispatch(other, f.host)
+                if prior == 'unpublished':
+                    with patch.object(research_receiving, 'publish', side_effect=OSError('Temporary publication outage')):
+                        own = f.program.dispatch(f.request, f.host)
+                elif prior == 'published':
+                    own = f.program.dispatch(f.request, f.host)
+                else:
+                    own = {'status': 'stage_incomplete', 'reason': 'Original external observation.'}
+                before = f.retained_state()
+                for invalid in (foreign, {**own, 'consumption_owner': 'Another owner'}):
+                    with self.assertRaisesRegex(ValueError, 'selected original and its existing owner'):
+                        f.program.returned(f.request, invalid)
+                    self.assertEqual(f.retained_state(), before)
+                f.program.returned(f.request, own)
+                received = f.program.dispatch(f.request, f.host)
+                self.assertNotIn('owner_receiving_error', received)
+                self.assertEqual(received['original_request'], f.request)
+                self.assertEqual(len(f.fixture.calls), 2)
+
+    def test_saved_observation_cannot_consume_a_new_selection_or_be_modified(self):
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Select original.', requests=[self.request])
+        with patch.object(self.program, '_dispatch', return_value={'status': 'stage_incomplete'}):
+            saved = self.program.dispatch(self.request, self.host)
+        state = search.status()
+        search.decide(revision=state['revision'], requests=[self.request],
+                      received=[state['returns'][0]['return']], reason='Select another original observation.')
+        before = self.retained_state()
+        self.program.returned(self.request, saved)
+        self.assertEqual(self.retained_state(), before)
+        with self.assertRaisesRegex(ValueError, 'current original observation'):
+            self.program.returned(self.request, {**saved, 'status': 'research_pending'})
+        self.assertEqual(self.retained_state(), before)
+        self.assertTrue(search.status()['entries'][self.request]['ready'])
+        # A genuinely new externally obtained observation can be received for
+        # the explicit selection, even if it has the same scientific payload.
+        checked = self.program.return_receipt(self.request)
+        search.record(self.request, saved, expected_receipt=checked)
+        self.assertNotEqual(self.program.return_receipt(self.request), checked)
+        self.assertEqual(search.status()['status'], 'search_decision_required')
+        self.assertEqual(len(self.fixture.calls), 0)
+
+    def test_explicit_adoption_checks_the_observed_receipt_before_writing(self):
+        before_first = self.program.return_receipt(self.request)
+        self.assertIsNone(before_first)
+        first = self.program.dispatch(self.request, self.host)
+        before = self.retained_state()
+        with self.assertRaisesRegex(ValueError, 'changed after expected_receipt'):
+            self.program.returned(self.request, {'status': 'stage_incomplete'}, expected_receipt=before_first)
+        self.assertEqual(self.retained_state(), before)
+        checked = self.program.return_receipt(self.request)
+        self.program.dispatch(self.request, self.host)  # New observation wins the race.
+        before = self.retained_state()
+        with self.assertRaisesRegex(ValueError, 'changed after expected_receipt'):
+            self.program.returned(self.request, first, expected_receipt=checked)
+        self.assertEqual(self.retained_state(), before)
+        self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_alias_adoption_and_legacy_first_return_work_without_receiver(self):
+        f = self.fixture  # This Program has receiving; remove only its configuration.
+        with investment.transaction(self.program.database) as db:
+            db.execute('DROP TABLE investment_receiver')
+        related = f.request('Another expression of this original question.')
+        self.program.associate(related, self.request, reason='Explicit original association.')
+        outcome = {'status': 'stage_incomplete', 'details': {'owner_receiving_receipt': 'scientific evidence'}}
+        self.program.returned(related, outcome, expected_receipt=None)
+        before = self.retained_state()
+        self.program.returned(self.request, outcome)
+        self.assertEqual(self.retained_state(), before)
+        saved = self.program.dispatch(related, self.host)
+        self.assertEqual(saved['investment_request'], related)
+        self.assertEqual(saved['original_request'], self.request)
+        before = self.retained_state()
+        self.program.returned(self.request, saved)
+        self.assertEqual(self.retained_state(), before)
+        self.assertEqual(self.program.return_receipt(related), self.program.return_receipt(self.request))
+        self.assertEqual(len(f.calls), 1)
+
     def test_default_dispatch_only_publishes_without_external_host_authority(self):
         self.program.dispatch(self.request, self.host)
         row, = self.program.pending_returns()
@@ -100,7 +248,8 @@ class ReceivingTest(unittest.TestCase):
     def test_quiet_role_work_and_remote_access_wait_do_not_notify(self):
         for result in [{'status': 'research_pending', 'wait_for': 'remote_access', 'inference_attempted': False},
                        {'status': 'host_active'}, {'status': 'investment_pending'}]:
-            self.program.returned(self.request, result, notify=True)
+            self.program.returned(self.request, result, notify=True,
+                                  expected_receipt=self.program.return_receipt(self.request))
         self.assertEqual(self.program.pending_returns(), [])
         self.assertEqual(self.notices(), [])
 
@@ -154,10 +303,12 @@ class ReceivingTest(unittest.TestCase):
         first, = self.program.pending_returns()
         self.program.receive_return(self.request, first['token'])
         for review in range(5):
-            self.program.returned(self.request, {'status': 'research_pending', 'review_at': review}, notify=True)
+            self.program.returned(self.request, {'status': 'research_pending', 'review_at': review}, notify=True,
+                                  expected_receipt=self.program.return_receipt(self.request))
         self.assertEqual(self.program.pending_returns(), [])
         self.assertEqual(len(self.notices()), 1)
-        self.program.returned(self.request, failure, notify=True)
+        self.program.returned(self.request, failure, notify=True,
+                              expected_receipt=self.program.return_receipt(self.request))
         current, = self.program.pending_returns()
         self.assertNotEqual(current['token'], first['token'])
         self.assertEqual(len(self.notices()), 2)
@@ -187,7 +338,8 @@ class ReceivingTest(unittest.TestCase):
         self.program.notify_returns()
         self.assertEqual(len(self.notices()), 1)
         self.program.returned(self.request, {'status': 'stage_incomplete',
-                                            'reason': 'New original observation failed.'}, notify=True)
+                                            'reason': 'New original observation failed.'}, notify=True,
+                              expected_receipt=self.program.return_receipt(self.request))
         row, = self.program.pending_returns()
         self.assertIsNone(row['attempted_at'])
         self.assertEqual(len(self.notices()), 1)
@@ -307,7 +459,8 @@ class ReceivingTest(unittest.TestCase):
 
     def test_adoption_keeps_scientific_fields_and_compares_prior_diagnostics(self):
         outcome = {'status': 'stage_incomplete', 'error_type': 'ScientificReadError',
-                   'details': {'owner_receiving_error': 'part of the supplied evidence'},
+                   'details': {'owner_receiving_error': 'part of the supplied evidence',
+                               'owner_receiving_receipt': 'a scientific evidence locator'},
                    'owner_receiving_errors': ['an opaque result field']}
         self.program.returned(self.request, outcome, notify=True)
         row, = self.program.pending_returns()
@@ -322,7 +475,8 @@ class ReceivingTest(unittest.TestCase):
         self.program.returned(self.request, outcome, notify=True)
         self.assertEqual(self.program.pending_returns(), [])
         self.assertEqual(len(self.notices()), 1)
-        self.program.returned(self.request, {**outcome, 'error_type': 'ChangedScientificReadError'}, notify=True)
+        self.program.returned(self.request, {**outcome, 'error_type': 'ChangedScientificReadError'}, notify=True,
+                              expected_receipt=self.program.return_receipt(self.request))
         changed, = self.program.pending_returns()
         self.assertNotEqual(changed['token'], row['token'])
         self.assertEqual(changed['outcome']['details'], outcome['details'])
@@ -332,10 +486,12 @@ class ReceivingTest(unittest.TestCase):
     def test_changed_return_requires_current_receiving_and_can_recover_old_product(self):
         product = self.program.dispatch(self.request, self.host, notify_owner=True)
         old, = self.program.pending_returns()
-        self.program.returned(self.request, {'status': 'stage_incomplete', 'reason': 'Original observation unavailable.'}, notify=True)
+        self.program.returned(self.request, {'status': 'stage_incomplete', 'reason': 'Original observation unavailable.'}, notify=True,
+                              expected_receipt=self.program.return_receipt(self.request))
         with self.assertRaisesRegex(ValueError, 'superseded'):
             self.program.receive_return(self.request, old['token'])
-        self.program.returned(self.request, product, notify=True)
+        self.program.returned(self.request, product, notify=True,
+                              expected_receipt=self.program.return_receipt(self.request))
         current, = self.program.pending_returns()
         self.assertNotEqual(old['token'], current['token'])
         self.assertEqual(current['outcome']['status'], 'delivered')

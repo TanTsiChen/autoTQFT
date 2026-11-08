@@ -1191,7 +1191,7 @@ control-pipe reader binds the helper to its parent's lifetime, including abnorma
 exit while idle; loss during an attempted send retains notification uncertainty.
 Program's original dispatch lock orders Host observation through return
 publication; different originals remain independent. A small retained operational
-return precedes database publication; outstanding publication replays that
+return precedes database publication, after original/owner validation; outstanding publication replays that
 receipt without entering Host. The receipt's publication marker, the return and
 any non-completed selected Search position commit in one transaction. Thus failure without a
 scientific product is recoverable without another scientific attempt, while a
@@ -1205,8 +1205,15 @@ for adoption, uncertain delivery and qualification limits.
 
 Return identity distinguishes an explicitly reselected inquiry from cold
 observation of its previous result. Program's top-level `owner_receiving_error`
-is a publication/notification diagnostic, excluded from adopted outcomes and
-their identity. Other outcome fields and nested scientific evidence are retained.
+and `owner_receiving_receipt` describe publication diagnostics and observation
+provenance, excluded from adopted outcomes and their identity. A contended
+dispatch has no receipt because it made no original observation. Saved-result
+adoption reuses the current matching receipt; a different saved result cannot
+replace it merely by arriving later. Explicit external observation or recovery
+captures the current receipt before reviewing the evidence and checks it again
+under the original lock. This uses the existing receipt, not a second clock,
+state store or status-ranking rule. Other outcome fields and nested scientific
+evidence are retained.
 A substantive Search return has a
 per-original serial and a token shared with Program receiving; acknowledgement
 of an earlier identical failure cannot receive a later one. A standalone

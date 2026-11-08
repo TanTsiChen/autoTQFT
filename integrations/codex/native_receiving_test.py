@@ -6,6 +6,7 @@ or real-agent decision qualification.
 """
 import os
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import shlex
@@ -182,6 +183,48 @@ class NativeReceivingTest(unittest.TestCase):
             time.sleep(2.5)
             self.assertEqual(search.status(), before)
             self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(f.fixture.calls), 1)
+            self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
+
+    def test_delayed_saved_return_preserves_native_delivery_and_search_attention(self):
+        f = self.fixture()
+        search = research_search.Search.create(f.program)
+        search.decide(revision=0, reason='Select original.', requests=[f.request])
+        entered, release = threading.Event(), threading.Event()
+        launch = f.host.launch
+        def held(*args, **kwargs):
+            entered.set()
+            if not release.wait(20):
+                raise TimeoutError('Bounded original was not released.')
+            return launch(*args, **kwargs)
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            with patch.object(f.host, 'launch', side_effect=held), ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(f.program.dispatch, f.request, f.host)
+                try:
+                    self.assertTrue(entered.wait(10))
+                    saved_busy = f.program.dispatch(f.request, f.host)
+                    self.assertEqual(saved_busy['status'], 'host_active')
+                finally:
+                    release.set()
+                delivered = first.result(timeout=10)
+            f.program.returned(f.request, saved_busy)
+            with self.assertRaisesRegex(ValueError, 'selected original and its existing owner'):
+                f.program.returned(f.request, {**delivered, 'consumption_owner': 'Other owner'})
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            row, = f.program.pending_returns()
+            self.assertEqual(row['outcome']['status'], 'delivered')
+            self.assertEqual(search.status()['status'], 'search_decision_required')
+            self.assertIsNotNone(row['notified_at'])
+            f.program.receive_return(f.request, row['token'])
+            state = search.status()
+            search.decide(revision=state['revision'], received=[state['returns'][0]['return']],
+                          reason='Received original evidence.')
+            f.program.returned(f.request, delivered)
+            time.sleep(2.5)  # Give native queue polling a chance to expose duplicates.
+            self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(search.status()['returns'], [])
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(f.fixture.calls), 1)
             self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
@@ -365,7 +408,29 @@ Path(PROOF).write_text(json.dumps({'direct_write_denied':denied}))
     def test_failed_background_return_is_published_without_another_worker(self):
         self.confined_background_return(failed=True)
 
-    def confined_background_return(self, *, failed):
+    def test_delayed_background_startup_waits_for_child_readiness(self):
+        self.confined_background_return(failed=False, startup_delay=4)
+
+    def test_background_startup_failure_is_reported_before_release(self):
+        self.confined_background_return(failed=False, startup_failure=True)
+
+    def wait_child_proof(self, native, proof, completion, *, timeout=20):
+        """A completed model turn is not a background-command readiness signal."""
+        deadline = time.monotonic()+timeout
+        while True:
+            if completion.exists():
+                state = json.loads(completion.read_text())
+                if state['status'] != 'completed' or not proof.exists():
+                    self.fail('Background child did not become ready: '+json.dumps(state))
+            if proof.exists():
+                return json.loads(proof.read_text())
+            if native.process.poll() is not None:
+                self.fail('Native host exited before the child became ready.')
+            if time.monotonic() >= deadline:
+                self.fail('Background child readiness timed out; native events: '+repr(native.events))
+            time.sleep(.05)
+
+    def confined_background_return(self, *, failed, startup_delay=0, startup_failure=False):
         f = self.fixture()
         search = research_search.Search.create(f.program)
         search.decide(revision=0, reason='Receive the original confined inquiry.', requests=[f.request])
@@ -374,6 +439,8 @@ Path(PROOF).write_text(json.dumps({'direct_write_denied':denied}))
         with tempfile.TemporaryDirectory(prefix='native-receiving-denied-', dir=Path.home()) as outside:
             forbidden = Path(outside)/'.research-host.lock'
             script = f.fixture.root/'confined_dispatch.py'
+            launcher = f.fixture.root/'confined_launcher.py'
+            completion = f.fixture.root/'confined-completion.json'
             release = f.fixture.root/'release'
             proof = f.fixture.root/'confined-proof.json'
             script.write_text('''import json, time
@@ -384,10 +451,15 @@ from autotqft.realization.research_host import Host
 from autotqft.realization.research_search import Search
 from autotqft.execution import investment
 from autotqft.dshworker import Worker
+def write_proof(value):
+    path = Path(PROOF)
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(value))
+    temporary.replace(path)
 try:
     Path(FORBIDDEN).write_text('must remain denied')
 except PermissionError:
-    Path(PROOF).write_text(json.dumps({'external_state_write': 'denied'}))
+    write_proof({'external_state_write': 'denied'})
 else:
     raise RuntimeError('Native confinement is not active')
 deadline = time.monotonic()+20
@@ -426,24 +498,44 @@ while not program.pending_returns()[0]['notification_error']:
     if time.monotonic() >= deadline: raise TimeoutError('External path refusal absent')
     time.sleep(.05)
 assert not Path(FORBIDDEN).exists()
-Path(PROOF).write_text(json.dumps({'external_state_write': 'denied', 'scientific_launches': 1,
-    'publication_recovered': True, 'invalid_path_refused': True}))
+write_proof({'external_state_write': 'denied', 'scientific_launches': 1,
+    'publication_recovered': True, 'invalid_path_refused': True})
 with investment.transaction(program.database) as db:
     db.execute('DROP TRIGGER invalid_return')
     db.execute('UPDATE investment_return SET request=?', (REQUEST,))
 '''.replace('FORBIDDEN', repr(str(forbidden))).replace('PROOF', repr(str(proof)))
                 .replace('RELEASE', repr(str(release))).replace('ROOT', repr(str(f.program.root)))
                 .replace('REQUEST', repr(f.request)).replace('FAILED', repr(failed)))
+            # Report failures before imports/readiness too, with atomic marker
+            # writes. The delay is a bounded startup control, not a remedy.
+            launcher.write_text('import json, runpy, time, traceback\nfrom pathlib import Path\n'
+                'state = {"status": "completed"}\ntry:\n'
+                f'    time.sleep({startup_delay!r})\n'
+                f'    if {startup_failure!r}: raise RuntimeError("Injected child startup failure")\n'
+                f'    runpy.run_path({str(script)!r}, run_name="__main__")\n'
+                'except BaseException:\n'
+                '    state = {"status": "failed", "error": traceback.format_exc()}\n    raise\n'
+                'finally:\n'
+                f'    path = Path({str(completion)!r})\n'
+                '    temporary = path.with_suffix(".tmp")\n'
+                '    temporary.write_text(json.dumps(state))\n    temporary.replace(path)\n')
             source = Path(__file__).resolve().parents[2]
             command = shlex.join(['env', 'PYTHONPATH='+str(source/'prototype')+os.pathsep+str(source),
-                                  sys.executable, '-B', str(script)])
+                                  sys.executable, '-B', str(launcher)])
             reply = response_item({'type': 'custom_tool_call', 'id': 'fc_confined', 'call_id': 'call_confined',
                 'name': 'exec', 'namespace': 'functions',
                 'input': 'text(await tools.exec_command('+json.dumps({'cmd': command, 'yield_time_ms': 1000})+'));'})
             with self.owner(f, [(200, reply), (200, FINAL)],
                          workspace=f.fixture.root, sandbox='workspace-write') as (native, calls, _):
                 self.initial(native)
-                self.assertEqual(json.loads(proof.read_text()), {'external_state_write': 'denied'})
+                if startup_failure:
+                    with self.assertRaisesRegex(AssertionError, 'Injected child startup failure'):
+                        self.wait_child_proof(native, proof, completion)
+                    self.assertFalse(proof.exists())
+                    self.assertEqual(f.program.pending_returns(), [])
+                    self.assertEqual(len(calls), 2)
+                    return
+                self.assertEqual(self.wait_child_proof(native, proof, completion), {'external_state_write': 'denied'})
                 self.assertFalse(forbidden.exists())
                 self.assertEqual(f.program.pending_returns(), [])
                 release.touch()

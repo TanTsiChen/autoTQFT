@@ -113,7 +113,7 @@ class SearchTest(unittest.TestCase):
         current = self.search.run(request, self.host)
         token = current['returns'][0]['return']
         outcome = {**current['entries'][request]['outcome'], 'receiving_note': 'A consequential late return.'}
-        self.search.record(request, outcome)
+        self.search.record(request, outcome, expected_receipt=self.program.return_receipt(request))
         with self.assertRaises(research_search.StaleDecision):
             self.search.decide(revision=current['revision'], reason='Receive the obsolete return.', received=[token])
         self.assertEqual(self.search.status()['returns'][0]['outcome'], outcome)

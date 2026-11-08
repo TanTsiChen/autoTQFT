@@ -4187,7 +4187,8 @@ It neither scans peers nor drives scientific decisions or review timers.
 
 Program serializes each original Host observation through this publication;
 another caller receives `host_active` while it is in progress. Explicit adoption
-through `returned` uses that same original ordering. Different originals may
+through `returned` uses that same original lock and the saved-observation checks
+below; lock acquisition alone does not establish observation freshness. Different originals may
 still proceed concurrently. Before publication, Program retains the observed
 return in `return-receiving/<original>/return.json`: a small operational receipt
 with evidence locators, not a second scientific workspace. Publication commits
@@ -4213,11 +4214,32 @@ waiting and paused Searches continue to receive selected observations normally.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
 The trusted Python caller may use `Program.returned(request, saved_outcome)` to
-receive an actual saved original at an explicit adoption boundary. It must not
-invent an outcome or treat an intermediate role report as whole-inquiry return.
-This entry separates Program's own top-level `owner_receiving_error` before
-retention. The saved caller value remains unchanged; nested evidence and all
-other outcome fields retain their meaning. Identity comparison uses the same
+receive a saved original. Original/owner bindings are checked before any receipt
+replacement or pending publication. A matching current observation reuses its
+receipt, preserving publication and acknowledgement; it cannot consume a newly
+selected Search retry. A delayed different observation is refused without
+changing the current receipt, Search position or notification. `dispatch` returns
+`owner_receiving_receipt` with the observation ID; a contended dispatch returns
+`None` because it made no original observation, and adopting that busy reply does
+nothing. Legacy unstamped values may be adopted initially or when they match the
+current observation; a changed legacy value needs the explicit check below.
+
+For a genuinely new external observation or deliberate recovery of an older
+product, capture `checked = program.return_receipt(request)` **before** observing
+or reviewing that original. Then call
+`program.returned(request, outcome, expected_receipt=checked)`.
+`Search.record` accepts the same keyword. If another observation arrived during
+that work, receiving refuses the replacement: re-read the original and decide
+again. `None` means no prior receipt was observed and also participates in this
+check. This permits recovery of a valid old product and publication of genuinely
+new failures or pending progress; no status is permanently preferred. It grants
+no new calculation, renewal or successor. Do not mechanically read the latest
+ID only to force an unchecked saved value through this boundary, invent a result,
+or treat an intermediate role report as a whole-inquiry return.
+
+This entry separates Program's own top-level `owner_receiving_error` and
+`owner_receiving_receipt` before retention. The saved caller value remains unchanged;
+nested evidence and other outcome fields retain their meaning. Identity comparison uses the same
 separation for earlier saved observations, preserving their acknowledgement and
 uncertain notification attempt rather than creating a new token. Sending that
 uncertain notice again still requires explicit `notify-returns --retry`.

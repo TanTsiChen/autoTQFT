@@ -268,11 +268,11 @@ class Search:
                 errors[request] = result['owner_receiving_error']
         return {**self.status(), **({'owner_receiving_errors': errors} if errors else {})}
 
-    def record(self, request, outcome):
+    def record(self, request, outcome, *, expected_receipt=research_receiving.UNSPECIFIED):
         """Publish a trusted original observation with its Program return."""
         if request not in self.status()['entries']:
             raise ValueError('Receive an explicitly selected original.')
-        self.program.returned(request, outcome)
+        self.program.returned(request, outcome, expected_receipt=expected_receipt)
 
 
 def main():

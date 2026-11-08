@@ -248,14 +248,46 @@ and trusted operator actions remain outside this program's guarantee.
     def configure_receiving(self, *, command=None):
         research_receiving.configure(self, command)
 
-    def returned(self, request, outcome, *, notify=False):
-        """Adopt an explicitly selected original return, without entering Host."""
-        outcome = research_receiving.original_outcome(outcome)
+    def return_receipt(self, request):
+        """Read the current observation ID before explicit adoption or recovery.
+
+        Capture this before making an external observation or reviewing an old
+        product. returned(expected_receipt=...) checks it again under the lock.
+        """
+        original = self.inspect(request).get('original_request')
+        receipt = None if original is None else research_receiving.retained_return(self, original)
+        return None if receipt is None else receipt['id']
+
+    def returned(self, request, outcome, *, notify=False,
+                 expected_receipt=research_receiving.UNSPECIFIED):
+        """Receive a saved observation without making its arrival time freshness.
+
+        Repeated observations reuse their publication receipt. Replacing an
+        existing different observation requires the caller's checked current
+        receipt ID; this also permits explicit recovery of an older product.
+        Neither path enters Host or authorizes new work.
+        """
         original = self.inspect(request).get('original_request')
         if original is None:
             return
+        observed = outcome.get('owner_receiving_receipt', research_receiving.UNSPECIFIED)
+        outcome = research_receiving.bound_outcome(self, original, outcome)
+        if observed is None:
+            return  # A contended dispatch made no original observation.
         root = self.root / 'return-receiving' / original
         with research_invocation.exclusive(root, within=self.root, blocking=True):
+            current = research_receiving.retained_return(self, original)
+            current_id = None if current is None else current['id']
+            if expected_receipt is research_receiving.UNSPECIFIED:
+                if current is not None and research_receiving.return_identity(outcome) == research_receiving.return_identity(
+                        research_receiving.bound_outcome(self, original, current['outcome'])):
+                    self._publish_return(request, current['outcome'], receipt=current_id, notify=notify)
+                    return
+                if current is not None or observed is not research_receiving.UNSPECIFIED:
+                    raise ValueError('Saved return differs from the current original observation; '
+                                     're-enter the original or explicitly check expected_receipt.')
+            elif expected_receipt != current_id:
+                raise ValueError('The original observation changed after expected_receipt was checked.')
             # First receive an older retained observation. A later cold dispatch
             # cannot resurrect that failure after this explicit adoption.
             pending = research_receiving.unpublished_return(self, original)
@@ -290,7 +322,8 @@ and trusted operator actions remain outside this program's guarantee.
         with research_invocation.exclusive(root, within=self.root) as lock:
             if lock is None:
                 return {'status': 'host_active', 'investment_request': request,
-                        'original_request': original, 'consumption_owner': self.owner}
+                        'original_request': original, 'consumption_owner': self.owner,
+                        'owner_receiving_receipt': None}
             return self._dispatch_return(request, host, follow=follow, notify_owner=notify_owner)
 
     def _dispatch_return(self, request, host, *, follow, notify_owner):
@@ -311,7 +344,8 @@ and trusted operator actions remain outside this program's guarantee.
                     pass  # The retained return remains due; raise the Host error.
                 raise
             receipt = research_receiving.retain_return(self, original, outcome)
-        outcome = research_receiving.original_outcome(receipt['outcome'])
+        outcome = {**research_receiving.original_outcome(receipt['outcome']),
+                   'owner_receiving_receipt': receipt['id']}
         try:
             self._publish_return(request, outcome, receipt=receipt['id'], notify=notify_owner)
         except Exception as exc:

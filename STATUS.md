@@ -467,14 +467,17 @@ The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-re
 under #670 retains selected returns in the protected Program and optionally
 queues attention in the existing native owner. The repaired dispatch publishes
 without assuming external host authority; the selected native adapter notifies
-using its operator-pinned command. Review of `7b57a99b7` reproduced two further
-defects despite passing existing controls: saved receiving diagnostics created
-duplicate notices, and genuine late returns reopened decisions in completed
-Searches. The correction separates Program's top-level receiving diagnostic
-from original outcome identity and preserves a completed Search's final position.
-Late Program information remains independently notifiable and acknowledgeable.
-Four added regression methods expose eight failing subcases before repair.
-All 132 affected controls, 11 installed-native controls and the 164-test
+using its operator-pinned command. Review of `a93ef89a5` reproduced delayed saved
+observations superseding newer results, rejected cross-original adoption poisoning
+the retained receipt, and a native test reading proof before its child was ready.
+The correction validates bindings before retention, coalesces saved observations
+with the current receipt, and checks an explicitly captured receipt before replacing
+it with a different external observation or recovered product. Contended replies
+made no observation and cannot overwrite a later result. No status-precedence
+policy is introduced; genuine new failures and pending progress remain visible.
+Native tests wait for child readiness or failure. Four added regression methods
+expose nine failing subcases on the complete prior source.
+All 138 affected controls, 14 installed-native controls and the 170-test
 full-chain gate pass after repair; these selections overlap. Native runtime and
 queueing are real, with scripted model/role responses. They establish the tested
 receiving behavior, not scientific decision quality. Earlier `23558fc6f` was

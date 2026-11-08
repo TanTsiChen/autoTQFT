@@ -415,3 +415,90 @@ this repair. Earlier local records show a limited 23558fc6f trial did configure
 one real research owner and its new-caller source, with production receiving
 explicitly unqualified. That earlier deployment must not be described as absent,
 nor used to qualify this later source. Historical evidence remains retained.
+
+
+Saved-observation order, pre-retention validation and child readiness — 2026-11-08
+
+Review 5817058465 and its three inline findings are reproducible on a93ef89a5.
+The same-head no-finding reports do not invalidate those counterexamples. The
+implementation-side audit distinguishes two product defects from a native-test
+readiness defect. The original evidence remains retained, including the isolated
+native pass and the failure after a four-second child startup delay.
+
+1. Program.returned serialized arrival, not observation. An actual concurrent
+   dispatch saved host_active; after the first Worker delivered, adopting that
+   busy snapshot replaced delivery attention and the active Search review. An
+   older failure adopted after an explicitly selected successful retry did the
+   same. Cold dispatch could still recover the product: the scientific artifact
+   was not deleted. The defect also reproduces on complete earlier 8144ceb24.
+2. A saved result from another accepted original was correctly rejected by
+   publish, but only after retain_return had replaced the selected return.json.
+   Subsequent cold receiving and corrected adoption then encountered that invalid
+   retained value. This ordering regression begins with the 7b57a99b7 receipt
+   addition; complete 8144ceb24 rejects the input without poisoning recovery.
+3. The native background control treated turn/completed as proof that its async
+   child had imported and written its readiness marker. Four seconds of startup
+   delay reproduces FileNotFoundError. This is not another demonstrated runtime
+   notification failure; the test lacked its own readiness/failure handshake.
+
+Repair boundary
+
+- The existing shared binding function checks original_request and
+  consumption_owner before retention or publication, and canonicalizes aliases.
+  An invalid adoption does not replace a receipt or publish its pending result.
+  The caller's dispatched alias remains in its returned investment_request;
+  canonical original identity is used for comparison and publication.
+- The existing retained receipt ID is also returned as owner_receiving_receipt.
+  A contended dispatch returns null: it made no original observation. Adopting
+  that response is a no-op. Saved matching observations reuse the current receipt
+  and its committed marker, including after Search selects an explicit retry.
+  Different stale snapshots are refused before writes, with or without a stamp.
+- A trusted external caller captures Program.return_receipt before obtaining or
+  reviewing evidence and supplies expected_receipt to returned or Search.record.
+  The original lock checks that value before replacement. This permits explicit
+  recovery of an older valid product, fresh failures and quiet progress without
+  declaring one status permanently superior. A changed receipt requires another
+  review; reading the latest ID only to force an unchecked value is not recovery.
+  Initial legacy adoption and equivalent cold observations remain supported.
+- Only Program's reserved top-level receiving diagnostic and receipt field are
+  separated from original outcome identity. Nested scientific fields remain
+  opaque. No new state table, timer, observation clock or scheduler is added.
+  Completed Search, uncertain-send handling and original-only receiving retain
+  their previously corrected boundaries. No new Host work follows from adoption.
+- Native controls wait for atomically written child readiness or completion/error
+  markers with a bounded timeout. The test launcher reports pre-import failures;
+  production retry, polling and lifetime policies are not changed by this test fix.
+
+Validation and review
+
+- Six added public-API regression methods cover delayed busy replies before and
+  after receipt retention, delayed failures after actual successful retry,
+  cross-original/owner rejection with absent/unpublished/published receipts,
+  idempotent saved receiving across reselection, explicit observation races,
+  legacy inputs and aliases without a configured receiver. Four of those methods
+  produce nine assertion failures on a complete a93ef89a5 export with only the
+  new regression tests overlaid, and pass after repair. Negative controls do not rely
+  on missing new methods or altered implementation fragments.
+- 138 affected controls pass: 104 Program/Search/receiving/inference-adapter tests
+  and 34 invocation tests. Existing genuine external-observation tests now supply
+  the captured receipt explicitly; their substantive result/notification
+  assertions are retained. Deliberate old-product recovery remains tested.
+- All 14 installed-native receiving controls pass. Added controls exercise delayed
+  saved adoption through actual native queueing, a four-second startup delay,
+  and explicit child startup failure. Existing confinement, uncertainty, crash
+  lifetime, unpublished-return recovery and completed-Search controls also pass.
+  After the final alias-presentation preservation, the 138 affected tests and
+  170-test full-chain gate pass again; both affected native saved-adoption paths
+  are rerun and pass. The complete native suite was not repeated for that change.
+- The full-chain gate passes 170 tests. Counts overlap with the affected tests and
+  are not additive. Source lifecycle, documentation, ledger and outbound checks
+  are completed at publication; current-head CI results belong to the PR record.
+
+This is implementation-side review/testing, with no additional actionable defect
+identified in these paths. Native macOS runtime, queueing and confinement are
+real; the provider replies and scientific Worker products are scripted. This
+iteration does not qualify real-agent decision quality, Linux-native receiving,
+useful scientific adoption or system-wide throughput. It changes no production
+research source, job, credential choice or scientific policy. Existing poisoned
+operational files are not silently migrated or deleted. The new head still needs
+independent review; #670 and useful original-owner adoption remain open.

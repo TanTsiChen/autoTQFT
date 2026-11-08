@@ -171,10 +171,11 @@ claim is made. Scientific models, roles, sources, jobs and private campaigns
 are not migrated by this repair.
 
 Validation of this correction:
-- 119 affected Program/Search/receiving/invocation/inference-adapter tests pass.
+- 120 affected Program/Search/receiving/invocation/inference-adapter tests pass.
   Seven added regression methods fail against unchanged 12937ffed; their
-  original fault/concurrency/path failures are retained, including the storage
-  error rather than misclassifying it as a setup failure.
+  original fault/concurrency/path failures are retained. An initial partial
+  source export omitted runtime inputs; it was rejected as setup evidence.
+  The complete-source baseline supplies the reported failing-before result.
 - All three installed-native controls pass. The strengthened confined E2E
   fails the first return write, cold-receives the committed Worker without a
   second launch, injects an absolute return identifier from the confined caller,
@@ -197,3 +198,9 @@ outputs are scripted; native processes, confinement, queueing and recovery are
 real. No new ED/DMRG, real-provider scientific campaign or live research adoption
 is claimed. Independent review of the repaired head remains pending; #670 stays
 open for that review and useful actual adoption.
+
+Final caller review also preserves per-original publication diagnostics from
+Search.advance while independent selected entries continue. Its additional
+control recovers the first original without replay and retains both outcomes.
+The native-path evidence above is reused: the final change affects this batch
+return diagnostic, not the exercised native notification or confined run path.

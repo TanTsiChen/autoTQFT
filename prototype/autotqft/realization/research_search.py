@@ -241,13 +241,16 @@ class Search:
         this convenience entry submits no parallelism or resource policy.
         """
         snapshot = self.status() if decision is None else self.decide(**decision)
+        errors = {}
         for request in snapshot['ready']:
             entry = snapshot['entries'][request]
             if (snapshot['disposition'] != 'active' and entry['dispatch_intent_at'] is None
                     and 'original_root' not in self.program.inspect(request)):
                 continue
-            self.run(request, host_for(request), follow=follow, **options)
-        return self.status()
+            result = self.run(request, host_for(request), follow=follow, **options)
+            if 'owner_receiving_error' in result:
+                errors[request] = result['owner_receiving_error']
+        return {**self.status(), **({'owner_receiving_errors': errors} if errors else {})}
 
     def record(self, request, outcome):
         """Publish a trusted original observation with its Program return."""

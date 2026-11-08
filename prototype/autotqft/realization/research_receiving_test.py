@@ -328,6 +328,28 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(len(self.notices()), 1)
         self.assertEqual(len(self.fixture.calls), 1)
 
+    def test_advance_retains_publication_diagnostic_and_other_originals_progress(self):
+        second = self.fixture.request('Another independently accepted original.')
+        self.fixture.accept(second)
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Select both originals.', requests=[self.request, second])
+        publish = research_receiving.publish
+        def unavailable(program, request, outcome):
+            if request == self.request:
+                raise OSError('Selected original publication unavailable')
+            return publish(program, request, outcome)
+        with patch.object(research_receiving, 'publish', side_effect=unavailable):
+            result = search.advance(lambda request: self.host)
+        self.assertEqual(set(result['owner_receiving_errors']), {self.request})
+        self.assertEqual(result['owner_receiving_errors'][self.request]['error_type'], 'OSError')
+        self.assertIn('error_message', result['owner_receiving_errors'][self.request])
+        self.assertTrue(result['entries'][self.request]['ready'])
+        self.assertEqual(result['entries'][second]['outcome']['status'], 'delivered')
+        recovered = search.advance(lambda request: self.host)
+        self.assertNotIn('owner_receiving_errors', recovered)
+        self.assertEqual(recovered['entries'][self.request]['outcome']['status'], 'delivered')
+        self.assertEqual(len(self.fixture.calls), 2)
+
     def test_dispatch_serializes_observation_through_return_publication(self):
         launch = self.host.launch
         def interrupted(*args, **kwargs):
@@ -425,7 +447,7 @@ class ReceivingTest(unittest.TestCase):
         mkdir = os.mkdir
         def substitute(path, *args, **kwargs):
             result = mkdir(path, *args, **kwargs)
-            if path == 'owner-receiving' and kwargs.get('dir_fd') is not None:
+            if Path(path).name == 'owner-receiving':
                 lock_root.rename(lock_root.with_name('retained-receiving'))
                 lock_root.symlink_to(outside, target_is_directory=True)
             return result

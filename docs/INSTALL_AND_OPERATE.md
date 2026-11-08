@@ -4166,7 +4166,9 @@ may still proceed concurrently. If publication fails, Host's original result
 remains available and a selected Search entry remains due. `run`/`advance` can
 cold-receive it when storage recovers, without repeating scientific work.
 The returned `owner_receiving_error` describes publication failure separately
-from the retained scientific outcome. Repeated cold receiving does not reopen
+from the retained scientific outcome; `advance` retains these diagnostics by
+original in `owner_receiving_errors` while progressing other selected entries.
+Repeated cold receiving does not reopen
 an acknowledged Search return merely because a successful launch code is absent.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.

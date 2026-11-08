@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "fullchain-owner-receiving-670",
-  "base_commit": "6dc0a3ff7a82406eedf89911040c1689fdca8bb6",
+  "task": "fullchain-theory-receiving-648",
+  "base_commit": "0c7dcd9b777608b58e5172b021e4d3f2d4003e03",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -282,6 +282,15 @@
         "Keep #622 open for unresolved preparation and research capability; this is not a new whole-episode or release qualification."
       ],
       "validation": "60 affected tests and common/numerical gates pass; final operator-label change passes 15 moment tests. Two 18-site interacting families pass three interleaved complete-call comparisons at three bond limits. Independent retained H36 comparison on frozen 4aef01a58 exits zero: 260.265 to 49.303 seconds for the same 16 elements, maximum difference 5.689e-14. Per-process peak 5.975 to 7.021 GB; selected estimate 9.486 GB. No original inquiry changed. Two independent reviews of 9bccecfc9 report no actionable defects. Integration with main e0bdd4382 preserves every reviewed numerical source/test/benchmark byte; all 60 affected and ten numerical-gate controls pass on the combined source."
+    },
+    "fullchain_theory_receiving_648": {
+      "task": "fullchain-theory-receiving-648",
+      "selected_unit": "Repair PR669 circular discrepancy, unavailable-inverse retention and schema-valid integer indices after current-main integration.",
+      "expected_value": "Preserve conditional original theory quantities through real comparison and cold feedback without discarding small measured discrepancies or operational nonresults.",
+      "boundary": "Full-chain consumer arithmetic, original JSON inputs and existing retention only. No mathematical producer, numerical solver, scientific threshold, new classifier or running-source change.",
+      "ending_condition": "Public regression controls and affected/gate validation pass; publish the integrated repair for independent and theory semantic review.",
+      "next_decision": "Receive exact-head independent review and theory co-review before accepting #648. Scientific showcase qualification remains separate.",
+      "validation": "38 affected tests without skips, common/full-chain gates and32 scalar boundary controls pass. Four public regressions cover reported defects and the same-cause JSON path mismatch; original proof/ED transport/cold feedback remain scoped controls, not a new scientific campaign."
     }
   }
 }

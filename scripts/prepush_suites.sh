@@ -223,7 +223,8 @@ if [ "$fullchain" -eq 1 ]; then
     echo "suite: full-chain operator and research joins"
     "$PY" autotqft/realization/operator_program_test.py
     "$PY" -B -m unittest -v autotqft.realization.research_investment_test \
-        autotqft.realization.research_search_test
+        autotqft.realization.research_search_test \
+        autotqft.realization.research_receiving_test
     handoff_suite=autotqft.realization.study_handoff_test
     "$PY" -B -m unittest -v \
         autotqft.lattice.catalogue_test.CatalogueTest.test_receive_from_old_subject_without_following_shared_dependencies \

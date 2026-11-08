@@ -4,6 +4,13 @@ from http.client import HTTPConnection, IncompleteRead
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import io
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -179,6 +186,130 @@ class InferenceWaitTest(unittest.TestCase):
                 InferenceWait(value)
         for value in (None, 'nonsense', '-1', 'inf', 'nan'):
             self.assertEqual(retry_after(value), 0)
+
+
+@unittest.skipUnless(sys.platform == 'darwin' and Path('/usr/bin/sandbox-exec').is_file()
+                     or sys.platform == 'linux' and shutil.which('bwrap'),
+                     'Requires the qualified native file-confinement backend.')
+class OwnerReceivingLifetimeTest(unittest.TestCase):
+    """Real adapter/confinement, scripted native command; no model inference."""
+    def fixture(self):
+        from autotqft.realization.research_receiving_test import ReceivingTest
+        fixture = ReceivingTest(); fixture.setUp(); self.addCleanup(fixture.doCleanups)
+        return fixture
+
+    def until(self, predicate, timeout=10):
+        deadline = time.monotonic()+timeout
+        while not predicate():
+            self.assertLess(time.monotonic(), deadline, 'Bounded receiving control did not complete.')
+            time.sleep(.05)
+
+    @staticmethod
+    def processes():
+        rows = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,stat='], text=True)
+        return {int(pid): (int(parent), state) for pid, parent, state in
+                (line.split() for line in rows.splitlines())}
+
+    @contextmanager
+    def owner(self, f):
+        from autotqft.execution import investment
+        source = Path(__file__).resolve().with_name('inference_wait.py')
+        with tempfile.TemporaryDirectory(prefix='receiving-entry-', dir=Path.home()) as tmp:
+            root = Path(tmp)
+            native = root/'native'
+            native.write_text('#!'+sys.executable+'\nimport os,time\nfrom pathlib import Path\n'
+                +'Path('+repr(str(root/'pid'))+').write_text(str(os.getpid()))\n'
+                +'while not Path('+repr(str(root/'stop'))+').exists(): time.sleep(.02)\n')
+            native.chmod(0o700)
+            with investment.transaction(f.program.database) as db:
+                command = db.execute('SELECT command FROM investment_receiver WHERE id=1').fetchone()['command']
+            config = root/'receiver.json'; config.write_text(command)
+            errors = root/'stderr'
+            with errors.open('w') as stream:
+                process = subprocess.Popen([sys.executable, str(source),
+                    '--upstream', 'https://example.invalid/v1', '--receiving-root', str(f.program.root),
+                    '--receiving-command-json', str(config), '--', str(native), 'app-server', '--stdio'],
+                    env={**os.environ, 'PYTHONPATH': str(source.parents[2]/'prototype')}, cwd=root,
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stream, start_new_session=True)
+                try:
+                    self.until(lambda: 'owner_receiving_available' in errors.read_text()
+                               or process.poll() is not None)
+                    self.assertIsNone(process.poll(), errors.read_text())
+                    self.until(lambda: (root/'pid').is_file())
+                    yield process, errors, int((root/'pid').read_text())
+                finally:
+                    (root/'stop').touch()
+                    # This is the fresh fixture's process group only. It also
+                    # cleans the scripted native child after parent-only loss.
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait(timeout=5)
+
+    def helpers(self, process, native_pid):
+        rows = self.processes()
+        descendants = {process.pid}
+        while True:
+            expanded = descendants | {pid for pid, (parent, _) in rows.items() if parent in descendants}
+            if expanded == descendants:
+                break
+            descendants = expanded
+        helpers = descendants - {process.pid, native_pid}
+        self.assertTrue(helpers)
+        return helpers
+
+    def exited(self, pids):
+        rows = self.processes()
+        return all(pid not in rows or rows[pid][1].startswith('Z') for pid in pids)
+
+    def test_documented_script_entry_receives_from_an_external_cwd(self):
+        f = self.fixture()
+        with self.owner(f) as (_, errors, _):
+            f.program.dispatch(f.request, f.host)
+            self.until(lambda: len(f.notices()) == 1)
+            self.until(lambda: f.program.pending_returns()[0]['notified_at'] is not None)
+            self.assertNotIn('owner_receiving_unavailable', errors.read_text())
+            self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_parent_and_group_loss_leave_later_returns_unattempted(self):
+        for whole_group in (False, True):
+            with self.subTest(whole_group=whole_group):
+                f = self.fixture()
+                with self.owner(f) as (process, _, native_pid):
+                    helpers = self.helpers(process, native_pid)
+                    (os.killpg if whole_group else os.kill)(process.pid, signal.SIGKILL)
+                    process.wait(timeout=5)
+                    self.until(lambda: self.exited(helpers), timeout=5)
+                    f.program.returned(f.request, {'status': 'stage_incomplete', 'reason': 'Returned after owner loss.'})
+                    time.sleep(.15)
+                    row, = f.program.pending_returns()
+                    self.assertIsNone(row['attempted_at'])
+                    self.assertEqual(f.notices(), [])
+                with self.owner(f):
+                    self.until(lambda: len(f.notices()) == 1)
+                self.assertEqual(f.fixture.calls, [])
+
+    def test_owner_loss_during_a_send_preserves_uncertainty(self):
+        f = self.fixture()
+        started = f.fixture.root/'send-started'
+        f.program.configure_receiving(command=[sys.executable, '-c',
+            'import time; from pathlib import Path; '
+            f'Path({str(started)!r}).open("a").write("attempt\\n"); time.sleep(30)'])
+        with self.owner(f) as (process, _, native_pid):
+            helpers = self.helpers(process, native_pid)
+            f.program.returned(f.request, {'status': 'stage_incomplete', 'reason': 'A fixture failure.'})
+            self.until(started.exists)
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait(timeout=5)
+            self.until(lambda: self.exited(helpers), timeout=5)
+        row, = f.program.pending_returns()
+        self.assertIsNotNone(row['attempted_at'])
+        self.assertIsNone(row['notified_at'])
+        with self.owner(f):
+            time.sleep(.2)
+            self.assertEqual(started.read_text(), 'attempt\n')
+        self.assertEqual(f.fixture.calls, [])
 
 
 if __name__ == '__main__':

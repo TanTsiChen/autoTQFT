@@ -5,7 +5,7 @@ original workspace/jobs and returns operational status. Run the calling host in
 tmux (or another persistent service); restarting it reads the retained review.
 """
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import fcntl
 import json
 import logging
@@ -78,15 +78,38 @@ def check_invocation_root(run_root, *, context, extra_outputs=()):
 
 
 @contextmanager
-def exclusive(root):
+def exclusive(root, *, within=None, blocking=False):
     """Hold one caller through waiting and invocation; children retain this FD.
 
     Never unlink the lock: another process may already have opened its inode.
     The descriptor is passed to the inference process, never to C commands.
+    Pure return publication may wait for ordering; Host admission stays nonblocking.
     """
-    with (Path(root) / '.research-host.lock').open('a') as stream:
+    # External receiving operates on a selected Program containing mutable
+    # research data. Open its lock components relative to the selected directory
+    # without following links, including a link substituted between checks.
+    with ExitStack() as stack:
+        if within is None:
+            stream = stack.enter_context((Path(root) / '.research-host.lock').open('a'))
+        else:
+            parts = Path(root).relative_to(within).parts
+            if any(part in {'', '.', '..'} for part in parts):
+                raise ValueError('Keep the receiving lock inside its selected Program.')
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+            directory = os.open(within, flags)
+            stack.callback(os.close, directory)
+            for part in parts:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=directory)
+                except FileExistsError:
+                    pass
+                directory = os.open(part, flags, dir_fd=directory)
+                stack.callback(os.close, directory)
+            descriptor = os.open('.research-host.lock', os.O_WRONLY | os.O_APPEND |
+                                 os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+            stream = stack.enter_context(os.fdopen(descriptor, 'a'))
         try:
-            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(stream, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
         except BlockingIOError:
             yield None
             return

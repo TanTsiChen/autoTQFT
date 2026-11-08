@@ -463,6 +463,28 @@ the corrected source, numerical co-review, controller deployment and useful
 actual adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
+The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-receiving-2026-11-07.txt)
+under #670 retains selected returns in the protected Program and optionally
+queues attention in the existing native owner. The repaired dispatch publishes
+without assuming external host authority; the selected native adapter notifies
+using its operator-pinned command. Review of `c3192f9ca` reproduced one further
+regression: Program's publication marker incorrectly skipped first receiving in
+a later-selected Search entry. A saved failure could launch another Worker;
+a saved delivery could remain unnotified. The correction uses the entry's
+existing outcome to distinguish initial receiving from an explicitly selected
+retry. Initial receiving reuses the original receipt and any matching notice's
+token, send and acknowledgement state. Recovery of a failed receiving write also
+precedes Host entry. Existing stale-result, ownership, notification-uncertainty
+and completed-Search protections remain covered. Seven added regression methods
+expose fifteen failing subcases on the complete prior source.
+All 145 affected controls, 16 installed-native controls and the 177-test
+full-chain gate pass after repair; these selections overlap. Native runtime and
+queueing are real, with scripted model/role responses. They establish the tested
+receiving behavior, not scientific decision quality. Earlier `23558fc6f` was
+configured for one research owner but did not qualify production receiving;
+that trial does not qualify the current repair. Independent review of this repair
+and useful scientific adoption remain open, so these checks do not close #670.
+
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in
 the protected Program. A candidate stop returns responsibility to the owner;

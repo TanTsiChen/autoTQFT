@@ -1166,6 +1166,68 @@ at the remote owner after withdrawal. It does not copy decision state or own
 remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
+Explicit owner receiving uses that same protected Program. At a substantive
+original dispatch return, `realization.research_receiving` retains the actual
+outcome and its acknowledgement in the Program database. An operator-selected
+command can queue attention in the owner's existing native host; a human owner
+can receive the visible pending obligation directly. Repeated observations of
+the same return coalesce. Notification, acknowledgement and investment decisions
+are separate transitions. The external host retains responsibility for active
+turns, accounts, queueing and process recovery; this integration adds no model
+lifecycle or scientific scheduler. Dispatch normally only publishes the return;
+notification executes at the external host's authority boundary, with an
+operator-selected command fixed outside the research workspace. The optional
+native entry drains only its selected Program while the existing host lives.
+It uses the shared `execution.files.FileGrants` namespace builder for database
+access, independently of execution-pool configuration and the DSH adapter's
+import path. A persistent confined child reads and updates that Program; the external adapter only executes its
+fixed notification command and returns the result. This also confines SQLite
+sidecars and receipt/error updates when paths change during a notification.
+No Program database is opened by the external adapter. The selected root and
+regular, singly linked database identities are retained; replacement makes
+receiving unavailable until the original is restored. The adapter does not
+execute a different command supplied through mutable Program data. A continuous
+control-pipe reader binds the helper to its parent's lifetime, including abnormal
+exit while idle; loss during an attempted send retains notification uncertainty.
+Program's original dispatch lock orders Host observation through return
+publication; different originals remain independent. A small retained operational
+return precedes database publication, after original/owner validation; outstanding publication replays that
+receipt without entering Host. The receipt's publication marker, the return and
+any non-completed selected Search position commit in one transaction. Thus failure without a
+scientific product is recoverable without another scientific attempt, while a
+later explicit retry remains distinct. A Program publication can predate a
+Search entry: a newly selected entry with no outcome still needs first receiving
+of that retained return. Saved adoption and original re-entry complete this
+receiving before Host entry, including after a receiving write failure. An
+existing matching Program notice supplies the same token without changing its
+send or acknowledgement state. An explicitly reselected entry already has an
+outcome and is not first receiving. The notifier checks that
+durable position, accepts only original identifiers, and confines lock opens to
+the selected Program without following symlinks. A completed Search retains its
+final position; genuine later Program returns have their own notification and
+acknowledgement without reopening that Search. See
+[owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+for adoption, uncertain delivery and qualification limits.
+
+Return identity distinguishes an explicitly reselected inquiry from cold
+observation of its previous result. Program's top-level `owner_receiving_error`
+and `owner_receiving_receipt` describe publication diagnostics and observation
+provenance, excluded from adopted outcomes and their identity. A contended
+dispatch has no receipt because it made no original observation. Saved-result
+adoption reuses the current matching receipt; a different saved result cannot
+replace it merely by arriving later. Explicit external observation or recovery
+captures the current receipt before reviewing the evidence and checks it again
+under the original lock. This uses the existing receipt, not a second clock,
+state store or status-ranking rule. Other outcome fields and nested scientific
+evidence are retained.
+A substantive Search return has a
+per-original serial and a token shared with Program receiving; acknowledgement
+of an earlier identical failure cannot receive a later one. A standalone
+Program also retains quiet progress before a recurring failure, without
+notifying on quiet work or retaining every poll as an attention event. Unstarted
+work returns its original disposition and evidence, not its mutable inspection
+view; association and related-request bookkeeping cannot create an obligation.
+
 The optional `realization.research_search` retains continuing-search receiving
 in that same protected Program: explicit selected originals, their returns and
 the consumption owner's next decision. It uses Program/Host for actual dispatch,
@@ -1177,8 +1239,10 @@ a completed return, and an unstarted paused inquiry is not overall completion.
 Program supplies explicit terminal disposition; Host qualifies never-started
 closure under the original lock using its existing context and delivery readers.
 This includes reserved roots and preserves every earlier role in an episode.
-Multiple selected inquiries remain possible. No mechanism selection, native model
-wakeup, scientific evidence store or cluster scheduler is introduced.
+Multiple selected inquiries remain possible. Search itself provides no mechanism
+selection, native model wakeup, scientific evidence store or cluster scheduler;
+the separately selected Program receiving command connects an original return
+to an existing external host.
 
 The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the

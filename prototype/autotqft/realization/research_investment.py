@@ -264,6 +264,21 @@ and trusted operator actions remain outside this program's guarantee.
         return research_receiving.notify(self, retry=retry, expected_command=expected_command)
 
     def dispatch(self, request, host, *, follow=True, notify_owner=False):
+        selected = self.inspect(request)
+        if 'original_request' not in selected:
+            return selected
+        original = research_receiving.original_identifier(selected['original_request'])
+        # Keep the observed Host return and its publication in the same original
+        # order. Independent inquiries have distinct locks and remain concurrent.
+        root = self.root / 'return-receiving' / original
+        with research_invocation.exclusive(root, within=self.root) as lock:
+            if lock is None:
+                return {'status': 'host_active', 'investment_request': request,
+                        'original_request': original, 'consumption_owner': self.owner}
+            return self._dispatch_return(request, host, follow=follow, notify_owner=notify_owner)
+
+    def _dispatch_return(self, request, host, *, follow, notify_owner):
+        """Observe and publish under dispatch's original receiving lock."""
         try:
             outcome = self._dispatch(request, host, follow=follow)
         except Exception as exc:
@@ -303,7 +318,7 @@ and trusted operator actions remain outside this program's guarantee.
                 if 'file' in ref:
                     research_host.checked_file(ref)
         if selected['status'] != 'accepted' and 'original_root' not in selected:
-            return selected
+            return original
         task = Path(entry['task'])
         if entry['program'] in ROLES:
             read_task(task, role=ROLES[entry['program']])

@@ -1179,8 +1179,12 @@ notification executes at the external host's authority boundary, with an
 operator-selected command fixed outside the research workspace. The optional
 native entry drains only its selected Program while the existing host lives.
 It does not execute a different command supplied through mutable Program data.
-Optional Search's original lock prevents notification before its position is
-published. See [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+Program's original dispatch lock orders Host observation through return
+publication; different originals remain independent. The return and any selected
+Search position commit in one database transaction. The notifier checks that
+durable position, accepts only original identifiers, and confines lock opens to
+the selected Program without following symlinks. See
+[owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
 for adoption, uncertain delivery and qualification limits.
 
 The optional `realization.research_search` retains continuing-search receiving

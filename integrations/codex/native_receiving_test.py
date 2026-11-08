@@ -19,6 +19,7 @@ import unittest
 from integrations.codex.native_wait_test import control, FINAL, response_item
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
+from autotqft.realization import research_search
 
 
 @unittest.skipUnless(os.environ.get('AUTOTQFT_NATIVE_CONTROL') == '1' and shutil.which('codex'),
@@ -33,7 +34,7 @@ class NativeReceivingTest(unittest.TestCase):
         # A production resumed owner already has its thread ID at bootstrap.
         # This isolated fresh-thread control supplies that ID through an
         # external operator-owned file after the native host creates it.
-        with tempfile.TemporaryDirectory(prefix='native-receiver-', dir=Path.cwd().parent) as tmp:
+        with tempfile.TemporaryDirectory(prefix='native-receiver-', dir=Path.home()) as tmp:
             root = Path(tmp)
             thread = root/'thread'
             helper = root/'queue.py'
@@ -119,10 +120,12 @@ class NativeReceivingTest(unittest.TestCase):
 
     def test_actual_confined_background_dispatch_reaches_ended_owner(self):
         f = self.fixture()
+        search = research_search.Search.create(f.program)
+        search.decide(revision=0, reason='Receive the original confined inquiry.', requests=[f.request])
         # Outside the workspace and system temp directory, so default temporary
         # write grants cannot accidentally qualify external-host access.
-        with tempfile.TemporaryDirectory(prefix='native-receiving-denied-', dir=Path.cwd().parent) as outside:
-            forbidden = Path(outside)/'host-state'
+        with tempfile.TemporaryDirectory(prefix='native-receiving-denied-', dir=Path.home()) as outside:
+            forbidden = Path(outside)/'.research-host.lock'
             script = f.fixture.root/'confined_dispatch.py'
             release = f.fixture.root/'release'
             proof = f.fixture.root/'confined-proof.json'
@@ -131,6 +134,8 @@ from pathlib import Path
 from autotqft.realization.research_investment import Program
 from autotqft.realization.research_investment_test import InvestmentTest
 from autotqft.realization.research_host import Host
+from autotqft.realization.research_search import Search
+from autotqft.execution import investment
 try:
     Path(FORBIDDEN).write_text('must remain denied')
 except PermissionError:
@@ -144,8 +149,32 @@ while not Path(RELEASE).exists():
 fixture = InvestmentTest()
 fixture.calls = []
 fixture.host = Host(launch=fixture.launch)
-result = Program(ROOT).dispatch(REQUEST, fixture.host)
-assert result['status'] == 'delivered', result
+program = Program(ROOT)
+search = Search(program)
+with investment.transaction(program.database) as db:
+    db.execute("CREATE TRIGGER fail_return BEFORE INSERT ON investment_return BEGIN SELECT RAISE(ABORT, 'injected receiving outage'); END")
+result = search.run(REQUEST, fixture.host)
+assert 'owner_receiving_error' in result and result['entries'][REQUEST]['ready'], result
+assert not program.pending_returns()
+with investment.transaction(program.database) as db:
+    db.execute('DROP TRIGGER fail_return')
+    # A confined owner may edit its own Program data. Those fields must not
+    # select external lock paths even when the notifier's argv is unchanged.
+    target = str(Path(FORBIDDEN).parent).replace("'", "''")
+    db.execute("CREATE TRIGGER invalid_return AFTER INSERT ON investment_return BEGIN UPDATE investment_return SET request='"+target+"' WHERE ordinal=NEW.ordinal; END")
+result = search.run(REQUEST, fixture.host)
+assert result['status'] == 'search_decision_required', result
+assert len(fixture.calls) == 1, fixture.calls
+deadline = time.monotonic()+15
+while not program.pending_returns()[0]['notification_error']:
+    if time.monotonic() >= deadline: raise TimeoutError('External path refusal absent')
+    time.sleep(.05)
+assert not Path(FORBIDDEN).exists()
+Path(PROOF).write_text(json.dumps({'external_state_write': 'denied', 'scientific_launches': 1,
+    'publication_recovered': True, 'invalid_path_refused': True}))
+with investment.transaction(program.database) as db:
+    db.execute('DROP TRIGGER invalid_return')
+    db.execute('UPDATE investment_return SET request=?', (REQUEST,))
 '''.replace('FORBIDDEN', repr(str(forbidden))).replace('PROOF', repr(str(proof)))
                 .replace('RELEASE', repr(str(release))).replace('ROOT', repr(str(f.program.root)))
                 .replace('REQUEST', repr(f.request)))
@@ -165,6 +194,9 @@ assert result['status'] == 'delivered', result
                 native.until(lambda e: e.get('method') == 'turn/completed')
                 row, = f.program.pending_returns()
                 self.assertEqual(row['outcome']['status'], 'delivered')
+                self.assertEqual(search.status()['entries'][f.request]['outcome'], row['outcome'])
+                self.assertEqual(json.loads(proof.read_text()), {'external_state_write': 'denied',
+                    'scientific_launches': 1, 'publication_recovered': True, 'invalid_path_refused': True})
                 self.assertIsNotNone(row['notified_at'])
                 self.assertIsNone(row['received_at'])
                 self.assertEqual(len(calls), 3)

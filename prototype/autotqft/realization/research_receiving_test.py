@@ -1,9 +1,11 @@
 """Actual Program/Host returns, owner acknowledgement and notification failures."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -248,9 +250,16 @@ class ReceivingTest(unittest.TestCase):
                                 search.run(request, self.host)
                     else:
                         result = search.run(request, self.host)
-                        self.assertIn('owner_receiving_error', result['entries'][request]['outcome'])
-                        self.assertEqual(result['entries'][request]['outcome']['status'], 'delivered')
+                        self.assertIn('owner_receiving_error', result)
+                        self.assertTrue(result['entries'][request]['ready'])
+                        self.assertIsNone(result['entries'][request]['outcome'])
                 self.assertFalse(any(r['request'] == request for r in self.program.pending_returns()))
+                # The shared Search path must recover too, without relying on
+                # a direct Program dispatch chosen by an operator.
+                search.run(request, self.host)
+                self.program.notify_returns()
+                row = next(r for r in self.program.pending_returns() if r['request'] == request)
+                self.assertEqual(row['outcome']['status'], 'delivered')
 
     def test_external_notification_cannot_race_search_state_publication(self):
         search = research_search.Search.create(self.program)
@@ -260,13 +269,170 @@ class ReceivingTest(unittest.TestCase):
             publish(*args, **kwargs)
             self.program.notify_returns()
             row, = self.program.pending_returns()
-            self.assertIsNone(row['attempted_at'])
+            self.assertIsNotNone(row['attempted_at'])
+            self.assertEqual(search.status()['entries'][self.request]['outcome'], row['outcome'])
         with patch.object(research_receiving, 'publish', side_effect=publish_then_external_poll):
             search.run(self.request, self.host)
-        self.assertEqual(self.notices(), [])
+        self.assertEqual(len(self.notices()), 1)
         self.program.notify_returns()
         self.assertEqual(len(self.notices()), 1)
         self.assertEqual(search.status()['status'], 'search_decision_required')
+
+    def test_program_and_search_publications_roll_back_together_and_cold_receive(self):
+        for table in ('continuing_search', 'investment_return'):
+            with self.subTest(table=table):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, reason='Selected original.', requests=[f.request])
+                receive = f.host.receive
+                operation = 'UPDATE' if table == 'continuing_search' else 'INSERT'
+                def fail_after_observation(*args, **kwargs):
+                    result = receive(*args, **kwargs)
+                    with investment.transaction(f.program.database) as db:
+                        db.execute(f'''CREATE TRIGGER fail_receiving BEFORE {operation} ON {table}
+                            BEGIN SELECT RAISE(ABORT, 'injected publication failure'); END''')
+                    return result
+                with patch.object(f.host, 'receive', side_effect=fail_after_observation):
+                    result = search.run(f.request, f.host)
+                self.assertIn('owner_receiving_error', result)
+                self.assertTrue(result['entries'][f.request]['ready'])
+                self.assertIsNone(result['entries'][f.request]['outcome'])
+                f.program.notify_returns()
+                self.assertEqual(f.program.pending_returns(), [])
+                self.assertEqual(f.notices(), [])
+                with investment.transaction(f.program.database) as db:
+                    db.execute('DROP TRIGGER fail_receiving')
+                cold = research_search.Search(research_investment.Program(f.program.root))
+                result = cold.advance(lambda request: f.host)
+                f.program.notify_returns()
+                row, = f.program.pending_returns()
+                self.assertEqual(result['entries'][f.request]['outcome'], row['outcome'])
+                self.assertEqual(len(f.notices()), 1)
+                self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_uncommitted_search_position_does_not_consume_a_notice(self):
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Selected original.', requests=[self.request])
+        self.program.dispatch(self.request, self.host)
+        # Retain the broken position from an interrupted previous caller. A
+        # free lock alone does not qualify this return for notification.
+        with search.state() as (db, state):
+            state['entries'][self.request].update(outcome=None, ready=True, review=None)
+            db.execute('UPDATE continuing_search SET state=? WHERE id=1', (json.dumps(state),))
+        self.program.notify_returns()
+        row, = self.program.pending_returns()
+        self.assertIsNone(row['attempted_at'])
+        self.assertEqual(self.notices(), [])
+        search.run(self.request, self.host)
+        self.program.notify_returns()
+        self.assertEqual(len(self.notices()), 1)
+        self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_dispatch_serializes_observation_through_return_publication(self):
+        launch = self.host.launch
+        def interrupted(*args, **kwargs):
+            launch(*args, **kwargs)
+            return 130
+        self.host.launch = interrupted
+        reached, release = threading.Event(), threading.Event()
+        returned = self.program.returned
+        def delayed(request, outcome, **kwargs):
+            if outcome.get('status') == 'host_interrupted':
+                reached.set()
+                if not release.wait(10):
+                    raise TimeoutError('Review publication was not released.')
+            returned(request, outcome, **kwargs)
+        with patch.object(self.program, 'returned', side_effect=delayed):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(self.program.dispatch, self.request, self.host)
+                try:
+                    self.assertTrue(reached.wait(10))
+                    second = research_investment.Program(self.program.root).dispatch(self.request, self.host)
+                    self.assertEqual(second['status'], 'host_active')
+                    independent = self.fixture.request('An independently accepted physical question.')
+                    self.fixture.accept(independent)
+                    other = fixtures.InvestmentTest(); other.setUp(); self.addCleanup(other.doCleanups)
+                    self.assertEqual(self.program.dispatch(independent, other.host)['status'], 'delivered')
+                    self.assertEqual(len(other.calls), 1)
+                finally:
+                    release.set()
+                self.assertEqual(first.result(timeout=10)['status'], 'host_interrupted')
+        self.assertEqual(self.program.dispatch(self.request, self.host)['status'], 'delivered')
+        row = next(r for r in self.program.pending_returns() if r['request'] == self.request)
+        self.assertEqual(row['outcome']['status'], 'delivered')
+        self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_cold_receiving_does_not_reopen_an_acknowledged_search_return(self):
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Selected original.', requests=[self.request])
+        state = search.run(self.request, self.host)
+        row, = self.program.pending_returns()
+        self.program.receive_return(self.request, row['token'])
+        state = search.decide(revision=state['revision'], reason='Received the original result.',
+                              received=[state['returns'][0]['return']])
+        self.program.dispatch(self.request, self.host)
+        self.program.notify_returns()
+        self.assertEqual(search.status(), state)
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(self.notices(), [])
+        self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_unstarted_aliases_have_one_original_return(self):
+        alias = self.fixture.request('An alias for the same original inquiry.')
+        self.program.associate(alias, self.request, reason='Receive the same inquiry.')
+        self.program.dispose(self.work, 'ended', reason='End investment before role entry.')
+        tokens = []
+        for request in (self.request, alias, self.request):
+            self.program.dispatch(request, self.host, notify_owner=True)
+            tokens.append(self.program.pending_returns()[0]['token'])
+        self.assertEqual(len(set(tokens)), 1)
+        self.assertEqual(len(self.notices()), 1)
+        self.assertEqual(self.fixture.calls, [])
+
+    def test_external_receiver_never_uses_return_identifiers_as_paths(self):
+        self.program.dispatch(self.request, self.host)
+        outside = self.fixture.root/'outside-program'; outside.mkdir()
+        for invalid in (str(outside), '../outside-program', 'not-a-request'):
+            with self.subTest(request=invalid):
+                with investment.transaction(self.program.database) as db:
+                    db.execute('UPDATE investment_return SET request=?', (invalid,))
+                self.program.notify_returns()
+                row, = self.program.pending_returns()
+                self.assertIn('identifier', row['notification_error'])
+                self.assertIsNone(row['attempted_at'])
+                self.assertFalse((outside/'.research-host.lock').exists())
+        self.assertEqual(self.notices(), [])
+
+    def test_external_receiver_lock_refuses_directory_and_leaf_symlinks(self):
+        self.program.dispatch(self.request, self.host)
+        outside = self.fixture.root/'outside-program'; outside.mkdir()
+        lock_root = self.program.root/'owner-receiving'
+        lock_root.symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(OSError):
+            self.program.notify_returns()
+        self.assertFalse((outside/'.research-host.lock').exists())
+        lock_root.unlink(); lock_root.mkdir()
+        target = outside/'lock-target'; target.write_text('Original bytes.')
+        (lock_root/'.research-host.lock').symlink_to(target)
+        with self.assertRaises(OSError):
+            self.program.notify_returns()
+        self.assertEqual(target.read_text(), 'Original bytes.')
+        self.assertEqual(self.notices(), [])
+
+    def test_directory_substitution_cannot_redirect_a_scoped_lock(self):
+        outside = self.fixture.root/'outside-program'; outside.mkdir()
+        lock_root = self.program.root/'owner-receiving'
+        mkdir = os.mkdir
+        def substitute(path, *args, **kwargs):
+            result = mkdir(path, *args, **kwargs)
+            if path == 'owner-receiving' and kwargs.get('dir_fd') is not None:
+                lock_root.rename(lock_root.with_name('retained-receiving'))
+                lock_root.symlink_to(outside, target_is_directory=True)
+            return result
+        with patch.object(os, 'mkdir', side_effect=substitute):
+            with self.assertRaises(OSError):
+                self.program.notify_returns()
+        self.assertFalse((outside/'.research-host.lock').exists())
 
     def test_construction_decision_uses_the_same_original_receiver(self):
         f = episodes.ResearchHostTest(); f.setUp(); self.addCleanup(f.doCleanups)

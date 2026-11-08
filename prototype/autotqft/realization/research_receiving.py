@@ -5,8 +5,8 @@ operator command may queue attention in the owner's existing host. Queueing is
 not acknowledgement, a scientific decision, or authority to start more work.
 """
 import hashlib
-from contextlib import nullcontext
 import json
+import re
 import shlex
 import subprocess
 import time
@@ -37,6 +37,13 @@ def configured(program):
         return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is not None
 
 
+def original_identifier(value):
+    """An original request is an opaque identifier, never a filesystem path."""
+    if not isinstance(value, str) or re.fullmatch('[0-9a-f]{64}', value) is None:
+        raise ValueError('Use the original Program request identifier.')
+    return value
+
+
 def configure(program, command):
     """Explicitly select human receiving (None) or an operator-owned argv.
 
@@ -63,12 +70,10 @@ def publish(program, request, outcome):
     A trusted existing caller may publish its original saved return at an
     explicit adoption boundary. Scientific roles cannot use this owner API.
     """
-    if not configured(program) or outcome.get('status') in QUIET:
-        return
     selected = program.inspect(request)
     if 'original_request' not in selected:
         return
-    original = selected['original_request']
+    original = original_identifier(selected['original_request'])
     if (outcome.get('original_request', original) != original or
             outcome.get('consumption_owner', program.owner) != program.owner):
         raise ValueError('Receive the selected original and its existing owner.')
@@ -77,6 +82,13 @@ def publish(program, request, outcome):
              'consumption_owner': program.owner}
     raw = encoded(value)
     with investment.transaction(program.database) as db:
+        # Program and optional Search share this database. Publish both positions
+        # together, or neither: a failed commit leaves original-only re-entry due.
+        from autotqft.realization import research_search
+        research_search.record_return(db, original, value)
+        if outcome.get('status') in QUIET or db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is None:
+            return
         latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
                             (original,)).fetchone()
         if latest is not None and return_identity(json.loads(latest['outcome'])) == return_identity(value):
@@ -147,29 +159,36 @@ def notify(program, *, retry=False, expected_command=None):
     if not configured(program):
         return []
     lock_root = program.root / 'owner-receiving'
-    lock_root.mkdir(exist_ok=True)
-    with research_invocation.exclusive(lock_root) as lock:
+    with research_invocation.exclusive(lock_root, within=program.root) as lock:
         if lock is None:
             return pending(program)
         for row in pending(program):
-            # Search publishes Program's return before its own position. A
-            # separate host must wait for that existing per-original boundary.
-            search_root = program.root / 'search-receiving' / row['request']
-            boundary = research_invocation.exclusive(search_root) if search_root.exists() else nullcontext(True)
-            with boundary as search_lock:
-                if search_lock is not None:
-                    notify_one(program, row, retry=retry, expected_command=expected_command)
+            # No path is derived from a mutable return row in this external host.
+            try:
+                original_identifier(row['request'])
+                original = program.inspect(row['request'])
+                if original.get('original_request') != row['request']:
+                    raise ValueError('Notify the original Program request, not an alias.')
+            except ValueError as exc:
+                with investment.transaction(program.database) as db:
+                    db.execute('UPDATE investment_return SET notification_error=? WHERE ordinal=?',
+                               (str(exc), row['ordinal']))
+                continue
+            notify_one(program, row, retry=retry, expected_command=expected_command)
     return pending(program)
 
 
 def notify_one(program, row, *, retry, expected_command):
-    """Called under the owner notification and selected original locks."""
+    """Called under the selected Program's notification lock."""
     with investment.transaction(program.database) as db:
         current = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
                              (row['request'],)).fetchone()
         if current['ordinal'] != row['ordinal']:
             return
         if current['received_at'] is not None or current['notified_at'] is not None:
+            return
+        from autotqft.realization import research_search
+        if not research_search.return_committed(db, row['request'], json.loads(current['outcome'])):
             return
         command = json.loads(current['command'])
         if command is None or (current['attempted_at'] is not None and not retry):

@@ -19,8 +19,8 @@ pending work and internal role transitions do not notify the outer owner.
 Dispatch normally only publishes; an explicitly trusted caller may notify
 separately. The existing external native adapter drains its selected Program
 using a command read once from operator configuration. Mutable Program data
-cannot select a different external command. Optional Search's original lock
-prevents the external receiver from notifying before Search saves its position.
+cannot select a different external command. Program and any selected Search
+position now commit together; the external receiver checks the durable position.
 
 The command receives one compact attention argument identifying the original,
 return token and existing read/acknowledge commands. It may use the external
@@ -113,9 +113,9 @@ native adapter uses its existing lifetime and an explicitly selected Program,
 not another daemon. It pins the operator's argv before starting the native
 host and refuses a different retained command. Scientific roles receive no
 account or session-storage grant. Human receiving and explicit trusted commands
-remain supported without the optional adapter. Search notification also waits
-for the original publication lock; a new concurrent poll cannot observe an
-unpublished Search position.
+remain supported without the optional adapter. This version also waited for
+the original Search lock. The independent reviews below subsequently showed
+that an available lock did not establish durable publication.
 
 All 77 affected Program/Search/receiving and inference-adapter tests pass,
 including adverse retained-command substitution. Three installed-native
@@ -133,3 +133,67 @@ notification against its original queue/context before explicit retry. The
 repair does not erase those attempts, renew research, restart remote jobs, or
 claim nine-line deployment. #670 stays open for independent review and actual
 useful adoption; the separate account-selection defect is tracked in #674.
+
+Independent-review correction — 2026-11-08
+
+Three independent reviews of 12937ffed reproduced five functional defects:
+notification before a durable Search return, lost publication recovery through
+Search, stale concurrent observation superseding delivery, duplicate unstarted
+alias obligations, and mutable identifiers redirecting external lock creation.
+A sixth finding concerns the native negative-control location: a temporary
+checkout's parent can itself be a default writable temporary directory.
+The earlier focused/native passes did not cover these paths.
+
+The repair uses the existing ownership and database:
+- Original dispatch holds one per-original lock through Host observation and
+  return publication. Another original remains independently executable.
+- Program publishes its return and any selected Search position in one existing
+  database transaction. Either write failing rolls both back; selected original
+  re-entry stays due. Host's committed product is the recovery source.
+- Notification checks the durable Search position, rather than inferring it
+  from a free process lock. Cold receiving normalizes the omitted successful
+  launch code in both consumers, without reopening an acknowledged decision.
+- Unstarted paused/ended/answered entries return original inspection data;
+  choosing an alias cannot change the receiving identity.
+- Notification derives no filesystem path from a return identifier. Request
+  identifiers must be original opaque IDs. The shared exclusive-lock primitive
+  has an explicitly scoped form using descriptor-relative opens and no-follow
+  directory/leaf handling; existing unscoped Host locks retain their behavior.
+- The native control's operator helper and forbidden-write sentinel live outside
+  the default temporary write grants, independently of checkout location.
+
+This changes receiving, not authority to continue research. It neither renews
+an allocation nor starts a successor or another numerical computation. Explicit
+saved-return adoption still requires a trusted caller with actual original
+observations. Uncertain native-queue acknowledgements still require original
+queue reconciliation before an explicit retry; no exactly-once external-command
+claim is made. Scientific models, roles, sources, jobs and private campaigns
+are not migrated by this repair.
+
+Validation of this correction:
+- 119 affected Program/Search/receiving/invocation/inference-adapter tests pass.
+  Seven added regression methods fail against unchanged 12937ffed; their
+  original fault/concurrency/path failures are retained, including the storage
+  error rather than misclassifying it as a setup failure.
+- All three installed-native controls pass. The strengthened confined E2E
+  fails the first return write, cold-receives the committed Worker without a
+  second launch, injects an absolute return identifier from the confined caller,
+  and verifies the external notifier refuses it. After restoring the original
+  identifier, the same ended owner receives one notification. Direct creation
+  of the external lock file remains denied and that file remains absent.
+- The same confined E2E passes with a temporary working directory, qualifying
+  the negative-control location correction separately from the regular run.
+- The full-chain gate, lifecycle inventory, task ledger and diff checks pass.
+  The exact committed-tip common publication gate is recorded in the PR update.
+- Implementation-side review additionally found and corrected a possible
+  duplicate Search decision on cold receiving after acknowledgement; its
+  original launch-code omission control passes without another notification.
+
+The first affected run exposed four old tests that mocked away Program's
+publication boundary. They now inject at Host observation or joint publication,
+retaining their expiry, pending, interruption and recovery assertions. The final
+run has no failures or skips. Native inference responses and scientific-role
+outputs are scripted; native processes, confinement, queueing and recovery are
+real. No new ED/DMRG, real-provider scientific campaign or live research adoption
+is claimed. Independent review of the repaired head remains pending; #670 stays
+open for that review and useful actual adoption.

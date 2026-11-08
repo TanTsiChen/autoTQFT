@@ -4153,8 +4153,21 @@ destination. A mismatch remains visible without an execution attempt. The
 external caller may also use `notify_returns(expected_command=operator_argv)`
 from its existing lifecycle; a second host wrapper is unnecessary. The optional
 native drain checks only this Program once per second, stops with the host,
-preserves uncertain attempts, and waits for Search's original receiving lock.
+and preserves uncertain attempts. A selected Search position and its Program
+return commit together. Notification requires their matching durable position;
+availability of a process lock alone is insufficient. The notifier treats
+request identifiers as data, never paths, and opens its lock relative to the
+selected Program without following directory or lock-file symlinks.
 It neither scans peers nor drives scientific decisions or review timers.
+
+Program serializes each original Host observation through this publication;
+another caller receives `host_active` while it is in progress. Different originals
+may still proceed concurrently. If publication fails, Host's original result
+remains available and a selected Search entry remains due. `run`/`advance` can
+cold-receive it when storage recovers, without repeating scientific work.
+The returned `owner_receiving_error` describes publication failure separately
+from the retained scientific outcome. Repeated cold receiving does not reopen
+an acknowledged Search return merely because a successful launch code is absent.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
 The trusted Python caller may use `Program.returned(request, saved_outcome)` to

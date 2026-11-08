@@ -467,8 +467,11 @@ The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-re
 under #670 retains selected returns in the protected Program and optionally
 queues attention in the existing native owner. The repaired dispatch publishes
 without assuming external host authority; the selected native adapter notifies
-using its operator-pinned command. Notification, acknowledgement
-and investment remain distinct. Composed controls cover original recovery,
+using its operator-pinned command. Independent review exposed five receiving
+defects and an unreliable native negative control. The correction joins Program
+and selected Search publication, orders observation through commit, preserves
+cold recovery and canonical original identity, and confines notification locks.
+Notification, acknowledgement and investment remain distinct. Composed controls cover original recovery,
 withdrawal, quiet work, failures, aliases, command substitution, Search ordering
 and both episode feedback paths. Three installed-native controls cover idle and
 active owners, including an actual workspace-confined background dispatch,

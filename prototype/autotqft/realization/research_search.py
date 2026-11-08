@@ -210,7 +210,8 @@ class Search:
         """Run/re-enter one selected original; return the whole search position.
 
         Selection survives a crash before entry. After an uncertain entry or lost
-        receiving publication, Program/Host reopens the original. No owner decision
+        receiving publication, Program republishes its retained return before
+        another Host entry. No owner decision
         is inferred from elapsed time, a role's stop, or operational recovery.
         """
         selected = self.program.inspect(request)
@@ -237,8 +238,8 @@ class Search:
                     db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
             outcome = self.program.dispatch(original, host, follow=follow, notify_owner=False, **options)
             if 'owner_receiving_error' in outcome:
-                # Host's scientific result remains retained. Failed joint
-                # publication leaves this selected entry ready for cold re-entry.
+                # Program retained the observed return before publication;
+                # this selected entry remains ready to receive that return.
                 return {**self.status(), 'owner_receiving_error': outcome['owner_receiving_error']}
             return self.status()
 

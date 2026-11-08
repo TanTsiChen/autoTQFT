@@ -4158,9 +4158,11 @@ destination. A mismatch remains visible without an execution attempt.
 Command pinning alone is not database confinement. The native adapter opens no
 Program database externally: its persistent file-confined child performs all
 Program reads and updates, while the parent only invokes the fixed command.
-The child reuses the file owner's `FileGrants` boundary, with no execution pool
-or job submission. It requires the qualified local file backend (macOS sandbox
-or Linux bubblewrap), the selected Python environment and trusted source outside
+The child reuses `autotqft.execution.files.FileGrants`, also used by the file
+owner, with no execution pool or job submission. The documented script launch
+requires only the configured `prototype` package path, including from another
+working directory with absolute source/package paths. It requires the qualified
+local file backend (macOS sandbox or Linux bubblewrap), the selected Python environment and trusted source outside
 the writable Program root. A missing backend remains unavailable; it never
 falls back to unrestricted database access. Root/database replacement or a
 database alias is refused. Filesystem confinement covers substitutions after
@@ -4171,23 +4173,38 @@ Direct `notify_returns(...)` remains an explicitly trusted operator API; its
 `expected_command` argument alone does not make mutable paths safe to access
 with broader filesystem authority.
 The optional native drain checks only this Program once per second, stops with
-the host, and preserves uncertain attempts. A selected Search position and its Program
-return commit together. Notification requires their matching durable position;
+the host, and preserves uncertain attempts. Its control-pipe reader runs while
+idle and during notification; EOF terminates the helper even after parent-only
+SIGKILL. Its confinement launcher no longer detaches from the owner's process
+group; backend namespace isolation remains unchanged. An in-flight attempt whose
+acknowledgement is lost remains uncertain.
+A selected Search position and its Program return commit together. Notification
+requires their matching durable position;
 availability of a process lock alone is insufficient. The notifier treats
 request identifiers as data, never paths, and opens its lock relative to the
 selected Program without following directory or lock-file symlinks.
 It neither scans peers nor drives scientific decisions or review timers.
 
 Program serializes each original Host observation through this publication;
-another caller receives `host_active` while it is in progress. Different originals
-may still proceed concurrently. If publication fails, Host's original result
-remains available and a selected Search entry remains due. `run`/`advance` can
-cold-receive it when storage recovers, without repeating scientific work.
+another caller receives `host_active` while it is in progress. Explicit adoption
+through `returned` uses that same original ordering. Different originals may
+still proceed concurrently. Before publication, Program retains the observed
+return in `return-receiving/<original>/return.json`: a small operational receipt
+with evidence locators, not a second scientific workspace. Publication commits
+the receipt ID, selected Search position and optional notification record in one
+transaction. A retained unpublished receipt takes precedence over Host entry:
+`run`/`advance` republishes it when storage recovers, without calling Host, even
+when it is a failure with no product. A committed receipt cannot consume a later
+explicit retry, including after a lost caller reply. Host's scientific context
+and original results remain authoritative for actual research re-entry.
 The returned `owner_receiving_error` describes publication failure separately
 from the retained scientific outcome; `advance` retains these diagnostics by
 original in `owner_receiving_errors` while progressing other selected entries.
 Repeated cold receiving does not reopen
 an acknowledged Search return merely because a successful launch code is absent.
+For an unstarted original, the return contains its work disposition and decision
+evidence. Mutable related-request and alias-association context remains available
+through `inspect`; it is not a new return and cannot reopen a completed Search.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
 The trusted Python caller may use `Program.returned(request, saved_outcome)` to

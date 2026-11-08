@@ -78,11 +78,12 @@ def check_invocation_root(run_root, *, context, extra_outputs=()):
 
 
 @contextmanager
-def exclusive(root, *, within=None):
+def exclusive(root, *, within=None, blocking=False):
     """Hold one caller through waiting and invocation; children retain this FD.
 
     Never unlink the lock: another process may already have opened its inode.
     The descriptor is passed to the inference process, never to C commands.
+    Pure return publication may wait for ordering; Host admission stays nonblocking.
     """
     # External receiving operates on a selected Program containing mutable
     # research data. Open its lock components relative to the selected directory
@@ -108,7 +109,7 @@ def exclusive(root, *, within=None):
                                  os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=directory)
             stream = stack.enter_context(os.fdopen(descriptor, 'a'))
         try:
-            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(stream, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
         except BlockingIOError:
             yield None
             return

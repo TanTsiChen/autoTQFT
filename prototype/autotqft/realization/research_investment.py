@@ -249,8 +249,22 @@ and trusted operator actions remain outside this program's guarantee.
         research_receiving.configure(self, command)
 
     def returned(self, request, outcome, *, notify=False):
-        """Publish a return; only an explicitly trusted caller runs the receiver."""
-        research_receiving.publish(self, request, outcome)
+        """Adopt an explicitly selected original return, without entering Host."""
+        original = self.inspect(request).get('original_request')
+        if original is None:
+            return
+        root = self.root / 'return-receiving' / original
+        with research_invocation.exclusive(root, within=self.root, blocking=True):
+            # First receive an older retained observation. A later cold dispatch
+            # cannot resurrect that failure after this explicit adoption.
+            pending = research_receiving.unpublished_return(self, original)
+            if pending is not None:
+                research_receiving.publish(self, request, pending['outcome'], receipt=pending['id'])
+            retained = research_receiving.retain_return(self, original, outcome)
+            self._publish_return(request, outcome, receipt=retained['id'], notify=notify)
+
+    def _publish_return(self, request, outcome, *, receipt, notify=False):
+        research_receiving.publish(self, request, outcome, receipt=receipt)
         if notify:
             self.notify_returns()
 
@@ -280,21 +294,25 @@ and trusted operator actions remain outside this program's guarantee.
 
     def _dispatch_return(self, request, host, *, follow, notify_owner):
         """Observe and publish under dispatch's original receiving lock."""
-        try:
-            outcome = self._dispatch(request, host, follow=follow)
-        except Exception as exc:
-            # Host retains its failure and original recovery state. Attention
-            # to that failure must not turn it into a delivered science result.
+        original = self.inspect(request)['original_request']
+        receipt = research_receiving.unpublished_return(self, original)
+        if receipt is None:
             try:
-                self.returned(request, {'status': 'stage_incomplete',
-                    **research_invocation.failure_details(exc)}, notify=notify_owner)
-            except Exception:
-                # The original exception and retained Host records remain the
-                # recovery source even if owner notification is unavailable.
-                pass
-            raise
+                outcome = self._dispatch(request, host, follow=follow)
+            except Exception as exc:
+                # Preserve the actual caller exception and its receiving duty.
+                # Recovery of publication must not retry this failed role.
+                receipt = research_receiving.retain_return(self, original,
+                    {'status': 'stage_incomplete', **research_invocation.failure_details(exc)})
+                try:
+                    self._publish_return(request, receipt['outcome'], receipt=receipt['id'], notify=notify_owner)
+                except Exception:
+                    pass  # The retained return remains due; raise the Host error.
+                raise
+            receipt = research_receiving.retain_return(self, original, outcome)
+        outcome = receipt['outcome']
         try:
-            self.returned(request, outcome, notify=notify_owner)
+            self._publish_return(request, outcome, receipt=receipt['id'], notify=notify_owner)
         except Exception as exc:
             return {**outcome, 'owner_receiving_error': research_invocation.failure_details(exc)}
         return outcome
@@ -319,7 +337,12 @@ and trusted operator actions remain outside this program's guarantee.
                 if 'file' in ref:
                     research_host.checked_file(ref)
         if selected['status'] != 'accepted' and 'original_root' not in selected:
-            return original
+            # A return is the original work's disposition, not its mutable
+            # inspection view. Related requests/associations stay in inspect().
+            return {'status': original['status'], 'work': original['work'],
+                    'decisions': [d for d in original['decisions'] if d['disposition'] != 'association'],
+                    'inference_attempted': False, 'investment_request': original['request'],
+                    'original_request': original['request'], 'consumption_owner': self.owner}
         task = Path(entry['task'])
         if entry['program'] in ROLES:
             read_task(task, role=ROLES[entry['program']])

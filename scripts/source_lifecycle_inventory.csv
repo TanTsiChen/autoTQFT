@@ -164,6 +164,7 @@ prototype/autotqft/evidence/scalar_batch.py,claim-scoped
 prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
 prototype/autotqft/evidence/tqft.py,live-core
 prototype/autotqft/execution/__init__.py,live-core
+prototype/autotqft/execution/files.py,live-core
 prototype/autotqft/execution/grants.py,live-core
 prototype/autotqft/execution/grants_test.py,claim-scoped
 prototype/autotqft/execution/investment.py,live-core

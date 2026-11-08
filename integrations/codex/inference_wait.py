@@ -16,6 +16,7 @@ import math
 import os
 from pathlib import Path
 import select
+import queue
 import signal
 import socket
 import ssl
@@ -313,13 +314,23 @@ def receiving_helper():
     from autotqft.realization.research_investment import Program
     config = json.loads(sys.stdin.readline())
     root = Path(config['root'])
+    replies = queue.Queue()
+
+    def receive_replies():
+        # This pipe has exactly one writer: the external owner process. Listen
+        # while idle as well as during a send. EOF also arrives after SIGKILL,
+        # without relying on that owner's Python cleanup or another DB poll.
+        try:
+            for line in sys.stdin:
+                replies.put(line)
+        finally:
+            os._exit(0)
+
+    threading.Thread(target=receive_replies, daemon=True).start()
 
     def deliver(command, message):
         print(json.dumps({'notice': message}), flush=True)
-        reply = sys.stdin.readline()
-        if not reply:
-            raise EOFError('External receiving host closed before acknowledgement.')
-        return json.loads(reply)['error']
+        return json.loads(replies.get())['error']
 
     previous = object()
     while True:
@@ -345,7 +356,7 @@ def receiving_helper():
 @contextmanager
 def receiving_process(selection, command, interval):
     """Reuse host file confinement for one long-lived, non-inference receiver."""
-    from integrations.dsh.research_files import FileGrants, operator_path
+    from autotqft.execution.files import FileGrants, operator_path
     root = Path(selection['root'])
     source = operator_path(__file__, root)
     repository = source.parents[2]
@@ -359,7 +370,7 @@ def receiving_process(selection, command, interval):
         raise ValueError('The selected Program root was redirected before confinement.')
     launch = [*files.command(source, environment), '--owner-receiving-helper']
     child = subprocess.Popen(launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        env=environment, cwd=root, bufsize=0, start_new_session=True)
+        env=environment, cwd=root, bufsize=0)
     config = {'root': str(root), 'selection': selection, 'command': command, 'interval': interval}
     try:
         child.stdin.write((json.dumps(config)+'\n').encode())

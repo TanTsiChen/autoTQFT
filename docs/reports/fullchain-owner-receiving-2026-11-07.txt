@@ -276,3 +276,83 @@ Search.advance while independent selected entries continue. Its additional
 control recovers the first original without replay and retains both outcomes.
 The native-path evidence above is reused: the final change affects this batch
 return diagnostic, not the exercised native notification or confined run path.
+
+Receiving transition review and repair — 2026-11-08
+
+Review of 8144ceb identified four real gaps. The documented script entry could
+not import the integration-local FileGrants; native tests had supplied an extra
+repository import path. The detached helper survived a killed owner and claimed
+a later return without a live sender. Unstarted returns still copied mutable
+inspection context, so related requests and late alias association reopened
+acknowledged obligations. Joint publication rollback preserved Search readiness
+but re-entered Host, which could launch a failed Worker again when no product
+existed. Earlier successful-product recovery tests did not exercise that case.
+
+The repair separates observed return, publication, notification and decision:
+
+1. Program holds its existing per-original receiving lock. A retained unpublished
+   operational receipt is published before any further Host entry. Otherwise
+   Host runs normally and its returned outcome is retained before publication.
+   This contains only the outcome/evidence locators, not a scientific copy.
+2. Receipt confirmation, Search position and the optional notification record
+   commit together. Failure leaves publication due. A caller-reply loss after
+   commit cannot replay the old receipt into a later explicitly selected retry.
+   Explicit adoption through Program.returned shares this original ordering.
+3. Unstarted returns contain work disposition and non-association decision
+   evidence. Related requests and alias bookkeeping remain readable through
+   Program.inspect, outside return identity. Scientific payloads are not
+   filtered by a general metadata blacklist.
+4. FileGrants, operator-path validation and Linux confinement cleanup now live
+   in execution.files, shared with the unchanged Files command consumer. This
+   makes the documented script entry work with only the prototype package path;
+   no live sys.path mutation or copied confinement implementation is introduced.
+5. The confined receiver continuously reads its sole parent's pipe, including
+   while idle and waiting for a command reply. Parent loss ends the helper; it
+   its confinement launcher also remains in the owner's group. An attempted send has
+   uncertain delivery after acknowledgement loss. Ordinary recovery does not
+   clear that uncertainty or enqueue another owner turn.
+
+Host still owns actual role invocation and scientific continuation. Search
+selection, investment withdrawal/renewal, owner acknowledgement and the native
+host's turn/account lifecycle are unchanged. No peer scans, scheduler, remote
+callbacks, scientific source migration or recomputation is introduced.
+
+Qualification of the repaired transition boundaries
+
+- 128 Program/Search/receiving/invocation/inference-adapter controls pass. The
+  public script is launched from an external working directory with only the
+  prototype package path. Idle parent-only and process-group SIGKILL leave
+  later returns unattempted, and an ordinary restarted receiver sends them.
+  Loss during a send leaves uncertainty without an automatic second attempt.
+- Two added regression methods fail in all six subcases against unchanged
+  8144ceb, using a complete isolated source worktree and the same test code:
+  related requests/late association with active or completed Search, and
+  failure-without-product under either Search or outbox publication rollback.
+  The repaired controls also check explicit retry and a lost reply after commit.
+- Eight installed-native receiving controls pass under the documented package
+  environment. The confined background-to-ended-owner E2E now includes both a
+  successful product and a failed Worker with no product. Publication failure
+  and recovery retain one role launch and deliver one notice to that original
+  owner. Existing outside-database, receipt-write-race and retry controls pass.
+- 36 shared remote-file controls pass through actual JSON subprocess entries;
+  they use local disposable owners, not cluster calculations or an SSH fixture.
+- All 160 full-chain gate tests pass, as do source lifecycle and diff checks.
+  The moved FileGrants/operator-path/confinement definitions are AST-identical
+  to their prior implementations. Only their shared import/entry location changes.
+
+- Shared Files/PBS: 160 pass, five skip (four native Linux controls and the
+  optional Julia control). The separate final run passes after the import move.
+  Repair-stage checks caught a missing retained text-decoder import and a
+  concurrent explicit-adoption regression; both are corrected. The final core
+  run includes concurrent return adoption, preserving original ordering.
+- The publication hook enforces the common gate on the exact clean commit; its
+  outcome is recorded with the PR update.
+
+Earlier dated counts above qualify their recorded revisions only. Native
+runtime, confinement and queueing here are real; model responses and scientific
+role products are scripted. This establishes control-path behavior, not useful
+scientific yield, Linux-native receiving, live adoption or release readiness.
+Independent review of the repaired commit and useful adoption remain open under
+#670. No production job, original scientific context, account configuration or
+scientific policy was changed. Previously uncertain notifications still require
+reconciliation with the original host; the repair does not clear their attempts.

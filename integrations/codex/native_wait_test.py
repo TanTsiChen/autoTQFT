@@ -42,14 +42,14 @@ FINAL = response_item({'type': 'message', 'id': 'msg_control', 'role': 'assistan
 
 
 class Native:
-    def __init__(self, command, cwd):
+    def __init__(self, command, cwd, *, environment=None):
         self.events = []
         self.messages = queue.Queue()
         self.counter = 0
         self.thread = None
         self.stderr = (Path(cwd)/'native.stderr').open('w')
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=self.stderr, text=True, bufsize=1)
+                                        stderr=self.stderr, text=True, bufsize=1, env=environment)
         threading.Thread(target=self.receive, daemon=True).start()
 
     def receive(self):
@@ -110,7 +110,8 @@ class Native:
 
 @contextmanager
 def control(replies, *, wrapped=False, default_provider=False, global_options=False,
-            receiving_root=None, receiving_command=None, workspace=None, sandbox='read-only'):
+            receiving_root=None, receiving_command=None, workspace=None, sandbox='read-only',
+            environment=None):
     calls = []
 
     class Provider(BaseHTTPRequestHandler):
@@ -163,7 +164,7 @@ def control(replies, *, wrapped=False, default_provider=False, global_options=Fa
                        '--max-delay', '.2', '--retries', '2',
                        *(['--receiving-root', str(receiving_root), '--receiving-command-json', str(receiving_command)]
                          if receiving_root else []), '--', *command]
-        native = Native(command, tmp)
+        native = Native(command, tmp, environment=environment)
         try:
             native.start(workspace or tmp, sandbox=sandbox)
             yield native, calls, events

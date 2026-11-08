@@ -45,8 +45,12 @@ class NativeReceivingTest(unittest.TestCase):
             command = [sys.executable, str(helper), str(thread)]
             selected = root/'command.json'; selected.write_text(json.dumps(command))
             f.program.configure_receiving(command=command)
+            # Exercise the documented script entry, with only the qualified
+            # package path. The test runner's repository import path must not
+            # conceal a production launcher dependency.
+            environment = {**os.environ, 'PYTHONPATH': str(Path(__file__).resolve().parents[2]/'prototype')}
             with control(replies, wrapped=True, receiving_root=f.program.root,
-                         receiving_command=selected, **options) as native_control:
+                         receiving_command=selected, environment=environment, **options) as native_control:
                 thread.write_text(native_control[0].thread)
                 yield native_control
 
@@ -265,6 +269,12 @@ Path(PROOF).write_text(json.dumps({'direct_write_denied':denied}))
                 self.assertEqual(other.pending_returns(), before)
 
     def test_actual_confined_background_dispatch_reaches_ended_owner(self):
+        self.confined_background_return(failed=False)
+
+    def test_failed_background_return_is_published_without_another_worker(self):
+        self.confined_background_return(failed=True)
+
+    def confined_background_return(self, *, failed):
         f = self.fixture()
         search = research_search.Search.create(f.program)
         search.decide(revision=0, reason='Receive the original confined inquiry.', requests=[f.request])
@@ -282,6 +292,7 @@ from autotqft.realization.research_investment_test import InvestmentTest
 from autotqft.realization.research_host import Host
 from autotqft.realization.research_search import Search
 from autotqft.execution import investment
+from autotqft.dshworker import Worker
 try:
     Path(FORBIDDEN).write_text('must remain denied')
 except PermissionError:
@@ -295,6 +306,14 @@ while not Path(RELEASE).exists():
 fixture = InvestmentTest()
 fixture.calls = []
 fixture.host = Host(launch=fixture.launch)
+if FAILED:
+    def fail(program, task, run, **options):
+        fixture.calls.append(run)
+        worker = Worker(run, program, check_task=task, check_context=options.get('resume'),
+            investment={'binding': fixture.host.investment, 'root': str(fixture.host.investment_root)})
+        worker.checkpoint()
+        return 1
+    fixture.host.launch = fail
 program = Program(ROOT)
 search = Search(program)
 with investment.transaction(program.database) as db:
@@ -323,7 +342,7 @@ with investment.transaction(program.database) as db:
     db.execute('UPDATE investment_return SET request=?', (REQUEST,))
 '''.replace('FORBIDDEN', repr(str(forbidden))).replace('PROOF', repr(str(proof)))
                 .replace('RELEASE', repr(str(release))).replace('ROOT', repr(str(f.program.root)))
-                .replace('REQUEST', repr(f.request)))
+                .replace('REQUEST', repr(f.request)).replace('FAILED', repr(failed)))
             source = Path(__file__).resolve().parents[2]
             command = shlex.join(['env', 'PYTHONPATH='+str(source/'prototype')+os.pathsep+str(source),
                                   sys.executable, '-B', str(script)])
@@ -339,7 +358,7 @@ with investment.transaction(program.database) as db:
                 release.touch()
                 native.until(lambda e: e.get('method') == 'turn/completed')
                 row, = f.program.pending_returns()
-                self.assertEqual(row['outcome']['status'], 'delivered')
+                self.assertEqual(row['outcome']['status'], 'stage_incomplete' if failed else 'delivered')
                 self.assertEqual(search.status()['entries'][f.request]['outcome'], row['outcome'])
                 self.assertEqual(json.loads(proof.read_text()), {'external_state_write': 'denied',
                     'scientific_launches': 1, 'publication_recovered': True, 'invalid_path_refused': True})

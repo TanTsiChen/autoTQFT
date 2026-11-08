@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.execution import investment
+from autotqft.dshworker import Worker
 from autotqft.realization import research_investment, research_receiving, research_search
 from autotqft.realization import research_investment_test as fixtures
 from autotqft.realization import research_host_test as episodes
@@ -323,7 +324,7 @@ class ReceivingTest(unittest.TestCase):
                 search.run(request, self.host)
                 self.program.notify_returns()
                 row = next(r for r in self.program.pending_returns() if r['request'] == request)
-                self.assertEqual(row['outcome']['status'], 'delivered')
+                self.assertEqual(row['outcome']['status'], 'stage_incomplete' if caller_fails else 'delivered')
 
     def test_external_notification_cannot_race_search_state_publication(self):
         search = research_search.Search.create(self.program)
@@ -398,10 +399,10 @@ class ReceivingTest(unittest.TestCase):
         search = research_search.Search.create(self.program)
         search.decide(revision=0, reason='Select both originals.', requests=[self.request, second])
         publish = research_receiving.publish
-        def unavailable(program, request, outcome):
+        def unavailable(program, request, outcome, **options):
             if request == self.request:
                 raise OSError('Selected original publication unavailable')
-            return publish(program, request, outcome)
+            return publish(program, request, outcome, **options)
         with patch.object(research_receiving, 'publish', side_effect=unavailable):
             result = search.advance(lambda request: self.host)
         self.assertEqual(set(result['owner_receiving_errors']), {self.request})
@@ -421,14 +422,14 @@ class ReceivingTest(unittest.TestCase):
             return 130
         self.host.launch = interrupted
         reached, release = threading.Event(), threading.Event()
-        returned = self.program.returned
+        returned = self.program._publish_return
         def delayed(request, outcome, **kwargs):
             if outcome.get('status') == 'host_interrupted':
                 reached.set()
                 if not release.wait(10):
                     raise TimeoutError('Review publication was not released.')
             returned(request, outcome, **kwargs)
-        with patch.object(self.program, 'returned', side_effect=delayed):
+        with patch.object(self.program, '_publish_return', side_effect=delayed):
             with ThreadPoolExecutor(max_workers=1) as pool:
                 first = pool.submit(self.program.dispatch, self.request, self.host)
                 try:
@@ -474,6 +475,92 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(len(set(tokens)), 1)
         self.assertEqual(len(self.notices()), 1)
         self.assertEqual(self.fixture.calls, [])
+
+    def test_related_requests_do_not_reopen_received_or_completed_search(self):
+        for complete in (False, True):
+            for association in (False, True):
+                with self.subTest(complete=complete, association=association):
+                    f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                    search = research_search.Search.create(f.program)
+                    search.decide(revision=0, reason='Select original.', requests=[f.request])
+                    f.program.dispose(f.work, 'ended', reason='No role entry is needed.')
+                    search.run(f.request, f.host)
+                    f.program.notify_returns()
+                    row, = f.program.pending_returns()
+                    f.program.receive_return(f.request, row['token'])
+                    before = search.decide(revision=1, reason='Receive closure.',
+                        received=[row['token']], disposition='complete' if complete else 'active')
+                    related = f.fixture.request('Another request on the same physical subject.')
+                    if association:
+                        f.program.associate(related, f.request, reason='The original already covers it.')
+                    f.program.dispatch(related if association else f.request, f.host, notify_owner=True)
+                    self.assertEqual(search.status(), before)
+                    self.assertEqual(f.program.pending_returns(), [])
+                    self.assertEqual(len(f.notices()), 1)
+                    self.assertEqual(f.fixture.calls, [])
+                    self.assertTrue(f.program.inspect(f.request)['related_originals'])
+
+    def failing_worker(self):
+        def launch(program, task, run, **options):
+            self.fixture.calls.append(run)
+            worker = Worker(run, program, check_task=task, check_context=options.get('resume'),
+                investment={'binding': self.host.investment, 'root': str(self.host.investment_root)})
+            worker.checkpoint()  # A real retained Worker with no scientific product.
+            return 1
+        self.host.launch = launch
+
+    def test_failure_publication_recovery_never_reenters_worker(self):
+        for table in ('continuing_search', 'investment_return'):
+            with self.subTest(table=table):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                f.failing_worker()
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, reason='Select original.', requests=[f.request])
+                with investment.transaction(f.program.database) as db:
+                    if table == 'investment_return':
+                        db.execute("CREATE TRIGGER fail_receiving BEFORE INSERT ON investment_return BEGIN SELECT RAISE(ABORT,'injected'); END")
+                    else:
+                        db.execute("CREATE TRIGGER fail_receiving BEFORE UPDATE ON continuing_search WHEN json_extract(NEW.state, '$.entries.' || '"+f.request+"' || '.outcome') IS NOT NULL BEGIN SELECT RAISE(ABORT,'injected'); END")
+                result = search.run(f.request, f.host)
+                self.assertIn('owner_receiving_error', result)
+                self.assertEqual(len(f.fixture.calls), 1)
+                with investment.transaction(f.program.database) as db:
+                    db.execute('DROP TRIGGER fail_receiving')
+                cold = research_search.Search(research_investment.Program(f.program.root))
+                with patch.object(f.host, 'receive', side_effect=AssertionError('Publishing must not enter Host.')):
+                    recovered = cold.advance(lambda request: f.host)
+                self.assertEqual(recovered['entries'][f.request]['outcome']['status'], 'stage_incomplete')
+                self.assertFalse(recovered['entries'][f.request]['ready'])
+                self.assertEqual(recovered['revision'], 1)
+                self.assertEqual(len(f.fixture.calls), 1)
+                f.program.notify_returns()
+                row, = f.program.pending_returns()
+                f.program.receive_return(f.request, row['token'])
+                cold.decide(revision=1, reason='Explicitly retry the original after receiving failure.',
+                            requests=[f.request], received=[row['token']])
+                cold.run(f.request, f.host)
+                f.program.notify_returns()
+                self.assertEqual(len(f.fixture.calls), 2)
+                self.assertEqual(len(f.notices()), 2)
+
+    def test_committed_receipt_does_not_consume_a_new_explicit_retry(self):
+        self.failing_worker()
+        search = research_search.Search.create(self.program)
+        search.decide(revision=0, reason='Select original.', requests=[self.request])
+        returned = self.program._publish_return
+        def committed_then_lost(*args, **kwargs):
+            returned(*args, **kwargs)
+            raise OSError('Lost caller reply after the joint commit.')
+        with patch.object(self.program, '_publish_return', side_effect=committed_then_lost):
+            search.run(self.request, self.host)
+        row, = self.program.pending_returns()
+        self.program.receive_return(self.request, row['token'])
+        search.decide(revision=1, reason='Explicitly retry the failed original.',
+                      requests=[self.request], received=[row['token']])
+        cold = research_search.Search(research_investment.Program(self.program.root))
+        cold.advance(lambda request: self.host)
+        self.assertEqual(len(self.fixture.calls), 2)
+        self.assertNotEqual(self.program.pending_returns()[0]['token'], row['token'])
 
     def test_external_receiver_never_uses_return_identifiers_as_paths(self):
         self.program.dispatch(self.request, self.host)

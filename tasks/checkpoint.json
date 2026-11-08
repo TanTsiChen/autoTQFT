@@ -57,7 +57,7 @@
     "expected_value": "Reduce demonstrated delivery-to-owner delay so existing scientific evidence reaches the consequential next decision without a user status request.",
     "alternative": "Repair the reproduced shared receiving join while useful existing searches continue; do not replace it with broader PBS design, all-peer monitoring or numerical recomputation.",
     "ending_condition": "Shared Program receiving preserves original identity/authority and distinguishes notification, acknowledgement and decision; affected and native controls pass, supported operation is documented, and the focused increment is available for independent review and actual adoption.",
-    "disposition": "PR672 database authority and recurring-return repairs pass affected suites, installed-native E2E and the full-chain gate. Publish the focused reviewed increment for independent re-review; useful scientific adoption remains separate.",
+    "disposition": "PR672 receiving-transition repair is implemented and locally qualified: documented launch, parent-loss cleanup, metadata-independent returns and publication-only failure recovery. Publish for independent review; keep the draft and issue670 open for that review and useful adoption.",
     "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -263,12 +263,12 @@
     },
     "fullchain_owner_receiving_670": {
       "task": "T-FULLCHAIN-OWNER-RECEIVING-670",
-      "selected_unit": "Repair the independently reproduced mutable-database authority and recurring-return identity defects in PR672.",
+      "selected_unit": "Repair four reproduced PR672 paths together: documented launcher import, abnormal owner lifetime, unstarted return identity and failed-return publication recovery.",
       "expected_value": "Receive completed inquiry results reliably in their original owner so current search decisions use evidence without replay or duplicate attention.",
-      "boundary": "Existing Program/optional Search and native owner receiving. Reuse file confinement for all database access; the external adapter executes only its fixed notification command. Keep native lifecycle, scientific jobs, role contexts, investment and numerical policy unchanged.",
-      "ending_condition": "Current-head confinement, same-failure retry, cold-observation, notification-race and original-recovery controls; affected Files/PBS tests, installed-native E2E, publication gates and reviewable PR update.",
-      "next_decision": "Receive independent repaired-head review, then choose useful safe-boundary adoption. Issue670 remains open; do not hot-edit running scientific sources or infer receiving from CI.",
-      "validation": "122 affected tests pass; Files/PBS160pass and5platform/optional skips;7installed-native controls and157full-chain gate tests pass. Three new recurrence cases fail on92dbec4c3. Confined database replacement, mid-notification receipt-write race, original restoration and uncertain-delivery controls pass. Model/role replies scripted; Linux native receiving, scientific yield and live adoption are not claimed."
+      "boundary": "Existing Program/optional Search and native owner receiving. A retained operational return precedes atomic publication; it cannot authorize a Host retry. Shared execution.files owns file confinement. Native host owns notification command, turns and account lifecycle; scientific work, methods and investment remain at their original owners.",
+      "ending_condition": "Actual documented script environment, parent/group loss while idle and during a send, mutable association metadata, failure without a product, explicit retry and lost commit reply all covered; affected scopes, installed-native E2E and publication checks pass; publish for independent review.",
+      "next_decision": "Publish this bounded repair, receive independent review of the resulting commit, then select useful safe-boundary adoption. Do not migrate frozen scientific sources or clear uncertain prior notifications automatically.",
+      "validation": "128 core tests, 196 shared Files/PBS/remote-file tests and 8 installed-native receiving controls pass; 5 shared platform/optional tests skip. All 160 full-chain gate tests pass. Two added regression methods fail in all six subcases on 8144ceb. Exact-tip common checks run at publication. Model/role outputs are scripted; Linux-native receiving and live scientific adoption remain unqualified."
     }
   }
 }

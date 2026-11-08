@@ -6,10 +6,12 @@ not acknowledgement, a scientific decision, or authority to start more work.
 """
 import hashlib
 import json
+import os
 import re
 import shlex
 import subprocess
 import time
+import uuid
 
 from autotqft.execution import investment
 from autotqft.realization import research_invocation
@@ -64,7 +66,41 @@ def configure(program, command):
         db.execute('INSERT OR REPLACE INTO investment_receiver VALUES (1,?)', (encoded(command),))
 
 
-def publish(program, request, outcome):
+def retain_return(program, original, outcome):
+    """Retain one observed caller return before attempting database publication.
+
+    Called under Program's original lock. This small operational receipt holds
+    the return and its evidence locators, never a second scientific workspace.
+    It also survives a database outage. A publication marker in that database
+    is committed with Search/outbox changes, so recovery after either side of
+    commit cannot turn an old receipt into a newly selected scientific attempt.
+    """
+    path = program.root / 'return-receiving' / original_identifier(original) / 'return.json'
+    receipt = {'id': uuid.uuid4().hex, 'outcome': outcome}
+    temporary = path.with_suffix('.tmp')
+    with temporary.open('w') as stream:
+        stream.write(encoded(receipt)+'\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+    return receipt
+
+
+def unpublished_return(program, original):
+    """Read an outstanding publication, without invoking Host or inspecting jobs."""
+    path = program.root / 'return-receiving' / original_identifier(original) / 'return.json'
+    if not path.exists():
+        return None
+    receipt = json.loads(path.read_bytes())
+    with investment.transaction(program.database) as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='investment_publication'").fetchone():
+            row = db.execute('SELECT receipt FROM investment_publication WHERE request=?', (original,)).fetchone()
+            if row is not None and row['receipt'] == receipt['id']:
+                return None
+    return receipt
+
+
+def publish(program, request, outcome, *, receipt=None):
     """Retain an actual caller return; never manufacture delivery or dispatch.
 
     A trusted existing caller may publish its original saved return at an
@@ -82,32 +118,39 @@ def publish(program, request, outcome):
              'consumption_owner': program.owner}
     raw = encoded(value)
     with investment.transaction(program.database) as db:
-        # Program and optional Search share this database. Publish both positions
-        # together, or neither: a failed commit leaves original-only re-entry due.
-        from autotqft.realization import research_search
-        search_token = research_search.record_return(db, original, value)
-        if db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is None:
-            return
-        latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
-                            (original,)).fetchone()
-        if latest is not None:
-            previous = json.loads(latest['outcome'])
-            if (search_token is None and return_identity(previous) == return_identity(value) or
-                    previous.get('status') in QUIET and outcome.get('status') in QUIET):
+        if receipt is not None:
+            db.execute('CREATE TABLE IF NOT EXISTS investment_publication (request TEXT PRIMARY KEY, receipt TEXT NOT NULL)')
+            prior = db.execute('SELECT receipt FROM investment_publication WHERE request=?', (original,)).fetchone()
+            if prior is not None and prior['receipt'] == receipt:
                 return
-        # A quiet transition is retained once, without attention. Otherwise a
-        # standalone Program would forget progress and suppress the same failure
-        # on return. Poll changes within quiet work do not grow this outbox.
-        # A return changing away and back is a new observation; repeated reads
-        # of the same current outcome are not. Tokens identify returns, not
-        # scientific products or proof validity.
-        token = search_token or hashlib.sha256(
-            (raw+'\0'+str(0 if latest is None else latest['ordinal'])).encode()).hexdigest()
-        command = db.execute('SELECT command FROM investment_receiver WHERE id=1').fetchone()['command']
-        db.execute('''INSERT INTO investment_return
-            (request,token,outcome,command,returned_at) VALUES (?,?,?,?,?)''',
-                   (original, token, raw, command, time.time()))
+        # Search, outbox and publication confirmation share one transaction.
+        # Failure leaves the retained caller return due, not another Host call.
+        _publish_return(db, original, value, raw)
+        if receipt is not None:
+            db.execute('INSERT OR REPLACE INTO investment_publication VALUES (?,?)', (original, receipt))
+
+
+def _publish_return(db, original, value, raw):
+    from autotqft.realization import research_search
+    search_token = research_search.record_return(db, original, value)
+    if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is None:
+        return
+    latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+                        (original,)).fetchone()
+    if latest is not None:
+        previous = json.loads(latest['outcome'])
+        if (search_token is None and return_identity(previous) == return_identity(value) or
+                previous.get('status') in QUIET and value.get('status') in QUIET):
+            return
+    # Quiet progress is retained once, without attention. A changed-away-and-
+    # back return and an explicit Search retry are distinct from cold rereads.
+    token = search_token or hashlib.sha256(
+        (raw+'\0'+str(0 if latest is None else latest['ordinal'])).encode()).hexdigest()
+    command = db.execute('SELECT command FROM investment_receiver WHERE id=1').fetchone()['command']
+    db.execute('''INSERT INTO investment_return
+        (request,token,outcome,command,returned_at) VALUES (?,?,?,?,?)''',
+               (original, token, raw, command, time.time()))
 
 
 def pending(program):

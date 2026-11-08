@@ -17,8 +17,8 @@ import time
 import uuid
 
 from autotqft.execution import investment
-from autotqft.realization import research_host, research_invocation, study_handoff, research_receiving
-from autotqft.realization.lattice_task import read_task
+from autotqft.realization import research_host, research_invocation, study_handoff, research_receiving, research_scope
+from autotqft.realization.lattice_task import read_task, task_context
 
 
 ROLES = {'lattice-proposal': 'lattice_proposer', 'proposal-check': 'proposal_check'}
@@ -91,7 +91,7 @@ and trusted operator actions remain outside this program's guarantee.
             db.close()
         return cls(root)
 
-    def request(self, program, task, *, purpose, materials=()):
+    def request(self, program, task, *, purpose, materials=(), owner_task=None):
         """Retain selected original inputs once; a new request grants no work.
 
         Exact task bytes and purpose deduplicate copied/renamed requests. They
@@ -100,8 +100,11 @@ and trusted operator actions remain outside this program's guarantee.
         """
         _text(purpose)
         task = Path(task).resolve(strict=True)
+        owner_input = None if owner_task is None else research_scope.read(owner_task)
         if program in ROLES:
-            manifest, _, raw = read_task(task, role=ROLES[program])
+            manifest, files, raw = read_task(task, role=ROLES[program])
+            if program == 'lattice-proposal' and owner_input is not None:
+                owner_input.check_target(task_context(manifest, files))
             source = research_host.selected_file(task / 'inputs.json')
             subjects = [e for e in manifest['files'] if e['kind'] in {'check_subject', 'predecessor'}]
         elif program == 'numerical-episode':
@@ -116,8 +119,13 @@ and trusted operator actions remain outside this program's guarantee.
         # Context and original evidence stay with their owners; retain references.
         identity = {'program': program, 'input': {k: source[k] for k in ('sha256', 'byte_count')},
                     'purpose': purpose, 'materials': [{k: r[k] for k in ('sha256', 'byte_count')} for r in selected]}
+        owner_ref = None if owner_input is None else owner_input.reference
+        if owner_ref is not None:
+            identity['owner_input'] = {k: owner_ref[k] for k in ('sha256', 'byte_count')}
         identifier = hashlib.sha256(_json(identity).encode()).hexdigest()
         entry = {'program': program, 'task': str(task), 'source': source}
+        if owner_ref is not None:
+            entry['owner_input'] = owner_ref
         with investment.transaction(self.database) as db:
             if db.execute('SELECT 1 FROM investment_request WHERE id=?', (identifier,)).fetchone() is None:
                 if program == 'numerical-episode' and (task / 'hosts').exists():
@@ -127,6 +135,14 @@ and trusted operator actions remain outside this program's guarantee.
                 db.executemany('INSERT OR IGNORE INTO investment_subject VALUES (?,?)',
                                [(identifier, _json({k: r[k] for k in ('sha256', 'byte_count')})) for r in subjects])
         return self.inspect(identifier)
+
+    def owner_input(self, request):
+        """Read this original's selection, never the owner's later current task."""
+        selected = self.inspect(request)
+        original = self.inspect(selected.get('original_request', request))
+        ref = original['entry'].get('owner_input')
+        return (None if ref is None else
+                research_scope.read(Path(ref['file']).parent, expected=ref))
 
     def inspect(self, request):
         """Owner-facing request/decision context; never a blind numerical input."""
@@ -379,8 +395,11 @@ and trusted operator actions remain outside this program's guarantee.
                     'inference_attempted': False, 'investment_request': original['request'],
                     'original_request': original['request'], 'consumption_owner': self.owner}
         task = Path(entry['task'])
+        owner_input = self.owner_input(request)
         if entry['program'] in ROLES:
-            read_task(task, role=ROLES[entry['program']])
+            manifest, files, _ = read_task(task, role=ROLES[entry['program']])
+            if entry['program'] == 'lattice-proposal' and owner_input is not None:
+                owner_input.check_target(task_context(manifest, files))
             root = self.root / 'calls' / selected['original_request']
         else:
             root = task
@@ -393,7 +412,7 @@ and trusted operator actions remain outside this program's guarantee.
             for workspace in (root, root / 'numerical', root / 'comparison'):
                 db.execute('INSERT OR IGNORE INTO investment_surface VALUES (?,?)',
                            (selected['work'], str(workspace)))
-        with _host_investment(host, grant, root):
+        with _host_investment(host, grant, root, owner_input=owner_input):
             # A terminal owner decision cannot renew. Host, under its original
             # lock, decides whether this reservation ever became retained work.
             closure = ({'closed_original': selected}
@@ -416,15 +435,21 @@ and trusted operator actions remain outside this program's guarantee.
 
 
 @contextmanager
-def _host_investment(host, grant, root):
+def _host_investment(host, grant, root, *, owner_input=None):
     previous = host.investment, host.investment_root
+    previous_input = host.owner_input
     if previous[0] is not None and previous != (grant, root):
         raise ValueError('A controlled Host cannot switch its accepted inquiry.')
+    if previous[0] is not None and previous_input is not None and (
+            owner_input is None or previous_input.manifest.raw != owner_input.manifest.raw):
+        raise ValueError('A controlled Host cannot switch its owner input selection.')
     host.investment, host.investment_root = grant, root
+    host.owner_input = owner_input
     try:
         yield
     finally:
         host.investment, host.investment_root = previous
+        host.owner_input = previous_input
 
 
 def main():
@@ -441,6 +466,7 @@ def main():
     request.add_argument('--task', required=True)
     request.add_argument('--purpose', required=True)
     request.add_argument('--material', action='append', default=[])
+    request.add_argument('--owner-task', help='Prepared current owner input; frozen with this original inquiry.')
     inspect = commands.add_parser('inspect'); inspect.add_argument('request')
     receiver = commands.add_parser('configure-receiving')
     mode = receiver.add_mutually_exclusive_group(required=True)
@@ -476,7 +502,8 @@ def main():
     else:
         program = Program(args.root)
         if args.operation == 'request':
-            result = program.request(args.program, args.task, purpose=args.purpose, materials=args.material)
+            result = program.request(args.program, args.task, purpose=args.purpose,
+                                     materials=args.material, owner_task=args.owner_task)
         elif args.operation == 'inspect':
             result = program.inspect(args.request)
         elif args.operation == 'configure-receiving':

@@ -2272,6 +2272,56 @@ os._exit(19)
                 self.host.episode(root)
                 self.assertEqual(self.calls, before)
 
+    def test_selected_owner_scope_reaches_real_episode_comparison_and_feedback(self):
+        from autotqft.realization import research_investment, research_scope
+        from autotqft.realization.research_investment_test import SCOPE
+        manifest, files, _ = lattice_task.read_task(self.root/'task')
+        owner_task = self.root/'owner-lattice-task'
+        lattice_task.freeze_task(owner_task, role='lattice_proposer', files={
+            e['name']: (e['kind'], b'OWNER_SCOPE_ONLY: original selected research.\n'
+                        if e['kind'] == 'brief' else files.selected(e['name']))
+            for e in manifest['files']})
+        owner = research_scope.prepare(self.root/'owner-input', lattice_task=owner_task)
+        program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
+        episode = self.prepare('owner-bound-episode')
+        selected = program.request('numerical-episode', episode, purpose='Original finite question.',
+                                   owner_task=owner.root)
+        program.accept([selected['request']], scope=SCOPE, reason='Explicit original inquiry.')
+        prompts = {}
+        def launch(program_name, task, run, **options):
+            if program_name == 'research-files':
+                prompts[run.name.split('-')[0]] = options['prompt']
+            return self.launch(program_name, task, run, **options)
+        host = research_host.Host(self.runtime, launch=launch)
+        self.assertEqual(program.dispatch(selected['request'], host)['status'], 'feedback_ready')
+        self.assertNotIn('OWNER_SCOPE_ONLY', prompts['numerical'])
+        self.assertIn('OWNER_SCOPE_ONLY', prompts['comparison'])
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        original = (episode/'numerical-report.json').read_bytes()
+        cold = research_host.Host(self.runtime, launch=launch)
+        self.assertEqual(cold.episode(episode)['status'], 'feedback_ready')
+        self.assertEqual(cold.owner_input.manifest.raw, owner.manifest.raw)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        self.assertEqual((episode/'numerical-report.json').read_bytes(), original)
+
+    def test_conflicting_bound_owner_target_is_rejected_before_numerical_launch(self):
+        from autotqft.realization import research_investment, research_scope
+        from autotqft.realization.research_investment_test import SCOPE
+        other = self.root/'different-owner-target'
+        lattice_task.freeze_task(other, role='lattice_proposer', files={
+            'brief.md': ('brief', b'A different target.\n'),
+            'category.json': ('category', b'{"fixture":"different original; no proof claim"}')})
+        owner = research_scope.prepare(self.root/'different-owner', lattice_task=other)
+        program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
+        episode = self.prepare('mismatched-episode')
+        selected = program.request('numerical-episode', episode, purpose='Original finite question.',
+                                   owner_task=owner.root)
+        program.accept([selected['request']], scope=SCOPE, reason='Transport mismatch control.')
+        with self.assertRaisesRegex(ValueError, 'owner-selected original target'):
+            program.dispatch(selected['request'], self.host, follow=False)
+        self.assertEqual(self.calls, [])
+        self.assertFalse((episode/'hosts').exists())
+
     def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}

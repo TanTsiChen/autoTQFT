@@ -44,6 +44,67 @@ def phase_products(mpo, terms):
 
 
 class Requirements(unittest.TestCase):
+    def test_selected_products_plan_charge_changes_and_retained_inputs(self):
+        import h5py
+        from tenpy.networks.terms import TermList
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian, mps_moments
+        from autotqft.numerical.hamiltonian_test import chain
+        from autotqft.numerical.mps_moments_test import native_ray
+        physical = interpret(chain('spinless_fermion', 8))
+        model, _ = hamiltonian.mpo(physical, charges=[[0, 1]]*8, return_terms=True)
+        mpo = model.H_MPO
+        for site in mpo.sites:
+            site.add_op('annihilate', np.array([[0., 1.], [0., 0.]]),
+                        need_JW=True, permute_dense=False)
+        terms = TermList([[('annihilate', 0)],
+                         [('JW', i) for i in range(5)]+[('annihilate', 5)]],
+                        np.array([1., 1j], np.complex128))
+        rng = np.random.default_rng(509)
+        states = []
+        for charge in (2, 3):
+            ray = rng.normal(size=256)+1j*rng.normal(size=256)
+            ray[[i.bit_count() != charge for i in range(256)]] = 0
+            states.append(native_ray(ray/np.linalg.norm(ray), mpo.sites, [charge]))
+        with patch.object(npc, 'tensordot', side_effect=AssertionError('Planning contraction')):
+            planned = r.product_matrix_elements_requirements(states[0], mpo, states[1], terms)
+        original, insert = npc.tensordot, mps_moments._products
+        contractions, cached = [], []
+        def contract(a, b, *args, **kwargs):
+            value = original(a, b, *args, **kwargs)
+            contractions.append(sum(payload(x) for x in (a, b, value)))
+            return value
+        def inspect(environment, *args):
+            value = insert(environment, *args)
+            arrays = {id(x): x for x in [*environment.cache.values(),
+                *environment.cache.short_term_cache.values()] if isinstance(x, npc.Array)}
+            cached.append(sum(payload(x) for x in arrays.values()))
+            return value
+        with patch.object(npc, 'tensordot', contract), patch.object(mps_moments, '_products', inspect):
+            measured = mps_moments.product_matrix_elements(states[0], mpo, states[1], terms, shift=.3)
+        self.assertGreater(np.linalg.norm(measured['matrix_elements']), 1e-4)
+        self.assertLessEqual(max(contractions), planned['stage_workspace_bytes']['local_products'])
+        self.assertLessEqual(max(cached), planned['environment_bytes'])
+        self.assertEqual(measured['contracted_sites'], planned['contracted_sites'])
+        self.assertNotIn('energy', planned['stage_workspace_bytes'])
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory)/f'state-{i}.h5' for i in range(2)]
+            for path, state in zip(paths, states):
+                mps.save(path, state, basis_for([2]*8))
+            read = h5py.Dataset.__getitem__
+            def metadata(dataset, key):
+                if '/tensors/' in dataset.name and '/data/' in dataset.name:
+                    raise AssertionError('Amplitude read')
+                return read(dataset, key)
+            with patch.object(h5py.Dataset, '__getitem__', metadata):
+                stored = r.product_matrix_elements_requirements(paths[0], mpo, paths[1], terms)
+            for key in ('environment_bytes', 'contracted_sites', 'dtype'):
+                self.assertEqual(stored[key], planned[key])
+            # Serialization may materialize native scalar/aliased payloads;
+            # contraction shapes agree, byte-identical ownership is not assumed.
+            self.assertGreaterEqual(stored['resident_bytes'], planned['resident_bytes'])
+            self.assertGreater(stored['stage_workspace_bytes']['load_preparation'], 0)
+
     def test_moment_planning_releases_mpo_without_cyclic_collection(self):
         from autotqft.lattice import interpret
         from autotqft.numerical import hamiltonian
@@ -62,7 +123,9 @@ class Requirements(unittest.TestCase):
             failure = patch.object(r, '_finish', broken_finish) if failed else nullcontext()
             with failure:
                 try:
-                    if cross:
+                    if cross == 'selected':
+                        r.product_matrix_elements_requirements(state, mpo, state, terms)
+                    elif cross:
                         r.local_second_moment_requirements(state, mpo, state, terms)
                     else:
                         r.local_variance_requirements(state, mpo, terms)
@@ -75,7 +138,7 @@ class Requirements(unittest.TestCase):
         enabled = gc.isenabled()
         gc.disable()
         try:
-            for cross in (False, True):
+            for cross in (False, True, 'selected'):
                 for failed in (False, True):
                     for call in range(3):
                         with self.subTest(cross=cross, failed=failed, call=call):

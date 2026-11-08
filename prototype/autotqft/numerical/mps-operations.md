@@ -215,6 +215,26 @@ mandatory variance calculation or universal physical threshold is implied.
 
 ## Optional energy variance
 
+When a research question only needs selected matrix elements,
+`mps_moments.product_matrix_elements(bra, mpo, ket, insertions, shift=E)`
+returns each `coefficient_j * <bra|O_j (H-E)|ket>` in the supplied native
+`TermList` order, including both stored MPS norms and tensor phases. The
+insertions are selected ordered local products, with any JW strings already
+included; they need not sum to H. Register operators as above. No adjoint is
+applied automatically: a test ray `phi_j = O_j.dagger() @ bra` corresponds to
+this matrix element. An empty product is identity.
+
+This shares the complete physical H environment and product prefixes, without
+constructing or truncating transformed MPS. Query its operation-specific
+workspace with `mps_memory.product_matrix_elements_requirements(bra_or_path,
+mpo, ket_or_path, insertions)`; account separately for other retained work.
+Selected components can diagnose an inaccurate state, but small components
+can miss a large residual in untested directions. They are not the full
+variance or an accuracy certificate. Selection, any test-space Gram matrix
+and physical interpretation belong to the research calculation. This optional
+operation does not replace the full moments below or require a diagnostic
+before every continuation.
+
 Native `MPO.variance` measures an optional state-accuracy diagnostic. For a
 large MPO and state bond, its double-MPO contraction can need substantially
 more workspace than energy or the preceding solve. Small variance alone does

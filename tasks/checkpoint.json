@@ -269,6 +269,19 @@
       "ending_condition": "Both selection timings, actual failed/delivered Workers, existing notice states, absent receiver, rollback/re-entry, concurrency and native owner receiving pass; publish the bounded evidence for independent review.",
       "next_decision": "Receive independent review of this repair before safe-boundary scientific adoption. Earlier 23558fc6f was configured for one research owner but did not qualify production receiving; it is not validation of this source.",
       "validation": "145 affected controls, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap. Seven regression methods fail in fifteen assertion subcases on complete c3192f9ca. Native runtime/queue are real; model/role responses are scripted. Scientific decisions and live adoption remain unqualified."
+    },
+    "numerical_dmrg_quality_622": {
+      "task": "T-NUMERICAL-DMRG-QUALITY-622-20261104",
+      "base_commit": "5ed93f5ed07c20dc738c4c5d709e23ced98093d4",
+      "selected_outcome": "Qualify a reusable exact selected-local-product matrix element using the complete finite-MPS Hamiltonian, motivated by actual H36 state-quality research.",
+      "whole_path_value": "H36 already chose selected residual witnesses after two full variance passes took about 34 hours total. Share the Hamiltonian environment for its selected components rather than independently transforming and measuring every test state; leave scientific choice and accuracy interpretation with NUM.",
+      "alternatives": "H47 short warm-start preparations remain accuracy-limited but acknowledge their limits. Do not invent a solver defect or force full variance, new sweeps, bond growth or a diagnostic sequence from that trajectory. Native variance and native transformed-test-state composition remain independent references.",
+      "ending_or_reconsideration": "Require independent small physical references, charge/norm/lifetime/estimate checks, complete-call cost comparison and the actual retained-input comparison before adoption. A tool comparison is not a new autonomous-research qualification; reassess if real-input cost or accuracy does not improve.",
+      "remaining": [
+        "Complete PR #651 publication after the combined-head checks; actual autonomous consumer adoption and consequential receiving remain separate under #622.",
+        "Keep #622 open for unresolved preparation and research capability; this is not a new whole-episode or release qualification."
+      ],
+      "validation": "60 affected tests and common/numerical gates pass; final operator-label change passes 15 moment tests. Two 18-site interacting families pass three interleaved complete-call comparisons at three bond limits. Independent retained H36 comparison on frozen 4aef01a58 exits zero: 260.265 to 49.303 seconds for the same 16 elements, maximum difference 5.689e-14. Per-process peak 5.975 to 7.021 GB; selected estimate 9.486 GB. No original inquiry changed. Two independent reviews of 9bccecfc9 report no actionable defects. Integration with main e0bdd4382 preserves every reviewed numerical source/test/benchmark byte; all 60 affected and ten numerical-gate controls pass on the combined source."
     }
   }
 }

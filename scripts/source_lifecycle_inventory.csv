@@ -342,6 +342,7 @@ prototype/autotqft/realization/reference_study.py,claim-scoped
 prototype/autotqft/realization/reference_study_test.py,claim-scoped
 prototype/autotqft/realization/research_catalogue.py,live-core
 prototype/autotqft/realization/research_catalogue_test.py,claim-scoped
+prototype/autotqft/realization/research_handoff_test.py,claim-scoped
 prototype/autotqft/realization/research_host.py,live-core
 prototype/autotqft/realization/research_host_test.py,claim-scoped
 prototype/autotqft/realization/research_investment.py,live-core

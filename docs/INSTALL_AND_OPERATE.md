@@ -3413,6 +3413,32 @@ an exact `binding` containing `sha256` and `byte_count`. A `snapshot` entry
 reopens an earlier export. Other producers use the common `record`/`ingest`
 interfaces without adding model-specific tables or acceptance rules.
 
+For one ordinary-file numerical inquiry, an `inquiry` source selects `program`
+(the existing Program directory), `request` and a stable `source` label.
+`research_catalogue.inquiry_records(program, request, source=...)` is the same
+Python receiving operation. Aliases resolve to the original request; its frozen
+physical inputs, question, committed numerical/comparison reports and owner
+decisions produce existing model/research/evidence/assessment records. Only
+declared report attachments are read. Conversations, scratch, unrelated peers
+and input catalogues are not imported. Numerical assertions and comparison
+interpretations remain producer statements; no phase, target match or novelty
+status is inferred from their text. Missing reports are listed in coverage.
+
+This read does not dispatch, acknowledge, renew or stop an inquiry. Run indexing
+after a useful original delivery or decision, independently of its publication.
+If indexing is unavailable, retain the original and retry that import; do not
+repeat research or make an optional DB a receiving prerequisite. Damaged selected
+originals stop that import with their error, leaving earlier committed records
+intact. The public `research_host.read_file_report` reads the same original
+receipt and selected bytes used by cold Host receiving.
+To hand over an inquiry with its received reports and owner dispositions,
+select its research question record (`origin.resource = episode.json#question`)
+as the export root, with `--related answers concerns corrects`. Selecting only
+a report does not implicitly include every later owner decision. These explicit
+relations receive the inquiry context without traversing all other studies of
+the same physical model. Retained but not yet Host-received native deliveries
+remain with their original caller; this import does not enter recovery for them.
+
 ```sh
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
   --database "$AUTOTQFT_WORK/lattice-research.sqlite" import \
@@ -3978,6 +4004,10 @@ from autotqft.realization import research_scope
 owner_input = research_scope.prepare(
     work / "owner-input", brief=work / "scientific-question.txt",
     references=[work / "selected-prior-result.txt"],
+    handoffs=[{
+        "catalogue": work / "selected-research.json",
+        "purpose": "Assess whether the selected finite result applies to this question.",
+    }],
 )
 # For category-bound research, use lattice_task=prepared_lattice_task instead
 # of brief=. Its existing category and interpretation remain the selection.
@@ -4013,6 +4043,19 @@ archive. The comparison still reads its original numerical evidence and
 separately supplied interpretation; owner prose is not a category certificate.
 Prepared bindings establish selection integrity, not semantic agreement of
 arbitrary prose, novelty, feasibility or a physical verdict.
+
+`handoffs` is optional. Each entry selects an existing frozen catalogue snapshot
+and a receiving purpose; it does not select another native conversation. Use
+the database export's explicit roots/relations for the relevant products and
+corrections. Their source task/role, applicability and limitations remain in
+the records; this prepared owner task is the recipient. The CLI accepts
+`--handoff PURPOSE SNAPSHOT` repeatedly. It exposes selected locations and
+purposes to the owner without eagerly placing every record in the prompt.
+It grants nothing to NUM or comparison. A target-aware Worker receives a chosen
+snapshot through the existing `research_catalogue.task_resource` path. Actual
+consumer use and native-owner task isolation follow the
+[task/handoff contract](design/lattice-research-database.md#task-conversations-and-scientific-handoffs)
+and remain distinct from preparation and indexing.
 
 The [scope-preparation qualification](reports/fullchain-owner-scope-2026-11-08.txt)
 states the composed tests and adoption limits. Existing campaign launchers must

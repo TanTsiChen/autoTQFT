@@ -1506,6 +1506,13 @@ queue controls do not establish actual scientific receiving or throughput.
 [#671](https://github.com/TanTsiChen/autoTQFT/issues/671) separately owns faithful
 scientific scope in shared task preparation/re-entry. Neither repair changes
 within-inquiry numerical autonomy or supplies a scientific continuation rule.
+[#678](https://github.com/TanTsiChen/autoTQFT/issues/678) connects task-local
+conversations, shared scientific records and purpose-specific cross-task
+handoffs. First qualify original ordinary-file product receiving and selected
+handoff consumption through the existing DB and task owners; then qualify
+actual native-owner entry/re-entry and consequential use. The catalogue is not
+a new conversation runtime or an index-completion gate on research. Respect an
+explicit user pause when scheduling actual research adoption.
 Continue useful existing inquiries while qualifying these affected boundaries;
 do not restart completed calculations or gate unrelated search on all repairs.
 

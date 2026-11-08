@@ -19,6 +19,7 @@ the needed responsibility; implementation size is not an architectural rule.
 
 | Object | Responsibility |
 | --- | --- |
+| Task conversation | Native messages, tool interaction and transient context for one task and role. Its original host owns persistence and recovery; it is not a shared research input. |
 | Research history | The retained trajectory of questions, attempted mechanisms, revisions, checks, observations and decisions, including uncertainty, failures and reasons for changing direction. Its original research owner preserves sequence and context. |
 | Research materials | Papers, notes, derivations, code, model definitions, raw data, reports and partially formed ideas. They can be inspected, cited and used without a DB entry or a common classification. Access and evidence qualification remain with their existing owners. |
 | Database | A derived, explicitly scoped index of selected descriptions, relationships and assessments that supports discovery and cross-inquiry reuse. It is neither a complete research memory nor the authority for available scientific capabilities. |
@@ -37,6 +38,70 @@ erase it or turn into a failed scientific attempt. Record selected omissions;
 do not invent classifications merely to make ingestion succeed. Indexing never
 authorizes deleting original material or replacing detailed history with a
 summary. Existing retention and scientific-reader requirements still apply.
+
+## Task conversations and scientific handoffs
+
+A scientific task owns its question, role, allowed inputs and original work.
+Its native conversation remains within that task and role. Same-task recovery,
+authorized account changes and supported context replacement preserve that
+identity and its work; another independent task receives selected research
+products rather than inheriting its conversation. A long-lived portfolio owner
+can retain its own coordinating task and receive child deliveries. A different
+geometry, bond dimension or tool call is not by itself a new task. Existing
+Program/Host and native host boundaries own these identities and lifetimes;
+the catalogue adds no session registry or conversation runtime.
+
+Reusable scientific history is distinct from the raw conversation. At meaningful
+product or decision boundaries retain the question, physical definition,
+mechanism, source inspection, evidence, interpretation and relevant continuation
+or stop reason through the existing record writers. Preserve original task and
+role attribution, applicability, uncertainty and source bindings. Store original
+papers, code, arrays and reports with their existing owners. Indexing may follow
+original publication; unavailable indexing cannot erase the delivery or suspend
+unrelated science. Selected unindexed material remains usable.
+
+Cross-task discussion uses the existing communication channels. A scientific
+handoff identifies its source task/role, intended recipient and question,
+selected products or record references, applicability and uncertainty, and the
+requested decision or action. Small questions and clarifications do not need a
+complete model dossier, DB admission or human approval. Send the information
+needed for the question; do not broadcast native conversations or require
+routine reading of every peer's progress.
+
+The receiver checks association, original evidence and role exposure at their
+existing boundaries, then records consequential adoption, disagreement or the
+remaining question in its own research decision. Arrival does not establish
+reading, acceptance, new investment or permission to run computations. A stopped
+inquiry and its original results retain their disposition; changed task names,
+new conversations or new catalogue snapshots do not renew it. Meaningful
+scientific use is assessed from the resulting decision, not inferred from a
+lookup count or acknowledgement.
+
+Target-aware owners, proposers and comparison roles can receive appropriate
+research records. Blind NUM receives only physical inputs, a neutral question
+and eligible numerical history through its existing preparation owner. A message
+or catalogue cannot bypass this boundary with expected order, rank, S/T or
+novelty judgments. Facts, interpretations, target match and novelty retain
+their separate scientific meanings.
+
+The current ordinary-file adapter indexes one explicitly selected Program
+inquiry through `research_catalogue.inquiry_records`. It resolves aliases to
+the original, checks its frozen inputs, reads committed Host role reports and
+retains owner decisions. It does not enter Host, scan peer workspaces, restore
+native history, infer scientific claims or copy input catalogue contents.
+Missing role deliveries remain declared omissions; malformed selected originals
+fail that import without publishing a partial batch.
+
+`research_scope.prepare(..., handoffs=...)` selects frozen catalogue snapshots
+with a receiving purpose for the new owner's task. The recipient is that
+prepared task, while source requests/roles and scientific scope remain in the
+selected records. The shared prompt exposes locations and purposes, not another
+task's active instructions or transcript. This is owner preparation, not an
+automatic numerical grant; other target-aware consumers use the existing
+typed `research_catalogue` task resource. An old inquiry keeps its original
+selection. Actual native-owner adoption and task/conversation enforcement remain
+separate qualification under [#678](https://github.com/TanTsiChen/autoTQFT/issues/678);
+input and record controls alone do not establish those outcomes.
 
 ## Records, original evidence and identity
 

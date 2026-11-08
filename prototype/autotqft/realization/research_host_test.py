@@ -2273,7 +2273,8 @@ os._exit(19)
                 self.assertEqual(self.calls, before)
 
     def test_selected_owner_scope_reaches_real_episode_comparison_and_feedback(self):
-        from autotqft.realization import research_investment, research_scope
+        from autotqft.realization import research_investment, research_scope, research_catalogue
+        from autotqft.lattice import catalogue
         from autotqft.realization.research_investment_test import SCOPE
         manifest, files, _ = lattice_task.read_task(self.root/'task')
         owner_task = self.root/'owner-lattice-task'
@@ -2281,7 +2282,15 @@ os._exit(19)
             e['name']: (e['kind'], b'OWNER_SCOPE_ONLY: original selected research.\n'
                         if e['kind'] == 'brief' else files.selected(e['name']))
             for e in manifest['files']})
-        owner = research_scope.prepare(self.root/'owner-input', lattice_task=owner_task)
+        prior = research_catalogue.document(b'HANDOFF_TARGET_ONLY: a different task interpretation.',
+            kind='assessment', title='Selected prior result', source='prior-task', resource='report.txt',
+            scope={'question':'original finite inquiry'}, authority='author_interpretation')
+        db = self.root/'knowledge.sqlite'
+        catalogue.ingest(db, [prior], coverage={'selection':'one prior report'})
+        snapshot = self.root/'handoff.json'
+        snapshot.write_text(catalogue.encoded(catalogue.snapshot(db)))
+        owner = research_scope.prepare(self.root/'owner-input', lattice_task=owner_task,
+            handoffs=[{'purpose':'HANDOFF_TARGET_ONLY: inspect prior applicability.', 'catalogue':snapshot}])
         program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
         episode = self.prepare('owner-bound-episode')
         selected = program.request('numerical-episode', episode, purpose='Original finite question.',
@@ -2291,6 +2300,10 @@ os._exit(19)
         def launch(program_name, task, run, **options):
             if program_name == 'research-files':
                 prompts[run.name.split('-')[0]] = options['prompt']
+                grants = json.loads(task.read_bytes())
+                self.assertNotIn('HANDOFF_TARGET_ONLY', options['prompt'])
+                self.assertNotIn(str(snapshot), grants['read_paths'])
+                self.assertNotIn(str(owner.root), grants['read_paths'])
             return self.launch(program_name, task, run, **options)
         host = research_host.Host(self.runtime, launch=launch)
         self.assertEqual(program.dispatch(selected['request'], host)['status'], 'feedback_ready')

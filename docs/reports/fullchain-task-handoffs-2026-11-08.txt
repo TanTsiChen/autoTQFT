@@ -1,0 +1,106 @@
+Task-local conversations and selected scientific handoffs — 2026-11-08
+
+Scope and causal diagnosis
+Issue #678 follows the user's separation of task conversations, reusable
+research materials and cross-task handoffs. It depends on #671 / PR #677's
+owner-input selection, based here on a7c57d7b3258c575b8aef30d14c7018a7d19dddb.
+The existing catalogue already supports literature, lattice Worker products,
+selected documents and snapshots. It did not directly receive ordinary-file
+Program inquiries, nor did prepared owner inputs identify a selected catalogue
+handoff's receiving purpose. Copying an old task prompt or native transcript
+would not repair those missing scientific product boundaries.
+
+This unit connects the existing owners. It adds no database kind, task runtime,
+conversation store, scheduler or scientific admission threshold. The maintained
+contract is docs/design/lattice-research-database.md, under Task conversations
+and scientific handoffs. Same-task recovery remains distinct from cross-task
+use; geometry, precision changes and tool calls are not automatically new tasks.
+
+Implementation
+research_host.read_file_report reads a committed ordinary-file receipt and
+checks its selected report and attachments against their original bindings.
+Cold Host receiving reuses that reader. It does not resume the native role.
+
+research_catalogue.inquiry_records resolves an explicit Program request to its
+original and indexes frozen physical inputs, the research question, committed
+numerical/comparison products and owner decisions. Model records require a
+selected model input; a question-only inquiry remains research. Numerical
+descriptions are evidence, comparison descriptions are assessments, and neither
+is promoted to a phase or novelty assertion. Producer text and structured data
+are preserved. Alias association bookkeeping is excluded. Declared attachments
+remain separately bound and related to their report and question.
+
+The public import manifest accepts kind=inquiry with a Program directory,
+request and stable source label. Selection happens before index publication;
+a damaged selected original prevents that import without modifying earlier
+records. Missing role deliveries are explicit coverage omissions. No native
+conversation, uncommitted scratch, peer inquiry or input catalogue is scanned.
+Native deliveries not yet received into Host receipts remain for the original
+caller to receive; indexing does not take over recovery or acknowledgement.
+
+An inquiry-context handoff selects the question record and the incoming answers,
+concerns and corrects relations. This receives its reports and owner dispositions
+without traversing other studies of the same model. A report-only selection has
+a narrower meaning and does not silently include later owner decisions.
+
+research_scope.prepare(..., handoffs=...) retains selected frozen snapshots
+with a receiving purpose. Its existing prepared task is the recipient. The
+prompt gives locations and purposes rather than eagerly inserting every record.
+Original source, role, scope and limitations remain in the records. The optional
+field preserves existing prepared inputs. A target-aware Worker uses the existing
+research_catalogue task resource; the owner handoff grants nothing to blind NUM
+or comparison. Useful unindexed material remains available through its original
+read path. Index availability never becomes a condition for research receiving.
+
+Validation
+All 222 tests in the final affected selection pass. The final 12 focused
+controls also pass: five handoff tests, five existing scope tests and two
+ordinary Host target/exposure tests. The common/full-chain development gate,
+source lifecycle inventory and task ledger validation pass. These selections
+overlap and their counts must not be added as independent coverage.
+
+The composed control uses public Program dispatch, ordinary Host receipts,
+catalogue import CLI, scope preparation CLI and actual Worker lookup/read/decision
+and writeback. It receives an answered original through an alias, repeats import
+without duplication, removes the live index and private conversation fixture,
+then consumes the selected scientific snapshot in another task. Cold original
+receiving does not launch another role or renew the answered inquiry. Adverse
+controls cover a damaged declared attachment, absent reports, no selected model,
+missing receiving purpose and modified frozen snapshot.
+
+The standard public Host episode/comparison/feedback control separately supplies
+a handoff to the new owner. Target-only handoff markers, its path and the owner
+directory remain absent from NUM and comparison prompts/grants. The owner brief
+alone reaches comparison as designed by #677. Original re-entry preserves the
+original selection without another numerical solve.
+
+Four selected installed-native recovery controls pass: lost access with original
+context recovery, explicit pause/re-entry, Worker-error original-check recovery
+and cold receiving during an authority outage. The unchanged TypeScript launcher
+build passes. An initial run omitted AUTOTQFT_DSH_BIN; another invoked a native
+test as a module although its local import requires script entry. Both setup
+errors were corrected and the affected tests rerun, without changing production
+code or weakening assertions.
+
+A retained ordinary-file inquiry was also checked using a read-only backup of
+its Program and the original selected artifacts. Its 38 catalogue descriptions
+comprise one model, three research records, 33 evidence descriptions/attachments
+and one assessment. These are not 38 models, independent observations or new
+scientific results. Both role deliveries are present; repeat import adds zero
+records. A question-root snapshot includes all 38 and the answered disposition,
+remains readable with the test index offline, and leaves original receipt/input
+hashes unchanged. No inference, scientific launch or original dispatch occurs.
+
+Remaining boundary
+Scientific replies in the composed and native controls are scripted. The real
+retained inquiry control reads existing products; it does not reassess their
+physics. This establishes product transport, selection and original recovery,
+not actual-agent retrieval quality, scientific novelty or search performance.
+
+Independent review and actual native-owner launcher adoption/task identity
+qualification remain under #678. That work must use existing host identity and
+resume services rather than another conversation runtime. This unit does not
+enforce every external owner's native conversation binding merely by preparing
+an input. #675/#676's numerical producer/consumer qualification remains separate.
+Background continuation is user-paused: no research process was restarted, auth
+order changed, frozen inquiry rewritten or new calculation launched for this unit.

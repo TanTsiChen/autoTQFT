@@ -77,6 +77,24 @@ def checked_file(ref):
     return path
 
 
+def read_file_report(path):
+    """Read a committed ordinary-file delivery and its selected original bytes.
+
+    This is receiving only: no Host entry, conversation restore or computation.
+    Logical report/file names keep consumers independent of storage locations.
+    """
+    path = Path(path)
+    result = json.loads(materials.read(path.parent, path.name))
+    if result.get('status') != 'delivered':
+        raise ValueError('Select a committed ordinary-file delivery.')
+    refs = {'report': result['report'], **{'files/'+name: ref for name, ref in result['files'].items()}}
+    selected = {}
+    for name, ref in refs.items():
+        original = Path(ref['file'])
+        selected[name] = materials.select(original.parent, original.name, ref)
+    return result, selected
+
+
 def text_files(workspace):
     """Select original small records, not state arrays or temporary runtimes."""
     return {str(p.relative_to(workspace)): selected_file(p) for p in sorted(workspace.rglob('*'))
@@ -501,11 +519,7 @@ class Host:
                           research_invocation.interval(runtime.get('review_interval_seconds', 300)))
         receipt = root / (role + '-report.json')
         if receipt.exists():
-            result = json.loads(receipt.read_bytes())
-            checked_file(result['report'])
-            for ref in result['files'].values():
-                checked_file(ref)
-            return result
+            return read_file_report(receipt)[0]
         workspace = root / role
         workspace.mkdir(exist_ok=True)
         hosts = root / 'hosts'

@@ -1017,6 +1017,15 @@ Optional lookup is lazy; receiving a run indexes its outputs without recursively
 copying all available catalogue context. Unindexed material remains usable
 through the original research and resource owners.
 
+The [task/handoff boundary](design/lattice-research-database.md#task-conversations-and-scientific-handoffs)
+keeps native conversations within their original task and role. Reusable
+scientific products have separate original owners and shared catalogue records.
+`research_catalogue.inquiry_records` reads one Program original and its committed
+ordinary-file Host products; `research_scope` selects purpose-specific frozen
+handoffs for an owner task. These operations neither import native conversation
+history nor confer investment or numerical input grants. Native host lifecycle,
+role input preparation and Program receiving keep their existing responsibilities.
+
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
 `lattice.numerical_input.prepare_numerical_input` transports the existing v2 definition

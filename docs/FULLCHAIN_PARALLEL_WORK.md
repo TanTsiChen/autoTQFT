@@ -670,6 +670,14 @@ are excluded. Freeze blind results before target-aware comparison; later
 feedback cannot rewrite them. Neither an execution host nor an integrator
 acquires scientific acceptance authority from its operational role.
 
+Runtime scientific tasks follow the
+[task conversation and handoff contract](design/lattice-research-database.md#task-conversations-and-scientific-handoffs).
+Original native conversations remain task/role-local; other tasks receive
+selected scientific products and scoped questions through existing channels.
+The development handoff checklist above does not authorize sharing a developer's
+or another role's conversation with blind research. Shared knowledge and message
+delivery do not transfer task authority or require monitoring every peer.
+
 Use one context-bearing development session per workstream. Necessary bounded
 delegation follows [AGENTS.md](../AGENTS.md#delegation), including
 `gpt-6-astra` with `reasoning_effort: "max"`; this agreement does not authorize

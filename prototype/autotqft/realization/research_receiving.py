@@ -25,8 +25,21 @@ def encoded(value):
                       separators=(',', ':'))
 
 
-def return_identity(value):
+def original_outcome(value):
+    """Separate Program's publication diagnostic from the observed return.
+
+    Only this reserved top-level field belongs to receiving. Other fields and
+    nested scientific evidence remain opaque, including their diagnostics.
+    """
     value = dict(value)
+    value.pop('owner_receiving_error', None)
+    return value
+
+
+def return_identity(value):
+    # Older saved observations can include the caller's receiving diagnostic.
+    # Compare their original result without rewriting receipts or attempt state.
+    value = original_outcome(value)
     if value.get('status') in {'delivered', 'feedback_ready'}:
         # Cold receiving reads the already committed product without launching
         # a process, so Host legitimately omits the earlier success exit code.
@@ -114,7 +127,7 @@ def publish(program, request, outcome, *, receipt=None):
             outcome.get('consumption_owner', program.owner) != program.owner):
         raise ValueError('Receive the selected original and its existing owner.')
     # Alias dispatches refer to the same return, not another attention event.
-    value = {**outcome, 'investment_request': original, 'original_request': original,
+    value = {**original_outcome(outcome), 'investment_request': original, 'original_request': original,
              'consumption_owner': program.owner}
     raw = encoded(value)
     with investment.transaction(program.database) as db:

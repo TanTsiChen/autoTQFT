@@ -307,14 +307,15 @@ The repair separates observed return, publication, notification and decision:
    makes the documented script entry work with only the prototype package path;
    no live sys.path mutation or copied confinement implementation is introduced.
 5. The confined receiver continuously reads its sole parent's pipe, including
-   while idle and waiting for a command reply. Parent loss ends the helper; it
-   its confinement launcher also remains in the owner's group. An attempted send has
-   uncertain delivery after acknowledgement loss. Ordinary recovery does not
-   clear that uncertainty or enqueue another owner turn.
+   while idle and waiting for a command reply. Parent loss ends the helper;
+   its confinement launcher also remains in the owner's group. These controls
+   retained uncertainty on notification-poll recovery. Subsequent saved-return
+   adoption review disproved the broader no-duplicate claim; see the repair below.
 
-Host still owns actual role invocation and scientific continuation. Search
-selection, investment withdrawal/renewal, owner acknowledgement and the native
-host's turn/account lifecycle are unchanged. No peer scans, scheduler, remote
+Host still owns actual role invocation and scientific continuation. Investment
+withdrawal/renewal and the native host's turn/account lifecycle are unchanged.
+Subsequent review found that genuine late returns still modified completed
+Searches, contrary to the intended terminal boundary. No peer scans, scheduler, remote
 callbacks, scientific source migration or recomputation is introduced.
 
 Qualification of the repaired transition boundaries
@@ -354,5 +355,63 @@ role products are scripted. This establishes control-path behavior, not useful
 scientific yield, Linux-native receiving, live adoption or release readiness.
 Independent review of the repaired commit and useful adoption remain open under
 #670. No production job, original scientific context, account configuration or
-scientific policy was changed. Previously uncertain notifications still require
+scientific policy was changed by that repair iteration. Previously uncertain notifications still require
 reconciliation with the original host; the repair does not clear their attempts.
+
+Saved-return identity and completed Search correction — 2026-11-08
+
+Reviews 5816902254 and 5816911070 reproduce two defects on 7b57a99b7; the
+same-head passing review and test counts do not override their counterexamples.
+The implementation-side audit reproduced both, including controls without Search
+and without any receiving diagnostic. The broad claims about ordinary recovery
+and unchanged Search lifecycle above were insufficiently qualified.
+
+Program.dispatch can add owner_receiving_error after observing a result. Feeding
+that actual saved response into Program.returned previously retained the receiving
+failure as new result content. After notification succeeded but its receipt write
+failed, adoption produced a new token and another notice without explicit retry.
+The diagnostic addition existed in the initial 23558fc6f increment. Separately,
+6981ed2a1 joined Program publication to Search state without preserving completed
+positions: a permitted ended-to-answered annotation or later artifact-read failure
+created a review that completed Search.decide could not acknowledge.
+
+The correction uses the existing owners and entrypoints:
+
+- original_outcome separates exactly Program's reserved top-level
+  owner_receiving_error. Explicit adoption retains the original outcome, while
+  the supplied caller value remains unchanged. Publication/recovery and identity
+  comparison share that meaning, including older saved observations. Other fields
+  and nested scientific evidence remain intact; this is not a general diagnostic
+  filter. Existing notification attempts and acknowledgement tokens are preserved.
+- Completed Search positions are no longer updated by Program returns. The
+  notifier's matching-position rule follows the same boundary: a genuine late
+  Program return remains visible, notifiable and acknowledgeable independently.
+  Active, waiting and paused Search handling remains at its existing owner.
+  Completed searches cannot silently restart, and no return authorizes new work.
+
+Validation on the repaired source:
+
+- Four new public-API regression methods fail in eight subcases on a complete unmodified 7b57a99b7
+  source export and pass afterward. They cover failed notification-receipt
+  adoption, failed outbox publication followed by adoption/acknowledgement/cold
+  read, prior diagnostic-bearing records, meaningful scientific-field changes,
+  nested evidence preservation, and real late changes after Search completion.
+  Tests assert actual notice counts, original tokens, attempt timestamps, launch
+  counts and Search positions. Existing tests and gates were retained.
+- All 132 affected Program/Search/receiving/invocation/inference-adapter tests
+  pass. The full-chain gate passes 164 tests; its coverage overlaps that selection.
+- All 11 installed-native receiving controls pass. Three new controls exercise
+  actual saved-error adoption and explicit notification retry in one fresh native
+  thread; external-host publication recovery without a duplicate native turn;
+  and an actual late Program notification/acknowledgement after Search completion.
+  The existing confinement, parent lifetime and original recovery tests remain.
+  The native runtime and queue are real; model responses and scientific products
+  are scripted. This does not establish real-agent scientific decision quality.
+
+This is implementation-side review and validation. Independent review of the
+new source and useful live adoption remain open; #670 is not closed. No scientific
+job, research-owner configuration or original scientific context was changed in
+this repair. Earlier local records show a limited 23558fc6f trial did configure
+one real research owner and its new-caller source, with production receiving
+explicitly unqualified. That earlier deployment must not be described as absent,
+nor used to qualify this later source. Historical evidence remains retained.

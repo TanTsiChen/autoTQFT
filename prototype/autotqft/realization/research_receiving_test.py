@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from autotqft.execution import investment
 from autotqft.dshworker import Worker
+from autotqft.lattice import materials
 from autotqft.realization import research_investment, research_receiving, research_search
 from autotqft.realization import research_investment_test as fixtures
 from autotqft.realization import research_host_test as episodes
@@ -237,6 +238,96 @@ class ReceivingTest(unittest.TestCase):
         self.assertIsNone(row['notified_at'])
         self.assertEqual(self.program.inspect(self.request)['status'], 'accepted')
         self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_saved_receipt_failure_preserves_uncertainty_until_explicit_retry(self):
+        for with_search in (False, True):
+            with self.subTest(with_search=with_search):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                if with_search:
+                    search = research_search.Search.create(f.program)
+                    search.decide(revision=0, reason='Select original.', requests=[f.request])
+                with investment.transaction(f.program.database) as db:
+                    db.execute("""CREATE TRIGGER fail_receipt BEFORE UPDATE ON investment_return
+                        WHEN NEW.notified_at IS NOT NULL
+                        BEGIN SELECT RAISE(ABORT, 'lost notification receipt'); END""")
+                saved = f.program.dispatch(f.request, f.host, notify_owner=True)
+                self.assertIn('owner_receiving_error', saved)
+                self.assertEqual(len(f.notices()), 1)
+                original, = f.program.pending_returns()
+                self.assertIsNotNone(original['attempted_at'])
+                self.assertIsNone(original['notified_at'])
+                with investment.transaction(f.program.database) as db:
+                    db.execute('DROP TRIGGER fail_receipt')
+                f.program.returned(f.request, saved, notify=True)
+                f.program.dispatch(f.request, f.host, notify_owner=True)
+                retained, = f.program.pending_returns()
+                self.assertEqual(retained['token'], original['token'])
+                self.assertEqual(retained['attempted_at'], original['attempted_at'])
+                self.assertIsNone(retained['notified_at'])
+                self.assertEqual(len(f.notices()), 1)
+                self.assertEqual(len(f.fixture.calls), 1)
+                self.assertIn('owner_receiving_error', saved)  # The caller's evidence is unchanged.
+                self.assertNotIn('owner_receiving_error', retained['outcome'])
+                f.program.notify_returns(retry=True)
+                retried, = f.program.pending_returns()
+                self.assertEqual(retried['token'], original['token'])
+                self.assertIsNotNone(retried['notified_at'])
+                self.assertEqual(len(f.notices()), 2)
+                self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_saved_publication_failure_does_not_reopen_received_results(self):
+        for mode in ('absent', 'active', 'complete'):
+            with self.subTest(search=mode):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                if mode != 'absent':
+                    search = research_search.Search.create(f.program)
+                    search.decide(revision=0, reason='Select original.', requests=[f.request])
+                with investment.transaction(f.program.database) as db:
+                    db.execute("""CREATE TRIGGER fail_publication BEFORE INSERT ON investment_return
+                        BEGIN SELECT RAISE(ABORT, 'unavailable publication'); END""")
+                saved = f.program.dispatch(f.request, f.host)
+                self.assertIn('owner_receiving_error', saved)
+                with investment.transaction(f.program.database) as db:
+                    db.execute('DROP TRIGGER fail_publication')
+                f.program.returned(f.request, saved, notify=True)
+                row, = f.program.pending_returns()
+                self.assertNotIn('owner_receiving_error', row['outcome'])
+                f.program.receive_return(f.request, row['token'])
+                if mode != 'absent':
+                    position = search.status()
+                    before = search.decide(revision=position['revision'],
+                        reason='Receive the saved original.', disposition=mode,
+                        received=[position['returns'][0]['return']])
+                f.program.dispatch(f.request, f.host, notify_owner=True)
+                self.assertEqual(f.program.pending_returns(), [])
+                self.assertEqual(len(f.notices()), 1)
+                self.assertEqual(len(f.fixture.calls), 1)
+                if mode != 'absent':
+                    self.assertEqual(search.status(), before)
+
+    def test_adoption_keeps_scientific_fields_and_compares_prior_diagnostics(self):
+        outcome = {'status': 'stage_incomplete', 'error_type': 'ScientificReadError',
+                   'details': {'owner_receiving_error': 'part of the supplied evidence'},
+                   'owner_receiving_errors': ['an opaque result field']}
+        self.program.returned(self.request, outcome, notify=True)
+        row, = self.program.pending_returns()
+        self.program.receive_return(self.request, row['token'])
+        # An older receiver may have stored its own diagnostic with the result.
+        # Read it without rewriting history or minting another obligation.
+        with investment.transaction(self.program.database) as db:
+            old = {**row['outcome'], 'owner_receiving_error': {'error_type': 'OSError'}}
+            db.execute('UPDATE investment_return SET outcome=? WHERE ordinal=?',
+                       (json.dumps(old), row['ordinal']))
+        self.program.returned(self.request, {**outcome, 'owner_receiving_error': {'error_type': 'OSError'}}, notify=True)
+        self.program.returned(self.request, outcome, notify=True)
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(len(self.notices()), 1)
+        self.program.returned(self.request, {**outcome, 'error_type': 'ChangedScientificReadError'}, notify=True)
+        changed, = self.program.pending_returns()
+        self.assertNotEqual(changed['token'], row['token'])
+        self.assertEqual(changed['outcome']['details'], outcome['details'])
+        self.assertEqual(changed['outcome']['owner_receiving_errors'], outcome['owner_receiving_errors'])
+        self.assertEqual(len(self.notices()), 2)
 
     def test_changed_return_requires_current_receiving_and_can_recover_old_product(self):
         product = self.program.dispatch(self.request, self.host, notify_owner=True)
@@ -499,6 +590,48 @@ class ReceivingTest(unittest.TestCase):
                     self.assertEqual(len(f.notices()), 1)
                     self.assertEqual(f.fixture.calls, [])
                     self.assertTrue(f.program.inspect(f.request)['related_originals'])
+
+    def test_late_program_information_preserves_completed_search(self):
+        for complete in (False, True):
+            for kind in ('annotation', 'read_failure'):
+                with self.subTest(complete=complete, kind=kind):
+                    f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                    search = research_search.Search.create(f.program)
+                    search.decide(revision=0, reason='Select original.', requests=[f.request])
+                    if kind == 'annotation':
+                        f.program.dispose(f.work, 'ended', reason='No role entry is needed.')
+                    search.run(f.request, f.host)
+                    f.program.notify_returns()
+                    first, = f.program.pending_returns()
+                    f.program.receive_return(f.request, first['token'])
+                    before = search.decide(revision=1, reason='Receive original.',
+                        received=[first['token']], disposition='complete' if complete else 'active')
+                    if kind == 'annotation':
+                        f.program.dispose(f.work, 'answered', reason='Retain a later answer without new work.')
+                        f.program.dispatch(f.request, f.host)
+                    else:
+                        report, _ = materials.location(f.fixture.calls[0]/'checks', 'report.json')
+                        report.rename(report.with_suffix('.unavailable'))
+                        with self.assertRaises(ValueError):
+                            f.program.dispatch(f.request, f.host)
+                    f.program.notify_returns()
+                    late, = f.program.pending_returns()
+                    self.assertEqual(late['outcome']['status'], 'answered' if kind == 'annotation' else 'stage_incomplete')
+                    self.assertIsNotNone(late['notified_at'])
+                    self.assertNotEqual(late['token'], first['token'])
+                    self.assertEqual(len(f.notices()), 2)
+                    f.program.receive_return(f.request, late['token'])
+                    self.assertEqual(f.program.pending_returns(), [])
+                    if complete:
+                        self.assertEqual(search.status(), before)
+                        with self.assertRaisesRegex(ValueError, 'completed search'):
+                            search.decide(revision=before['revision'], reason='Cannot reopen by receiving.')
+                    else:
+                        after = search.status()
+                        self.assertEqual(after['returns'][0]['return'], late['token'])
+                        search.decide(revision=after['revision'], reason='Receive later information.',
+                                      received=[late['token']])
+                    self.assertEqual(len(f.fixture.calls), int(kind == 'read_failure'))
 
     def failing_worker(self):
         def launch(program, task, run, **options):

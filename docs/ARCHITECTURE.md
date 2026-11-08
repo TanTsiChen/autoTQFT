@@ -1193,16 +1193,21 @@ Program's original dispatch lock orders Host observation through return
 publication; different originals remain independent. A small retained operational
 return precedes database publication; outstanding publication replays that
 receipt without entering Host. The receipt's publication marker, the return and
-any selected Search position commit in one transaction. Thus failure without a
+any non-completed selected Search position commit in one transaction. Thus failure without a
 scientific product is recoverable without another scientific attempt, while a
 later explicit retry remains distinct. The notifier checks that
 durable position, accepts only original identifiers, and confines lock opens to
-the selected Program without following symlinks. See
+the selected Program without following symlinks. A completed Search retains its
+final position; genuine later Program returns have their own notification and
+acknowledgement without reopening that Search. See
 [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
 for adoption, uncertain delivery and qualification limits.
 
 Return identity distinguishes an explicitly reselected inquiry from cold
-observation of its previous result. A substantive Search return has a
+observation of its previous result. Program's top-level `owner_receiving_error`
+is a publication/notification diagnostic, excluded from adopted outcomes and
+their identity. Other outcome fields and nested scientific evidence are retained.
+A substantive Search return has a
 per-original serial and a token shared with Program receiving; acknowledgement
 of an earlier identical failure cannot receive a later one. A standalone
 Program also retains quiet progress before a recurring failure, without

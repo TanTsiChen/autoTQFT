@@ -467,18 +467,20 @@ The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-re
 under #670 retains selected returns in the protected Program and optionally
 queues attention in the existing native owner. The repaired dispatch publishes
 without assuming external host authority; the selected native adapter notifies
-using its operator-pinned command. Independent review exposed five receiving
-defects and an unreliable native negative control. The correction joins Program
-and selected Search publication, orders observation through commit, preserves
-cold recovery and canonical original identity, and confines notification locks.
-Notification, acknowledgement and investment remain distinct. Composed controls cover original recovery,
-withdrawal, quiet work, failures, aliases, command substitution, Search ordering
-and both episode feedback paths. Three installed-native controls cover idle and
-active owners, including an actual workspace-confined background dispatch,
-with scripted responses. The earlier live SQLite failure exposed the missing
-authority boundary; granting research roles native storage is not its repair.
-Scientific adoption and independent repaired-head review remain open. Existing
-frozen callers are not silently migrated, and these checks do not close #670.
+using its operator-pinned command. Review of `7b57a99b7` reproduced two further
+defects despite passing existing controls: saved receiving diagnostics created
+duplicate notices, and genuine late returns reopened decisions in completed
+Searches. The correction separates Program's top-level receiving diagnostic
+from original outcome identity and preserves a completed Search's final position.
+Late Program information remains independently notifiable and acknowledgeable.
+Four added regression methods expose eight failing subcases before repair.
+All 132 affected controls, 11 installed-native controls and the 164-test
+full-chain gate pass after repair; these selections overlap. Native runtime and
+queueing are real, with scripted model/role responses. They establish the tested
+receiving behavior, not scientific decision quality. Earlier `23558fc6f` was
+configured for one research owner but did not qualify production receiving;
+that trial does not qualify the current repair. Independent review of this repair
+and useful scientific adoption remain open, so these checks do not close #670.
 
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in

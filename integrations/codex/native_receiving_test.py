@@ -18,6 +18,7 @@ import unittest
 from unittest.mock import patch
 
 from integrations.codex.native_wait_test import control, FINAL, response_item
+from autotqft.execution import investment
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
 from autotqft.realization import research_search
@@ -122,6 +123,96 @@ class NativeReceivingTest(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(f.fixture.calls), 1)
             self.assertEqual(len(f.program.pending_returns()), 1)
+
+    def test_saved_notification_failure_does_not_queue_another_native_turn(self):
+        f = self.fixture()
+        # Exercise the supported trusted-notifier path. Only this fresh native
+        # thread is selected; there is no second notifier racing the injected error.
+        with control([(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            f.program.configure_receiving(command=[shutil.which('codex'), 'queue',
+                '--thread', native.thread, '--message'])
+            with investment.transaction(f.program.database) as db:
+                db.execute("""CREATE TRIGGER fail_receipt BEFORE UPDATE ON investment_return
+                    WHEN NEW.notified_at IS NOT NULL
+                    BEGIN SELECT RAISE(ABORT, 'lost notification receipt'); END""")
+            saved = f.program.dispatch(f.request, f.host, notify_owner=True)
+            self.assertIn('owner_receiving_error', saved)
+            event = native.until(lambda e: e.get('method') == 'turn/completed')
+            self.assertEqual(event['params']['threadId'], native.thread)
+            original, = f.program.pending_returns()
+            self.assertIsNone(original['notified_at'])
+            with investment.transaction(f.program.database) as db:
+                db.execute('DROP TRIGGER fail_receipt')
+            f.program.returned(f.request, saved, notify=True)
+            f.program.dispatch(f.request, f.host, notify_owner=True)
+            time.sleep(2.5)
+            row, = f.program.pending_returns()
+            self.assertEqual(row['token'], original['token'])
+            self.assertEqual(row['attempted_at'], original['attempted_at'])
+            self.assertIsNone(row['notified_at'])
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
+            f.program.notify_returns(retry=True)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            self.assertEqual(f.program.pending_returns()[0]['token'], original['token'])
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(f.fixture.calls), 1)
+
+    def test_saved_publication_adoption_reaches_native_owner_once(self):
+        f = self.fixture()
+        search = research_search.Search.create(f.program)
+        search.decide(revision=0, reason='Select original.', requests=[f.request])
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            with investment.transaction(f.program.database) as db:
+                db.execute("""CREATE TRIGGER fail_publication BEFORE INSERT ON investment_return
+                    BEGIN SELECT RAISE(ABORT, 'unavailable publication'); END""")
+            saved = f.program.dispatch(f.request, f.host)
+            self.assertIn('owner_receiving_error', saved)
+            with investment.transaction(f.program.database) as db:
+                db.execute('DROP TRIGGER fail_publication')
+            f.program.returned(f.request, saved)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            row, = f.program.pending_returns()
+            f.program.receive_return(f.request, row['token'])
+            before = search.decide(revision=1, reason='Receive and finish this search.',
+                received=[row['token']], disposition='complete')
+            f.program.dispatch(f.request, f.host)
+            time.sleep(2.5)
+            self.assertEqual(search.status(), before)
+            self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(f.fixture.calls), 1)
+            self.assertEqual(native.call('thread/queue/list', {'threadId': native.thread})['data'], [])
+
+    def test_late_program_return_notifies_without_reopening_completed_search(self):
+        f = self.fixture()
+        search = research_search.Search.create(f.program)
+        search.decide(revision=0, reason='Select original.', requests=[f.request])
+        f.program.dispose(f.work, 'ended', reason='No scientific launch is needed.')
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            search.run(f.request, f.host)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            row, = f.program.pending_returns()
+            f.program.receive_return(f.request, row['token'])
+            before = search.decide(revision=1, reason='Receive closure.',
+                received=[row['token']], disposition='complete')
+            f.program.dispose(f.work, 'answered', reason='A later scoped answer without new work.')
+            f.program.dispatch(f.request, f.host)
+            event = native.until(lambda e: e.get('method') == 'turn/completed')
+            self.assertEqual(event['params']['threadId'], native.thread)
+            late, = f.program.pending_returns()
+            self.assertEqual(late['outcome']['status'], 'answered')
+            self.assertNotEqual(late['token'], row['token'])
+            f.program.receive_return(f.request, late['token'])
+            self.assertEqual(search.status(), before)
+            f.program.dispatch(f.request, f.host)
+            time.sleep(2.5)
+            self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(f.fixture.calls, [])
 
     def test_explicit_retry_notifies_the_same_owner_again_for_identical_failure(self):
         f = self.fixture()

@@ -45,9 +45,10 @@ def record_return(db, request, outcome):
     after that boundary is a new return; cold rereading an unchanged position is
     not. Count substantive returns per original, not global owner decisions or
     polls, so an old acknowledgement cannot receive a later identical failure.
+    A completed Search keeps its final position; Program receives later returns.
     """
     state = retained_position(db)
-    if state is None or request not in state['entries']:
+    if state is None or state['disposition'] == 'complete' or request not in state['entries']:
         return
     entry = state['entries'][request]
     auto_receive = outcome.get('status') in {'research_pending', 'host_active'}
@@ -65,9 +66,13 @@ def record_return(db, request, outcome):
 
 
 def return_committed(db, request, outcome):
-    """Only a matching durable selected position may reach its Search owner."""
+    """Require a matching live Search position; completed Searches stay closed.
+
+    A later Program return still has its own notification and acknowledgement,
+    without creating a decision in the completed Search or reopening it.
+    """
     state = retained_position(db)
-    if state is None or request not in state['entries']:
+    if state is None or state['disposition'] == 'complete' or request not in state['entries']:
         return True
     saved = state['entries'][request]['outcome']
     return saved is not None and research_receiving.return_identity(saved) == research_receiving.return_identity(outcome)

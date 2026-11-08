@@ -4178,8 +4178,8 @@ idle and during notification; EOF terminates the helper even after parent-only
 SIGKILL. Its confinement launcher no longer detaches from the owner's process
 group; backend namespace isolation remains unchanged. An in-flight attempt whose
 acknowledgement is lost remains uncertain.
-A selected Search position and its Program return commit together. Notification
-requires their matching durable position;
+A selected, non-completed Search position and its Program return commit together.
+Notification requires their matching durable position;
 availability of a process lock alone is insufficient. The notifier treats
 request identifiers as data, never paths, and opens its lock relative to the
 selected Program without following directory or lock-file symlinks.
@@ -4197,19 +4197,30 @@ transaction. A retained unpublished receipt takes precedence over Host entry:
 when it is a failure with no product. A committed receipt cannot consume a later
 explicit retry, including after a lost caller reply. Host's scientific context
 and original results remain authoritative for actual research re-entry.
-The returned `owner_receiving_error` describes publication failure separately
-from the retained scientific outcome; `advance` retains these diagnostics by
+The returned `owner_receiving_error` describes publication or notification failure
+separately from the retained scientific outcome; `advance` retains these diagnostics by
 original in `owner_receiving_errors` while progressing other selected entries.
 Repeated cold receiving does not reopen
 an acknowledged Search return merely because a successful launch code is absent.
 For an unstarted original, the return contains its work disposition and decision
 evidence. Mutable related-request and alias-association context remains available
 through `inspect`; it is not a new return and cannot reopen a completed Search.
+A completed Search keeps its final position even if a later Program observation
+changes, such as an `ended` to `answered` annotation or an unavailable original
+artifact. Those later returns remain visible, notifiable and acknowledgeable
+through Program `returns` / `received`, without a new Search decision. Active,
+waiting and paused Searches continue to receive selected observations normally.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
 The trusted Python caller may use `Program.returned(request, saved_outcome)` to
 receive an actual saved original at an explicit adoption boundary. It must not
 invent an outcome or treat an intermediate role report as whole-inquiry return.
+This entry separates Program's own top-level `owner_receiving_error` before
+retention. The saved caller value remains unchanged; nested evidence and all
+other outcome fields retain their meaning. Identity comparison uses the same
+separation for earlier saved observations, preserving their acknowledgement and
+uncertain notification attempt rather than creating a new token. Sending that
+uncertain notice again still requires explicit `notify-returns --retry`.
 An old caller does not acquire this integration merely because its Program has
 been configured. Preserve its job/context/allocation identities and qualify the
 actual owner command on the selected source. Unconfigured programs retain their

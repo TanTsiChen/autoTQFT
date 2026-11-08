@@ -250,6 +250,7 @@ and trusted operator actions remain outside this program's guarantee.
 
     def returned(self, request, outcome, *, notify=False):
         """Adopt an explicitly selected original return, without entering Host."""
+        outcome = research_receiving.original_outcome(outcome)
         original = self.inspect(request).get('original_request')
         if original is None:
             return
@@ -310,7 +311,7 @@ and trusted operator actions remain outside this program's guarantee.
                     pass  # The retained return remains due; raise the Host error.
                 raise
             receipt = research_receiving.retain_return(self, original, outcome)
-        outcome = receipt['outcome']
+        outcome = research_receiving.original_outcome(receipt['outcome'])
         try:
             self._publish_return(request, outcome, receipt=receipt['id'], notify=notify_owner)
         except Exception as exc:

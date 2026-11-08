@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "fullchain-owner-receiving-670",
-  "base_commit": "6dc0a3ff7a82406eedf89911040c1689fdca8bb6",
+  "task": "fullchain-external-investment-626",
+  "base_commit": "0c7dcd9b777608b58e5172b021e4d3f2d4003e03",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -282,6 +282,14 @@
         "Keep #622 open for unresolved preparation and research capability; this is not a new whole-episode or release qualification."
       ],
       "validation": "60 affected tests and common/numerical gates pass; final operator-label change passes 15 moment tests. Two 18-site interacting families pass three interleaved complete-call comparisons at three bond limits. Independent retained H36 comparison on frozen 4aef01a58 exits zero: 260.265 to 49.303 seconds for the same 16 elements, maximum difference 5.689e-14. Per-process peak 5.975 to 7.021 GB; selected estimate 9.486 GB. No original inquiry changed. Two independent reviews of 9bccecfc9 report no actionable defects. Integration with main e0bdd4382 preserves every reviewed numerical source/test/benchmark byte; all 60 affected and ten numerical-gate controls pass on the combined source."
+    },
+    "fullchain_controlled_deployment_626": {
+      "task": "fullchain-external-investment-626",
+      "selected_unit": "Integrate PR649 with current original-return receiving and never-started closure.",
+      "expected_value": "Use the existing owner-selected allocation and retry controls through protected Program dispatch without losing original receiving.",
+      "boundary": "Program forwards existing options; Host owns allocation, retry and closure. Preserve per-original publication ordering, notification identity and closed-original receiving. No scientific method, auth or live-study source change.",
+      "ending_condition": "Combined affected and native controls plus common/full-chain gates pass; publish integrated head for independent review.",
+      "next_decision": "Independent integrated-head review, then controlled useful adoption at a safe new inquiry. #626 remains open."
     }
   }
 }

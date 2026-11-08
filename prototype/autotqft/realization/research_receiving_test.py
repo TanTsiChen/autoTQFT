@@ -557,7 +557,7 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(result['status'], 'delivered')
         self.assertIn('owner_receiving_error', result)
         self.assertEqual(self.notices(), [])
-        self.program.dispatch(self.request, self.host, notify_owner=True)
+        self.program.dispatch(self.request, self.host, notify_owner=True, retry_inference=True)
         self.assertEqual(len(self.notices()), 1)
         self.assertEqual(len(self.fixture.calls), 1)
 
@@ -726,7 +726,8 @@ class ReceivingTest(unittest.TestCase):
                     purpose='Receive an independent finite inquiry '+str(ordinary))['request']
                 self.fixture.accept(request)
                 if ordinary:
-                    def ordinary_episode(root, *, follow=True):
+                    def ordinary_episode(root, *, follow=True, retry_inference=False):
+                        self.assertFalse(retry_inference)
                         f.host.bind_investment(root); f.host.bind_allocation(root)
                         selection = json.loads((root/'episode.json').read_text())
                         inputs = [episodes.research_host.checked_file(r) for r in selection['inputs'].values()]

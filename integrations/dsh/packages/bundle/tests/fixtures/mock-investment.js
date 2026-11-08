@@ -1,12 +1,17 @@
-/** External owner withdrawal during a native role; no scientific claim. */
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+/** Restricted native entry and external owner withdrawal; no scientific claim. */
+import { LlmAdapter, LlmError, ToolCallId } from '@deepseek-ai/dsh-llm'
 import { execFileSync } from 'node:child_process'
 
 class InvestmentMock extends LlmAdapter {
   step = 0
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream() {
+    if (process.env.AUTOTQFT_MOCK_INVESTMENT_UNAVAILABLE === '1') {
+      throw new LlmError('Injected provider unavailability before any investment tool call.', 'SERVER')
+    }
     const steps = [
+      ['bash', { command: 'touch shell-bypass' }],
+      ['read', { resource: `${process.env.AUTOTQFT_MOCK_PROGRAM_ROOT}/investment.sqlite` }],
       ['write', { name: 'checker.txt', text: 'print(3 * 7)' }],
       ['calculate', { code: 'checker.txt', seconds: 5 }],
       ['calculate', { code: 'checker.txt', seconds: 5 }],
@@ -22,7 +27,7 @@ class InvestmentMock extends LlmAdapter {
     const step = this.step++
     if (step >= steps.length) { yield { type: 'finish', reason: { kind: 'stop' } }; return }
     const [verb, args] = steps[step], id = ToolCallId(`investment-${step}`)
-    const name = `autotqft_proposal_check_${verb}`, text = JSON.stringify(args)
+    const name = verb === 'bash' ? verb : `autotqft_proposal_check_${verb}`, text = JSON.stringify(args)
     yield { type: 'block-start', index: 0, blockType: 'tool-call' }
     yield { type: 'tool-call-delta', index: 0, id, name, argumentsDelta: text }
     yield { type: 'block-end', index: 0, block: { type: 'tool-call', id, name, arguments: text } }

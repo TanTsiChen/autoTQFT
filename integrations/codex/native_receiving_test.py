@@ -5,12 +5,18 @@ model replies and scientific roles are scripted; this is not scientific yield
 or real-agent decision qualification.
 """
 import os
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import shlex
 import shutil
+import sys
+import tempfile
 import threading
 import time
 import unittest
 
-from integrations.codex.native_wait_test import control, FINAL
+from integrations.codex.native_wait_test import control, FINAL, response_item
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
 
@@ -22,12 +28,25 @@ class NativeReceivingTest(unittest.TestCase):
         f = receiving.ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
         return f
 
-    @staticmethod
-    def configure(program, thread):
-        # No --resume: queue in this already owned native runtime, without
-        # loading another owner instance or changing model/account settings.
-        program.configure_receiving(command=[shutil.which('codex'), 'queue',
-                                             '--thread', thread, '--message'])
+    @contextmanager
+    def owner(self, f, replies, **options):
+        # A production resumed owner already has its thread ID at bootstrap.
+        # This isolated fresh-thread control supplies that ID through an
+        # external operator-owned file after the native host creates it.
+        with tempfile.TemporaryDirectory(prefix='native-receiver-', dir=Path.cwd().parent) as tmp:
+            root = Path(tmp)
+            thread = root/'thread'
+            helper = root/'queue.py'
+            helper.write_text('import subprocess, sys; from pathlib import Path; '
+                'raise SystemExit(subprocess.call(['+repr(shutil.which('codex'))+
+                ', "queue", "--thread", Path(sys.argv[1]).read_text(), "--message", sys.argv[-1]]))')
+            command = [sys.executable, str(helper), str(thread)]
+            selected = root/'command.json'; selected.write_text(json.dumps(command))
+            f.program.configure_receiving(command=command)
+            with control(replies, wrapped=True, receiving_root=f.program.root,
+                         receiving_command=selected, **options) as native_control:
+                thread.write_text(native_control[0].thread)
+                yield native_control
 
     @staticmethod
     def initial(native):
@@ -37,9 +56,8 @@ class NativeReceivingTest(unittest.TestCase):
 
     def test_ended_owner_receives_check_and_distinct_episode_without_status_nudge(self):
         f = self.fixture()
-        with control([(200, FINAL)]) as (native, calls, _):
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
             self.initial(native)
-            self.configure(f.program, native.thread)
             f.program.dispatch(f.request, f.host)
             event = native.until(lambda e: e.get('method') == 'turn/completed')
             self.assertEqual(event['params']['threadId'], native.thread)
@@ -79,16 +97,18 @@ class NativeReceivingTest(unittest.TestCase):
                         raise TimeoutError('Bounded native control was not released.')
                 return super().__getitem__(index)
 
-        with control(SlowFirst([(200, FINAL), (200, FINAL)])) as (native, calls, _):
+        with self.owner(f, SlowFirst([(200, FINAL), (200, FINAL)])) as (native, calls, _):
             try:
                 native.call('turn/start', {'threadId': native.thread,
                     'input': [{'type': 'text', 'text': 'Active isolated owner control.'}]})
                 self.assertTrue(entered.wait(10))
-                self.configure(f.program, native.thread)
                 result = f.program.dispatch(f.request, f.host)
                 f.program.returned(f.request, result)
                 self.assertEqual(len(calls), 1)
-                self.assertEqual(len(native.call('thread/queue/list', {'threadId': native.thread})['data']), 1)
+                deadline = time.monotonic()+10
+                while not native.call('thread/queue/list', {'threadId': native.thread})['data']:
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.05)
             finally:
                 release.set()
             native.until(lambda e: e.get('method') == 'turn/completed')
@@ -96,6 +116,62 @@ class NativeReceivingTest(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(f.fixture.calls), 1)
             self.assertEqual(len(f.program.pending_returns()), 1)
+
+    def test_actual_confined_background_dispatch_reaches_ended_owner(self):
+        f = self.fixture()
+        # Outside the workspace and system temp directory, so default temporary
+        # write grants cannot accidentally qualify external-host access.
+        with tempfile.TemporaryDirectory(prefix='native-receiving-denied-', dir=Path.cwd().parent) as outside:
+            forbidden = Path(outside)/'host-state'
+            script = f.fixture.root/'confined_dispatch.py'
+            release = f.fixture.root/'release'
+            proof = f.fixture.root/'confined-proof.json'
+            script.write_text('''import json, time
+from pathlib import Path
+from autotqft.realization.research_investment import Program
+from autotqft.realization.research_investment_test import InvestmentTest
+from autotqft.realization.research_host import Host
+try:
+    Path(FORBIDDEN).write_text('must remain denied')
+except PermissionError:
+    Path(PROOF).write_text(json.dumps({'external_state_write': 'denied'}))
+else:
+    raise RuntimeError('Native confinement is not active')
+deadline = time.monotonic()+20
+while not Path(RELEASE).exists():
+    if time.monotonic() >= deadline: raise TimeoutError('Control release absent')
+    time.sleep(.05)
+fixture = InvestmentTest()
+fixture.calls = []
+fixture.host = Host(launch=fixture.launch)
+result = Program(ROOT).dispatch(REQUEST, fixture.host)
+assert result['status'] == 'delivered', result
+'''.replace('FORBIDDEN', repr(str(forbidden))).replace('PROOF', repr(str(proof)))
+                .replace('RELEASE', repr(str(release))).replace('ROOT', repr(str(f.program.root)))
+                .replace('REQUEST', repr(f.request)))
+            source = Path(__file__).resolve().parents[2]
+            command = shlex.join(['env', 'PYTHONPATH='+str(source/'prototype')+os.pathsep+str(source),
+                                  sys.executable, '-B', str(script)])
+            reply = response_item({'type': 'custom_tool_call', 'id': 'fc_confined', 'call_id': 'call_confined',
+                'name': 'exec', 'namespace': 'functions',
+                'input': 'text(await tools.exec_command('+json.dumps({'cmd': command, 'yield_time_ms': 1000})+'));'})
+            with self.owner(f, [(200, reply), (200, FINAL)],
+                         workspace=f.fixture.root, sandbox='workspace-write') as (native, calls, _):
+                self.initial(native)
+                self.assertEqual(json.loads(proof.read_text()), {'external_state_write': 'denied'})
+                self.assertFalse(forbidden.exists())
+                self.assertEqual(f.program.pending_returns(), [])
+                release.touch()
+                native.until(lambda e: e.get('method') == 'turn/completed')
+                row, = f.program.pending_returns()
+                self.assertEqual(row['outcome']['status'], 'delivered')
+                self.assertIsNotNone(row['notified_at'])
+                self.assertIsNone(row['received_at'])
+                self.assertEqual(len(calls), 3)
+                f.program.notify_returns()
+                time.sleep(2.5)
+                self.assertEqual(len(calls), 3)
+                self.assertFalse(forbidden.exists())
 
 
 if __name__ == '__main__':

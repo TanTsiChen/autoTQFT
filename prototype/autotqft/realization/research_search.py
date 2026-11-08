@@ -193,21 +193,10 @@ class Search:
                 if entry['dispatch_intent_at'] is None:
                     entry['dispatch_intent_at'] = time.time()
                     db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
-            try:
-                outcome = self.program.dispatch(original, host, follow=follow, notify_owner=False, **options)
-                self.record(original, outcome)
-            except BaseException:
-                try:
-                    self.program.notify_returns()
-                except Exception:
-                    pass  # Preserve the original caller error and pending return.
-                raise
-            # Publish Search first; a notification failure must not obscure
-            # either the scientific return or an original caller exception.
-            try:
-                self.program.notify_returns()
-            except Exception as exc:
-                return {**self.status(), 'owner_receiving_error': research_invocation.failure_details(exc)}
+            outcome = self.program.dispatch(original, host, follow=follow, notify_owner=False, **options)
+            self.record(original, outcome)
+            # Notification belongs to the external owner host. Release this
+            # original's receiving lock only after publishing its Search state.
             return self.status()
 
     def advance(self, host_for, *, decision=None, follow=False, **options):

@@ -12,6 +12,7 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
+from pathlib import Path
 import select
 import signal
 import socket
@@ -201,6 +202,8 @@ def main(argv=None):
     parser.add_argument('--delay', type=float, default=10)
     parser.add_argument('--max-delay', type=float, default=60)
     parser.add_argument('--timeout', type=float, default=300, help='Upstream socket timeout in seconds.')
+    parser.add_argument('--receiving-root', help='This owner\'s existing Program root; notify from the external host.')
+    parser.add_argument('--receiving-command-json', help='Operator-selected argv JSON, read once before starting the host.')
     parser.add_argument('command', nargs=argparse.REMAINDER, help='-- codex [native arguments]')
     args = parser.parse_args(argv)
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
@@ -208,6 +211,18 @@ def main(argv=None):
         parser.error('Provide a native command and an alphanumeric provider ID.')
     if args.retries < 0:
         parser.error('The native retry count must be nonnegative.')
+    receiver = None
+    if bool(args.receiving_root) != bool(args.receiving_command_json):
+        parser.error('Select both the Program root and an operator-owned notification command file.')
+    if args.receiving_root:
+        # Optional and explicit. Do not import the scientific framework for
+        # ordinary native inference, discover peers or create another Program.
+        from autotqft.realization.research_investment import Program
+        receiver = Program(Path(args.receiving_root).resolve(strict=True))
+        receiving_command = json.loads(Path(args.receiving_command_json).read_text())
+        if (not isinstance(receiving_command, list) or not receiving_command or
+                any(not isinstance(arg, str) or not arg or '\0' in arg for arg in receiving_command)):
+            parser.error('The notification command must be a nonempty argv list.')
     # Only tokens before the native option terminator are configuration. Keep
     # prompt/script operands literal, including ones resembling native flags.
     boundary = command.index('--', 1) if '--' in command[1:] else len(command)
@@ -249,6 +264,11 @@ def main(argv=None):
     launch = [command[0], '--no-daemon', *command[1:boundary], *options, *command[boundary:]]
     try:
         child = subprocess.Popen(launch)
+        receiving = None
+        if receiver is not None:
+            receiving = threading.Thread(target=receive_owner_returns,
+                args=(receiver, receiving_command, server.stopping, server.observe), daemon=True)
+            receiving.start()
         previous = signal.signal(signal.SIGTERM, lambda signum, frame: child.send_signal(signum))
         while True:
             try:
@@ -261,9 +281,32 @@ def main(argv=None):
         if 'previous' in locals():
             signal.signal(signal.SIGTERM, previous)
         server.stopping.set()
+        if 'receiving' in locals() and receiving is not None:
+            receiving.join()
         server.shutdown()
         server.server_close()
         serving.join()
+
+
+def receive_owner_returns(program, command, stopping, observe, interval=1):
+    """Drain one selected owner's returns in its existing external host.
+
+    No inference runs here. Program owns notification identity, uncertainty and
+    acknowledgement; the native host owns queueing and active turns. This loop
+    ends with that host and neither dispatches nor recovers scientific work.
+    """
+    previous = None
+    while not stopping.is_set():
+        try:
+            program.notify_returns(expected_command=command)
+            status = None
+        except Exception as exc:
+            status = type(exc).__name__
+        if status != previous:
+            observe({'status': 'owner_receiving_unavailable' if status else 'owner_receiving_available',
+                     'error': status})
+            previous = status
+        stopping.wait(interval)
 
 
 if __name__ == '__main__':

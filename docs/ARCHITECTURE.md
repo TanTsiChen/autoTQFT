@@ -1174,8 +1174,13 @@ can receive the visible pending obligation directly. Repeated observations of
 the same return coalesce. Notification, acknowledgement and investment decisions
 are separate transitions. The external host retains responsibility for active
 turns, accounts, queueing and process recovery; this integration adds no model
-lifecycle or scientific scheduler. Optional Search publishes its position before
-the notification. See [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+lifecycle or scientific scheduler. Dispatch normally only publishes the return;
+notification executes at the external host's authority boundary, with an
+operator-selected command fixed outside the research workspace. The optional
+native entry drains only its selected Program while the existing host lives.
+It does not execute a different command supplied through mutable Program data.
+Optional Search's original lock prevents notification before its position is
+published. See [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
 for adoption, uncertain delivery and qualification limits.
 
 The optional `realization.research_search` retains continuing-search receiving

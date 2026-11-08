@@ -109,7 +109,8 @@ class Native:
 
 
 @contextmanager
-def control(replies, *, wrapped=False, default_provider=False, global_options=False):
+def control(replies, *, wrapped=False, default_provider=False, global_options=False,
+            receiving_root=None, receiving_command=None, workspace=None, sandbox='read-only'):
     calls = []
 
     class Provider(BaseHTTPRequestHandler):
@@ -159,10 +160,12 @@ def control(replies, *, wrapped=False, default_provider=False, global_options=Fa
         if wrapped:
             command = [sys.executable, str(Path(__file__).with_name('inference_wait.py')),
                        '--upstream', url, '--provider', 'openai' if default_provider else 'autotqft_control', '--delay', '.1',
-                       '--max-delay', '.2', '--retries', '2', '--', *command]
+                       '--max-delay', '.2', '--retries', '2',
+                       *(['--receiving-root', str(receiving_root), '--receiving-command-json', str(receiving_command)]
+                         if receiving_root else []), '--', *command]
         native = Native(command, tmp)
         try:
-            native.start(tmp)
+            native.start(workspace or tmp, sandbox=sandbox)
             yield native, calls, events
         finally:
             native.close()

@@ -5,6 +5,7 @@ operator command may queue attention in the owner's existing host. Queueing is
 not acknowledgement, a scientific decision, or authority to start more work.
 """
 import hashlib
+from contextlib import nullcontext
 import json
 import shlex
 import subprocess
@@ -135,7 +136,7 @@ def attention(program, row):
         'No other-owner progress scan is needed.')
 
 
-def notify(program, *, retry=False):
+def notify(program, *, retry=False, expected_command=None):
     """Queue each pending return once, without waiting for inference.
 
     Commit attempted_at before the external call. After a lost acknowledgement,
@@ -151,28 +152,45 @@ def notify(program, *, retry=False):
         if lock is None:
             return pending(program)
         for row in pending(program):
-            with investment.transaction(program.database) as db:
-                current = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
-                                     (row['request'],)).fetchone()
-                if current['ordinal'] != row['ordinal']:
-                    continue
-                if current['received_at'] is not None or current['notified_at'] is not None:
-                    continue
-                command = json.loads(current['command'])
-                if command is None or (current['attempted_at'] is not None and not retry):
-                    continue
-                db.execute('UPDATE investment_return SET attempted_at=?,notification_error=NULL WHERE ordinal=?',
-                           (time.time(), row['ordinal']))
-            error = None
-            try:
-                result = subprocess.run([*command, attention(program, row)],
-                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                    timeout=30, text=True)
-                if result.returncode:
-                    error = f'Receiver command exited {result.returncode}: {result.stderr[-4000:]}'
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                error = f'{type(exc).__name__}: {exc}'
-            with investment.transaction(program.database) as db:
-                db.execute('UPDATE investment_return SET notified_at=?,notification_error=? WHERE ordinal=?',
-                           (time.time() if error is None else None, error, row['ordinal']))
+            # Search publishes Program's return before its own position. A
+            # separate host must wait for that existing per-original boundary.
+            search_root = program.root / 'search-receiving' / row['request']
+            boundary = research_invocation.exclusive(search_root) if search_root.exists() else nullcontext(True)
+            with boundary as search_lock:
+                if search_lock is not None:
+                    notify_one(program, row, retry=retry, expected_command=expected_command)
     return pending(program)
+
+
+def notify_one(program, row, *, retry, expected_command):
+    """Called under the owner notification and selected original locks."""
+    with investment.transaction(program.database) as db:
+        current = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
+                             (row['request'],)).fetchone()
+        if current['ordinal'] != row['ordinal']:
+            return
+        if current['received_at'] is not None or current['notified_at'] is not None:
+            return
+        command = json.loads(current['command'])
+        if command is None or (current['attempted_at'] is not None and not retry):
+            return
+        if expected_command is not None and command != expected_command:
+            db.execute('UPDATE investment_return SET notification_error=? WHERE ordinal=?',
+                       ('Receiver command differs from the external host selection.', row['ordinal']))
+            return
+        if expected_command is not None:
+            command = expected_command  # Execute the host's pinned argv, never mutable research configuration.
+        db.execute('UPDATE investment_return SET attempted_at=?,notification_error=NULL WHERE ordinal=?',
+                   (time.time(), row['ordinal']))
+    error = None
+    try:
+        result = subprocess.run([*command, attention(program, row)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30, text=True)
+        if result.returncode:
+            error = f'Receiver command exited {result.returncode}: {result.stderr[-4000:]}'
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        error = f'{type(exc).__name__}: {exc}'
+    with investment.transaction(program.database) as db:
+        db.execute('UPDATE investment_return SET notified_at=?,notification_error=? WHERE ordinal=?',
+                   (time.time() if error is None else None, error, row['ordinal']))

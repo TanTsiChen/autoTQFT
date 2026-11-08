@@ -16,7 +16,11 @@ existing protected Program database. Explicit receiver configuration selects
 human receiving or a local executable argv. Program.dispatch publishes after
 the selected inquiry returns, including actionable operational failures. Quiet
 pending work and internal role transitions do not notify the outer owner.
-Optional Search saves its returned position before notifying through Program.
+Dispatch normally only publishes; an explicitly trusted caller may notify
+separately. The existing external native adapter drains its selected Program
+using a command read once from operator configuration. Mutable Program data
+cannot select a different external command. Optional Search's original lock
+prevents the external receiver from notifying before Search saves its position.
 
 The command receives one compact attention argument identifying the original,
 return token and existing read/acknowledge commands. It may use the external
@@ -39,7 +43,7 @@ receiver does not redirect commands already associated with retained returns.
 
 Qualification
 
-63 Program, Search and receiving tests pass, including 16 receiving controls:
+The original 63 Program, Search and receiving tests covered:
 normal delivery; human/withdrawn receiving; concurrent repeats and cold reads;
 same-original aliases; receiver reconfiguration; quiet remote-access waiting;
 allocation/episode/retry preservation; failed return publication; uncertain and
@@ -48,7 +52,8 @@ Search publication ordering and notification-storage failure preservation; direc
 episode paths. Role responses are scripted. No scientific correctness or
 scientific decision quality follows from these controls.
 
-Two opt-in installed-native tests pass. An unmodified native CLI queues a
+The original two opt-in installed-native tests exercised an unconfined caller.
+An unmodified native CLI queues a
 proposal-check return and a distinct numerical-episode feedback return to the
 same idle original thread, without another user status request. Cold re-entry
 does not add another native turn or role launch. With an active owner, one
@@ -65,7 +70,8 @@ Commands:
   AUTOTQFT_NATIVE_CONTROL=1 PYTHONPATH=prototype:. python -B -m unittest \
     integrations.codex.native_receiving_test
 
-The common/full-chain gate passes. Independent review remains pending.
+Those original controls and gate passed. Independent repaired-head review
+remains pending.
 The installed-native controls used native CLI 0.166.0. Native controls are opt-in and do not run in the
 ordinary hook. The focused receiving suite joins the existing full-chain gate.
 
@@ -91,3 +97,39 @@ remain to be established on the adopted source. This report does not close
 #670, #626 or #644. #671's shared task-scope correction is separate. Numerical
 methods, physical acceptance thresholds and first-release obligations are
 unchanged. No H47 size escalation or new numerical-private test is introduced.
+
+Confined-caller correction — 2026-11-08
+
+Actual deployment exposed an authority mismatch: a completed original tried
+to execute the native queue command inside its caller's workspace sandbox.
+The native CLI could not initialize its external session database. Program
+retained the product and failed notification, but the owner was not awakened.
+The earlier unconfined queue tests did not qualify this path. A later actual
+finite-geometry delivery similarly waited more than seven hours before manual
+receiving. These manual reminders are containment, not automatic adoption.
+
+The correction separates return publication from external notification. The
+native adapter uses its existing lifetime and an explicitly selected Program,
+not another daemon. It pins the operator's argv before starting the native
+host and refuses a different retained command. Scientific roles receive no
+account or session-storage grant. Human receiving and explicit trusted commands
+remain supported without the optional adapter. Search notification also waits
+for the original publication lock; a new concurrent poll cannot observe an
+unpublished Search position.
+
+All 77 affected Program/Search/receiving and inference-adapter tests pass,
+including adverse retained-command substitution. Three installed-native
+controls pass; the full-chain gate also passes. The new E2E executes an actual confined background command which
+dispatches a proposal-check, ends the original owner's turn, then publishes a
+valid Worker delivery. The external adapter queues that return into the same
+owner automatically. The confined command proves that writing outside its
+grant remains denied. Repeated observation adds no turn or scientific launch.
+The distinct episode and active-owner controls use the same external adapter.
+Model responses and scientific Worker outputs are scripted; this qualifies the
+runtime boundary, not autonomous scientific adoption or throughput.
+
+Current live callers keep their frozen sources. Reconcile any already failed
+notification against its original queue/context before explicit retry. The
+repair does not erase those attempts, renew research, restart remote jobs, or
+claim nine-line deployment. #670 stays open for independent review and actual
+useful adoption; the separate account-selection defect is tracked in #674.

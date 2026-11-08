@@ -4080,7 +4080,8 @@ original returns through this shared boundary. Construction/check products,
 category-bound episode feedback and ordinary physical comparison returns use
 the same path. Internal role transitions and quiet pending work do not notify
 the outer owner. The caller still follows original jobs through the existing
-Host; this is not a remote push service or another polling loop.
+Host. Publication does not require native session-storage access. Notification
+is an external-host responsibility; it does not observe remote jobs again.
 
 ```sh
 # Explicit human receiving:
@@ -4129,6 +4130,31 @@ blindly repeat an uncertain notification or scientific calculation. Inspect the
 original native queue/context before explicitly using `notify-returns --retry`.
 `notify-returns` without `--retry` sends only previously unattempted notifications.
 Neither command performs inference itself or grants new scientific work.
+
+Ordinary `dispatch` and `returned` calls only publish. An explicitly trusted,
+unconfined caller may call `notify_returns()` separately or select
+`notify_owner=True` on dispatch. Do not enable that option inside a research
+sandbox or grant native account/session storage to make it work. The existing
+external native adapter can drain one selected Program without model polling:
+
+```sh
+python integrations/codex/inference_wait.py \
+  --upstream "$AUTOTQFT_INFERENCE_BASE_URL" \
+  --receiving-root "$control_dir" \
+  --receiving-command-json "$receiver_argv_file" \
+  -- codex resume "$original_thread_id"
+```
+
+Keep the operator-selected command file, executable and any script operands
+outside the research workspace's writable grants. The adapter reads the argv
+once before starting the native host and only executes matching retained
+receivers. Changing Program data cannot select another external command or
+destination. A mismatch remains visible without an execution attempt. The
+external caller may also use `notify_returns(expected_command=operator_argv)`
+from its existing lifecycle; a second host wrapper is unnecessary. The optional
+native drain checks only this Program once per second, stops with the host,
+preserves uncertain attempts, and waits for Search's original receiving lock.
+It neither scans peers nor drives scientific decisions or review timers.
 
 Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
 The trusted Python caller may use `Program.returned(request, saved_outcome)` to

@@ -248,8 +248,8 @@ and trusted operator actions remain outside this program's guarantee.
     def configure_receiving(self, *, command=None):
         research_receiving.configure(self, command)
 
-    def returned(self, request, outcome, *, notify=True):
-        """Publish an actual original return to the explicitly selected receiver."""
+    def returned(self, request, outcome, *, notify=False):
+        """Publish a return; only an explicitly trusted caller runs the receiver."""
         research_receiving.publish(self, request, outcome)
         if notify:
             self.notify_returns()
@@ -260,10 +260,10 @@ and trusted operator actions remain outside this program's guarantee.
     def receive_return(self, request, token):
         research_receiving.received(self, request, token)
 
-    def notify_returns(self, *, retry=False):
-        return research_receiving.notify(self, retry=retry)
+    def notify_returns(self, *, retry=False, expected_command=None):
+        return research_receiving.notify(self, retry=retry, expected_command=expected_command)
 
-    def dispatch(self, request, host, *, follow=True, notify_owner=True):
+    def dispatch(self, request, host, *, follow=True, notify_owner=False):
         try:
             outcome = self._dispatch(request, host, follow=follow)
         except Exception as exc:

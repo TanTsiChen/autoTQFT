@@ -39,7 +39,13 @@ def retained_position(db):
 
 
 def record_return(db, request, outcome):
-    """Join a selected Search position to Program's original return commit."""
+    """Commit a selected observation and return its new receiving token, if any.
+
+    Explicit reselection makes the original ready again. An identical failure
+    after that boundary is a new return; cold rereading an unchanged position is
+    not. Count substantive returns per original, not global owner decisions or
+    polls, so an old acknowledgement cannot receive a later identical failure.
+    """
     state = retained_position(db)
     if state is None or request not in state['entries']:
         return
@@ -48,10 +54,14 @@ def record_return(db, request, outcome):
     if (entry['outcome'] is not None and entry['ready'] == auto_receive and
             research_receiving.return_identity(entry['outcome']) == research_receiving.return_identity(outcome)):
         return
-    entry.update(outcome=outcome, ready=auto_receive,
-                 review=None if auto_receive else hashlib.sha256(
-                     (request + encoded(outcome)).encode()).hexdigest())
+    token = None
+    if not auto_receive:
+        entry['return_serial'] = entry.get('return_serial', 0) + 1
+        token = hashlib.sha256(encoded([request, entry['return_serial'],
+            research_receiving.return_identity(outcome)]).encode()).hexdigest()
+    entry.update(outcome=outcome, ready=auto_receive, review=token)
     db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
+    return token
 
 
 def return_committed(db, request, outcome):

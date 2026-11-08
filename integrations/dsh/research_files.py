@@ -37,52 +37,18 @@ class RemoteControlUnavailable(RuntimeError):
     """No complete reply from the file owner; remote effects remain unknown."""
 
 
-class Files:
+class FileGrants:
+    """File access and command confinement, independent of an execution pool.
+
+    Files adds local/PBS job operations. Other host-owned file consumers use
+    this same namespace builder without acquiring submission configuration.
+    """
     def __init__(self, config):
-        from autotqft.execution.grants import time_allocation
-        from autotqft.execution import investment
-        self.time_allocation = time_allocation(config.get('time_allocation'))
         self.workspace = Path(config['workspace']).resolve(strict=True)
         # Grants are locations, not lifetime dependencies of every tool call.
         # Reads check the requested original; execution checks its pool/runtime.
         self.reads = [Path(p).resolve() for p in config['read_paths']]
         self.python = Path(config['python']).absolute()
-        self.pbs = config.get('pbs')
-        if self.pbs is not None and 'pool' in config:
-            raise ValueError('Select either a local pool or an explicit PBS profile.')
-        self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
-        # This local canonical path checks grant separation. PBS job identities
-        # use the configured owner-side root, including its unresolved aliases.
-        # All destinations share this file owner, runtime and PBS control site.
-        # C owns observation and placement for direct and hosted callers alike.
-        destinations = config.get('pbs_destinations', {})
-        if self.pbs is None and (destinations or config.get('pbs_observer')):
-            raise ValueError('PBS destinations require a selected PBS profile.')
-        if self.pbs is not None:
-            if (not isinstance(destinations, dict) or 'default' in destinations or
-                    any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', k)
-                        or not isinstance(v, dict)
-                        for k, v in destinations.items())):
-                raise ValueError('Use named authorized PBS hosts; default is the selected profile.')
-            # Read legacy host grants for original-job access. A legacy text
-            # probe cannot qualify a fresh submission; the common profile now
-            # owns structured, compute-origin observations.
-            if destinations:
-                if set(destinations) & set(self.pbs.get('destinations', {})):
-                    raise ValueError('Declare each destination once in the common PBS profile.')
-                self.pbs = dict(self.pbs, destinations={**self.pbs.get('destinations', {}), **destinations})
-            cluster = self.pbs_cluster()
-            self.pbs_hosts = {key: node['compute_host'].lower().split('.')[0]
-                              for key, node in cluster.destinations.items()}
-            for node in cluster.destinations.values():
-                if node.get('observer'):
-                    # C accepts one observer program with no configured operands.
-                    # Check every alias/ancestor and pin the canonical program
-                    # into both observation and retained startup. Missing retired
-                    # observers must not prevent reading or reusing originals.
-                    path = operator_path(node['observer'][0], self.workspace, strict=False)
-                    node['observer'] = [str(path)]
-            self.pbs = dict(self.pbs, destinations=cluster.destinations)
         # Bind the operator's launcher before C or DSH changes cwd. A missing
         # selection stays absent; execution may not discover a workspace copy.
         launcher = config.get('bubblewrap', 'bwrap')
@@ -90,14 +56,9 @@ class Files:
             launcher = shutil.which(launcher)
         self.bubblewrap = None if launcher is None else str(Path(launcher).resolve())
         self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
-        self.environment = dict(config.get('environment', {}))
-        investment.require_private(config.get('investment'), workspace=self.workspace,
-                                   reads=self.reads, runtime=self.runtime)
-        self.investment = investment.selection(config.get('investment'))
-        self.review_seconds = config.get('review_interval_seconds', 300)
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
-               for p in [*self.reads, *self.runtime, self.pool]):
-            raise ValueError('Research workspace must be separate from inputs, runtime and execution pool.')
+               for p in [*self.reads, *self.runtime]):
+            raise ValueError('Research workspace must be separate from inputs and runtime.')
 
     def path(self, name, *, write=False):
         path = (self.workspace / name).resolve(strict=not write)
@@ -238,7 +199,7 @@ class Files:
         """
         reads, aliases, traversed = self.command_reads(read_paths)
         if sys.platform == 'linux':
-            if self.pbs is None:
+            if getattr(self, 'pbs', None) is None:
                 from autotqft.execution.local import THREAD_ENV
             else:
                 from autotqft.execution.pbs import THREAD_ENV
@@ -289,6 +250,58 @@ class Files:
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)],
                     self.workspace)
         return ['/usr/bin/sandbox-exec', '-p', self.profile(reads), str(self.python), '-B', str(source)]
+
+
+class Files(FileGrants):
+    def __init__(self, config):
+        from autotqft.execution.grants import time_allocation
+        from autotqft.execution import investment
+        self.time_allocation = time_allocation(config.get('time_allocation'))
+        super().__init__(config)
+        self.pbs = config.get('pbs')
+        if self.pbs is not None and 'pool' in config:
+            raise ValueError('Select either a local pool or an explicit PBS profile.')
+        self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
+        # This local canonical path checks grant separation. PBS job identities
+        # use the configured owner-side root, including its unresolved aliases.
+        # All destinations share this file owner, runtime and PBS control site.
+        # C owns observation and placement for direct and hosted callers alike.
+        destinations = config.get('pbs_destinations', {})
+        if self.pbs is None and (destinations or config.get('pbs_observer')):
+            raise ValueError('PBS destinations require a selected PBS profile.')
+        if self.pbs is not None:
+            if (not isinstance(destinations, dict) or 'default' in destinations or
+                    any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', k)
+                        or not isinstance(v, dict)
+                        for k, v in destinations.items())):
+                raise ValueError('Use named authorized PBS hosts; default is the selected profile.')
+            # Read legacy host grants for original-job access. A legacy text
+            # probe cannot qualify a fresh submission; the common profile now
+            # owns structured, compute-origin observations.
+            if destinations:
+                if set(destinations) & set(self.pbs.get('destinations', {})):
+                    raise ValueError('Declare each destination once in the common PBS profile.')
+                self.pbs = dict(self.pbs, destinations={**self.pbs.get('destinations', {}), **destinations})
+            cluster = self.pbs_cluster()
+            self.pbs_hosts = {key: node['compute_host'].lower().split('.')[0]
+                              for key, node in cluster.destinations.items()}
+            for node in cluster.destinations.values():
+                if node.get('observer'):
+                    # C accepts one observer program with no configured operands.
+                    # Check every alias/ancestor and pin the canonical program
+                    # into both observation and retained startup. Missing retired
+                    # observers must not prevent reading or reusing originals.
+                    path = operator_path(node['observer'][0], self.workspace, strict=False)
+                    node['observer'] = [str(path)]
+            self.pbs = dict(self.pbs, destinations=cluster.destinations)
+        self.environment = dict(config.get('environment', {}))
+        investment.require_private(config.get('investment'), workspace=self.workspace,
+                                   reads=self.reads, runtime=self.runtime)
+        self.investment = investment.selection(config.get('investment'))
+        self.review_seconds = config.get('review_interval_seconds', 300)
+        if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
+               for p in [self.pool]):
+            raise ValueError('Research workspace must be separate from inputs, runtime and execution pool.')
 
     def _original(self, name, *, submitting=False):
         """Resolve a workspace label or a returned original execution name.

@@ -85,18 +85,25 @@ def publish(program, request, outcome):
         # Program and optional Search share this database. Publish both positions
         # together, or neither: a failed commit leaves original-only re-entry due.
         from autotqft.realization import research_search
-        research_search.record_return(db, original, value)
-        if outcome.get('status') in QUIET or db.execute(
+        search_token = research_search.record_return(db, original, value)
+        if db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_receiver'").fetchone() is None:
             return
         latest = db.execute('SELECT ordinal,outcome FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
                             (original,)).fetchone()
-        if latest is not None and return_identity(json.loads(latest['outcome'])) == return_identity(value):
-            return
+        if latest is not None:
+            previous = json.loads(latest['outcome'])
+            if (search_token is None and return_identity(previous) == return_identity(value) or
+                    previous.get('status') in QUIET and outcome.get('status') in QUIET):
+                return
+        # A quiet transition is retained once, without attention. Otherwise a
+        # standalone Program would forget progress and suppress the same failure
+        # on return. Poll changes within quiet work do not grow this outbox.
         # A return changing away and back is a new observation; repeated reads
         # of the same current outcome are not. Tokens identify returns, not
         # scientific products or proof validity.
-        token = hashlib.sha256((raw+'\0'+str(0 if latest is None else latest['ordinal'])).encode()).hexdigest()
+        token = search_token or hashlib.sha256(
+            (raw+'\0'+str(0 if latest is None else latest['ordinal'])).encode()).hexdigest()
         command = db.execute('SELECT command FROM investment_receiver WHERE id=1').fetchone()['command']
         db.execute('''INSERT INTO investment_return
             (request,token,outcome,command,returned_at) VALUES (?,?,?,?,?)''',
@@ -112,7 +119,7 @@ def pending(program):
             AND ordinal=(SELECT MAX(ordinal) FROM investment_return WHERE request=r.request)
             ORDER BY ordinal''').fetchall()
     return [{k: json.loads(v) if k == 'outcome' else v for k, v in dict(row).items()
-             if k != 'command'} for row in rows]
+             if k != 'command'} for row in rows if json.loads(row['outcome']).get('status') not in QUIET]
 
 
 def received(program, request, token):
@@ -148,7 +155,7 @@ def attention(program, row):
         'No other-owner progress scan is needed.')
 
 
-def notify(program, *, retry=False, expected_command=None):
+def notify(program, *, retry=False, expected_command=None, deliver=None):
     """Queue each pending return once, without waiting for inference.
 
     Commit attempted_at before the external call. After a lost acknowledgement,
@@ -174,11 +181,12 @@ def notify(program, *, retry=False, expected_command=None):
                     db.execute('UPDATE investment_return SET notification_error=? WHERE ordinal=?',
                                (str(exc), row['ordinal']))
                 continue
-            notify_one(program, row, retry=retry, expected_command=expected_command)
+            notify_one(program, row, retry=retry, expected_command=expected_command,
+                       deliver=deliver or send_notice)
     return pending(program)
 
 
-def notify_one(program, row, *, retry, expected_command):
+def notify_one(program, row, *, retry, expected_command, deliver):
     """Called under the selected Program's notification lock."""
     with investment.transaction(program.database) as db:
         current = db.execute('SELECT * FROM investment_return WHERE request=? ORDER BY ordinal DESC LIMIT 1',
@@ -201,15 +209,19 @@ def notify_one(program, row, *, retry, expected_command):
             command = expected_command  # Execute the host's pinned argv, never mutable research configuration.
         db.execute('UPDATE investment_return SET attempted_at=?,notification_error=NULL WHERE ordinal=?',
                    (time.time(), row['ordinal']))
-    error = None
-    try:
-        result = subprocess.run([*command, attention(program, row)],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-            timeout=30, text=True)
-        if result.returncode:
-            error = f'Receiver command exited {result.returncode}: {result.stderr[-4000:]}'
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        error = f'{type(exc).__name__}: {exc}'
+    error = deliver(command, attention(program, row))
     with investment.transaction(program.database) as db:
         db.execute('UPDATE investment_return SET notified_at=?,notification_error=? WHERE ordinal=?',
                    (time.time() if error is None else None, error, row['ordinal']))
+
+
+def send_notice(command, message):
+    """Run an operator-selected receiver; success is not owner acknowledgement."""
+    try:
+        result = subprocess.run([*command, message],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30, text=True)
+        if result.returncode:
+            return f'Receiver command exited {result.returncode}: {result.stderr[-4000:]}'
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f'{type(exc).__name__}: {exc}'

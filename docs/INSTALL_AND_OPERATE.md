@@ -4114,6 +4114,11 @@ Superseded returns remain historical; an old token cannot acknowledge a new
 return. Acknowledgement does not dispose or renew investment. The owner still
 records its scientific decision through Program and separately enters any newly
 accepted inquiry. Withdrawn investment preserves original receiving.
+After an explicit Search reselection, another identical failure has a new token
+in both Search and Program. Without reselection, cold reads of the acknowledged
+result remain coalesced. Quiet progress followed by the same failure also creates
+a new return, including for a Program without Search; quiet observations do not
+notify, and consecutive quiet polls do not grow the notification history.
 
 `returned_at` records the caller-return publication, not remote compute
 completion. `attempted_at`, `notified_at` and `received_at` distinguish notification
@@ -4149,11 +4154,24 @@ Keep the operator-selected command file, executable and any script operands
 outside the research workspace's writable grants. The adapter reads the argv
 once before starting the native host and only executes matching retained
 receivers. Changing Program data cannot select another external command or
-destination. A mismatch remains visible without an execution attempt. The
-external caller may also use `notify_returns(expected_command=operator_argv)`
-from its existing lifecycle; a second host wrapper is unnecessary. The optional
-native drain checks only this Program once per second, stops with the host,
-and preserves uncertain attempts. A selected Search position and its Program
+destination. A mismatch remains visible without an execution attempt.
+Command pinning alone is not database confinement. The native adapter opens no
+Program database externally: its persistent file-confined child performs all
+Program reads and updates, while the parent only invokes the fixed command.
+The child reuses the file owner's `FileGrants` boundary, with no execution pool
+or job submission. It requires the qualified local file backend (macOS sandbox
+or Linux bubblewrap), the selected Python environment and trusted source outside
+the writable Program root. A missing backend remains unavailable; it never
+falls back to unrestricted database access. Root/database replacement or a
+database alias is refused. Filesystem confinement covers substitutions after
+identity checks, SQLite sidecars, and writes after the notification command.
+Restoring the original restores access; an attempted notification without a
+retained receipt remains uncertain and is not automatically sent again.
+Direct `notify_returns(...)` remains an explicitly trusted operator API; its
+`expected_command` argument alone does not make mutable paths safe to access
+with broader filesystem authority.
+The optional native drain checks only this Program once per second, stops with
+the host, and preserves uncertain attempts. A selected Search position and its Program
 return commit together. Notification requires their matching durable position;
 availability of a process lock alone is insufficient. The notifier treats
 request identifiers as data, never paths, and opens its lock relative to the

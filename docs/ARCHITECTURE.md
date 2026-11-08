@@ -1178,7 +1178,15 @@ lifecycle or scientific scheduler. Dispatch normally only publishes the return;
 notification executes at the external host's authority boundary, with an
 operator-selected command fixed outside the research workspace. The optional
 native entry drains only its selected Program while the existing host lives.
-It does not execute a different command supplied through mutable Program data.
+It uses the file owner's existing `FileGrants` namespace builder for database
+access, independently of execution-pool configuration. A persistent confined
+child reads and updates that Program; the external adapter only executes its
+fixed notification command and returns the result. This also confines SQLite
+sidecars and receipt/error updates when paths change during a notification.
+No Program database is opened by the external adapter. The selected root and
+regular, singly linked database identities are retained; replacement makes
+receiving unavailable until the original is restored. The adapter does not
+execute a different command supplied through mutable Program data.
 Program's original dispatch lock orders Host observation through return
 publication; different originals remain independent. The return and any selected
 Search position commit in one database transaction. The notifier checks that
@@ -1186,6 +1194,13 @@ durable position, accepts only original identifiers, and confines lock opens to
 the selected Program without following symlinks. See
 [owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
 for adoption, uncertain delivery and qualification limits.
+
+Return identity distinguishes an explicitly reselected inquiry from cold
+observation of its previous result. A substantive Search return has a
+per-original serial and a token shared with Program receiving; acknowledgement
+of an earlier identical failure cannot receive a later one. A standalone
+Program also retains quiet progress before a recurring failure, without
+notifying on quiet work or retaining every poll as an attention event.
 
 The optional `realization.research_search` retains continuing-search receiving
 in that same protected Program: explicit selected originals, their returns and

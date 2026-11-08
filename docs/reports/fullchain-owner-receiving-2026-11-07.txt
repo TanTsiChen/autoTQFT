@@ -199,6 +199,78 @@ real. No new ED/DMRG, real-provider scientific campaign or live research adoptio
 is claimed. Independent review of the repaired head remains pending; #670 stays
 open for that review and useful actual adoption.
 
+Database authority and recurring-return correction — 2026-11-08
+
+Independent reports on 92dbec4c3 found two remaining defects. Both were
+independently reproduced before this correction:
+
+- The external notifier reopened a mutable database pathname at every
+  transaction. Pinning its command and confining locks did not confine those
+  database accesses. A confined native owner could install a database symlink;
+  its direct outside write was denied, but the notifier then wrote the other
+  Program's attempted_at and notified_at. This was an actual installed-native
+  control using disposable databases and zero scientific launches, not an
+  arbitrary-command-execution claim.
+- Receiving compared payload content rather than return occurrence. After an
+  acknowledged failure and explicit original reselection, an identical failure
+  left a Search review without a Program notification. Quiet progress was not
+  necessary. The same omission also lost failure-after-progress receiving in
+  a standalone Program without Search.
+
+Repair boundary and implementation:
+
+- The native adapter no longer opens any Program database. Database access
+  runs in a persistent child using the existing file-owner confinement. The
+  external parent executes only its fixed notification command and returns
+  that command's result. Database reads, receipt/error updates and SQLite
+  sidecars share the Program write grant, including during path substitution.
+- FileGrants contains the existing file operations and namespace builder;
+  Files adds the unchanged local/PBS execution responsibilities. The notifier
+  requires no dummy execution pool and adds no submission or scheduler policy.
+  The selected root and singly linked regular database identities are checked;
+  replacement remains unavailable until the original is restored. The
+  confinement boundary, not a check-then-open assumption, limits actual writes.
+- Search counts substantive returns per original. Its return token is shared
+  with Program receiving, so explicit reselection followed by an identical
+  failure creates a fresh obligation and old tokens cannot acknowledge it.
+  Cold observations and unrelated owner decisions remain coalesced.
+- Program retains one quiet transition without notifying; changing polls
+  within that quiet interval do not grow its notification history. This also
+  preserves failure-after-progress receiving for callers without Search.
+  Program/Search publication remains one transaction, with existing per-original
+  observation ordering, original recovery and uncertain-notification handling.
+
+Final implementation-side validation:
+
+- 122 affected Program/Search/receiving/invocation/inference-adapter tests pass.
+  The two added regression methods discriminate unchanged 92dbec4c3 in three
+  cases: explicit retry with and without pending progress, and a standalone
+  Program's recurring failure. Each baseline has zero pending Program returns
+  where a new return is required. Old-token, cold-observation, original-job and
+  notification-uncertainty controls pass on the repair.
+- All seven installed-native suite controls pass. They cover the previous
+  ended/active/confined caller paths, two identical-failure retries in the same
+  owner, pre-open database aliases, a confined owner's database substitution,
+  and substitution after attempted_at commits but before the notification
+  receipt update. The outside Program's records remain unchanged. Restoration
+  permits original receiving; an uncertain delivered notice is not resent.
+- File/PBS suites pass 160 tests; five controls are skipped on this host: four
+  require native Linux facilities and one needs the optional Julia environment.
+  File-grant construction, selected reads and existing local/PBS callers remain
+  covered. The new native receiving path is qualified on macOS; Linux native
+  receiving is not claimed from command-construction tests.
+- The full-chain gate passes all 157 selected tests. The first combined command
+  omitted the Files suites' module directory from PYTHONPATH: its 122 other
+  tests passed and the two import failures were setup failures. Re-running those
+  Files suites with their required path gives the results above.
+
+Native runtime, filesystem confinement and queueing are real; model replies and
+scientific-role products are scripted. These results qualify receiving and
+recovery, not scientific inference quality, search yield or deployment to live
+research. No numerical-private task, remote job, model, investment or original
+scientific context is migrated. Independent repaired-head review and useful
+safe-boundary adoption remain open under #670.
+
 Final caller review also preserves per-original publication diagnostics from
 Search.advance while independent selected entries continue. Its additional
 control recovers the first original without replay and retains both outcomes.

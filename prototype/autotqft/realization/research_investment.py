@@ -260,8 +260,9 @@ and trusted operator actions remain outside this program's guarantee.
     def receive_return(self, request, token):
         research_receiving.received(self, request, token)
 
-    def notify_returns(self, *, retry=False, expected_command=None):
-        return research_receiving.notify(self, retry=retry, expected_command=expected_command)
+    def notify_returns(self, *, retry=False, expected_command=None, deliver=None):
+        return research_receiving.notify(self, retry=retry,
+            expected_command=expected_command, deliver=deliver)
 
     def dispatch(self, request, host, *, follow=True, notify_owner=False):
         selected = self.inspect(request)

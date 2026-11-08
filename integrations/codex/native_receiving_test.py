@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 from integrations.codex.native_wait_test import control, FINAL, response_item
 from autotqft.realization import research_receiving_test as receiving
@@ -117,6 +118,151 @@ class NativeReceivingTest(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(f.fixture.calls), 1)
             self.assertEqual(len(f.program.pending_returns()), 1)
+
+    def test_explicit_retry_notifies_the_same_owner_again_for_identical_failure(self):
+        f = self.fixture()
+        search = research_search.Search.create(f.program)
+        search.decide(revision=0, reason='Select the original inquiry.', requests=[f.request])
+        failure = {'status': 'stage_incomplete', 'error_type': 'OSError',
+                   'error_message': 'Repeated isolated observation failure.'}
+        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+            self.initial(native)
+            for attempt in range(3):
+                if attempt:
+                    search.decide(revision=position['revision'],
+                        received=[position['returns'][0]['return']], requests=[f.request],
+                        reason='Explicitly retry this original observation.')
+                if attempt == 2:
+                    with patch.object(f.program, '_dispatch', return_value={'status': 'research_pending'}):
+                        search.run(f.request, f.host, follow=False)
+                    self.assertEqual(f.program.pending_returns(), [])
+                with patch.object(f.program, '_dispatch', return_value=failure):
+                    position = search.run(f.request, f.host)
+                native.until(lambda e: e.get('method') == 'turn/completed')
+                row, = f.program.pending_returns()
+                self.assertEqual(row['token'], position['returns'][0]['return'])
+                self.assertEqual(len(calls), attempt+2)
+                f.program.receive_return(f.request, row['token'])
+            self.assertEqual(f.fixture.calls, [])
+
+    def test_external_selection_refuses_database_aliases_before_sqlite_access(self):
+        from integrations.codex.inference_wait import receiving_selection
+        f = self.fixture()
+        retained = f.program.root/'original.sqlite'
+        original = receiving_selection(f.program.root)
+        f.program.database.rename(retained)
+        for hard in (False, True):
+            with self.subTest(hard_link=hard):
+                if hard:
+                    f.program.database.hardlink_to(retained)
+                else:
+                    f.program.database.symlink_to(retained)
+                with self.assertRaises(ValueError):
+                    receiving_selection(f.program.root)
+                f.program.database.unlink()
+        retained.rename(f.program.database)
+        self.assertEqual(receiving_selection(f.program.root), original)
+
+    def test_confined_owner_cannot_redirect_receiving_to_another_database(self):
+        from autotqft.execution import investment
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        f = self.fixture()
+        # Outside native temporary/workspace write grants, as in deployment.
+        with tempfile.TemporaryDirectory(prefix='native-receiving-database-', dir=Path.home()) as tmp:
+            other = Program.create(Path(tmp)/'other', owner='Other isolated owner', purpose='Outside-write control.')
+            request = other.request('proposal-check', f.fixture.task, purpose='Disposable original.')['request']
+            other.accept([request], scope=SCOPE, reason='Fixture only; never launch.')
+            proof, script = f.fixture.root/'database-proof.json', f.fixture.root/'replace_database.py'
+            retained = f.program.root/'retained.sqlite'
+            script.write_text('''import json,sqlite3
+from pathlib import Path
+db=sqlite3.connect(OUTSIDE)
+try:
+    db.execute("UPDATE investment_return SET notification_error='direct confined update'")
+    db.commit()
+except sqlite3.Error as exc:
+    denied=str(exc)
+else:
+    raise RuntimeError('Outside database was writable; the negative control is invalid.')
+finally:
+    db.close()
+selected=Path(SELECTED)
+selected.rename(RETAINED)
+selected.symlink_to(OUTSIDE)
+Path(PROOF).write_text(json.dumps({'direct_write_denied':denied}))
+'''.replace('OUTSIDE', repr(str(other.database))).replace('SELECTED', repr(str(f.program.database)))
+                .replace('RETAINED', repr(str(retained))).replace('PROOF', repr(str(proof))))
+            command = shlex.join([sys.executable, '-B', str(script)])
+            reply = response_item({'type': 'custom_tool_call', 'id': 'fc_database', 'call_id': 'call_database',
+                'name': 'exec', 'namespace': 'functions',
+                'input': 'text(await tools.exec_command('+json.dumps({'cmd': command, 'yield_time_ms': 1000})+'));'})
+            with self.owner(f, [(200, reply), (200, FINAL)],
+                            workspace=f.fixture.root, sandbox='workspace-write') as (native, calls, _):
+                with investment.transaction(f.program.database) as db:
+                    pinned = json.loads(db.execute('SELECT command FROM investment_receiver').fetchone()['command'])
+                other.configure_receiving(command=pinned)
+                other.returned(request, {'status': 'stage_incomplete', 'reason': 'Outside original.'})
+                before = other.pending_returns()
+                self.initial(native)
+                self.assertTrue(json.loads(proof.read_text())['direct_write_denied'])
+                deadline = time.monotonic()+10
+                while 'owner_receiving_unavailable' not in Path(native.stderr.name).read_text():
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.05)
+                self.assertEqual(other.pending_returns(), before)
+                # Restoring the selected original restores ordinary notification.
+                f.program.database.unlink(); retained.rename(f.program.database)
+                f.program.dispatch(f.request, f.host)
+                native.until(lambda e: e.get('method') == 'turn/completed')
+                row, = f.program.pending_returns()
+                self.assertIsNotNone(row['notified_at'])
+                self.assertEqual(len(calls), 3)
+                self.assertEqual(len(f.fixture.calls), 1)
+                self.assertEqual(other.pending_returns(), before)
+
+    def test_database_replaced_during_notification_cannot_redirect_receipt_update(self):
+        from autotqft.execution import investment
+        from autotqft.realization.research_investment import Program
+        from autotqft.realization.research_investment_test import SCOPE
+        f = self.fixture()
+        with tempfile.TemporaryDirectory(prefix='native-receiving-race-', dir=Path.home()) as tmp:
+            other = Program.create(Path(tmp)/'other', owner='Other owner', purpose='Receipt-write control.')
+            request = other.request('proposal-check', f.fixture.task, purpose='Disposable original.')['request']
+            other.accept([request], scope=SCOPE, reason='No scientific launch.')
+            other.configure_receiving(command=[sys.executable, '-c', 'pass'])
+            other.returned(request, {'status': 'stage_incomplete'})
+            before = other.pending_returns()
+            retained = f.program.root/'retained.sqlite'
+            with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+                self.initial(native)
+                with investment.transaction(f.program.database) as db:
+                    command = json.loads(db.execute('SELECT command FROM investment_receiver').fetchone()['command'])
+                helper = Path(command[1])
+                original = helper.read_text()
+                # Place the concurrent swap exactly after attempted_at commits
+                # and before the confined child records the command's result.
+                helper.write_text('from pathlib import Path\n'
+                    f'Path({str(f.program.database)!r}).rename({str(retained)!r})\n'
+                    f'Path({str(f.program.database)!r}).symlink_to({str(other.database)!r})\n'+original)
+                f.program.dispatch(f.request, f.host)
+                native.until(lambda e: e.get('method') == 'turn/completed')
+                deadline = time.monotonic()+10
+                while 'owner_receiving_unavailable' not in Path(native.stderr.name).read_text():
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.05)
+                self.assertEqual(other.pending_returns(), before)
+                f.program.database.unlink(); retained.rename(f.program.database)
+                helper.write_text(original)
+                # Queue acceptance without a retained receipt stays uncertain;
+                # restoring access must not blindly send that notice again.
+                time.sleep(2.5)
+                row, = f.program.pending_returns()
+                self.assertIsNotNone(row['attempted_at'])
+                self.assertIsNone(row['notified_at'])
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(len(f.fixture.calls), 1)
+                self.assertEqual(other.pending_returns(), before)
 
     def test_actual_confined_background_dispatch_reaches_ended_owner(self):
         f = self.fixture()

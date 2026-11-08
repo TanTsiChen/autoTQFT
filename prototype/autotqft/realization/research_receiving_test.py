@@ -102,6 +102,70 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(self.program.pending_returns(), [])
         self.assertEqual(self.notices(), [])
 
+    def test_explicit_search_retry_receives_identical_failure_with_or_without_pending(self):
+        for quiet in (False, True):
+            with self.subTest(quiet=quiet):
+                f = ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
+                search = research_search.Search.create(f.program)
+                search.decide(revision=0, reason='Select the original inquiry.', requests=[f.request])
+                failure = {'status': 'stage_incomplete', 'error_type': 'OSError',
+                           'error_message': 'Repeated original observation failure.'}
+                with patch.object(f.program, '_dispatch', return_value=failure):
+                    first = search.run(f.request, f.host)
+                f.program.notify_returns()
+                old, = f.program.pending_returns()
+                f.program.receive_return(f.request, old['token'])
+                search.decide(revision=first['revision'], received=[first['returns'][0]['return']],
+                              requests=[f.request], reason='Explicitly retry the original.')
+                if quiet:
+                    with patch.object(f.program, '_dispatch', return_value={'status': 'research_pending'}):
+                        search.run(f.request, f.host, follow=False)
+                    self.assertEqual(f.program.pending_returns(), [])
+                with patch.object(f.program, '_dispatch', return_value=failure):
+                    second = search.run(f.request, f.host)
+                f.program.notify_returns()
+                new, = f.program.pending_returns()
+                self.assertEqual(new['token'], second['returns'][0]['return'])
+                self.assertNotEqual(new['token'], old['token'])
+                self.assertEqual(len(f.notices()), 2)
+                with self.assertRaises(ValueError):
+                    f.program.receive_return(f.request, old['token'])
+                with self.assertRaises(research_search.StaleDecision):
+                    search.decide(revision=second['revision'], received=[first['returns'][0]['return']],
+                                  reason='A stale acknowledgement must not receive this return.')
+                f.program.receive_return(f.request, new['token'])
+                search.decide(revision=second['revision'], received=[second['returns'][0]['return']],
+                              reason='Receive without selecting another retry.')
+                # Cold observation, including an unrelated owner decision,
+                # cannot turn acknowledgement into a fresh return obligation.
+                with patch.object(f.program, '_dispatch', return_value=failure):
+                    f.program.dispatch(f.request, f.host)
+                f.program.notify_returns()
+                self.assertEqual(search.status()['returns'], [])
+                self.assertEqual(f.program.pending_returns(), [])
+                self.assertEqual(len(f.notices()), 2)
+                self.assertEqual(f.fixture.calls, [])
+
+    def test_standalone_program_retains_quiet_progress_without_poll_notifications(self):
+        failure = {'status': 'stage_incomplete', 'error_type': 'OSError'}
+        self.program.returned(self.request, failure, notify=True)
+        first, = self.program.pending_returns()
+        self.program.receive_return(self.request, first['token'])
+        for review in range(5):
+            self.program.returned(self.request, {'status': 'research_pending', 'review_at': review}, notify=True)
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(len(self.notices()), 1)
+        self.program.returned(self.request, failure, notify=True)
+        current, = self.program.pending_returns()
+        self.assertNotEqual(current['token'], first['token'])
+        self.assertEqual(len(self.notices()), 2)
+        with investment.transaction(self.program.database) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM investment_return').fetchone()[0], 3)
+        self.program.receive_return(self.request, current['token'])
+        self.program.returned(self.request, failure, notify=True)
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(len(self.notices()), 2)
+
     def test_same_question_alias_receives_one_original_notice(self):
         self.program.dispatch(self.request, self.host, notify_owner=True)
         related = self.fixture.request('The same question expressed differently.')

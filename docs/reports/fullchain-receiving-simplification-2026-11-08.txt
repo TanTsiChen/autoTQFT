@@ -15,8 +15,11 @@ Problem and resulting behavior
 
 1. Selected catalogue exports previously decoded the whole records table and
    returned every import's coverage. They now follow selected roots, explicitly
-   requested incoming relations and necessary dependencies through the existing
-   index. Unrelated record bodies and coverage are not decoded or delivered.
+   requested incoming relations and necessary dependencies. Indexed relationship
+   lookups stay selective; each relationship table lacking its lookup index is
+   scanned once into temporary ID mappings during a read. Export does not write
+   or upgrade a retained catalogue. Unrelated record bodies and coverage are not
+   decoded or delivered.
    Live query coverage follows the returned page; a full export still exposes
    all indexed coverage. A contributing import's original declaration remains
    whole, including shared omissions. This is import-level provenance, not an
@@ -90,6 +93,36 @@ coverage unchanged. Its Python peak allocation stays around 11 KB, versus about
 comparison, not a whole-process RSS bound or proof of a historic throughput
 bottleneck. No numeric, timing or physical-acceptance threshold is added.
 
+Read-only legacy catalogue regression and repair
+
+Independent review of bbbacfb8d reproduced a real performance regression on
+catalogues created by the parent: the new incoming closure repeated an unindexed
+relationship-table scan for every visited record. Indexes were installed only
+by ingest, so a read-only export could not benefit from them. Passing tests on
+newly created indexed catalogues had missed this supported retained-data path.
+
+An implementation-side reproduction used the actual parent ingest and export
+on correction chains of 2,500, 5,000 and 10,000 records. The affected head took
+0.153, 0.605 and 2.323 seconds. With the repair it took 0.012, 0.038 and 0.086
+seconds; the actual parent took about 0.063 seconds at 10,000. Records and
+coverage agree with the parent and the original database bytes stay unchanged.
+These are bounded synthetic measurements, not production latency guarantees.
+
+The repair uses available indexes and builds only per-call incoming ID maps for
+tables missing those indexes. It does not decode unrelated scientific bodies,
+persist a cache, create a migration requirement or alter receiving semantics.
+An explicit empty relation selection still receives only subject statements;
+outgoing dependencies are followed after the incoming closure as before.
+
+The new regression fails before the repair for each missing-index combination:
+links alone, statements alone, or both. It measures SQLite instruction growth
+when the closure doubles, avoiding a machine-specific wall-clock limit. All
+three cases now pass with identical exports and unchanged database bytes.
+Selected receiving also excludes unrelated bodies/coverage on both indexed and
+unindexed catalogues. All 46 directly affected catalogue/material/handoff/scope
+tests and the common/full-chain development gate pass. The native push hook
+also checks the final committed outbound tip before publication.
+
 Setup corrections and remaining work
 
 The first expanded run encountered the new worktree's missing generated
@@ -98,7 +131,9 @@ preflight test path; the complete 411-test selection then passed. One native
 fixture also requires its documented test-file entrypoint for its local helper
 import; production imports were not changed to accommodate the test command.
 
-Independent review and ordered integration with #677/#679 remain necessary.
+Current-head independent reviews found no actionable defects in #677/#679;
+their ordered integration remains separate from this performance repair.
+The repaired #687 head still needs independent follow-up review.
 The actual owner/task adoption work under #678 stays separate. #685 and #686
 remain assigned handoffs, not silently completed by these catalogue changes.
 This increment supplies receiving repairs without restarting scientific work,

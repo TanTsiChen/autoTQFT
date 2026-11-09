@@ -197,6 +197,39 @@ def _coverage(db, record_ids=None):
             for key in selected]
 
 
+def _incoming_reader(db, related):
+    """Use indexes where available; scan legacy relationship metadata once.
+
+    Export never upgrades the source database. These temporary maps contain
+    only incoming record IDs, not unselected record bodies or coverage.
+    """
+    indexes = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+    statements, links = None, None
+    if 'statements_subject' not in indexes:
+        statements = {}
+        for owner, subject in db.execute('SELECT owner,subject FROM statements'):
+            statements.setdefault(subject, set()).add(owner)
+    related = set(related)
+    if related and 'links_target' not in indexes:
+        links = {}
+        for owner, relation, target in db.execute('SELECT owner,relation,target FROM links'):
+            if relation in related:
+                links.setdefault(target, set()).add(owner)
+
+    def read(subject):
+        if statements is None:
+            yield from (key for key, in db.execute('SELECT owner FROM statements WHERE subject=?', (subject,)))
+        else:
+            yield from statements.get(subject, ())
+        if related:
+            if links is None:
+                yield from (key for key, relation in db.execute(
+                    'SELECT owner,relation FROM links WHERE target=?', (subject,)) if relation in related)
+            else:
+                yield from links.get(subject, ())
+    return read
+
+
 def snapshot(path, *, selected=None, related=None):
     """Export a selection, optionally receiving incoming scientific descriptions.
 
@@ -225,13 +258,11 @@ def snapshot(path, *, selected=None, related=None):
         else:
             wanted = set(selected)
             if related is not None:
+                incoming = _incoming_reader(db, related)
                 pending = list(wanted)
                 while pending:
                     subject = pending.pop()
-                    incoming = {key for key, in db.execute('SELECT owner FROM statements WHERE subject=?', (subject,))}
-                    incoming.update(key for key, relation in db.execute(
-                        'SELECT owner,relation FROM links WHERE target=?', (subject,)) if relation in related)
-                    additions = incoming - wanted
+                    additions = set(incoming(subject)) - wanted
                     wanted.update(additions)
                     pending.extend(additions)
             # Follow outgoing dependencies only after the requested incoming

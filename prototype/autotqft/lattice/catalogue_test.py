@@ -1,5 +1,6 @@
 """Research data semantics and atomic shared indexing; fixtures assert no physics."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -142,6 +143,43 @@ class CatalogueTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 catalogue.read_snapshot({**received, **changes})
 
+    def test_unindexed_related_receiving_is_read_only_and_scales_linearly(self):
+        original_connection = catalogue._connection
+        for absent in (('links_target',), ('statements_subject',),
+                       ('links_target', 'statements_subject')):
+            costs = []
+            for count in (256, 512):
+                path = Path(self.temp.name)/('-'.join(absent)+str(count)+'.sqlite')
+                rows = [item('Root')]
+                for index in range(1, count):
+                    subject = catalogue.identifier(rows[-1])
+                    rows.append(item(str(index), relations=[{'relation': 'corrects', 'record': subject}],
+                        statements=[{'aspect': 'identity', 'status': 'unresolved', 'subject': subject,
+                                     'scope': {'fixture': 'chain'}, 'reasoning': 'Transport control.',
+                                     'evidence': []}]))
+                catalogue.ingest(path, rows, coverage={'selection': 'chain'})
+                selected = [catalogue.identifier(rows[0])]
+                expected = catalogue.snapshot(path, selected=selected, related=['corrects'])
+                with sqlite3.connect(path) as db:
+                    for index in absent:
+                        db.execute('DROP INDEX '+index)
+                before = path.read_bytes()
+                steps = []
+                @contextmanager
+                def counted(*args, **kwargs):
+                    with original_connection(*args, **kwargs) as db:
+                        db.set_progress_handler(lambda: steps.append(None), 100)
+                        yield db
+                with patch.object(catalogue, '_connection', counted):
+                    actual = catalogue.snapshot(path, selected=selected, related=['corrects'])
+                self.assertEqual(actual, expected)
+                self.assertEqual(path.read_bytes(), before)
+                costs.append(len(steps))
+            # SQLite instruction counts measure scaling without a wall-clock
+            # deadline. Doubling this closure must not quadruple table scans.
+            with self.subTest(absent=absent):
+                self.assertLess(costs[1], 3*costs[0], costs)
+
     def test_concurrent_writers_keep_all_origins_without_duplicate_imports(self):
         shared = item('Shared historical input')
         def write(i):
@@ -207,12 +245,17 @@ class CatalogueTest(unittest.TestCase):
         def selected_only(value, *args, **kwargs):
             self.assertNotIn('UNSELECTED_', value)
             return original(value, *args, **kwargs)
-        with patch.object(catalogue.json, 'loads', side_effect=selected_only):
-            actual = catalogue.snapshot(self.db, selected=[catalogue.identifier(subject)], related=[])
-            page = catalogue.query(self.db, query='Selected subject', count=1)
-        self.assertEqual(actual['records'], expected['records'])
-        self.assertEqual(actual['coverage'], [coverage])
-        self.assertEqual((page['total'], page['coverage']), (1, [coverage]))
+        for indexed in (True, False):
+            if not indexed:
+                with sqlite3.connect(self.db) as db:
+                    db.execute('DROP INDEX links_target')
+                    db.execute('DROP INDEX statements_subject')
+            with patch.object(catalogue.json, 'loads', side_effect=selected_only):
+                actual = catalogue.snapshot(self.db, selected=[catalogue.identifier(subject)], related=[])
+                page = catalogue.query(self.db, query='Selected subject', count=1)
+            self.assertEqual(actual['records'], expected['records'])
+            self.assertEqual(actual['coverage'], [coverage])
+            self.assertEqual((page['total'], page['coverage']), (1, [coverage]))
         self.assertEqual(catalogue.query(self.db, query='absent term')['coverage'], [])
         self.assertEqual(catalogue.snapshot(self.db, selected=[])['coverage'], [])
         self.assertEqual(len(catalogue.snapshot(self.db)['coverage']), 2)

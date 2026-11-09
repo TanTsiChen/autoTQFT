@@ -67,6 +67,33 @@ class ResearchCatalogueTest(unittest.TestCase):
                 [{k:v for k,v in r.items() if k!='id'} for r in value['records']], coverage={'selection':'exported snapshot'})
             self.assertEqual(imported['added'], len(value['records']))
 
+    def test_worker_receives_optional_description_fields_without_new_authority(self):
+        original_note = self.root/'original.txt'
+        original_note.write_text('An unfinished mechanism; applicability has not been assessed.')
+        manifest = self.root/'import.json'
+        manifest.write_text(json.dumps({'sources': [{'kind': 'document', 'source': 'research-note',
+            'path': str(original_note), 'resource': 'original.txt', 'record_kind': 'research',
+            'title': 'An unfinished mechanism'}]}))
+        subprocess.run([sys.executable, '-m', 'autotqft.realization.research_catalogue',
+                        '--database', str(self.db), 'import', '--manifest', str(manifest)],
+                       check=True, capture_output=True, text=True)
+        value = catalogue.snapshot(self.db)
+        record_id = value['records'][0]['id']
+        self.assertEqual(value['records'][0]['data']['text'], original_note.read_text())
+        value.pop('scope')
+        worker, _, resource = self.worker('optional-description', value)
+        received = worker.dispatch('lattice-proposal.catalogue', {'resource': 'inputs/'+resource})
+        self.assertEqual(received['matches'][0]['id'], record_id)
+        self.assertNotIn('scope', received['matches'][0])
+        self.assertNotIn('authority', received['matches'][0]['origin'])
+        original = worker.dispatch('lattice-proposal.read', {
+            'resource': 'inputs/'+resource, 'json_path': received['matches'][0]['json_path']})
+        self.assertEqual(json.loads(original['text']), value['records'][0])
+        worker.dispatch('lattice-proposal.decide', {
+            'action': 'research', 'reason': 'Inspect applicability; no phase or novelty verdict.',
+            'sources': ['inputs/'+resource]})
+        worker.checkpoint()
+
     def test_imported_literature_reopens_inputs_at_its_declared_revision(self):
         raw = (REPO/'harness/benchmarks/numerical/literature-assets/catalogue.json').read_bytes()
         original = json.loads(raw)

@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.lattice import catalogue
 from autotqft.realization.research_catalogue import record
@@ -192,6 +193,64 @@ class CatalogueTest(unittest.TestCase):
             self.put([item()])
         with sqlite3.connect(self.db) as db:
             self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [('other',)])
+
+    def test_selected_receiving_does_not_decode_unrelated_records_or_coverage(self):
+        evidence = item('Selected original evidence', kind='evidence')
+        subject = item('Selected subject', relations=[
+            {'relation': 'based_on', 'record': catalogue.identifier(evidence)}])
+        coverage = {'selection': 'selected inquiry', 'omitted': ['Uncommitted calculations.']}
+        self.put([subject, evidence], **coverage)
+        expected = catalogue.snapshot(self.db, selected=[catalogue.identifier(subject)])
+        self.put([item('Unrelated inquiry', source='other', data={'text': 'UNSELECTED_BODY'})],
+                 selection='UNSELECTED_COVERAGE')
+        original = json.loads
+        def selected_only(value, *args, **kwargs):
+            self.assertNotIn('UNSELECTED_', value)
+            return original(value, *args, **kwargs)
+        with patch.object(catalogue.json, 'loads', side_effect=selected_only):
+            actual = catalogue.snapshot(self.db, selected=[catalogue.identifier(subject)], related=[])
+            page = catalogue.query(self.db, query='Selected subject', count=1)
+        self.assertEqual(actual['records'], expected['records'])
+        self.assertEqual(actual['coverage'], [coverage])
+        self.assertEqual((page['total'], page['coverage']), (1, [coverage]))
+        self.assertEqual(catalogue.query(self.db, query='absent term')['coverage'], [])
+        self.assertEqual(catalogue.snapshot(self.db, selected=[])['coverage'], [])
+        self.assertEqual(len(catalogue.snapshot(self.db)['coverage']), 2)
+
+    def test_shared_import_keeps_its_original_coverage_and_omissions(self):
+        first, second = item('One selected observation'), item('Another observation')
+        coverage = {'selection': 'one original two-record import',
+                    'omitted': ['The rest of the original experiment was not indexed.']}
+        self.put([first, second], **coverage)
+        selected = catalogue.snapshot(self.db, selected=[catalogue.identifier(first)])
+        self.assertEqual(len(selected['records']), 1)
+        self.assertEqual(selected['coverage'], [coverage])
+
+    def test_optional_descriptions_do_not_restrict_scientific_records(self):
+        row = item(data={'sites': 24, 'gap': 0.03, 'method': {'extension': 'preserved'}})
+        row.pop('scope')
+        row['origin'].pop('authority')
+        original_id = catalogue.identifier(row)
+        self.put([row])
+        value = catalogue.snapshot(self.db)
+        value.pop('scope')
+        self.assertIs(catalogue.read_snapshot(value), value)
+        self.assertEqual(catalogue.search(value)['matches'][0]['id'], original_id)
+        self.assertNotIn('scope', catalogue.search(value)['matches'][0])
+        self.assertEqual(catalogue.query(self.db)['matches'][0]['origin'], row['origin'])
+        self.assertEqual({k: v for k, v in value['records'][0].items() if k != 'id'}, row)
+        empty = deepcopy(row)
+        empty['scope'] = {}
+        empty['origin']['authority'] = ''
+        self.put([empty])
+        bad = deepcopy(row)
+        bad['origin'].pop('binding')
+        with self.assertRaises(ValueError):
+            self.put([bad])
+        corrupted = deepcopy(value)
+        corrupted['records'][0]['data']['sites'] = 25
+        with self.assertRaises(ValueError):
+            catalogue.read_snapshot(corrupted)
 
 
 if __name__ == '__main__':

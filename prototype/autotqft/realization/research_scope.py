@@ -124,7 +124,7 @@ def prepare(output, *, brief=None, lattice_task=None, references=(), handoffs=()
         selected_handoffs.append((purpose, value))
     output = Path(output).absolute()
     output.mkdir(parents=True, exist_ok=False)
-    materials.retain(output, 'scope.txt', scope)
+    scope = materials.retain(output, 'scope.txt', scope)
     record = {'schema': SCHEMA, 'scope': _ref('scope.txt', scope), 'target': [], 'references': []}
     for index, (name, (kind, value)) in enumerate(target.items()):
         selected = 'target-%04d.json' % index
@@ -140,8 +140,11 @@ def prepare(output, *, brief=None, lattice_task=None, references=(), handoffs=()
             selected = 'handoff-%04d.json' % index
             materials.retain(output, selected, value)
             record['handoffs'].append({'purpose': purpose, 'catalogue': _ref(selected, value)})
-    (output / MANIFEST).write_text(json_text(record), encoding='utf-8')
-    return read(output)
+    raw = json_text(record).encode('utf-8')
+    manifest = output / MANIFEST
+    manifest.write_bytes(raw)
+    return OwnerInput(output, materials.Material(manifest.resolve(), raw), scope,
+                      tuple(history), target, tuple(selected_handoffs))
 
 
 def read(root, expected=None):

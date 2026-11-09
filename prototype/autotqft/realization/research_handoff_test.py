@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.dshworker import Worker
 from autotqft.lattice import catalogue
@@ -301,8 +302,10 @@ class ScientificHandoffTest(unittest.TestCase):
             research_scope.prepare(self.root/'bad-owner', brief=brief,
                                    handoffs=[{'purpose':'', 'catalogue':snapshot}])
         self.assertFalse((self.root/'bad-owner').exists())
-        selected = research_scope.prepare(self.root/'owner', brief=brief,
-            handoffs=[{'purpose':'Inspect the scoped finite result.', 'catalogue':snapshot}])
+        with patch.object(catalogue, 'read_snapshot', wraps=catalogue.read_snapshot) as checked:
+            selected = research_scope.prepare(self.root/'owner', brief=brief,
+                handoffs=[{'purpose':'Inspect the scoped finite result.', 'catalogue':snapshot}])
+            self.assertEqual(checked.call_count, 1)
         before = selected.prompt()
         self.db.unlink()
         self.assertEqual(research_scope.read(selected.root).prompt(), before)

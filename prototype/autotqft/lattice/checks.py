@@ -120,8 +120,8 @@ def read_check(raw, *, subject, read):
     reports remain readable without inventing missing request provenance.
     """
     report = read_scoped_check(raw, subject)
-    if report.get("qualification") != "required_separately":
-        raise ValueError("Generated checks cannot qualify themselves.")
+    # Qualification belongs to the receiver. Preserve any producer declaration
+    # as context; neither its presence nor its wording qualifies this evidence.
     refs = {}
     def retain(ref):
         value = read(ref)

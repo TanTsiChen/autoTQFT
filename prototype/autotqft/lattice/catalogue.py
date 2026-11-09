@@ -17,6 +17,7 @@ import sqlite3
 FORMAT = 'lattice-research-catalogue@1'
 KINDS = {'model', 'research', 'evidence', 'assessment'}
 ID = re.compile(r'r[0-9a-f]{64}\Z')
+SCOPE = 'Original-source descriptions and scoped assertions. Indexing is not scientific verification, identity, novelty or an admission verdict.'
 
 
 def encoded(value):
@@ -36,24 +37,31 @@ def _text(value):
 
 def validate(record):
     """Validate record shape and references; do not grade any assertion."""
-    if (not isinstance(record, dict) or set(record) != {
-            'kind', 'title', 'origin', 'scope', 'data', 'relations', 'statements'} or
+    return _checked_record(record)[0]
+
+
+def _checked_record(record):
+    """Return the checked description's ID and storage text in one pass."""
+    if (not isinstance(record, dict) or set(record) - {'scope'} != {
+            'kind', 'title', 'origin', 'data', 'relations', 'statements'} or
             record['kind'] not in KINDS):
-        raise ValueError('A research record needs its kind, origin, scope, data, relations and statements.')
+        raise ValueError('A research record needs its kind, origin, data, relations and statements.')
     _text(record['title'])
     origin = record['origin']
-    if (not isinstance(origin, dict) or set(origin) != {'kind', 'source', 'resource', 'binding', 'authority'} or
+    if (not isinstance(origin, dict) or set(origin) - {'authority'} != {'kind', 'source', 'resource', 'binding'} or
             not isinstance(origin['binding'], dict) or
             set(origin['binding']) != {'sha256', 'byte_count'} or
             not re.fullmatch(r'[0-9a-f]{64}', str(origin['binding']['sha256'])) or
             type(origin['binding']['byte_count']) is not int or origin['binding']['byte_count'] < 0):
-        raise ValueError('An origin needs the exact source binding and its declared authority.')
-    for name in ('kind', 'source', 'resource', 'authority'):
+        raise ValueError('An origin needs its source and exact byte binding.')
+    for name in ('kind', 'source', 'resource'):
         _text(origin[name])
-    if (not isinstance(record['scope'], dict) or not record['scope'] or
+    if 'authority' in origin and not isinstance(origin['authority'], str):
+        raise ValueError('A supplied origin authority description must be text.')
+    if (not isinstance(record.get('scope', {}), dict) or
             not isinstance(record['data'], dict) or
             not isinstance(record['relations'], list) or not isinstance(record['statements'], list)):
-        raise ValueError('Keep explicit scope, structured data and separate relations/statements.')
+        raise ValueError('Keep structured data and separate relations/statements; supplied scope is a dictionary.')
     for link in record['relations']:
         if not isinstance(link, dict) or set(link) != {'relation', 'record'}:
             raise ValueError('A relation names its meaning and exact record.')
@@ -71,8 +79,8 @@ def validate(record):
         for ref in [claim['subject'], *claim['evidence']]:
             if not isinstance(ref, str) or not ID.fullmatch(ref):
                 raise ValueError('A statement must name exact subject/evidence records.')
-    encoded(record)
-    return identifier(record)
+    body = encoded(record)
+    return 'r' + hashlib.sha256(body.encode()).hexdigest(), body
 
 
 def dependencies(record):
@@ -123,6 +131,9 @@ def _connection(path, *, write=False):
                 db.execute('INSERT INTO metadata VALUES (?,?)', ('format', FORMAT))
         if db.execute("SELECT value FROM metadata WHERE key='format'").fetchone() != (FORMAT,):
             raise ValueError('Select a lattice research catalogue.')
+        if write:
+            db.execute('CREATE INDEX IF NOT EXISTS links_target ON links(target)')
+            db.execute('CREATE INDEX IF NOT EXISTS statements_subject ON statements(subject)')
         yield db
         db.commit()
     except BaseException:
@@ -139,7 +150,10 @@ def ingest(path, records, *, coverage):
     selected input set, not an assertion about all historical research.
     Distinct origins remain distinct even if their physical bytes coincide.
     """
-    rows = {validate(record): record for record in records}
+    rows = {}
+    for record in records:
+        key, body = _checked_record(record)
+        rows[key] = (record, body)
     if not isinstance(coverage, dict) or not coverage:
         raise ValueError('Describe the selected coverage, including any omissions.')
     coverage_text = encoded(coverage)
@@ -147,15 +161,14 @@ def ingest(path, records, *, coverage):
     import_id = hashlib.sha256(encoded([coverage, record_ids]).encode()).hexdigest()
     with _connection(path, write=True) as db:
         known = {row[0] for row in db.execute('SELECT id FROM records')} | rows.keys()
-        if any(dependencies(record) - known for record in rows.values()):
+        if any(dependencies(record) - known for record, _ in rows.values()):
             raise ValueError('Import the referenced subjects/evidence with their original records.')
         before = db.execute('SELECT count(*) FROM records').fetchone()[0]
-        for key, record in rows.items():
-            body = encoded(record)
+        for key, (record, body) in rows.items():
             db.execute('INSERT OR IGNORE INTO records VALUES (?,?,?,?,?,?,?)',
                        (key, record['kind'], record['title'], record['origin']['kind'],
                         record['origin']['source'], body, encoded({'id': key, **record}).casefold()))
-        for key, record in rows.items():
+        for key, (record, _) in rows.items():
             for link in record['relations']:
                 db.execute('INSERT OR IGNORE INTO links VALUES (?,?,?)', (key, link['relation'], link['record']))
             for ordinal, claim in enumerate(record['statements']):
@@ -165,6 +178,23 @@ def ingest(path, records, *, coverage):
                    (import_id, coverage_text, encoded(record_ids)))
         total = db.execute('SELECT count(*) FROM records').fetchone()[0]
         return {'import_id': import_id, 'selected': len(rows), 'added': total-before, 'total': total}
+
+
+def _coverage(db, record_ids=None):
+    """Receive original import context only for the selected records.
+
+    An import can cover several records: its declaration stays intact rather
+    than inventing narrower coverage or dropping shared omissions. Scan only
+    membership IDs before opening matching coverage; never decode other bodies.
+    """
+    if record_ids is None:
+        return [json.loads(value) for value, in db.execute('SELECT coverage FROM imports ORDER BY id')]
+    if not record_ids:
+        return []
+    selected = [key for key, members in db.execute('SELECT id,record_ids FROM imports ORDER BY id')
+                if record_ids.intersection(json.loads(members))]
+    return [json.loads(db.execute('SELECT coverage FROM imports WHERE id=?', (key,)).fetchone()[0])
+            for key in selected]
 
 
 def snapshot(path, *, selected=None, related=None):
@@ -190,35 +220,38 @@ def snapshot(path, *, selected=None, related=None):
             _text(relation)
         related = sorted(set(related))
     with _connection(path) as db:
-        rows = {key: json.loads(body) for key, body in db.execute('SELECT id,body FROM records ORDER BY id')}
-        coverage = [json.loads(value) for value, in db.execute('SELECT coverage FROM imports ORDER BY id')]
-    if selected is not None:
-        wanted = set(selected)
-        if not wanted <= rows.keys():
-            raise ValueError('Unknown catalogue record.')
-        if related is not None:
-            incoming = {}
-            for key, row in rows.items():
-                subjects = {claim['subject'] for claim in row['statements']}
-                subjects.update(link['record'] for link in row['relations']
-                                if link['relation'] in related)
-                for subject in subjects:
-                    incoming.setdefault(subject, set()).add(key)
+        if selected is None:
+            rows = {key: json.loads(body) for key, body in db.execute('SELECT id,body FROM records ORDER BY id')}
+        else:
+            wanted = set(selected)
+            if related is not None:
+                pending = list(wanted)
+                while pending:
+                    subject = pending.pop()
+                    incoming = {key for key, in db.execute('SELECT owner FROM statements WHERE subject=?', (subject,))}
+                    incoming.update(key for key, relation in db.execute(
+                        'SELECT owner,relation FROM links WHERE target=?', (subject,)) if relation in related)
+                    additions = incoming - wanted
+                    wanted.update(additions)
+                    pending.extend(additions)
+            # Follow outgoing dependencies only after the requested incoming
+            # closure; a shared paper must not import unrelated inquiries.
+            rows = {}
             pending = list(wanted)
             while pending:
-                additions = incoming.get(pending.pop(), set()) - wanted
+                key = pending.pop()
+                stored = db.execute('SELECT body FROM records WHERE id=?', (key,)).fetchone()
+                if stored is None:
+                    raise ValueError('Unknown catalogue record.')
+                rows[key] = json.loads(stored[0])
+                additions = dependencies(rows[key]) - wanted
                 wanted.update(additions)
                 pending.extend(additions)
-        pending = list(wanted)
-        while pending:
-            for key in dependencies(rows[pending.pop()]) - wanted:
-                wanted.add(key)
-                pending.append(key)
-        rows = {key: row for key, row in rows.items() if key in wanted}
-    return {'format': FORMAT, 'records': [{'id': key, **row} for key, row in rows.items()],
+        coverage = _coverage(db, set(rows) if selected is not None else None)
+    return {'format': FORMAT, 'records': [{'id': key, **rows[key]} for key in sorted(rows)],
             'coverage': coverage, 'selection': selected,
             **({'related': related} if related is not None else {}),
-            'scope': 'Original-source descriptions and scoped assertions. Indexing is not scientific verification, identity, novelty or an admission verdict.'}
+            'scope': SCOPE}
 
 
 def read_snapshot(value):
@@ -228,8 +261,9 @@ def read_snapshot(value):
         raise ValueError('A snapshot must declare records and indexed coverage.')
     # Coverage and other envelope metadata cross the same strict JSON boundary
     # as records. Reject non-finite values before returning a query response.
-    encoded(value)
-    _text(value.get('scope'))
+    encoded({key: item for key, item in value.items() if key != 'records'})
+    if 'scope' in value and not isinstance(value['scope'], str):
+        raise ValueError('A supplied snapshot scope description must be text.')
     ids = set()
     for row in value['records']:
         record = {key: item for key, item in row.items() if key != 'id'}
@@ -272,12 +306,12 @@ def query(path, *, query='', kind=None, origin=None, aspect=None, status=None, o
             raise ValueError('Offset exceeds the matching record count.')
         rows = db.execute('SELECT id,body FROM records r'+clause+' ORDER BY id LIMIT ? OFFSET ?',
                           [*args, count, offset]).fetchall()
-        coverage = [json.loads(value) for value, in db.execute('SELECT coverage FROM imports ORDER BY id')]
+        coverage = _coverage(db, {key for key, _ in rows})
     end = min(offset+count, total)
     return {'matches': [{'id': key, **{name: value for name, value in json.loads(body).items()
                                      if name != 'data'}} for key, body in rows],
             'total': total, 'offset': offset, 'next_offset': end if end < total else None,
-            'coverage': coverage, 'scope': 'Indexed source selections only; no scientific or novelty verdict.'}
+            'coverage': coverage, 'scope': 'Coverage describes imports contributing to this page. A full export retains whole-catalogue coverage; no scientific or novelty verdict.'}
 
 
 def _query_parameters(query, kind, aspect, status, offset, count):
@@ -308,11 +342,10 @@ def search(value, *, query='', kind=None, origin=None, aspect=None, status=None,
         if aspect is not None and not any(claim['aspect'] == aspect and
                 (status is None or claim['status'] == status) for claim in row['statements']):
             continue
-        body = encoded(row).casefold()
+        body = encoded(row).casefold() if terms else ''
         if all(term in body for term in terms):
-            matches.append({'id': row['id'], 'kind': row['kind'], 'title': row['title'],
-                            'origin': row['origin'], 'scope': row['scope'],
-                            'statements': row['statements'], 'relations': row['relations'],
+            matches.append({**{key: row[key] for key in
+                               ('id', 'kind', 'title', 'origin', 'scope', 'statements', 'relations') if key in row},
                             'json_path': ['records', ordinal]})
     if offset > len(matches):
         raise ValueError('Offset exceeds the matching record count.')
@@ -321,4 +354,4 @@ def search(value, *, query='', kind=None, origin=None, aspect=None, status=None,
             'next_offset': end if end < len(matches) else None,
             'coverage': value['coverage'], 'selection': value.get('selection'),
             **({'related': value['related']} if 'related' in value else {}),
-            'scope': value['scope']}
+            'scope': value.get('scope', SCOPE)}

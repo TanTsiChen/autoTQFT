@@ -52,6 +52,34 @@ class CheckRoleTest(unittest.TestCase):
         self.assertIsNone(value)
         self.assertEqual(outcome['status'], 'stage_incomplete')
 
+    def test_check_receiving_authority_does_not_depend_on_producer_pledges(self):
+        from autotqft.lattice.checks import read_check
+        from autotqft.lattice import materials
+        self.draft('report.json', self.report_draft())
+        reference = self.call('report', report='report.json', checker='inputs/method.txt', evidence=['inputs/claim.json'])
+        self.worker.checkpoint()
+        products = self.worker.check_session.products
+        delivery = read_check_product(products, self.root/'task', report=reference)
+        original = delivery['report']
+        # Receive the same published subject/evidence under different producer
+        # descriptions. None of these descriptions establishes qualification.
+        for declaration in (None, '', 'independently_qualified'):
+            report = dict(original)
+            if declaration is None:
+                report.pop('qualification')
+            else:
+                report['qualification'] = declaration
+            raw = json.dumps(report).encode()
+            def read(ref):
+                return materials.read(products, ref['resource'], ref)
+            received = read_check(raw, subject=original['subject'], read=read)
+            self.assertEqual(received['report'], report)
+            self.assertEqual(received['authority'], 'retention_only; qualification_required_separately')
+            with self.assertRaisesRegex(ValueError, 'Missing or changed'):
+                read_check(raw, subject=original['subject'], read=lambda ref: read(ref) + b'changed')
+            with self.assertRaisesRegex(ValueError, 'exact subject'):
+                read_check(raw, subject={'different': binding(b'other')}, read=read)
+
     def test_host_receives_same_check_with_bounded_recovery_and_original_materials(self):
         for failure, expected_count in [
             ({'code': 'PI_AI_ERROR', 'retryable': True, 'cause': {

@@ -3407,8 +3407,9 @@ Paths resolve from the calling directory. Keep operational paths in this local
 manifest, not in source labels. A `lattice_run` entry instead names an original
 Worker run root and a stable research-source label; its owning reader checks
 committed outputs, including failures and unselected revisions. A `document`
-entry selects `path`, `source`, `resource`, `record_kind`, `title`, `scope` and
-`authority`, with optional `relations` and `statements`. File entries can require
+entry selects `path`, `source`, `resource`, `record_kind` and `title`, with optional
+descriptive `scope`/`authority`, `relations` and `statements`. Do not supply
+placeholder scope or qualification text merely to index a report. File entries can require
 an exact `binding` containing `sha256` and `byte_count`. A `snapshot` entry
 reopens an earlier export. Other producers use the common `record`/`ingest`
 interfaces without adding model-specific tables or acceptance rules.
@@ -3473,6 +3474,11 @@ use the latter as `--offset` to read remaining matches. Export refuses an
 existing destination. Repeat `--record ID` to export selected records and their
 declared dependency closure; omission exports the complete indexed selection.
 Coverage describes supplied sources, not all literature or all project history.
+For a selected export it contains the original imports contributing to the
+selected records and dependencies; a shared import keeps its original omissions.
+A live query page carries coverage for that page's records. Use a full export
+when inspecting whole-catalogue coverage, rather than expecting it on every
+small query or handoff. Selected export does not decode unrelated record bodies.
 
 To receive new descriptions starting from an older subject, select its exact
 record ID and the relevant incoming relation names. Subject statements are also

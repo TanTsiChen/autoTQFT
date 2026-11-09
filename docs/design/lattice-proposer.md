@@ -817,7 +817,10 @@ turn an unresolved mechanism into a positive result.
 
 Generated reports retain `qualification=required_separately`, checker source,
 calculation artifacts and scoped nonresults. Their reader checks original task,
-subject and evidence bytes, not mathematical reliability. Check feedback exposes
+subject and evidence bytes, not mathematical reliability. Receiving authority
+comes from that reader: an omitted or differently worded producer qualification
+declaration neither blocks reading nor qualifies the evidence. Preserve the
+producer's original declaration when supplied. Check feedback exposes
 the original code, calculation inputs/outputs and report through a resource map,
 so the lattice proposer can inspect actual counterexamples and nonresults.
 The mapped programs remain data; their presence installs no tool. They can inform

@@ -58,7 +58,7 @@
     "expected_value": "Make useful scientific products reusable across task-local conversations without copying native history, reviving stopped work or exposing target-aware handoffs to NUM.",
     "alternative": "The user requested this top-level separation after #671. Native-owner adoption follows qualification of these existing product/input boundaries; background scientific continuation is explicitly paused.",
     "ending_condition": "Publish the bounded producer-to-catalogue-to-receiver implementation with composed public controls, original recovery and retained-product evidence; retain native-owner identity/adoption as explicit #678 work.",
-    "disposition": "Shared product receiving and selected owner handoff implemented; final 222 affected tests, 12 overlapping focused controls, four installed-native controls, TypeScript build and common/full-chain gate pass. Publish the stacked draft on #677 for independent review.",
+    "disposition": "PR679 review defects repaired and reviewed in the implementation session: original Program/Host attribution and lossless ambiguous-text receiving. All 241 affected tests, 14 overlapping consumer controls, four native recovery controls, retained original receiving and common/full-chain gate pass. Publish the repaired head for independent review.",
     "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -296,8 +296,8 @@
       "task": "T-FULLCHAIN-TASK-HANDOFFS-678",
       "issue": "https://github.com/TanTsiChen/autoTQFT/issues/678",
       "report": "docs/reports/fullchain-task-handoffs-2026-11-08.txt",
-      "implemented": "Original ordinary-file product reader and inquiry adapter; explicit selected snapshot/purpose in existing prepared owner inputs; original scope and disposition preserved.",
-      "validation": "Final 222 affected tests, 12 overlapping focused controls, four installed-native recovery controls, TypeScript build and common/full-chain gate pass. Retained inquiry indexing receives 38 descriptions, repeats with no duplicates, and preserves original inputs/disposition without inference or science launches. Scripted controls do not establish scientific adoption.",
+      "implemented": "Original ordinary-file receiving now validates Program/Host association; shared structured JSON reading rejects ambiguous keys so catalogue descriptions retain the original text. Preserve existing task handoff, original stops and role isolation.",
+      "validation": "Four new methods reproduce seven old-head assertion failures. Repaired 241 affected tests, 14 overlapping consumer controls and four native recovery tests pass. The corrected retained inquiry uses its original Program; 38 descriptions, zero duplicate additions, original database/receipt hashes unchanged and copied-Program attribution refused. No actual research launch. Common/full-chain gate, lifecycle, ledger and outbound-content checks pass; repaired-head independent review remains separate.",
       "remaining": "Independent review and actual native-owner task identity/launcher adoption. Background scientific continuation remains user-paused; preserve original work and existing native same-task recovery."
     }
   }

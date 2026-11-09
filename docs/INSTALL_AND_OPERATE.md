@@ -3416,21 +3416,29 @@ interfaces without adding model-specific tables or acceptance rules.
 For one ordinary-file numerical inquiry, an `inquiry` source selects `program`
 (the existing Program directory), `request` and a stable `source` label.
 `research_catalogue.inquiry_records(program, request, source=...)` is the same
-Python receiving operation. Aliases resolve to the original request; its frozen
+Python receiving operation. `Program.read_episode_reports` resolves the original
+request and checks its registered episode against the retained Host investment
+and selected owner inputs before reading role receipts. A shared directory or
+matching physical inputs does not establish that association. Its frozen
 physical inputs, question, committed numerical/comparison reports and owner
 decisions produce existing model/research/evidence/assessment records. Only
 declared report attachments are read. Conversations, scratch, unrelated peers
 and input catalogues are not imported. Numerical assertions and comparison
 interpretations remain producer statements; no phase, target match or novelty
-status is inferred from their text. Missing reports are listed in coverage.
+status is inferred from their text. Ambiguous JSON (including nested duplicate
+keys) remains complete original text instead of silently losing assertions.
+Missing reports are listed in coverage.
 
 This read does not dispatch, acknowledge, renew or stop an inquiry. Run indexing
 after a useful original delivery or decision, independently of its publication.
 If indexing is unavailable, retain the original and retry that import; do not
 repeat research or make an optional DB a receiving prerequisite. Damaged selected
 originals stop that import with their error, leaving earlier committed records
-intact. The public `research_host.read_file_report` reads the same original
-receipt and selected bytes used by cold Host receiving.
+intact. `research_host.read_investment` supplies the shared read-only association
+check; it creates no missing binding and requires no active investment. The
+public `research_host.read_file_report` checks a receipt and its selected bytes;
+Program supplies inquiry association when indexing, while standalone original
+documents remain readable without adopting them as a new inquiry's results.
 To hand over an inquiry with its received reports and owner dispositions,
 select its research question record (`origin.resource = episode.json#question`)
 as the export root, with `--related answers concerns corrects`. Selecting only

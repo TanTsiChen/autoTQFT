@@ -12,6 +12,7 @@ from pathlib import Path
 
 from autotqft.lattice import catalogue, materials
 from autotqft.lattice.checks import binding
+from autotqft.realization import resource_read
 
 
 def record(kind, title, *, raw, source, resource, scope, data, authority,
@@ -163,13 +164,8 @@ def inquiry_records(program, request, *, source):
     role products. Native transcripts, scratch and peer inquiries are excluded.
     Descriptions preserve producer assertions, never infer a phase or novelty.
     """
-    from autotqft.realization import research_host
-
-    selected = program.inspect(request)
-    original = program.inspect(selected.get('original_request', request))
+    original, deliveries = program.read_episode_reports(request)
     entry = original['entry']
-    if entry['program'] != 'numerical-episode':
-        raise ValueError('Select an ordinary-file inquiry; use lattice_run for Worker products.')
     root = Path(entry['task'])
     manifest = materials.select(root, 'episode.json', entry['source'])
     inputs = {}
@@ -180,7 +176,7 @@ def inquiry_records(program, request, *, source):
     def description(raw):
         text = raw.decode('utf-8')
         try:
-            value = json.loads(text)
+            value = resource_read.json_value(text)
             catalogue.encoded(value)
         except ValueError:
             return {'text': text}
@@ -210,11 +206,10 @@ def inquiry_records(program, request, *, source):
                    relations=[{'relation': 'studies', 'record': model}] if model else [])
     reports, missing = {}, []
     for role in ('numerical', 'comparison'):
-        receipt = root / (role+'-report.json')
-        if not receipt.exists() and not receipt.is_symlink():
+        if role not in deliveries:
             missing.append(role)
             continue
-        _, files = research_host.read_file_report(receipt)
+        files = deliveries[role]
         links = [{'relation': 'answers', 'record': question}]
         if model:
             links.append({'relation': 'studies', 'record': model})

@@ -77,6 +77,19 @@ def _text_and_digest(raw):
     return text, hashlib.sha256(raw).hexdigest()
 
 
+def json_value(text):
+    """Decode a JSON value without silently discarding ambiguous object keys."""
+    def pairs(items):
+        if len(items) != len(dict(items)):
+            raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
+        return dict(items)
+
+    def nonfinite(value):
+        raise ValueError("Nonfinite JSON values cannot be selected.")
+
+    return json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+
+
 def text_page(raw, params, *, default_characters, max_characters, total_characters=None):
     """Page already authorized bytes or an exact JSON value, without following paths.
 
@@ -110,15 +123,7 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
                      not 1 <= len(params["json_paths"]) <= 8):
         raise ValueError("json_paths requires one to eight exact paths.")
     if "json_path" in params or multiple:
-        def pairs(items):
-            if len(items) != len(dict(items)):
-                raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
-            return dict(items)
-
-        def nonfinite(value):
-            raise ValueError("Nonfinite JSON values cannot be selected.")
-
-        root = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+        root = json_value(text)
 
         def selected(path):
             if not isinstance(path, list):

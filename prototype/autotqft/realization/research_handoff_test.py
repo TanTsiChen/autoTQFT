@@ -11,7 +11,7 @@ import unittest
 
 from autotqft.dshworker import Worker
 from autotqft.lattice import catalogue
-from autotqft.realization import research_catalogue, research_host, research_investment, research_scope
+from autotqft.realization import research_catalogue, research_host, research_investment, research_scope, resource_read
 from autotqft.realization.lattice_task import freeze_task
 from autotqft.realization.research_investment_test import SCOPE
 
@@ -23,7 +23,7 @@ class ScientificHandoffTest(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         self.db = self.root/'research.sqlite'
 
-    def inquiry(self, *, start=True, include_model=True):
+    def inquiry(self, *, start=True, include_model=True, report_bytes=None, detail_bytes=None):
         root = self.root/'original'
         root.mkdir()
         (root/'model.json').write_text('{"fixture":"finite physical operator"}')
@@ -63,15 +63,18 @@ class ScientificHandoffTest(unittest.TestCase):
             (run/'native-private.txt').write_text('PRIVATE_CONVERSATION_NOT_SHARED')
             workspace = Path(grants['workspace'])
             report = workspace/'report.json'
-            report.write_text(json.dumps({'observation': 'finite-level transport fixture',
-                                         'role': role, 'limitations': 'No physical conclusion.'}))
+            report.write_bytes(report_bytes if report_bytes is not None else json.dumps({
+                'observation': 'finite-level transport fixture',
+                'role': role, 'limitations': 'No physical conclusion.'}).encode())
             detail = workspace/'detail.json'
-            detail.write_text('{"levels":[0.0,0.03,0.4],"scope":"fixture only"}')
+            detail.write_bytes(detail_bytes if detail_bytes is not None else
+                               b'{"levels":[0.0,0.03,0.4],"scope":"fixture only"}')
             (workspace/'scratch.txt').write_text('UNCOMMITTED_SCRATCH_NOT_SHARED')
-            reference = research_host.selected_file(report)
-            research_host.store(run/'delivered.json', {
-                'file': reference['file'], 'sha256': reference['sha256'], 'bytes': reference['byte_count'],
-                'files': {'detail.json': research_host.selected_file(detail)}})
+            delivery = json.loads(subprocess.check_output([
+                sys.executable, '-B', str(research_host.REPO/'integrations/dsh/research_files.py'), str(task)],
+                input=json.dumps({'operation':'finish', 'arguments':{
+                    'report':'report.json', 'files':['detail.json']}}), text=True))['result']
+            research_host.store(run/'delivered.json', delivery)
             return 0
 
         host = OrdinaryHost(runtime, launch=launch)
@@ -181,6 +184,108 @@ class ScientificHandoffTest(unittest.TestCase):
         self.assertEqual({row['kind'] for row in rows}, {'research'})
         self.assertEqual(coverage['missing_role_deliveries'], ['numerical', 'comparison'])
         self.assertEqual(calls, [])
+
+    def test_reports_cannot_be_attributed_to_another_inquiry(self):
+        program, request, alias, _, root, host, calls, _ = self.inquiry(start=False)
+        second = program.request('numerical-episode', root, purpose='A different inquiry.')['request']
+        program.accept([second], scope={**SCOPE, 'question':'Another scientific question.'},
+                       reason='Accept another inquiry, not an alias.')
+        pending = program.request('numerical-episode', root, purpose='Unaccepted inquiry.')['request']
+        other = research_investment.Program.create(self.root/'other-control', owner='other', purpose='Research.')
+        foreign = other.request('numerical-episode', root, purpose='Another Program inquiry.')['request']
+        other.accept([foreign], scope=SCOPE, reason='Select another Program inquiry.')
+        self.assertEqual(program.dispatch(request, host)['status'], 'delivered')
+        records, coverage = research_catalogue.inquiry_records(program, request, source='original')
+        catalogue.ingest(self.db, records, coverage=coverage)
+        before = catalogue.snapshot(self.db)
+        for selected, item in ((program, second), (program, pending), (other, foreign)):
+            with self.subTest(request=item):
+                with self.assertRaisesRegex(ValueError, 'original inquiry'):
+                    research_catalogue.import_manifest(self.db, {'sources':[{
+                        'kind':'inquiry', 'program':str(selected.root), 'request':item, 'source':'wrong-inquiry'}]})
+                self.assertEqual(catalogue.snapshot(self.db), before)
+        with self.assertRaisesRegex(ValueError, 'original investment authority'):
+            program.dispatch(second, host)
+        # A different Program can reserve the same path in its own database,
+        # but Host ownership must still reject both execution and importing.
+        with self.assertRaisesRegex(ValueError, 'original investment authority'):
+            other.dispatch(foreign, host)
+        self.assertIn('original_root', other.inspect(foreign))
+        with self.assertRaisesRegex(ValueError, 'original investment authority'):
+            research_catalogue.inquiry_records(other, foreign, source='wrong-program')
+        self.assertEqual(records, research_catalogue.inquiry_records(program, alias, source='original')[0])
+        self.assertEqual(len(calls), 2)
+
+    def test_receiving_requires_retained_host_binding_without_creating_one(self):
+        program, request, _, _, root, _, calls, _ = self.inquiry()
+        path = root/'investment.json'
+        raw = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            research_catalogue.inquiry_records(program, request, source='original')
+        self.assertFalse(path.exists())
+        original = json.loads(raw)
+        for change, expected in (({'binding':{**original['binding'], 'work':'00000000-0000-4000-8000-000000000001'}},
+                                  'original investment authority'),
+                                 ({'root':str(self.root)}, 'original investment authority'),
+                                 ({'owner_input':None}, 'original owner input selection')):
+            with self.subTest(change=change):
+                changed = json.dumps({**original, **change}).encode()
+                path.write_bytes(changed)
+                with self.assertRaisesRegex(ValueError, expected):
+                    research_catalogue.inquiry_records(program, request, source='original')
+                self.assertEqual(path.read_bytes(), changed)
+        path.write_bytes(raw)
+        self.assertEqual(research_catalogue.inquiry_records(program, request, source='original')[1]
+                         ['missing_role_deliveries'], [])
+        self.assertEqual(len(calls), 2)
+
+    def test_partial_reports_remain_readable_after_withdrawal(self):
+        program, request, alias, work, root, _, calls, _ = self.inquiry()
+        # A committed native comparison may still need its original caller to
+        # receive it. Indexing must neither enter that caller nor resume work.
+        (root/'comparison-report.json').unlink()
+        original_binding = (root/'investment.json').read_bytes()
+        for status in ('paused', 'ended', 'answered'):
+            with self.subTest(status=status):
+                program.dispose(work, status, reason='Retain the scoped original finding.')
+                records, coverage = research_catalogue.inquiry_records(program, alias, source='original')
+                self.assertEqual(coverage['missing_role_deliveries'], ['comparison'])
+                self.assertTrue(any(r['origin']['resource']=='numerical/report' for r in records))
+                self.assertTrue(any(r['data'].get('disposition')==status for r in records))
+                self.assertFalse((root/'comparison-report.json').exists())
+                self.assertEqual((root/'investment.json').read_bytes(), original_binding)
+                self.assertEqual(len(calls), 2)
+
+    def test_ambiguous_reports_and_attachments_keep_their_original_text(self):
+        parent = self.root
+        cases = (
+            ('duplicate', b'{"finding":"contrary","finding":"supporting"}', True),
+            ('nested', b'{"evidence":[{"finding":"contrary","finding":"supporting"}]}', True),
+            ('escaped', b'{"finding":"contrary","\\u0066inding":"supporting"}', True),
+            ('unique', b'{"finding":"contrary","other":"supporting"}', False),
+            ('plain', b'contrary and supporting both remain in the original text.', True),
+            ('nonfinite', b'{"finding":"contrary","value":NaN}', True),
+        )
+        for name, raw, opaque in cases:
+            with self.subTest(case=name):
+                self.root = parent/name
+                self.root.mkdir()
+                program, request, _, _, root, _, calls, _ = self.inquiry(report_bytes=raw, detail_bytes=raw)
+                records, coverage = research_catalogue.inquiry_records(program, request, source=name)
+                for row in records:
+                    if 'role' in row['scope']:
+                        self.assertEqual(row['data'], {'text':raw.decode()} if opaque else {'json':json.loads(raw)})
+                if opaque:
+                    with self.assertRaises(ValueError):
+                        resource_read.text_page(raw, {'json_path':[]}, default_characters=1000, max_characters=1000)
+                db = self.root/'index.sqlite'
+                catalogue.ingest(db, records, coverage=coverage)
+                self.assertEqual(catalogue.query(db, query='contrary')['total'], 4)
+                self.assertIn('contrary', catalogue.encoded(catalogue.snapshot(db)))
+                self.assertEqual((root/'numerical/report.json').read_bytes(), raw)
+                self.assertEqual((root/'numerical/detail.json').read_bytes(), raw)
+                self.assertEqual(len(calls), 2)
 
     def test_handoff_needs_purpose_and_preserves_selected_original(self):
         program, request, _, _, _, _, _, _ = self.inquiry()

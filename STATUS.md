@@ -569,10 +569,12 @@ The [task handoff increment](docs/reports/fullchain-task-handoffs-2026-11-08.txt
 under [#678](https://github.com/TanTsiChen/autoTQFT/issues/678), based on #677,
 receives one original ordinary-file inquiry into the existing catalogue and
 selects frozen scientific handoffs with a receiving purpose for another task.
-Original receipts, owner dispositions and role separation survive this path;
-native transcripts and peer workspaces are excluded. Composed CLI/Host/Worker
-controls, four native recovery controls and a retained-inquiry read pass.
-Independent review and actual native-owner task/launcher adoption remain open.
+The repaired adapter checks Program/Host inquiry association before attributing
+reports and retains ambiguous JSON as original text. Native transcripts and
+peer workspaces are excluded. All 241 affected tests, 14 overlapping public
+consumer controls, four native recovery controls and a retained-inquiry read
+pass. Repaired-head independent review and actual native-owner task/launcher
+adoption remain open.
 Background research remains user-paused; this delivery restarts no inquiry.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529

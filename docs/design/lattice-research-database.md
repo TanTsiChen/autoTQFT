@@ -85,12 +85,21 @@ novelty judgments. Facts, interpretations, target match and novelty retain
 their separate scientific meanings.
 
 The current ordinary-file adapter indexes one explicitly selected Program
-inquiry through `research_catalogue.inquiry_records`. It resolves aliases to
-the original, checks its frozen inputs, reads committed Host role reports and
-retains owner decisions. It does not enter Host, scan peer workspaces, restore
+inquiry through `research_catalogue.inquiry_records`. Program resolves aliases
+to the original and checks its reserved episode and retained Host investment/
+owner-input association before reading role reports. Matching input bytes or
+sharing a directory alone cannot attribute a report to another inquiry. This
+check reads the existing association without binding or admitting work; paused
+and closed originals remain readable. Unstarted inquiries can still contribute
+their selected inputs and decisions without reports. The adapter checks frozen
+inputs and retains owner decisions. It does not enter Host, scan peer workspaces, restore
 native history, infer scientific claims or copy input catalogue contents.
 Missing role deliveries remain declared omissions; malformed selected originals
 fail that import without publishing a partial batch.
+Report and attachment descriptions use structured JSON only when object keys
+are unambiguous and values are finite. Otherwise the complete original text is
+preserved, including contrary assertions and duplicate keys; indexing does not
+repair or adjudicate the producer's text.
 
 `research_scope.prepare(..., handoffs=...)` selects frozen catalogue snapshots
 with a receiving purpose for the new owner's task. The recipient is that

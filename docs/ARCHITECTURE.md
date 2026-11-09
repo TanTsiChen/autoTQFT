@@ -1020,8 +1020,9 @@ through the original research and resource owners.
 The [task/handoff boundary](design/lattice-research-database.md#task-conversations-and-scientific-handoffs)
 keeps native conversations within their original task and role. Reusable
 scientific products have separate original owners and shared catalogue records.
-`research_catalogue.inquiry_records` reads one Program original and its committed
-ordinary-file Host products; `research_scope` selects purpose-specific frozen
+`research_catalogue.inquiry_records` receives ordinary-file Host products through
+`Program.read_episode_reports`, which checks the original episode association
+using the same read-only binding reader as Host re-entry. `research_scope` selects purpose-specific frozen
 handoffs for an owner task. These operations neither import native conversation
 history nor confer investment or numerical input grants. Native host lifecycle,
 role input preparation and Program receiving keep their existing responsibilities.

@@ -91,6 +91,56 @@ records. A question-root snapshot includes all 38 and the answered disposition,
 remains readable with the test index offline, and leaves original receipt/input
 hashes unchanged. No inference, scientific launch or original dispatch occurs.
 
+Correction after independent review of ea3f06636
+The review at PR #679 / pullrequestreview-5820571451 identified two real
+importer defects despite passing earlier selections. This implementation-session
+audit reproduced both through public Program/Host/File delivery, including an
+unaccepted same-directory request and nested duplicate JSON keys. Earlier
+no-finding reviews did not exercise those controls and do not qualify them.
+
+The importer had checked input/receipt bytes without checking whether the role
+products belonged to the selected inquiry. Program.read_episode_reports now
+resolves the canonical original, checks its reserved episode, and validates the
+retained Host investment and selected owner-input association. Host re-entry and
+this reader share research_host.read_investment. Reading cannot create a missing
+binding, dispatch, adopt or renew work. Paused/ended/answered originals and
+explicit aliases retain access; an unstarted inquiry may still index inputs and
+decisions. A mismatched report aborts import without changing the previous index.
+
+Default json.loads also silently discarded earlier duplicate keys before the
+finite-JSON check could see them. The adapter now shares the existing structured
+resource reader's duplicate-key detection. Top-level, nested and escape-equivalent
+duplicates remain whole original text. Reports and declared attachments keep
+both contrary and supporting assertions in snapshots and query results. Normal
+finite JSON remains structured; ordinary text/non-finite descriptions keep
+their text path. The ordinary-file delivery contract is unchanged.
+
+Four added test methods expose seven assertion failures before the repair.
+After repair, all 241 affected tests pass, as do 14 overlapping focused tests
+covering the handoff plus proposer, numerical, comparison and check-role readers.
+The inquiry fixture now uses the actual file-owner finish CLI rather than
+fabricating its delivery receipt. Additional controls verify another Program's
+same-directory reservation, missing or mismatched Host binding, owner-input
+mismatch, unchanged index after refusal, stopped/partial inquiry receiving,
+original-byte preservation and valid alias behavior.
+
+All four installed-native recovery controls pass again after factoring the
+Host association reader, including cold receiving during an authority outage.
+The common/full-chain development gate, lifecycle inventory, task ledger and
+outbound-content/diff checks pass. The unchanged TypeScript build is reused.
+An initial focused command named a
+nonexistent resource_read_test module; it was replaced by the existing actual
+consumer tests, with no assertion or production-code workaround.
+
+The repaired retained-inquiry control uses the original Program inspection
+path, preserving its database, episode, Host binding and report-receipt hashes.
+It again receives 38 descriptions, preserves answered disposition, adds zero
+records on repeat and consumes the selected snapshot with the test index offline.
+The earlier copied-Program setup is now an adverse control: it cannot impersonate
+the original Host association. No inference or scientific launch occurs. This
+corrects the earlier setup's omitted ownership validation rather than weakening
+the new check to accommodate a copied control database.
+
 Remaining boundary
 Scientific replies in the composed and native controls are scripted. The real
 retained inquiry control reads existing products; it does not reassess their

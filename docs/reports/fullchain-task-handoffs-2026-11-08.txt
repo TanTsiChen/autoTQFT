@@ -1,0 +1,188 @@
+Task-local conversations and selected scientific handoffs — 2026-11-08
+
+Scope and causal diagnosis
+Issue #678 follows the user's separation of task conversations, reusable
+research materials and cross-task handoffs. It depends on #671 / PR #677's
+owner-input selection, based here on a7c57d7b3258c575b8aef30d14c7018a7d19dddb.
+The existing catalogue already supports literature, lattice Worker products,
+selected documents and snapshots. It did not directly receive ordinary-file
+Program inquiries, nor did prepared owner inputs identify a selected catalogue
+handoff's receiving purpose. Copying an old task prompt or native transcript
+would not repair those missing scientific product boundaries.
+
+This unit connects the existing owners. It adds no database kind, task runtime,
+conversation store, scheduler or scientific admission threshold. The maintained
+contract is docs/design/lattice-research-database.md, under Task conversations
+and scientific handoffs. Same-task recovery remains distinct from cross-task
+use; geometry, precision changes and tool calls are not automatically new tasks.
+
+Implementation
+research_host.read_file_report reads a committed ordinary-file receipt and
+checks its selected report and attachments against their original bindings.
+Cold Host receiving reuses that reader. It does not resume the native role.
+
+research_catalogue.inquiry_records resolves an explicit Program request to its
+original and indexes frozen physical inputs, the research question, committed
+numerical/comparison products and owner decisions. Model records require a
+selected model input; a question-only inquiry remains research. Numerical
+descriptions are evidence, comparison descriptions are assessments, and neither
+is promoted to a phase or novelty assertion. Producer text and structured data
+are preserved. Alias association bookkeeping is excluded. Declared attachments
+remain separately bound and related to their report and question.
+
+The public import manifest accepts kind=inquiry with a Program directory,
+request and stable source label. Selection happens before index publication;
+a damaged selected original prevents that import without modifying earlier
+records. Missing role deliveries are explicit coverage omissions. No native
+conversation, uncommitted scratch, peer inquiry or input catalogue is scanned.
+Native deliveries not yet received into Host receipts remain for the original
+caller to receive; indexing does not take over recovery or acknowledgement.
+
+An inquiry-context handoff selects the question record and the incoming answers,
+concerns and corrects relations. This receives its reports and owner dispositions
+without traversing other studies of the same model. A report-only selection has
+a narrower meaning and does not silently include later owner decisions.
+
+research_scope.prepare(..., handoffs=...) retains selected frozen snapshots
+with a receiving purpose. Its existing prepared task is the recipient. The
+prompt gives locations and purposes rather than eagerly inserting every record.
+Original source, role, scope and limitations remain in the records. The optional
+field preserves existing prepared inputs. A target-aware Worker uses the existing
+research_catalogue task resource; the owner handoff grants nothing to blind NUM
+or comparison. Useful unindexed material remains available through its original
+read path. Index availability never becomes a condition for research receiving.
+
+Validation
+All 222 tests in the final affected selection pass. The final 12 focused
+controls also pass: five handoff tests, five existing scope tests and two
+ordinary Host target/exposure tests. The common/full-chain development gate,
+source lifecycle inventory and task ledger validation pass. These selections
+overlap and their counts must not be added as independent coverage.
+
+The composed control uses public Program dispatch, ordinary Host receipts,
+catalogue import CLI, scope preparation CLI and actual Worker lookup/read/decision
+and writeback. It receives an answered original through an alias, repeats import
+without duplication, removes the live index and private conversation fixture,
+then consumes the selected scientific snapshot in another task. Cold original
+receiving does not launch another role or renew the answered inquiry. Adverse
+controls cover a damaged declared attachment, absent reports, no selected model,
+missing receiving purpose and modified frozen snapshot.
+
+The standard public Host episode/comparison/feedback control separately supplies
+a handoff to the new owner. Target-only handoff markers, its path and the owner
+directory remain absent from NUM and comparison prompts/grants. The owner brief
+alone reaches comparison as designed by #677. Original re-entry preserves the
+original selection without another numerical solve.
+
+Four selected installed-native recovery controls pass: lost access with original
+context recovery, explicit pause/re-entry, Worker-error original-check recovery
+and cold receiving during an authority outage. The unchanged TypeScript launcher
+build passes. An initial run omitted AUTOTQFT_DSH_BIN; another invoked a native
+test as a module although its local import requires script entry. Both setup
+errors were corrected and the affected tests rerun, without changing production
+code or weakening assertions.
+
+A retained ordinary-file inquiry was also checked using a read-only backup of
+its Program and the original selected artifacts. Its 38 catalogue descriptions
+comprise one model, three research records, 33 evidence descriptions/attachments
+and one assessment. These are not 38 models, independent observations or new
+scientific results. Both role deliveries are present; repeat import adds zero
+records. A question-root snapshot includes all 38 and the answered disposition,
+remains readable with the test index offline, and leaves original receipt/input
+hashes unchanged. No inference, scientific launch or original dispatch occurs.
+
+Correction after independent review of ea3f06636
+The review at PR #679 / pullrequestreview-5820571451 identified two real
+importer defects despite passing earlier selections. This implementation-session
+audit reproduced both through public Program/Host/File delivery, including an
+unaccepted same-directory request and nested duplicate JSON keys. Earlier
+no-finding reviews did not exercise those controls and do not qualify them.
+
+The importer had checked input/receipt bytes without checking whether the role
+products belonged to the selected inquiry. Program.read_episode_reports now
+resolves the canonical original, checks its reserved episode, and validates the
+retained Host investment and selected owner-input association. Host re-entry and
+this reader share research_host.read_investment. Reading cannot create a missing
+binding, dispatch, adopt or renew work. Paused/ended/answered originals and
+explicit aliases retain access; an unstarted inquiry may still index inputs and
+decisions. A mismatched report aborts import without changing the previous index.
+
+Default json.loads also silently discarded earlier duplicate keys before the
+finite-JSON check could see them. The adapter now shares the existing structured
+resource reader's duplicate-key detection. Top-level, nested and escape-equivalent
+duplicates remain whole original text. Reports and declared attachments keep
+both contrary and supporting assertions in snapshots and query results. Normal
+finite JSON remains structured; ordinary text/non-finite descriptions keep
+their text path. The ordinary-file delivery contract is unchanged.
+
+Four added test methods expose seven assertion failures before the repair.
+After repair, all 241 affected tests pass, as do 14 overlapping focused tests
+covering the handoff plus proposer, numerical, comparison and check-role readers.
+The inquiry fixture now uses the actual file-owner finish CLI rather than
+fabricating its delivery receipt. Additional controls verify another Program's
+same-directory reservation, missing or mismatched Host binding, owner-input
+mismatch, unchanged index after refusal, stopped/partial inquiry receiving,
+original-byte preservation and valid alias behavior.
+
+All four installed-native recovery controls pass again after factoring the
+Host association reader, including cold receiving during an authority outage.
+The common/full-chain development gate, lifecycle inventory, task ledger and
+outbound-content/diff checks pass. The unchanged TypeScript build is reused.
+An initial focused command named a
+nonexistent resource_read_test module; it was replaced by the existing actual
+consumer tests, with no assertion or production-code workaround.
+
+The repaired retained-inquiry control uses the original Program inspection
+path, preserving its database, episode, Host binding and report-receipt hashes.
+It again receives 38 descriptions, preserves answered disposition, adds zero
+records on repeat and consumes the selected snapshot with the test index offline.
+The earlier copied-Program setup is now an adverse control: it cannot impersonate
+the original Host association. No inference or scientific launch occurs. This
+corrects the earlier setup's omitted ownership validation rather than weakening
+the new check to accommodate a copied control database.
+
+Remaining boundary
+Scientific replies in the composed and native controls are scripted. The real
+retained inquiry control reads existing products; it does not reassess their
+physics. This establishes product transport, selection and original recovery,
+not actual-agent retrieval quality, scientific novelty or search performance.
+
+Independent review and actual native-owner launcher adoption/task identity
+qualification remain under #678. That work must use existing host identity and
+resume services rather than another conversation runtime. This unit does not
+enforce every external owner's native conversation binding merely by preparing
+an input. #675/#676's numerical producer/consumer qualification remains separate.
+Background continuation is user-paused: no research process was restarted, auth
+order changed, frozen inquiry rewritten or new calculation launched for this unit.
+
+Second review correction and numeric boundary
+2026-11-08
+
+The d11036de review identified an unencodable optional JSON view, attachment
+residency during cold receiving and inquiry-root drift after acceptance. All
+three failures reproduce before this repair and pass afterward. Host now uses
+read_file_report(materialize=False) for receipt-only receiving; the adapter keeps
+stable input/question roots and places investment scope on linked products and
+decisions. UTF-8 encoding stays inside the existing text-fallback boundary.
+
+The separate proposal to require exact decimal-token round trips is withdrawn:
+ordinary finite floating values retain binary64 semantics. Rounding and
+underflow alone do not establish a scientific error. No Decimal parser,
+rationalization or accuracy threshold was added. The wider audit is recorded in
+docs/reports/structured-research-data-audit-2026-11-08.txt, including one separate
+DSH numeric-type restriction and the limits of the inspected paths.
+
+All 244 affected tests, six additional shared-reader/handoff controls and four
+installed-native recovery controls pass. Original retained inquiry receiving
+still produces 38 descriptions with unchanged source/receipt hashes, zero repeat
+additions and no scientific launches. Sixteen one-MiB attachments now peak at
+1,069,870 bytes of traced Python allocation, versus 1,067,886 on the pre-PR base;
+the reported head used approximately 16.8 MB. Both paths return the same receipt.
+
+The first affected-suite invocation omitted the launcher's required local test
+environment; after configuring it, all tests passed without source/assertion
+workarounds. One additional legacy category-metadata fixture fails before its
+test begins on both the repaired tree and the unchanged pre-PR base, and is not
+included in the passing count. The common/full-chain development gate passes.
+Repaired-head independent
+review and actual native-owner scientific adoption remain separate obligations.

@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-OWNER-SCOPE-671",
-  "base_commit": "0c7dcd9b777608b58e5172b021e4d3f2d4003e03",
+  "task": "T-FULLCHAIN-TASK-HANDOFFS-678",
+  "base_commit": "a7c57d7b3258c575b8aef30d14c7018a7d19dddb",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -50,15 +50,16 @@
     "#426 retains the original inference-inclusive receiving/granularity concern: paired experiments show no gain. H27 receiving is not a before/after comparison. Preserve meaningful progress and scientific review; do not replace them with fixed polling, quotas or another receiving framework.",
     "Full-chain receives the completed #336 bridge in the original inquiry and coordinates #561 common guidance; #344 P&D remains its own responsibility. Shared execution owns runtime/PBS; numerical and lattice development remain with their respective owners.",
     "Selected #352 producer/consumer/disposition units are complete. Further storage work needs a named unresolved claim/consumer or a reproduced lifecycle defect; no automatic archive sweep or deletion of unique evidence.",
-    "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct."
+    "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct.",
+    "#678: independently review original ordinary-file indexing and selected owner handoff; then qualify actual native-owner task identity/entry/re-entry and consequential scientific use. Keep the catalogue optional, preserve original inquiry decisions and respect the explicit user pause on background continuation."
   ],
   "scientific_focus_review": {
-    "selected_unit": "T-FULLCHAIN-OWNER-SCOPE-671: one selected owner scientific task through launch, Program and original Host receiving.",
-    "expected_value": "Remove the demonstrated copied active-scope conflict at the actual preparation/consumer boundary without changing numerical methods or creating another owner state machine.",
-    "alternative": "The #675 numerical producer is not delivered, so an isolated #676 boolean receiver would not establish the joint capability. #649 and #669 await their repaired-head reviews; scope preparation is independently actionable.",
-    "ending_condition": "Publish a reviewed implementation with composed CLI/Program/Host/comparison and cold original receiving controls; keep actual campaign adoption separate while background continuation is user-paused.",
-    "disposition": "Shared owner-input preparation and original binding implemented; 207 affected tests, the final seven scope/consumer controls, common/full-chain gate and lifecycle check pass. Publish this bounded implementation for independent review. No actual scientific deployment is claimed.",
-    "boundary": "No background continuation, auth-order changes, numerical-private tests, remote job changes, new numerical qualifier, target leakage into NUM or rewritten original inputs.",
+    "selected_unit": "T-FULLCHAIN-TASK-HANDOFFS-678: original ordinary-file inquiry products through the existing catalogue and selected owner handoff.",
+    "expected_value": "Make useful scientific products reusable across task-local conversations without copying native history, reviving stopped work or exposing target-aware handoffs to NUM.",
+    "alternative": "The user requested this top-level separation after #671. Native-owner adoption follows qualification of these existing product/input boundaries; background scientific continuation is explicitly paused.",
+    "ending_condition": "Publish the bounded producer-to-catalogue-to-receiver implementation with composed public controls, original recovery and retained-product evidence; retain native-owner identity/adoption as explicit #678 work.",
+    "disposition": "PR679 receiving repairs pass: stable pending inquiry roots, bounded receipt-only residency and UTF-8 text fallback. Ordinary binary64 observations remain ordinary numbers; the proposed exact-decimal requirement is withdrawn. Global structured-data audit identifies a separate overbroad DSH numeric classifier. Publish this bounded repair for independent review; background research remains paused.",
+    "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
@@ -290,6 +291,15 @@
       "implemented": "Shared immutable ordinary/prepared-target owner selection; canonical Program binding; direct cold Host retention; comparison-only objective exposure.",
       "validation": "207 affected tests, seven final scope/consumer controls, the common/full-chain gate and lifecycle check pass; selections overlap. Independent review remains pending. Scripted roles qualify input/recovery transport, not scientific search performance.",
       "remaining": "Independent review and safe-entry actual owner/launcher adoption. User requested no background continuation; preserve original scientific stops, requests and remote jobs."
+    },
+    "fullchain_task_handoffs_678": {
+      "task": "T-FULLCHAIN-TASK-HANDOFFS-678",
+      "issue": "https://github.com/TanTsiChen/autoTQFT/issues/678",
+      "report": "docs/reports/fullchain-task-handoffs-2026-11-08.txt",
+      "implemented": "Program/Host report attribution and selected task handoffs retain existing ownership. Pending input/question roots remain stable after acceptance; linked reports/decisions keep investment scope. Receipt-only reads validate attachments sequentially, and unencodable optional JSON views retain original text. No precision admission rule is added.",
+      "validation": "Three new regressions fail before and pass after repair. All 244 affected tests, six additional consumer controls, four installed-native recovery controls and the common/full-chain gate pass. Original retained receiving yields 38 descriptions with unchanged Program/receipt hashes and zero research launches. A separate legacy theory fixture cannot initialize on either repaired tree or unchanged base and is not counted as passing.",
+      "remaining": "Repaired-head independent review and actual native-owner task/launcher adoption under #678. Separately resolve the DSH tool-boundary classification of number-valued inputs without weakening true exact integers. Do not restart user-paused scientific research.",
+      "audit": "docs/reports/structured-research-data-audit-2026-11-08.txt"
     }
   }
 }

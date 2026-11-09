@@ -77,6 +77,45 @@ def checked_file(ref):
     return path
 
 
+def read_investment(root, *, expected=None, owner_input=None):
+    """Read/check an existing Host association without binding or admitting work.
+
+    expected is the caller's (investment binding, original root), when supplied.
+    Cold receiving needs the retained association, not active investment.
+    """
+    original = json.loads((Path(root) / 'investment.json').read_bytes())
+    grant = investment_control.selection(original['binding'])
+    original_root = Path(original['root']).resolve(strict=True)
+    if expected is not None and expected != (grant, original_root):
+        raise ValueError('Continue with the original investment authority.')
+    owner_ref = original.get('owner_input')
+    if owner_input is not None and owner_input != owner_ref:
+        raise ValueError('Continue with the original owner input selection.')
+    return grant, original_root, owner_ref
+
+
+def read_file_report(path, *, materialize=True):
+    """Read a committed ordinary-file delivery and its selected original bytes.
+
+    This is receiving only: no Host entry, conversation restore or computation.
+    Logical report/file names keep consumers independent of storage locations.
+    Receipt-only callers validate each original without retaining its payload.
+    """
+    path = Path(path)
+    result = json.loads(materials.read(path.parent, path.name))
+    if result.get('status') != 'delivered':
+        raise ValueError('Select a committed ordinary-file delivery.')
+    refs = {'report': result['report'], **{'files/'+name: ref for name, ref in result['files'].items()}}
+    selected = {}
+    for name, ref in refs.items():
+        if materialize:
+            original = Path(ref['file'])
+            selected[name] = materials.select(original.parent, original.name, ref)
+        else:
+            checked_file(ref)
+    return result, selected
+
+
 def text_files(workspace):
     """Select original small records, not state arrays or temporary runtimes."""
     return {str(p.relative_to(workspace)): selected_file(p) for p in sorted(workspace.rglob('*'))
@@ -241,15 +280,10 @@ class Host:
         """A new Host must retain an original controlled caller's authority."""
         path = Path(root) / 'investment.json'
         if path.exists():
-            original = json.loads(path.read_bytes())
-            grant = investment_control.selection(original['binding'])
-            original_root = Path(original['root']).resolve(strict=True)
-            if self.investment is not None and (self.investment, self.investment_root) != (grant, original_root):
-                raise ValueError('Continue with the original investment authority.')
-            owner_ref = original.get('owner_input')
             selected_ref = None if self.owner_input is None else self.owner_input.reference
-            if selected_ref is not None and selected_ref != owner_ref:
-                raise ValueError('Continue with the original owner input selection.')
+            grant, original_root, owner_ref = read_investment(root,
+                expected=None if self.investment is None else (self.investment, self.investment_root),
+                owner_input=selected_ref)
             if owner_ref is not None:
                 from autotqft.realization import research_scope
                 self.owner_input = research_scope.read(Path(owner_ref['file']).parent, expected=owner_ref)
@@ -501,11 +535,7 @@ class Host:
                           research_invocation.interval(runtime.get('review_interval_seconds', 300)))
         receipt = root / (role + '-report.json')
         if receipt.exists():
-            result = json.loads(receipt.read_bytes())
-            checked_file(result['report'])
-            for ref in result['files'].values():
-                checked_file(ref)
-            return result
+            return read_file_report(receipt, materialize=False)[0]
         workspace = root / role
         workspace.mkdir(exist_ok=True)
         hosts = root / 'hosts'

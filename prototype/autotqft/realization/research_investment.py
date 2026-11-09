@@ -179,6 +179,30 @@ and trusted operator actions remain outside this program's guarantee.
                     result.update(original_root=original['root'], entered_at=original['entered_at'])
             return result
 
+    def read_episode_reports(self, request):
+        """Receive committed reports with their canonical inquiry association.
+
+        A prepared input directory alone does not identify the reports' owner.
+        Read existing Program/Host bindings; never dispatch, adopt or renew work.
+        Unstarted inquiries can still describe their inputs and owner decisions.
+        """
+        selected = self.inspect(request)
+        original = self.inspect(selected.get('original_request', request))
+        entry = original['entry']
+        if entry['program'] != 'numerical-episode':
+            raise ValueError('Select an ordinary-file inquiry; use lattice_run for Worker products.')
+        research_host.checked_file(entry['source'])
+        root = Path(entry['task']).resolve(strict=True)
+        receipts = {role: root / (role+'-report.json') for role in ('numerical', 'comparison')}
+        receipts = {role: path for role, path in receipts.items() if path.exists() or path.is_symlink()}
+        if receipts:
+            reserved = original.get('original_root')
+            if reserved is None or Path(reserved).resolve(strict=True) != root:
+                raise ValueError('Select role reports belonging to this original inquiry.')
+            research_host.read_investment(root, expected=(self.binding(original['work']), root),
+                                          owner_input=entry.get('owner_input'))
+        return original, {role: research_host.read_file_report(path)[1] for role, path in receipts.items()}
+
     def accept(self, requests, *, scope, reason):
         """Accept one question and its selected necessary entries, atomically."""
         if not isinstance(requests, (list, tuple)) or not requests or len(set(requests)) != len(requests):

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from autotqft.lattice import catalogue, materials
 from autotqft.lattice.checks import binding
+from autotqft.realization import resource_read
 
 
 def record(kind, title, *, raw, source, resource, scope, data, authority,
@@ -156,6 +157,102 @@ def task_resource(value):
     return name, 'research_catalogue', raw
 
 
+def inquiry_records(program, request, *, source):
+    """Index one original ordinary-file inquiry, without entering its research.
+
+    Program supplies question/investment provenance; Host reads the committed
+    role products. Native transcripts, scratch and peer inquiries are excluded.
+    Descriptions preserve producer assertions, never infer a phase or novelty.
+    """
+    original, deliveries = program.read_episode_reports(request)
+    entry = original['entry']
+    root = Path(entry['task'])
+    manifest = materials.select(root, 'episode.json', entry['source'])
+    inputs = {}
+    for name, ref in json.loads(manifest.raw)['inputs'].items():
+        path = Path(ref['file'])
+        inputs[name] = materials.select(path.parent, path.name, ref)
+
+    def description(raw):
+        text = raw.decode('utf-8')
+        try:
+            value = resource_read.json_value(text)
+            catalogue.encoded(value).encode('utf-8')
+        except ValueError:
+            return {'text': text}
+        return {'json': value}
+
+    rows = []
+    scope = {'original_request': original['request'],
+             'input_bindings': {name: binding(value.raw) for name, value in inputs.items()}}
+    # Acceptance adds investment context, not a different physical input or
+    # question. Later reports/decisions keep that context beside stable roots.
+    inquiry_scope = {**scope, **({'inquiry': original['scope']} if 'scope' in original else {})}
+    def add(kind, title, resource, raw, data, *, scope=scope, role=None, relations=()):
+        row = record(kind, title, raw=raw, source=source, resource=resource,
+                     scope={**scope, **({'role': role} if role else {})}, data=data,
+                     authority='retained_research_description_not_scientific_acceptance',
+                     relations=relations)
+        rows.append(row)
+        return catalogue.identifier(row)
+
+    physical = {name: description(value.raw) for name, value in inputs.items() if name != 'question.json'}
+    model = (add('model', 'Physical inputs: '+source, 'episode.json', manifest.raw,
+                 {'physical_inputs': physical, 'novelty_assessment': 'not_assessed'})
+             if 'model.json' in inputs else None)
+    question = add('research', original['purpose'], 'episode.json#question', manifest.raw,
+                   {'purpose': original['purpose'],
+                    'question': description(inputs['question.json'].raw) if 'question.json' in inputs else None,
+                    **({'selected_inputs': physical} if model is None else {})},
+                   relations=[{'relation': 'studies', 'record': model}] if model else [])
+    reports, missing = {}, []
+    for role in ('numerical', 'comparison'):
+        if role not in deliveries:
+            missing.append(role)
+            continue
+        files = deliveries[role]
+        links = [{'relation': 'answers', 'record': question}]
+        if model:
+            links.append({'relation': 'studies', 'record': model})
+        if role == 'comparison' and 'numerical' in reports:
+            links.append({'relation': 'interprets', 'record': reports['numerical']})
+        report_links = list(links)
+        for name, value in files.items():
+            if name == 'report':
+                continue
+            evidence = add('evidence', role+': '+name, role+'/'+name, value.raw,
+                           description(value.raw), scope=inquiry_scope, role=role, relations=links)
+            report_links.append({'relation': 'cites', 'record': evidence})
+        reports[role] = add('assessment' if role == 'comparison' else 'evidence',
+                            role+' report: '+source, role+'/report', files['report'].raw,
+                            description(files['report'].raw), scope=inquiry_scope, role=role, relations=report_links)
+
+    for decision in original.get('decisions', []):
+        if decision['disposition'] == 'association':
+            continue  # Alias bookkeeping is not another scientific decision.
+        evidence = []
+        for ref in decision['evidence']:
+            if isinstance(ref, dict) and 'file' in ref:
+                path = Path(ref['file'])
+                value = materials.select(path.parent, path.name, ref)
+                evidence.append(binding(value.raw))
+            else:
+                evidence.append(ref)
+        value = {key: decision[key] for key in ('ordinal', 'disposition', 'reason', 'decided_at')}
+        value['evidence'] = evidence
+        raw = (catalogue.encoded(value)+'\n').encode()
+        add('research', 'Owner decision: '+decision['disposition'],
+            'investment/decisions/'+str(decision['ordinal']), raw, value, scope=inquiry_scope,
+            relations=[{'relation': 'concerns', 'record': question}])
+    return rows, {'source': source, 'selection': 'one original ordinary-file inquiry',
+                  'original_request': original['request'], 'input_binding': binding(manifest.raw),
+                  'records': len(rows), 'missing_role_deliveries': missing,
+                  'omitted': ['Native conversations, uncommitted scratch and peer inquiry histories.',
+                              'Unselected owner materials and input catalogue contents.',
+                              'Native deliveries not yet received into a Host role receipt.'],
+                  'scope': 'Retained inputs, committed role products and owner decisions; no inferred phase or novelty.'}
+
+
 def import_manifest(path, manifest):
     """Compose explicitly selected sources before committing their shared index.
 
@@ -173,6 +270,9 @@ def import_manifest(path, manifest):
                      'binding': binding(raw), 'records': len(selected), 'omitted': []}
         elif entry['kind'] == 'lattice_run':
             selected, scope = lattice_records(entry['path'], source=source)
+        elif entry['kind'] == 'inquiry':
+            from autotqft.realization.research_investment import Program
+            selected, scope = inquiry_records(Program(entry['program']), entry['request'], source=source)
         elif entry['kind'] == 'document':
             file = Path(entry['path'])
             raw = materials.read(file.parent, file.name, entry.get('binding'))
@@ -190,7 +290,7 @@ def import_manifest(path, manifest):
             scope = {'source': source, 'selection': 'previous catalogue snapshot',
                      'binding': binding(raw), 'original_coverage': value['coverage'], 'records': len(selected)}
         else:
-            raise ValueError('Unknown producer adapter; select literature, lattice_run, document or snapshot.')
+            raise ValueError('Unknown producer adapter; select literature, lattice_run, inquiry, document or snapshot.')
         rows.extend(selected)
         coverage.append(scope)
     return catalogue.ingest(path, rows, coverage={'sources': coverage,

@@ -135,9 +135,12 @@ Four record kinds share one storage/query contract:
 | `evidence` | A scoped analytical/numerical observation, attempted calculation, inspected source or report. Failed executions remain attempts. |
 | `assessment` | Interpretation of selected subjects and evidence, including competing hypotheses, corrections, model relationships and novelty. |
 
-Every record has a title, origin, scope, data, relations and statements. Origin
-names the source kind, stable source key, original resource, exact byte binding
-and declared authority. Original documents and arrays remain with their producing
+Every record has a title, origin, data, relations and statements. Origin
+names the source kind, stable source key, original resource and exact byte binding.
+Descriptive record scope and origin authority notes are optional; retain them
+when informative without requiring placeholder text. Their absence supplies no
+scientific applicability or qualification. Structured statements still retain
+their subject, evidence and scoped reasoning. Original documents and arrays remain with their producing
 owner. The catalogue stores descriptions and references; it is not another
 numerical archive. Imported text retains its original meaning. A successful
 import checks structure and correspondence, not the truth of a scientific claim.
@@ -231,6 +234,19 @@ not all literature or project history. A reader sees one consistent snapshot
 of records and coverage. The DB is not a scheduler or an exclusive reservation
 system for research directions.
 
+Selected exports read the requested roots and necessary dependencies, rather
+than decoding every stored description. Their coverage contains the original
+imports that contributed those records; unrelated imports are excluded. A shared
+import's declaration and omissions remain intact, not rewritten into purported
+per-record coverage. Full exports retain all indexed coverage. Record IDs and
+historical snapshots do not change when these internal reads are narrowed.
+
+Construction adapters build descriptions; public ingest/read operations validate
+them. Reuse checked bytes and serialized records within the owning operation.
+Owner-task preparation returns its already selected materials; a later cold
+read checks the original bindings again. No persisted trust flag or cross-call
+filesystem cache substitutes for that check.
+
 Large evidence remains in its existing storage. Explicit source bindings and
 document pointers permit a later original read; indexing a historical record
 does not promise that every external file will remain available forever.
@@ -245,6 +261,11 @@ and statement aspect/status. All terms must match. Pages expose the total and
 next offset; no unseen top-k truncation, scientific ranking or success filter
 is applied. A future ranking method must keep its heuristic status and coverage
 visible. An empty result describes only the selected catalogue.
+Live query coverage describes imports contributing to the returned page, not
+the full searchable corpus. Explicit full export provides that corpus coverage.
+Frozen queries retain the supplied snapshot's already selected coverage. Missing
+optional snapshot explanatory prose does not prevent its records being read;
+the consumer still treats all indexed assertions as source descriptions.
 
 These queries can still have coverage and vocabulary bias. Testset seeding,
 lexical terms, available structured descriptions, repeated provenance and the

@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-TASK-HANDOFFS-678",
-  "base_commit": "a7c57d7b3258c575b8aef30d14c7018a7d19dddb",
+  "task": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682",
+  "base_commit": "1848dd201f1866e69e426e1e5f641dceed271cee",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -38,9 +38,12 @@
     "Receive the independent #564 review at 11adebec4776b7dbe498aec9668ca4f6ed5c4266: retained original bridge and all-braiding receiving, categorical applicability, scientific references, ledger and links pass. The scientific reports, theory guidance and all mathematical/runtime/test bytes are unchanged during reconciliation with main.",
     "Preserve the first-parent ledger byte prefix and both semantic histories through the canonical writer; only checkpoint and ledger conflicted. Retain the #336 original bridge, two #555 actual-research qualifications, theory-only #561 contribution and selected #352 dispositions without reopening completed work.",
     "Earlier #551/#552/#566/#568 qualifications remain evidence at their actual scopes. The optional scalar reduction and compact display are not new categories, general algorithm guarantees or measured inference-efficiency gains.",
-    "#637 theory qualification merged via PR #640. #626 protected admission and retained H03/E1399/line06 receiving are delivered in draft #641. The remote increment serializes proxy dispatch with withdrawal, enforces original-only receiving at the owner, preserves cold Host/NUM blindness and passes one isolated real Linux/PBS lost-reply/withdrawal control without duplicate execution. Current affected and full-chain evidence, environment/platform limits and the unexplained prior PBS inventory failure remain explicit in the implementation report."
+    "#637 theory qualification merged via PR #640. #626 protected admission and retained H03/E1399/line06 receiving are delivered in draft #641. The remote increment serializes proxy dispatch with withdrawal, enforces original-only receiving at the owner, preserves cold Host/NUM blindness and passes one isolated real Linux/PBS lost-reply/withdrawal control without duplicate execution. Current affected and full-chain evidence, environment/platform limits and the unexplained prior PBS inventory failure remain explicit in the implementation report.",
+    "Opened #682-#686 with separate full-chain, numerical and shared-transport ownership. Implemented selected catalogue receiving, same-operation data reuse and optional descriptive declarations; 411 affected tests and unchanged retained-inquiry receiving pass. No scientific task restarted.",
+    "Reproduced PR687 legacy read-only closure regression on actual parent-created catalogues; repaired missing-index traversal without database writes or unrelated body decoding. 46 affected tests and before/after scaling controls pass; current-head review and publication follow."
   ],
   "remaining": [
+    "#682/#683/#684: publish the qualified receiving repair stacked on #679 and receive independent review before ordered integration. #685 belongs to numerical archive receiving; #686 belongs to shared DSH transport. Preserve the user pause and actual source/role/inquiry checks.",
     "#670: review the focused receiving increment independently and qualify useful actual original-owner adoption without replaying completed numerical work. #671 remains a separate shared task-scope repair; #626/#644 retain consequential scientific decision/adoption obligations. Do not claim nine-line deployment or throughput from native scripted controls.",
     "PR #642 has repaired-head independent reviews; integrate accepted #641, qualify the combined source and complete the user-authorized administrator merge. Theory-owner semantic co-review and production adoption remain separate; deterministic controls do not qualify autonomous research effectiveness or a realized phase.",
     "#626: receive independent code/numerical co-review of the draft. Qualify the selected outer controller/tools so the protected entry cannot be bypassed; the original consumption owner then selects useful actual adoption and records delays. Remote proxy/owner integration and one harmless real PBS control are delivered. The earlier intermittent PBS inventory failure remains unexplained, with bounded diagnostics retained. Control tests do not complete #626.",
@@ -54,11 +57,11 @@
     "#678: independently review original ordinary-file indexing and selected owner handoff; then qualify actual native-owner task identity/entry/re-entry and consequential scientific use. Keep the catalogue optional, preserve original inquiry decisions and respect the explicit user pause on background continuation."
   ],
   "scientific_focus_review": {
-    "selected_unit": "T-FULLCHAIN-TASK-HANDOFFS-678: original ordinary-file inquiry products through the existing catalogue and selected owner handoff.",
-    "expected_value": "Make useful scientific products reusable across task-local conversations without copying native history, reviving stopped work or exposing target-aware handoffs to NUM.",
-    "alternative": "The user requested this top-level separation after #671. Native-owner adoption follows qualification of these existing product/input boundaries; background scientific continuation is explicitly paused.",
-    "ending_condition": "Publish the bounded producer-to-catalogue-to-receiver implementation with composed public controls, original recovery and retained-product evidence; retain native-owner identity/adoption as explicit #678 work.",
-    "disposition": "PR679 receiving repairs pass: stable pending inquiry roots, bounded receipt-only residency and UTF-8 text fallback. Ordinary binary64 observations remain ordinary numbers; the proposed exact-decimal requirement is withdrawn. Global structured-data audit identifies a separate overbroad DSH numeric classifier. Publish this bounded repair for independent review; background research remains paused.",
+    "selected_unit": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682: restore efficient read-only related-record receiving for retained unindexed catalogues.",
+    "expected_value": "Remove repeated relationship-table scans from a supported existing-data path while preserving selected scientific scope and original database bytes.",
+    "alternative": "Requiring a catalogue rewrite would add a prerequisite to receiving. The selected read-path repair directly removes the measured regression without that prerequisite.",
+    "ending_condition": "Publish the bounded missing-index read repair with failing-before/passing-after controls, then receive independent follow-up review. No source catalogue rewrite or background restart.",
+    "disposition": "The reported quadratic regression reproduces. Per-call incoming-ID maps repair only missing-index paths; available indexes remain in use. Ordered #677/#679 integration is separate.",
     "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -300,6 +303,19 @@
       "validation": "Three new regressions fail before and pass after repair. All 244 affected tests, six additional consumer controls, four installed-native recovery controls and the common/full-chain gate pass. Original retained receiving yields 38 descriptions with unchanged Program/receipt hashes and zero research launches. A separate legacy theory fixture cannot initialize on either repaired tree or unchanged base and is not counted as passing.",
       "remaining": "Repaired-head independent review and actual native-owner task/launcher adoption under #678. Separately resolve the DSH tool-boundary classification of number-valued inputs without weakening true exact integers. Do not restart user-paused scientific research.",
       "audit": "docs/reports/structured-research-data-audit-2026-11-08.txt"
+    },
+    "fullchain_receiving_simplification_682": {
+      "task": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682",
+      "issues": [
+        682,
+        683,
+        684
+      ],
+      "report": "docs/reports/fullchain-receiving-simplification-2026-11-08.txt",
+      "outcome": "Remove redundant receiving gates and whole-index expansion while retaining actual scientific provenance and original inquiry ownership.",
+      "boundary": "Use existing readers, Material values, index tables and public input boundaries. No new scientific thresholds, trust flags, framework or background restart. Numerical #685 and shared transport #686 remain separately owned.",
+      "validation": "Prior 411 affected tests and native/retained receiving controls remain recorded. The new legacy-index regression fails before repair and passes afterward for either/both absent indexes; all 46 directly affected tests pass. A parent-created 10,000-record export falls from 2.323s to 0.086s with identical records/coverage and unchanged database bytes. Common/full-chain gate passes; the native push hook checks the final committed tip. Independent follow-up remains separate.",
+      "ending_condition": "Publish the coherent source after qualification; independent review and ordered integration follow. Do not expand this repair into another whole-repository reset or an autonomous scientific campaign."
     }
   }
 }

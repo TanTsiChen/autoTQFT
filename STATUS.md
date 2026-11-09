@@ -581,6 +581,20 @@ Repaired-head independent review and actual native-owner task/launcher adoption
 remain open.
 Background research remains user-paused; this delivery restarts no inquiry.
 
+The [receiving simplification](docs/reports/fullchain-receiving-simplification-2026-11-08.txt)
+addresses [#682](https://github.com/TanTsiChen/autoTQFT/issues/682),
+[#683](https://github.com/TanTsiChen/autoTQFT/issues/683) and
+[#684](https://github.com/TanTsiChen/autoTQFT/issues/684) on that source.
+Selected exports read relevant records and contributing import coverage;
+same-operation receiving reuses checked materials. Optional descriptive fields
+and producer qualification pledges no longer control receipt acceptance.
+Original evidence and inquiry association remain checked. All 411 affected
+tests, four installed-native receiving controls, retained-inquiry receiving,
+TypeScript build and the common/full-chain gate pass. Independent review and
+integration remain open.
+Numerical archive sidecars (#685) and DSH floating-input classification (#686)
+are separate owner handoffs; their implementations are unchanged here.
+
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
 binary-row controls. Their preparation, storage/measurement and ED-support

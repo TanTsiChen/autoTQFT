@@ -15,17 +15,22 @@ from autotqft.lattice.checks import binding
 from autotqft.realization import resource_read
 
 
-def record(kind, title, *, raw, source, resource, scope, data, authority,
+def record(kind, title, *, raw, source, resource, data, scope=None, authority=None,
            origin_kind='project', relations=(), statements=()):
     value = {'kind': kind, 'title': title,
              'origin': {'kind': origin_kind, 'source': source, 'resource': resource,
-                        'binding': binding(raw), 'authority': authority},
-             'scope': scope, 'data': data, 'relations': list(relations), 'statements': list(statements)}
-    catalogue.validate(value)
+                        'binding': binding(raw)},
+             'data': data, 'relations': list(relations), 'statements': list(statements)}
+    if scope is not None:
+        value['scope'] = scope
+    if authority is not None:
+        value['origin']['authority'] = authority
+    # This adapter builds a description; the public catalogue ingest/read
+    # boundary validates it. Building references is not another acceptance step.
     return value
 
 
-def document(raw, *, kind, title, source, resource, scope, authority,
+def document(raw, *, kind, title, source, resource, scope=None, authority=None,
              origin_kind='project', relations=(), statements=()):
     """Retain an explicitly selected report/note and any separately declared claims.
 
@@ -164,10 +169,7 @@ def inquiry_records(program, request, *, source):
     role products. Native transcripts, scratch and peer inquiries are excluded.
     Descriptions preserve producer assertions, never infer a phase or novelty.
     """
-    original, deliveries = program.read_episode_reports(request)
-    entry = original['entry']
-    root = Path(entry['task'])
-    manifest = materials.select(root, 'episode.json', entry['source'])
+    original, manifest, deliveries = program.read_episode_reports(request)
     inputs = {}
     for name, ref in json.loads(manifest.raw)['inputs'].items():
         path = Path(ref['file'])
@@ -278,7 +280,7 @@ def import_manifest(path, manifest):
             raw = materials.read(file.parent, file.name, entry.get('binding'))
             selected = [document(
                 raw, source=source, resource=entry['resource'], kind=entry['record_kind'],
-                **{key: entry[key] for key in ('title', 'scope', 'authority')},
+                title=entry['title'], **{key: entry[key] for key in ('scope', 'authority') if key in entry},
                 relations=entry.get('relations', []), statements=entry.get('statements', []))]
             scope = {'source': source, 'selection': 'explicit document', 'binding': binding(raw),
                      'records': 1, 'omitted': [], 'scope': 'Original text; no inferred scientific classification.'}

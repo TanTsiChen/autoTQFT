@@ -17,6 +17,7 @@ import time
 import uuid
 
 from autotqft.execution import investment
+from autotqft.lattice import materials
 from autotqft.realization import research_host, research_invocation, study_handoff, research_receiving, research_scope
 from autotqft.realization.lattice_task import read_task, task_context
 
@@ -185,14 +186,15 @@ and trusted operator actions remain outside this program's guarantee.
         A prepared input directory alone does not identify the reports' owner.
         Read existing Program/Host bindings; never dispatch, adopt or renew work.
         Unstarted inquiries can still describe their inputs and owner decisions.
+        Return the checked manifest with the reports for reuse by this receiver.
         """
         selected = self.inspect(request)
         original = self.inspect(selected.get('original_request', request))
         entry = original['entry']
         if entry['program'] != 'numerical-episode':
             raise ValueError('Select an ordinary-file inquiry; use lattice_run for Worker products.')
-        research_host.checked_file(entry['source'])
         root = Path(entry['task']).resolve(strict=True)
+        manifest = materials.select(root, 'episode.json', entry['source'])
         receipts = {role: root / (role+'-report.json') for role in ('numerical', 'comparison')}
         receipts = {role: path for role, path in receipts.items() if path.exists() or path.is_symlink()}
         if receipts:
@@ -201,7 +203,7 @@ and trusted operator actions remain outside this program's guarantee.
                 raise ValueError('Select role reports belonging to this original inquiry.')
             research_host.read_investment(root, expected=(self.binding(original['work']), root),
                                           owner_input=entry.get('owner_input'))
-        return original, {role: research_host.read_file_report(path)[1] for role, path in receipts.items()}
+        return original, manifest, {role: research_host.read_file_report(path)[1] for role, path in receipts.items()}
 
     def accept(self, requests, *, scope, reason):
         """Accept one question and its selected necessary entries, atomically."""

@@ -1119,6 +1119,15 @@ The direct `lattice.research.decide` operation gives initial and feedback
 research one decision meaning: research, explicit check, selected candidate study,
 or scoped stop. `lattice.products.read_candidate` reads a selected proposal and
 its bound model/source independently of the producing Worker and target.
+`realization.research_scope` prepares one external owner's selected scientific
+task, keeping historical instructions as explicitly selected material. It reuses
+material bindings and existing prepared category inputs. Program freezes that
+selection with each inquiry; Host preserves it on original re-entry and exposes
+the objective to comparison, outside blind NUM. Common operating guidance does
+not carry a campaign target. This input adapter adds no permission, scientific
+verdict or mutable current-target registry; changing the owner's current task
+does not rebind pending originals. See the [operator entry](INSTALL_AND_OPERATE.md#external-investment-control).
+
 `realization.study_handoff` owns complete invocation recovery and cross-domain
 joins; independent scientific product reading does not require those archives.
 The [candidate receiving unit](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-candidate-product-boundary-2026-10-04.md)

@@ -235,6 +235,7 @@ class Host:
         self.time_allocation = checked_allocation(time_allocation)
         self.investment = None
         self.investment_root = None
+        self.owner_input = None
 
     def bind_investment(self, root):
         """A new Host must retain an original controlled caller's authority."""
@@ -245,11 +246,21 @@ class Host:
             original_root = Path(original['root']).resolve(strict=True)
             if self.investment is not None and (self.investment, self.investment_root) != (grant, original_root):
                 raise ValueError('Continue with the original investment authority.')
+            owner_ref = original.get('owner_input')
+            selected_ref = None if self.owner_input is None else self.owner_input.reference
+            if selected_ref is not None and selected_ref != owner_ref:
+                raise ValueError('Continue with the original owner input selection.')
+            if owner_ref is not None:
+                from autotqft.realization import research_scope
+                self.owner_input = research_scope.read(Path(owner_ref['file']).parent, expected=owner_ref)
             self.investment, self.investment_root = grant, original_root
         elif self.investment is not None:
             if Path(root).resolve() != self.investment_root:
                 raise investment_control.InvestmentRequired()
-            store(path, {'binding': self.investment, 'root': str(self.investment_root)})
+            selected = {'binding': self.investment, 'root': str(self.investment_root)}
+            if self.owner_input is not None:
+                selected['owner_input'] = self.owner_input.reference
+            store(path, selected)
         if self.investment is not None and Path(root).resolve() != self.investment_root:
             raise investment_control.InvestmentRequired()
 
@@ -556,6 +567,8 @@ class Host:
                            'and deliver the available evidence and unresolved questions. This allocation is '
                            'not a physical conclusion and does not relax accuracy. Accepted commands keep '
                            'their original identity and execution limits.')
+            if role == 'comparison' and self.owner_input is not None:
+                prompt += self.owner_input.comparison_guidance()
             while True:
                 grants = root / (run.name + '-grants.json')
                 if not grants.exists():
@@ -772,6 +785,8 @@ class Host:
                               for name, (kind, _) in candidate['context'].items()
                               if kind in STANDING_CONTEXT - TASK_SETTINGS}, **context}
         current = inherited_context(candidate['context'], current=context)
+        if self.owner_input is not None:
+            self.owner_input.check_target(current)
         inputs = {name: checked_file(ref) for name, ref in selection['inputs'].items()}
         history = []
         for prior in selection['history']:

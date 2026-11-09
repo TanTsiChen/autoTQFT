@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "fullchain-owner-receiving-670",
-  "base_commit": "6dc0a3ff7a82406eedf89911040c1689fdca8bb6",
+  "task": "T-FULLCHAIN-OWNER-SCOPE-671",
+  "base_commit": "0c7dcd9b777608b58e5172b021e4d3f2d4003e03",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -53,12 +53,12 @@
     "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct."
   ],
   "scientific_focus_review": {
-    "selected_unit": "T-FULLCHAIN-OWNER-RECEIVING-670: original inquiry return to the responsible consumption owner.",
-    "expected_value": "Reduce demonstrated delivery-to-owner delay so existing scientific evidence reaches the consequential next decision without a user status request.",
-    "alternative": "Repair the reproduced shared receiving join while useful existing searches continue; do not replace it with broader PBS design, all-peer monitoring or numerical recomputation.",
-    "ending_condition": "Shared Program receiving preserves original identity/authority and distinguishes notification, acknowledgement and decision; affected and native controls pass, supported operation is documented, and the focused increment is available for independent review and actual adoption.",
-    "disposition": "PR672 first-selection receiving repaired in the shared Program/Search join. Existing receipt and notification/acknowledgement state are preserved; late initial receiving and its rollback recover without another Host/Worker entry, while explicit retries remain executable. Implementation review and affected/native/full-chain checks pass. Publish for independent review; issue670 and useful adoption remain open.",
-    "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
+    "selected_unit": "T-FULLCHAIN-OWNER-SCOPE-671: one selected owner scientific task through launch, Program and original Host receiving.",
+    "expected_value": "Remove the demonstrated copied active-scope conflict at the actual preparation/consumer boundary without changing numerical methods or creating another owner state machine.",
+    "alternative": "The #675 numerical producer is not delivered, so an isolated #676 boolean receiver would not establish the joint capability. #649 and #669 await their repaired-head reviews; scope preparation is independently actionable.",
+    "ending_condition": "Publish a reviewed implementation with composed CLI/Program/Host/comparison and cold original receiving controls; keep actual campaign adoption separate while background continuation is user-paused.",
+    "disposition": "Shared owner-input preparation and original binding implemented; 207 affected tests, the final seven scope/consumer controls, common/full-chain gate and lifecycle check pass. Publish this bounded implementation for independent review. No actual scientific deployment is claimed.",
+    "boundary": "No background continuation, auth-order changes, numerical-private tests, remote job changes, new numerical qualifier, target leakage into NUM or rewritten original inputs.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
@@ -282,6 +282,14 @@
         "Keep #622 open for unresolved preparation and research capability; this is not a new whole-episode or release qualification."
       ],
       "validation": "60 affected tests and common/numerical gates pass; final operator-label change passes 15 moment tests. Two 18-site interacting families pass three interleaved complete-call comparisons at three bond limits. Independent retained H36 comparison on frozen 4aef01a58 exits zero: 260.265 to 49.303 seconds for the same 16 elements, maximum difference 5.689e-14. Per-process peak 5.975 to 7.021 GB; selected estimate 9.486 GB. No original inquiry changed. Two independent reviews of 9bccecfc9 report no actionable defects. Integration with main e0bdd4382 preserves every reviewed numerical source/test/benchmark byte; all 60 affected and ten numerical-gate controls pass on the combined source."
+    },
+    "fullchain_owner_scope_671": {
+      "task": "T-FULLCHAIN-OWNER-SCOPE-671",
+      "issue": "https://github.com/TanTsiChen/autoTQFT/issues/671",
+      "report": "docs/reports/fullchain-owner-scope-2026-11-08.txt",
+      "implemented": "Shared immutable ordinary/prepared-target owner selection; canonical Program binding; direct cold Host retention; comparison-only objective exposure.",
+      "validation": "207 affected tests, seven final scope/consumer controls, the common/full-chain gate and lifecycle check pass; selections overlap. Independent review remains pending. Scripted roles qualify input/recovery transport, not scientific search performance.",
+      "remaining": "Independent review and safe-entry actual owner/launcher adoption. User requested no background continuation; preserve original scientific stops, requests and remote jobs."
     }
   }
 }

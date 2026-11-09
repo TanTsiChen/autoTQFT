@@ -3964,6 +3964,62 @@ not measure computation or establish an adequate research allocation.
 
 #### External investment control
 
+The external consumption owner's task can be prepared with
+`autotqft.realization.research_scope`. Select **one** scientific brief, or one
+already prepared lattice task supplying both its brief and its bound target.
+Select older tasks and literature separately as references. The shared prompt
+builder supplies operating guidance; do not append a copied campaign acceptance
+file as a second active scientific instruction. This prepares input for the
+existing owner host, not a new agent, permission or investment policy.
+
+```python
+from autotqft.realization import research_scope
+
+owner_input = research_scope.prepare(
+    work / "owner-input", brief=work / "scientific-question.txt",
+    references=[work / "selected-prior-result.txt"],
+)
+# For category-bound research, use lattice_task=prepared_lattice_task instead
+# of brief=. Its existing category and interpretation remain the selection.
+owner_prompt = research_scope.read(owner_input.root).prompt()
+# Pass owner_prompt to the configured native owner's existing launch/resume
+# entry. Keep account, runtime and process ownership in that local launcher.
+
+request = program.request(
+    "numerical-episode", prepared_episode,
+    purpose="Investigate the explicitly selected finite physical question.",
+    owner_task=owner_input.root,
+)
+# The usual explicit Program.accept(...) still selects this inquiry.
+```
+
+The equivalent preparation and prompt CLI is
+`python -m autotqft.realization.research_scope --help`. Re-entry uses the same
+prepared owner input. A new operator brief produces a new selection; it does
+not overwrite previous packets. `program.owner_input(request_id)` reads the
+canonical original's selection, including when a later alias or different
+current task exists. Existing requests without this optional selection retain
+their original behavior. Do not attach new context to an already admitted
+episode by editing its input or investment record.
+
+Program retains the selection with the original request. Host preserves it in
+the existing investment binding for direct cold re-entry, and supplies its
+scientific objective to ordinary-file comparison, including separate remote
+comparison. It is checked text in the comparison prompt, not a grant to the
+owner's filesystem. Blind NUM receives neither that objective nor the owner's
+selected historical instructions. Explicitly bound target inputs must agree with the original lattice
+task/episode before scientific entry; ordinary research needs no category
+archive. The comparison still reads its original numerical evidence and
+separately supplied interpretation; owner prose is not a category certificate.
+Prepared bindings establish selection integrity, not semantic agreement of
+arbitrary prose, novelty, feasibility or a physical verdict.
+
+The [scope-preparation qualification](reports/fullchain-owner-scope-2026-11-08.txt)
+states the composed tests and adoption limits. Existing campaign launchers must
+adopt this shared preparation at a new or safe entry; adding an unused prepared
+packet does not migrate their instructions. Frozen tasks and pending scientific
+work are not rewritten by that adoption.
+
 `autotqft.realization.research_investment` is the consumption owner's entry for
 one explicitly controlled program. A request is pending until that owner
 accepts its question, purpose, physical conditions, method freedom and return

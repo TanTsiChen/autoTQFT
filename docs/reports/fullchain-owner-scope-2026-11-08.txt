@@ -1,0 +1,74 @@
+Owner scientific-scope preparation and receiving — 2026-11-08
+
+Problem and producing boundary
+Issue #671 demonstrated a copied campaign-specific scope inside operating
+material exposed alongside another active owner task, on both launch and
+recovery. The inspected physical/NUM/comparison inputs still had the intended
+target. This report does not assert a wrong-target computation or blame the
+low-level lattice-task writer for the copied operator prose.
+
+Implementation
+research_scope prepares one immutable ordinary brief, or selects the brief and
+target context together from an existing prepared lattice task. Selected older
+instructions remain research material. The shared prompt supplies operating
+guidance without a campaign target. It is usable by an existing native owner
+launcher; it starts no agent and creates no authority or investment.
+
+Program.request(..., owner_task=...) binds that selection to an original. Alias
+receiving uses the canonical original. Host retains the binding for direct cold
+re-entry and supplies the selected objective only to ordinary-file comparison,
+including comparison with a separate remote file owner. The text is in the
+comparison prompt, without a grant to the owner's directory. Numerical inputs,
+method/resource choices, existing target readers and scientific result meanings
+remain unchanged. Bound target mismatch is rejected before numerical entry.
+
+The same checked manifest bytes are retained, rather than re-reading a mutable
+manifest between validation and request publication. Existing requests that
+selected no owner input keep their identities and receiving behavior.
+
+Qualification
+The affected selection runs research_scope_test, research_investment_test,
+research_host_test, research_receiving_test and research_search_test. Its 207
+tests pass after the documented native launcher environment was supplied and
+the unchanged TypeScript launcher was built in the isolated worktree. Initial
+native preflight controls had stopped before their intended missing-executable
+condition because AUTOTQFT_PYTHON/AUTOTQFT_WORK were not set; these were setup
+failures, not silently skipped tests or corrected production behavior.
+The common/full-chain development gate and source lifecycle check also pass.
+The final seven scope/consumer controls pass after adding the actual CLI prepare
+call and canonical-alias receiving assertions. These selections overlap; their
+counts must not be added as independent test coverage.
+
+New controls exercise:
+- the actual preparation/prompt CLI and cold prompt assembly, selecting a new
+  scientific task while retaining the conflicting older instructions as data;
+- ordinary research without an archive, and an explicit prepared target kept
+  with its own brief; a different bound target is refused;
+- changed prepared inputs and manifest substitution after the checked read;
+- Program -> ordinary Host NUM delivery -> comparison failure -> another
+  current owner selection -> direct cold original Host receiving. Comparison
+  still receives the original task, NUM does not receive target prose or owner
+  history, the numerical report is unchanged and no numerical role repeats.
+  A later alias carrying another owner selection also receives the canonical
+  original without changing its objective or launching another role;
+- the public category-bound Host -> comparison -> feedback Worker path, cold
+  receipt reuse, and target mismatch before any numerical launch.
+
+Scientific roles are scripted and category-reader fixtures are transport
+controls. These tests establish input selection/exposure and original recovery,
+not mathematical validity, autonomous scientific judgment, search yield, a
+topological phase or an actual provider-backed research acceptance campaign.
+
+Boundary and remaining acceptance
+This is not a natural-language contradiction detector: the operator remains
+responsible for the scientific content of the one selected brief. Historical
+instructions acquire no current authority. No category certificate is fabricated
+for an ordinary brief, and no model-specific construction or admission rule is
+added. #675/#676's trusted numerical qualification remains a separate joint
+delivery; this change does not produce or accept feasibility flags.
+
+Existing private campaign launchers need a new/safe-entry adoption of the shared
+preparation and owner_task binding. Background continuation is paused at the
+user's request. No live owner was migrated to this new scope implementation,
+no frozen scientific input was edited, and no new research was started to test
+it. #671 remains open for independent review and real consumer adoption.

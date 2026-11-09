@@ -49,6 +49,15 @@ docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method.py,claim-scope
 docs/reports/evidence/umtc-campaign-2026-10-18/obstruction_method_consumer.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/retained_value_probe.jl,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-scoped
+examples/fibonacci-spin-bilayer/inspect_results.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/analyze_two_cuts.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/bilinear_common.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/case_paths.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/contract_two_cuts.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/measure_states.py,claim-scoped
+examples/fibonacci-spin-bilayer/methods/summarize_observations.py,claim-scoped
+examples/fibonacci-spin-bilayer/plot_results.py,claim-scoped
+examples/fibonacci-spin-bilayer/reproduce.py,claim-scoped
 harness/benchmarks/numerical/literature_assets.py,claim-scoped
 harness/benchmarks/numerical/literature_assets_test.py,claim-scoped
 harness/benchmarks/numerical/mps_moment_comparison.py,claim-scoped

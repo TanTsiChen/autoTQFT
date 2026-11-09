@@ -1,0 +1,536 @@
+{
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "physical_conditions": {
+    "charges": []
+  },
+  "physical_factors": [
+    [
+      [
+        0,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b1"
+    ]
+  ],
+  "local_dimensions": [
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2,
+    4,
+    2
+  ],
+  "full_dimension": 134217728,
+  "Cartesian_occurrences": 1026,
+  "ladder_products": 1026,
+  "source_domain_counts": {
+    "d0": 54,
+    "d1": 54,
+    "d2": 216,
+    "d3": 54,
+    "d4": 216,
+    "d5": 432
+  },
+  "local_supports": 207,
+  "construction": {
+    "scalar_dtype": "complex128",
+    "hermiticity_difference_bound": 0.0,
+    "hermiticity_tolerance": 1e-10,
+    "imaginary_residue_bound": 0.0,
+    "realness_tolerance": 1e-12,
+    "product_count": 837
+  },
+  "validation": {
+    "cartesian_ladder_max_difference": 2.7755575615628914e-17,
+    "local_Hermiticity_max_defect": 0.0
+  },
+  "local_SU2_commutator_max_entries": {
+    "o2": 2.220446049250313e-16,
+    "o3": 2.220446049250313e-16,
+    "o4": 0.0
+  },
+  "exact_complete_occurrence_symmetries": {
+    "Tx": true,
+    "Ty": true,
+    "C4": true
+  },
+  "full_H": "HA+HB+V at lambda=1, E0 units; unchanged mothers, no subtraction of V0 or other mixed term",
+  "momentum_convention": "active Tx,Ty eigenvalues exp(+2 pi i k_mu/3)",
+  "momentum_stars": {
+    "00": [
+      [
+        0,
+        0
+      ]
+    ],
+    "10": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "11": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  "computational_scope": "M=0 represents every integer total spin, with no S, layer, rung, or parent-frame projection",
+  "method": "Complete conserved ladder products validated supportwise against explicit Cartesian terms; maintained local_products/product_rows matrix-free action",
+  "independent_square_kernel_max_error": 0.0,
+  "pair_kernel": [
+    [
+      0.25,
+      0.125,
+      0.125,
+      0.125,
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625
+    ],
+    [
+      0.125,
+      0.25,
+      0.125,
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625
+    ],
+    [
+      0.125,
+      0.125,
+      0.25,
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625,
+      0.125
+    ],
+    [
+      0.125,
+      0.0625,
+      0.0625,
+      0.25,
+      0.125,
+      0.125,
+      0.125,
+      0.0625,
+      0.0625
+    ],
+    [
+      0.0625,
+      0.125,
+      0.0625,
+      0.125,
+      0.25,
+      0.125,
+      0.0625,
+      0.125,
+      0.0625
+    ],
+    [
+      0.0625,
+      0.0625,
+      0.125,
+      0.125,
+      0.125,
+      0.25,
+      0.0625,
+      0.0625,
+      0.125
+    ],
+    [
+      0.125,
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625,
+      0.25,
+      0.125,
+      0.125
+    ],
+    [
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625,
+      0.125,
+      0.25,
+      0.125
+    ],
+    [
+      0.0625,
+      0.0625,
+      0.125,
+      0.0625,
+      0.0625,
+      0.125,
+      0.125,
+      0.125,
+      0.25
+    ]
+  ],
+  "original_bindings": [
+    {
+      "path": "retained/inquiry-0006/workspace/M0_indices.npy",
+      "sha256": "dbf45f8488818d11f376afe86349db3cd3ffb71f36284778ca7468bc49879df2",
+      "byte_count": 114950880,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0006/workspace/k00_coordinates.npz",
+      "sha256": "58c952f6fb526c2119d432112b46dac870c26f1459d543a35fc75c009a13ae39",
+      "byte_count": 255448710,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0006/workspace/k10_coordinates.npz",
+      "sha256": "52e9e56c81f3113d229648cd2bfcda9d1ac69084a49f58b1342d60d277c97177",
+      "byte_count": 370397990,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0006/workspace/k11_coordinates.npz",
+      "sha256": "3ad22490c6116b20eb00b5fc9ca1c8c6449e0c3f491f531478b06e84bd40a209",
+      "byte_count": 370397990,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0009/workspace/endpoint_common.py",
+      "sha256": "d5f001ba60ab9697ead13cc2881d1c064d570da0866198bd0fab4d938231fcec",
+      "byte_count": 6166,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0014/workspace/changed_common.py",
+      "sha256": "c60bb6f94b0b4a51b1e1c6996c3fc5ca9ba74cf4d15b0cd2c194fa375697363c",
+      "byte_count": 9497,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0012/workspace/M1_indices.npy",
+      "sha256": "f31a1fdc96d91bef38e5440a020e417c746df2cfa8208e288dab34db51ebf85e",
+      "byte_count": 110993888,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0012/workspace/M1_k00_coordinates.npz",
+      "sha256": "82e1a6d5914aeb0a2d5f2023bf172ac2947379534006efcaab8fccf87d7ab03c",
+      "byte_count": 246654086,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0012/workspace/M1_k10_coordinates.npz",
+      "sha256": "e8c4e7198f88fe51f3e35bc6b9b1495fd3e5e9e206f25c1359864737ea0d134c",
+      "byte_count": 357647846,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0012/workspace/M1_k11_coordinates.npz",
+      "sha256": "be8c85e349384322d23d6c0c27dc37a26f255abbc2698006f9037f0fa653b0f3",
+      "byte_count": 357647846,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0001/workspace/model_3x3_g0.json",
+      "sha256": "8f465c9aada079aed5d0c67d31e446c5d0bf71ef49cae76ebb46e35fa1ebd3ac",
+      "byte_count": 30364,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0001/workspace/physical_conditions.json",
+      "sha256": "feac040c2e6f952b80759a0adeb52ef42dc96f2598869ba5e0f1f783150c678d",
+      "byte_count": 20,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0001/workspace/control_spectra.json",
+      "sha256": "7cc00b701d240350cb84b917c69ad7ca123fa2c430345a62c6ce6263de3b48ee",
+      "byte_count": 99827,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0001/workspace/control_layer_A_model.json",
+      "sha256": "89988c96243f3913d9fc635ac46bdc6d05593b34b4d4d4a58431ed285f3d2588",
+      "byte_count": 12699,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0001/workspace/control_layer_B_model.json",
+      "sha256": "fbd85591d49634a923761e45c8dcefda404f581d0ef97f9c0a4f690a86fc5d46",
+      "byte_count": 9581,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0004/workspace/parent_projector_provenance.json",
+      "sha256": "901d1eb34e5e44214560f58cc903542c52692e92c64263607effbfe5efa4d4cf",
+      "byte_count": 14640,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0004/workspace/matching_control_summary.json",
+      "sha256": "1e38f6069e3f193e8911c13d040a1f610c10ab83ae8da7a75e89495d369ea306",
+      "byte_count": 8888,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/report.md",
+      "sha256": "0d20efd70fa2de0803f5420c22d5965923d80c63650574f264be919dc9034ec3",
+      "byte_count": 15895,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/input_and_scope_audit.json",
+      "sha256": "017c661d68e54d7d1014cca75cadf8c9cb86e291cbb3c5064eabd3e2db73cd5a",
+      "byte_count": 7669,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/measurement_definition_3x3.json",
+      "sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+      "byte_count": 44570,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/projected_operator_results.json",
+      "sha256": "565268836ea6918aebdad30ff1c6f484e7ed484da1e23667b20103ca8f2bb396",
+      "byte_count": 12505,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/interpreted_bilinear_results.json",
+      "sha256": "3a28bbbfc55f901411668e19dd59a13c9fc4686e7736b63ed1db1f6109bf3322",
+      "byte_count": 38918,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/assembly_and_symmetry_checks.json",
+      "sha256": "48ace22785fbdb440a09670e8bcf89f16fef077775ec07e3d9065f278fb25596",
+      "byte_count": 11604,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/inherited_accuracy_and_coverage.json",
+      "sha256": "73a38b405456787902dc0e669cc890e46caa0b2895307b66ddcf09181023356f",
+      "byte_count": 23822,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/product_basis.tsv",
+      "sha256": "d8d7a4aea36674680ef6adce8ae8d746f774ef3869e949d0608f5734ba066f29",
+      "byte_count": 2411,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/coupled_basis_map.tsv",
+      "sha256": "138deccc0ca00064c2ee81a137ebedc9645419fcaa9743aeca655dcc94977ad0",
+      "byte_count": 40866,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/labelled_K00_results.tsv",
+      "sha256": "15a39024a2a9836be5b3bedc53a502e29c999bc70f10ea800a3884fb2dae4a37",
+      "byte_count": 1779,
+      "matched": true
+    },
+    {
+      "path": "retained/inquiry-0019/workspace/labelled_K00_coefficients.tsv",
+      "sha256": "ffce13a2f0bf7a5589acbfbd155d44963d6ed0e4a8080809edac6b40f3b4c5bc",
+      "byte_count": 11246,
+      "matched": true
+    }
+  ],
+  "input_bindings": [
+    {
+      "path": "retained/inquiry-0020/inputs/model.json",
+      "sha256": "8b1a1e795ff74f99200193c19b78dc12dc067e9a3f00c431de2936eae43b0d00"
+    },
+    {
+      "path": "retained/inquiry-0020/inputs/physical_conditions.json",
+      "sha256": "feac040c2e6f952b80759a0adeb52ef42dc96f2598869ba5e0f1f783150c678d"
+    },
+    {
+      "path": "retained/inquiry-0020/inputs/question.json",
+      "sha256": "f259688ccd754dd2680f4c0b9c3f1be2d672ab7d5d6bd946ec32fffbf0bc37ca"
+    }
+  ],
+  "control_mothers_and_local_spaces_unchanged": true,
+  "mechanical_0019_definition_exact_match": true
+}

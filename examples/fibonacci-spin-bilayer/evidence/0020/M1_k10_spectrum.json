@@ -1,0 +1,243 @@
+{
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "physical_conditions": {
+    "charges": []
+  },
+  "total_M": 1,
+  "momentum": [
+    1,
+    0
+  ],
+  "dimension": 1541580,
+  "requested_count": 2,
+  "returned_count": 2,
+  "energies": [
+    -29.199023563938045,
+    -29.186265201582724
+  ],
+  "diagnostic": {
+    "native": {
+      "library": "slepc",
+      "version": "3.25.1",
+      "petsc_version": "3.25.4",
+      "algorithm": "block_generalized_Davidson",
+      "scalar_dtype": "complex128",
+      "basis_storage": "vecs",
+      "status": "returned",
+      "reason": 1,
+      "failure": null,
+      "requested_count": 2,
+      "returned_count": 2,
+      "block_size": 2,
+      "basis_limit": 64,
+      "restart_size": 6,
+      "native_converged_count": 2,
+      "max_iterations": 1400,
+      "iterations": 183,
+      "native_tolerance": 1e-08,
+      "numMatvecs": 352,
+      "residual_estimates": [
+        9.87421329271198e-09,
+        9.926239747463318e-09
+      ],
+      "native_rng_seed": 3862434704,
+      "block_actions": 0,
+      "observation_failures": 0,
+      "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+    },
+    "retained_initial_columns": 0,
+    "absolute_residual_norms": [
+      9.874213351354874e-09,
+      9.926239785210879e-09
+    ],
+    "residual_tolerance_met": [
+      true,
+      true
+    ],
+    "orthonormality_frobenius_error": 1.3555543179335088e-15,
+    "orthonormality_tolerance_met": true,
+    "residual_tolerance": 1e-08,
+    "orthonormality_tolerance": 1e-08,
+    "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+  },
+  "gram": [
+    [
+      {
+        "real": 1.0000000000000013,
+        "imag": 0.0
+      },
+      {
+        "real": -3.821812658011403e-17,
+        "imag": 7.19910242530375e-17
+      }
+    ],
+    [
+      {
+        "real": -3.821812658011403e-17,
+        "imag": -7.19910242530375e-17
+      },
+      {
+        "real": 1.0000000000000002,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "precision": "complex128/float64",
+  "physical_factors": [
+    [
+      [
+        0,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b1"
+    ]
+  ],
+  "model_file": "model_lambda1_3x3.json",
+  "model_sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+  "storage": {
+    "vectors": "M1_k10_vectors.npy",
+    "energies": "M1_k10_energies.npy",
+    "physical_indices": "retained/inquiry-0012/workspace/M1_indices.npy",
+    "coordinates": "retained/inquiry-0012/workspace/M1_k10_coordinates.npz",
+    "expansion": "psi[indices[p]]=amplitudes[p]*V[columns[p]], invalid columns zero"
+  },
+  "search": {
+    "method": "gd",
+    "seed": 210030,
+    "initial_label": null,
+    "preconditioner": null
+  },
+  "elapsed_seconds": 1466.5888314247131,
+  "coverage": "Numerical minimum-index evidence, not rigorous spectral enclosure. M=0 contains every integer S multiplet; 00/10/11 span momentum stars by checked C4 symmetry."
+}

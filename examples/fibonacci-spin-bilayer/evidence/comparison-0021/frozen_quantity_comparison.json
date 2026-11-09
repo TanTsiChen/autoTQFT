@@ -1,0 +1,570 @@
+{
+  "scope": "Deterministic scalar arithmetic on frozen completed text records only; not independent numerical evidence, an S extraction, or physical correspondence.",
+  "created_unix_time": 1794197647.5726442,
+  "sources": {
+    "category": {
+      "path": "retained/inquiry-0021/comparison-inputs/category.json",
+      "sha256": "c8eb5c54235591102b815ac9eb95416640e83c6e00095d8b7aa0a2fb3e09329f",
+      "byte_count": 10801
+    },
+    "interpretation": {
+      "path": "retained/inquiry-0021/comparison-inputs/interpretation.json",
+      "sha256": "c0453cabdc2b98d885aaab7c392655e44018b8cc5f9d3910ef51cbfc274294eb",
+      "byte_count": 6807
+    },
+    "presentation": {
+      "path": "retained/inquiry-0021/comparison-inputs/retained-complete_presentation.json",
+      "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+      "byte_count": 997
+    },
+    "verification": {
+      "path": "retained/inquiry-0021/comparison-inputs/retained-verification_record.json",
+      "sha256": "3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914",
+      "byte_count": 778482
+    },
+    "summary": {
+      "path": "retained/inquiry-0021/workspace/finite_observable_summary.json",
+      "sha256": "639ac711d00bad4bfe022c313f7af6fda9a328e359c53a46bd4ad343bb9d9378",
+      "byte_count": 17253
+    },
+    "overlap": {
+      "path": "retained/inquiry-0021/workspace/two_cut_overlap_analysis.json",
+      "sha256": "d71f388f9a29547ddb6e986cecc02e9be3c46fc7d4bbfc14b4bd6c9428631946",
+      "byte_count": 58620
+    },
+    "geometry": {
+      "path": "retained/inquiry-0021/workspace/cut_geometry.json",
+      "sha256": "4a5caef956dca9248e6ba6bb72587ff14e1fc5d580ca771f6559b409ce5317a7",
+      "byte_count": 2281
+    },
+    "audit": {
+      "path": "retained/inquiry-0021/workspace/saved_input_audit.json",
+      "sha256": "2b3595018f6b5a3a5aa49446d670ac2df4d12baa6f85fe64d4d4841513b875b2",
+      "byte_count": 12541
+    },
+    "numerical_report": {
+      "path": "retained/inquiry-0021/workspace/report.md",
+      "sha256": "de1645e18340430ea0b22bc9a2c5155633b188ec07019ca47ebb65a6fb349de2",
+      "byte_count": 22867
+    },
+    "third_cut": {
+      "path": "retained/inquiry-0021/workspace/third_cut_decision.md",
+      "sha256": "2c4ce9062968816dbd0e6d9ae43f92b51477e42754efd00eb65faad99b419295",
+      "byte_count": 2267
+    },
+    "twist_plan": {
+      "path": "retained/inquiry-0021/workspace/dehn_twist_plan.md",
+      "sha256": "497c5909a4939e0c8216ad2f7639d3f4c6820ffc55075dd76fb44c2a6d350d07",
+      "byte_count": 12392
+    },
+    "spectrum": {
+      "path": "retained/inquiry-0020/workspace/M0_k00_spectrum.json",
+      "sha256": "179d2536e7f1322b02f404ed953884a445ba1497163b1a28d7a1c885b84eeba0",
+      "byte_count": 6429
+    },
+    "accuracy": {
+      "path": "retained/inquiry-0020/workspace/accuracy_summary.json",
+      "sha256": "ef5b8efd32baabaf35e9604422bd7fd78ecd7294286a25ef7293ef05da799975",
+      "byte_count": 4547
+    },
+    "historical_report": {
+      "path": "retained/inquiry-0020/workspace/report.md",
+      "sha256": "a2cdf48985f01860f8d820d6161a0f1afe34fc42f13b7d4f33966bda5098273c",
+      "byte_count": 20974
+    }
+  },
+  "category_documentary_checks": {
+    "presentation_reference_matches_bytes": true,
+    "verification_reference_matches_bytes": true,
+    "presentation_matches_category_view": true,
+    "interpretation_presentation_association": true,
+    "interpretation_verification_association": true,
+    "retained_NFR_check_outcomes": [
+      {
+        "detail": "complete exact coordinates, bases and embeddings supplied",
+        "outcome": "PROVED",
+        "stage": "intake"
+      },
+      {
+        "detail": "all pentagon equations hold",
+        "outcome": "PROVED",
+        "stage": "fusion"
+      },
+      {
+        "detail": "both hexagon equations hold",
+        "outcome": "PROVED",
+        "stage": "braiding"
+      }
+    ]
+  },
+  "category_check_scope": "Byte/reference association and retained reported outcomes only; no categorical reproof or replacement interpretation.",
+  "selected_branch": "given-braiding bosonic_unitary_modular interpretation, not state-sum center or fermionic extension",
+  "target_decimals": {
+    "quantum_dimensions": [
+      1,
+      1.618033988749895
+    ],
+    "total_quantum_dimension": 1.902113032590307,
+    "S": [
+      [
+        0.5257311121191336,
+        0.85065080835204
+      ],
+      [
+        0.85065080835204,
+        -0.5257311121191336
+      ]
+    ],
+    "relative_twists": [
+      {
+        "real": 1.0,
+        "imag": 0.0
+      },
+      {
+        "real": -0.8090169943749473,
+        "imag": 0.5877852522924732
+      }
+    ],
+    "disk_gamma_nats": 0.6429653906383268,
+    "c_minus_mod_8": "14/5",
+    "closed_vacuum_torus_dimension": 2
+  },
+  "target_conversion_scope": "Displayed binary64 evaluation of the symbolic forms of the supplied exact interpretation; original indexed-root records unchanged. No physical measurement.",
+  "raw_X21": [
+    [
+      {
+        "real": -0.5646135886299617,
+        "imag": 3.99005586232177e-09
+      },
+      {
+        "real": 0.8107363745209772,
+        "imag": 8.890592850486828e-10
+      }
+    ],
+    [
+      {
+        "real": 0.810736376191779,
+        "imag": -2.2779366034928246e-09
+      },
+      {
+        "real": 0.6058309188144911,
+        "imag": -3.080941560338309e-10
+      }
+    ]
+  ],
+  "row_candidate_gram": [
+    [
+      {
+        "real": 1.0000000000000007,
+        "imag": -3.039225783302949e-18
+      },
+      {
+        "real": 0.025419688662394857,
+        "imag": -2.8917631631003486e-09
+      }
+    ],
+    [
+      {
+        "real": 0.025419688662394913,
+        "imag": 2.8917631530698543e-09
+      },
+      {
+        "real": 1.0000000000000016,
+        "imag": 9.494100968875977e-18
+      }
+    ]
+  ],
+  "column_candidate_gram": [
+    [
+      {
+        "real": 1.0000000000000009,
+        "imag": 1.1745905117232561e-17
+      },
+      {
+        "real": 0.025419685809252635,
+        "imag": -2.752329293317426e-10
+      }
+    ],
+    [
+      {
+        "real": 0.025419685809252635,
+        "imag": 2.7523293993834243e-10
+      },
+      {
+        "real": 1.0000000000000009,
+        "imag": -1.9389886168244996e-18
+      }
+    ]
+  ],
+  "all_four_original_phase_fixed_records": [
+    {
+      "anchor_row": 0,
+      "anchor_column": 0,
+      "matrix": [
+        [
+          {
+            "real": 0.5646135886299617,
+            "imag": 0.0
+          },
+          {
+            "real": 0.8107363745209772,
+            "imag": 1.2213795740288745e-16
+          }
+        ],
+        [
+          {
+            "real": 0.810736376191779,
+            "imag": -1.4330938481835656e-16
+          },
+          {
+            "real": -0.6058309188144911,
+            "imag": 3.5515753589186064e-09
+          }
+        ]
+      ],
+      "left_phases": [
+        {
+          "real": 1.0,
+          "imag": 1.5065064450238297e-16
+        },
+        {
+          "real": -1.0,
+          "imag": 4.257165853512188e-09
+        }
+      ],
+      "right_phases": [
+        {
+          "real": -1.0,
+          "imag": -7.0668787602938565e-09
+        },
+        {
+          "real": 1.0,
+          "imag": -1.0966071253112117e-09
+        }
+      ],
+      "minimum_anchor_magnitude": 0.5646135886299617
+    },
+    {
+      "anchor_row": 0,
+      "anchor_column": 1,
+      "matrix": [
+        [
+          {
+            "real": 0.5646135886299617,
+            "imag": -8.505940106353693e-17
+          },
+          {
+            "real": 0.8107363745209772,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": -0.810736376191779,
+            "imag": -4.7527967953086875e-09
+          },
+          {
+            "real": 0.6058309188144911,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "left_phases": [
+        {
+          "real": 1.0,
+          "imag": -7.37316135913914e-26
+        },
+        {
+          "real": 1.0,
+          "imag": 1.6051552143336725e-09
+        }
+      ],
+      "right_phases": [
+        {
+          "real": -1.0,
+          "imag": -7.0668787602938565e-09
+        },
+        {
+          "real": 1.0,
+          "imag": -1.0966071253112117e-09
+        }
+      ],
+      "minimum_anchor_magnitude": 0.5646135886299617
+    },
+    {
+      "anchor_row": 1,
+      "anchor_column": 0,
+      "matrix": [
+        [
+          {
+            "real": 0.5646135886299617,
+            "imag": 1.474421979479435e-17
+          },
+          {
+            "real": -0.8107363745209772,
+            "imag": -4.7527969288232964e-09
+          }
+        ],
+        [
+          {
+            "real": 0.810736376191779,
+            "imag": 0.0
+          },
+          {
+            "real": 0.6058309188144911,
+            "imag": -1.355482860318047e-25
+          }
+        ]
+      ],
+      "left_phases": [
+        {
+          "real": -1.0,
+          "imag": -4.257165853512188e-09
+        },
+        {
+          "real": 1.0,
+          "imag": -1.7849064763917872e-25
+        }
+      ],
+      "right_phases": [
+        {
+          "real": 1.0,
+          "imag": 2.8097130835461376e-09
+        },
+        {
+          "real": 1.0,
+          "imag": 5.085480890224605e-10
+        }
+      ],
+      "minimum_anchor_magnitude": 0.5646135886299617
+    },
+    {
+      "anchor_row": 1,
+      "anchor_column": 1,
+      "matrix": [
+        [
+          {
+            "real": -0.5646135886299617,
+            "imag": 3.3099461210732604e-09
+          },
+          {
+            "real": 0.8107363745209772,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.810736376191779,
+            "imag": 1.8139372356808057e-25
+          },
+          {
+            "real": 0.6058309188144911,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "left_phases": [
+        {
+          "real": 1.0,
+          "imag": -1.6051552143336725e-09
+        },
+        {
+          "real": 1.0,
+          "imag": 4.5248817981113177e-26
+        }
+      ],
+      "right_phases": [
+        {
+          "real": 1.0,
+          "imag": 2.8097130835461376e-09
+        },
+        {
+          "real": 1.0,
+          "imag": 5.085480890224605e-10
+        }
+      ],
+      "minimum_anchor_magnitude": 0.6058309188144911
+    }
+  ],
+  "common_label_hypotheses": [
+    {
+      "hypothesis": "common_vacuum_candidate_0",
+      "anchor_row": 0,
+      "anchor_column": 0,
+      "target_labels_in_measured_order": [
+        "1",
+        "tau"
+      ],
+      "premise": "Use recorded C4 same-basin correspondence; hypothesize this same candidate is the vacuum in both cuts. Not established by observation. Only a finite representative-to-target comparison.",
+      "S_direction": "Unresolved physically; target S is real symmetric with S inverse = S, so both directions have the same target matrix.",
+      "observed_recorded_phase_fixed_representative": [
+        [
+          {
+            "real": 0.5646135886299617,
+            "imag": 0.0
+          },
+          {
+            "real": 0.8107363745209772,
+            "imag": 1.2213795740288745e-16
+          }
+        ],
+        [
+          {
+            "real": 0.810736376191779,
+            "imag": -1.4330938481835656e-16
+          },
+          {
+            "real": -0.6058309188144911,
+            "imag": 3.5515753589186064e-09
+          }
+        ]
+      ],
+      "predicted_S_in_hypothesized_order": [
+        [
+          {
+            "real": 0.5257311121191336,
+            "imag": 0.0
+          },
+          {
+            "real": 0.85065080835204,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.85065080835204,
+            "imag": 0.0
+          },
+          {
+            "real": -0.5257311121191336,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "difference": [
+        [
+          {
+            "real": 0.0388824765108281,
+            "imag": 0.0
+          },
+          {
+            "real": -0.039914433831062746,
+            "imag": 1.2213795740288745e-16
+          }
+        ],
+        [
+          {
+            "real": -0.039914432160261026,
+            "imag": -1.4330938481835656e-16
+          },
+          {
+            "real": -0.08009980669535754,
+            "imag": 3.5515753589186064e-09
+          }
+        ]
+      ],
+      "max_complex_entry_difference": 0.08009980669535763,
+      "Frobenius_difference": 0.10542366876076323,
+      "comparison_tolerance": null,
+      "preferred": null
+    },
+    {
+      "hypothesis": "common_vacuum_candidate_1",
+      "anchor_row": 1,
+      "anchor_column": 1,
+      "target_labels_in_measured_order": [
+        "tau",
+        "1"
+      ],
+      "premise": "Use recorded C4 same-basin correspondence; hypothesize this same candidate is the vacuum in both cuts. Not established by observation. Only a finite representative-to-target comparison.",
+      "S_direction": "Unresolved physically; target S is real symmetric with S inverse = S, so both directions have the same target matrix.",
+      "observed_recorded_phase_fixed_representative": [
+        [
+          {
+            "real": -0.5646135886299617,
+            "imag": 3.3099461210732604e-09
+          },
+          {
+            "real": 0.8107363745209772,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.810736376191779,
+            "imag": 1.8139372356808057e-25
+          },
+          {
+            "real": 0.6058309188144911,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "predicted_S_in_hypothesized_order": [
+        [
+          {
+            "real": -0.5257311121191336,
+            "imag": 0.0
+          },
+          {
+            "real": 0.85065080835204,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.85065080835204,
+            "imag": 0.0
+          },
+          {
+            "real": 0.5257311121191336,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "difference": [
+        [
+          {
+            "real": -0.0388824765108281,
+            "imag": 3.3099461210732604e-09
+          },
+          {
+            "real": -0.039914433831062746,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": -0.039914432160261026,
+            "imag": 1.8139372356808057e-25
+          },
+          {
+            "real": 0.08009980669535754,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "max_complex_entry_difference": 0.08009980669535754,
+      "Frobenius_difference": 0.10542366876076321,
+      "comparison_tolerance": null,
+      "preferred": null
+    }
+  ],
+  "other_anchor_scope": "Off-diagonal anchors (0,1) and (1,0) remain phase representatives in the original records. They are not common-vacuum branches if the measured same-basin C4 correspondence is retained. No target-based choice is made.",
+  "finite_entropy_differences_nats": {
+    "row": {
+      "S2_candidate1_minus_candidate0": 0.07772641346371856,
+      "S1_at_S2_candidate1_minus_candidate0": 0.006881340142401271,
+      "S2_global_contrast": 0.09150889987900879
+    },
+    "column": {
+      "S2_candidate1_minus_candidate0": 0.07772641354329579,
+      "S1_at_S2_candidate1_minus_candidate0": 0.006881340094501809,
+      "S2_global_contrast": 0.09150889974036502
+    }
+  },
+  "entropy_scope": "Finite two-interface noncontractible-band data; no TEE subtraction, universal contrast-to-D conversion, or S1 minimization.",
+  "no_physical_arrays_read": true,
+  "no_numerical_solves_or_state_contractions": true,
+  "no_helper_modular_extraction_or_phase_fit": true
+}

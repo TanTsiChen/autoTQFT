@@ -1,0 +1,1649 @@
+{
+  "states": [
+    {
+      "label": "M0_k00",
+      "index": 0,
+      "E": -29.449753241745466,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6924890736828531,
+        "imag": -2.6186033558942195e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07283714893485367,
+        "imag": 8.20332292374747e-20
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.03253220383308175,
+        "imag": 2.0582654933776713e-17
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.023265469127286664,
+        "imag": -1.3395622852085632e-19
+      },
+      "part_centered_action_norms": {
+        "HA": 0.21187642634278114,
+        "HB": 0.22365745865110195,
+        "V": 0.4017632658845106
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.2609861921327796,
+        "SB2": 0.2609861921327868
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.45265513054103645,
+        "imag": 1.1586003332468664e-18
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08586016875086488,
+            "imag": 5.921778043605296e-16
+          },
+          "axis": {
+            "real": 1.792226527043824,
+            "imag": -5.989253087173197e-16
+          },
+          "diagonal": {
+            "real": 6.623808430768461,
+            "imag": -1.2088927404137898e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08586016875081831,
+            "imag": 8.486485685182815e-17
+          },
+          "axis": {
+            "real": 0.5570323207311831,
+            "imag": -1.2337571378721982e-16
+          },
+          "diagonal": {
+            "real": 1.1090026370811126,
+            "imag": -1.6401592666377608e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08586016875079862,
+            "imag": 2.6985084565589005e-16
+          },
+          "axis": {
+            "real": -0.06629685392967143,
+            "imag": -1.5201147836581035e-16
+          },
+          "diagonal": {
+            "real": -0.6877900164479651,
+            "imag": 2.3153720436852584e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 8.595901768160275e-14,
+            "imag": 6.770426612123578e-16
+          },
+          "axis": {
+            "real": 2.216665139915664,
+            "imag": -7.223010225045394e-16
+          },
+          "diagonal": {
+            "real": 6.357231034953644,
+            "imag": -1.3729086670775659e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 9.104206277765145e-11,
+          "diagonal": 8.302167842089249e-10
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 2.1410651033902707e-12,
+          "diagonal": 2.353273131924703e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 6.478110731718743e-11,
+          "diagonal": 1.0016072724758434e-09
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 2.0447199489711573e-11,
+          "diagonal": 8.437099907610575e-10
+        }
+      }
+    },
+    {
+      "label": "M0_k00",
+      "index": 1,
+      "E": -29.43126222965241,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6731945741319064,
+        "imag": -1.1771285756357585e-15
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07235266327657829,
+        "imag": -3.6921228042921435e-19
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.02201667331476287,
+        "imag": 3.161115027985557e-18
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.01583228344902654,
+        "imag": -2.6323417200884455e-18
+      },
+      "part_centered_action_norms": {
+        "HA": 0.19319218830455456,
+        "HB": 0.2070527961242785,
+        "V": 0.3635612205601792
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.19654014166666697,
+        "SB2": 0.19654014166667205
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.4752820224317124,
+        "imag": 2.392597950810409e-19
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08476337336341794,
+            "imag": 2.845704694177571e-15
+          },
+          "axis": {
+            "real": 1.7553622452469888,
+            "imag": -1.7139077495002202e-15
+          },
+          "diagonal": {
+            "real": 6.660946911412158,
+            "imag": -7.608073383188085e-16
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08476337336339834,
+            "imag": 1.2005704520366403e-16
+          },
+          "axis": {
+            "real": 0.5534349401955307,
+            "imag": -1.4410498572495815e-16
+          },
+          "diagonal": {
+            "real": 1.1128742164636196,
+            "imag": -1.715690633329401e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.0847633733634596,
+            "imag": 3.567177714346078e-16
+          },
+          "axis": {
+            "real": -0.053021881612058626,
+            "imag": -1.40134473009002e-16
+          },
+          "diagonal": {
+            "real": -0.5995181741043706,
+            "imag": 1.634080209222206e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -1.0291767438275201e-13,
+            "imag": 2.9657617393812352e-15
+          },
+          "axis": {
+            "real": 2.202753422218403,
+            "imag": -1.8580127352251783e-15
+          },
+          "diagonal": {
+            "real": 6.574784779667037,
+            "imag": -9.323764016517487e-16
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 9.499290243297973e-12,
+          "diagonal": 1.8194530326813277e-09
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 1.6612267118691899e-12,
+          "diagonal": 4.53639348307991e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 1.5537795356154997e-10,
+          "diagonal": 1.5513034694533618e-09
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 8.62820925819386e-11,
+          "diagonal": 1.6780843381528223e-09
+        }
+      }
+    },
+    {
+      "label": "M0_k00",
+      "index": 2,
+      "E": -29.24470048337941,
+      "S": 1,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6838007148897676,
+        "imag": -1.051565349479947e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07242558224550419,
+        "imag": 3.726592832164482e-19
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.03102894056895522,
+        "imag": -1.0728789534987702e-18
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.01886349338076254,
+        "imag": 2.3449083190566875e-18
+      },
+      "part_centered_action_norms": {
+        "HA": 0.2338573531074956,
+        "HB": 0.21795530734241558,
+        "V": 0.39139233635830256
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.38459234543500065,
+        "SB2": 0.24648567583284609
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5427657133348862,
+        "imag": 7.061234925019754e-19
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08885960835424317,
+            "imag": 2.6679210757187815e-16
+          },
+          "axis": {
+            "real": 1.772337093957339,
+            "imag": -4.788052146926003e-16
+          },
+          "diagonal": {
+            "real": 6.6429480039541,
+            "imag": -1.2156763844851867e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08558309294353422,
+            "imag": -2.8240499560674443e-16
+          },
+          "axis": {
+            "real": 0.5539677958743076,
+            "imag": 4.4788254677281937e-17
+          },
+          "diagonal": {
+            "real": 1.1121364308898087,
+            "imag": -2.7552658353694266e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": 0.023889760462291618,
+            "imag": -2.8395601844058145e-16
+          },
+          "axis": {
+            "real": -0.057372809799391994,
+            "imag": 1.6941386774016655e-16
+          },
+          "diagonal": {
+            "real": -0.3186539203091931,
+            "imag": -1.0413930376984979e-17
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 0.22222222222236063,
+            "imag": -1.5612888034866275e-17
+          },
+          "axis": {
+            "real": 2.2115592702328626,
+            "imag": -4.3401696001531835e-16
+          },
+          "diagonal": {
+            "real": 7.117776594225523,
+            "imag": -1.4912029680221294e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 9.367617794398062e-12,
+          "diagonal": 6.56720011705774e-10
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 3.80806497464825e-12,
+          "diagonal": 9.263700918569165e-12
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 1.979393660102033e-11,
+          "diagonal": 3.998095033945318e-11
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 3.2835512087895146e-11,
+          "diagonal": 5.864215779657384e-10
+        }
+      }
+    },
+    {
+      "label": "M0_k00",
+      "index": 3,
+      "E": -29.225700084511626,
+      "S": 1,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6886490627126212,
+        "imag": 6.490923376469763e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07261607341677573,
+        "imag": 9.283620982622062e-19
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.01887319192555026,
+        "imag": -8.531312971785186e-18
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.01807695785792074,
+        "imag": 5.594267945873086e-18
+      },
+      "part_centered_action_norms": {
+        "HA": 0.20056031234969127,
+        "HB": 0.21201076492015855,
+        "V": 0.365473651530768
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.2537946444478097,
+        "SB2": 0.2483384834842564
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5564903812198735,
+        "imag": -6.059001510236105e-19
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08571852529179025,
+            "imag": -1.6010689597400695e-15
+          },
+          "axis": {
+            "real": 1.7809385576520729,
+            "imag": 4.946711780955375e-16
+          },
+          "diagonal": {
+            "real": 6.63513181102498,
+            "imag": -1.7241133347309256e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08561749717181061,
+            "imag": -1.8213123709513512e-16
+          },
+          "axis": {
+            "real": 0.5549624515339917,
+            "imag": 6.476148289018307e-18
+          },
+          "diagonal": {
+            "real": 1.1111331741730557,
+            "imag": -2.1998449500753306e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": 0.025443099879372016,
+            "imag": -1.47896340638114e-16
+          },
+          "axis": {
+            "real": -0.03731124184912048,
+            "imag": 7.595639293828798e-17
+          },
+          "diagonal": {
+            "real": -0.2773428176312918,
+            "imag": 2.943420364449498e-17
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 0.2222222222223449,
+            "imag": -1.7832001968352047e-15
+          },
+          "axis": {
+            "real": 2.2612785254878234,
+            "imag": 5.011473263845559e-16
+          },
+          "diagonal": {
+            "real": 7.191579349935452,
+            "imag": -1.9440978297384585e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 3.304800877502873e-11,
+          "diagonal": 1.991684150937103e-09
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 4.781175455744041e-12,
+          "diagonal": 2.4205748517492276e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 2.656009980438486e-11,
+          "diagonal": 1.3410186755363698e-10
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 1.9817925080786094e-11,
+          "diagonal": 1.8154757697175228e-09
+        }
+      }
+    },
+    {
+      "label": "M0_k00",
+      "index": 4,
+      "E": -29.185110671468355,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6919055595274505,
+        "imag": -6.082453354480656e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07273197960631429,
+        "imag": -3.720573509852521e-19
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.022733529520696294,
+        "imag": -4.489511348588848e-18
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.01659245549011601,
+        "imag": -2.686118466551983e-18
+      },
+      "part_centered_action_norms": {
+        "HA": 0.18410607985716376,
+        "HB": 0.208086515996637,
+        "V": 0.3518342488858903
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.22044435714000069,
+        "SB2": 0.22044435713999141
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.6978230273955704,
+        "imag": -4.1168148621223144e-19
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08513580976128127,
+            "imag": 1.4652502507240758e-15
+          },
+          "axis": {
+            "real": 1.7888154255302844,
+            "imag": -1.0608340971573663e-15
+          },
+          "diagonal": {
+            "real": 6.627400622029395,
+            "imag": -1.0062227430994242e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08513580976151325,
+            "imag": 5.3231755299386755e-17
+          },
+          "axis": {
+            "real": 0.5556513153150708,
+            "imag": -1.1226029393941442e-16
+          },
+          "diagonal": {
+            "real": 1.1105647322445507,
+            "imag": -1.736989444996371e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08513580976163714,
+            "imag": -9.116787967825431e-17
+          },
+          "axis": {
+            "real": -0.06013513698195224,
+            "imag": 2.4457403884826072e-17
+          },
+          "diagonal": {
+            "real": 0.40912271270242845,
+            "imag": -1.3273062736612988e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -4.797551245161458e-13,
+            "imag": 1.5184820060234624e-15
+          },
+          "axis": {
+            "real": 2.2241964668814505,
+            "imag": -1.1730943910967806e-15
+          },
+          "diagonal": {
+            "real": 8.556210779678803,
+            "imag": -1.1799216875990613e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 4.6736614578672326e-11,
+          "diagonal": 3.6388581037273986e-10
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 2.7445934414107528e-11,
+          "diagonal": 1.3520518039295069e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 1.3356799008609066e-10,
+          "diagonal": 1.3215065228166045e-10
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 1.6209966702287812e-10,
+          "diagonal": 2.331397297439275e-10
+        }
+      }
+    },
+    {
+      "label": "M0_k10",
+      "index": 0,
+      "E": -29.33599091804027,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6837931533454743,
+        "imag": 7.961683693490795e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07520343108323933,
+        "imag": 5.329261635887757e-18
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.03343605866962207,
+        "imag": 1.4481828204262356e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.03740117646207963,
+        "imag": 4.279731111253237e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.21091272763918809,
+        "HB": 0.21790899469406455,
+        "V": 0.37997462086541495
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.20459051109108864,
+        "SB2": 0.20459051109108828
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.540521756840008,
+        "imag": -5.591201231109875e-18
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08488328087028313,
+            "imag": -1.5264859342111577e-15
+          },
+          "axis": {
+            "real": 1.778096265232783,
+            "imag": 6.364958091331233e-16
+          },
+          "diagonal": {
+            "real": 6.638182914549647,
+            "imag": -1.9256767886570747e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.0848832808703155,
+            "imag": 8.889998000034247e-17
+          },
+          "axis": {
+            "real": 0.574074408784214,
+            "imag": -9.567917069126748e-17
+          },
+          "diagonal": {
+            "real": 1.0922047709982072,
+            "imag": -2.0982031475808769e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08488328087037271,
+            "imag": -1.7921247093771465e-16
+          },
+          "axis": {
+            "real": -0.06768755451462397,
+            "imag": 6.754079737841421e-18
+          },
+          "diagonal": {
+            "real": -0.29124371948774697,
+            "imag": 5.5077470362263625e-17
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -1.4679923943106132e-13,
+            "imag": -1.4375859542108152e-15
+          },
+          "axis": {
+            "real": 2.2167955649877493,
+            "imag": 5.408166384418558e-16
+          },
+          "diagonal": {
+            "real": 7.147900246572361,
+            "imag": -2.1354971034151625e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 0.004706117669199372,
+          "diagonal": 2.4026709510849717e-09
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 0.01564817857229628,
+          "diagonal": 2.8773206040126975e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.002795398307350691,
+          "diagonal": 0.00408776127668403
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 0.0214587673874318,
+          "diagonal": 1.391700088504476e-09
+        }
+      }
+    },
+    {
+      "label": "M0_k10",
+      "index": 1,
+      "E": -29.321212393891052,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6958694854384824,
+        "imag": 3.040000941775245e-17
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07476193719746568,
+        "imag": 1.0474868235617716e-17
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.03145988973944469,
+        "imag": 1.441956472468219e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.030760700482973746,
+        "imag": 4.304078218758215e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.20492646602250564,
+        "HB": 0.2051962160682634,
+        "V": 0.3619662855222779
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.172283717635453,
+        "SB2": 0.1722837176354519
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5555683024797765,
+        "imag": -2.8191313637564015e-18
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.0844324024765557,
+            "imag": 3.1954665203474487e-16
+          },
+          "axis": {
+            "real": 1.7997385380156306,
+            "imag": -3.1143295055785145e-16
+          },
+          "diagonal": {
+            "real": 6.6166533613652305,
+            "imag": -1.5408640422678885e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08443240247665629,
+            "imag": 1.3276418953637984e-16
+          },
+          "axis": {
+            "real": 0.5705441386698838,
+            "imag": -1.4752804801274882e-16
+          },
+          "diagonal": {
+            "real": 1.095847760710952,
+            "imag": -1.612974359042932e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08443240247673525,
+            "imag": -2.0156081090752969e-16
+          },
+          "axis": {
+            "real": -0.05962741221931546,
+            "imag": -5.306050657988095e-17
+          },
+          "diagonal": {
+            "real": -0.23170712600250656,
+            "imag": 1.3183898417423734e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -2.585154312839677e-13,
+            "imag": 4.523108415711247e-16
+          },
+          "axis": {
+            "real": 2.2510278522468834,
+            "imag": -4.589609985706003e-16
+          },
+          "diagonal": {
+            "real": 7.249086870071171,
+            "imag": -1.7021614781721816e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 0.0012741166415835004,
+          "diagonal": 1.9041577203893216e-09
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 0.011557785514721086,
+          "diagonal": 6.631584170713522e-11
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.015293349771756908,
+          "diagonal": 0.0315580572669227
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 0.01252741400233548,
+          "diagonal": 1.522218795457909e-09
+        }
+      }
+    },
+    {
+      "label": "M0_k10",
+      "index": 2,
+      "E": -29.19902356393813,
+      "S": 1,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6901090727585851,
+        "imag": -1.7390130572747734e-15
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07308801759421121,
+        "imag": 6.306598627753574e-18
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.027186072544353124,
+        "imag": 1.5788889819377503e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.021293229816390813,
+        "imag": 4.0623453330682693e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.22144078977959564,
+        "HB": 0.2151815645143832,
+        "V": 0.3805361036094484
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.33397169362611673,
+        "SB2": 0.2385125362944685
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5795419248320891,
+        "imag": -9.281927476093445e-18
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08747927305388009,
+            "imag": 4.593926138855261e-15
+          },
+          "axis": {
+            "real": 1.7841366012384636,
+            "imag": -2.4217001002207176e-15
+          },
+          "diagonal": {
+            "real": 6.631493580498066,
+            "imag": -4.680789478324923e-16
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.0854395091863165,
+            "imag": 1.867420179516269e-17
+          },
+          "axis": {
+            "real": 0.5584191559177633,
+            "imag": -7.397073769723423e-17
+          },
+          "diagonal": {
+            "real": 1.1077209667856573,
+            "imag": -2.2471807961024974e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": 0.024651719991061763,
+            "imag": -2.792023706999134e-16
+          },
+          "axis": {
+            "real": -0.050702841746676504,
+            "imag": -2.7216223234405804e-17
+          },
+          "diagonal": {
+            "real": -0.16002142650668805,
+            "imag": 1.0473392986209973e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 0.2222222222223201,
+            "imag": 4.612600340650424e-15
+          },
+          "axis": {
+            "real": 2.241150073662874,
+            "imag": -2.495670837917952e-15
+          },
+          "diagonal": {
+            "real": 7.419171694270347,
+            "imag": -6.927970274427422e-16
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 0.0009463849505435551,
+          "diagonal": 1.67809144358074e-09
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 0.002216530765464464,
+          "diagonal": 3.789635279747587e-12
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.006897299349197662,
+          "diagonal": 0.0017718058762969595
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 0.00522715985840172,
+          "diagonal": 1.6076944220354635e-09
+        }
+      }
+    },
+    {
+      "label": "M0_k10",
+      "index": 3,
+      "E": -29.186265201582742,
+      "S": 1,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6875117991698253,
+        "imag": -5.989278288405745e-17
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07300985251713576,
+        "imag": 5.982263547084156e-18
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.018785437077145417,
+        "imag": 1.5741347920992081e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.01793769067149853,
+        "imag": 4.0221818870978164e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.19852504928398898,
+        "HB": 0.2080737675047871,
+        "V": 0.3572175178946414
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.254654786261784,
+        "SB2": 0.21417705979664087
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5936375058668584,
+        "imag": -4.356220657615227e-19
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08573624796566554,
+            "imag": 5.670839275638656e-16
+          },
+          "axis": {
+            "real": 1.778840078316562,
+            "imag": -3.9764117661385684e-16
+          },
+          "diagonal": {
+            "real": 6.637225859692023,
+            "imag": -1.3872855474525582e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.085031794285578,
+            "imag": 5.507601531686843e-17
+          },
+          "axis": {
+            "real": 0.557594766381531,
+            "imag": -8.38625533628875e-17
+          },
+          "diagonal": {
+            "real": 1.1086472850470743,
+            "imag": -2.0990070620960617e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": 0.025727089985372032,
+            "imag": 4.018088304965117e-17
+          },
+          "axis": {
+            "real": -0.04050437650454067,
+            "imag": 5.259995242224249e-17
+          },
+          "diagonal": {
+            "real": -0.10705861959093979,
+            "imag": -2.7755575615628914e-17
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 0.2222222222219876,
+            "imag": 6.22159942880734e-16
+          },
+          "axis": {
+            "real": 2.255426091689012,
+            "imag": -4.815037299767443e-16
+          },
+          "diagonal": {
+            "real": 7.531755905557218,
+            "imag": -1.5971862536621644e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 0.0006159852909239927,
+          "diagonal": 3.4273028889482413e-11
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 0.000729589695256383,
+          "diagonal": 1.305622305266613e-12
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.003963668893119244,
+          "diagonal": 0.008393441604355052
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 0.004909592519779071,
+          "diagonal": 2.2736124094833775e-10
+        }
+      }
+    },
+    {
+      "label": "M0_k11",
+      "index": 0,
+      "E": -29.307291262149064,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6901486221839378,
+        "imag": 1.5404088830028475e-15
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07316320957343053,
+        "imag": 3.7151281244609776e-19
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.02731194870458964,
+        "imag": 1.2372562389319232e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.020710053116828497,
+        "imag": 2.2158241088491776e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.19991311338097364,
+        "HB": 0.20424900796388895,
+        "V": 0.36676207667951266
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.20219839192554376,
+        "SB2": 0.20219839192553513
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.583311868029697,
+        "imag": 1.5168491789851287e-17
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08484742449169103,
+            "imag": -3.879106812572893e-15
+          },
+          "axis": {
+            "real": 1.7875395596269121,
+            "imag": 2.1512396978252658e-15
+          },
+          "diagonal": {
+            "real": 6.6287485842501646,
+            "imag": -3.2056292900166593e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08484742449173133,
+            "imag": 7.32789554244806e-17
+          },
+          "axis": {
+            "real": 0.559069154023778,
+            "imag": -9.037608924099377e-17
+          },
+          "diagonal": {
+            "real": 1.1072189898532891,
+            "imag": -2.247414687217858e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08484742449173785,
+            "imag": -1.5119095359802974e-16
+          },
+          "axis": {
+            "real": -0.06323102283678186,
+            "imag": -3.664603343001005e-17
+          },
+          "diagonal": {
+            "real": -0.10315371490664718,
+            "imag": 1.48318857196017e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -5.334621633323877e-14,
+            "imag": -3.805827857148413e-15
+          },
+          "axis": {
+            "real": 2.2201466679771267,
+            "imag": 2.0608636085842722e-15
+          },
+          "diagonal": {
+            "real": 7.52966014429016,
+            "imag": -3.4303707587384454e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 6.094347249120966e-11,
+          "diagonal": 2.1504874448761537
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 1.6931678281656077e-11,
+          "diagonal": 0.19849537248270144
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.0013245100586812377,
+          "diagonal": 0.021989222588511985
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 1.5441870004913582e-10,
+          "diagonal": 2.3079555175678967
+        }
+      }
+    },
+    {
+      "label": "M0_k11",
+      "index": 1,
+      "E": -29.20089018137085,
+      "S": 1,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6875679917172889,
+        "imag": -6.397809278854043e-16
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.07260029733970093,
+        "imag": 1.698796409426632e-17
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.030149868534820712,
+        "imag": 1.218399102519588e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.023134223883600313,
+        "imag": 6.938342937935717e-17
+      },
+      "part_centered_action_norms": {
+        "HA": 0.23091830129307364,
+        "HB": 0.23010682330734075,
+        "V": 0.39051665301945687
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.3793003966602336,
+        "SB2": 0.29992502513131347
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5712975514234258,
+        "imag": -1.8178650301181525e-17
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08869559372176655,
+            "imag": 1.3701236487926973e-15
+          },
+          "axis": {
+            "real": 1.7790301865260936,
+            "imag": -4.2830689850588524e-16
+          },
+          "diagonal": {
+            "real": 6.6362959150434655,
+            "imag": -1.7627998064578605e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08667313267849203,
+            "imag": -1.1394282518569105e-16
+          },
+          "axis": {
+            "real": 0.5551828549891487,
+            "imag": -1.292250743267491e-16
+          },
+          "diagonal": {
+            "real": 1.1106488618412285,
+            "imag": -1.4790071959979155e-16
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": 0.0234267479108309,
+            "imag": -9.192955120615102e-17
+          },
+          "axis": {
+            "real": -0.04570027652368949,
+            "imag": -4.5428071027142636e-17
+          },
+          "diagonal": {
+            "real": -0.2018174290486025,
+            "imag": 6.559423143537302e-17
+          }
+        },
+        "total": {
+          "zero": {
+            "real": 0.2222222222219204,
+            "imag": 1.2561808236070062e-15
+          },
+          "axis": {
+            "real": 2.2428124884678633,
+            "imag": -5.575319728326344e-16
+          },
+          "diagonal": {
+            "real": 7.343309918787488,
+            "imag": -1.9107005260576522e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 6.443889866251489e-11,
+          "diagonal": 2.2020616450687918
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 4.076405881454896e-12,
+          "diagonal": 0.2063569041294142
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.0009068285162591325,
+          "diagonal": 0.14175707135913146
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 6.465583624135908e-11,
+          "diagonal": 2.1249781706918274
+        }
+      }
+    },
+    {
+      "label": "M0_k11",
+      "index": 2,
+      "E": -29.137456371739113,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6913531866056646,
+        "imag": 6.922045118187792e-17
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.09800823556627716,
+        "imag": 3.58298547049818e-17
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.04282762138565133,
+        "imag": 1.4698546426234415e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.2466836257404692,
+        "imag": 3.674081876463728e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.24187040029395612,
+        "HB": 0.20436080834541187,
+        "V": 0.3909411510514508
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.2130370134439484,
+        "SB2": 0.21303701344394638
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.5434202362402791,
+        "imag": 2.2968563069057458e-17
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08501562956820852,
+            "imag": 5.31923851005748e-16
+          },
+          "axis": {
+            "real": 1.7946694101340621,
+            "imag": -6.345846296997932e-16
+          },
+          "diagonal": {
+            "real": 6.621576682473885,
+            "imag": -1.0558411640310583e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08501562956855371,
+            "imag": -9.572856926767825e-17
+          },
+          "axis": {
+            "real": 0.7457174695463867,
+            "imag": -2.2665050256889384e-16
+          },
+          "diagonal": {
+            "real": 0.9205286230614748,
+            "imag": 6.549613643135736e-18
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08501562956865033,
+            "imag": 7.105666809354586e-17
+          },
+          "axis": {
+            "real": -0.09872245866775178,
+            "imag": -2.949029909160572e-17
+          },
+          "diagonal": {
+            "real": -0.2471325708588294,
+            "imag": 1.3877787807814457e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -5.384304113675853e-13,
+            "imag": 4.3619528173806975e-16
+          },
+          "axis": {
+            "real": 2.3429419623449452,
+            "imag": -8.61235132268687e-16
+          },
+          "diagonal": {
+            "real": 7.047840163817701,
+            "imag": -1.0492915503879226e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 3.708811036063357e-11,
+          "diagonal": 2.160010107350904
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 4.8879233994203655e-11,
+          "diagonal": 0.0063469889059147855
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.023910403464265075,
+          "diagonal": 0.23294408920181842
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 2.2440849178912975e-10,
+          "diagonal": 1.8012495520478735
+        }
+      }
+    },
+    {
+      "label": "M0_k11",
+      "index": 3,
+      "E": -29.05402096258649,
+      "S": 0,
+      "mean_clockwise_chirality_A": {
+        "real": -0.6989842858358538,
+        "imag": 1.1815534771472457e-15
+      },
+      "mean_clockwise_chirality_B": {
+        "real": -0.09947356175234902,
+        "imag": 1.610335070749336e-17
+      },
+      "chirality_definition": "Derived mean over all36 oriented triangle occurrences by subtracting exchange energy from measured mother energy; not separate triangle measurements.",
+      "HA_minus_recorded_A": {
+        "real": 0.058879071669416305,
+        "imag": 1.4563753224071127e-15
+      },
+      "HB_minus_recorded_B": {
+        "real": 0.23606022628770873,
+        "imag": 3.427593285743046e-16
+      },
+      "part_centered_action_norms": {
+        "HA": 0.253470386499602,
+        "HB": 0.22066089208921552,
+        "V": 0.38709319151069893
+      },
+      "layer_S2_centered_action_norms": {
+        "SA2": 0.20255426245933494,
+        "SB2": 0.2025542624593307
+      },
+      "mean_rung_J2_weight": {
+        "real": 0.6107751391656978,
+        "imag": 2.6299037616262808e-17
+      },
+      "structure_factor_group_means": {
+        "AA": {
+          "zero": {
+            "real": 0.08485327008304866,
+            "imag": -2.196266175337354e-15
+          },
+          "axis": {
+            "real": 1.8139588215327738,
+            "imag": 8.016613176269162e-16
+          },
+          "diagonal": {
+            "real": 6.602327860946465,
+            "imag": -1.8068108453517354e-15
+          }
+        },
+        "BB": {
+          "zero": {
+            "real": 0.08485327008325146,
+            "imag": 1.69244330816011e-16
+          },
+          "axis": {
+            "real": 0.7528200398300089,
+            "imag": -2.4685448356328613e-16
+          },
+          "diagonal": {
+            "real": 0.9134666426491782,
+            "imag": -3.333779883526797e-17
+          }
+        },
+        "AB": {
+          "zero": {
+            "real": -0.08485327008330153,
+            "imag": 1.6553800079442143e-16
+          },
+          "axis": {
+            "real": -0.09594795131687218,
+            "imag": -8.326672684688674e-17
+          },
+          "diagonal": {
+            "real": 0.05314939508333757,
+            "imag": 1.5265566588595902e-16
+          }
+        },
+        "total": {
+          "zero": {
+            "real": -3.029521078445896e-13,
+            "imag": -2.027021844521343e-15
+          },
+          "axis": {
+            "real": 2.3748829587290383,
+            "imag": 5.548068340636301e-16
+          },
+          "diagonal": {
+            "real": 7.622093293762317,
+            "imag": -1.8401486441870035e-15
+          }
+        }
+      },
+      "structure_factor_group_spreads": {
+        "AA": {
+          "zero": 0.0,
+          "axis": 2.981281888159256e-11,
+          "diagonal": 2.003235080163563
+        },
+        "BB": {
+          "zero": 0.0,
+          "axis": 1.966193874423069e-11,
+          "diagonal": 0.0017068883050422867
+        },
+        "AB": {
+          "zero": 0.0,
+          "axis": 0.027811437423421,
+          "diagonal": 0.238257142565325
+        },
+        "total": {
+          "zero": 0.0,
+          "axis": 1.7414958364318634e-10,
+          "diagonal": 2.365536542034646
+        }
+      }
+    }
+  ],
+  "scope": "Descriptive finite-point comparisons only. Raw correlations and anisotropies remain in measurement records. Group means are explicitly q-star averages, not replacement of raw data. Original control values average their recorded eight-state frames; incomplete A coverage is unchanged. Rung-J2 probability follows from S.s eigenvalues -1.25(J=1),+.75(J=2), without truncation.",
+  "historical_source_frame_means": {
+    "A": {
+      "energy": -23.385817987773272,
+      "NN_dot": {
+        "real": -1.2696504088648384,
+        "imag": 0.0
+      },
+      "diagonal_dot": {
+        "real": 0.3529837421981712,
+        "imag": -6.310887241768095e-30
+      },
+      "structure_factors": {
+        "00": {
+          "real": 0.08333333333333126,
+          "imag": 8.991424141693849e-17
+        },
+        "01": {
+          "real": 1.7743821067388197,
+          "imag": -1.1102230246251565e-16
+        },
+        "02": {
+          "real": 1.7743821067388192,
+          "imag": -5.551115123125783e-16
+        },
+        "10": {
+          "real": 1.7743821067388188,
+          "imag": -5.551115123125783e-17
+        },
+        "11": {
+          "real": 6.642284559927848,
+          "imag": -3.885780586188048e-16
+        },
+        "12": {
+          "real": 6.642284559927847,
+          "imag": -1.9494587387940535e-15
+        },
+        "20": {
+          "real": 1.7743821067388184,
+          "imag": -5.551115123125783e-16
+        },
+        "21": {
+          "real": 6.642284559927847,
+          "imag": -1.3388360752502174e-15
+        },
+        "22": {
+          "real": 6.642284559927846,
+          "imag": -2.4980018054066022e-15
+        }
+      },
+      "clockwise_chiralities": [
+        {
+          "real": -0.6868452422203204,
+          "imag": 6.938893903907228e-17
+        },
+        {
+          "real": -0.6868452422203204,
+          "imag": 4.180003527929147e-18
+        },
+        {
+          "real": -0.6868452422203203,
+          "imag": 1.0408340855860843e-16
+        },
+        {
+          "real": -0.6868452422203202,
+          "imag": 8.494189525809918e-17
+        }
+      ]
+    },
+    "B": {
+      "energy": -5.795628400142466,
+      "NN_dot": {
+        "real": -0.176399761762411,
+        "imag": -2.4830055440544062e-18
+      },
+      "diagonal_dot": {
+        "real": 0.009733095095744326,
+        "imag": -9.35523124719618e-19
+      },
+      "structure_factors": {
+        "00": {
+          "real": 0.08333333333333343,
+          "imag": -2.168404344971009e-18
+        },
+        "01": {
+          "real": 0.5541340480461002,
+          "imag": -3.8163916471489756e-17
+        },
+        "02": {
+          "real": 0.5541340480461001,
+          "imag": -1.4051260155412137e-16
+        },
+        "10": {
+          "real": 0.5541340480461002,
+          "imag": -4.85722573273506e-17
+        },
+        "11": {
+          "real": 1.1125326186205666,
+          "imag": -1.1622647289044608e-16
+        },
+        "12": {
+          "real": 1.1125326186205664,
+          "imag": -1.9753898776984275e-16
+        },
+        "20": {
+          "real": 0.5541340480461001,
+          "imag": -1.231653667943533e-16
+        },
+        "21": {
+          "real": 1.1125326186205664,
+          "imag": -1.9753898776984275e-16
+        },
+        "22": {
+          "real": 1.1125326186205664,
+          "imag": -2.654126918244515e-16
+        }
+      },
+      "clockwise_chiralities": [
+        {
+          "real": -0.07278979690052972,
+          "imag": 0.0
+        },
+        {
+          "real": -0.07278979690052971,
+          "imag": -8.077311195726138e-19
+        },
+        {
+          "real": -0.0727897969005297,
+          "imag": 0.0
+        },
+        {
+          "real": -0.07278979690052972,
+          "imag": 7.399697931274583e-19
+        }
+      ]
+    }
+  }
+}

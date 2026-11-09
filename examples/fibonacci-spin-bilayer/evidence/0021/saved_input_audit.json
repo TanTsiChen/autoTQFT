@@ -1,0 +1,622 @@
+{
+  "unix_time": 1794195937.0325308,
+  "manifest": [
+    {
+      "name": "M0_k00_energies.npy",
+      "path": "retained/inquiry-0020/workspace/M0_k00_energies.npy",
+      "sha256": "dd95c1d09ce491e2f309a33b4f8e0ee1a3adb30a13028efa04e9d691d161bfec",
+      "byte_count": 168,
+      "actual_sha256": "dd95c1d09ce491e2f309a33b4f8e0ee1a3adb30a13028efa04e9d691d161bfec",
+      "actual_byte_count": 168,
+      "matches": true
+    },
+    {
+      "name": "M0_k00_vectors.npy",
+      "path": "retained/inquiry-0020/workspace/M0_k00_vectors.npy",
+      "sha256": "d0cb13192ae269ab9ab72a37d382908c322671e99d54f75739c5a8b0fdae94ac",
+      "byte_count": 127729728,
+      "actual_sha256": "d0cb13192ae269ab9ab72a37d382908c322671e99d54f75739c5a8b0fdae94ac",
+      "actual_byte_count": 127729728,
+      "matches": true
+    },
+    {
+      "name": "M0_indices.npy",
+      "path": "retained/inquiry-0006/workspace/M0_indices.npy",
+      "sha256": "dbf45f8488818d11f376afe86349db3cd3ffb71f36284778ca7468bc49879df2",
+      "byte_count": 114950880,
+      "actual_sha256": "dbf45f8488818d11f376afe86349db3cd3ffb71f36284778ca7468bc49879df2",
+      "actual_byte_count": 114950880,
+      "matches": true
+    },
+    {
+      "name": "k00_coordinates.npz",
+      "path": "retained/inquiry-0006/workspace/k00_coordinates.npz",
+      "sha256": "58c952f6fb526c2119d432112b46dac870c26f1459d543a35fc75c009a13ae39",
+      "byte_count": 255448710,
+      "actual_sha256": "58c952f6fb526c2119d432112b46dac870c26f1459d543a35fc75c009a13ae39",
+      "actual_byte_count": 255448710,
+      "matches": true
+    },
+    {
+      "name": "report.md",
+      "path": "retained/inquiry-0020/workspace/report.md",
+      "sha256": "a2cdf48985f01860f8d820d6161a0f1afe34fc42f13b7d4f33966bda5098273c",
+      "byte_count": 20974,
+      "actual_sha256": "a2cdf48985f01860f8d820d6161a0f1afe34fc42f13b7d4f33966bda5098273c",
+      "actual_byte_count": 20974,
+      "matches": true
+    },
+    {
+      "name": "model_lambda1_3x3.json",
+      "path": "retained/inquiry-0020/workspace/model_lambda1_3x3.json",
+      "sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+      "byte_count": 44570,
+      "actual_sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+      "actual_byte_count": 44570,
+      "matches": true
+    },
+    {
+      "name": "definition_audit.json",
+      "path": "retained/inquiry-0020/workspace/definition_audit.json",
+      "sha256": "7f8abfe33a8cf292f03c4e035d3c7fc272dea8957593254cdf2877e469d156fd",
+      "byte_count": 11837,
+      "actual_sha256": "7f8abfe33a8cf292f03c4e035d3c7fc272dea8957593254cdf2877e469d156fd",
+      "actual_byte_count": 11837,
+      "matches": true
+    },
+    {
+      "name": "M0_k00_spectrum.json",
+      "path": "retained/inquiry-0020/workspace/M0_k00_spectrum.json",
+      "sha256": "179d2536e7f1322b02f404ed953884a445ba1497163b1a28d7a1c885b84eeba0",
+      "byte_count": 6429,
+      "actual_sha256": "179d2536e7f1322b02f404ed953884a445ba1497163b1a28d7a1c885b84eeba0",
+      "actual_byte_count": 6429,
+      "matches": true
+    },
+    {
+      "name": "M0_k00_measurements.json",
+      "path": "retained/inquiry-0020/workspace/M0_k00_measurements.json",
+      "sha256": "ea4dd22ece3f7ce0d2bd2fee0d03e5436d664cd76e5e238e245fa53fb0debc69",
+      "byte_count": 61226,
+      "actual_sha256": "ea4dd22ece3f7ce0d2bd2fee0d03e5436d664cd76e5e238e245fa53fb0debc69",
+      "actual_byte_count": 61226,
+      "matches": true
+    },
+    {
+      "name": "finite_H_results.json",
+      "path": "retained/inquiry-0020/workspace/finite_H_results.json",
+      "sha256": "724afc12cf1466fbff4410a152cd4382e99ba8ae7396cbed21139890334a5773",
+      "byte_count": 191901,
+      "actual_sha256": "724afc12cf1466fbff4410a152cd4382e99ba8ae7396cbed21139890334a5773",
+      "actual_byte_count": 191901,
+      "matches": true
+    },
+    {
+      "name": "finite_H_results.tsv",
+      "path": "retained/inquiry-0020/workspace/finite_H_results.tsv",
+      "sha256": "9b3fa04277c5ec6240f2f3372847648b4b42cbc06af65268e0654cd84e95abdf",
+      "byte_count": 5834,
+      "actual_sha256": "9b3fa04277c5ec6240f2f3372847648b4b42cbc06af65268e0654cd84e95abdf",
+      "actual_byte_count": 5834,
+      "matches": true
+    },
+    {
+      "name": "accuracy_summary.json",
+      "path": "retained/inquiry-0020/workspace/accuracy_summary.json",
+      "sha256": "ef5b8efd32baabaf35e9604422bd7fd78ecd7294286a25ef7293ef05da799975",
+      "byte_count": 4547,
+      "actual_sha256": "ef5b8efd32baabaf35e9604422bd7fd78ecd7294286a25ef7293ef05da799975",
+      "actual_byte_count": 4547,
+      "matches": true
+    },
+    {
+      "name": "physical_comparison.json",
+      "path": "retained/inquiry-0020/workspace/physical_comparison.json",
+      "sha256": "0d522f2ff78425db6ec3f69bded47d02aab719f8f075a383a887a5c002308bd2",
+      "byte_count": 46795,
+      "actual_sha256": "0d522f2ff78425db6ec3f69bded47d02aab719f8f075a383a887a5c002308bd2",
+      "actual_byte_count": 46795,
+      "matches": true
+    },
+    {
+      "name": "coordinate_character_counts.json",
+      "path": "retained/inquiry-0020/workspace/coordinate_character_counts.json",
+      "sha256": "60474f1255494045898d31a78a1e0cd3e8af183ce1d1f67c57d56f84f1056075",
+      "byte_count": 1125,
+      "actual_sha256": "60474f1255494045898d31a78a1e0cd3e8af183ce1d1f67c57d56f84f1056075",
+      "actual_byte_count": 1125,
+      "matches": true
+    },
+    {
+      "name": "bilinear_common.py",
+      "path": "retained/inquiry-0020/workspace/bilinear_common.py",
+      "sha256": "887e7c438b0903c4b2e604557a3da66ae234659288a1ccce04a4e74e71494281",
+      "byte_count": 9943,
+      "actual_sha256": "887e7c438b0903c4b2e604557a3da66ae234659288a1ccce04a4e74e71494281",
+      "actual_byte_count": 9943,
+      "matches": true
+    },
+    {
+      "name": "measure_states.py",
+      "path": "retained/inquiry-0020/workspace/measure_states.py",
+      "sha256": "e4d076d376f8486a075f5af573044774115f03778b258ea1cbb4faec1f5213bf",
+      "byte_count": 5178,
+      "actual_sha256": "e4d076d376f8486a075f5af573044774115f03778b258ea1cbb4faec1f5213bf",
+      "actual_byte_count": 5178,
+      "matches": true
+    }
+  ],
+  "basis": {
+    "factors": [
+      [
+        [
+          0,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        "b1"
+      ]
+    ],
+    "states": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "parities": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "dimension": 134217728,
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "physical_conditions": {
+    "charges": []
+  },
+  "model_matches_mechanical_reference_after_shape_only": true,
+  "M0_k00_energies.npy": {
+    "shape": [
+      5
+    ],
+    "dtype": "float64"
+  },
+  "M0_k00_vectors.npy": {
+    "shape": [
+      1596620,
+      5
+    ],
+    "dtype": "complex128"
+  },
+  "indices": {
+    "shape": [
+      14368844
+    ],
+    "dtype": "int64",
+    "first": 16383,
+    "last": 134201344
+  },
+  "coordinates": {
+    "columns": {
+      "shape": [
+        14368844
+      ],
+      "dtype": "int64"
+    },
+    "amplitudes": {
+      "shape": [
+        14368844
+      ],
+      "dtype": "float64"
+    },
+    "representatives": {
+      "shape": [
+        1596620
+      ],
+      "dtype": "int64"
+    },
+    "sizes": {
+      "shape": [
+        1596620
+      ],
+      "dtype": "int64"
+    },
+    "momenta": {
+      "shape": [
+        2
+      ],
+      "dtype": "int64"
+    }
+  },
+  "selected_columns": [
+    0,
+    1
+  ],
+  "source_energies": [
+    -29.449753241745466,
+    -29.43126222965241
+  ],
+  "source_H_residuals": [
+    9.314653438085595e-09,
+    9.77587762711602e-09
+  ],
+  "original_spectrum_coverage": "Numerical minimum-index evidence, not rigorous spectral enclosure. M=0 contains every integer S multiplet; 00/10/11 span momentum stars by checked C4 symmetry.",
+  "source_gram": [
+    [
+      {
+        "real": 1.0000000000000007,
+        "imag": 0.0
+      },
+      {
+        "real": -2.207435623180487e-16,
+        "imag": -2.3974420539085717e-16
+      }
+    ],
+    [
+      {
+        "real": -2.207435623180487e-16,
+        "imag": 2.3974420539085717e-16
+      },
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "recorded_C4": {
+    "matrix": [
+      [
+        {
+          "real": -2.9385078408966525e-18,
+          "imag": 1.0000000000000004
+        },
+        {
+          "real": -7.360388340482693e-14,
+          "imag": 1.6434661791187022e-13
+        }
+      ],
+      [
+        {
+          "real": 7.361361411932499e-14,
+          "imag": 1.6436895247662342e-13
+        },
+        {
+          "real": 2.352834343803422e-19,
+          "imag": -1.0000000000000029
+        }
+      ]
+    ],
+    "expectations": [
+      {
+        "real": -1.6370061970788094e-18,
+        "imag": 1.0000000000000324
+      },
+      {
+        "real": -5.458901948841128e-19,
+        "imag": -1.0000000000000264
+      }
+    ],
+    "nearest_roots": [
+      {
+        "real": 0.0,
+        "imag": 1.0
+      },
+      {
+        "real": -0.0,
+        "imag": -1.0
+      }
+    ],
+    "eigenray_residuals": [
+      4.361548491173937e-09,
+      4.42005773335158e-09
+    ],
+    "fourth_power_residuals": [
+      0.0,
+      0.0
+    ]
+  },
+  "elapsed_seconds": 1.7864022254943848
+}

@@ -1,0 +1,31 @@
+{
+  "torus": {"periods": [[3,0],[0,3]], "coordinates": "Euclidean x,y in a0; orientation dx wedge dy positive", "identifications": "identity-periodic; (x,y) equivalent to (x+3m,y+3n)", "factor_order": "j=2*(3*y+x)+layer, layer A=0 B=1", "rung_spaces": "full A spin 3/2 times B spin 1/2, dimension 8; both at (x,y)"},
+  "row": {
+    "region_factors": [0,1,2,3,4,5],
+    "complement_factors": [6,7,8,9,10,11,12,13,14,15,16,17],
+    "region_rungs_xy": [[0,0],[1,0],[2,0]],
+    "complement_rungs_xy": [[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+    "embedding": "closed band y in [-1/2,1/2] modulo 3, all x modulo 3; boundaries avoid all factors",
+    "complement_embedding": "band y in [1/2,5/2], all x modulo 3",
+    "oriented_reference_boundary": "y=-1/2, tangent +x, interior to left",
+    "other_boundary": "y=+1/2, tangent -x; complement reverses both induced boundary orientations",
+    "cycle_period_coordinates": [1,0],
+    "topology": "region and complement are cylinders; unions of complete nearest-neighbour square Voronoi rung cells, no pinches"
+  },
+  "column": {
+    "region_factors": [0,1,6,7,12,13],
+    "complement_factors": [2,3,4,5,8,9,10,11,14,15,16,17],
+    "region_rungs_xy": [[0,0],[0,1],[0,2]],
+    "complement_rungs_xy": [[1,0],[2,0],[1,1],[2,1],[1,2],[2,2]],
+    "embedding": "closed band x in [-1/2,1/2] modulo 3, all y modulo 3; boundaries avoid all factors",
+    "complement_embedding": "band x in [1/2,5/2], all y modulo 3",
+    "oriented_reference_boundary": "x=+1/2, tangent +y, interior to left",
+    "other_boundary": "x=-1/2, tangent -y; complement reverses both induced boundary orientations",
+    "cycle_period_coordinates": [0,1],
+    "topology": "region and complement are cylinders; unions of complete nearest-neighbour square Voronoi rung cells, no pinches"
+  },
+  "intersection_row_column": 1,
+  "shared_region_factors": [0,1],
+  "active_C4": "(x,y)->(-y,x) modulo 3 sends row band to column band and its selected oriented boundary to the selected column boundary; (a,b)->(b,-a), matrix [[0,-1],[1,0]] on homology columns",
+  "scope": "Finite band entropies with two interfaces. Orientation is documented external geometry, not information inferred from entropy or a factor list. Symmetry-related cuts are not independent finite-size evidence."
+}

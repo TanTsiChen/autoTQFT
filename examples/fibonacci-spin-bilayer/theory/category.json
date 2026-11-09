@@ -1,0 +1,329 @@
+{
+  "complete_presentation": {
+    "F": {
+      "tau|tau|tau|1|tau|tau": {
+        "rat": [
+          1,
+          1
+        ]
+      },
+      "tau|tau|tau|tau|1|1": {
+        "coeffs": [
+          -1,
+          1,
+          1
+        ],
+        "root_index": 2,
+        "root_order": "real_imag_lex_exact@v1"
+      },
+      "tau|tau|tau|tau|1|tau": {
+        "coeffs": [
+          -1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "root_index": 4,
+        "root_order": "real_imag_lex_exact@v1"
+      },
+      "tau|tau|tau|tau|tau|1": {
+        "coeffs": [
+          -1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "root_index": 4,
+        "root_order": "real_imag_lex_exact@v1"
+      },
+      "tau|tau|tau|tau|tau|tau": {
+        "coeffs": [
+          -1,
+          -1,
+          1
+        ],
+        "root_index": 1,
+        "root_order": "real_imag_lex_exact@v1"
+      }
+    },
+    "N": [
+      [
+        "1",
+        "1",
+        "1",
+        1
+      ],
+      [
+        "1",
+        "tau",
+        "tau",
+        1
+      ],
+      [
+        "tau",
+        "1",
+        "tau",
+        1
+      ],
+      [
+        "tau",
+        "tau",
+        "1",
+        1
+      ],
+      [
+        "tau",
+        "tau",
+        "tau",
+        1
+      ]
+    ],
+    "R": {
+      "tau|tau|1": {
+        "coeffs": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "root_index": 1,
+        "root_order": "real_imag_lex_exact@v1"
+      },
+      "tau|tau|tau": {
+        "coeffs": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "root_index": 2,
+        "root_order": "real_imag_lex_exact@v1"
+      }
+    },
+    "cat": "no_name_dispatch",
+    "indexing": "scalar@v1",
+    "labels": [
+      "1",
+      "tau"
+    ],
+    "multiplicity_free": true,
+    "ring": "fixture",
+    "schema": "spec@v3",
+    "unit": "1",
+    "unrecognised": []
+  },
+  "construction_context": {
+    "recorded_construction": {
+      "availability": "not_recorded_by_complete_verification",
+      "references": {}
+    },
+    "relations": [],
+    "scope": "Complete N-derived groups and grading, conditional on the original full proof. Optional complete double-braiding diagnostics use the selected local exact arithmetic; omission means uncomputed, not trivial or absent braiding. No construction provenance, metric, categorical action, identity or physical symmetry is inferred.",
+    "structures": [
+      {
+        "checks": [
+          {
+            "predicate": "complete_N_derived_invertible_objects",
+            "scope": "complete labelled invertible fusion group conditional on separately verified category validity; no construction-group identification, F/R, grading or physical symmetry claim",
+            "status": "passed",
+            "subject": {
+              "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+              "artifact_schema": "spec@v3",
+              "byte_count": 997,
+              "media_type": "application/json",
+              "schema": "scientific-artifact-reference@v1",
+              "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+            }
+          }
+        ],
+        "data": {
+          "abelian": true,
+          "inverses": {
+            "1": "1"
+          },
+          "multiplication_table": [
+            [
+              "1",
+              "1",
+              "1"
+            ]
+          ],
+          "scope": "complete labelled invertible fusion group conditional on separately verified category validity; no construction-group identification, F/R, grading or physical symmetry claim",
+          "simple_labels": [
+            "1"
+          ],
+          "unit": "1"
+        },
+        "kind": "finite_group",
+        "role": "invertible_objects",
+        "sources": [
+          {
+            "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+            "artifact_schema": "spec@v3",
+            "byte_count": 997,
+            "media_type": "application/json",
+            "schema": "scientific-artifact-reference@v1",
+            "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+          }
+        ]
+      },
+      {
+        "checks": [
+          {
+            "predicate": "complete_N_derived_adjoint_and_universal_grading",
+            "scope": "complete N-derived adjoint and universal grading conditional on separately verified category validity; no F/R, physical symmetry action, construction-group identification or validity proof; nonneutral components need not be fusion subcategories",
+            "status": "passed",
+            "subject": {
+              "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+              "artifact_schema": "spec@v3",
+              "byte_count": 997,
+              "media_type": "application/json",
+              "schema": "scientific-artifact-reference@v1",
+              "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+            }
+          }
+        ],
+        "data": {
+          "adjoint_simple_labels": [
+            "1",
+            "tau"
+          ],
+          "scope": "complete N-derived adjoint and universal grading conditional on separately verified category validity; no F/R, physical symmetry action, construction-group identification or validity proof; nonneutral components need not be fusion subcategories",
+          "universal_grading": {
+            "components": [
+              {
+                "basis_labels": [
+                  "1",
+                  "tau"
+                ],
+                "degree": "1"
+              }
+            ],
+            "degree_by_basis_label": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "tau",
+                "1"
+              ]
+            ],
+            "faithful": true,
+            "inverse_by_degree": [
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "multiplication_table": [
+              [
+                "1"
+              ]
+            ],
+            "neutral_component_equals_adjoint_subring": true
+          }
+        },
+        "kind": "fusion_grading",
+        "role": "adjoint_and_universal_grading",
+        "sources": [
+          {
+            "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+            "artifact_schema": "spec@v3",
+            "byte_count": 997,
+            "media_type": "application/json",
+            "schema": "scientific-artifact-reference@v1",
+            "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+          }
+        ]
+      }
+    ],
+    "subject": {
+      "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+      "artifact_schema": "spec@v3",
+      "byte_count": 997,
+      "media_type": "application/json",
+      "schema": "scientific-artifact-reference@v1",
+      "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+    }
+  },
+  "identity_status": "not_computed",
+  "physical_interpretation": {
+    "next_checks_if_required_by_the_study": [
+      "compatible positive unitary structure and pivotal/ribbon convention",
+      "braiding degeneracy, transparent sector and bosonic or spin interpretation",
+      "dimension, orientation, anomaly/boundary and invertible-sector scope",
+      "actual construction input-to-output relation and its target comparison"
+    ],
+    "predictions": "Physical predictions for quantum dimensions, entropy constants, ground-space counts and modular/response data require the corresponding qualified interpretation.",
+    "scope": "A complete braided presentation alone does not select a physical TQFT or assert an obstruction to realization.",
+    "status": "not_assessed_by_this_export"
+  },
+  "presentation_conventions": {
+    "F": "Keys a|b|c|d|e|f connect (a*b->e,e*c->d) and (b*c->f,a*f->d), in the stored gauge.",
+    "N": "Rows [a,b,c,multiplicity]; omitted triples have zero multiplicity.",
+    "R": "Keys a|b|c give braiding a,b in output channel c, in the same gauge.",
+    "construction": "Source parameters are category construction coordinates, not imposed microscopic symmetries or a lattice construction certificate.",
+    "exact_values": "Preserve spec@v3 rational/indexed-root values and, when supplied, coefficient_field with ascending rational power coordinates. Its exact root fixes the shared embedding; no decimal substitution or per-value re-encoding.",
+    "unit_normalization": "Unit F/R coordinates are 1 and omitted; all nonunit admissible coordinates are stored."
+  },
+  "presentation_summary": {
+    "completeness": "complete_N_F_R",
+    "indexing": "scalar@v1",
+    "labels": [
+      "1",
+      "tau"
+    ],
+    "rank": 2,
+    "schema": "spec@v3",
+    "stored_coordinate_counts": {
+      "F": 5,
+      "N": 5,
+      "R": 2
+    },
+    "unit": "1"
+  },
+  "read_boundary": {
+    "construction": "not_recorded_by_complete_verification",
+    "reopen": "autotqft.evidence.category.read",
+    "scope": "Complete positive original proof, including its required parent evidence; without fresh algebra, identity or physical interpretation."
+  },
+  "retained_members": {
+    "complete_presentation": {
+      "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+      "artifact_schema": "spec@v3",
+      "byte_count": 997,
+      "media_type": "application/json",
+      "schema": "scientific-artifact-reference@v1",
+      "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+    },
+    "verification_record": {
+      "artifact_id": "category-record-3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914",
+      "artifact_schema": "exact-category-record@1",
+      "byte_count": 778482,
+      "media_type": "application/json",
+      "schema": "scientific-artifact-reference@v1",
+      "sha256": "3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914"
+    }
+  },
+  "retained_result": {
+    "format": "exact-category-record@1",
+    "outcome": "PROVED",
+    "scope": "NFR"
+  },
+  "retained_result_reference": {
+    "artifact_id": "category-record-3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914",
+    "artifact_schema": "exact-category-record@1",
+    "byte_count": 778482,
+    "media_type": "application/json",
+    "schema": "scientific-artifact-reference@v1",
+    "sha256": "3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914"
+  },
+  "source_candidate": null,
+  "source_parameter": null,
+  "status": "development_category_input_not_a_tqft_target"
+}

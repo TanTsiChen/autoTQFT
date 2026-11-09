@@ -1,0 +1,271 @@
+{
+  "profile": "self-dual-scalar-positive-ribbon@v1",
+  "status": "interpreted",
+  "reason": null,
+  "physical_scope": {
+    "spacetime_dimension": "2+1",
+    "type": "bosonic_unitary_modular",
+    "unitary_structure": "Identity inner product on every multiplicity-one fusion vertex; every complete ordered F block and R isometry checked.",
+    "rigidity_and_ribbon": "Self-duals with oriented conjugate vectors sqrt(d)|1> and kappa sqrt(d)|1>; kappa=d F_aaa^a[1,1] is +/-1. Canonical positive spherical structure and positive trace twist; R_aa^1 theta_a=kappa_a.",
+    "framing_convention": "S normalized by D; topological T=diag(theta), with no absolute framing phase."
+  },
+  "derived_data": {
+    "labels": [
+      "1",
+      "tau"
+    ],
+    "unit": "1",
+    "vacuum_index": 0,
+    "duals": [
+      "1",
+      "tau"
+    ],
+    "quantum_dimensions": [
+      {
+        "rat": [
+          1,
+          1
+        ]
+      },
+      {
+        "coeffs": [
+          -1,
+          -1,
+          1
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      }
+    ],
+    "total_quantum_dimension": {
+      "coeffs": [
+        5,
+        0,
+        -5,
+        0,
+        1
+      ],
+      "root_order": "real_imag_lex_exact@v1",
+      "root_index": 4
+    },
+    "normalized_S": [
+      [
+        {
+          "coeffs": [
+            1,
+            0,
+            -5,
+            0,
+            5
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 3
+        },
+        {
+          "coeffs": [
+            1,
+            0,
+            -5,
+            0,
+            5
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 4
+        }
+      ],
+      [
+        {
+          "coeffs": [
+            1,
+            0,
+            -5,
+            0,
+            5
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 4
+        },
+        {
+          "coeffs": [
+            1,
+            0,
+            -5,
+            0,
+            5
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 2
+        }
+      ]
+    ],
+    "twists": [
+      {
+        "rat": [
+          1,
+          1
+        ]
+      },
+      {
+        "coeffs": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2
+      }
+    ],
+    "topological_T": [
+      [
+        {
+          "rat": [
+            1,
+            1
+          ]
+        },
+        {
+          "rat": [
+            0,
+            1
+          ]
+        }
+      ],
+      [
+        {
+          "rat": [
+            0,
+            1
+          ]
+        },
+        {
+          "coeffs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 2
+        }
+      ]
+    ],
+    "multiplicative_central_charge": {
+      "coeffs": [
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1
+      ],
+      "root_order": "real_imag_lex_exact@v1",
+      "root_index": 4
+    },
+    "chiral_central_charge_mod_8": {
+      "rat": [
+        14,
+        5
+      ]
+    },
+    "absolute_chiral_central_charge": null,
+    "transparent_simple_objects": [
+      "1"
+    ],
+    "exact_encoding": "spec@v3 rationals and canonically ordered algebraic roots",
+    "frobenius_schur_indicators": [
+      1,
+      1
+    ],
+    "closed_surface_ground_space": {
+      "genus_formula": "sum_a (d_a/D)^(2-2g), integer g>=0",
+      "examples": [
+        {
+          "genus": 0,
+          "dimension": 1
+        },
+        {
+          "genus": 1,
+          "dimension": 2
+        },
+        {
+          "genus": 2,
+          "dimension": 5
+        },
+        {
+          "genus": 3,
+          "dimension": 15
+        }
+      ],
+      "assumptions": "Gapped topological regime; closed connected oriented vacuum surface without punctures, defects or boundaries.",
+      "finite_lattice_exact_degeneracy": "not_implied"
+    },
+    "topological_entanglement_entropy": {
+      "gamma_nats": {
+        "log_base": "e",
+        "argument": {
+          "coeffs": [
+            5,
+            0,
+            -5,
+            0,
+            1
+          ],
+          "root_order": "real_imag_lex_exact@v1",
+          "root_index": 4
+        }
+      },
+      "entropy_convention": "von Neumann disk S=alpha*boundary_length-gamma+corrections",
+      "assumptions": "Vacuum sector, region and complement large relative to the correlation length, controlled boundary corrections.",
+      "discrimination": "Total quantum dimension alone does not identify the TQFT."
+    }
+  },
+  "checks": {
+    "all_F_blocks": 12,
+    "nonunit_F_blocks": 2,
+    "stored_F_coordinates": 5,
+    "stored_R_isometries": 2,
+    "positive_dimension_products": 4,
+    "self_dual_triangle_components": 2,
+    "oriented_duality_equations": 4,
+    "vacuum_braid_indicator_relations": 2,
+    "balancing_channels": 5,
+    "S_unitarity": true,
+    "projective_modular_relation": true,
+    "Verlinde_coefficients": 8,
+    "coherence_reverified": false
+  },
+  "limitations": [
+    "Conditional theory predictions, not a microscopic model, lattice measurement, phase or admission certificate.",
+    "This unit-normalized self-dual scalar unitary presentation and supported exact scalar conversion are sufficient domains, not requirements on valid categories or lattice research.",
+    "No absolute chiral central charge, invertible-sector lift, numerical plan or finite-size gap follows."
+  ],
+  "sources": {
+    "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
+    "ribbon_and_modular_data": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
+    "entropy": "https://arxiv.org/abs/hep-th/0510092v2",
+    "self_dual_indicators": "https://arxiv.org/abs/cond-mat/0506438v3"
+  },
+  "retained_result_reference": {
+    "schema": "scientific-artifact-reference@v1",
+    "artifact_id": "category-record-3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914",
+    "artifact_schema": "exact-category-record@1",
+    "media_type": "application/json",
+    "byte_count": 778482,
+    "sha256": "3a39d21e0ccab18ea882137ee76246c06d5b67432ad8cb9d02b1a6ed0fcdb914"
+  },
+  "complete_presentation_reference": {
+    "schema": "scientific-artifact-reference@v1",
+    "artifact_id": "category-input-4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca",
+    "artifact_schema": "spec@v3",
+    "media_type": "application/json",
+    "byte_count": 997,
+    "sha256": "4122577868be23827c207bf2bd1f8482bceb0f51737374156eaf73e6007b34ca"
+  },
+  "category_verification": "Reopened by the public evidence owner; this consumer does not replace verification."
+}

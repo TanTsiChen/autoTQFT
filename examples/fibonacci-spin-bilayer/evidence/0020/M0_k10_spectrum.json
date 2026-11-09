@@ -1,0 +1,303 @@
+{
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "physical_conditions": {
+    "charges": []
+  },
+  "total_M": 0,
+  "momentum": [
+    1,
+    0
+  ],
+  "dimension": 1596528,
+  "requested_count": 6,
+  "returned_count": 4,
+  "energies": [
+    -29.33599091804027,
+    -29.321212393891052,
+    -29.19902356393813,
+    -29.186265201582742
+  ],
+  "diagnostic": {
+    "native": {
+      "library": "slepc",
+      "version": "3.25.1",
+      "petsc_version": "3.25.4",
+      "algorithm": "block_generalized_Davidson",
+      "scalar_dtype": "complex128",
+      "basis_storage": "vecs",
+      "status": "stopped_by_caller",
+      "reason": 2,
+      "failure": null,
+      "requested_count": 6,
+      "returned_count": 4,
+      "block_size": 6,
+      "basis_limit": 96,
+      "restart_size": 6,
+      "native_converged_count": 4,
+      "max_iterations": 1400,
+      "iterations": 288,
+      "native_tolerance": 1e-08,
+      "numMatvecs": 1583,
+      "residual_estimates": [
+        9.310227644842412e-09,
+        7.56125993225061e-09,
+        8.562368384041798e-09,
+        9.214978944442032e-09
+      ],
+      "native_rng_seed": 2942836361,
+      "block_actions": 0,
+      "observation_failures": 0,
+      "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+    },
+    "retained_initial_columns": 0,
+    "absolute_residual_norms": [
+      9.310227675127541e-09,
+      7.56125993422537e-09,
+      8.56236841383821e-09,
+      9.214978922430293e-09
+    ],
+    "residual_tolerance_met": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "orthonormality_frobenius_error": 6.6275972474381864e-15,
+    "orthonormality_tolerance_met": true,
+    "residual_tolerance": 1e-08,
+    "orthonormality_tolerance": 1e-08,
+    "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+  },
+  "gram": [
+    [
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      },
+      {
+        "real": 2.8471149049469346e-16,
+        "imag": 1.122149248522497e-16
+      },
+      {
+        "real": 5.734345290275833e-16,
+        "imag": 4.987872094519563e-16
+      },
+      {
+        "real": 1.1503385050071202e-16,
+        "imag": 3.4119842368118825e-16
+      }
+    ],
+    [
+      {
+        "real": 2.8471149049469346e-16,
+        "imag": -1.122149248522497e-16
+      },
+      {
+        "real": 1.0000000000000044,
+        "imag": 0.0
+      },
+      {
+        "real": -3.513357139939277e-16,
+        "imag": -3.668940151690947e-16
+      },
+      {
+        "real": 1.8691645453650096e-16,
+        "imag": -1.4094628242311558e-17
+      }
+    ],
+    [
+      {
+        "real": 5.734345290275833e-16,
+        "imag": -4.987872094519563e-16
+      },
+      {
+        "real": -3.513357139939277e-16,
+        "imag": 3.668940151690947e-16
+      },
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      },
+      {
+        "real": 2.967529108728606e-16,
+        "imag": 2.1933409949381755e-16
+      }
+    ],
+    [
+      {
+        "real": 1.1503385050071202e-16,
+        "imag": -3.4119842368118825e-16
+      },
+      {
+        "real": 1.8691645453650096e-16,
+        "imag": 1.4094628242311558e-17
+      },
+      {
+        "real": 2.967529108728606e-16,
+        "imag": -2.1933409949381755e-16
+      },
+      {
+        "real": 1.0000000000000016,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "precision": "complex128/float64",
+  "physical_factors": [
+    [
+      [
+        0,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b1"
+    ]
+  ],
+  "model_file": "model_lambda1_3x3.json",
+  "model_sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+  "storage": {
+    "vectors": "M0_k10_vectors.npy",
+    "energies": "M0_k10_energies.npy",
+    "physical_indices": "retained/inquiry-0006/workspace/M0_indices.npy",
+    "coordinates": "retained/inquiry-0006/workspace/k10_coordinates.npz",
+    "expansion": "psi[indices[p]]=amplitudes[p]*V[columns[p]], invalid columns zero"
+  },
+  "search": {
+    "method": "gd",
+    "seed": 200030,
+    "initial_label": null,
+    "preconditioner": null
+  },
+  "elapsed_seconds": 7258.326153039932,
+  "coverage": "Numerical minimum-index evidence, not rigorous spectral enclosure. M=0 contains every integer S multiplet; 00/10/11 span momentum stars by checked C4 symmetry."
+}

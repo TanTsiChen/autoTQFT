@@ -1,0 +1,345 @@
+{
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "physical_conditions": {
+    "charges": []
+  },
+  "total_M": 0,
+  "momentum": [
+    0,
+    0
+  ],
+  "dimension": 1596620,
+  "requested_count": 6,
+  "returned_count": 5,
+  "energies": [
+    -29.449753241745466,
+    -29.43126222965241,
+    -29.24470048337941,
+    -29.225700084511626,
+    -29.185110671468355
+  ],
+  "diagnostic": {
+    "native": {
+      "library": "slepc",
+      "version": "3.25.1",
+      "petsc_version": "3.25.4",
+      "algorithm": "block_generalized_Davidson",
+      "scalar_dtype": "complex128",
+      "basis_storage": "vecs",
+      "status": "stopped_by_caller",
+      "reason": 2,
+      "failure": null,
+      "requested_count": 6,
+      "returned_count": 5,
+      "block_size": 6,
+      "basis_limit": 96,
+      "restart_size": 6,
+      "native_converged_count": 5,
+      "max_iterations": 1400,
+      "iterations": 300,
+      "native_tolerance": 1e-08,
+      "numMatvecs": 1642,
+      "residual_estimates": [
+        9.314653532336015e-09,
+        9.77587752282261e-09,
+        8.160374971187731e-09,
+        9.629871395721997e-09,
+        8.762792179050429e-09
+      ],
+      "native_rng_seed": 4202172497,
+      "block_actions": 0,
+      "observation_failures": 0,
+      "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+    },
+    "retained_initial_columns": 0,
+    "absolute_residual_norms": [
+      9.314653438085595e-09,
+      9.77587762711602e-09,
+      8.160374953904054e-09,
+      9.629871342009153e-09,
+      8.762792170376646e-09
+    ],
+    "residual_tolerance_met": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "orthonormality_frobenius_error": 6.311901251739845e-15,
+    "orthonormality_tolerance_met": true,
+    "residual_tolerance": 1e-08,
+    "orthonormality_tolerance": 1e-08,
+    "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+  },
+  "gram": [
+    [
+      {
+        "real": 1.0000000000000007,
+        "imag": 0.0
+      },
+      {
+        "real": -2.207435623180487e-16,
+        "imag": -2.3974420539085717e-16
+      },
+      {
+        "real": 3.0097452308197603e-16,
+        "imag": -2.019326546254252e-16
+      },
+      {
+        "real": 2.2497195079074217e-16,
+        "imag": 5.041540102057596e-18
+      },
+      {
+        "real": 1.794761171278192e-16,
+        "imag": -1.3839840731777464e-16
+      }
+    ],
+    [
+      {
+        "real": -2.207435623180487e-16,
+        "imag": 2.3974420539085717e-16
+      },
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      },
+      {
+        "real": 2.3058269703335466e-16,
+        "imag": -4.775910569798647e-17
+      },
+      {
+        "real": 1.3010426069826053e-18,
+        "imag": 1.3986208025063007e-16
+      },
+      {
+        "real": 1.2419535885821453e-16,
+        "imag": 4.533049283161894e-16
+      }
+    ],
+    [
+      {
+        "real": 3.0097452308197603e-16,
+        "imag": 2.019326546254252e-16
+      },
+      {
+        "real": 2.3058269703335466e-16,
+        "imag": 4.775910569798647e-17
+      },
+      {
+        "real": 1.0000000000000027,
+        "imag": 0.0
+      },
+      {
+        "real": 1.7867651802561113e-16,
+        "imag": -2.1532255145562118e-16
+      },
+      {
+        "real": -4.1299632442225176e-17,
+        "imag": 8.998878031629687e-17
+      }
+    ],
+    [
+      {
+        "real": 2.2497195079074217e-16,
+        "imag": -5.041540102057596e-18
+      },
+      {
+        "real": 1.3010426069826053e-18,
+        "imag": -1.3986208025063007e-16
+      },
+      {
+        "real": 1.7867651802561113e-16,
+        "imag": 2.1532255145562118e-16
+      },
+      {
+        "real": 1.0000000000000029,
+        "imag": 0.0
+      },
+      {
+        "real": 3.7174581989096733e-17,
+        "imag": 3.38389662428093e-16
+      }
+    ],
+    [
+      {
+        "real": 1.794761171278192e-16,
+        "imag": 1.3839840731777464e-16
+      },
+      {
+        "real": 1.2419535885821453e-16,
+        "imag": -4.533049283161894e-16
+      },
+      {
+        "real": -4.1299632442225176e-17,
+        "imag": -8.998878031629687e-17
+      },
+      {
+        "real": 3.7174581989096733e-17,
+        "imag": -3.38389662428093e-16
+      },
+      {
+        "real": 1.0000000000000036,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "precision": "complex128/float64",
+  "physical_factors": [
+    [
+      [
+        0,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        0
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        1
+      ],
+      "b1"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      "b1"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b0"
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      "b1"
+    ]
+  ],
+  "model_file": "model_lambda1_3x3.json",
+  "model_sha256": "7830f41caddc81d02c7a04516e739e525ec387e6b9a02e334f63984de943ed97",
+  "storage": {
+    "vectors": "M0_k00_vectors.npy",
+    "energies": "M0_k00_energies.npy",
+    "physical_indices": "retained/inquiry-0006/workspace/M0_indices.npy",
+    "coordinates": "retained/inquiry-0006/workspace/k00_coordinates.npz",
+    "expansion": "psi[indices[p]]=amplitudes[p]*V[columns[p]], invalid columns zero"
+  },
+  "search": {
+    "method": "gd",
+    "seed": 200020,
+    "initial_label": null,
+    "preconditioner": null
+  },
+  "elapsed_seconds": 7267.372280597687,
+  "coverage": "Numerical minimum-index evidence, not rigorous spectral enclosure. M=0 contains every integer S multiplet; 00/10/11 span momentum stars by checked C4 symmetry."
+}

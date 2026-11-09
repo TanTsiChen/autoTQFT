@@ -1,0 +1,92 @@
+{
+  "source_momentum_gram": [
+    [
+      {
+        "real": 1.0000000000000007,
+        "imag": 0.0
+      },
+      {
+        "real": -2.2150250383878856e-16,
+        "imag": -2.3156525525216964e-16
+      }
+    ],
+    [
+      {
+        "real": -2.2150250383878856e-16,
+        "imag": 2.3156525525216964e-16
+      },
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "expanded_source_gram": [
+    [
+      {
+        "real": 1.0000000000000016,
+        "imag": 0.0
+      },
+      {
+        "real": -2.184193039107829e-16,
+        "imag": -2.2207933327586873e-16
+      }
+    ],
+    [
+      {
+        "real": -2.184193039107829e-16,
+        "imag": 2.2207933327586873e-16
+      },
+      {
+        "real": 1.0000000000000029,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "expanded_rows": 14368844,
+  "precision": "complex128/float64",
+  "expansion": "psi[p]=amplitudes[p]*V[columns[p],0:2], invalid columns zero; physical product index idx[p]",
+  "source_files": [
+    {
+      "name": "M0_k00_energies.npy",
+      "path": "retained/inquiry-0020/workspace/M0_k00_energies.npy",
+      "sha256": "dd95c1d09ce491e2f309a33b4f8e0ee1a3adb30a13028efa04e9d691d161bfec",
+      "byte_count": 168,
+      "actual_sha256": "dd95c1d09ce491e2f309a33b4f8e0ee1a3adb30a13028efa04e9d691d161bfec",
+      "actual_byte_count": 168,
+      "matches": true
+    },
+    {
+      "name": "M0_k00_vectors.npy",
+      "path": "retained/inquiry-0020/workspace/M0_k00_vectors.npy",
+      "sha256": "d0cb13192ae269ab9ab72a37d382908c322671e99d54f75739c5a8b0fdae94ac",
+      "byte_count": 127729728,
+      "actual_sha256": "d0cb13192ae269ab9ab72a37d382908c322671e99d54f75739c5a8b0fdae94ac",
+      "actual_byte_count": 127729728,
+      "matches": true
+    },
+    {
+      "name": "M0_indices.npy",
+      "path": "retained/inquiry-0006/workspace/M0_indices.npy",
+      "sha256": "dbf45f8488818d11f376afe86349db3cd3ffb71f36284778ca7468bc49879df2",
+      "byte_count": 114950880,
+      "actual_sha256": "dbf45f8488818d11f376afe86349db3cd3ffb71f36284778ca7468bc49879df2",
+      "actual_byte_count": 114950880,
+      "matches": true
+    },
+    {
+      "name": "k00_coordinates.npz",
+      "path": "retained/inquiry-0006/workspace/k00_coordinates.npz",
+      "sha256": "58c952f6fb526c2119d432112b46dac870c26f1459d543a35fc75c009a13ae39",
+      "byte_count": 255448710,
+      "actual_sha256": "58c952f6fb526c2119d432112b46dac870c26f1459d543a35fc75c009a13ae39",
+      "actual_byte_count": 255448710,
+      "matches": true
+    }
+  ],
+  "resource_plan": {
+    "memory_bytes": 8000000000,
+    "threads": 8,
+    "description": "Input/state maps <1 GB; physical two-column QR/frame <1.5 GB; Schmidt graph/sorts/block construction estimated <3 GB; direct contractions and native scratch <1 GB; allowance to 8 GB. Sequential cuts, not simultaneous."
+  }
+}

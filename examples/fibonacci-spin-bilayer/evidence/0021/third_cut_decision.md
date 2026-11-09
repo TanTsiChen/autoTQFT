@@ -1,0 +1,11 @@
+# Decision on the optional third cut
+
+No third contraction was performed.
+
+The consequential remaining ambiguities are anyon/vacuum labels and twist phases, not an optimizer branch: the two perpendicular cuts have two well-isolated minima, and their correspondence is fixed numerically by the recorded C4 action. A valid oriented (1,1) third band could add phase information, but merely identifying three diagonal rungs does not supply such a sampled band.
+
+The two accepted cuts use the natural square-cell spatial convention: the full rung at (x,y) is assigned its unit square centered at (x,y), with both layers together. Their three-cell regions and six-cell complements are non-pinched cylinders. Under the same convention, the obvious diagonal selection {(0,0),(1,1),(2,2)} consists of squares touching at corners, not a non-pinched cylinder. Its complementary cells do not fix that defect. The smooth strip |y-x| mod 3 < 1/2 does have continuum annulus topology, but its three sampled rungs do not resolve an edge-connected diagonal band under this convention. This is exactly why a continuum-band sampler or a diagonal factor list alone is insufficient here.
+
+More generally, a simple edge-connected square-cell cycle with primitive winding (1,1) must have at least six steps/cells: a lift must change each of x and y by three. Two disjoint non-pinched sampled cylinders of that winding would therefore need at least twelve rung cells, exceeding the nine available. Width/displacement changes on the same square-cell sampling do not supply both cylinders. This is an obstruction for this declared spatial sampling convention, not a theorem excluding every alternative continuum interpolation or mesh. Introducing an oblique mesh solely to make the diagonal list qualify would require an additional physical justification; none is supplied or established in this inquiry.
+
+Consequently no three-cut formula, conditional relative-spin branch, or guessed microscopic shear overlap is evaluated. The measured two-cut matrix remains available as a finite, nonorthogonal entropy-candidate overlap with explicit anchors. This omission is not evidence against intrinsic order or against the possibility of a twist measurement by another, separately qualified method.

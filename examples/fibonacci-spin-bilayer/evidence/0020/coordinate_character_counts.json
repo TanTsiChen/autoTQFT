@@ -1,0 +1,43 @@
+{
+  "method": "Exact integer charge-character convolution over translation cycles. Every nonidentity translation of Z3 x Z3 has three length3 rung cycles; momentum rank=(dim+8trace)/9 for00 and(dim-trace)/9 otherwise. No coordinates generated.",
+  "results": [
+    {
+      "M": 0,
+      "support_dimension": 14368844,
+      "nonidentity_translation_trace": 92,
+      "momentum_dimensions": {
+        "00": {
+          "recorded": 1596620,
+          "character_count": 1596620
+        },
+        "10": {
+          "recorded": 1596528,
+          "character_count": 1596528
+        },
+        "11": {
+          "recorded": 1596528,
+          "character_count": 1596528
+        }
+      }
+    },
+    {
+      "M": 1,
+      "support_dimension": 13874220,
+      "nonidentity_translation_trace": 0,
+      "momentum_dimensions": {
+        "00": {
+          "recorded": 1541580,
+          "character_count": 1541580
+        },
+        "10": {
+          "recorded": 1541580,
+          "character_count": 1541580
+        },
+        "11": {
+          "recorded": 1541580,
+          "character_count": 1541580
+        }
+      }
+    }
+  ]
+}

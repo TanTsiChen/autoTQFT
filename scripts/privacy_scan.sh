@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 # Lightweight deterministic lint for common plaintext privacy leaks.
-# This is intentionally not a language parser, archive inspector or DLP system.
+# XZ streams are decoded under explicit limits; this is not a general archive
+# inspector, language parser or DLP system.
 
 set -u
 set -o pipefail
@@ -107,6 +108,70 @@ items=0
 findings=0
 errors=0
 mkdir "$tmp/seen_blobs" || exit 2
+
+# Inspect the represented content of scientific XZ payloads, rather than random
+# compressed bytes. Reject incomplete/trailing data and resource-limit failures;
+# no partially decoded file can pass. The limits apply per Git blob.
+cat >"$tmp/decode_xz.py" <<'PY'
+import lzma
+import sys
+
+CHUNK = 1024 * 1024
+MEMORY_LIMIT = 128 * CHUNK
+OUTPUT_LIMIT = 256 * CHUNK
+MAGIC = b'\xfd7zXZ\x00'
+
+
+def decode(path):
+    total = 0
+    with open(path, 'rb') as source:
+        pending = source.read(CHUNK)
+        while True:
+            while len(pending) < len(MAGIC):
+                more = source.read(CHUNK)
+                if not more:
+                    break
+                pending += more
+            if not pending.startswith(MAGIC):
+                raise ValueError('invalid stream header')
+            decoder = lzma.LZMADecompressor(format=lzma.FORMAT_XZ,
+                                           memlimit=MEMORY_LIMIT)
+            while not decoder.eof:
+                decoded = decoder.decompress(pending, max_length=CHUNK)
+                pending = b''
+                total += len(decoded)
+                if total > OUTPUT_LIMIT:
+                    raise ValueError('decoded size limit')
+                sys.stdout.buffer.write(decoded)
+                if decoder.eof:
+                    pending = decoder.unused_data
+                elif decoder.needs_input:
+                    pending = source.read(CHUNK)
+                    if not pending:
+                        raise ValueError('truncated stream')
+            # XZ allows concatenated streams and padding in multiples of four.
+            # All other trailing bytes are rejected, not silently ignored.
+            padding = 0
+            while True:
+                if not pending:
+                    pending = source.read(CHUNK)
+                stripped = pending.lstrip(b'\x00')
+                padding += len(pending) - len(stripped)
+                pending = stripped
+                if pending or not source.peek(1):
+                    break
+            if padding % 4:
+                raise ValueError('invalid stream padding')
+            if not pending:
+                return
+
+
+try:
+    decode(sys.argv[1])
+except (OSError, EOFError, ValueError, lzma.LZMAError):
+    sys.stderr.write('privacy_decode=ERROR reason=invalid_or_over_limit_xz\n')
+    sys.exit(2)
+PY
 
 scan_name() {
   local scope=$1
@@ -334,12 +399,32 @@ sub scan_handle {
   return $found;
 }
 
+sub scan_file {
+  my ($path, $scope, $ordinal, $decoder) = @_;
+  open my $blob, '<', $path or exit 2;
+  binmode $blob;
+  my $prefix = q{};
+  defined(read($blob, $prefix, 6)) or exit 2;
+  seek($blob, 0, 0) or exit 2;
+  if ($prefix eq "\xfd7zXZ\x00") {
+    close $blob or exit 2;
+    open my $decoded, '-|', 'python3', '-I', '-S', $decoder, $path or exit 2;
+    binmode $decoded;
+    my $found = scan_handle($decoded, $scope, $ordinal);
+    close $decoded or exit 2;
+    return $found;
+  }
+  my $found = scan_handle($blob, $scope, $ordinal);
+  close $blob or exit 2;
+  return $found;
+}
+
 my $mode = shift @ARGV // q{};
 if ($mode eq 'single') {
-  my ($scope, $ordinal) = @ARGV;
-  exit(scan_handle(*STDIN, $scope, $ordinal) ? 1 : 0);
+  my ($scope, $ordinal, $path, $decoder) = @ARGV;
+  exit(scan_file($path, $scope, $ordinal, $decoder) ? 1 : 0);
 } elsif ($mode eq 'batch') {
-  my ($scope, $first_ordinal, $summary_path, $spool_path) = @ARGV;
+  my ($scope, $first_ordinal, $summary_path, $spool_path, $decoder) = @ARGV;
   my $ordinal = $first_ordinal;
   my $blobs = 0;
   my $found_blobs = 0;
@@ -361,10 +446,7 @@ if ($mode eq 'single') {
     close $out or exit 2;
     my $separator = q{};
     read(STDIN, $separator, 1) == 1 && $separator eq "\n" or exit 2;
-    open my $blob, '<', $spool_path or exit 2;
-    binmode $blob;
-    $found_blobs++ if scan_handle($blob, $scope, $ordinal);
-    close $blob or exit 2;
+    $found_blobs++ if scan_file($spool_path, $scope, $ordinal, $decoder);
     unlink $spool_path or exit 2;
     $blobs++;
     $ordinal++;
@@ -382,7 +464,8 @@ scan_blob() {
   local ordinal=$2
   local status=0
 
-  perl "$tmp/scan_engine.pl" single "$scope" "$ordinal" || status=$?
+  perl "$tmp/scan_engine.pl" single "$scope" "$ordinal" \
+    "$tmp/blob" "$tmp/decode_xz.py" || status=$?
 
   case "$status" in
     0) ;;
@@ -495,7 +578,7 @@ scan_history() {
   : >"$tmp/batch_summary"
   if ! git cat-file --batch <"$tmp/blob_ids" |
       perl "$tmp/scan_engine.pl" batch history "$first_ordinal" \
-        "$tmp/batch_summary" "$tmp/batch_blob"; then
+        "$tmp/batch_summary" "$tmp/batch_blob" "$tmp/decode_xz.py"; then
     errors=$((errors + 1))
     return
   fi

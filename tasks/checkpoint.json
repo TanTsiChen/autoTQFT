@@ -250,12 +250,12 @@
     },
     "rank26_category_data_20261109": {
       "task": "T-RANK26-CATEGORY-DATA-20261109",
-      "selected_unit": "Preserve the completed rank-26 and rank-16 coordinate package on a separate local branch based on the original unitary-centre certificate.",
+      "selected_unit": "Preserve the rank-26 and rank-16 coordinate package and publish its dedicated branch following the explicit user push request.",
       "expected_value": "Make exact N/R data, complete fusion inclusions, on-demand F generation and original verification evidence available from the repository.",
       "alternative": "Reuse the unchanged remote mathematical checks; run bounded relocation checks instead of repeating construction or changing maintained category acceptance.",
-      "ending_condition": "All original package hashes retained, bounded relocated N/F/R exports agree, required scoped repository checks pass, and one coherent local commit is created.",
-      "disposition": "All original package hashes are preserved. Optimized relocated N/F/R exports and the complete stored R inventory agree with the originals. Lifecycle, scientific-reference, ledger, report-link, privacy self-test and decompressed-payload review pass. The staged privacy lint reports one documented false positive in XZ bytes; its decoded JSON has no at sign and passes the same scanner. Local commit only; no passing pre-push gate is claimed.",
-      "boundary": "Claim-scoped research preservation only. No maintained-core adoption, database admission, new novelty claim, push or PR."
+      "ending_condition": "Original scientific hashes retained, relocated N/F/R exports agree, scoped publication repair passes its controls, the native pre-push gate passes on the final tip, and the remote branch contains that tip.",
+      "disposition": "The local evidence commit is complete. Publication repair decodes recognized XZ data before the unchanged privacy rules, rejecting invalid or over-limit streams. Eleven XZ controls and the existing self-test pass, the former false-positive file passes, and a previously missed compressed synthetic contact is rejected. Native publication validation and remote-tip confirmation follow.",
+      "boundary": "Author-directed evidence publication with a focused XZ-lint repair. No maintained category-verifier adoption, database admission, new novelty claim, PR or merge."
     }
   }
 }

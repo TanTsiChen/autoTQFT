@@ -67,9 +67,14 @@ was also reopened. This tests portability and retention; the unchanged remote
 mathematical qualification is reused rather than represented as a new
 independent implementation or a repeated full construction.
 
-The staged privacy lint reports one `personal_email` match inside compressed
-bytes of `fusion-bases/a19.json.xz`. Its decoded JSON contains no `@` character
-and passes the same scanner. The [finding review](evidence/rank26-category-data-2026-11-09/privacy-review.json)
-records both hashes and the result. The original evidence and scanner are
-unchanged. This packet is prepared as a local commit; a passing native pre-push
-gate and remote publication are not claimed.
+The initial staged privacy lint reported one `personal_email` match inside
+compressed bytes of `fusion-bases/a19.json.xz`. Its decoded JSON contains no
+`@` character; the [original finding review](evidence/rank26-category-data-2026-11-09/privacy-review.json)
+retains both hashes and that result. The publication correction scans decoded
+XZ content with the existing rules and explicitly rejects invalid or over-limit
+streams. Eleven added controls cover genuine compressed contact data, renamed
+files, concatenation, padding, corruption, staged input and deleted historical
+content. The old scanner misses the synthetic compressed contact; the corrected
+scanner rejects it and accepts the unchanged scientific basis file. The full
+privacy self-test passes. No scientific evidence bytes are changed, and remote
+publication uses the ordinary native pre-push gate.

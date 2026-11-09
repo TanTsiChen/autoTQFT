@@ -508,6 +508,75 @@ fi
 rm "$repo2/binary.dat" || exit 2
 rm "$repo2/binary-path.dat" || exit 2
 
+# XZ is a representation of the content, not opaque text. A genuine email
+# inside compression must still be found, regardless of extension or whether
+# it occurs in a later concatenated stream. Malformed streams cannot pass.
+xz_cases=0
+python3 - "$tmp" "$mail_value" <<'PY' || exit 2
+import lzma
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+safe = lzma.compress(b'{"coordinate": [1, 0, -1]}\n' * 200)
+leak = lzma.compress(('contact=' + sys.argv[2] + '\n').encode() * 200)
+for name, data in {
+        'safe.xz': safe,
+        'leak.xz': leak,
+        'renamed.dat': leak,
+        'concatenated.xz': safe + leak,
+        'padded.xz': safe + b'\x00' * 4 + leak,
+        'safe-padded.xz': safe + b'\x00' * 8,
+        'truncated.xz': safe[:-10],
+        'trailing.xz': safe + b'invalid trailing bytes',
+        'bad-padding.xz': safe + b'\x00',
+}.items():
+    (root / name).write_bytes(data)
+PY
+check_xz_case() {
+  local expected=$1 name=$2
+  output=$(cd "$repo2" && "$scanner" file "$tmp/$name" 2>&1)
+  status=$?
+  if [ "$status" -ne "$expected" ] ||
+    { [ "$expected" -eq 1 ] && ! printf '%s' "$output" | grep -q 'rule=personal_email'; } ||
+    { [ "$expected" -eq 2 ] && ! printf '%s' "$output" | grep -q 'privacy_scan=ERROR'; } ||
+    printf '%s' "$output" | grep -Fq -e "$mail_value" -e "$tmp"; then
+    printf 'privacy_scan_selftest=FAIL case=xz_%s\n' "$name" >&2
+    exit 1
+  fi
+  xz_cases=$((xz_cases + 1))
+}
+check_xz_case 0 safe.xz
+check_xz_case 1 leak.xz
+check_xz_case 1 renamed.dat
+check_xz_case 1 concatenated.xz
+check_xz_case 1 padded.xz
+check_xz_case 0 safe-padded.xz
+check_xz_case 2 truncated.xz
+check_xz_case 2 trailing.xz
+check_xz_case 2 bad-padding.xz
+
+# The batched Git-history reader must decode the original object even after
+# the tip deletes it; checking only current files is insufficient.
+xz_repo=$tmp/xz-repo
+init_repo "$xz_repo"
+cp "$tmp/leak.xz" "$xz_repo/evidence.xz" || exit 2
+git -C "$xz_repo" add evidence.xz || exit 2
+output=$(cd "$xz_repo" && "$scanner" staged 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=staged.*rule=personal_email'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=xz_staged' >&2
+  exit 1
+fi
+git -C "$xz_repo" commit -qm 'compressed synthetic fixture' || exit 2
+git -C "$xz_repo" rm -q evidence.xz || exit 2
+git -C "$xz_repo" commit -qm 'remove compressed tip copy' || exit 2
+output=$(cd "$xz_repo" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history.*rule=personal_email'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=xz_history' >&2
+  exit 1
+fi
+xz_cases=$((xz_cases + 2))
+
 printf 'clean\n' >"$repo2/note.txt"
 git -C "$repo2" add note.txt || exit 2
 git -C "$repo2" commit -qm "note: $cjk_value marker" || exit 2
@@ -688,4 +757,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf 'privacy_scan_selftest=PASS cluster_cases=%d email_cases=%d delta_controls=PASS\n' "$cluster_cases" "$email_cases"
+printf 'privacy_scan_selftest=PASS cluster_cases=%d email_cases=%d xz_cases=%d delta_controls=PASS\n' "$cluster_cases" "$email_cases" "$xz_cases"

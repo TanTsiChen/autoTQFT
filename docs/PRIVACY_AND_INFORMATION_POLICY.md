@@ -87,6 +87,14 @@ PR CI uses the event's main base; main push CI uses the previous main tip;
 local development, manual CI and PRs targeting other branches use `origin/main`. A missing base or shallow
 history must be corrected explicitly, never by widening the scan.
 
+Recognized XZ streams are decoded before applying the same content rules, in
+both current-file and Git-history scans. Filenames are still checked. Decoding
+validates concatenated streams and padding, rejects truncation or other trailing
+bytes, and uses a 128 MiB decoder-memory limit and a 256 MiB decoded-size limit
+per blob. Invalid or over-limit streams produce a scan error, never a passing
+partial scan. Other binary formats keep their existing byte checks. This is
+bounded support for scientific XZ payloads, not a general archive inspector.
+
 Keep incremental caches within that scope. They bind the scanner bytes, exact
 main base and checked tip; PRs retain their source head rather than a temporary
 merge commit. Missing/invalid caches or changed rules cause at most a fresh

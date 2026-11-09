@@ -177,7 +177,7 @@ def inquiry_records(program, request, *, source):
         text = raw.decode('utf-8')
         try:
             value = resource_read.json_value(text)
-            catalogue.encoded(value)
+            catalogue.encoded(value).encode('utf-8')
         except ValueError:
             return {'text': text}
         return {'json': value}
@@ -185,9 +185,10 @@ def inquiry_records(program, request, *, source):
     rows = []
     scope = {'original_request': original['request'],
              'input_bindings': {name: binding(value.raw) for name, value in inputs.items()}}
-    if 'scope' in original:
-        scope['inquiry'] = original['scope']
-    def add(kind, title, resource, raw, data, *, role=None, relations=()):
+    # Acceptance adds investment context, not a different physical input or
+    # question. Later reports/decisions keep that context beside stable roots.
+    inquiry_scope = {**scope, **({'inquiry': original['scope']} if 'scope' in original else {})}
+    def add(kind, title, resource, raw, data, *, scope=scope, role=None, relations=()):
         row = record(kind, title, raw=raw, source=source, resource=resource,
                      scope={**scope, **({'role': role} if role else {})}, data=data,
                      authority='retained_research_description_not_scientific_acceptance',
@@ -220,11 +221,11 @@ def inquiry_records(program, request, *, source):
             if name == 'report':
                 continue
             evidence = add('evidence', role+': '+name, role+'/'+name, value.raw,
-                           description(value.raw), role=role, relations=links)
+                           description(value.raw), scope=inquiry_scope, role=role, relations=links)
             report_links.append({'relation': 'cites', 'record': evidence})
         reports[role] = add('assessment' if role == 'comparison' else 'evidence',
                             role+' report: '+source, role+'/report', files['report'].raw,
-                            description(files['report'].raw), role=role, relations=report_links)
+                            description(files['report'].raw), scope=inquiry_scope, role=role, relations=report_links)
 
     for decision in original.get('decisions', []):
         if decision['disposition'] == 'association':
@@ -241,7 +242,7 @@ def inquiry_records(program, request, *, source):
         value['evidence'] = evidence
         raw = (catalogue.encoded(value)+'\n').encode()
         add('research', 'Owner decision: '+decision['disposition'],
-            'investment/decisions/'+str(decision['ordinal']), raw, value,
+            'investment/decisions/'+str(decision['ordinal']), raw, value, scope=inquiry_scope,
             relations=[{'relation': 'concerns', 'record': question}])
     return rows, {'source': source, 'selection': 'one original ordinary-file inquiry',
                   'original_request': original['request'], 'input_binding': binding(manifest.raw),

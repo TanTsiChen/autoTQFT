@@ -3439,6 +3439,10 @@ check; it creates no missing binding and requires no active investment. The
 public `research_host.read_file_report` checks a receipt and its selected bytes;
 Program supplies inquiry association when indexing, while standalone original
 documents remain readable without adopting them as a new inquiry's results.
+Its `materialize=False` option validates one original at a time without retaining
+all payloads; Host uses this option for receipt-only cold receiving. Catalogue
+imports explicitly retain the selected contents they need. Both paths check
+every selected file, without adding an attachment-size limit.
 To hand over an inquiry with its received reports and owner dispositions,
 select its research question record (`origin.resource = episode.json#question`)
 as the export root, with `--related answers concerns corrects`. Selecting only
@@ -3446,6 +3450,11 @@ a report does not implicitly include every later owner decision. These explicit
 relations receive the inquiry context without traversing all other studies of
 the same physical model. Retained but not yet Host-received native deliveries
 remain with their original caller; this import does not enter recovery for them.
+Accepting an already indexed pending request preserves that question root, so
+the same explicit export receives its later reports and decisions. Parsed
+numerical descriptions keep ordinary floating-point semantics; import does not
+require exact decimal arithmetic. An unencodable optional JSON view falls back
+to the original UTF-8 report text.
 
 ```sh
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \

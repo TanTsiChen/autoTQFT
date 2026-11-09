@@ -91,12 +91,13 @@ def json_value(text):
 
 
 def text_page(raw, params, *, default_characters, max_characters, total_characters=None):
-    """Page already authorized bytes or an exact JSON value, without following paths.
+    """Page already authorized bytes or a selected JSON value, without following paths.
 
     Role owners choose the resource and page limits. An optional shared allowance
     redistributes unused space from short selections, within each requested limit.
     Selection retains the whole resource binding and does not summarize or certify
-    unselected evidence.
+    unselected evidence. Numeric values use ordinary JSON decoding; the resource
+    binding identifies the original bytes independently of that parsed view.
     """
     if isinstance(raw, bytearray):
         raw = bytes(raw)

@@ -58,7 +58,7 @@
     "expected_value": "Make useful scientific products reusable across task-local conversations without copying native history, reviving stopped work or exposing target-aware handoffs to NUM.",
     "alternative": "The user requested this top-level separation after #671. Native-owner adoption follows qualification of these existing product/input boundaries; background scientific continuation is explicitly paused.",
     "ending_condition": "Publish the bounded producer-to-catalogue-to-receiver implementation with composed public controls, original recovery and retained-product evidence; retain native-owner identity/adoption as explicit #678 work.",
-    "disposition": "PR679 review defects repaired and reviewed in the implementation session: original Program/Host attribution and lossless ambiguous-text receiving. All 241 affected tests, 14 overlapping consumer controls, four native recovery controls, retained original receiving and common/full-chain gate pass. Publish the repaired head for independent review.",
+    "disposition": "PR679 receiving repairs pass: stable pending inquiry roots, bounded receipt-only residency and UTF-8 text fallback. Ordinary binary64 observations remain ordinary numbers; the proposed exact-decimal requirement is withdrawn. Global structured-data audit identifies a separate overbroad DSH numeric classifier. Publish this bounded repair for independent review; background research remains paused.",
     "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -296,9 +296,10 @@
       "task": "T-FULLCHAIN-TASK-HANDOFFS-678",
       "issue": "https://github.com/TanTsiChen/autoTQFT/issues/678",
       "report": "docs/reports/fullchain-task-handoffs-2026-11-08.txt",
-      "implemented": "Original ordinary-file receiving now validates Program/Host association; shared structured JSON reading rejects ambiguous keys so catalogue descriptions retain the original text. Preserve existing task handoff, original stops and role isolation.",
-      "validation": "Four new methods reproduce seven old-head assertion failures. Repaired 241 affected tests, 14 overlapping consumer controls and four native recovery tests pass. The corrected retained inquiry uses its original Program; 38 descriptions, zero duplicate additions, original database/receipt hashes unchanged and copied-Program attribution refused. No actual research launch. Common/full-chain gate, lifecycle, ledger and outbound-content checks pass; repaired-head independent review remains separate.",
-      "remaining": "Independent review and actual native-owner task identity/launcher adoption. Background scientific continuation remains user-paused; preserve original work and existing native same-task recovery."
+      "implemented": "Program/Host report attribution and selected task handoffs retain existing ownership. Pending input/question roots remain stable after acceptance; linked reports/decisions keep investment scope. Receipt-only reads validate attachments sequentially, and unencodable optional JSON views retain original text. No precision admission rule is added.",
+      "validation": "Three new regressions fail before and pass after repair. All 244 affected tests, six additional consumer controls, four installed-native recovery controls and the common/full-chain gate pass. Original retained receiving yields 38 descriptions with unchanged Program/receipt hashes and zero research launches. A separate legacy theory fixture cannot initialize on either repaired tree or unchanged base and is not counted as passing.",
+      "remaining": "Repaired-head independent review and actual native-owner task/launcher adoption under #678. Separately resolve the DSH tool-boundary classification of number-valued inputs without weakening true exact integers. Do not restart user-paused scientific research.",
+      "audit": "docs/reports/structured-research-data-audit-2026-11-08.txt"
     }
   }
 }

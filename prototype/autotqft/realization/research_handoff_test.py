@@ -23,7 +23,7 @@ class ScientificHandoffTest(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         self.db = self.root/'research.sqlite'
 
-    def inquiry(self, *, start=True, include_model=True, report_bytes=None, detail_bytes=None):
+    def inquiry(self, *, start=True, accepted=True, include_model=True, report_bytes=None, detail_bytes=None):
         root = self.root/'original'
         root.mkdir()
         (root/'model.json').write_text('{"fixture":"finite physical operator"}')
@@ -40,9 +40,11 @@ class ScientificHandoffTest(unittest.TestCase):
         program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
         request = program.request('numerical-episode', root, purpose='A finite original inquiry.',
                                   owner_task=owner.root)['request']
-        work = program.accept([request], scope=SCOPE, reason='Investigate the original finite question.')
+        work = (program.accept([request], scope=SCOPE, reason='Investigate the original finite question.')
+                if accepted else None)
         alias = program.request('numerical-episode', root, purpose='Receive an explicit alias.')['request']
-        program.associate(alias, request, reason='Same original inquiry.')
+        if accepted:
+            program.associate(alias, request, reason='Same original inquiry.')
         calls = []
 
         class OrdinaryHost(research_host.Host):
@@ -309,6 +311,58 @@ class ScientificHandoffTest(unittest.TestCase):
             research_scope.read(selected.root)
         # No catalogue is a supported independent path.
         self.assertFalse(research_scope.prepare(self.root/'independent', brief=brief).handoffs)
+
+    def test_report_views_use_ordinary_floats_and_keep_unencodable_json_as_text(self):
+        parent = self.root
+        for name, raw, opaque in (
+            ('numerical', b'{"size":24,"energy":-1.23456789012345,"gap":0.03}', False),
+            ('rounding', b'{"value":1.0000000000000001,"small":1e-400}', False),
+            ('escaped_text', b'{"label":"\\ud800"}', True),
+            ('unicode', b'{"label":"\\ud834\\udd1e"}', False),
+        ):
+            with self.subTest(case=name):
+                self.root = parent/name
+                self.root.mkdir()
+                program, request, _, _, root, _, calls, _ = self.inquiry(report_bytes=raw, detail_bytes=raw)
+                rows, coverage = research_catalogue.inquiry_records(program, request, source=name)
+                expected = {'text':raw.decode()} if opaque else {'json':json.loads(raw)}
+                self.assertEqual([r['data'] for r in rows if 'role' in r['scope']], [expected]*4)
+                db = self.root/'index.sqlite'
+                catalogue.ingest(db, rows, coverage=coverage)
+                snapshot = catalogue.read_snapshot(catalogue.snapshot(db))
+                catalogue.encoded(snapshot).encode('utf-8')
+                self.assertEqual((root/'numerical/report.json').read_bytes(), raw)
+                self.assertEqual(len(calls), 2)
+
+    def test_pending_question_root_receives_reports_and_decisions_after_acceptance(self):
+        program, request, alias, _, root, host, calls, _ = self.inquiry(start=False, accepted=False)
+        manifest = {'sources':[{'kind':'inquiry', 'program':str(program.root),
+                                'request':request, 'source':'original'}]}
+        research_catalogue.import_manifest(self.db, manifest)
+        frozen = catalogue.snapshot(self.db)
+        frozen_bytes = catalogue.encoded(frozen)
+        roots = {r['origin']['resource']:r['id'] for r in frozen['records']}
+        self.assertEqual(set(roots), {'episode.json', 'episode.json#question'})
+        work = program.accept([request], scope=SCOPE, reason='Study this unchanged question.')
+        program.associate(alias, request, reason='Receive the same original inquiry.')
+        research_catalogue.import_manifest(self.db, manifest)
+        self.assertEqual(program.dispatch(request, host)['status'], 'delivered')
+        program.dispose(work, 'answered', reason='Finite result received.')
+        research_catalogue.import_manifest(self.db, manifest)
+        self.assertEqual(research_catalogue.import_manifest(self.db, manifest)['added'], 0)
+        rows, coverage = research_catalogue.inquiry_records(program, request, source='original')
+        self.assertEqual(research_catalogue.inquiry_records(program, alias, source='original'), (rows, coverage))
+        self.assertEqual({r['origin']['resource']:catalogue.identifier(r) for r in rows
+                          if r['origin']['resource'] in roots}, roots)
+        received = catalogue.snapshot(self.db, selected=[roots['episode.json#question']],
+                                      related=['answers', 'concerns', 'corrects'])
+        reports = [r for r in received['records'] if r['origin']['resource'].endswith('/report')]
+        self.assertEqual({r['origin']['resource'] for r in reports}, {'numerical/report', 'comparison/report'})
+        decisions = [r for r in received['records'] if r['origin']['resource'].startswith('investment/')]
+        self.assertEqual({r['data']['disposition'] for r in decisions}, {'accepted', 'answered'})
+        self.assertTrue(all(r['scope']['inquiry'] == SCOPE for r in reports+decisions))
+        self.assertEqual(catalogue.encoded(frozen), frozen_bytes)
+        self.assertEqual(len(calls), 2)
 
 
 if __name__ == '__main__':

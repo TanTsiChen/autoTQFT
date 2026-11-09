@@ -154,3 +154,35 @@ enforce every external owner's native conversation binding merely by preparing
 an input. #675/#676's numerical producer/consumer qualification remains separate.
 Background continuation is user-paused: no research process was restarted, auth
 order changed, frozen inquiry rewritten or new calculation launched for this unit.
+
+Second review correction and numeric boundary
+2026-11-08
+
+The d11036de review identified an unencodable optional JSON view, attachment
+residency during cold receiving and inquiry-root drift after acceptance. All
+three failures reproduce before this repair and pass afterward. Host now uses
+read_file_report(materialize=False) for receipt-only receiving; the adapter keeps
+stable input/question roots and places investment scope on linked products and
+decisions. UTF-8 encoding stays inside the existing text-fallback boundary.
+
+The separate proposal to require exact decimal-token round trips is withdrawn:
+ordinary finite floating values retain binary64 semantics. Rounding and
+underflow alone do not establish a scientific error. No Decimal parser,
+rationalization or accuracy threshold was added. The wider audit is recorded in
+docs/reports/structured-research-data-audit-2026-11-08.txt, including one separate
+DSH numeric-type restriction and the limits of the inspected paths.
+
+All 244 affected tests, six additional shared-reader/handoff controls and four
+installed-native recovery controls pass. Original retained inquiry receiving
+still produces 38 descriptions with unchanged source/receipt hashes, zero repeat
+additions and no scientific launches. Sixteen one-MiB attachments now peak at
+1,069,870 bytes of traced Python allocation, versus 1,067,886 on the pre-PR base;
+the reported head used approximately 16.8 MB. Both paths return the same receipt.
+
+The first affected-suite invocation omitted the launcher's required local test
+environment; after configuring it, all tests passed without source/assertion
+workarounds. One additional legacy category-metadata fixture fails before its
+test begins on both the repaired tree and the unchanged pre-PR base, and is not
+included in the passing count. The common/full-chain development gate passes.
+Repaired-head independent
+review and actual native-owner scientific adoption remain separate obligations.

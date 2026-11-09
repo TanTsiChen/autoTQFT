@@ -94,11 +94,12 @@ def read_investment(root, *, expected=None, owner_input=None):
     return grant, original_root, owner_ref
 
 
-def read_file_report(path):
+def read_file_report(path, *, materialize=True):
     """Read a committed ordinary-file delivery and its selected original bytes.
 
     This is receiving only: no Host entry, conversation restore or computation.
     Logical report/file names keep consumers independent of storage locations.
+    Receipt-only callers validate each original without retaining its payload.
     """
     path = Path(path)
     result = json.loads(materials.read(path.parent, path.name))
@@ -107,8 +108,11 @@ def read_file_report(path):
     refs = {'report': result['report'], **{'files/'+name: ref for name, ref in result['files'].items()}}
     selected = {}
     for name, ref in refs.items():
-        original = Path(ref['file'])
-        selected[name] = materials.select(original.parent, original.name, ref)
+        if materialize:
+            original = Path(ref['file'])
+            selected[name] = materials.select(original.parent, original.name, ref)
+        else:
+            checked_file(ref)
     return result, selected
 
 
@@ -531,7 +535,7 @@ class Host:
                           research_invocation.interval(runtime.get('review_interval_seconds', 300)))
         receipt = root / (role + '-report.json')
         if receipt.exists():
-            return read_file_report(receipt)[0]
+            return read_file_report(receipt, materialize=False)[0]
         workspace = root / role
         workspace.mkdir(exist_ok=True)
         hosts = root / 'hosts'

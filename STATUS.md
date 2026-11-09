@@ -569,12 +569,16 @@ The [task handoff increment](docs/reports/fullchain-task-handoffs-2026-11-08.txt
 under [#678](https://github.com/TanTsiChen/autoTQFT/issues/678), based on #677,
 receives one original ordinary-file inquiry into the existing catalogue and
 selects frozen scientific handoffs with a receiving purpose for another task.
-The repaired adapter checks Program/Host inquiry association before attributing
-reports and retains ambiguous JSON as original text. Native transcripts and
-peer workspaces are excluded. All 241 affected tests, 14 overlapping public
-consumer controls, four native recovery controls and a retained-inquiry read
-pass. Repaired-head independent review and actual native-owner task/launcher
-adoption remain open.
+The repaired adapter checks Program/Host inquiry association, preserves pending
+question roots through acceptance and keeps ambiguous or unencodable JSON views
+as original text. Receipt-only cold receiving checks attachments without
+retaining every payload. Ordinary floating-point observations require no exact
+decimal conversion. All 244 affected tests, six additional public consumer
+controls, four native recovery controls and a retained-inquiry read pass.
+The [structured-data audit](docs/reports/structured-research-data-audit-2026-11-08.txt)
+records the wider type boundaries and a separate DSH numeric-input restriction.
+Repaired-head independent review and actual native-owner task/launcher adoption
+remain open.
 Background research remains user-paused; this delivery restarts no inquiry.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529

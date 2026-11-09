@@ -97,9 +97,21 @@ native history, infer scientific claims or copy input catalogue contents.
 Missing role deliveries remain declared omissions; malformed selected originals
 fail that import without publishing a partial batch.
 Report and attachment descriptions use structured JSON only when object keys
-are unambiguous and values are finite. Otherwise the complete original text is
-preserved, including contrary assertions and duplicate keys; indexing does not
-repair or adjudicate the producer's text.
+are unambiguous, values are finite and the view is UTF-8 encodable. Otherwise the
+complete original text is preserved, including contrary assertions and duplicate
+keys; indexing does not repair or adjudicate the producer's text.
+
+Numerical observations use ordinary floating-point values. Import does not
+require decimal-token equality, exact rational conversion or a new accuracy
+threshold. Sizes, counts and indices retain their producer-defined integer
+meaning; original file bindings identify the source bytes independently of a
+parsed JSON view. Exact mathematical validation belongs to its scientific owner.
+
+An inquiry's input/question roots depend on its original request and frozen
+inputs, not its later investment scope. Acceptance and subsequent reports or
+decisions link to those same roots; investment scope stays with the linked
+reports and decisions. Exporting later evidence is explicit and does not change
+an earlier frozen snapshot.
 
 `research_scope.prepare(..., handoffs=...)` selects frozen catalogue snapshots
 with a receiving purpose for the new owner's task. The recipient is that

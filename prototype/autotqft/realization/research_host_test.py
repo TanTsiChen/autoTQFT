@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import tracemalloc
 import unittest
 from contextlib import chdir
 from unittest.mock import patch
@@ -32,6 +33,41 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class ResearchRecordTest(unittest.TestCase):
+    def test_cold_receipt_validates_each_file_without_retaining_all_payloads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            report = root/'report.txt'
+            report.write_text('Transport fixture; no scientific claim.')
+            files = {}
+            for i in range(16):
+                path = root/f'data-{i}.csv'
+                path.write_bytes(b'0,1\n'*(2**18))
+                files[path.name] = research_host.selected_file(path)
+            runtime = {'python':sys.executable, 'read_paths':[], 'runtime_paths':[],
+                       'pool':str(root/'unused-pool'), 'environment':{}}
+            host = research_host.Host(runtime, launch=lambda *a, **k: self.fail('Cold receipt must not launch.'))
+            peaks = []
+            for count in (1, 16):
+                episode = root/str(count)
+                episode.mkdir()
+                receipt = {'status':'delivered', 'report':research_host.selected_file(report),
+                           'files':dict(list(files.items())[:count])}
+                research_host.store(episode/'numerical-report.json', receipt)
+                tracemalloc.start()
+                try:
+                    self.assertEqual(host._files_role(episode, 'numerical', [], ''), receipt)
+                    peaks.append(tracemalloc.get_traced_memory()[1])
+                finally:
+                    tracemalloc.stop()
+            # A generous residency check, not an exact memory/time requirement.
+            self.assertLess(peaks[1], 3*peaks[0])
+            retained, selected = research_host.read_file_report(episode/'numerical-report.json')
+            self.assertEqual(retained, receipt)
+            self.assertEqual(len(selected['files/data-15.csv'].raw), 2**20)
+            (root/'data-15.csv').write_text('Changed original attachment.')
+            with self.assertRaises(ValueError):
+                host._files_role(episode, 'numerical', [], '')
+
     def test_storage_failure_preserves_original_delivery_without_relaunch(self):
         from autotqft.realization import research_invocation
 

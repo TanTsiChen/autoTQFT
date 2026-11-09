@@ -1,0 +1,29 @@
+{
+  "category_uncompressed_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "claim": "A unitary fusion category C_plus over C categorifies Rprime(4).",
+  "derived_centre_NFR_is_included": false,
+  "expected_coverage": {
+    "F_blocks": 400,
+    "F_coordinates": 19744,
+    "maximum_fusion_multiplicity": 4,
+    "nonunit_F_coordinates": 19257,
+    "pentagon_coordinates": 2738304,
+    "positive_Gram_blocks": 48,
+    "rank": 6
+  },
+  "files": {
+    "category.spec.json.xz": "fe29b53004c6a56691c54f1d1f754f8440dac3202dec02b864fd765ca6c0bc0d",
+    "certificate.md": "c1c315bb57cad2f3a9a490c3ece5d653e63f4a779da95cdc9e3418d4c80f6c8f",
+    "maintained-nf-fresh-replay.json": "48d0f1a03be52f3bfe58a2ec3557934fa710ee77e8e7afe31fdd3f1b7d9e0ff1",
+    "maintained-nf-receipt.json": "7879b050b5f09c3fc5d0b6c8b97941eaf1743531e076747acc3f45b93b06a672",
+    "maintained-verifier-sources.json": "8b30d8eb321cc615f82082b62c545d7dac69437f0257af9407c2e684b45c1ed0",
+    "original-parent.json.xz": "2d6fb4283eff566516d91cc86df62f5280f0e32d8047c3737d365311a32eedea",
+    "provenance.json": "29bbb9f80c89343b5e9e6295f84c473d4154b83090d0bf3559a6a9b8cb9c8c07",
+    "requirements.txt": "4cef508304e84c21f73cf412712165dc26e40978cb784bc08a876948b559d90d",
+    "unitary-witness.json": "9d25f1bde154812a773ef1e4d9e965342b4cd03144108bf4a7219034ed30cf1e",
+    "verify.py": "64aa1907deab6ce661d6757682eaee5f9d22728e7f30b35c021b93dd04f273ae"
+  },
+  "novelty_is_a_machine_proved_claim": false,
+  "primary_replay": "python verify.py --negative-controls --output replay.json",
+  "schema": "rprime4-unitary-certificate@v1"
+}

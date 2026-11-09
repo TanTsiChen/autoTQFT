@@ -593,6 +593,12 @@ modular extension. The [external comparison](docs/reports/theory-rprime4-palcoux
 matches the previously conditional modular data and subcategory structure;
 the increment is actual unitary realization, not priority for those invariants.
 The original nonunitary embedding and earlier campaign claims are unchanged.
+The subsequent [exact coordinate packet](docs/reports/theory-rank26-category-data-2026-11-09.md)
+retains complete N/R tables and all fusion inclusion bases for both sectors,
+with exact F blocks generated on demand. All half-braidings, tensor
+decompositions and R balancing/modular comparisons are checked; selected
+derived coherence equations and corruption controls supplement the global
+construction certificate. The inclusion bases are not asserted orthonormal.
 These are claim-scoped construction results with explicit theorem dependencies,
 not complete derived-NFR database admissions, maintained-core adoption,
 specialist-reviewed novelty or a microscopic phase realization.

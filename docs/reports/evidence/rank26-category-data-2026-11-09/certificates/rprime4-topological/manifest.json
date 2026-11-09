@@ -1,0 +1,47 @@
+{
+  "category_uncompressed_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "claim": "Unitary Rprime(4) categorification, its rank-52 centre, a prime rank-26 UMTC and a non-split rank-16 super-modular centralizer with specified minimal modular extension.",
+  "expected_ranks": {
+    "UFC": 6,
+    "centre_UMTC": 52,
+    "prime_UMTC": 26,
+    "super_modular": 16
+  },
+  "files": {
+    "centre.py": "9114e825696db6395494ea4f2706ce77a5c7da377c847f28448e4a21864ba2b3",
+    "certificate.md": "0a4349820fb811b1abf7875bb625fe3d9143571ad57d356a7491e38af0063a3a",
+    "data/central-lifts.json": "41e3b3f48f497a2db40c22242d4c363e92ead691b04418c3a7a1ca58cbcd8ee1",
+    "data/fusion.json.xz": "73d04017e446a2153c710010340451f727f5a4d7f1df09def1ef562f8feab335",
+    "data/kernel.json.xz": "3838a245dc1f7fd950b7636d725130eb012f5b9060e1b41cb79542ca1390b547",
+    "data/modular.json.xz": "bbf5728dead0421d8751b6fe334695af46a26f25f5c260e97c2857b14d5a51e2",
+    "data/prior-candidate.json.xz": "9eca0f33efafc8ef861c2fdee794db5e48c08292bb39dcb7cb2ec95d987d4e0b",
+    "data/prior-comparison.json": "90f86effdefc7d06923bf508bfb241ed4fe6d9dae86a4fc0236df46d34f855ab",
+    "data/rank-minor.json": "14600b7131534fdc03b7c21139350261581979499f9663cdc81ebb55e6f54c74",
+    "data/spectrum.json": "2ce55757ee0fcf136099ce72673f2b5b8067d7a1378b60fe7c6114e38f8fcb0f",
+    "data/splitting.json.xz": "9934f06155e4e26e68c4adb5a4577a05f12ffdd3b66ebc30e0b77b88fba1096f",
+    "provenance.json": "e6a7e9bada4305b6d6394acf6d31f30779e4b2a41f97a23d7ce9cbc6a67c6322",
+    "requirements.txt": "4cef508304e84c21f73cf412712165dc26e40978cb784bc08a876948b559d90d",
+    "ufc/category.spec.json.xz": "fe29b53004c6a56691c54f1d1f754f8440dac3202dec02b864fd765ca6c0bc0d",
+    "ufc/certificate.md": "c1c315bb57cad2f3a9a490c3ece5d653e63f4a779da95cdc9e3418d4c80f6c8f",
+    "ufc/maintained-nf-fresh-replay.json": "48d0f1a03be52f3bfe58a2ec3557934fa710ee77e8e7afe31fdd3f1b7d9e0ff1",
+    "ufc/maintained-nf-receipt.json": "7879b050b5f09c3fc5d0b6c8b97941eaf1743531e076747acc3f45b93b06a672",
+    "ufc/maintained-verifier-sources.json": "8b30d8eb321cc615f82082b62c545d7dac69437f0257af9407c2e684b45c1ed0",
+    "ufc/manifest.json": "a753222da7e2f3d66d806c8b8d78455cb19b5e3ba99c15bd78543f3a5d5681fc",
+    "ufc/original-parent.json.xz": "2d6fb4283eff566516d91cc86df62f5280f0e32d8047c3737d365311a32eedea",
+    "ufc/provenance.json": "29bbb9f80c89343b5e9e6295f84c473d4154b83090d0bf3559a6a9b8cb9c8c07",
+    "ufc/requirements.txt": "4cef508304e84c21f73cf412712165dc26e40978cb784bc08a876948b559d90d",
+    "ufc/unitary-witness.json": "9d25f1bde154812a773ef1e4d9e965342b4cd03144108bf4a7219034ed30cf1e",
+    "ufc/verify.py": "64aa1907deab6ce661d6757682eaee5f9d22728e7f30b35c021b93dd04f273ae",
+    "verify.py": "5858b7cfc03bd4586ccffd9648386abee5d030fd23c55c84ab20e36423c99835"
+  },
+  "primary_replay": "python verify.py --negative-controls --output replay.json",
+  "proof_dependencies": "certificate.md, Section 9",
+  "schema": "rprime4-topological-certificate@v1",
+  "scope": {
+    "complete_centre_FR_tables": false,
+    "existence_via_verified_input_and_theorems": true,
+    "microscopic_Hamiltonian_constructed": false,
+    "novelty_machine_proved": false,
+    "spin_surface_state_spaces_explicitly_computed": false
+  }
+}

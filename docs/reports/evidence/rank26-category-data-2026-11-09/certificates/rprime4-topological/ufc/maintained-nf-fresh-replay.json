@@ -1,0 +1,34 @@
+{
+  "completed_stages": {
+    "EXACT_INPUT_FIELD": {
+      "completed": 1,
+      "total": 1
+    },
+    "EXACT_SPEC_VALUE_RECONSTRUCTION": {
+      "completed": 19257,
+      "total": 19257
+    },
+    "MATRIX_ASSOCIATOR_INVERTIBILITY": {
+      "completed": 400,
+      "total": 400
+    },
+    "MATRIX_F_COORDINATE_COUNT": {
+      "completed": 125,
+      "total": 125
+    },
+    "MATRIX_PENTAGON": {
+      "completed": 2738304,
+      "total": 2738304
+    },
+    "MATRIX_PENTAGON_COUNT": {
+      "completed": 1,
+      "total": 1
+    }
+  },
+  "fusion_result": "(:PROVED, \"all pentagon equations hold (multiplicity lane)\")",
+  "fusion_status": "PROVED",
+  "input_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "scope": "complete direct N/F verification; no R or identity claim",
+  "seconds": 49.56566596031189,
+  "verifier_commit": "5ed93f5ed07c20dc738c4c5d709e23ced98093d4"
+}

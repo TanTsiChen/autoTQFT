@@ -1,0 +1,245 @@
+{
+  "schema": "rprime4-complete-R-manifest-v1",
+  "script_sha256": "525fae3e4c1dd609a42f061f20cf383c997c34b6949379f6ae5317462ec968b7",
+  "parts": [
+    {
+      "a": 4,
+      "path": "R-symbols/a04.json.xz",
+      "sha256": "8d04bad3204206f8716100b04267e508ba22f8fbf1861837edbaff5264aa55ea",
+      "bytes": 24412,
+      "blocks": 276,
+      "scalar_coordinates": 2464,
+      "S_checks": 26
+    },
+    {
+      "a": 5,
+      "path": "R-symbols/a05.json.xz",
+      "sha256": "2e4f7a4c20ce3e04fef88ebf57aba79136ef978e2d407b21d735c255701c9ce3",
+      "bytes": 6908,
+      "blocks": 156,
+      "scalar_coordinates": 192,
+      "S_checks": 26
+    },
+    {
+      "a": 6,
+      "path": "R-symbols/a06.json.xz",
+      "sha256": "4294fd6a2110aba37b8fa3951260cb8afc68bdf3c494a6a304b62bb1d315b9f2",
+      "bytes": 32608,
+      "blocks": 284,
+      "scalar_coordinates": 2330,
+      "S_checks": 26
+    },
+    {
+      "a": 7,
+      "path": "R-symbols/a07.json.xz",
+      "sha256": "d8d399476226278c60a9805fcc81f77d2a6de1b4a01a583adb4837d1a750610d",
+      "bytes": 1640,
+      "blocks": 26,
+      "scalar_coordinates": 26,
+      "S_checks": 26
+    },
+    {
+      "a": 8,
+      "path": "R-symbols/a08.json.xz",
+      "sha256": "69645bd5f2fab02bb2223d7dad6bd2cb31e2953946c82eb271d7144561c4447e",
+      "bytes": 7028,
+      "blocks": 156,
+      "scalar_coordinates": 192,
+      "S_checks": 26
+    },
+    {
+      "a": 10,
+      "path": "R-symbols/a10.json.xz",
+      "sha256": "15eb11e420f4cc2dd39b9b33d6d1b534b559e58e925d7d171d91cd7207666dfb",
+      "bytes": 8696,
+      "blocks": 152,
+      "scalar_coordinates": 200,
+      "S_checks": 26
+    },
+    {
+      "a": 11,
+      "path": "R-symbols/a11.json.xz",
+      "sha256": "2189b697f7c51f68abb762b1dbc64bb6b9bf3332a7c506902aa94b7403ec3d66",
+      "bytes": 7664,
+      "blocks": 152,
+      "scalar_coordinates": 200,
+      "S_checks": 26
+    },
+    {
+      "a": 12,
+      "path": "R-symbols/a12.json.xz",
+      "sha256": "e67161504530060a64f9861a69cb9ec6ca792567587771b0d8bed8da12807bbb",
+      "bytes": 16676,
+      "blocks": 226,
+      "scalar_coordinates": 612,
+      "S_checks": 26
+    },
+    {
+      "a": 19,
+      "path": "R-symbols/a19.json.xz",
+      "sha256": "bb2caca8abef77e25b841a18853dc704e8aa964a0bee5d231ab73eee99c0c91a",
+      "bytes": 40348,
+      "blocks": 276,
+      "scalar_coordinates": 2464,
+      "S_checks": 26
+    },
+    {
+      "a": 20,
+      "path": "R-symbols/a20.json.xz",
+      "sha256": "0b5c4817ee5c9ba7cec8c343b8ed9b96362559b712cc075f6e1607ee9176bede",
+      "bytes": 43892,
+      "blocks": 233,
+      "scalar_coordinates": 674,
+      "S_checks": 26
+    },
+    {
+      "a": 21,
+      "path": "R-symbols/a21.json.xz",
+      "sha256": "247fd7a66f0a1d670238cc0e4ed8ff389d82856ebadf657499ea7e41462ac187",
+      "bytes": 42632,
+      "blocks": 233,
+      "scalar_coordinates": 674,
+      "S_checks": 26
+    },
+    {
+      "a": 22,
+      "path": "R-symbols/a22.json.xz",
+      "sha256": "3899a6a17e569d01b0d4601c7b27f7ba18da7263dd3ca89bb04cc29d35fc790d",
+      "bytes": 16660,
+      "blocks": 226,
+      "scalar_coordinates": 612,
+      "S_checks": 26
+    },
+    {
+      "a": 26,
+      "path": "R-symbols/a26.json.xz",
+      "sha256": "5c6ced0531e4373e7b708685ed6f0a7e2474d58b645cfb1d892d71fb7873626f",
+      "bytes": 34632,
+      "blocks": 224,
+      "scalar_coordinates": 588,
+      "S_checks": 26
+    },
+    {
+      "a": 27,
+      "path": "R-symbols/a27.json.xz",
+      "sha256": "6aead4d18c6b8e6646f4eb6dd5f87e0e623ea15d1a434ffc074daf02531fdbb2",
+      "bytes": 25948,
+      "blocks": 224,
+      "scalar_coordinates": 588,
+      "S_checks": 26
+    },
+    {
+      "a": 30,
+      "path": "R-symbols/a30.json.xz",
+      "sha256": "a7ae541140133b94a8414f69a3090f99bd71f837fa88339c4c57ad8650aa292c",
+      "bytes": 1732,
+      "blocks": 26,
+      "scalar_coordinates": 26,
+      "S_checks": 26
+    },
+    {
+      "a": 31,
+      "path": "R-symbols/a31.json.xz",
+      "sha256": "9529e164e791ac1106f9cbe9d991e1999f690b01aff7db813ba5f1578ce6d629",
+      "bytes": 6664,
+      "blocks": 156,
+      "scalar_coordinates": 192,
+      "S_checks": 26
+    },
+    {
+      "a": 32,
+      "path": "R-symbols/a32.json.xz",
+      "sha256": "8ee3fc9d901f38d16b017f9fccbe492a3fc829cd6e345d4a169defff5afddf51",
+      "bytes": 12348,
+      "blocks": 284,
+      "scalar_coordinates": 2330,
+      "S_checks": 26
+    },
+    {
+      "a": 33,
+      "path": "R-symbols/a33.json.xz",
+      "sha256": "3f575713106ff0dd66f00aadced88f98f1241e17c96f18fea3b63dacd028ac19",
+      "bytes": 6580,
+      "blocks": 156,
+      "scalar_coordinates": 192,
+      "S_checks": 26
+    },
+    {
+      "a": 37,
+      "path": "R-symbols/a37.json.xz",
+      "sha256": "92d1d518304a8627d5d147ae7cba181b12c154f1996324053f3563178e438de5",
+      "bytes": 33196,
+      "blocks": 252,
+      "scalar_coordinates": 1304,
+      "S_checks": 26
+    },
+    {
+      "a": 38,
+      "path": "R-symbols/a38.json.xz",
+      "sha256": "b6f25e3045a3a3c35919011901fdd8673945bd7e210e7c1e655961ad4fefd2e7",
+      "bytes": 25024,
+      "blocks": 252,
+      "scalar_coordinates": 1304,
+      "S_checks": 26
+    },
+    {
+      "a": 39,
+      "path": "R-symbols/a39.json.xz",
+      "sha256": "fd726a812a49f0129bf2a1914720dedf046c0b05c19cefbf91ef5e62500d478b",
+      "bytes": 9312,
+      "blocks": 226,
+      "scalar_coordinates": 612,
+      "S_checks": 26
+    },
+    {
+      "a": 45,
+      "path": "R-symbols/a45.json.xz",
+      "sha256": "4bd3237923cdfbef1c321ebf42cee131ace968956589de70131c3627bd2e2378",
+      "bytes": 10612,
+      "blocks": 233,
+      "scalar_coordinates": 674,
+      "S_checks": 26
+    },
+    {
+      "a": 46,
+      "path": "R-symbols/a46.json.xz",
+      "sha256": "29fb98f63f21c564673f1b1de680f4bccf7ad2abad17d279757bc66b53fab063",
+      "bytes": 10380,
+      "blocks": 233,
+      "scalar_coordinates": 674,
+      "S_checks": 26
+    },
+    {
+      "a": 47,
+      "path": "R-symbols/a47.json.xz",
+      "sha256": "300c30608d544a3bd39f9f72a8b41babb84bf32ff1a5ba6e6991eb907d93d6d6",
+      "bytes": 24480,
+      "blocks": 224,
+      "scalar_coordinates": 588,
+      "S_checks": 26
+    },
+    {
+      "a": 48,
+      "path": "R-symbols/a48.json.xz",
+      "sha256": "c2e8e07c0997602d063ed2212039a7e156e65b489f887683c3a14ceeabd994c4",
+      "bytes": 24496,
+      "blocks": 224,
+      "scalar_coordinates": 588,
+      "S_checks": 26
+    },
+    {
+      "a": 49,
+      "path": "R-symbols/a49.json.xz",
+      "sha256": "b8daba4bb3157205fbf2081d0a290b1afed0f702d2a4c0c68bdeb76af28a476e",
+      "bytes": 9324,
+      "blocks": 226,
+      "scalar_coordinates": 612,
+      "S_checks": 26
+    }
+  ],
+  "complete": true,
+  "half_braidings_sha256": "df8f4c5ecacb2c79a0be022a35c3eeca02ad7d8e1dd8a5aedf40e62ac05a70ec",
+  "modular_sha256": "bbf5728dead0421d8751b6fe334695af46a26f25f5c260e97c2857b14d5a51e2",
+  "S_convention": "positive double-braiding trace divided by D equals S[dual(a),b] in the stored oriented-torus convention",
+  "elapsed_seconds": 378.3992416355759
+}

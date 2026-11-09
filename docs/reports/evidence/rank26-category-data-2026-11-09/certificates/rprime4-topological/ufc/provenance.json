@@ -1,0 +1,19 @@
+{
+  "Galois_map": "sigma_5: w -> w^5 in Q[w]/(w^8-w^4+1)",
+  "category_uncompressed_sha256": "2abe16a8a182645005751102a91cf821dc026bb687b1f9da86bc2003edea4abc",
+  "date": "2026-11-04",
+  "embedding": "w=(sqrt(6)+sqrt(2)+i*(sqrt(6)-sqrt(2)))/4 = exp(pi*i/12)",
+  "metric_derivation": "a numerical proposal was exactified; only exact witnesses are certified",
+  "novelty": "literature assessment is separate from the finite existence certificate",
+  "original_record_serialization": "JSON sorted keys, compact separators, terminal newline",
+  "original_record_uncompressed_sha256": "4f0639436af9a04e526eb4f25a0b8595f4f223ca13fd6231dca0ecb82ee80549",
+  "prior_general_QQBar_metric_attempt": "stopped without a completed result; not acceptance evidence",
+  "research_location": "draft research workspace; not canonical database admission",
+  "source_archive": "docs/reports/evidence/rank12-extension-2026-10-16/novelty-inputs.json.xz",
+  "source_archive_sha256": "b84d32b0669337e8c7a943a2f9c3f3eab5a7fa89051384d34f662d59f86e345f",
+  "source_commit": "5ed93f5ed07c20dc738c4c5d709e23ced98093d4",
+  "source_record": "rprime4-c5-nf-coordinates.json",
+  "source_repository": "https://github.com/TanTsiChen/autoTQFT",
+  "status_of_new_object": "complete NF plus a compatible positive metric",
+  "status_of_original": "non-unitarizable in the original complex embedding"
+}

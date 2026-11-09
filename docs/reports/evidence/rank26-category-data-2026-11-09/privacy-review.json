@@ -1,0 +1,21 @@
+{
+  "schema": "rank26-coordinate-privacy-review-v1",
+  "scope": "Review of the sole staged privacy-lint finding; original scientific bytes remain unchanged.",
+  "path": "source-data/rank26-category-data-20261108/fusion-bases/a19.json.xz",
+  "compressed_sha256": "6fb0ec13e73c48689dad6c40b687e3d18204903aa5b67cbf74aea2666843df77",
+  "expanded_sha256": "cef12734cf9947b385df84ea671444e13dab2b63a55bae41ee6af4ccf53cf168",
+  "expanded_bytes": 21651183,
+  "expanded_at_sign_count": 0,
+  "staged_lint": {
+    "exit_code": 1,
+    "finding_count": 1,
+    "rule": "personal_email",
+    "binary_line": 8778
+  },
+  "expanded_file_lint": {
+    "exit_code": 0,
+    "summary": "privacy_scan=PASS items=1"
+  },
+  "disposition": "False positive in compressed binary bytes; the decoded JSON contains no at sign or email. No scanner rule or preserved evidence byte was changed.",
+  "publication_boundary": "Local commit only. This manual finding review does not claim a passing native pre-push gate."
+}

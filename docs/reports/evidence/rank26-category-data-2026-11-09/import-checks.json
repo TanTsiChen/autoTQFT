@@ -1,0 +1,24 @@
+{
+  "schema": "rank26-coordinate-import-check-v1",
+  "passed": true,
+  "scope": "Byte-preserving relocation and bounded optimized N/F/R consumer replay; original remote mathematical checks reused without rerunning construction.",
+  "script_sha256": "f581fe3f2812307514594181153dd43645c24409ea6d55948885a67b7a9b7b0c",
+  "original_manifest_sha256": "e087beee3e004e0e32eed349ddb18047b5990e78da0df12a163a2a8e9233ed50",
+  "preserved_files": 103,
+  "preserved_bytes": 43506861,
+  "export_checks": [
+    "bosonic_N",
+    "fermionic_N",
+    "F5556",
+    "Rhh1"
+  ],
+  "R_inventory": {
+    "bosonic_blocks": 5336,
+    "bosonic_scalar_slots": 20912,
+    "fermionic_blocks": 1952,
+    "fermionic_scalar_slots": 5480,
+    "recorded_balancing_blocks": 5336,
+    "recorded_oriented_S_checks": 676
+  },
+  "elapsed_seconds": 1.4974642926827073
+}

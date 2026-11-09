@@ -247,6 +247,15 @@
       "ending_condition": "Failing-before composed regressions, affected suites, source review and fresh native E2E pass; publish a focused reviewable repair with limits.",
       "validation": "Seven new test methods cover ten failing-before subcases; all 183 affected tests, common/full-chain gates and implementation-side review pass. Six public CLI cases and one actual native startup failure close zero-start originals. Three real native roles complete NUM/comparison/feedback with interruption, withdrawal, renewal and terminal original receiving, without repeated numerical work. Scoped evidence binds implementation 694b71694; no cluster or production-yield claim.",
       "next_decision": "Four independent reviews on 854d8c3c5 found no actionable defects. Receive current main and complete authorized PR662 integration; preserve both closure and PR649 recovery kwargs when that separate increment arrives. Production adoption at a safe original boundary remains separate."
+    },
+    "rank26_category_data_20261109": {
+      "task": "T-RANK26-CATEGORY-DATA-20261109",
+      "selected_unit": "Preserve the completed rank-26 and rank-16 coordinate package on a separate local branch based on the original unitary-centre certificate.",
+      "expected_value": "Make exact N/R data, complete fusion inclusions, on-demand F generation and original verification evidence available from the repository.",
+      "alternative": "Reuse the unchanged remote mathematical checks; run bounded relocation checks instead of repeating construction or changing maintained category acceptance.",
+      "ending_condition": "All original package hashes retained, bounded relocated N/F/R exports agree, required scoped repository checks pass, and one coherent local commit is created.",
+      "disposition": "All original package hashes are preserved. Optimized relocated N/F/R exports and the complete stored R inventory agree with the originals. Lifecycle, scientific-reference, ledger, report-link, privacy self-test and decompressed-payload review pass. The staged privacy lint reports one documented false positive in XZ bytes; its decoded JSON has no at sign and passes the same scanner. Local commit only; no passing pre-push gate is claimed.",
+      "boundary": "Claim-scoped research preservation only. No maintained-core adoption, database admission, new novelty claim, push or PR."
     }
   }
 }

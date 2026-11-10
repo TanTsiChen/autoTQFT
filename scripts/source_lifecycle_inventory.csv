@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/braid-capability-2026-11-09/import_fixtures.py,claim-scoped
 docs/reports/evidence/c3c9-pairing-2026-10-21/audit.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/diagnostic.py,claim-scoped
 docs/reports/evidence/central-square-2026-10-19/diagnostic_test.py,claim-scoped

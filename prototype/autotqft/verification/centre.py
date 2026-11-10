@@ -222,7 +222,8 @@ def _bind_window(centre, window, progress=None):
             'basis_binding':'exact supplied order; no inferred gauge equivalence'}
 
 
-def verify(parent_raw, metric, data, pairs, window, *, environment=None, progress=None, workers=1):
+def verify(parent_raw, metric, data, pairs, window, *, environment=None, progress=None, workers=1,
+           fermionic_structure=None):
     """Check original data, not a saved category verdict or injectable checker.
 
     pairs is a single-pass iterable of ordinary mathematical pair records. It
@@ -230,6 +231,7 @@ def verify(parent_raw, metric, data, pairs, window, *, environment=None, progres
     """
     emit=_observer(progress)
     metric,data,window=deepcopy(metric),deepcopy(data),deepcopy(window)
+    fermionic_structure=deepcopy(fermionic_structure)
     emit('parent_NF_start',input_bytes=len(parent_raw))
     checked=category.verify(parent_raw,braided=False,environment=environment,progress=progress)
     if checked.outcome!='PROVED':
@@ -246,9 +248,17 @@ def verify(parent_raw, metric, data, pairs, window, *, environment=None, progres
     # scientific-ref:Galindo_unitary_centre_equivalence@1209_2022v3
     # Equivalence with the unitary centre, not equality of the two centres:
     # stored half-braidings need not be unitary in their given coordinates.
-    return {'claim':'unitarizable_braided_fusion_category_with_bound_computational_coordinates',
+    result={'claim':'unitarizable_braided_fusion_category_with_bound_computational_coordinates',
             'parent_NF':{'checks':checked.checks,'runtime':checked.runtime},
             'positive_parent_metric':metric_result,'centre_subcategory':centre_result,
             'computational_coordinate_binding':binding,
             'unitarity':'transport along the equivalence with the unitary centre',
             'nonclaims':['nondegeneracy or modularity','classification or novelty','Euclidean-unitary supplied bases']}
+    if fermionic_structure is not None:
+        from autotqft.verification.fermion_encoding import check_structure
+        emit('fermionic_structure_start')
+        result['fermionic_structure']=check_structure(centre,fermionic_structure,progress=progress)
+        result['physical_structure']='unitary modular ambient category with a specified super-modular fermion centralizer'
+        result['nonclaims'].remove('nondegeneracy or modularity')
+        emit('fermionic_structure_verified',rank=result['fermionic_structure']['sector_rank'])
+    return result

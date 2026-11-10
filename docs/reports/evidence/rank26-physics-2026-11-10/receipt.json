@@ -1,0 +1,266 @@
+{
+  "claim": "bosonic_and_fermionic_encoded_braid_universality_with_exact_fusion_readout",
+  "status": "proved",
+  "bosonic_universality": "proved_for_declared_encoding_and_operations",
+  "fermionic_universality": "proved_for_declared_even_parity_encoding_and_operations",
+  "ambient_rank": 26,
+  "fermionic_rank": 16,
+  "fermion": 30,
+  "transparent_sector_labels": [
+    7,
+    30
+  ],
+  "monodromy_pairs": 68,
+  "nonsplit_sections_excluded": 128,
+  "readout_orbits": [
+    [
+      21,
+      46
+    ],
+    [
+      22,
+      49
+    ],
+    [
+      20,
+      45
+    ]
+  ],
+  "readout_probabilities_checked": 225,
+  "local_parity_supplement": {
+    "local_qutrit": {
+      "even": 3,
+      "odd": 0
+    },
+    "code_charge_partner": 49,
+    "preparation_vertices": [
+      {
+        "objects": [
+          5,
+          5,
+          21
+        ],
+        "even": 1,
+        "odd": 0
+      },
+      {
+        "objects": [
+          21,
+          5,
+          22
+        ],
+        "even": 1,
+        "odd": 0
+      },
+      {
+        "objects": [
+          22,
+          22,
+          7
+        ],
+        "even": 1,
+        "odd": 0
+      }
+    ],
+    "pair_readout_channels": [
+      {
+        "outcome": 21,
+        "partner": 46,
+        "even": 1,
+        "odd": 0
+      },
+      {
+        "outcome": 22,
+        "partner": 49,
+        "even": 1,
+        "odd": 0
+      },
+      {
+        "outcome": 45,
+        "partner": 20,
+        "even": 1,
+        "odd": 0
+      }
+    ],
+    "scope": "specified charge representatives; no assertion about all parity sectors or microscopic preparation",
+    "encoded_sha256": "fcb46033339ccc139448c66f192229ed1eeb35352e543ec595e737d1e65cfe4c",
+    "physics_sha256": "bb180d01c7fe0ba94f03eacf7b5523c0a6741ee1fb13be6c58b7cea62c7a9066",
+    "checker_sha256": "81fe22e089c3f2437e7bd193ce79e987e0516280d5305eef664829b87cb14cf5",
+    "adverse_controls": [
+      {
+        "rejected": true,
+        "reason": "the selected local qutrit must have dimension 3|0"
+      },
+      {
+        "rejected": true,
+        "reason": "the selected local qutrit must have dimension 3|0"
+      }
+    ]
+  },
+  "pair_charge_sectors": 12,
+  "joint_rank": {
+    "block_dimensions": [
+      9,
+      9,
+      9,
+      9,
+      18,
+      9,
+      9,
+      9,
+      18,
+      9,
+      9,
+      18
+    ],
+    "category_universality": "unresolved",
+    "claim": "full_joint_traceless_lie_span",
+    "dimension_upper_bound": 1689,
+    "prime": 241,
+    "proof_rule": "nonzero_specialized_minor_lifts_to_characteristic_zero_v1",
+    "rank_history": [
+      16,
+      28,
+      94,
+      324,
+      1073,
+      1656,
+      1689
+    ],
+    "rank_lower_bound": 1689,
+    "root": 2,
+    "status": "proved",
+    "unverified_bridges": [
+      "reachability of the supplied seed and adjoint controls from braid words",
+      "completeness of category fusion-sector coverage",
+      "physical code embeddings and register composition"
+    ]
+  },
+  "category_admission": {
+    "coherence_blocks": 3616,
+    "coherence_coordinates": 1369152,
+    "half_braiding_blocks": 484,
+    "inclusion_residuals": 46490624,
+    "naturality_generators": [
+      "X"
+    ],
+    "ordered_tensor_decompositions": 676,
+    "simple_hom_elimination_rows": 3520,
+    "simple_objects": 26
+  },
+  "coordinate_binding": {
+    "F_blocks": 225,
+    "R_blocks": 4,
+    "basis_binding": "exact supplied order; no inferred gauge equivalence",
+    "scalar_coordinates": 8000
+  },
+  "physical_checks_repeated": 2,
+  "actual_data_controls": 13,
+  "focused_tests": {
+    "frozen_receiving": 71,
+    "additional_quadratic_residual_control": 1,
+    "total_distinct": 72
+  },
+  "controls": [
+    {
+      "control": "vacuum cannot substitute for fermion",
+      "rejected": true,
+      "reason": "a nonvacuum fermion label is required"
+    },
+    {
+      "control": "noninvertible anyon cannot substitute for fermion",
+      "rejected": true,
+      "reason": "the selected object must square to the vacuum with multiplicity one"
+    },
+    {
+      "control": "a generator confined to F cannot prove B modular",
+      "rejected": true,
+      "reason": "ambient generators do not generate the complete parent"
+    },
+    {
+      "control": "omitted centralizer object",
+      "rejected": true,
+      "reason": "declared fermionic sector differs from the full centralizer"
+    },
+    {
+      "control": "objects outside the centralizer cannot generate F",
+      "rejected": true,
+      "reason": "sector generators do not generate exactly the full fermion centralizer"
+    },
+    {
+      "control": "unverified coherent total parity",
+      "rejected": true,
+      "reason": "this encoding certifies the vacuum-total even-parity register"
+    },
+    {
+      "control": "unavailable preparation channel",
+      "rejected": true,
+      "reason": "initialization needs an available multiplicity-one splitting path"
+    },
+    {
+      "control": "computational anyon outside F",
+      "rejected": true,
+      "reason": "the encoding uses an object outside the fermion centralizer"
+    },
+    {
+      "control": "unresolvable readout modulo local fermion",
+      "rejected": true,
+      "reason": "logical readout outcomes collide modulo the local fermion"
+    },
+    {
+      "control": "corrupted physical prediction",
+      "rejected": true,
+      "reason": "claimed readout probabilities disagree with N/F/R"
+    },
+    {
+      "control": "Euclidean norm in nonorthonormal coordinates",
+      "rejected": true,
+      "reason": "generator fails exact physical unitarity"
+    },
+    {
+      "control": "missing computational F block",
+      "rejected": true,
+      "reason": "(5, 5, 5, 22)"
+    },
+    {
+      "control": "nonorthonormal vertex gauge with transported Gram",
+      "passed": true
+    }
+  ],
+  "receiving_stages": [
+    {
+      "stage": "tests",
+      "exit_code": 0,
+      "seconds": 0.6153563750000001
+    },
+    {
+      "stage": "qualification",
+      "exit_code": 0,
+      "seconds": 13.158992291999999
+    },
+    {
+      "stage": "positive",
+      "exit_code": 0,
+      "seconds": 2079.1105807910003
+    }
+  ],
+  "result_sha256": "15642907caf736384591096276657aa05d2387d5e0fa123d7d8af3cbf0a3bae2",
+  "qualification_sha256": "23bf78bc389e09bca21fed445ce2917bf157b86fc24ed5072e88bab66fef004d",
+  "archive": "rank26-bosonic-fermionic-physics-certificate-20261110.zip",
+  "archive_sha256": "0b886abae0ebbb6be8cc5d138ead1a34f1f9768c3cff33b45723e02c87087546",
+  "archive_bytes": 38396946,
+  "base_commit": "fdc3bdf04c1af4e9fc1c4e8aef8eaaad383a5bfa",
+  "source_binding": "frozen source-manifest.json in the archive; includes uncommitted additions to base_commit",
+  "assumptions": [
+    "vacuum pair creation of the self-dual code charge",
+    "selected multiplicity-one splitting",
+    "fusion-charge readout modulo local-fermion attachment"
+  ],
+  "nonclaims": [
+    "universality for arbitrary categories or encodings",
+    "efficient gate compilation",
+    "laboratory preparation",
+    "coherent control between total fermion parities",
+    "microscopic implementation of assumed preparation and readout"
+  ]
+}

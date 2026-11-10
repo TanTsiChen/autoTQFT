@@ -497,3 +497,32 @@ super-modular sector, parity convention and distinctions available to fusion
 readout. Measurement-assisted universality and efficient gate compilation
 require separate rules. Finite experimental gate words and error bounds can
 be additional products but cannot replace the arbitrary-accuracy argument.
+
+### Joined fermionic interpretation and physical readout
+
+The compact-centre entry accepts an optional `--physics physics.json` request
+with `fermionic_structure`, `fermionic_encoding` and `readout` fields. It first
+checks complete original category admission, then computes double braiding
+directly from its half-braiding morphisms. Exact generation and centralizer
+tests establish ambient nondegeneracy, the specified fermion and its full
+super-modular centralizer. No supplied S/T data, named category, saved verdict
+or semantic assertion is a substitute.
+
+`verification.fermion_encoding` checks free local-fermion pairing, optional
+exhaustive nonsplitting, a fusion-closed encoding, vacuum-pair preparation and
+distinct readout orbits. Its local functions require the global category
+premise; `verification.centre_braid` discharges it and the register-control
+premise in the same invocation. The resulting fermionic universality claim
+concerns the declared vacuum-total even-parity register and preparation/readout
+operations. It is not an assertion about all parity sectors or an ordinary
+modular quotient.
+
+`verification.fusion_readout` reconstructs generators and probabilities from
+the bound N/F/R window. A unique positive invariant metric, checked by exact
+irreducibility and isometry, fixes the physical normalization up to scale.
+Predicted probabilities must agree exactly; a Euclidean coordinate norm and
+rounded predictions cannot replace this check. The
+[physical certificate](../reports/rank26-physical-capability-certificate-2026-11-10.md)
+gives the proof of inheritance under the fermionic interpretation, operational
+assumptions, finite witnesses and reproduction commands. No hypothesis about
+physical preparation is converted into a verified laboratory capability.

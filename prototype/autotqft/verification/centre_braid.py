@@ -8,12 +8,17 @@ from autotqft.verification import centre, encoded_braid
 
 
 def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
-           environment=None, progress=None, workers=1):
+           environment=None, progress=None, workers=1, physics=None):
     """No parent-proof token or verifier callback is accepted by this boundary."""
     window,certificate=deepcopy(window),deepcopy(certificate)
+    physics=deepcopy(physics)
     try:
+        if physics is not None:
+            if not isinstance(physics,dict) or set(physics)!={'fermionic_structure','fermionic_encoding','readout'}:
+                raise ValueError('physics certificate requires structure, encoding and readout requests')
         admitted=centre.verify(parent_raw,metric,data,pairs,window,
-                               environment=environment,progress=progress,workers=workers)
+                               environment=environment,progress=progress,workers=workers,
+                               fermionic_structure=None if physics is None else physics['fermionic_structure'])
         result=encoded_braid.verify(window,certificate,prime=prime,root=root,progress=progress).document
         result['global_category']=admitted
         if result['status']=='proved_conditional':
@@ -24,6 +29,18 @@ def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
             result['discharged_bridges']=result.pop('rank_bridges_discharged_under_parent_premise')
             result['nonclaims']=['universality for arbitrary categories or encodings',
                 'efficient gate compilation','laboratory preparation','fermionic parity or preparation model']
+            if physics is not None:
+                from autotqft.verification import fermion_encoding, fusion_readout
+                binding=fermion_encoding.check_encoding(window,certificate,admitted['fermionic_structure'],
+                                                         physics['fermionic_encoding'])
+                readout=fusion_readout.check(window,certificate,physics['readout'])
+                result['fermionic_encoding']=binding
+                result['fusion_readout']=readout
+                result['fermionic_universality']='proved_for_declared_even_parity_encoding_and_operations'
+                result['claim']='bosonic_and_fermionic_encoded_braid_universality_with_exact_fusion_readout'
+                result['nonclaims'].remove('fermionic parity or preparation model')
+                result['nonclaims'].extend(['coherent control between total fermion parities',
+                    'microscopic implementation of assumed preparation and readout'])
     except (KeyError,RuntimeError) as error:
         result={'status':'unresolved','reason':str(error),'category_universality':'unresolved'}
     except (ValueError,TypeError,IndexError,ZeroDivisionError) as error:
@@ -42,6 +59,7 @@ def main(argv=None):
     parser.add_argument('--prime',type=int,required=True)
     parser.add_argument('--root',type=int,required=True)
     parser.add_argument('--workers',type=int,default=1)
+    parser.add_argument('--physics',type=Path,help='optional exact fermion/encoding/readout requests')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args(argv);base=args.directory
     def read(name):
@@ -57,6 +75,7 @@ def main(argv=None):
                   compact,pairs(),encoded['category'],encoded['certificate'],
                   prime=args.prime,root=args.root,
                   workers=args.workers,
+                  physics=None if args.physics is None else loads_source_json(args.physics.read_bytes()),
                   progress=lambda event:print(json.dumps(event),file=sys.stderr,flush=True)).document
     with args.output.open('x') as handle:json.dump(result,handle,indent=2);handle.write('\n')
     print(json.dumps({key:result.get(key) for key in ('status','claim','category_universality','reason')}),flush=True)

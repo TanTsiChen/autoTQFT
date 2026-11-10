@@ -19,6 +19,17 @@ operations. All 44 related tests, 10 new actual-data controls and the common
 development gate pass. A finite coordinate window alone remains conditional.
 Independent scientific review and research-host adoption remain separate.
 
+The [physical certificate](docs/reports/rank26-physical-capability-certificate-2026-11-10.md)
+now binds the bosonic and fermionic applications to the same original category:
+rank-26 nondegeneracy, its rank-16 full fermion centralizer, non-splitting,
+the specified even-parity qutrit encoding and exact fusion-readout probabilities.
+The complete category/register replay passes, with joint rank 1689 across all
+12 pair-charge sectors. Repeated finite checks, adverse inputs, transported
+gauge, 72 focused tests and the common development gate pass. A portable package
+includes original inputs and frozen source; finite checks and 21 tests also pass
+after extraction. Preparation and final readout remain explicit operational
+assumptions; no efficient compiler or microscopic control is certified.
+
 The [other-UMTC receiving](docs/reports/braid-capability-generality-2026-11-09.md)
 adds ordinary complete-N/F/R admission, exact basis/field transport and structural
 global rules. It repairs odd-conductor spectra and matrix-valued transparency

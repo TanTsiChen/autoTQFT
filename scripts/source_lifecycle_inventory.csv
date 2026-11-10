@@ -43,6 +43,10 @@ docs/reports/evidence/m2n-spectral-2026-10-21/audit.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/method.py,claim-scoped
 docs/reports/evidence/multiplicity-three-tools-2026-10-19/run.py,claim-scoped
 docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped
+docs/reports/evidence/rank26-physics-2026-11-10/check_local_parity.py,claim-scoped
+docs/reports/evidence/rank26-physics-2026-11-10/export_request.py,claim-scoped
+docs/reports/evidence/rank26-physics-2026-11-10/package_certificate.py,claim-scoped
+docs/reports/evidence/rank26-physics-2026-11-10/qualify.py,claim-scoped
 docs/reports/evidence/selected-hexagon-2026-10-20/method.py,claim-scoped
 docs/reports/evidence/selected-hexagon-2026-10-20/run.py,claim-scoped
 docs/reports/evidence/selected-pentagon-2026-10-20/method.py,claim-scoped
@@ -450,8 +454,11 @@ prototype/autotqft/verification/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/verification/encoded_braid.py,live-core
 prototype/autotqft/verification/encoded_braid_test.py,claim-scoped
 prototype/autotqft/verification/environment.py,live-core
+prototype/autotqft/verification/fermion_encoding.py,live-core
+prototype/autotqft/verification/fermion_encoding_test.py,claim-scoped
 prototype/autotqft/verification/fusion_braid_paths.py,live-core
 prototype/autotqft/verification/fusion_metric.py,live-core
+prototype/autotqft/verification/fusion_readout.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/joint_control.py,live-core

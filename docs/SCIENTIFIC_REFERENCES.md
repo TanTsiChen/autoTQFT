@@ -89,6 +89,16 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** the pointed interpretation and general category-level qualification derive reduced S and squared twists while preserving the full ribbon data, original labels and local fermion. The general path checks orbit fusion coefficients without a pointedness or multiplicity restriction. Neither selects a spin extension.
 - **Applicability:** complete N/F/R, compatible ribbon and center sVec are upstream prerequisites. Free pairing, opposite twists, equal dimensions, orbit-independent S, exact reduced duality and complete fusion characters are checked. Reduced S is sqrt(2) times the parent-normalized S block; positivity/unitarity remain explicit separate premises. Quotient fusion numbers are not complete category data. No spin-sector state spaces, central charge or invertible-sector choice follows. Conditional entropy uses the separate vacuum-disk reference and explicitly identifies the local fermion with the vacuum.
 
+- **Additional inspected use (2026-11-10):** Remark 2.1 equates fermionic self-exchange with twist -1 for an invertible object; Definition 2.2 gives the quotient morphism space; Proposition 2.5(i) gives the equal dimensions of the fermion-centralizing and defect sectors. `verification.fermion_encoding` checks a nondegenerate unitary ambient category, self-fusion/self-exchange, the full centralizer, its sVec centre and free fermion pairing. The [physical certificate](reports/rank26-physical-capability-certificate-2026-11-10.md) specifies even preparation and inherited braid maps. These premises do not certify a microscopic preparation or a coherent operation between total fermion parities.
+
+### `Aasen_Lake_Walker_super_quotient@arxiv_1709_01941v2`
+
+- **Source:** David Aasen, Ethan Lake and Kevin Walker, [*Fermion condensation and super pivotal categories*](https://arxiv.org/html/1709.01941v2).
+- **Pin:** arXiv:1709.01941v2, inspected 2026-11-10.
+- **Locator:** Sections 4.1.2, 8.1--8.2 and 8.5--8.8, transparent-fermion condensation, simple-object types, graded fusion spaces and coherence.
+- **Repository role:** the transparent fermion centralizer is interpreted using even and odd morphisms. Existing even fusion morphisms and braids retain their maps; signs occur with odd maps. The physical certificate restricts to an even preparation and total-even code.
+- **Applicability:** the full admitted super-modular category and its specified modular extension are checked first. Free pairing excludes self-paired simple objects here. No ordinary eight-object UMTC, ungraded fusion rule quotient, or arbitrary microscopic control is inferred.
+
 ### `Python_FLINT_certified_balls@0.9.0`
 
 - **Source:** python-flint developers, [Arb ball arithmetic](https://python-flint.readthedocs.io/en/latest/arb.html), [Acb rectangular enclosures and `exp_pi_i`](https://python-flint.readthedocs.io/en/latest/acb.html#flint.acb.exp_pi_i), and [versioned Arb comparison implementation](https://github.com/flintlib/python-flint/blob/0.9.0/src/flint/types/arb.pyx).

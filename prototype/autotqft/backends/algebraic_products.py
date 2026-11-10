@@ -143,3 +143,35 @@ def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None)):
         products.update(zip(pending, result))
     # Do not alias mutable coefficient dictionaries between coordinates.
     return [CI.loads_exact_json(CI.canonical_json(products[key])) for key in keys]
+
+
+def sum_products(sums, *, allow_native=True, coefficient_fields=(None, None)):
+    """Exact finite sums of two-factor products, retaining every output slot.
+
+    Matrix monodromy needs addition as well as scalar multiplication. Arbitrary
+    algebraic coefficients use the existing QQBar codec when native work is allowed;
+    read-only bounded-field consumers retain an explicit capability nonresult.
+    """
+    from autotqft.backends import exact_algebraic as EXACT
+    sums = [list(terms) for terms in sums]
+    if len(coefficient_fields) != 2:
+        raise ValueError("two coefficient field contexts required")
+    for terms in sums:
+        for pair in terms:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                raise ValueError("each product needs two exact literals")
+            for value, generator in zip(pair, coefficient_fields):
+                EXACT.validate_literal(value, generator=generator)
+    if all(set(value) == {"rat"} for terms in sums for pair in terms for value in pair):
+        values = [sum((Fraction(*a["rat"])*Fraction(*b["rat"]) for a, b in terms), Fraction(0))
+                  for terms in sums]
+        return [{"rat": [v.numerator, v.denominator]} for v in values]
+    if not allow_native:
+        raise ExactProductRequiresNative("algebraic sums require the native exact coefficient codec")
+    result = CI.loads_exact_json(_native_products(CI.canonical_bytes(dict(
+        sums=sums, coefficient_fields=coefficient_fields))).decode("utf-8"))
+    if not isinstance(result, list) or len(result) != len(sums):
+        raise ValueError("exact coefficient summation lost output slots")
+    for value in result:
+        EXACT.validate_literal(value)
+    return result

@@ -9,6 +9,46 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Freedman_Larsen_Wang_Fibonacci_density@math_0103200v1`
+
+- **Source:** Michael H. Freedman, Michael J. Larsen and Zhenghan Wang, [*The two-eigenvalue problem and density of Jones representation of braid groups*](https://arxiv.org/pdf/math/0103200v1).
+- **Pin:** arXiv:math/0103200v1, inspected 2026-11-09.
+- **Locator:** Section 6, equations (5)--(6), Lemma 6.3 and Theorem 6.2, restricted here to genus zero.
+- **Repository role:** an exact complete-coordinate match to the positive Fibonacci braided subcategory, or its mirror, gives density on its vacuum multi-anyon spaces. Four vacuum-total anyons encode a qubit; density on the larger vacuum space approximates unitary extensions of logical gates.
+- **Applicability:** complete parent N/F/R and positive vertex metrics are checked first. The rule checks closure of the two-object subset, every nonunit F coordinate in an arbitrary scalar vertex gauge, and both exchange phases. It does not infer this theorem from a category name, N alone, local B3 density, or modular data. Preparation and fusion-charge readout are operational assumptions; no exact finite-word leakage-free gate, implemented compiler, or arbitrary-UMTC classification follows.
+
+### `Larsen_Rowell_Wang_eigenvalue_density@math_0506025v3`
+
+- **Source:** Michael J. Larsen, Eric C. Rowell and Zhenghan Wang, [*The N-eigenvalue Problem and Two Applications*](https://arxiv.org/html/math/0506025v3).
+- **Pin:** arXiv:math/0506025v3, inspected 2026-11-09.
+- **Locator:** Definition (1.1), Lemma 2.1, Propositions 2.3--2.4, and the last assertion of Theorem 3.3.
+- **Repository role:** the local braid-density rule uses the no-cycle reduction and the three-eigenvalue criterion for SU(3). Its dimension-two reduction and Galois-trace infinitude argument are given locally in `docs/design/exact-braid-capability.md`.
+- **Applicability:** exact unitary B3 matrices, irreducibility, infinite projective image and the stated spectrum tests are checked. Prime dimension prevents tensor decomposition; conjugacy of braid generators supplies the generating conjugacy class. The theorem is not a claim of register universality or a complete density decision procedure.
+
+### `Brylinski_universal_gates@quant-ph_0108062v1`
+
+- **Source:** Jean-Luc Brylinski and Ranee Brylinski, [*Universal quantum gates*](https://arxiv.org/html/quant-ph/0108062v1).
+- **Pin:** arXiv:quant-ph/0108062v1, inspected 2026-11-09.
+- **Locator:** Theorem 1.3; Section 9, the generation of SU(d^2) by the local subgroup and its conjugate in the proof of Theorem 9.1.
+- **Repository role:** dense local gates plus a supplied imprimitive two-site gate certify approximate universality up to global phase for the explicit tensor-local circuit model.
+- **Applicability:** the checker verifies positive metrics, unitarity, local density and Schmidt rank greater than one for a product-state witness. Arbitrary-site gate availability and preparation/readout are stated circuit assumptions. Availability by anyon braiding, arbitrary global phases, efficient synthesis and category validity do not follow.
+
+### `Bouchard_SU3_tensor_representations@2026_11_09`
+
+- **Source:** Vincent Bouchard, [*MA PH 464 — Group Theory in Physics*, Section 5.5](https://sites.ualberta.ca/~vbouchar/MAPH464/section-representation-sun-tensors.html), author lecture notes.
+- **Pin:** inspected 2026-11-09; mutable author exposition of the SU(3) representation dimension formula.
+- **Locator:** Section 5.5.4, Lemma 5.5.3: dim(p,q) = (p+1)(q+1)(p+q+2)/2 for nonnegative integers p,q.
+- **Repository role:** dimensions below five have only the trivial, fundamental and contragredient irreducible constituents. The compact-factor isolation argument using these constituents is proved locally in `docs/design/exact-braid-capability.md`.
+- **Applicability:** the code first proves a compact connected SU(3) image and checks all other triple-sector dimensions, four-dimensional irreducibility and three-dimensional spectra. No higher-dimensional exclusion is inferred from these small cases.
+
+### `DAlessandro_compact_Lie_generation@quant_ph_0111133v1`
+
+- **Source:** Domenico D'Alessandro, [*Uniform Finite Generation of Compact Lie Groups and universal quantum gates*](https://arxiv.org/abs/quant-ph/0111133v1).
+- **Pin:** arXiv:quant-ph/0111133v1, inspected 2026-11-09.
+- **Locator:** Theorem 2, generation of a connected compact group by exponentials of Lie-algebra generators.
+- **Repository role:** after reachable Hermitian controls and the full joint complexified Lie algebra have been established, compact unitarity gives the corresponding special-unitary gate group. The braid closure and register argument are supplied locally.
+- **Applicability:** unitary parent, checked continuous-control reachability, all external sectors and complete joint rank. The result supplies existence of gates to arbitrary accuracy; it is not an efficient braid compiler or a finite-word exact-gate claim.
+
 ### `Delmastro_Gaiotto_Gomis_punctured_torus@arxiv_2101_02218v2`
 
 - **Source:** Diego Delmastro, Davide Gaiotto and Jaume Gomis, [*Global Anomalies on the Hilbert Space*](https://arxiv.org/html/2101.02218v2).
@@ -731,3 +771,11 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Section 4, equations (4.7), (4.14), (4.15), pp. 8–9; Section 8, equation (8.1).
 - **Repository role:** motivates the partial Fourier action/projector transform for the original untwisted D(A4) research method.
 - **Applicability:** the local case is split A4 = V4 semidirect C3 with trivial cocycles and a checked invariant pairing. The adapted tensorator has independent finite group-word checks and complete original-gauge F/R verification. An algebra isomorphism alone does not certify that tensorator, a coherent group action, gauging or novelty.
+
+### `Galindo_unitary_centre_equivalence@1209_2022v3`
+
+- **Source:** César Galindo, [*On braided and ribbon unitary fusion categories*](https://arxiv.org/pdf/1209.2022v3).
+- **Pin:** arXiv:1209.2022v3, 6 December 2024, including the correction to the published Proposition 3.1. The original equivalence is also stated and proved in [Müger, *From subfactors to categories and topology II*, Theorem 6.4](https://doi.org/10.1016/S0022-4049%2802%2900248-7).
+- **Locator:** Remark 2.2(2), Section 3.1 and Remark 3.1, pp. 3–4.
+- **Repository role:** supplies the equivalence between the centre of a unitary fusion category and its unitary centre. A checked tensor-closed collection of simple centre objects therefore inherits a unitary braided structure up to equivalence.
+- **Applicability:** complete parent fusion coherence, positive fusion-space metrics, all half-braiding identities, simplicity, distinctness and complete tensor decompositions are separate mechanical premises. Equivalence does not mean that arbitrary supplied half-braidings are Euclidean-unitary, or unitary for the parent's unchanged metric. The compact verifier does not infer modularity, primeness or novelty from this theorem.

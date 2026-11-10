@@ -941,27 +941,52 @@ def braiding_transparency(parent, *, allow_native=True):
         from autotqft.backends import exact_algebraic as EXACT
         from autotqft.backends import scalar_alphabets as ALPHABETS
 
+        native_sums = None
         if all(set(value) == {"rat"} for value in parent["R"].values()):
             entries = {key: Fraction(*value["rat"]) for key, value in parent["R"].items()}
             zero, one = Fraction(0), Fraction(1)
             encode = lambda value: {"rat": [value.numerator, value.denominator]}
         else:
             # Select the whole R alphabet before computing any relation. Reuse
-            # bounded exact fields; an optional read never starts native work
-            # or an unbounded primitive-element search for an arbitrary field.
+            # bounded exact fields first. Optional readers disable native work;
+            # explicit verification can use the maintained exact QQBar codec.
             decoded = ALPHABETS.scalar_field_values(parent["R"].values(),
                                                    generator=parent.get("coefficient_field"))
             if decoded is None:
-                raise PRODUCTS.ExactProductRequiresNative(
-                    "matrix double braiding is outside the selected local exact fields")
-            field = EXACT.Field(decoded.values())
-            values = {key: field(value) for key, value in decoded.items()}
-            entries = {key: values[CI.canonical_json(value)] for key, value in parent["R"].items()}
-            zero, one = field.zero, field.one
-            encode = lambda value: EXACT.serialize(field.K.to_sympy(value))
+                if not allow_native:
+                    raise PRODUCTS.ExactProductRequiresNative(
+                        "matrix double braiding is outside the selected local exact fields")
+                terms = [
+                    [[parent["R"][f"{a}|{b}|{c}|{i+1}|{k+1}"],
+                      parent["R"][f"{b}|{a}|{c}|{k+1}|{j+1}"]]
+                     for k in range(channels[a, b, c])]
+                    for a, b, c in selected
+                    for i in range(channels[a, b, c])
+                    for j in range(channels[a, b, c])]
+                native_sums = iter(PRODUCTS.sum_products(
+                    terms, coefficient_fields=(parent.get("coefficient_field"),)*2))
+            else:
+                field = EXACT.Field(decoded.values())
+                values = {key: field(value) for key, value in decoded.items()}
+                entries = {key: values[CI.canonical_json(value)] for key, value in parent["R"].items()}
+                zero, one = field.zero, field.one
+                encode = lambda value: EXACT.serialize(field.K.to_sympy(value))
         for a, b, c in selected:
             dimension = channels[a, b, c]
             forward, reverse = "|".join((a, b, c)), "|".join((b, a, c))
+            if native_sums is not None:
+                for i in range(dimension):
+                    for j in range(dimension):
+                        value = next(native_sums)
+                        matrix_entries += 1
+                        identity = {"rat": [int(i == j), 1]}
+                        if value != identity:
+                            noncentralizing[a].add(b)
+                            witnesses.setdefault(a, {
+                                "partner": b, "fusion_channel": c,
+                                "source_basis_index": i+1, "target_basis_index": j+1,
+                                "double_braiding_entry": value, "identity_entry": identity})
+                continue
             right_rows = [[(j, value) for j in range(dimension)
                            if (value := entries[f"{reverse}|{k+1}|{j+1}"]) != zero]
                           for k in range(dimension)]

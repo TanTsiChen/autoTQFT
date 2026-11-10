@@ -9,7 +9,8 @@ function main()
     document = SpecIO.load_spec_document(ARGS[1])
     fields = document isa AbstractDict ? document["coefficient_fields"] : [nothing,nothing]
     length(fields)==2 || error("coefficient products require two field contexts")
-    pairs = document isa AbstractDict ? document["pairs"] : document
+    summed = document isa AbstractDict && haskey(document,"sums")
+    pairs = summed ? document["sums"] : document isa AbstractDict ? document["pairs"] : document
     pairs isa AbstractVector || error("coefficient pairs must be a list")
     decoders = SpecIO.ExactValueDecoder.(fields)
     encoded = Dict{Any,Any}()
@@ -25,9 +26,14 @@ function main()
     for (i, pair) in enumerate(pairs)
         progress(i - 1, "STARTED")
         try
-            pair isa AbstractVector && length(pair) == 2 || error("invalid coefficient pair")
-            values = [SpecIO.decode_exact_value!(decoders[i], pair[i]; read_only=true) for i in 1:2]
-            value = values[1] * values[2]
+            terms = summed ? pair : [pair]
+            terms isa AbstractVector || error("invalid sum of coefficient products")
+            value = SpecIO.Exact.QQb(0)
+            for term in terms
+                term isa AbstractVector && length(term)==2 || error("invalid coefficient pair")
+                values = [SpecIO.decode_exact_value!(decoders[i],term[i];read_only=true) for i in 1:2]
+                value += values[1]*values[2]
+            end
             push!(products, get!(encoded, value) do
                 SpecIO.Exact.serialize_qqbar(value)
             end)

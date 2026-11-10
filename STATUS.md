@@ -7,6 +7,28 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The local [exact braid-capability increment](docs/reports/exact-braid-capability-2026-11-09.md)
+implements bounded witness search and independent exact checks of local density,
+finite braid image, joint Lie span and encoded gate universality. Its joined
+centre entry now discharges the rank-26 global-category premise: complete
+parent NF, positive vertex metrics, all 26 centre objects and all 676 tensor
+decompositions pass, and all 225 computational F blocks and 4 R blocks bind
+exactly. The full N/F/R-derived register criterion reaches joint rank 1689 on
+all 12 pair-charge sectors and returns `proved` for its declared encoding and
+operations. All 44 related tests, 10 new actual-data controls and the common
+development gate pass. A finite coordinate window alone remains conditional.
+Independent scientific review and research-host adoption remain separate.
+
+The [other-UMTC receiving](docs/reports/braid-capability-generality-2026-11-09.md)
+adds ordinary complete-N/F/R admission, exact basis/field transport and structural
+global rules. It repairs odd-conductor spectra and matrix-valued transparency
+using the maintained exact algebraic backend. Fibonacci and a verified
+Fibonacci subcategory of A1 level 3 support the stated universal encoding;
+pointed examples have no braiding-only fusion-space qubit. Ising and A1 level 4
+retain fixed-space finite-image conclusions, while the genuine-multiplicity A2
+example retains unresolved universality. These outcomes do not constitute a
+general decision procedure for all UMTCs.
+
 The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
 under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and
 qualified at one retained H47 checkpoint, pending independent re-review and main

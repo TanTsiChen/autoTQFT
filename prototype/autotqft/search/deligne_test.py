@@ -475,6 +475,32 @@ class StackedScalarTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unavailable"):
                 FUSION.braiding_transparency(parent)
 
+    def test_matrix_transparency_honors_native_permission_for_unrecognized_fields(self):
+        from autotqft.backends import scalar_alphabets
+        parent=_z2(semion=True)
+        expected=FUSION.braiding_transparency(parent)
+        parent['indexing']='multiplicity@v2'
+        parent['F']={k+'|1|1|1|1':v for k,v in parent['F'].items()}
+        parent['R']={k+'|1|1':v for k,v in parent['R'].items()}
+        with patch.object(scalar_alphabets,'scalar_field_values',return_value=None), \
+                patch.object(PRODUCTS,'sum_products',return_value=[{'rat':[-1,1]}]) as sums:
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                FUSION.braiding_transparency(parent,allow_native=False)
+            sums.assert_not_called()
+            result=FUSION.braiding_transparency(parent,allow_native=True)
+        self.assertEqual(result['transparent_simple_objects'],expected['transparent_simple_objects'])
+        self.assertEqual(result['centralizing_simple_objects'],expected['centralizing_simple_objects'])
+        self.assertEqual(result['evaluated_nonunit_matrix_entries'],1)
+        value=parent['R']['x|x|1|1|1']
+        self.assertEqual(sums.call_args.args[0],[[[value,value]]])
+
+    def test_exact_sum_products_preserves_cancellation_empty_sums_and_slots(self):
+        a={'rat':[3,2]};b={'rat':[-2,3]}
+        self.assertEqual(PRODUCTS.sum_products([[],[[a,b]],[[a,b],[a,{'rat':[2,3]}]]],allow_native=False),
+                         [{'rat':[0,1]},{'rat':[-1,1]},{'rat':[0,1]}])
+        with self.assertRaises(ValueError):
+            PRODUCTS.sum_products([[[{'rat':[True,1]},a]]])
+
     def test_scalar_transparency_never_reads_f_but_checks_all_nr(self):
         parent = _v4(1)
         expected = FUSION.braiding_transparency(parent)
@@ -1096,7 +1122,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
         original = CI.canonical_bytes(spec)
         with patch("subprocess.Popen", side_effect=AssertionError("optional query launched a process")):
             with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
-                FUSION.braiding_transparency(spec)
+                FUSION.braiding_transparency(spec, allow_native=False)
             view = SUBCATEGORY_MATH.subcategory_structure(spec)
         self.assertEqual(view["subcategories"], [
             {"simple_labels": ["1"], "rank": 1}, {"simple_labels": ["1", "tau"], "rank": 2}])

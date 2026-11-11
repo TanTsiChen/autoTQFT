@@ -1,0 +1,1143 @@
+{
+  "quality": [
+    {
+      "label": "strip16",
+      "number_found_entropy_minima": 2,
+      "number_found_entropy_maxima": 1,
+      "stationary_point_count": 4,
+      "unresolved_optimization_count": 0,
+      "gram_defect": 8.01023610189035e-16,
+      "maximum_block_direct_purity_error": 7.790820618110712e-17,
+      "maximum_stationarity_residual": 4.193516323956989e-18,
+      "global_minimum_certificate_margin": 0.009293905708130303,
+      "global_maximum_certificate_margin": 0.00021462578219223196,
+      "quadratic_tensor_error": 1.3877787807814457e-16,
+      "empirical_two_preparation_uniform_S2_difference_bound": 6.481285221659255e-07,
+      "cut_counts": [
+        0,
+        0,
+        8
+      ],
+      "minimum_Gram": [
+        [
+          {
+            "real": 0.9999999999999999,
+            "imag": 2.684551103354574e-18
+          },
+          {
+            "real": 0.0042473734543097,
+            "imag": 6.187924059018028e-10
+          }
+        ],
+        [
+          {
+            "real": 0.0042473734543097,
+            "imag": -6.187924076162655e-10
+          },
+          {
+            "real": 0.9999999999999994,
+            "imag": -3.660319409207226e-18
+          }
+        ]
+      ],
+      "eigenray_S2": [
+        2.474627235111661,
+        2.785442040091118
+      ],
+      "minimum_splitting": 0.3509357695639532,
+      "global_maximum": 2.9373207925697455
+    },
+    {
+      "label": "strip8",
+      "number_found_entropy_minima": 2,
+      "number_found_entropy_maxima": 1,
+      "stationary_point_count": 4,
+      "unresolved_optimization_count": 0,
+      "gram_defect": 3.4636449199889036e-16,
+      "maximum_block_direct_purity_error": 2.305045436800919e-18,
+      "maximum_stationarity_residual": 9.813077866773595e-18,
+      "global_minimum_certificate_margin": 0.009363984435803538,
+      "global_maximum_certificate_margin": 0.00016875710967766046,
+      "quadratic_tensor_error": 9.71445146547012e-17,
+      "empirical_two_preparation_uniform_S2_difference_bound": 5.350993942966991e-07,
+      "cut_counts": [
+        0,
+        0,
+        8
+      ],
+      "minimum_Gram": [
+        [
+          {
+            "real": 1.0000000000000002,
+            "imag": -1.3136851093119863e-18
+          },
+          {
+            "real": -0.003900748173675528,
+            "imag": 6.4881396536617e-10
+          }
+        ],
+        [
+          {
+            "real": -0.003900748173675528,
+            "imag": -6.488139675999046e-10
+          },
+          {
+            "real": 1.0000000000000002,
+            "imag": 9.148275496470222e-18
+          }
+        ]
+      ],
+      "eigenray_S2": [
+        2.382241008167077,
+        2.645516296759138
+      ],
+      "minimum_splitting": 0.3413837418619532,
+      "global_maximum": 2.7456843491705567
+    },
+    {
+      "label": "termination16",
+      "number_found_entropy_minima": 2,
+      "number_found_entropy_maxima": 1,
+      "stationary_point_count": 4,
+      "unresolved_optimization_count": 0,
+      "gram_defect": 6.644472703446391e-16,
+      "maximum_block_direct_purity_error": 7.873913309037921e-18,
+      "maximum_stationarity_residual": 2.491306920542244e-18,
+      "global_minimum_certificate_margin": 6.684758546229158e-05,
+      "global_maximum_certificate_margin": 0.00012065579426456027,
+      "quadratic_tensor_error": 4.85722573273506e-17,
+      "empirical_two_preparation_uniform_S2_difference_bound": 1.7726574752206135e-06,
+      "cut_counts": [
+        8,
+        8,
+        0
+      ],
+      "minimum_Gram": [
+        [
+          {
+            "real": 0.9999999999999996,
+            "imag": -5.485514162592759e-18
+          },
+          {
+            "real": 0.007956177559861388,
+            "imag": -6.140080525679697e-10
+          }
+        ],
+        [
+          {
+            "real": 0.007956177559861444,
+            "imag": 6.140080569785064e-10
+          },
+          {
+            "real": 0.9999999999999997,
+            "imag": 2.9835859795559585e-19
+          }
+        ]
+      ],
+      "eigenray_S2": [
+        3.6608548908421827,
+        3.671117200168847
+      ],
+      "minimum_splitting": 0.007382571483059319,
+      "global_maximum": 3.943466315045243
+    },
+    {
+      "label": "diagonal16",
+      "number_found_entropy_minima": 2,
+      "number_found_entropy_maxima": 1,
+      "stationary_point_count": 4,
+      "unresolved_optimization_count": 0,
+      "gram_defect": 9.020516840403294e-16,
+      "maximum_block_direct_purity_error": 8.778858033695853e-19,
+      "maximum_stationarity_residual": 2.42434975903054e-19,
+      "global_minimum_certificate_margin": 5.991893250328027e-05,
+      "global_maximum_certificate_margin": 0.00011000688559925469,
+      "quadratic_tensor_error": 1.3877787807814457e-17,
+      "empirical_two_preparation_uniform_S2_difference_bound": 5.14071237401657e-06,
+      "cut_counts": [
+        0,
+        8,
+        8
+      ],
+      "minimum_Gram": [
+        [
+          {
+            "real": 0.9999999999999996,
+            "imag": -2.2449700920616908e-17
+          },
+          {
+            "real": 0.10947663262811769,
+            "imag": 2.566656833624373e-09
+          }
+        ],
+        [
+          {
+            "real": 0.10947663262811763,
+            "imag": -2.5666568371307994e-09
+          },
+          {
+            "real": 1.0,
+            "imag": -9.764480557300479e-19
+          }
+        ]
+      ],
+      "eigenray_S2": [
+        4.878863953428976,
+        4.9392178382352965
+      ],
+      "minimum_splitting": 0.027811219038347268,
+      "global_maximum": 5.008176476003202
+    },
+    {
+      "label": "rotated16",
+      "number_found_entropy_minima": 2,
+      "number_found_entropy_maxima": 1,
+      "stationary_point_count": 4,
+      "unresolved_optimization_count": 0,
+      "gram_defect": 9.698464556971282e-16,
+      "maximum_block_direct_purity_error": 3.452124234241339e-17,
+      "maximum_stationarity_residual": 3.469446951953614e-18,
+      "global_minimum_certificate_margin": 0.009293905730566439,
+      "global_maximum_certificate_margin": 0.0002146257955186853,
+      "quadratic_tensor_error": 2.636779683484747e-16,
+      "empirical_two_preparation_uniform_S2_difference_bound": 6.481285221659255e-07,
+      "cut_counts": [
+        8,
+        0,
+        0
+      ],
+      "minimum_Gram": [
+        [
+          {
+            "real": 0.9999999999999993,
+            "imag": -8.610417877191261e-18
+          },
+          {
+            "real": 0.004247373695035639,
+            "imag": 3.5920133680849223e-10
+          }
+        ],
+        [
+          {
+            "real": 0.004247373695035639,
+            "imag": -3.592013445780808e-10
+          },
+          {
+            "real": 0.9999999999999996,
+            "imag": 1.8132451314098e-17
+          }
+        ]
+      ],
+      "eigenray_S2": [
+        2.4746272346076252,
+        2.7854420406255405
+      ],
+      "minimum_splitting": 0.3509357702691793,
+      "global_maximum": 2.9373207926949236
+    }
+  ],
+  "minima_and_local_action": [
+    {
+      "cut": "strip16",
+      "minimum_index": 0,
+      "coefficients": [
+        {
+          "real": 0.8914187054873748,
+          "imag": 0.0
+        },
+        {
+          "real": 0.44957595748407236,
+          "imag": 0.05704515719579195
+        }
+      ],
+      "bloch_vector": [
+        0.8015208360773977,
+        0.10170224036359332,
+        0.589254616985574
+      ],
+      "S2_nats": 2.0746231344772443,
+      "minimum_energy": -0.7554693079154238,
+      "nematic_x": -0.004425017352880132,
+      "nematic_y": -0.007664354788243222,
+      "nematic_angle_degrees": -120.0000002956033,
+      "nematic_magnitude": 0.008850034626675598,
+      "D1_bond_expectations": [
+        -0.28397513786664635,
+        -0.2839751378139232,
+        -0.2751251032136092
+      ],
+      "geometry_anisotropy_weights": [
+        -0.408248290463863,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "geometry_anisotropy_expectation": 0.007226023013772541,
+      "geometry_anisotropy_fraction_of_available_half_width": 0.807947391911134,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.09602630404443305,
+        0.9039736959555669
+      ],
+      "crossing_D1_mean_energy": -0.2751251032136092,
+      "entropy_tangent_curvatures": [
+        0.9748180501468224,
+        0.9747709920821823
+      ]
+    },
+    {
+      "cut": "strip16",
+      "minimum_index": 1,
+      "coefficients": [
+        {
+          "real": 0.4569627393343425,
+          "imag": 0.0
+        },
+        {
+          "real": -0.8824107049556814,
+          "imag": -0.11196607807577766
+        }
+      ],
+      "bloch_vector": [
+        -0.806457625908993,
+        -0.10232865150006046,
+        -0.5823701097201075
+      ],
+      "S2_nats": 2.4255589040411976,
+      "minimum_energy": -0.7518511506957308,
+      "nematic_x": 0.004452272236830333,
+      "nematic_y": 0.007711561661587894,
+      "nematic_angle_degrees": 59.99999980139907,
+      "nematic_magnitude": 0.00890454442020042,
+      "D1_bond_expectations": [
+        -0.27207424632106325,
+        -0.2720742463567036,
+        -0.28097879075908394
+      ],
+      "geometry_anisotropy_weights": [
+        -0.408248290463863,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "geometry_anisotropy_expectation": -0.007270530073812831,
+      "geometry_anisotropy_fraction_of_available_half_width": -0.8129237646210513,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.9064618823105255,
+        0.09353811768947466
+      ],
+      "crossing_D1_mean_energy": -0.28097879075908394,
+      "entropy_tangent_curvatures": [
+        0.9642240727233736,
+        0.9641420633153601
+      ]
+    },
+    {
+      "cut": "strip8",
+      "minimum_index": 0,
+      "coefficients": [
+        {
+          "real": 0.8895101885138179,
+          "imag": 0.0
+        },
+        {
+          "real": 0.45328094840158206,
+          "imag": 0.057515270548567046
+        }
+      ],
+      "bloch_vector": [
+        0.8063960437248265,
+        0.10232083829615818,
+        0.5824567509397751
+      ],
+      "S2_nats": 2.0440133104218368,
+      "minimum_energy": -0.7554483150603301,
+      "nematic_x": -0.004451932289680335,
+      "nematic_y": -0.007710972813803049,
+      "nematic_angle_degrees": -120.00000033390788,
+      "nematic_magnitude": 0.008903864489484782,
+      "D1_bond_expectations": [
+        -0.28395836903416743,
+        -0.2839583689742501,
+        -0.27505450451472396
+      ],
+      "geometry_anisotropy_weights": [
+        -0.408248290463863,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "geometry_anisotropy_expectation": 0.007269974912708047,
+      "geometry_anisotropy_fraction_of_available_half_width": 0.8128616887670114,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.09356915561649448,
+        0.9064308443835061
+      ],
+      "crossing_D1_mean_energy": -0.27505450451472396,
+      "entropy_tangent_curvatures": [
+        0.8282997476082145,
+        0.8282561928220308
+      ]
+    },
+    {
+      "cut": "strip8",
+      "minimum_index": 1,
+      "coefficients": [
+        {
+          "real": 0.45344210485144154,
+          "imag": 0.0
+        },
+        {
+          "real": -0.8841962838084868,
+          "imag": -0.11219264346273441
+        }
+      ],
+      "bloch_vector": [
+        -0.8018636480638857,
+        -0.10174573680117922,
+        -0.5887805150957885
+      ],
+      "S2_nats": 2.38539705228379,
+      "minimum_energy": -0.7518313543787343,
+      "nematic_x": 0.004426909916146748,
+      "nematic_y": 0.007667632823016387,
+      "nematic_angle_degrees": 59.99999976612616,
+      "nematic_magnitude": 0.008853819769696956,
+      "D1_bond_expectations": [
+        -0.2720584209118688,
+        -0.2720584209535999,
+        -0.28091224070243137
+      ],
+      "geometry_anisotropy_weights": [
+        -0.408248290463863,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "geometry_anisotropy_expectation": -0.007229113570107999,
+      "geometry_anisotropy_fraction_of_available_half_width": -0.8082929523269853,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.9041464761634929,
+        0.09585352383650728
+      ],
+      "crossing_D1_mean_energy": -0.28091224070243137,
+      "entropy_tangent_curvatures": [
+        0.7584175392646362,
+        0.7583686449635444
+      ]
+    },
+    {
+      "cut": "termination16",
+      "minimum_index": 0,
+      "coefficients": [
+        {
+          "real": 0.4516291832838067,
+          "imag": 0.0
+        },
+        {
+          "real": -0.885108972053854,
+          "imag": -0.11230845202464372
+        }
+      ],
+      "bloch_vector": [
+        -0.7994820843317035,
+        -0.10144354892751686,
+        -0.5920621616128035
+      ],
+      "S2_nats": 3.3145417836494664,
+      "minimum_energy": -0.7518212201499426,
+      "nematic_x": 0.004413761829464454,
+      "nematic_y": 0.007644859682826738,
+      "nematic_angle_degrees": 59.99999981075452,
+      "nematic_magnitude": 0.008827523608427628,
+      "D1_bond_expectations": [
+        -0.2720504291443474,
+        -0.27205042917801503,
+        -0.2808779527696089
+      ],
+      "geometry_anisotropy_weights": [
+        0.4082482904638631,
+        0.4082482904638631,
+        -0.816496580927726
+      ],
+      "geometry_anisotropy_expectation": 0.007207642844339987,
+      "geometry_anisotropy_fraction_of_available_half_width": 0.8058922933636589,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.0970538533181708,
+        0.9029461466818293
+      ],
+      "crossing_D1_mean_energy": -0.2720504291611812,
+      "entropy_tangent_curvatures": [
+        0.9160281395211723,
+        0.9153554569513442
+      ]
+    },
+    {
+      "cut": "termination16",
+      "minimum_index": 1,
+      "coefficients": [
+        {
+          "real": 0.8957707419323236,
+          "imag": 0.0
+        },
+        {
+          "real": 0.4409805774865631,
+          "imag": 0.055954518831206626
+        }
+      ],
+      "bloch_vector": [
+        0.7900349981457664,
+        0.10024484169579227,
+        0.604810444203971
+      ],
+      "S2_nats": 3.3219243551325257,
+      "minimum_energy": -0.7555173467006043,
+      "nematic_x": -0.004361606606931964,
+      "nematic_y": -0.007554524159164107,
+      "nematic_angle_degrees": -120.00000028463329,
+      "nematic_magnitude": 0.008723213138805376,
+      "D1_bond_expectations": [
+        -0.28401229716909354,
+        -0.2840122971190545,
+        -0.27528908400526875
+      ],
+      "geometry_anisotropy_weights": [
+        0.4082482904638631,
+        0.4082482904638631,
+        -0.816496580927726
+      ],
+      "geometry_anisotropy_expectation": -0.007122473702538422,
+      "geometry_anisotropy_fraction_of_available_half_width": -0.7963694608785473,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.8981847304392735,
+        0.10181526956072652
+      ],
+      "crossing_D1_mean_energy": -0.28401229714407406,
+      "entropy_tangent_curvatures": [
+        0.9154054482032364,
+        0.9147268429669373
+      ]
+    },
+    {
+      "cut": "diagonal16",
+      "minimum_index": 0,
+      "coefficients": [
+        {
+          "real": 0.5451085629005965,
+          "imag": 0.0
+        },
+        {
+          "real": 0.5072411679371093,
+          "imag": -0.6675050952631327
+        }
+      ],
+      "bloch_vector": [
+        0.5530030081964356,
+        -0.727725486415424,
+        -0.40571330930489274
+      ],
+      "S2_nats": 4.751604026638667,
+      "minimum_energy": -0.7523966940452873,
+      "nematic_x": -0.010011710045243417,
+      "nematic_y": -1.610981920779909e-11,
+      "nematic_angle_degrees": -179.99999990780552,
+      "nematic_magnitude": 0.010011710045243417,
+      "D1_bond_expectations": [
+        -0.28261896852567386,
+        -0.2726072584897315,
+        -0.27260725847112954
+      ],
+      "geometry_anisotropy_weights": [
+        -0.816496580927726,
+        0.4082482904638631,
+        0.4082482904638631
+      ],
+      "geometry_anisotropy_expectation": 0.008174527021180896,
+      "geometry_anisotropy_fraction_of_available_half_width": 0.9140003921010457,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.042999803949477604,
+        0.9570001960505223
+      ],
+      "crossing_D1_mean_energy": -0.27260725848043055,
+      "entropy_tangent_curvatures": [
+        0.3712556167413312,
+        0.3551728132299531
+      ]
+    },
+    {
+      "cut": "diagonal16",
+      "minimum_index": 1,
+      "coefficients": [
+        {
+          "real": 0.8930030109818846,
+          "imag": 0.0
+        },
+        {
+          "real": -0.27229680152349345,
+          "imag": 0.3583295609594097
+        }
+      ],
+      "bloch_vector": [
+        -0.4863237272824326,
+        0.6399787537211393,
+        0.5949087552454237
+      ],
+      "S2_nats": 4.779415245677014,
+      "minimum_energy": -0.7554867687633384,
+      "nematic_x": 0.00880453109248412,
+      "nematic_y": -4.3669454337369475e-11,
+      "nematic_angle_degrees": -2.8418042947300217e-07,
+      "nematic_magnitude": 0.00880453109248412,
+      "D1_bond_expectations": [
+        -0.2751843107405489,
+        -0.2839888418582455,
+        -0.28398884180782047
+      ],
+      "geometry_anisotropy_weights": [
+        -0.816496580927726,
+        0.4082482904638631,
+        0.4082482904638631
+      ],
+      "geometry_anisotropy_expectation": -0.007188869533685157,
+      "geometry_anisotropy_fraction_of_available_half_width": -0.8037932450628928,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.9018966225314462,
+        0.09810337746855363
+      ],
+      "crossing_D1_mean_energy": -0.283988841833033,
+      "entropy_tangent_curvatures": [
+        0.35318194395216496,
+        0.3359613811259436
+      ]
+    },
+    {
+      "cut": "rotated16",
+      "minimum_index": 0,
+      "coefficients": [
+        {
+          "real": 0.8914187054046687,
+          "imag": 0.0
+        },
+        {
+          "real": -0.27419053411299615,
+          "imag": 0.3608216216601969
+        }
+      ],
+      "bloch_vector": [
+        -0.4888371419064434,
+        0.6432862857246918,
+        0.5892546166906711
+      ],
+      "S2_nats": 2.0746231337423753,
+      "minimum_energy": -0.7554693079145129,
+      "nematic_x": 0.008850034591118577,
+      "nematic_y": -3.528280792530761e-11,
+      "nematic_angle_degrees": -2.2842351209786053e-07,
+      "nematic_magnitude": 0.008850034591118577,
+      "D1_bond_expectations": [
+        -0.2751251031969365,
+        -0.2839751378084257,
+        -0.2839751377676846
+      ],
+      "geometry_anisotropy_weights": [
+        0.8164965809277261,
+        -0.408248290463863,
+        -0.408248290463863
+      ],
+      "geometry_anisotropy_expectation": 0.007226022984740386,
+      "geometry_anisotropy_fraction_of_available_half_width": 0.8079474020940887,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.09602629895295593,
+        0.9039737010470439
+      ],
+      "crossing_D1_mean_energy": -0.2751251031969365,
+      "entropy_tangent_curvatures": [
+        0.9748180501353235,
+        0.9747709920847308
+      ]
+    },
+    {
+      "cut": "rotated16",
+      "minimum_index": 1,
+      "coefficients": [
+        {
+          "real": 0.4569627397107993,
+          "imag": 0.0
+        },
+        {
+          "real": 0.5381708207496504,
+          "imag": -0.7082070475571732
+        }
+      ],
+      "bloch_vector": [
+        0.49184802536433925,
+        -0.6472484654684443,
+        -0.5823701090320007
+      ],
+      "S2_nats": 2.4255589040115546,
+      "minimum_energy": -0.751851150697856,
+      "nematic_x": -0.008904544457792742,
+      "nematic_y": 3.156946795992989e-11,
+      "nematic_angle_degrees": 179.99999979686808,
+      "nematic_magnitude": 0.008904544457792742,
+      "D1_bond_expectations": [
+        -0.28097879082677,
+        -0.27207424635075084,
+        -0.2720742463872041
+      ],
+      "geometry_anisotropy_weights": [
+        0.8164965809277261,
+        -0.408248290463863,
+        -0.408248290463863
+      ],
+      "geometry_anisotropy_expectation": -0.00727053010450662,
+      "geometry_anisotropy_fraction_of_available_half_width": -0.8129237749654199,
+      "geometry_anisotropy_eigenvector_overlap_abs_squared": [
+        0.9064618874827098,
+        0.09353811251729029
+      ],
+      "crossing_D1_mean_energy": -0.28097879082677,
+      "entropy_tangent_curvatures": [
+        0.9642240726809378,
+        0.9641420632910748
+      ]
+    }
+  ],
+  "local_algebra": {
+    "Nx": [
+      [
+        {
+          "real": 6.977979674117896e-11,
+          "imag": -3.266159044612582e-18
+        },
+        {
+          "real": -0.00662739717633729,
+          "imag": -0.008721337278492084
+        }
+      ],
+      [
+        {
+          "real": -0.006627397176337291,
+          "imag": 0.008721337278492084
+        },
+        {
+          "real": -1.1064461586524077e-10,
+          "imag": 3.482999479109683e-18
+        }
+      ]
+    ],
+    "Ny": [
+      [
+        {
+          "real": 5.1490259321898546e-11,
+          "imag": -3.957337929572091e-18
+        },
+        {
+          "real": -0.008721337435525807,
+          "imag": 0.00662739719975746
+        }
+      ],
+      [
+        {
+          "real": -0.008721337435525832,
+          "imag": -0.006627397199757456
+        },
+        {
+          "real": -6.392421249452884e-11,
+          "imag": 7.643625316022806e-18
+        }
+      ]
+    ],
+    "Nx_width": 0.021907452362895985,
+    "Ny_width": 0.021907452641296045,
+    "offdiagonal_relation_Ny_plus_i_Nx": {
+      "real": -1.5703372283071282e-10,
+      "imag": 2.3420169449617223e-11
+    },
+    "notes": "Within this two-ray frame Nx and Ny act approximately as orthogonal transverse Pauli components. Diagonal values are small by C3, but their coherent offdiagonal action is finite. Nematic extrema do not exhaust full-state response."
+  },
+  "selected_cross_comparisons": [
+    {
+      "bra_cut": "strip16",
+      "ket_cut": "strip16",
+      "raw_overlap": [
+        [
+          {
+            "real": 0.9999999999999999,
+            "imag": 9.935465160367778e-19
+          },
+          {
+            "real": 0.004247373454309422,
+            "imag": 6.187923863927424e-10
+          }
+        ],
+        [
+          {
+            "real": 0.004247373454309422,
+            "imag": -6.187923926870419e-10
+          },
+          {
+            "real": 0.9999999999999998,
+            "imag": -1.4984689183064058e-18
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.9999999999999999,
+          0.004247373454309467
+        ],
+        [
+          0.004247373454309467,
+          0.9999999999999998
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          0.9999999999999998,
+          1.8040181260372736e-05
+        ],
+        [
+          1.8040181260372736e-05,
+          0.9999999999999996
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        2.0746231344772443,
+        2.425558904041198
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 0.0
+    },
+    {
+      "bra_cut": "strip16",
+      "ket_cut": "strip8",
+      "raw_overlap": [
+        [
+          {
+            "real": 0.9999912047993492,
+            "imag": -1.2859841161092357e-10
+          },
+          {
+            "real": 0.0002933362405402318,
+            "imag": 8.943623218734443e-10
+          }
+        ],
+        [
+          {
+            "real": 5.329191427133617e-05,
+            "imag": -3.7148380560167255e-10
+          },
+          {
+            "real": 0.9999921827545617,
+            "imag": -5.384205971752277e-10
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.9999912047993492,
+          0.00029333624054159516
+        ],
+        [
+          5.3291914272630926e-05,
+          0.9999921827545617
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          0.999982409676054,
+          8.604615001507658e-08
+        ],
+        [
+          2.840028126841444e-09,
+          0.9999843655702327
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        2.07465742847949,
+        2.425589052998491
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 3.4294002245527366e-05
+    },
+    {
+      "bra_cut": "strip16",
+      "ket_cut": "termination16",
+      "raw_overlap": [
+        [
+          {
+            "real": -0.0017396649658450447,
+            "imag": 5.936848114173552e-10
+          },
+          {
+            "real": 0.9999529948647189,
+            "imag": 1.6088174954527125e-11
+          }
+        ],
+        [
+          {
+            "real": 0.9999820776573008,
+            "imag": 5.2994063960932146e-11
+          },
+          {
+            "real": 0.013942861773121873,
+            "imag": -6.385390383529129e-10
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.001739664965845146,
+          0.9999529948647189
+        ],
+        [
+          0.9999820776573008,
+          0.013942861773121885
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          3.026434193388993e-06,
+          0.9999059919389205
+        ],
+        [
+          0.9999641556358121,
+          0.00019440339442438356
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        2.4256280265789862,
+        2.0748063988066634
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 0.3510048921017419
+    },
+    {
+      "bra_cut": "strip16",
+      "ket_cut": "diagonal16",
+      "raw_overlap": [
+        [
+          {
+            "real": 0.6758854701533203,
+            "imag": -0.3290298944895693
+          },
+          {
+            "real": 0.694062458913853,
+            "imag": 0.176629569309993
+          }
+        ],
+        [
+          {
+            "real": -0.12376280683205315,
+            "imag": 0.6458074458851452
+          },
+          {
+            "real": 0.6082259591223805,
+            "imag": -0.3466818454318165
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.7517192562600695,
+          0.7161848236511142
+        ],
+        [
+          0.6575594950387704,
+          0.7000907936134781
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          0.5650818402321921,
+          0.5129207016281776
+        ],
+        [
+          0.43238448951564273,
+          0.49012711930234965
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        2.8438498269290298,
+        2.884933871231746
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 0.7692266924517854
+    },
+    {
+      "bra_cut": "strip16",
+      "ket_cut": "rotated16",
+      "raw_overlap": [
+        [
+          {
+            "real": 0.6919409626393881,
+            "imag": 0.17785796815891275
+          },
+          {
+            "real": 0.6088940135624112,
+            "imag": -0.3490929005703363
+          }
+        ],
+        [
+          {
+            "real": 0.60889401415218,
+            "imag": -0.3490929002825614
+          },
+          {
+            "real": -0.18677758243170126,
+            "imag": 0.6851863562236676
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.7144338686092225,
+          0.7018673471395807
+        ],
+        [
+          0.7018673475080925,
+          0.710187445717043
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          0.5104157526159399,
+          0.4926177729807526
+        ],
+        [
+          0.49261777349804553,
+          0.5043662080540978
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        2.886818427802183,
+        2.908339829873576
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 0.8121952933249386
+    },
+    {
+      "bra_cut": "diagonal16",
+      "ket_cut": "rotated16",
+      "raw_overlap": [
+        [
+          {
+            "real": 0.10598897174578531,
+            "imag": 2.1945353303312786e-09
+          },
+          {
+            "real": 0.9948085107552711,
+            "imag": -4.971858695554581e-09
+          }
+        ],
+        [
+          {
+            "real": 0.9999938466930902,
+            "imag": 2.0934430883126766e-10
+          },
+          {
+            "real": 0.007755388885350045,
+            "imag": -5.417260363366476e-11
+          }
+        ]
+      ],
+      "abs_overlap": [
+        [
+          0.10598897174578534,
+          0.9948085107552711
+        ],
+        [
+          0.9999938466930902,
+          0.007755388885350045
+        ]
+      ],
+      "abs_squared_overlap": [
+        [
+          0.011233662131728883,
+          0.9896439730711203
+        ],
+        [
+          0.9999876934240436,
+          6.0146056763011016e-05
+        ]
+      ],
+      "ket_minima_S2_on_bra_cut": [
+        4.779423521607838,
+        4.759066999315416
+      ],
+      "ket_global_minimum_excess_over_bra_global_minimum": 0.027819494969171465
+    }
+  ],
+  "C3_control": {
+    "projected_action": [
+      [
+        {
+          "real": 0.9999999999999993,
+          "imag": 4.791908252215828e-19
+        },
+        {
+          "real": -4.3937173777736094e-13,
+          "imag": 8.054848021216143e-13
+        }
+      ],
+      [
+        {
+          "real": -9.17261275615311e-13,
+          "imag": -2.2128728970755018e-14
+        },
+        {
+          "real": -0.49999999999999983,
+          "imag": 0.8660254037844379
+        }
+      ]
+    ],
+    "source": "data/03-charge32/N8_k00_symmetry_order.json",
+    "predicted_vs_direct_rotated_tensor_error": 4.394771352389526e-11,
+    "direct_minima_bra_transport_of_original_minima": [
+      [
+        {
+          "real": 0.9999999999999991,
+          "imag": 1.3067571757686917e-11
+        },
+        {
+          "real": 0.004247373272347144,
+          "imag": 5.93887410782112e-10
+        }
+      ],
+      [
+        {
+          "real": 0.004247373876997973,
+          "imag": -3.841061312044373e-10
+        },
+        {
+          "real": 0.9999999999999991,
+          "imag": -4.6209274401057626e-10
+        }
+      ]
+    ],
+    "symmetry_leakage": 8.631584327536985e-09
+  },
+  "independent_state_check": {
+    "tensor_max_difference": 8.352361274591784e-12,
+    "raw_minimum_overlap": [
+      [
+        {
+          "real": 1.0000000000000009,
+          "imag": -4.466450456618827e-09
+        },
+        {
+          "real": 0.10947663248134382,
+          "imag": 8.547421156432593e-10
+        }
+      ],
+      [
+        {
+          "real": 0.10947663242083494,
+          "imag": -1.704874523158558e-10
+        },
+        {
+          "real": 1.0000000000000016,
+          "imag": 9.197977387692323e-10
+        }
+      ]
+    ],
+    "global_minimum_S2_difference": -3.0876634582455154e-11,
+    "global_maximum_S2_difference": 3.928706249212155e-10,
+    "same_label_minimum_coefficient_distance": [
+      2.9106858318539544e-09,
+      1.828638285960093e-09
+    ]
+  },
+  "scope": "Complete finite-size Renyi-2 records. All raw Grams and cross-overlaps are unfitted. Empirical preparation comparison bounds differences between retained searches, not unknown spectral-index or common-method errors."
+}

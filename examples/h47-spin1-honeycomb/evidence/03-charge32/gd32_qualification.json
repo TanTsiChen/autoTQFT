@@ -1,0 +1,100 @@
+[
+  {
+    "k": [
+      0,
+      0
+    ],
+    "hopping_energies": [
+      -16.775438620787334
+    ],
+    "physical_energies": [
+      -0.6754386207873324
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 32,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 72023,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 254,
+      "matvecs": 245,
+      "reason": 1,
+      "elapsed_seconds": 242.6833644080907,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.938816786708902e-09
+      ],
+      "gram_defect": 1.1102230246251565e-15,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "energy_difference": [
+      -3.552713678800501e-14
+    ],
+    "previous_overlap": [
+      {
+        "real": 0.6183308686855415,
+        "imag": 0.7859178944588207
+      }
+    ],
+    "workspace_forecast_bytes": 2455438336,
+    "qualification_scope": "Independent cold GD(ncv32,nev1) against accepted GD(ncv64,nev2) at unchanged 32-site geometry; no inference from residuals alone."
+  },
+  {
+    "k": [
+      0,
+      2
+    ],
+    "hopping_energies": [
+      -16.787104938780097
+    ],
+    "physical_energies": [
+      -0.6871049387800952
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 32,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 72025,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 220,
+      "matvecs": 212,
+      "reason": 1,
+      "elapsed_seconds": 205.7009852323681,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.959742606162726e-09
+      ],
+      "gram_defect": 1.3322676295501878e-15,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "energy_difference": [
+      -3.552713678800501e-14
+    ],
+    "previous_overlap": [
+      {
+        "real": -0.999886950346449,
+        "imag": -0.015036173944189823
+      }
+    ],
+    "workspace_forecast_bytes": 2455438336,
+    "qualification_scope": "Independent cold GD(ncv32,nev1) against accepted GD(ncv64,nev2) at unchanged 32-site geometry; no inference from residuals alone."
+  }
+]

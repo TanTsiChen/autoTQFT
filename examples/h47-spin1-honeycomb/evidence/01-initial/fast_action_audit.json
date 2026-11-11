@@ -1,0 +1,149 @@
+{
+  "scope": "No eigensolve; native action and physical orbit coordinates retained. Tiny folded coefficient roundoff, if any, bounded explicitly.",
+  "checks": [
+    {
+      "L": [
+        2,
+        2
+      ],
+      "N": 4,
+      "k": [
+        0,
+        0
+      ],
+      "dimension": 74,
+      "native_fast_error": 1.944236560650413e-15,
+      "Hermitian_bilinear_error": 1.986996825864056e-16,
+      "native_seconds_per_action": 0.0021974217146635056,
+      "fast_seconds_per_action": 0.00012075938284397125,
+      "ratio": 18.196695469226714,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        2,
+        2
+      ],
+      "N": 4,
+      "k": [
+        0,
+        1
+      ],
+      "dimension": 64,
+      "native_fast_error": 1.7928067615458008e-15,
+      "Hermitian_bilinear_error": 3.1401849173675503e-16,
+      "native_seconds_per_action": 0.0022052282467484472,
+      "fast_seconds_per_action": 8.64194706082344e-05,
+      "ratio": 25.517724550123823,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        2,
+        2
+      ],
+      "N": 4,
+      "k": [
+        1,
+        0
+      ],
+      "dimension": 64,
+      "native_fast_error": 1.685565737062797e-15,
+      "Hermitian_bilinear_error": 7.850462293418876e-17,
+      "native_seconds_per_action": 0.0021730685606598855,
+      "fast_seconds_per_action": 8.416250348091126e-05,
+      "ratio": 25.81991350997247,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        2,
+        2
+      ],
+      "N": 4,
+      "k": [
+        1,
+        1
+      ],
+      "dimension": 64,
+      "native_fast_error": 1.8389648541891146e-15,
+      "Hermitian_bilinear_error": 3.775166431889533e-16,
+      "native_seconds_per_action": 0.002155943959951401,
+      "fast_seconds_per_action": 8.301474153995513e-05,
+      "ratio": 25.970615820248522,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        3,
+        2
+      ],
+      "N": 6,
+      "k": [
+        0,
+        0
+      ],
+      "dimension": 1358,
+      "native_fast_error": 3.066221471862656e-15,
+      "Hermitian_bilinear_error": 1.1961103914161084e-16,
+      "native_seconds_per_action": 0.0032507380470633506,
+      "fast_seconds_per_action": 0.001000170037150383,
+      "ratio": 3.2501853948006025,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        3,
+        2
+      ],
+      "N": 6,
+      "k": [
+        1,
+        1
+      ],
+      "dimension": 1336,
+      "native_fast_error": 3.1198910272485937e-15,
+      "Hermitian_bilinear_error": 2.8609792490763984e-17,
+      "native_seconds_per_action": 0.0033360138535499574,
+      "fast_seconds_per_action": 0.002098224312067032,
+      "ratio": 1.5899224093269306,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        3,
+        3
+      ],
+      "N": 6,
+      "k": [
+        0,
+        0
+      ],
+      "dimension": 8972,
+      "native_fast_error": 3.753678349112633e-15,
+      "Hermitian_bilinear_error": 1.8683543625880677e-17,
+      "native_seconds_per_action": 0.03961493670940399,
+      "fast_seconds_per_action": 0.008231685683131217,
+      "ratio": 4.812493848080825,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    },
+    {
+      "L": [
+        3,
+        3
+      ],
+      "N": 6,
+      "k": [
+        1,
+        2
+      ],
+      "dimension": 8951,
+      "native_fast_error": 3.755042892408588e-15,
+      "Hermitian_bilinear_error": 1.068792401855795e-16,
+      "native_seconds_per_action": 0.03830385934561491,
+      "fast_seconds_per_action": 0.008186819404363633,
+      "ratio": 4.678722890259272,
+      "coefficient_entry_roundoff_bound_if_thresholded": 0.0
+    }
+  ]
+}

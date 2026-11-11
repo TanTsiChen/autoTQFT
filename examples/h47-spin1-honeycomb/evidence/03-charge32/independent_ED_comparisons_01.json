@@ -1,0 +1,206 @@
+{
+  "results": [
+    {
+      "label": "N7_k01",
+      "reference": "ed44/N7_gd2/k01.json",
+      "independent": "ed44/N7_independent_gd24/k01.json",
+      "returned_counts": [
+        2,
+        1
+      ],
+      "status": "compared",
+      "reference_energies": [
+        -0.6870539703755512,
+        -0.6815267054868706
+      ],
+      "independent_energies": [
+        -0.6870539703755654
+      ],
+      "energy_differences": [
+        -1.4210854715202004e-14
+      ],
+      "cross_gram": [
+        [
+          {
+            "real": -0.9999894203674757,
+            "imag": -0.004599907947168252
+          }
+        ],
+        [
+          {
+            "real": 2.8494363986386606e-12,
+            "imag": -1.6395435356586496e-13
+          }
+        ]
+      ]
+    },
+    {
+      "label": "N7_k12",
+      "reference": "ed44/N7_gd2/k12.json",
+      "independent": "ed44/N7_independent_gd24/k12.json",
+      "returned_counts": [
+        2,
+        1
+      ],
+      "status": "compared",
+      "reference_energies": [
+        -0.6847888769308526,
+        -0.6756073134007181
+      ],
+      "independent_energies": [
+        -0.6847888769308383
+      ],
+      "energy_differences": [
+        1.4210854715202004e-14
+      ],
+      "cross_gram": [
+        [
+          {
+            "real": -0.9996511231877296,
+            "imag": -0.02641272249330717
+          }
+        ],
+        [
+          {
+            "real": -1.397478920778239e-12,
+            "imag": -7.454173996807034e-13
+          }
+        ]
+      ]
+    },
+    {
+      "label": "N8_k00",
+      "reference": "ed44/N8_gd3/k00.json",
+      "independent": "ed44/N8_independent_gd32_4/k00.json",
+      "returned_counts": [
+        3,
+        4
+      ],
+      "status": "compared",
+      "reference_energies": [
+        -0.7567377527844457,
+        -0.750561445410213,
+        -0.4972452820462614
+      ],
+      "independent_energies": [
+        -0.7567377527845878,
+        -0.7505614454103089,
+        -0.4972452820464639,
+        -0.4908525153300154
+      ],
+      "energy_differences": [
+        -1.4210854715202004e-13,
+        -9.592326932761353e-14,
+        -2.0250467969162855e-13
+      ],
+      "cross_gram": [
+        [
+          {
+            "real": 0.9999495505436891,
+            "imag": -0.010044718387152814
+          },
+          {
+            "real": 1.454963970484724e-12,
+            "imag": -4.283618273460965e-13
+          },
+          {
+            "real": 7.682435194727652e-11,
+            "imag": 2.1108641093739444e-10
+          },
+          {
+            "real": 3.7786508297332766e-11,
+            "imag": -1.0212888130675668e-10
+          }
+        ],
+        [
+          {
+            "real": -1.240656557523201e-12,
+            "imag": -8.72031776216059e-13
+          },
+          {
+            "real": 0.9439883987922413,
+            "imag": 0.32997864013548117
+          },
+          {
+            "real": -1.1260803091861157e-10,
+            "imag": -4.5425070822890934e-11
+          },
+          {
+            "real": 7.642650401429307e-12,
+            "imag": 1.2083777554960928e-11
+          }
+        ],
+        [
+          {
+            "real": -1.6120736169578098e-10,
+            "imag": 1.5643397601600162e-10
+          },
+          {
+            "real": 1.1115281438323077e-10,
+            "imag": 4.8877193958851706e-11
+          },
+          {
+            "real": 0.8954192172202522,
+            "imag": 0.44522401713371484
+          },
+          {
+            "real": -1.8870862988559778e-12,
+            "imag": -6.990662931340152e-13
+          }
+        ]
+      ],
+      "low_two_principal_cosines": [
+        1.0000000000000016,
+        1.0000000000000004
+      ],
+      "low_two_subspace_difference_norm": 1.1190697285601744e-08
+    },
+    {
+      "label": "N9_k00",
+      "reference": "ed44/N9_lobpcg1/k00.json",
+      "independent": "ed44/N9_independent_gd24/k00.json",
+      "returned_counts": [
+        1,
+        1
+      ],
+      "status": "compared",
+      "reference_energies": [
+        -0.33455507032509146
+      ],
+      "independent_energies": [
+        -0.33455507032513054
+      ],
+      "energy_differences": [
+        -3.907985046680551e-14
+      ],
+      "cross_gram": [
+        [
+          {
+            "real": 0.9999944572044102,
+            "imag": -0.0033294985290832136
+          }
+        ]
+      ]
+    },
+    {
+      "label": "N9_k01",
+      "reference": "ed44/N9_lobpcg1/k01.json",
+      "independent": "ed44/N9_independent_gd24/k01.json",
+      "status": "one_or_both_block_records_not_available"
+    },
+    {
+      "label": "N9_k02",
+      "reference": "ed44/N9_lobpcg1/k02.json",
+      "independent": "ed44/N9_independent_gd24/k02.json",
+      "status": "one_or_both_block_records_not_available"
+    },
+    {
+      "label": "N9_k12",
+      "reference": "ed44/N9_lobpcg1/k12.json",
+      "independent": "ed44/N9_independent_gd24/k12.json",
+      "status": "one_or_both_block_records_not_available"
+    }
+  ],
+  "coordinate_convention": "Both scans use the same deterministic full charge-sector and momentum-orbit coordinate construction, from instance_44.json, without an additional restriction.",
+  "scope": "Changed cold seed, requested count/workspace or algorithm checks. Agreement supports numerical search reliability, not a residual-only eigenvalue-index proof or a rigorous interval lower bound. Missing blocks remain unresolved."
+}

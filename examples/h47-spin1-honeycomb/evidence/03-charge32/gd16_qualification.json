@@ -1,0 +1,37 @@
+{
+  "reference": "ed44/N7_gd2/k02.json",
+  "new": "ed44/N7_gd16_qualification/k02.json",
+  "status": "compared",
+  "scope": "Native-workspace qualification by changed cold seed, restart dimension and requested block size on the same32-site Hamiltonian; no physical projection or residual-only index claim.",
+  "energy_differences": [
+    -1.5987211554602254e-13,
+    -1.1368683772161603e-13
+  ],
+  "cross_gram": [
+    [
+      {
+        "real": 0.99971320922557,
+        "imag": 0.023947845412911197
+      },
+      {
+        "real": 9.64471883434237e-13,
+        "imag": 2.1108505568467884e-13
+      }
+    ],
+    [
+      {
+        "real": -9.743419179114587e-13,
+        "imag": -1.6101323833256354e-13
+      },
+      {
+        "real": 0.9375339146810605,
+        "imag": 0.3478938901774722
+      }
+    ]
+  ],
+  "principal_cosines": [
+    1.0000000000000047,
+    1.0000000000000047
+  ],
+  "aligned_subspace_difference_norm": 1.4606324701562226e-08
+}

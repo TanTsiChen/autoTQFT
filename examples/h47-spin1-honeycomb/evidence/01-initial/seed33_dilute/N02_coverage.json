@@ -1,0 +1,596 @@
+{
+  "N": 2,
+  "physical_dimension": 171,
+  "sum_block_dimensions": 171,
+  "groups": [
+    {
+      "min": -4.817740365783778,
+      "max": -4.817740365783778,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.808982131185539,
+      "max": -4.808982131185539,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.801897076003953,
+      "max": -4.801897076003951,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.798400559273234,
+      "max": -4.798400559273232,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.795497888645142,
+      "max": -4.79549788864514,
+      "multiplicity": 4,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.787058753355707,
+      "max": -4.787058753355704,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.781097184875352,
+      "max": -4.7810971848753505,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.752391019498109,
+      "max": -4.752391019498109,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.412541909941791,
+      "max": -4.412541909941791,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.11631322052178,
+      "max": -4.11631322052178,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.076124450378174,
+      "max": -4.076124450378173,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": -3.895235782185323,
+      "max": -3.8952357821853223,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -3.7284100512633103,
+      "max": -3.7284100512633103,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -2.0963633535882,
+      "max": -2.0963633535882,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -2.085613799033256,
+      "max": -2.085613799033254,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -2.06932928599787,
+      "max": -2.069329285997869,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": -0.010237765684825735,
+      "max": -0.010237765684823793,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -0.01008320725950028,
+      "max": -0.010083207259498348,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": -8.333905553797065e-15,
+      "max": 7.399708905387854e-15,
+      "multiplicity": 36,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.023263518534493766,
+      "max": 0.023263518534494577,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.2783875099120996,
+      "max": 0.2783875099120996,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.9204531354165075,
+      "max": 0.9204531354165075,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.983902173838386,
+      "max": 0.983902173838386,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.0237642156425029,
+      "max": 1.0237642156425042,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.04529560848535,
+      "max": 1.0452956084853522,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.0578449472372409,
+      "max": 1.0578449472372453,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.1124611797497925,
+      "max": 1.112461179749796,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 2.354700316347042,
+      "max": 2.354700316347044,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 3.363745211813157,
+      "max": 3.3637452118131694,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 3.944576886183375,
+      "max": 3.944576886183375,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.27384190512722,
+      "max": 4.273841905127229,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.385609545609417,
+      "max": 4.385609545609419,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.4635164225132975,
+      "max": 4.463516422513303,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.677187904442429,
+      "max": 4.677187904442431,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.795497888645129,
+      "max": 4.795497888645138,
+      "multiplicity": 4,
+      "guarded_complete": true
+    },
+    {
+      "min": 5.6136923701687715,
+      "max": 5.613692370168773,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 5.671593805027215,
+      "max": 5.671593805027217,
+      "multiplicity": 6,
+      "guarded_complete": true
+    },
+    {
+      "min": 6.698859354748116,
+      "max": 6.698859354748123,
+      "multiplicity": 2,
+      "guarded_complete": true
+    },
+    {
+      "min": 7.042662725283391,
+      "max": 7.042662725283391,
+      "multiplicity": 1,
+      "guarded_complete": true
+    }
+  ],
+  "guard": null,
+  "blocks": [
+    {
+      "N": 2,
+      "momentum": [
+        0,
+        0
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.817740365783778,
+        -4.795497888645142,
+        -4.795497888645141,
+        -4.752391019498109,
+        -3.7284100512633103,
+        -2.0963633535882,
+        -8.333905553797065e-15,
+        -4.446210164674618e-16,
+        -3.0165322732047586e-17,
+        2.52741734274478e-16,
+        8.014352812080465e-16,
+        7.399708905387854e-15,
+        0.2783875099120996,
+        0.9204531354165075,
+        0.983902173838386,
+        3.944576886183375,
+        4.795497888645129,
+        4.795497888645138,
+        7.042662725283391
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 1.0585577637685518e-14,
+        "gram_error": 2.337255682695115e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.1071712056086977e-15,
+      "seconds": 0.11931204795837402,
+      "state_file": "seed33_dilute/N02_k00_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        0,
+        1
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003951,
+        -4.798400559273232,
+        -4.781097184875351,
+        -4.412541909941791,
+        -3.8952357821853223,
+        -2.085613799033256,
+        -0.010237765684825281,
+        -0.010083207259499837,
+        -9.003910648885227e-16,
+        -9.003910648885227e-16,
+        8.660676308968769e-16,
+        0.023263518534494577,
+        1.0237642156425029,
+        1.0452956084853522,
+        2.354700316347042,
+        4.385609545609417,
+        4.677187904442429,
+        5.6136923701687715,
+        5.671593805027215
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 3.663904459942738e-15,
+        "gram_error": 2.2062135040933125e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.839005865781262e-15,
+      "seconds": 0.036420583724975586,
+      "state_file": "seed33_dilute/N02_k01_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        0,
+        2
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003951,
+        -4.798400559273234,
+        -4.7810971848753505,
+        -4.412541909941791,
+        -3.895235782185323,
+        -2.085613799033254,
+        -0.01023776568482397,
+        -0.010083207259498524,
+        -1.3543784183534363e-15,
+        4.1208027743196354e-16,
+        4.1208027743196354e-16,
+        0.02326351853449412,
+        1.0237642156425042,
+        1.04529560848535,
+        2.354700316347042,
+        4.385609545609419,
+        4.677187904442431,
+        5.6136923701687715,
+        5.671593805027215
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 3.1931354288268255e-15,
+        "gram_error": 1.6529752028537773e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.380110173107282e-15,
+      "seconds": 0.03554868698120117,
+      "state_file": "seed33_dilute/N02_k02_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        1,
+        0
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003951,
+        -4.798400559273234,
+        -4.7810971848753505,
+        -4.412541909941791,
+        -3.895235782185323,
+        -2.085613799033254,
+        -0.010237765684825725,
+        -0.01008320725950028,
+        -1.340829412532454e-15,
+        4.2562928325294605e-16,
+        4.2562928325294605e-16,
+        0.023263518534494137,
+        1.0237642156425029,
+        1.0452956084853513,
+        2.354700316347044,
+        4.385609545609417,
+        4.677187904442431,
+        5.6136923701687715,
+        5.671593805027215
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 3.614359535220697e-15,
+        "gram_error": 2.076383212552602e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.7873281497282194e-15,
+      "seconds": 0.03541207313537598,
+      "state_file": "seed33_dilute/N02_k10_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        1,
+        1
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003953,
+        -4.798400559273232,
+        -4.7810971848753505,
+        -4.412541909941791,
+        -3.8952357821853223,
+        -2.085613799033255,
+        -0.010237765684824332,
+        -0.010083207259498888,
+        -1.7156316170785642e-15,
+        5.082707870683581e-17,
+        5.082707870683581e-17,
+        0.023263518534493766,
+        1.0237642156425042,
+        1.0452956084853513,
+        2.354700316347042,
+        4.385609545609417,
+        4.677187904442429,
+        5.6136923701687715,
+        5.671593805027215
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 4.134830125087523e-15,
+        "gram_error": 1.240406955536655e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.6781951711315098e-15,
+      "seconds": 0.035382747650146484,
+      "state_file": "seed33_dilute/N02_k11_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        1,
+        2
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.808982131185539,
+        -4.795497888645142,
+        -4.787058753355707,
+        -4.11631322052178,
+        -4.076124450378173,
+        -2.069329285997869,
+        -3.0938510053161275e-15,
+        -6.595186989126755e-16,
+        -5.047184241918281e-16,
+        -3.0649268875421783e-16,
+        -1.6633884699472618e-16,
+        2.9015470591195726e-16,
+        1.0578449472372409,
+        1.1124611797497925,
+        3.363745211813157,
+        4.273841905127229,
+        4.4635164225132975,
+        4.795497888645135,
+        6.698859354748123
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 1.8660150963529276e-14,
+        "gram_error": 1.2289514627047372e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.7829900106003226e-15,
+      "seconds": 0.03554701805114746,
+      "state_file": "seed33_dilute/N02_k12_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        2,
+        0
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003953,
+        -4.798400559273234,
+        -4.7810971848753505,
+        -4.412541909941791,
+        -3.895235782185323,
+        -2.085613799033254,
+        -0.010237765684825735,
+        -0.010083207259498524,
+        -1.3543784183534363e-15,
+        4.1208027743196354e-16,
+        4.1208027743196354e-16,
+        0.02326351853449412,
+        1.0237642156425042,
+        1.0452956084853517,
+        2.354700316347044,
+        4.385609545609419,
+        4.677187904442431,
+        5.613692370168773,
+        5.671593805027215
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 3.3802332194877184e-15,
+        "gram_error": 8.099275161608856e-15
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.6485592051847686e-15,
+      "seconds": 0.0356295108795166,
+      "state_file": "seed33_dilute/N02_k20_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        2,
+        1
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.808982131185539,
+        -4.79549788864514,
+        -4.787058753355704,
+        -4.11631322052178,
+        -4.076124450378174,
+        -2.06932928599787,
+        -3.826802381656778e-15,
+        -2.679447177456253e-15,
+        -5.462315606378734e-16,
+        4.6051607747606217e-17,
+        1.1948484177190977e-16,
+        1.5961070111363932e-16,
+        1.0578449472372453,
+        1.112461179749796,
+        3.3637452118131694,
+        4.27384190512722,
+        4.463516422513303,
+        4.795497888645132,
+        6.698859354748116
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 1.5270335403330322e-14,
+        "gram_error": 1.2158768971291606e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 2.153927993409091e-15,
+      "seconds": 0.035225629806518555,
+      "state_file": "seed33_dilute/N02_k21_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 2,
+      "momentum": [
+        2,
+        2
+      ],
+      "dimension": 19,
+      "energies": [
+        -4.801897076003951,
+        -4.798400559273234,
+        -4.781097184875352,
+        -4.412541909941791,
+        -3.8952357821853223,
+        -2.085613799033256,
+        -0.010237765684823793,
+        -0.010083207259498348,
+        -1.1678556658703246e-15,
+        5.98603029915077e-16,
+        5.98603029915077e-16,
+        0.023263518534494328,
+        1.0237642156425037,
+        1.0452956084853509,
+        2.354700316347043,
+        4.385609545609419,
+        4.677187904442431,
+        5.613692370168773,
+        5.671593805027217
+      ],
+      "diagnostic": {
+        "method": "complete dense symmetry block",
+        "residual_max": 4.716117280787862e-15,
+        "gram_error": 1.9871314906921218e-14
+      },
+      "complete_block": true,
+      "intertwiner_error": 1.655186358583055e-15,
+      "seconds": 0.03549623489379883,
+      "state_file": "seed33_dilute/N02_k22_states.npz",
+      "state_columns": "in increasing recorded energy; positive translations exp(+2pi i k/L)"
+    }
+  ],
+  "seconds": 0.7279243469238281
+}

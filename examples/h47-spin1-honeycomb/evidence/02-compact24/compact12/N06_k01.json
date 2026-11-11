@@ -1,0 +1,76 @@
+{
+  "N": 6,
+  "momentum_supercell": [
+    0,
+    1
+  ],
+  "momentum": [
+    0,
+    1
+  ],
+  "dimension": 103136,
+  "energies": [
+    -14.117879968359464,
+    -14.111627730268204,
+    -14.111627730268085,
+    -14.103066988494358
+  ],
+  "diagnostic": {
+    "native": {
+      "library": "slepc",
+      "version": "3.25.1",
+      "petsc_version": "3.25.4",
+      "algorithm": "block_generalized_Davidson",
+      "scalar_dtype": "complex128",
+      "basis_storage": "vecs",
+      "status": "returned",
+      "reason": 1,
+      "failure": null,
+      "requested_count": 4,
+      "returned_count": 4,
+      "block_size": 4,
+      "basis_limit": 64,
+      "restart_size": 6,
+      "native_converged_count": 4,
+      "max_iterations": 800,
+      "iterations": 347,
+      "native_tolerance": 1e-08,
+      "numMatvecs": 1286,
+      "residual_estimates": [
+        9.862471768995147e-09,
+        9.841091711196182e-09,
+        3.894394335282941e-09,
+        9.218305126163661e-09
+      ],
+      "native_rng_seed": 368524728,
+      "block_actions": 0,
+      "observation_failures": 0,
+      "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+    },
+    "retained_initial_columns": 0,
+    "absolute_residual_norms": [
+      9.862471765601804e-09,
+      9.841091710685636e-09,
+      3.894394328475613e-09,
+      9.218305024365882e-09
+    ],
+    "residual_tolerance_met": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "orthonormality_frobenius_error": 4.546044057700484e-15,
+    "orthonormality_tolerance_met": true,
+    "residual_tolerance": 1e-08,
+    "orthonormality_tolerance": 1e-08,
+    "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+  },
+  "complete_block": false,
+  "requested_count": 4,
+  "native_lowest_residual": 9.862471776977677e-09,
+  "seconds": 123.93869614601135,
+  "state_file": "compact12/N06_k01_states.npz",
+  "action": "historical equal-ladder action with native supercell TranslationSpace coordinates",
+  "state_columns": "in increasing h0 energy; positive supercell translations exp(+2pi i k/2)"
+}

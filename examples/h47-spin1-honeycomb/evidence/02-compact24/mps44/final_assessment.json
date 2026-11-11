@@ -1,0 +1,350 @@
+{
+  "physical_model_unchanged_except_shape": true,
+  "physical_conditions": {
+    "charges": []
+  },
+  "shortest_circumference": 6.928203230275509,
+  "cells": 16,
+  "sites": 32,
+  "full_charge_support_dimensions": {
+    "7": 10960608,
+    "8": 49721892,
+    "9": 202008896
+  },
+  "rows": [
+    {
+      "N": 7,
+      "chi": 256,
+      "E": -0.6810249607980098,
+      "native_sweep_stable": false,
+      "actual_sweeps": 17,
+      "last_delta_E": -1.8293508688538296e-05,
+      "last_delta_S": 0.0008212222198835661,
+      "last_max_trunc_err": 2.4240047227034063e-05,
+      "canonical_norm_defect": 1.2766701789717515e-14,
+      "overlap_initial": null,
+      "D_total": 0.006420511694584039,
+      "nrange": [
+        0.13687592462299047,
+        0.27224419658834087
+      ],
+      "max_rho_B": 0.9380691285768723,
+      "max_covariance": 0.2975009889135293,
+      "prefix16_S1": 1.4669605471289633,
+      "prefix16_S2": 0.7767530973019189,
+      "variance": null,
+      "source_solve": "mps44/N7_chi256_solve.json",
+      "source_measure": "mps44/N7_chi256_measure.json",
+      "state": "mps44/N7_chi256.h5",
+      "residual_norm_from_variance_real": null
+    },
+    {
+      "N": 7,
+      "chi": 512,
+      "E": -0.6852765756535583,
+      "native_sweep_stable": false,
+      "actual_sweeps": 13,
+      "last_delta_E": -1.4237591009602646e-05,
+      "last_delta_S": 0.0016161378281731587,
+      "last_max_trunc_err": 2.574365660686139e-06,
+      "canonical_norm_defect": 4.2238363161939665e-15,
+      "overlap_initial": {
+        "real": -0.9838519302413881,
+        "imag": -0.0002559781244223609
+      },
+      "D_total": 0.006404001684454367,
+      "nrange": [
+        0.14563159177086868,
+        0.27356917857132296
+      ],
+      "max_rho_B": 0.982681633007289,
+      "max_covariance": 0.3057738556411648,
+      "prefix16_S1": 1.6240288425294436,
+      "prefix16_S2": 0.8491523870099836,
+      "variance": {
+        "source": "mps44/N7_chi512.h5",
+        "energy": {
+          "real": -0.6852765756535596,
+          "imag": 0.0
+        },
+        "variance": {
+          "real": 0.0033635076373692424,
+          "imag": 2.542550694359064e-15
+        },
+        "sum_abs_terms": 0.010566356340060725,
+        "term_count": 417,
+        "contracted_sites": 3760,
+        "method": "native_environment_local_products",
+        "observer_failures": 0
+      },
+      "source_solve": "mps44/N7_chi512_solve.json",
+      "source_measure": "mps44/N7_chi512_measure.json",
+      "state": "mps44/N7_chi512.h5",
+      "residual_norm_from_variance_real": 0.05799575533924222,
+      "variance_energy_difference": -1.3322676295501878e-15,
+      "source_variance": "mps44/N7_chi512_variance.json"
+    },
+    {
+      "N": 8,
+      "chi": 256,
+      "E": -0.7301001763968858,
+      "native_sweep_stable": false,
+      "actual_sweeps": 17,
+      "last_delta_E": -5.3046212637242185e-05,
+      "last_delta_S": 0.0022452492069255925,
+      "last_max_trunc_err": 0.000154767085200776,
+      "canonical_norm_defect": 1.0612792770525926e-14,
+      "overlap_initial": null,
+      "D_total": 0.013322565167101086,
+      "nrange": [
+        0.24543595021825812,
+        0.2549724455399551
+      ],
+      "max_rho_B": 0.8520207863804058,
+      "max_covariance": 0.27790771229368344,
+      "prefix16_S1": 2.63781305622072,
+      "prefix16_S2": 1.8297698375363303,
+      "variance": {
+        "source": "mps44/N8_chi256.h5",
+        "energy": {
+          "real": -0.7301001763968848,
+          "imag": 0.0
+        },
+        "variance": {
+          "real": 0.14332840057896282,
+          "imag": -2.456530791721874e-15
+        },
+        "sum_abs_terms": 0.3266592288573274,
+        "term_count": 417,
+        "contracted_sites": 3760,
+        "method": "native_environment_local_products",
+        "observer_failures": 0
+      },
+      "source_solve": "mps44/N8_chi256_solve.json",
+      "source_measure": "mps44/N8_chi256_measure.json",
+      "state": "mps44/N8_chi256.h5",
+      "residual_norm_from_variance_real": 0.37858737509188395,
+      "variance_energy_difference": 9.992007221626409e-16,
+      "source_variance": "mps44/N8_chi256_variance.json"
+    },
+    {
+      "N": 8,
+      "chi": 512,
+      "E": -0.7509483517241974,
+      "native_sweep_stable": false,
+      "actual_sweeps": 13,
+      "last_delta_E": -4.907375453999663e-06,
+      "last_delta_S": 0.0001754062399172973,
+      "last_max_trunc_err": 2.2396848692501015e-05,
+      "canonical_norm_defect": 4.7084560471326286e-15,
+      "overlap_initial": {
+        "real": -0.9927449754498981,
+        "imag": -0.0003639247464429371
+      },
+      "D_total": 0.013075173614930179,
+      "nrange": [
+        0.2492138629011713,
+        0.25078188403339446
+      ],
+      "max_rho_B": 0.8321696725877432,
+      "max_covariance": 0.2764731435214009,
+      "prefix16_S1": 2.9007986561989045,
+      "prefix16_S2": 2.0313884473311226,
+      "variance": {
+        "source": "mps44/N8_chi512.h5",
+        "energy": {
+          "real": -0.7509483517241969,
+          "imag": 0.0
+        },
+        "variance": {
+          "real": 0.03480420151989075,
+          "imag": -4.0693876205282077e-16
+        },
+        "sum_abs_terms": 0.06895594613135561,
+        "term_count": 417,
+        "contracted_sites": 3760,
+        "method": "native_environment_local_products",
+        "observer_failures": 0
+      },
+      "source_solve": "mps44/N8_chi512_solve.json",
+      "source_measure": "mps44/N8_chi512_measure.json",
+      "state": "mps44/N8_chi512.h5",
+      "residual_norm_from_variance_real": 0.1865588419772452,
+      "variance_energy_difference": 4.440892098500626e-16,
+      "source_variance": "mps44/N8_chi512_variance.json"
+    },
+    {
+      "N": 8,
+      "chi": 1024,
+      "E": -0.7557438498681504,
+      "native_sweep_stable": false,
+      "actual_sweeps": 9,
+      "last_delta_E": -1.2089926708314103e-05,
+      "last_delta_S": 0.0010437957873188353,
+      "last_max_trunc_err": 2.480395036107726e-06,
+      "canonical_norm_defect": 3.838393262360614e-15,
+      "overlap_initial": {
+        "real": -0.9914861948610553,
+        "imag": -0.00033246179637531296
+      },
+      "D_total": 0.013249240708576998,
+      "nrange": [
+        0.2498967871434897,
+        0.25008631604678194
+      ],
+      "max_rho_B": 0.8313379511172041,
+      "max_covariance": 0.27561124160639094,
+      "prefix16_S1": 3.0519606671946686,
+      "prefix16_S2": 2.1131151914056807,
+      "variance": {
+        "source": "mps44/N8_chi1024.h5",
+        "energy": {
+          "real": -0.7557438498681511,
+          "imag": 0.0
+        },
+        "variance": {
+          "real": 0.0037507653721132253,
+          "imag": -1.292412264445608e-15
+        },
+        "sum_abs_terms": 0.007216833432466493,
+        "term_count": 417,
+        "contracted_sites": 3760,
+        "method": "native_environment_local_products",
+        "observer_failures": 0
+      },
+      "source_solve": "mps44/N8_chi1024_solve.json",
+      "source_measure": "mps44/N8_chi1024_measure.json",
+      "state": "mps44/N8_chi1024.h5",
+      "residual_norm_from_variance_real": 0.061243492487881725,
+      "variance_energy_difference": -7.771561172376096e-16,
+      "source_variance": "mps44/N8_chi1024_variance.json"
+    },
+    {
+      "N": 9,
+      "chi": 256,
+      "E": -0.249113089291489,
+      "native_sweep_stable": false,
+      "actual_sweeps": 17,
+      "last_delta_E": -5.838500406471492e-05,
+      "last_delta_S": 0.0010403483243786038,
+      "last_max_trunc_err": 0.00024401667873693482,
+      "canonical_norm_defect": 1.332078228963688e-14,
+      "overlap_initial": null,
+      "D_total": 0.14947883111235483,
+      "nrange": [
+        0.22952723243144707,
+        0.36617661671256124
+      ],
+      "max_rho_B": 1.8839912437400392,
+      "max_covariance": 0.3746597261263717,
+      "prefix16_S1": 2.025957474851662,
+      "prefix16_S2": 1.167435624529263,
+      "variance": null,
+      "source_solve": "mps44/N9_chi256_solve.json",
+      "source_measure": "mps44/N9_chi256_measure.json",
+      "state": "mps44/N9_chi256.h5",
+      "residual_norm_from_variance_real": null
+    }
+  ],
+  "N8_changes": [
+    {
+      "from_chi": 256,
+      "to_chi": 512,
+      "delta_E": -0.020848175327311536,
+      "delta_prefix16_S2": 0.2016186097947923,
+      "variance_ratio": 0.24282836743661515,
+      "absolute_overlap": 0.9927450421544496
+    },
+    {
+      "from_chi": 512,
+      "to_chi": 1024,
+      "delta_E": -0.00479549814395297,
+      "delta_prefix16_S2": 0.08172674407455816,
+      "variance_ratio": 0.10776760299958747,
+      "absolute_overlap": 0.9914862506010361
+    }
+  ],
+  "lowest_prepared_energy": -0.7557438498681504,
+  "lowest_prepared_charge": 8,
+  "closest_prepared_charge_upper_estimate_difference": 0.07046727421459209,
+  "weak_bound_excluded_charges": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "remaining_possible_global_charges": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+  ],
+  "weak_bound_lambda_allowance": 1e-07,
+  "weak_bound_scope": "K>=lambda(N-D)>=lambda*N for negative lambda, with exact U=V=0 reflection f_(2M-N)=f_N; numerical lambda allowance is not interval certification. MPS energies remain upper bounds, never lower bounds.",
+  "remaining_claims_not_established": [
+    "unrestricted ground charge at4x4",
+    "lowest eigenvalue indices",
+    "neutral low-energy rank or exterior gap",
+    "coherent local action of a low-energy space",
+    "MES interference or modular data on4x4",
+    "thermodynamic phase"
+  ],
+  "state_scope": "One ray per computational charge, with retained-state bond refinements. No independent N8 seed, projected neutral search, or assumed q2 span."
+}

@@ -1,0 +1,428 @@
+{
+  "source": "ed44/N8_gd3/k00.json",
+  "coherent_probe_source": "N8_k00_coherent.json",
+  "symmetry": {
+    "C3": {
+      "matrix": [
+        [
+          {
+            "real": 0.9999999999999993,
+            "imag": 4.791908252215828e-19
+          },
+          {
+            "real": -4.3937173777736094e-13,
+            "imag": 8.054848021216143e-13
+          }
+        ],
+        [
+          {
+            "real": -9.17261275615311e-13,
+            "imag": -2.2128728970755018e-14
+          },
+          {
+            "real": -0.49999999999999983,
+            "imag": 0.8660254037844379
+          }
+        ]
+      ],
+      "unretained_component_norm": 8.631584327536985e-09,
+      "unitarity_error": 1.8902764155469077e-15,
+      "group_power_error": 2.9625489011661453e-15,
+      "eigenvalues": [
+        {
+          "real": 0.9999999999999987,
+          "imag": 0.0
+        },
+        {
+          "real": -0.4999999999999998,
+          "imag": 0.866025403784438
+        }
+      ]
+    },
+    "inversion": {
+      "matrix": [
+        [
+          {
+            "real": 0.9999999999999994,
+            "imag": 1.838046679961579e-17
+          },
+          {
+            "real": 2.688821387764051e-17,
+            "imag": -1.0782390605368342e-16
+          }
+        ],
+        [
+          {
+            "real": 1.0310762660337147e-16,
+            "imag": 1.0446287931897835e-16
+          },
+          {
+            "real": 0.9999999999999989,
+            "imag": 1.3434265604334432e-18
+          }
+        ]
+      ],
+      "unretained_component_norm": 6.7998803073829695e-09,
+      "unitarity_error": 2.5073701397303913e-15,
+      "group_power_error": 2.5099611538396993e-15,
+      "eigenvalues": [
+        {
+          "real": 0.9999999999999994,
+          "imag": 1.838046679961579e-17
+        },
+        {
+          "real": 0.9999999999999986,
+          "imag": 0.0
+        }
+      ]
+    }
+  },
+  "order": [
+    {
+      "name": "D1_nematic_x",
+      "definition": "Uniform per-cell D1 bond anisotropy x=b0-(b1+b2)/2; y=sqrt(3)(b1-b2)/2; loop current=(sum_A forward I-sum_B forward I)/6, averaged over16 cells",
+      "projected": {
+        "matrix": [
+          [
+            {
+              "real": 6.977979674117896e-11,
+              "imag": -3.266159044612582e-18
+            },
+            {
+              "real": -0.00662739717633729,
+              "imag": -0.008721337278492084
+            }
+          ],
+          [
+            {
+              "real": -0.006627397176337291,
+              "imag": 0.008721337278492084
+            },
+            {
+              "real": -1.1064461586524077e-10,
+              "imag": 3.482999479109683e-18
+            }
+          ]
+        ],
+        "hermiticity_defect": 9.628133457414481e-18,
+        "eigenvalues": [
+          -0.010953726201880402,
+          0.010953726161015583
+        ],
+        "scalar_part": {
+          "real": -2.0432409562030907e-11,
+          "imag": 0.0
+        },
+        "scalar_defect_opnorm": 0.010953726181447994,
+        "coherent_expectation_width": 0.021907452362895985
+      },
+      "full_second_moment": [
+        [
+          {
+            "real": 0.047505962254395864,
+            "imag": 0.0
+          },
+          {
+            "real": -0.0017071298531887125,
+            "imag": -0.0022465011682688057
+          }
+        ],
+        [
+          {
+            "real": -0.0017071298531887125,
+            "imag": 0.0022465011682688057
+          },
+          {
+            "real": 0.04487427002594678,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "outside_candidate_second_moment": [
+        [
+          {
+            "real": 0.04738597813713773,
+            "imag": 2.6890768545749406e-21
+          },
+          {
+            "real": -0.00170712985345954,
+            "imag": -0.0022465011686252016
+          }
+        ],
+        [
+          {
+            "real": -0.00170712985345954,
+            "imag": 0.0022465011686252016
+          },
+          {
+            "real": 0.04475428590868864,
+            "imag": 3.298896042037917e-21
+          }
+        ]
+      ],
+      "ground_variance": 0.047505962254395864,
+      "ground_variance_from_partner": 0.00011998411725813922,
+      "partner_fraction_of_variance": 0.002525664391674052,
+      "partner_static_susceptibility_per_cell": 0.6216484251218878
+    },
+    {
+      "name": "D1_nematic_y",
+      "definition": "Uniform per-cell D1 bond anisotropy x=b0-(b1+b2)/2; y=sqrt(3)(b1-b2)/2; loop current=(sum_A forward I-sum_B forward I)/6, averaged over16 cells",
+      "projected": {
+        "matrix": [
+          [
+            {
+              "real": 5.1490259321898546e-11,
+              "imag": -3.957337929572091e-18
+            },
+            {
+              "real": -0.008721337435525807,
+              "imag": 0.00662739719975746
+            }
+          ],
+          [
+            {
+              "real": -0.008721337435525832,
+              "imag": -0.006627397199757456
+            },
+            {
+              "real": -6.392421249452884e-11,
+              "imag": 7.643625316022806e-18
+            }
+          ]
+        ],
+        "hermiticity_defect": 3.873045753776117e-17,
+        "eigenvalues": [
+          -0.010953726326864992,
+          0.010953726314431039
+        ],
+        "scalar_part": {
+          "real": -6.216976586315148e-12,
+          "imag": 0.0
+        },
+        "scalar_defect_opnorm": 0.010953726320648014,
+        "coherent_expectation_width": 0.02190745264129603
+      },
+      "full_second_moment": [
+        [
+          {
+            "real": 0.047505962222525795,
+            "imag": 0.0
+          },
+          {
+            "real": 0.0017071298611634218,
+            "imag": 0.0022465011934639685
+          }
+        ],
+        [
+          {
+            "real": 0.0017071298611634218,
+            "imag": -0.0022465011934639685
+          },
+          {
+            "real": 0.04487427004947989,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "outside_candidate_second_moment": [
+        [
+          {
+            "real": 0.04738597810221814,
+            "imag": -5.406807463093682e-22
+          },
+          {
+            "real": 0.0017071298610549812,
+            "imag": 0.0022465011935463735
+          }
+        ],
+        [
+          {
+            "real": 0.0017071298610549812,
+            "imag": -0.0022465011935463735
+          },
+          {
+            "real": 0.04475428592917224,
+            "imag": 2.4872762796027294e-21
+          }
+        ]
+      ],
+      "ground_variance": 0.047505962222525795,
+      "ground_variance_from_partner": 0.00011998412030765726,
+      "partner_fraction_of_variance": 0.0025256644575607536,
+      "partner_static_susceptibility_per_cell": 0.621648440921713
+    },
+    {
+      "name": "D2_loop_current",
+      "definition": "Uniform per-cell D1 bond anisotropy x=b0-(b1+b2)/2; y=sqrt(3)(b1-b2)/2; loop current=(sum_A forward I-sum_B forward I)/6, averaged over16 cells",
+      "projected": {
+        "matrix": [
+          [
+            {
+              "real": -0.027867575611072816,
+              "imag": -6.572975670693371e-19
+            },
+            {
+              "real": -2.6228373748056477e-11,
+              "imag": -4.6319571073839925e-12
+            }
+          ],
+          [
+            {
+              "real": -2.6228375618305225e-11,
+              "imag": 4.631957052750367e-12
+            },
+            {
+              "real": -0.01750362041097839,
+              "imag": -2.744386749103933e-19
+            }
+          ]
+        ],
+        "hermiticity_defect": 3.0051717310598382e-18,
+        "eigenvalues": [
+          -0.027867575611072816,
+          -0.01750362041097839
+        ],
+        "scalar_part": {
+          "real": -0.022685598011025605,
+          "imag": 0.0
+        },
+        "scalar_defect_opnorm": 0.005181977600047215,
+        "coherent_expectation_width": 0.010363955200094425
+      },
+      "full_second_moment": [
+        [
+          {
+            "real": 0.004956117212995532,
+            "imag": 0.0
+          },
+          {
+            "real": -4.361806190756115e-13,
+            "imag": 3.068206177214742e-12
+          }
+        ],
+        [
+          {
+            "real": -4.361806190756115e-13,
+            "imag": -3.068206177214742e-12
+          },
+          {
+            "real": 0.002923777601925043,
+            "imag": 0.0
+          }
+        ]
+      ],
+      "outside_candidate_second_moment": [
+        [
+          {
+            "real": 0.004179515442556672,
+            "imag": -5.242888475659718e-37
+          },
+          {
+            "real": -1.626193338474428e-12,
+            "imag": 2.8580487442861756e-12
+          }
+        ],
+        [
+          {
+            "real": -1.626193338474428e-12,
+            "imag": -2.8580487442861756e-12
+          },
+          {
+            "real": 0.002617400874433424,
+            "imag": 1.1061585512230041e-37
+          }
+        ]
+      ],
+      "ground_variance": 0.004179515442556672,
+      "ground_variance_from_partner": 7.093827137134317e-22,
+      "partner_fraction_of_variance": 1.6972845858884823e-19,
+      "partner_static_susceptibility_per_cell": 3.675375181865841e-18
+    }
+  ],
+  "conventional_summary": [
+    {
+      "state": "eigenray_0",
+      "D_total": 0.013203954073368062,
+      "rho_max": 0.8403008775004878,
+      "rho_fraction": 0.10521126026863449,
+      "pair_max": 0.0007356545840614669,
+      "density_covariance_max": 0.2745983484113079,
+      "density_peak_momenta": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "state": "eigenray_1",
+      "D_total": 0.01392900641506484,
+      "rho_max": 0.7391999579277491,
+      "rho_fraction": 0.09256115535681256,
+      "pair_max": 0.0007443984747730602,
+      "density_covariance_max": 0.27767037221282215,
+      "density_peak_momenta": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "state": "equal_incoherent_mixture",
+      "D_total": 0.013566480244216451,
+      "rho_max": 0.7897504177141184,
+      "rho_fraction": 0.09888649492424101,
+      "pair_max": 0.0007394997713741957,
+      "density_covariance_max": 0.27504983109493597,
+      "density_peak_momenta": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  ],
+  "scope": "Conditional on the two-state intrablock candidate. Matrix fluctuation probes use full charge/momentum action, not squared projected operators. Susceptibilities are the one-partner contribution, not the full static response or a thermodynamic conclusion."
+}

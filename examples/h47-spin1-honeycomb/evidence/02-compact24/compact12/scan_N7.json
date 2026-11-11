@@ -1,0 +1,281 @@
+[
+  {
+    "N": 7,
+    "physical_dimension": 1621224,
+    "sum_block_dimensions": 1621224,
+    "blocks": [
+      {
+        "N": 7,
+        "momentum_supercell": [
+          0,
+          0
+        ],
+        "momentum": [
+          0,
+          0
+        ],
+        "dimension": 405306,
+        "energies": [
+          -16.230679360421245
+        ],
+        "diagnostic": {
+          "native": {
+            "library": "slepc",
+            "version": "3.25.1",
+            "petsc_version": "3.25.4",
+            "algorithm": "block_generalized_Davidson",
+            "scalar_dtype": "complex128",
+            "basis_storage": "vecs",
+            "status": "returned",
+            "reason": 1,
+            "failure": null,
+            "requested_count": 1,
+            "returned_count": 1,
+            "block_size": 1,
+            "basis_limit": 64,
+            "restart_size": 6,
+            "native_converged_count": 1,
+            "max_iterations": 800,
+            "iterations": 183,
+            "native_tolerance": 1e-08,
+            "numMatvecs": 180,
+            "residual_estimates": [
+              9.514283396107868e-09
+            ],
+            "native_rng_seed": 906015605,
+            "block_actions": 0,
+            "observation_failures": 0,
+            "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+          },
+          "retained_initial_columns": 0,
+          "absolute_residual_norms": [
+            9.51428339649878e-09
+          ],
+          "residual_tolerance_met": [
+            true
+          ],
+          "orthonormality_frobenius_error": 1.3322676295501878e-15,
+          "orthonormality_tolerance_met": true,
+          "residual_tolerance": 1e-08,
+          "orthonormality_tolerance": 1e-08,
+          "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+        },
+        "complete_block": false,
+        "requested_count": 1,
+        "native_lowest_residual": 9.514283384471425e-09,
+        "seconds": 59.36206912994385,
+        "state_file": "compact12/N07_k00_states.npz",
+        "action": "historical equal-ladder action with native supercell TranslationSpace coordinates",
+        "state_columns": "in increasing h0 energy; positive supercell translations exp(+2pi i k/2)"
+      },
+      {
+        "N": 7,
+        "momentum_supercell": [
+          0,
+          1
+        ],
+        "momentum": [
+          0,
+          1
+        ],
+        "dimension": 405306,
+        "energies": [
+          -16.20636782791958
+        ],
+        "diagnostic": {
+          "native": {
+            "library": "slepc",
+            "version": "3.25.1",
+            "petsc_version": "3.25.4",
+            "algorithm": "block_generalized_Davidson",
+            "scalar_dtype": "complex128",
+            "basis_storage": "vecs",
+            "status": "returned",
+            "reason": 1,
+            "failure": null,
+            "requested_count": 1,
+            "returned_count": 1,
+            "block_size": 1,
+            "basis_limit": 64,
+            "restart_size": 6,
+            "native_converged_count": 1,
+            "max_iterations": 800,
+            "iterations": 249,
+            "native_tolerance": 1e-08,
+            "numMatvecs": 245,
+            "residual_estimates": [
+              8.568768092299443e-09
+            ],
+            "native_rng_seed": 906015605,
+            "block_actions": 0,
+            "observation_failures": 0,
+            "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+          },
+          "retained_initial_columns": 0,
+          "absolute_residual_norms": [
+            8.568768085330132e-09
+          ],
+          "residual_tolerance_met": [
+            true
+          ],
+          "orthonormality_frobenius_error": 5.551115123125783e-16,
+          "orthonormality_tolerance_met": true,
+          "residual_tolerance": 1e-08,
+          "orthonormality_tolerance": 1e-08,
+          "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+        },
+        "complete_block": false,
+        "requested_count": 1,
+        "native_lowest_residual": 8.568768106786015e-09,
+        "seconds": 80.81664180755615,
+        "state_file": "compact12/N07_k01_states.npz",
+        "action": "historical equal-ladder action with native supercell TranslationSpace coordinates",
+        "state_columns": "in increasing h0 energy; positive supercell translations exp(+2pi i k/2)"
+      },
+      {
+        "N": 7,
+        "momentum_supercell": [
+          1,
+          0
+        ],
+        "momentum": [
+          1,
+          0
+        ],
+        "dimension": 405306,
+        "energies": [
+          -16.206367827919596
+        ],
+        "diagnostic": {
+          "native": {
+            "library": "slepc",
+            "version": "3.25.1",
+            "petsc_version": "3.25.4",
+            "algorithm": "block_generalized_Davidson",
+            "scalar_dtype": "complex128",
+            "basis_storage": "vecs",
+            "status": "returned",
+            "reason": 1,
+            "failure": null,
+            "requested_count": 1,
+            "returned_count": 1,
+            "block_size": 1,
+            "basis_limit": 64,
+            "restart_size": 6,
+            "native_converged_count": 1,
+            "max_iterations": 800,
+            "iterations": 237,
+            "native_tolerance": 1e-08,
+            "numMatvecs": 233,
+            "residual_estimates": [
+              8.94903719078281e-09
+            ],
+            "native_rng_seed": 906015605,
+            "block_actions": 0,
+            "observation_failures": 0,
+            "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+          },
+          "retained_initial_columns": 0,
+          "absolute_residual_norms": [
+            8.949037187449858e-09
+          ],
+          "residual_tolerance_met": [
+            true
+          ],
+          "orthonormality_frobenius_error": 0.0,
+          "orthonormality_tolerance_met": true,
+          "residual_tolerance": 1e-08,
+          "orthonormality_tolerance": 1e-08,
+          "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+        },
+        "complete_block": false,
+        "requested_count": 1,
+        "native_lowest_residual": 8.94903719142921e-09,
+        "seconds": 78.38483810424805,
+        "state_file": "compact12/N07_k10_states.npz",
+        "action": "historical equal-ladder action with native supercell TranslationSpace coordinates",
+        "state_columns": "in increasing h0 energy; positive supercell translations exp(+2pi i k/2)"
+      },
+      {
+        "N": 7,
+        "momentum_supercell": [
+          1,
+          1
+        ],
+        "momentum": [
+          1,
+          1
+        ],
+        "dimension": 405306,
+        "energies": [
+          -16.206367827919607
+        ],
+        "diagnostic": {
+          "native": {
+            "library": "slepc",
+            "version": "3.25.1",
+            "petsc_version": "3.25.4",
+            "algorithm": "block_generalized_Davidson",
+            "scalar_dtype": "complex128",
+            "basis_storage": "vecs",
+            "status": "returned",
+            "reason": 1,
+            "failure": null,
+            "requested_count": 1,
+            "returned_count": 1,
+            "block_size": 1,
+            "basis_limit": 64,
+            "restart_size": 6,
+            "native_converged_count": 1,
+            "max_iterations": 800,
+            "iterations": 243,
+            "native_tolerance": 1e-08,
+            "numMatvecs": 239,
+            "residual_estimates": [
+              9.370610567028632e-09
+            ],
+            "native_rng_seed": 906015605,
+            "block_actions": 0,
+            "observation_failures": 0,
+            "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+          },
+          "retained_initial_columns": 0,
+          "absolute_residual_norms": [
+            9.37061058703624e-09
+          ],
+          "residual_tolerance_met": [
+            true
+          ],
+          "orthonormality_frobenius_error": 1.3322676295501878e-15,
+          "orthonormality_tolerance_met": true,
+          "residual_tolerance": 1e-08,
+          "orthonormality_tolerance": 1e-08,
+          "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+        },
+        "complete_block": false,
+        "requested_count": 1,
+        "native_lowest_residual": 9.370610581091242e-09,
+        "seconds": 78.8378038406372,
+        "state_file": "compact12/N07_k11_states.npz",
+        "action": "historical equal-ladder action with native supercell TranslationSpace coordinates",
+        "state_columns": "in increasing h0 energy; positive supercell translations exp(+2pi i k/2)"
+      }
+    ],
+    "groups": [
+      {
+        "min": -16.230679360421245,
+        "max": -16.230679360421245,
+        "multiplicity": 1,
+        "guarded_complete": false
+      },
+      {
+        "min": -16.206367827919607,
+        "max": -16.20636782791958,
+        "multiplicity": 3,
+        "guarded_complete": false
+      }
+    ],
+    "guard": -16.230679360421245,
+    "seconds": 301.556307554245
+  }
+]

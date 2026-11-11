@@ -1,8 +1,10 @@
 """Boundary controls and exact transformations of retained category inputs."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import subprocess
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -10,6 +12,8 @@ from unittest.mock import patch
 import sympy
 
 from autotqft.backends import exact_algebraic as EXACT
+from autotqft.backends import algebraic_products as PRODUCTS
+from autotqft.backends import julia_process as JULIA
 from autotqft.backends.cyclotomic import Cyclotomic
 from autotqft.search.braid_capability import explore
 from autotqft.verification import category_braid
@@ -87,6 +91,68 @@ class CompleteInputBoundaryTest(unittest.TestCase):
             result=category_braid.verify(raw,request,certificate,progress=broken).document
         self.assertEqual(events,[{'phase':'PENTAGON','completed':3,'total':9}])
         self.assertEqual(result,expected)
+
+    def test_transparency_missing_configuration_is_unresolved(self):
+        # Isolate this boundary; these stand-in earlier premises prove no mathematics.
+        raw=(FIXTURES/'fibonacci.json').read_bytes()
+        request={'sectors':[],'max_conductor':48}
+        certificate={'rule':'braiding_only_from_complete_category','sectors':[]}
+        data={'properties':{'metric':{'outcome':'PROVED'}},'sectors':[]}
+        with patch.object(category_braid.CATEGORY,'verify',return_value=SimpleNamespace(outcome='PROVED',checks=[])), \
+                patch.object(category_braid.NATIVE,'derive',return_value=data), \
+                patch.object(JULIA,'capture_process',side_effect=AssertionError('unconfigured process launched')):
+            result=category_braid.verify(raw,request,certificate,environment={}).document
+        self.assertEqual(result['status'],'unresolved')
+        self.assertEqual(result['category_universality'],'unresolved')
+        self.assertIn('JULIA_BIN and JULIA_VERIFY_PROJECT',result['reason'])
+
+    def test_budget_exhausted_before_transparency_cannot_return_success(self):
+        raw=(FIXTURES/'fibonacci.json').read_bytes()
+        request={'sectors':[],'max_conductor':48}
+        certificate={'rule':'braiding_only_from_complete_category','sectors':[],
+                     'global_rule':'fibonacci_subcategory','anyon':'tau'}
+        data={'properties':{'metric':{'outcome':'PROVED'}},'sectors':[],
+              'fibonacci_objects':[{'anyon':'tau'}]}
+        with patch.object(category_braid.CATEGORY,'verify',return_value=SimpleNamespace(outcome='PROVED',checks=[])), \
+                patch.object(category_braid.NATIVE,'derive',return_value=data), \
+                patch.object(JULIA,'capture_process',side_effect=AssertionError('expired process launched')):
+            result=category_braid.verify(raw,request,certificate,deadline=time.monotonic()-1).document
+        self.assertEqual(result['status'],'unresolved')
+        self.assertEqual(result['category_universality'],'unresolved')
+        self.assertIn('wall budget exhausted',result['reason'])
+
+    def test_transparency_child_failure_is_unresolved(self):
+        raw=(FIXTURES/'fibonacci.json').read_bytes()
+        data={'properties':{'metric':{'outcome':'PROVED'}},'sectors':[]}
+        with patch.object(category_braid.CATEGORY,'verify',return_value=SimpleNamespace(outcome='PROVED',checks=[])), \
+                patch.object(category_braid.NATIVE,'derive',return_value=data), \
+                patch.object(JULIA,'resolve_configured_julia_process'), \
+                patch.object(JULIA,'capture_process',return_value=subprocess.CompletedProcess([],7,b'',b'native failure')):
+            result=category_braid.verify(raw,{'sectors':[],'max_conductor':48},
+                {'rule':'braiding_only_from_complete_category','sectors':[]},environment={}).document
+        self.assertEqual(result['status'],'unresolved')
+        self.assertEqual(result['category_universality'],'unresolved')
+        self.assertIn('returncode=7: native failure',result['reason'])
+
+
+class CompleteInputNativeTest(unittest.TestCase):
+    def test_explicit_environment_without_ambient_julia_settings(self):
+        """Real complete-category, metric and transparency checks, repeated cold."""
+        environment=dict(os.environ)
+        JULIA.JuliaProcessRuntime.from_environment(environment)
+        ambient={k:v for k,v in environment.items() if k not in ('JULIA_BIN','JULIA_VERIFY_PROJECT')}
+        raw=(FIXTURES/'fibonacci.json').read_bytes()
+        request={'sectors':[],'max_conductor':48}
+        certificate={'rule':'braiding_only_from_complete_category','sectors':[],
+                     'global_rule':'fibonacci_subcategory','anyon':'tau'}
+        for repeat in range(2):
+            with self.subTest(repeat=repeat), patch.dict(os.environ,ambient,clear=True):
+                PRODUCTS._cached_native_products.cache_clear()
+                result=category_braid.verify(raw,request,certificate,environment=environment,
+                                             deadline=time.monotonic()+180).document
+            self.assertEqual(result['status'],'proved',result)
+            self.assertEqual(result['transparency']['transparent_simple_objects'],['1'])
+            self.assertEqual(result['category_universality'],'proved_for_declared_encoding_and_operations')
 
 
 class CyclotomicTorsionTest(unittest.TestCase):

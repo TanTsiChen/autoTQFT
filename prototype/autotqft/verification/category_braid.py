@@ -11,6 +11,7 @@ import json
 import subprocess
 
 from autotqft.backends import category_braid as NATIVE
+from autotqft.backends import julia_process as JULIA
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import exact_json as JSON
 from autotqft.identity.spine import braiding_transparency
@@ -55,7 +56,7 @@ measurement-assisted gates, topology changes or microscopic implementation follo
         if data['properties']['metric']['outcome']!='PROVED':
             result['reason']='supplied positive category metric not established; no nonunitarizability claim'
             return CheckedCapability(JSON.source_bytes(result))
-        transparency=braiding_transparency(spec)
+        transparency=braiding_transparency(spec,environment=environment,deadline=deadline)
         result['transparency']=transparency
         result['parent_structure']=('unitarizable_nondegenerate_braided_fusion_category'
             if transparency['transparent_simple_objects']==[spec['unit']] else 'unitarizable_braided_fusion_category')
@@ -103,7 +104,8 @@ measurement-assisted gates, topology changes or microscopic implementation follo
         else:
             require(rule is None,'unsupported global capability rule')
             result.update(status='assessed',reason='local image results do not decide arbitrary-register universality')
-    except ExactProductRequiresNative as error:
+        JULIA.remaining_seconds(deadline)
+    except (ExactProductRequiresNative,JULIA.ExactBackendProcessConfigurationError) as error:
         result.update(status='unresolved',category_universality='unresolved',reason=str(error))
     except (ValueError,KeyError,TypeError,IndexError) as error:
         result.update(status='rejected_certificate',category_universality='unresolved',reason=str(error))

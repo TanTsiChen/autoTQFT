@@ -32,12 +32,16 @@ proof checker.
 
 Use Python 3.12 and Julia with the supplied Project/Manifest (the producing
 runtime is recorded in result.json). `uv` may provision Python dependencies.
-Set JULIA_BIN to a Julia executable if `julia` is not on PATH. From this folder:
+Both JULIA_BIN and JULIA_VERIFY_PROJECT must be set, even when `julia` is on
+PATH. From this folder, select the executable and use it for both package
+installation and verification:
 
 ```sh
-julia --project=source/prototype/jl -e 'using Pkg; Pkg.instantiate()'
-export PYTHONPATH="$PWD/source/prototype"
+export JULIA_BIN="$(command -v julia)"
+: "${JULIA_BIN:?Set JULIA_BIN to the absolute path of your Julia executable}"
 export JULIA_VERIFY_PROJECT="$PWD/source/prototype/jl"
+"$JULIA_BIN" --project="$JULIA_VERIFY_PROJECT" -e 'using Pkg; Pkg.instantiate()'
+export PYTHONPATH="$PWD/source/prototype"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 JULIA_NUM_THREADS=1
 uv run --python 3.12 --with-requirements source/requirements.txt python -B \
   -m autotqft.verification.centre_braid input --physics physics.json \
@@ -80,11 +84,52 @@ fermion premises are supplied by the joined replay.
 def sha(data):return hashlib.sha256(data).hexdigest()
 
 
+def revise_instructions(original, archive, receipt):
+    """Publish corrected setup text without rewriting the original replay."""
+    with zipfile.ZipFile(original) as source:
+        names=source.namelist()
+        if len(names)!=len(set(names)):
+            raise ValueError('duplicate original archive members')
+        members={name:source.read(name) for name in names}
+        infos={info.filename:info for info in source.infolist()}
+    manifest=json.loads(members['manifest.json'])
+    if manifest!={name:sha(raw) for name,raw in members.items() if name!='manifest.json'}:
+        raise ValueError('original archive manifest does not match its members')
+    original_manifest=sha(members['manifest.json'])
+    original_readme=sha(members['README.md'])
+    members['README.md']=README.encode()
+    members['manifest.json']=(json.dumps({name:sha(raw) for name,raw in members.items()
+        if name!='manifest.json'},sort_keys=True,indent=2)+'\n').encode()
+    with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as destination:
+        for name in names:
+            destination.writestr(infos[name],members[name])
+    digest=sha(archive.read_bytes())
+    archive.with_suffix(archive.suffix+'.sha256').write_text(digest+'  '+archive.name+'\n')
+    revision={'scope':'reproduction instructions only; no new scientific replay or verdict',
+        'original_archive':original.name,'original_archive_sha256':sha(original.read_bytes()),
+        'original_manifest_sha256':original_manifest,'original_readme_sha256':original_readme,
+        'archive':archive.name,'archive_sha256':digest,'archive_bytes':archive.stat().st_size,
+        'changed_members':['README.md','manifest.json'],'unchanged_member_count':len(members)-2,
+        'readme_sha256':sha(members['README.md']),'manifest_sha256':sha(members['manifest.json']),
+        'result_sha256':sha(members['result.json']),
+        'source_manifest_sha256':sha(members['source-manifest.json']),
+        'input_manifest_sha256':sha(members['input-manifest.json'])}
+    with receipt.open('x') as handle:json.dump(revision,handle,indent=2);handle.write('\n')
+    print(json.dumps(revision))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('run',type=Path);p.add_argument('repository',type=Path)
+    p.add_argument('run',type=Path,nargs='?');p.add_argument('repository',type=Path,nargs='?')
+    p.add_argument('--revise-instructions',type=Path,metavar='ORIGINAL_ARCHIVE',
+                   help='copy a manifest-checked archive with only README and manifest changes')
     p.add_argument('--archive',type=Path,required=True);p.add_argument('--receipt',type=Path,required=True)
     args=p.parse_args();run=args.run;repo=args.repository
+    if args.revise_instructions:
+        if run is not None or repo is not None:p.error('instruction revision takes no run or repository')
+        revise_instructions(args.revise_instructions,args.archive,args.receipt)
+        return
+    if run is None or repo is None:p.error('packaging requires run and repository')
     stages=json.loads((run/'completion.json').read_bytes())
     if [s['stage'] for s in stages]!=['tests','qualification','positive'] or any(s['exit_code'] for s in stages):
         raise ValueError('all declared receiving stages must complete successfully')

@@ -7,8 +7,8 @@ fusion-charge readout and the exact probabilities of a short braid protocol.
 The [replay receipt](evidence/rank26-physics-2026-11-10/receipt.json) records the
 completed checks and the portable package's input and source bindings.
 
-The [complete reproduction package](evidence/rank26-physics-2026-11-10/rank26-bosonic-fermionic-physics-certificate-20261110.zip)
-and its [SHA-256 checksum](evidence/rank26-physics-2026-11-10/rank26-bosonic-fermionic-physics-certificate-20261110.zip.sha256)
+The [complete reproduction package](evidence/rank26-physics-2026-11-10/rank26-bosonic-fermionic-physics-certificate-20261111.zip)
+and its [SHA-256 checksum](evidence/rank26-physics-2026-11-10/rank26-bosonic-fermionic-physics-certificate-20261111.zip.sha256)
 are included with this report. Extract the package and follow its README to
 recheck the original mathematical inputs; the saved verdict is not a premise.
 
@@ -184,12 +184,36 @@ run independently rechecks the full original category admission and the
 register theorem. Repeating the same verifier is reproducibility evidence,
 not an independent algorithm or external peer review.
 
-The [cold replay](evidence/rank26-physics-2026-11-10/cold-replay.json) verifies
+The original [cold replay](evidence/rank26-physics-2026-11-10/cold-replay.json) verifies
 all 837 packaged file digests, including the 789 frozen-source and 33 input
 bindings. It reproduces the finite physical results and local parity counts
 exactly and passes all 21 focused tests from the review supplement. The full
 category/register computation is the original 2079.1-second replay, not a
 second cold run. The package retains the report version at packaging time.
+
+The 2026-11-11 package corrects the Julia setup instructions identified in
+[PR #692](https://github.com/TanTsiChen/autoTQFT/pull/692) and tracked in
+[#693](https://github.com/TanTsiChen/autoTQFT/issues/693). Both `JULIA_BIN` and
+`JULIA_VERIFY_PROJECT` are required, even with Julia on PATH. The README now
+sets them explicitly and uses the selected executable for installation and
+verification. The [revision receipt](evidence/rank26-physics-2026-11-10/instructions-revision-20261111.json)
+binds the new archive to the preserved original: only `README.md` and its
+manifest entry change; all 836 other members, including mathematical inputs,
+results and frozen source, are byte-identical. All 837 member digests and the
+source/input bindings were rechecked. Starting without either Julia variable,
+the extracted README setup and full original rank-six parent admission pass
+in 65.9 seconds. This is a setup and parent-category check, not another replay
+of the entire rank-26 register theorem. The original archive, replay receipt
+and cold-replay record remain unchanged.
+
+The instruction revision is reproducible with the existing package writer:
+
+```sh
+cd docs/reports/evidence/rank26-physics-2026-11-10
+python package_certificate.py \
+  --revise-instructions rank26-bosonic-fermionic-physics-certificate-20261110.zip \
+  --archive revised-certificate.zip --receipt revised-instructions.json
+```
 
 This certificate adds no priority or novelty assertion. Primeness, chirality
 and the relation to previously proposed modular data retain their original

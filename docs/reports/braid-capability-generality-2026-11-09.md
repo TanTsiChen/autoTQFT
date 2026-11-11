@@ -150,6 +150,32 @@ replaced by the 65 directly affected product/transparency/property tests and
 the separate retained-reader control. The interrupted run is not counted as
 passed. Its records and the superseded queued shared-suite run remain available.
 
+## PR #692 execution-context correction
+
+Review of `d72b91d015b1b75859422353f99bdaa4eeaec6f7` found that the
+ordinary entry dropped its explicit environment and deadline at transparency.
+With Julia configured only in the caller's environment, complete Fibonacci
+category and metric checks succeeded but transparency reported a configuration
+failure as a rejected certificate. The review also reproduced a positive result
+after the caller's deadline. This is an execution defect, not a mathematical
+counterexample.
+
+The correction passes the same environment and absolute deadline through both
+scalar products and matrix sums, uses the maintained deadline-aware process
+owner, and checks deadlines before accepting cached or completed results.
+Configuration and child-process failures remain unresolved. The mathematical
+predicates and explicit no-native reader behavior are unchanged.
+
+The 118 affected tests pass, including two real complete Fibonacci admissions
+with ambient Julia settings removed and explicit configuration retained. Boundary
+controls cover missing configuration, exhausted deadlines, changed execution
+contexts, cache hits, matrix context forwarding and a real silent child that is
+terminated and joined on timeout. The process-owner regression driver also
+passes. The two native positive admissions replay the mathematical predicates;
+the isolated failure controls do not independently establish category validity.
+The original seven-category qualification above is retained, not rerun in full
+for this correction.
+
 ## Remaining capability boundaries
 
 The local density criterion currently covers dimensions two and three under

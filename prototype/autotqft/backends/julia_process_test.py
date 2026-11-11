@@ -188,9 +188,8 @@ def check_exit_diagnostics():
                 'category worker failed: '+BACKEND.process_failure_detail(returncode,observed.stderr))):
             unavailable(lambda: CATEGORY.verify_record(b"{}", braided=False))
         with patch.object(BACKEND, "resolve_configured_julia_process"), \
-                patch.object(BACKEND, "stream_resolved_julia_process",
-                    return_value=BACKEND.JuliaProcessExit(returncode, 1, 0)):
-            unavailable(lambda: PRODUCTS._native_products.__wrapped__(b"[]"), captured=False)
+                patch.object(BACKEND, "capture_process", return_value=observed):
+            unavailable(lambda: PRODUCTS._native_products(b"[]", environment=environment))
     print("EXACT_EXIT_DIAGNOSTICS_PASS", flush=True)
 
 

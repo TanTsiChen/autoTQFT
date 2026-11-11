@@ -29,6 +29,9 @@ gauge, 72 focused tests and the common development gate pass. A portable package
 includes original inputs and frozen source; finite checks and 21 tests also pass
 after extraction. Preparation and final readout remain explicit operational
 assumptions; no efficient compiler or microscopic control is certified.
+The instructions-only package revision fixes required Julia configuration;
+its extracted setup and full original parent admission pass, with all scientific
+inputs, frozen source and original results preserved byte for byte.
 
 The [other-UMTC receiving](docs/reports/braid-capability-generality-2026-11-09.md)
 adds ordinary complete-N/F/R admission, exact basis/field transport and structural
@@ -39,6 +42,10 @@ pointed examples have no braiding-only fusion-space qubit. Ising and A1 level 4
 retain fixed-space finite-image conclusions, while the genuine-multiplicity A2
 example retains unresolved universality. These outcomes do not constitute a
 general decision procedure for all UMTCs.
+The PR #692 correction carries explicit environments and deadlines through
+transparency and keeps operational failures unresolved. All 118 affected tests
+and the process-owner regression driver pass, including two real complete
+Fibonacci admissions without ambient Julia settings.
 
 The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
 under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and

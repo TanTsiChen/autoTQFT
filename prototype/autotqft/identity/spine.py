@@ -885,7 +885,7 @@ def invertible_fusion_group(parent):
     }
 
 
-def braiding_transparency(parent, *, allow_native=True):
+def braiding_transparency(parent, *, allow_native=True, environment=None, deadline=None):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Complete N/R double-braiding relation, conditional on category validity.
 
@@ -899,7 +899,9 @@ def braiding_transparency(parent, *, allow_native=True):
     No F/R coherence, ribbon, modular or physical symmetry verdict is produced.
     """
     from autotqft.backends import algebraic_products as PRODUCTS
+    from autotqft.backends import julia_process as JULIA
     from autotqft.evidence import category_contract as CONTRACT
+    JULIA.remaining_seconds(deadline)
     scalar = parent.get("indexing") == "scalar@v1"
     # Both indexings use only N/R. Check their exact shape and coordinates
     # without reading F or counting its universe. Complete category validity
@@ -929,7 +931,8 @@ def braiding_transparency(parent, *, allow_native=True):
         products = PRODUCTS.multiply([
             [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
             for a, b, c in selected], allow_native=allow_native,
-            coefficient_fields=(parent.get("coefficient_field"),)*2)
+            coefficient_fields=(parent.get("coefficient_field"),)*2,
+            environment=environment, deadline=deadline)
         for (a, b, c), value in zip(selected, products, strict=True):
             if value != {"rat": [1, 1]}:
                 for subject, partner in ((a, b), (b, a)):
@@ -964,7 +967,8 @@ def braiding_transparency(parent, *, allow_native=True):
                     for i in range(channels[a, b, c])
                     for j in range(channels[a, b, c])]
                 native_sums = iter(PRODUCTS.sum_products(
-                    terms, coefficient_fields=(parent.get("coefficient_field"),)*2))
+                    terms, coefficient_fields=(parent.get("coefficient_field"),)*2,
+                    environment=environment, deadline=deadline))
             else:
                 field = EXACT.Field(decoded.values())
                 values = {key: field(value) for key, value in decoded.items()}
@@ -1018,4 +1022,5 @@ def braiding_transparency(parent, *, allow_native=True):
     }
     if not scalar:
         result["evaluated_nonunit_matrix_entries"] = matrix_entries
+    JULIA.remaining_seconds(deadline)
     return result

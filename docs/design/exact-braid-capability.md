@@ -492,6 +492,14 @@ the complete category checks, metrics and matrices, and replays every supplied
 local certificate. The existing compact-centre entry remains the way to verify
 the rank-26 register theorem without flattening its enormous full F table.
 
+The Python entry accepts an explicit `environment` and an absolute monotonic
+`deadline`. These apply to category admission, metric/recoupling checks and
+scalar or matrix transparency, including native coefficient arithmetic and
+cached products. `JULIA_BIN` and `JULIA_VERIFY_PROJECT` must both be configured.
+Missing configuration, failed native execution and exhausted budgets return
+`unresolved`; they do not reject the mathematical certificate. Optional retained
+data readers still disable native arithmetic explicitly.
+
 A fermionic physical application must additionally bind the relevant
 super-modular sector, parity convention and distinctions available to fusion
 readout. Measurement-assisted universality and efficient gate compilation

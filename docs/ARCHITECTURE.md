@@ -316,6 +316,38 @@ library declarations/origins. It neither interprets
 research prose nor promotes a `FINDING.json` to a category proof. Additional
 axioms require their own trust review; source generation is not acceptance.
 
+The optional [braid-capability mathematics](design/exact-braid-capability.md)
+separates bounded witness proposals in `search.braid_capability` from exact
+checks in `verification.braid_capability` and `verification.joint_control`.
+`verification.fusion_braid_paths` derives complete ambient paths and braid
+actions from selected N/F/R coordinates; `verification.encoded_braid` checks
+the paired-SU(3) triple-register criterion using those derived controls.
+`backends.cyclotomic` supplies their exact matrix arithmetic. Local
+density, fixed-representation finite image, joint Lie span and universality
+under a declared tensor gate model have different claim scopes. No saved
+verdict or research narrative is a proof input. The encoded rule checks
+reachability and register composition conditional on a globally unitary
+braided parent. `verification.centre_braid` joins that rule to original compact
+centre data through `verification.centre`: maintained complete parent NF,
+positive vertex metrics, full centre coherence and tensor decompositions,
+and exact binding of the computational F/R window. The thin
+`backends.fusion_coordinates`, `quadratic_coordinates` and `centre_coordinates`
+own coordinate arithmetic, without validity authority. The joined check
+discharges that register rule's global category premise. Its conclusion is universality for
+the declared encoding and operations, not a general category classifier.
+
+The ordinary complete-N/F/R entry is `verification.category_braid`, with bounded
+certificate proposals in `search.category_braid`. It invokes the maintained
+complete category predicate, then the existing positive-metric and transparency
+checks. `backends.category_braid` and `jl/category_braid.jl` reconstruct selected
+braid matrices from all fusion channels, normalize their basis exactly and use
+the shared algebraic coefficient-field recognizer. Saved results are not inputs
+to acceptance. Global sufficient rules match a complete Fibonacci subcategory or
+prove that all fixed-label fusion spaces of a pointed category have dimension at
+most one. Other local density/finite-image results retain unresolved register
+universality. This optional mathematical entry does not change host or database
+admission policy.
+
 Keep necessary evidence once and actual source recoverable; uncommitted generated
 source must be retained explicitly. Git cannot recover data or programs never
 committed to it. Retire a campaign ledger only after selecting the methods,

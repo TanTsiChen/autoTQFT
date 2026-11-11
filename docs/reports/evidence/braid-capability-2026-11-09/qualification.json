@@ -1,0 +1,177 @@
+{
+  "base_commit": "8dd2b33828354768b6bc1a464690d48d02b9c0af",
+  "source_sha256": {
+    "prototype/autotqft/backends/cyclotomic.py": "a6a43586190c2bb5b0031cb951e2a59b445bb79ee0612cdbb6f43cddec819c81",
+    "prototype/autotqft/verification/braid_capability.py": "ed166d7ff30b77413c0e580de440719b800686302243fb439038933e48c771be",
+    "prototype/autotqft/verification/joint_control.py": "7b87225871458d69078cd0fb47b4199cfd84346955ca7fa5d22a01b8cf6c4939",
+    "prototype/autotqft/search/braid_capability.py": "e04b2641c2fb762161fe216f57a701c58dcb97f4174ffb22d8f906d23f2d383d",
+    "prototype/autotqft/verification/braid_capability_test.py": "55de01130cd28bab96f9de4776e2d55c2e0b926d78f222e820009e234dba6bf6",
+    "docs/reports/evidence/braid-capability-2026-11-09/replay_rank26.py": "d7ee5d3406ec0fd70f4ad8ebdc2331dbb21b83fbdac7e09f7329a1d18b46fe76"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "python-flint": "0.9.0",
+    "numpy": "2.5.1",
+    "sympy": "1.14.0"
+  },
+  "qualification": {
+    "focused_tests": 15,
+    "focused_result": "pass",
+    "common_development_gate": "pass",
+    "portable_local_certificate_cli": "pass"
+  },
+  "rank26": {
+    "local": {
+      "category_universality": "unresolved",
+      "checked": [
+        "positive physical metric",
+        "exact unitarity",
+        "braid relation",
+        "irreducibility",
+        "complete exchange spectrum",
+        "infinite projective image",
+        "reducible connected alternatives excluded",
+        "SO(3) excluded"
+      ],
+      "claim": "local_projective_density",
+      "commutant_dimension": 1,
+      "connected_closure": "SU(3)",
+      "dimension": 3,
+      "infinite_order_witness": {
+        "galois_power": 5,
+        "positive_trace_excess": [
+          "-3",
+          "4",
+          "0",
+          "4",
+          "0",
+          "-4"
+        ],
+        "power": 1,
+        "word": [
+          1,
+          -2
+        ]
+      },
+      "projective_closure": "PU(3)",
+      "proof_rule": "compact_B3_density_dim2_dim3_v1",
+      "remaining_for_category_universality": [
+        "authenticated N/F/R-to-representation binding",
+        "encoded entangling control",
+        "uniform action in every external fusion sector",
+        "register composition and preparation/readout conditions"
+      ],
+      "spectrum_exponents": [
+        3,
+        8,
+        21
+      ],
+      "status": "proved",
+      "theorem_dependency": {
+        "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+        "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+        "source": "https://arxiv.org/html/math/0506025v3"
+      }
+    },
+    "pair_charge_coverage": {
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "12": 2,
+      "20": 1,
+      "21": 1,
+      "22": 1,
+      "32": 2,
+      "45": 1,
+      "46": 1,
+      "49": 2
+    },
+    "joint": [
+      {
+        "claim": "full_joint_traceless_lie_span",
+        "status": "proved",
+        "block_dimensions": [
+          9,
+          9,
+          9,
+          9,
+          18,
+          9,
+          9,
+          9,
+          18,
+          9,
+          9,
+          18
+        ],
+        "prime": 241,
+        "root": 2,
+        "rank_lower_bound": 1689,
+        "dimension_upper_bound": 1689,
+        "rank_history": [
+          16,
+          28,
+          94,
+          324,
+          1073,
+          1656,
+          1689
+        ],
+        "proof_rule": "nonzero_specialized_minor_lifts_to_characteristic_zero_v1",
+        "category_universality": "unresolved",
+        "unverified_bridges": [
+          "reachability of the supplied seed and adjoint controls from braid words",
+          "completeness of category fusion-sector coverage",
+          "physical code embeddings and register composition"
+        ]
+      },
+      {
+        "claim": "full_joint_traceless_lie_span",
+        "status": "proved",
+        "block_dimensions": [
+          9,
+          9,
+          9,
+          9,
+          18,
+          9,
+          9,
+          9,
+          18,
+          9,
+          9,
+          18
+        ],
+        "prime": 433,
+        "root": 8,
+        "rank_lower_bound": 1689,
+        "dimension_upper_bound": 1689,
+        "rank_history": [
+          16,
+          28,
+          94,
+          324,
+          1073,
+          1656,
+          1689
+        ],
+        "proof_rule": "nonzero_specialized_minor_lifts_to_characteristic_zero_v1",
+        "category_universality": "unresolved",
+        "unverified_bridges": [
+          "reachability of the supplied seed and adjoint controls from braid words",
+          "completeness of category fusion-sector coverage",
+          "physical code embeddings and register composition"
+        ]
+      }
+    ],
+    "input_sha256": {
+      "rank26-universality-small-sectors-20261109.json": "b3af3a17fc3064e9c304e7885fe298618d3ac5fd10d84a304e1e3923424cb319",
+      "rank26-fusion-readout-20261109.json": "b45af59cb5f7002d9b94e848bdc8336f7a4251370da6d84d536c114d32badaea",
+      "rank26-uniform-qutrit-interaction-20261109.json": "dd8c2b14206fbe241b3054fbde48528eef0cfa60f58fe2f8533e29c28ae3e325",
+      "rank26-category-data-20261108/bosonic-fusion-data.json": "3378d10f17cb43fcb75faffbfecb7206c3a5cb1dc8596764dbb15df6e7ba6d98"
+    },
+    "scope": "generic-kernel reproduction of local density, c*c coverage and joint Lie span; not automatic acceptance of the full categorical register theorem"
+  },
+  "scope": "First finite mathematical kernel; automatic category-to-register universality remains unimplemented."
+}

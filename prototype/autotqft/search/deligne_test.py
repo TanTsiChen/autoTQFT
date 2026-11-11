@@ -9,7 +9,12 @@ import copy
 import io
 import itertools
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
@@ -20,6 +25,7 @@ from autotqft.search.candidate import ParameterRejected
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
 from autotqft.backends import algebraic_products as PRODUCTS
+from autotqft.backends import julia_process as JULIA
 from autotqft.evidence import exact_json as CI
 
 
@@ -475,6 +481,49 @@ class StackedScalarTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unavailable"):
                 FUSION.braiding_transparency(parent)
 
+    def test_matrix_transparency_honors_native_permission_for_unrecognized_fields(self):
+        from autotqft.backends import scalar_alphabets
+        parent=_z2(semion=True)
+        expected=FUSION.braiding_transparency(parent)
+        parent['indexing']='multiplicity@v2'
+        parent['F']={k+'|1|1|1|1':v for k,v in parent['F'].items()}
+        parent['R']={k+'|1|1':v for k,v in parent['R'].items()}
+        with patch.object(scalar_alphabets,'scalar_field_values',return_value=None), \
+                patch.object(PRODUCTS,'sum_products',return_value=[{'rat':[-1,1]}]) as sums:
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                FUSION.braiding_transparency(parent,allow_native=False)
+            sums.assert_not_called()
+            environment={'JULIA_BIN':'selected-julia','JULIA_VERIFY_PROJECT':'selected-project'}
+            deadline=time.monotonic()+30
+            result=FUSION.braiding_transparency(parent,allow_native=True,
+                                               environment=environment,deadline=deadline,native_new_session=True)
+        self.assertEqual(result['transparent_simple_objects'],expected['transparent_simple_objects'])
+        self.assertEqual(result['centralizing_simple_objects'],expected['centralizing_simple_objects'])
+        self.assertEqual(result['evaluated_nonunit_matrix_entries'],1)
+        value=parent['R']['x|x|1|1|1']
+        self.assertEqual(sums.call_args.args[0],[[[value,value]]])
+        self.assertEqual(sums.call_args.kwargs['environment'],environment)
+        self.assertEqual(sums.call_args.kwargs['deadline'],deadline)
+        self.assertIs(sums.call_args.kwargs['new_session'],True)
+
+    def test_transparency_checks_deadline_even_for_local_matrix_arithmetic(self):
+        parent=_z2()
+        parent['indexing']='multiplicity@v2'
+        parent['F']={k+'|1|1|1|1':v for k,v in parent['F'].items()}
+        parent['R']={k+'|1|1':v for k,v in parent['R'].items()}
+        with patch.object(JULIA,'capture_process',side_effect=AssertionError('local arithmetic launched Julia')):
+            with self.assertRaises(TimeoutError):
+                FUSION.braiding_transparency(parent,allow_native=False,deadline=time.monotonic()-1)
+            self.assertEqual(FUSION.braiding_transparency(parent,allow_native=False,
+                deadline=time.monotonic()+30)['transparent_simple_objects'],['1','x'])
+
+    def test_exact_sum_products_preserves_cancellation_empty_sums_and_slots(self):
+        a={'rat':[3,2]};b={'rat':[-2,3]}
+        self.assertEqual(PRODUCTS.sum_products([[],[[a,b]],[[a,b],[a,{'rat':[2,3]}]]],allow_native=False),
+                         [{'rat':[0,1]},{'rat':[-1,1]},{'rat':[0,1]}])
+        with self.assertRaises(ValueError):
+            PRODUCTS.sum_products([[[{'rat':[True,1]},a]]])
+
     def test_scalar_transparency_never_reads_f_but_checks_all_nr(self):
         parent = _v4(1)
         expected = FUSION.braiding_transparency(parent)
@@ -732,7 +781,7 @@ class StackedScalarTest(unittest.TestCase):
         with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native forbidden")):
             with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
                 PRODUCTS.multiply([[{"rat": [1, 1]}, {"rat": [2, 1]}], *pair], allow_native=False)
-        PRODUCTS._native_products.cache_clear()
+        PRODUCTS._cached_native_products.cache_clear()
         progress = io.StringIO()
         with patch.object(PRODUCTS.sys, "stderr", progress):
             expected = PRODUCTS.multiply(pair)
@@ -741,7 +790,7 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual([e["state"] for e in events], ["STARTED", "RETURNED"])
         self.assertEqual(expected, [{"rat": [7, 1]}])
         self.assertEqual(events[-1]["unit_count"], 1)
-        PRODUCTS._native_products.cache_clear()
+        PRODUCTS._cached_native_products.cache_clear()
         with patch.object(PRODUCTS.sys, "stderr") as broken:
             broken.write.side_effect = OSError("observer unavailable")
             self.assertEqual(PRODUCTS.multiply(pair), expected)
@@ -749,12 +798,12 @@ class StackedScalarTest(unittest.TestCase):
         malformed["root_index"] = 99
         progress = io.StringIO()
         with patch.object(PRODUCTS.sys, "stderr", progress):
-            with self.assertRaisesRegex(ValueError, "did not complete"):
+            with self.assertRaisesRegex(RuntimeError, "did not complete"):
                 PRODUCTS.multiply([[malformed, root]])
         events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
                   for line in progress.getvalue().splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
         self.assertEqual([e["state"] for e in events], ["STARTED", "FAILED"])
-        self.assertEqual(PRODUCTS._native_products.cache_info().currsize, 1)
+        self.assertEqual(PRODUCTS._cached_native_products.cache_info().currsize, 1)
 
     def test_cyclotomic_products_equal_native_codec_without_native_work(self):
         import sympy
@@ -1096,7 +1145,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
         original = CI.canonical_bytes(spec)
         with patch("subprocess.Popen", side_effect=AssertionError("optional query launched a process")):
             with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
-                FUSION.braiding_transparency(spec)
+                FUSION.braiding_transparency(spec, allow_native=False)
             view = SUBCATEGORY_MATH.subcategory_structure(spec)
         self.assertEqual(view["subcategories"], [
             {"simple_labels": ["1"], "rank": 1}, {"simple_labels": ["1", "tau"], "rank": 2}])
@@ -1141,6 +1190,74 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                 spec["R"]["1|a|b|1|1"] = {"rat": [1, 1]}
             with self.subTest(change=change), self.assertRaises((ValueError, jsonschema.ValidationError)):
                 FUSION.braiding_transparency(spec, allow_native=False)
+
+
+class NativeProductContextTest(unittest.TestCase):
+    def setUp(self):
+        PRODUCTS._cached_native_products.cache_clear()
+        self.addCleanup(PRODUCTS._cached_native_products.cache_clear)
+        self.root={'coeffs':[-7,0,1],'root_order':'real_imag_lex_exact@v1','root_index':2}
+
+    def test_all_native_payload_forms_receive_context(self):
+        from autotqft.backends import scalar_alphabets
+        environment={'JULIA_BIN':'selected-julia','JULIA_VERIFY_PROJECT':'selected-project'}
+        deadline=time.monotonic()+30
+        with patch.object(PRODUCTS,'_native_products',return_value=b'[{"rat":[7,1]}]') as native, \
+                patch.object(scalar_alphabets,'scalar_field_values',return_value=None):
+            PRODUCTS.multiply([[self.root,self.root]],environment=environment,deadline=deadline)
+            PRODUCTS.multiply([[self.root,self.root]],coefficient_fields=(self.root,self.root),
+                              environment=environment,deadline=deadline)
+            PRODUCTS.sum_products([[[self.root,self.root]]],environment=environment,deadline=deadline)
+        self.assertEqual(native.call_count,3)
+        for call in native.call_args_list:
+            self.assertEqual(call.kwargs,{'environment':environment,'deadline':deadline,'new_session':False})
+
+    def test_cache_cannot_hide_changed_environment_or_expired_deadline(self):
+        environment=dict(os.environ,EXECUTION_CONTEXT_CONTROL='first')
+        deadline=time.monotonic()+30
+        def resolve(selected,*,repo,deadline,new_session):
+            self.assertNotIn('ANYONWIKI_DIR',selected)
+            return SimpleNamespace(command=lambda *args:[sys.executable,'-c',
+                'from pathlib import Path; import sys; Path(sys.argv[1]).write_text(\'[{"rat":[7,1]}]\')',
+                str(args[-1])])
+        with patch.object(JULIA,'resolve_configured_julia_process',side_effect=resolve) as resolver, \
+                patch.object(JULIA,'capture_process',wraps=JULIA.capture_process) as process:
+            for _ in range(2):
+                self.assertEqual(PRODUCTS.multiply([[self.root,self.root]],
+                    environment=environment,deadline=deadline),[{'rat':[7,1]}])
+            self.assertEqual(process.call_count,1)
+            PRODUCTS.multiply([[self.root,self.root]],
+                environment=dict(environment,ANYONWIKI_DIR='excluded',EXECUTION_CONTEXT_CONTROL='second'),
+                deadline=deadline)
+            self.assertEqual(process.call_count,2)
+            self.assertEqual(process.call_args.kwargs['environment']['EXECUTION_CONTEXT_CONTROL'],'second')
+            self.assertEqual(resolver.call_args.kwargs['deadline'],deadline)
+            self.assertEqual(process.call_args.kwargs['deadline'],deadline)
+            self.assertIs(process.call_args.kwargs['new_session'],False)
+            PRODUCTS.multiply([[self.root,self.root]],environment=environment,deadline=deadline,new_session=True)
+            self.assertEqual(process.call_count,3)
+            self.assertIs(resolver.call_args.kwargs['new_session'],True)
+            self.assertIs(process.call_args.kwargs['new_session'],True)
+            with patch.object(JULIA.time,'monotonic',return_value=deadline+1):
+                with self.assertRaises(TimeoutError):
+                    PRODUCTS.multiply([[self.root,self.root]],environment=environment,deadline=deadline)
+            self.assertEqual(process.call_count,3)
+
+    def test_native_product_timeout_joins_silent_child(self):
+        child_command=[sys.executable,'-c','import time; time.sleep(10)']
+        resolved=SimpleNamespace(command=lambda *args:child_command)
+        children=[]
+        popen=subprocess.Popen
+        def launch(*args,**kwargs):
+            child=popen(*args,**kwargs);children.append(child);return child
+        started=time.monotonic()
+        with patch.object(JULIA,'resolve_configured_julia_process',return_value=resolved), \
+                patch.object(JULIA.subprocess,'Popen',side_effect=launch):
+            with self.assertRaises((TimeoutError,subprocess.TimeoutExpired)):
+                PRODUCTS.multiply([[self.root,self.root]],environment=dict(os.environ),deadline=started+0.3)
+        self.assertEqual(len(children),1)
+        self.assertIsNotNone(children[0].poll())
+        self.assertLess(time.monotonic()-started,3)
 
 
 if __name__ == "__main__":

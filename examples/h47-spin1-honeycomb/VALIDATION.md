@@ -13,9 +13,15 @@ readers. They do not rerun the original many-body studies.
   scientific input bytes.
 - Recreate the derived spectral/cut tables from retained source JSON.
 - Replay all 40 original and compact 24-site three-cut branches, including the
-  compact narrow-cut alternatives, using the current ordinary modular helper.
+  compact narrow-cut alternatives, through the published `inspect_results.py`
+  command using the current ordinary modular helper.
   Check the retained complex matrices with absolute tolerance 1e-12, without
   fitting or orthogonalization.
+- Three public-command regression controls cover all 40 branches, preserve
+  the displayed principal matrices, and reject missing/altered narrow-cut
+  records without creating or overwriting derived output. This corrects the
+  initial publication's 32-branch public scope; its separate local validator
+  already checked all 40, and the original numerical records are unchanged.
 - Check the spin-ladder/Cartesian-XY/DM identity directly, and compare the
   archived literal 2x2 N=2 Hamiltonian action with the current public
   interpreter and numerical action. This is a 36-dimensional action control,

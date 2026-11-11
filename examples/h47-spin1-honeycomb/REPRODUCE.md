@@ -17,6 +17,12 @@ small-matrix operation reproduces the stored branch matrices to 1e-12 absolute
 error. That tolerance checks replay arithmetic; it is not a topological
 acceptance threshold. No overlap is orthogonalized or fitted.
 
+`three_cut_replay` reports the complete coverage separately from the two
+displayed principal matrices: 16 initial branches, 16 compact principal
+branches and 8 compact narrow-cut alternatives, for a total of 40. A missing
+record or inconsistent stored matrix makes the command fail before it writes
+derived output.
+
 The checked-in `results.json` can be regenerated with:
 
 ```sh
@@ -34,6 +40,15 @@ These commands do not submit jobs, contact remote systems, contract large
 wavefunctions or choose new research. They use only this package and the
 repository's ordinary small-matrix code. See `VALIDATION.md` for the performed
 checks and their limits.
+
+The public-command regression controls run on temporary copies of the evidence:
+
+```sh
+python3 examples/h47-spin1-honeycomb/inspect_results_test.py
+```
+
+They check complete coverage and unchanged displayed matrices, then remove or
+alter the narrow-cut record and require failure without publishing bad output.
 
 ## Definition and source review
 

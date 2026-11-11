@@ -152,5 +152,25 @@
       "maximum_S2": 2.9373207926949236,
       "same_cut_ray_overlap": 0.004247373695035654
     }
-  ]
+  ],
+  "three_cut_replay": {
+    "total_branches": 40,
+    "files": [
+      {
+        "source": "evidence/01-initial/entropy32_43/three_cut_branches.json",
+        "replayed_branches": 16,
+        "max_replay_error": 5.55122354228426e-16
+      },
+      {
+        "source": "evidence/02-compact24/compact12_entropy/three_cut_branches.json",
+        "replayed_branches": 16,
+        "max_replay_error": 6.593044732505606e-16
+      },
+      {
+        "source": "evidence/02-compact24/compact12_entropy/thin_three_cut_branches.json",
+        "replayed_branches": 8,
+        "max_replay_error": 5.719012614128092e-16
+      }
+    ]
+  }
 }

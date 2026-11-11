@@ -253,6 +253,15 @@ does not promise that every external file will remain available forever.
 Reopening an original verifies its binding through its owning reader. Missing
 or changed bytes must remain unavailable rather than being replaced silently.
 
+The inquiry adapter also retains documents explicitly selected in a Program
+owner decision as cited evidence records. UTF-8 text/JSON remains readable in a
+selected snapshot without the old task directory; binary content stays with
+its original owner and the coverage explicitly reports the omission. Use a
+selected readable description for a large artifact's relevant interpretation.
+The adapter does not discover arbitrary decision notes or infer investment
+dispositions from them. Owner decisions preserve their inquiry scope; they are
+neither phase exclusions nor automatic completion of a candidate or Search.
+
 ## Retrieval and research consumption
 
 Live SQLite queries and frozen agent snapshots use literal, case-insensitive

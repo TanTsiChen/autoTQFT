@@ -34,6 +34,11 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
 
+
+def pdf_dependencies():
+    """Cheap runtime discovery, not qualification of parsing or confinement."""
+    return {name: importlib.util.find_spec(name) is not None for name in ('pypdf', 'pymupdf')}
+
 PDF_VIEW_PARAMETERS = {
     "pdf_page": {"type": "integer", "minimum": 0,
                  "description": "Render this zero-based page of a registered original PDF, including diagrams. No text offsets or JSON selection apply."},

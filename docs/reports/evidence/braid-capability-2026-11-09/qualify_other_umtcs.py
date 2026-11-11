@@ -57,7 +57,7 @@ def main():
         cert=proposal['certificate'];results=[]
         for repeat in range(args.rounds):
             event({'case':name,'stage':'complete_receiving','round':repeat+1})
-            result=verify(raw,request,cert,progress=event).document
+            result=verify(raw,request,cert,progress=event,native_new_session=False).document
             record(directory/f'verified-{repeat+1}.json',result);results.append(result)
             assert result['status'] in ('proved','assessed'),result
             assert result['parent_structure']=='unitarizable_nondegenerate_braided_fusion_category',result
@@ -115,20 +115,20 @@ def adverse(root,record,event):
     records={}
     for name,source,req,witness in cases:
         event({'adverse':name,'stage':'start'})
-        answer=verify(source,req,witness,progress=event).document
+        answer=verify(source,req,witness,progress=event,native_new_session=False).document
         assert answer['category_universality']=='unresolved',answer
         assert answer['status'] not in ('proved','assessed'),answer
         records[name]=answer;record(root/'adverse.json',records)
     capped=deepcopy(ireq)
     proposal=explore(iraw,capped,max_projective_elements=3,progress=event)
-    answer=verify(iraw,capped,proposal['certificate'],progress=event).document
+    answer=verify(iraw,capped,proposal['certificate'],progress=event,native_new_session=False).document
     assert answer['status']=='assessed' and answer['category_universality']=='unresolved'
     assert answer['sectors'][0]['assessment']['status']=='unresolved'
     records['bounded_finite_search']=answer
     capped=deepcopy(request);capped['max_conductor']=1
     proposal=explore(raw,capped,max_projective_elements=3,progress=event)
     proposal['certificate']['global_rule']=None
-    answer=verify(raw,capped,proposal['certificate'],progress=event).document
+    answer=verify(raw,capped,proposal['certificate'],progress=event,native_new_session=False).document
     assert answer['status']=='assessed' and answer['category_universality']=='unresolved'
     assert answer['sectors'][0]['status']=='unsupported_coefficient_field'
     records['bounded_field_search']=answer;record(root/'adverse.json',records)
@@ -141,7 +141,7 @@ def adverse(root,record,event):
         spec['F'][f'tau|tau|tau|tau|{e}|{f}']=serialize(value)
     spec['R']['tau|tau|1']=serialize(sp.exp(sp.Rational(8,5)*sp.pi*sp.I))
     spec['R']['tau|tau|tau']=serialize(sp.exp(sp.Rational(9,5)*sp.pi*sp.I))
-    answer=verify(json.dumps(spec).encode(),request,cert,progress=event).document
+    answer=verify(json.dumps(spec).encode(),request,cert,progress=event,native_new_session=False).document
     assert answer['category_checks'][-1]['outcome']=='PROVED',answer
     assert answer['property_checks']['metric']['outcome']=='DISPROVED',answer
     assert answer['category_universality']=='unresolved' and answer['status']=='unresolved',answer

@@ -496,7 +496,7 @@ class StackedScalarTest(unittest.TestCase):
             environment={'JULIA_BIN':'selected-julia','JULIA_VERIFY_PROJECT':'selected-project'}
             deadline=time.monotonic()+30
             result=FUSION.braiding_transparency(parent,allow_native=True,
-                                               environment=environment,deadline=deadline)
+                                               environment=environment,deadline=deadline,native_new_session=True)
         self.assertEqual(result['transparent_simple_objects'],expected['transparent_simple_objects'])
         self.assertEqual(result['centralizing_simple_objects'],expected['centralizing_simple_objects'])
         self.assertEqual(result['evaluated_nonunit_matrix_entries'],1)
@@ -504,6 +504,7 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(sums.call_args.args[0],[[[value,value]]])
         self.assertEqual(sums.call_args.kwargs['environment'],environment)
         self.assertEqual(sums.call_args.kwargs['deadline'],deadline)
+        self.assertIs(sums.call_args.kwargs['new_session'],True)
 
     def test_transparency_checks_deadline_even_for_local_matrix_arithmetic(self):
         parent=_z2()
@@ -1209,12 +1210,12 @@ class NativeProductContextTest(unittest.TestCase):
             PRODUCTS.sum_products([[[self.root,self.root]]],environment=environment,deadline=deadline)
         self.assertEqual(native.call_count,3)
         for call in native.call_args_list:
-            self.assertEqual(call.kwargs,{'environment':environment,'deadline':deadline})
+            self.assertEqual(call.kwargs,{'environment':environment,'deadline':deadline,'new_session':False})
 
     def test_cache_cannot_hide_changed_environment_or_expired_deadline(self):
         environment=dict(os.environ,EXECUTION_CONTEXT_CONTROL='first')
         deadline=time.monotonic()+30
-        def resolve(selected,*,repo,deadline):
+        def resolve(selected,*,repo,deadline,new_session):
             self.assertNotIn('ANYONWIKI_DIR',selected)
             return SimpleNamespace(command=lambda *args:[sys.executable,'-c',
                 'from pathlib import Path; import sys; Path(sys.argv[1]).write_text(\'[{"rat":[7,1]}]\')',
@@ -1232,10 +1233,15 @@ class NativeProductContextTest(unittest.TestCase):
             self.assertEqual(process.call_args.kwargs['environment']['EXECUTION_CONTEXT_CONTROL'],'second')
             self.assertEqual(resolver.call_args.kwargs['deadline'],deadline)
             self.assertEqual(process.call_args.kwargs['deadline'],deadline)
+            self.assertIs(process.call_args.kwargs['new_session'],False)
+            PRODUCTS.multiply([[self.root,self.root]],environment=environment,deadline=deadline,new_session=True)
+            self.assertEqual(process.call_count,3)
+            self.assertIs(resolver.call_args.kwargs['new_session'],True)
+            self.assertIs(process.call_args.kwargs['new_session'],True)
             with patch.object(JULIA.time,'monotonic',return_value=deadline+1):
                 with self.assertRaises(TimeoutError):
                     PRODUCTS.multiply([[self.root,self.root]],environment=environment,deadline=deadline)
-            self.assertEqual(process.call_count,2)
+            self.assertEqual(process.call_count,3)
 
     def test_native_product_timeout_joins_silent_child(self):
         child_command=[sys.executable,'-c','import time; time.sleep(10)']

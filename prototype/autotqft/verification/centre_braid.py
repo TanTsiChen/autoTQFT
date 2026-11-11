@@ -8,7 +8,7 @@ from autotqft.verification import centre, encoded_braid
 
 
 def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
-           environment=None, progress=None, workers=1, physics=None):
+           environment=None, progress=None, workers=1, physics=None, native_new_session=True):
     """No parent-proof token or verifier callback is accepted by this boundary."""
     window,certificate=deepcopy(window),deepcopy(certificate)
     physics=deepcopy(physics)
@@ -18,6 +18,7 @@ def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
                 raise ValueError('physics certificate requires structure, encoding and readout requests')
         admitted=centre.verify(parent_raw,metric,data,pairs,window,
                                environment=environment,progress=progress,workers=workers,
+                               native_new_session=native_new_session,
                                fermionic_structure=None if physics is None else physics['fermionic_structure'])
         result=encoded_braid.verify(window,certificate,prime=prime,root=root,progress=progress).document
         result['global_category']=admitted
@@ -74,7 +75,7 @@ def main(argv=None):
     result=verify(read('parent.spec.json.xz'),loads_source_json(read('metric.json')),
                   compact,pairs(),encoded['category'],encoded['certificate'],
                   prime=args.prime,root=args.root,
-                  workers=args.workers,
+                  workers=args.workers,native_new_session=False,
                   physics=None if args.physics is None else loads_source_json(args.physics.read_bytes()),
                   progress=lambda event:print(json.dumps(event),file=sys.stderr,flush=True)).document
     with args.output.open('x') as handle:json.dump(result,handle,indent=2);handle.write('\n')

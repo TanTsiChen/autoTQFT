@@ -60,19 +60,20 @@ def _cyclotomic_phases():
     return values, {CI.canonical_bytes(value): k for k, value in enumerate(values)}
 
 
-def _native_products(raw, *, environment=None, deadline=None):
+def _native_products(raw, *, environment=None, deadline=None, new_session=False):
     # Check even cache hits against the caller's original absolute deadline.
     JULIA.remaining_seconds(deadline)
     selected = ENVIRONMENT.scrub_source_blind(environment)
-    result = _cached_native_products(raw, tuple(sorted(selected.items())), deadline)
+    result = _cached_native_products(raw, tuple(sorted(selected.items())), deadline, new_session)
     JULIA.remaining_seconds(deadline)
     return result
 
 
 @functools.lru_cache(maxsize=16)
-def _cached_native_products(raw, environment_items, deadline):
+def _cached_native_products(raw, environment_items, deadline, new_session):
     environment = dict(environment_items)
-    resolved = JULIA.resolve_configured_julia_process(environment, repo=_REPO, deadline=deadline)
+    resolved = JULIA.resolve_configured_julia_process(environment, repo=_REPO, deadline=deadline,
+                                                     new_session=new_session)
     with JULIA.staged_julia_inputs({"pairs.json": raw}, prefix="autotqft-products-") as root:
         output = Path(root) / "products.json"
         def observe(line):
@@ -81,7 +82,8 @@ def _cached_native_products(raw, environment_items, deadline):
         result = JULIA.capture_process(
             resolved.command(_REPO / "prototype/jl/algebraic_products.jl",
                              Path(root) / "pairs.json", output), repo=_REPO,
-            environment=environment, deadline=deadline, observe_stderr_line=observe)
+            environment=environment, deadline=deadline, observe_stderr_line=observe,
+            new_session=new_session)
         if result.returncode != 0 or not output.is_file():
             raise RuntimeError("exact coefficient multiplication did not complete: "
                                + JULIA.process_failure_detail(result.returncode, result.stderr))
@@ -89,7 +91,7 @@ def _cached_native_products(raw, environment_items, deadline):
 
 
 def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None),
-             environment=None, deadline=None):
+             environment=None, deadline=None, new_session=False):
     """Return exact products, in input order, without approximate root choices.
 
     Factor literals must already satisfy the complete spec contract. The
@@ -97,6 +99,7 @@ def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None),
     identical input pairs share a multiplication; every output slot remains.
     Completed-result views may disable native execution; unsupported products
     then raise ExactProductRequiresNative instead of returning partial data.
+    Native work stays in the caller's group by default, as in constructors.
     """
     JULIA.remaining_seconds(deadline)
     pairs = list(pairs)
@@ -121,7 +124,7 @@ def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None),
             raise ExactProductRequiresNative("field-coordinate products require the native coefficient codec")
         result = CI.loads_exact_json(_native_products(CI.canonical_bytes(dict(
             pairs=pairs, coefficient_fields=coefficient_fields)),
-            environment=environment, deadline=deadline).decode("utf-8"))
+            environment=environment, deadline=deadline, new_session=new_session).decode("utf-8"))
         if type(result) is not list or len(result) != len(pairs):
             raise ValueError("exact coefficient multiplication lost output slots")
         return result
@@ -150,7 +153,7 @@ def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None),
         if not allow_native:
             raise ExactProductRequiresNative("exact products require the native coefficient codec")
         result = CI.loads_exact_json(_native_products(CI.canonical_bytes(list(pending.values())),
-            environment=environment, deadline=deadline).decode("utf-8"))
+            environment=environment, deadline=deadline, new_session=new_session).decode("utf-8"))
         if type(result) is not list or len(result) != len(pending):
             raise ValueError("exact coefficient multiplication lost output slots")
         products.update(zip(pending, result))
@@ -159,7 +162,7 @@ def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None),
 
 
 def sum_products(sums, *, allow_native=True, coefficient_fields=(None, None),
-                 environment=None, deadline=None):
+                 environment=None, deadline=None, new_session=False):
     """Exact finite sums of two-factor products, retaining every output slot.
 
     Matrix monodromy needs addition as well as scalar multiplication. Arbitrary
@@ -185,7 +188,7 @@ def sum_products(sums, *, allow_native=True, coefficient_fields=(None, None),
         raise ExactProductRequiresNative("algebraic sums require the native exact coefficient codec")
     result = CI.loads_exact_json(_native_products(CI.canonical_bytes(dict(
         sums=sums, coefficient_fields=coefficient_fields)),
-        environment=environment, deadline=deadline).decode("utf-8"))
+        environment=environment, deadline=deadline, new_session=new_session).decode("utf-8"))
     if not isinstance(result, list) or len(result) != len(sums):
         raise ValueError("exact coefficient summation lost output slots")
     for value in result:

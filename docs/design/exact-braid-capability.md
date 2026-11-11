@@ -500,6 +500,17 @@ Missing configuration, failed native execution and exhausted budgets return
 `unresolved`; they do not reject the mathematical certificate. Optional retained
 data readers still disable native arithmetic explicitly.
 
+Inside an externally managed foreground job, call the ordinary verifier or
+`centre_braid.verify` with `native_new_session=False`. Their Python APIs default
+to standalone ownership; their command-line entries and the qualification driver
+select foreground ownership explicitly. The choice reaches parent admission,
+recoupling, transparency and optional Julia sysimage resolution. Coefficient
+construction keeps its original foreground default. Internal deadlines still
+clean up the owned native work, while external stop reaches the common job
+group. This cooperative convention does not establish containment of arbitrary
+programs that deliberately detach; that remains within
+[#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
+
 A fermionic physical application must additionally bind the relevant
 super-modular sector, parity convention and distinctions available to fusion
 readout. Measurement-assisted universality and efficient gate compilation

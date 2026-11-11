@@ -3589,7 +3589,10 @@ such a command, use `verify_record(..., new_session=False)` or
 `CategoryVerificationSession(new_session=False)`; direct `verify` already
 offers `native_new_session=False`. Independent calls keep their own group by
 default. The raw-input and structured category CLIs already select the shared
-group for their verification stage. File/network confinement alone does not prevent arbitrary programs
+group for their verification stage. The ordinary `category_braid.verify` and
+joined `centre_braid.verify` APIs also expose `native_new_session=False`; their
+CLIs select it, and coefficient constructors retain the foreground group by
+default. File/network confinement alone does not prevent arbitrary programs
 from detaching a process session; general C ownership of those descendants is
 tracked separately in [#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
 When preparing or changing this host configuration, check the selected native

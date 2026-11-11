@@ -43,9 +43,12 @@ retain fixed-space finite-image conclusions, while the genuine-multiplicity A2
 example retains unresolved universality. These outcomes do not constitute a
 general decision procedure for all UMTCs.
 The PR #692 correction carries explicit environments and deadlines through
-transparency and keeps operational failures unresolved. All 118 affected tests
-and the process-owner regression driver pass, including two real complete
-Fibonacci admissions without ambient Julia settings.
+transparency and keeps operational failures unresolved. It also preserves
+foreground job ownership through native arithmetic, both verification entrypoints
+and optional Julia image resolution. All 125 affected tests and the process-owner
+regression driver pass, including twelve real external-stop controls and complete
+Fibonacci admission under both ownership choices without ambient Julia settings.
+This cooperative caller correction leaves #519's wider containment scope open.
 
 The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
 under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and

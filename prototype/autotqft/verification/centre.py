@@ -223,7 +223,7 @@ def _bind_window(centre, window, progress=None):
 
 
 def verify(parent_raw, metric, data, pairs, window, *, environment=None, progress=None, workers=1,
-           fermionic_structure=None):
+           fermionic_structure=None, native_new_session=True):
     """Check original data, not a saved category verdict or injectable checker.
 
     pairs is a single-pass iterable of ordinary mathematical pair records. It
@@ -233,7 +233,8 @@ def verify(parent_raw, metric, data, pairs, window, *, environment=None, progres
     metric,data,window=deepcopy(metric),deepcopy(data),deepcopy(window)
     fermionic_structure=deepcopy(fermionic_structure)
     emit('parent_NF_start',input_bytes=len(parent_raw))
-    checked=category.verify(parent_raw,braided=False,environment=environment,progress=progress)
+    checked=category.verify(parent_raw,braided=False,environment=environment,progress=progress,
+                            native_new_session=native_new_session)
     if checked.outcome!='PROVED':
         raise UndecidedArithmetic('complete parent NF was not proved: '+str(checked.checks[-1]))
     emit('parent_NF_verified',checks=checked.checks)

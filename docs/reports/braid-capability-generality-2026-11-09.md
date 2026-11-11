@@ -176,6 +176,51 @@ the isolated failure controls do not independently establish category validity.
 The original seven-category qualification above is retained, not rerun in full
 for this correction.
 
+## PR #692 foreground cancellation correction
+
+Review of `0c3d60e72c5892f3bd931dbaf9a04165577d292b` found that the preceding
+deadline repair accidentally changed coefficient-process ownership: the new
+capture function defaults to a separate session. An external job stop could
+therefore report released resources while the Julia child continued running.
+The new ordinary and centre admission APIs also lacked a way to select the
+existing foreground ownership option. Independent base/head cancellation
+controls reproduced the coefficient regression; ordinary admission reproduced
+the same escape. The preceding 118-test selection did not cover external stop.
+
+The correction restores coefficient constructors' original foreground default
+and threads explicit ownership through ordinary and centre verification. Their
+CLI entries and the qualification driver select foreground ownership; Python
+verification APIs retain standalone defaults. Optional sysimage resolution uses
+the same selection. Internal timeout cleanup also terminates a cooperative
+resolver's observed descendants without signalling the caller's shared group.
+No mathematical predicate, shared local executor or released certificate changes.
+
+All 120 capability/product tests and five adjacent category lifetime tests pass,
+without skips. Twelve real local-executor controls cover gentle and forced stop
+for coefficient construction, both ordinary and centre APIs, both verification
+CLIs, and the optional resolver. Every control observes shared group membership,
+stopped state, released resources and no surviving native process. The category
+controls use original Fibonacci data and a complete matrix-indexed toric parent.
+The resolver control uses an actual Julia sleep process and tests routing only.
+No scientific verdict or native command is replaced in these cancellation
+controls, and interrupted computations are not counted as mathematical proofs.
+
+Two complete native Fibonacci admissions still pass with explicit-only Julia
+configuration, now exercising standalone and foreground ownership. The shared
+process regression driver passes, including resolver timeout cleanup in both
+modes. The five adjacent controls cover simultaneous native-owner loss, crashed
+owners, batch failure, input-algebra deadlines and staging cleanup.
+A normal run of the maintained qualification driver also completes inside the
+local executor on the retained semion input, releases its resources and returns
+the expected scoped pointed obstruction. This checks successful foreground
+completion in addition to cancellation.
+
+This is the cooperative theory-caller portion of
+[#519](https://github.com/TanTsiChen/autoTQFT/issues/519). Arbitrary detached
+descendants and platform-wide containment remain with the shared execution
+owner; this correction does not close that issue. Original scientific archives
+remain immutable, and the long joined rank-26 replay is not rerun here.
+
 ## Remaining capability boundaries
 
 The local density criterion currently covers dimensions two and three under

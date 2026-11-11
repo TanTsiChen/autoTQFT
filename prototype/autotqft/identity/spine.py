@@ -885,7 +885,8 @@ def invertible_fusion_group(parent):
     }
 
 
-def braiding_transparency(parent, *, allow_native=True, environment=None, deadline=None):
+def braiding_transparency(parent, *, allow_native=True, environment=None, deadline=None,
+                          native_new_session=False):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Complete N/R double-braiding relation, conditional on category validity.
 
@@ -932,7 +933,7 @@ def braiding_transparency(parent, *, allow_native=True, environment=None, deadli
             [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
             for a, b, c in selected], allow_native=allow_native,
             coefficient_fields=(parent.get("coefficient_field"),)*2,
-            environment=environment, deadline=deadline)
+            environment=environment, deadline=deadline, new_session=native_new_session)
         for (a, b, c), value in zip(selected, products, strict=True):
             if value != {"rat": [1, 1]}:
                 for subject, partner in ((a, b), (b, a)):
@@ -968,7 +969,7 @@ def braiding_transparency(parent, *, allow_native=True, environment=None, deadli
                     for j in range(channels[a, b, c])]
                 native_sums = iter(PRODUCTS.sum_products(
                     terms, coefficient_fields=(parent.get("coefficient_field"),)*2,
-                    environment=environment, deadline=deadline))
+                    environment=environment, deadline=deadline, new_session=native_new_session))
             else:
                 field = EXACT.Field(decoded.values())
                 values = {key: field(value) for key, value in decoded.items()}

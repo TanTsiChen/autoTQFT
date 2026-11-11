@@ -97,11 +97,12 @@ class ScientificHandoffTest(unittest.TestCase):
         (self.root/'unselected-owner-notes.txt').write_text('PRIVATE_OWNER_NOTE_NOT_SHARED')
         program.dispose(work, 'answered', reason='Finite question answered; phase remains unassessed.',
                         evidence=[note])
+        note.write_text(rationale+'\nLATER_UNSELECTED_WORKING_NOTE')
         rows, coverage = research_catalogue.inquiry_records(program, request, source='inquiry-a')
         self.assertEqual(research_catalogue.inquiry_records(program, alias, source='inquiry-a'), (rows, coverage))
         serialized = catalogue.encoded(rows)
         for marker in ('PRIVATE_CONVERSATION', 'UNCOMMITTED_SCRATCH', 'PRIVATE_OWNER_NOTE',
-                       'TARGET_A_ONLY', str(root), str(note)):
+                       'TARGET_A_ONLY', 'LATER_UNSELECTED_WORKING_NOTE', str(root), str(note)):
             self.assertNotIn(marker, serialized)
         self.assertFalse(any(row['statements'] for row in rows))
         self.assertEqual({row['kind'] for row in rows}, catalogue.KINDS)

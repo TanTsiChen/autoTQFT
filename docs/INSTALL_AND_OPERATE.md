@@ -4190,9 +4190,17 @@ receiving remains available.
 Record a consequential owner disposition through that operation when you adopt
 it; a separate research note alone does not change investment or enter the
 inquiry's shared decision history. Supply the relevant detailed rationale with
-`--evidence` when it belongs in the later handoff. The inquiry importer retains
+`--evidence` when it belongs in the later handoff. `dispose` and `renew` retain
+the selected file versions in the Program before committing their decision;
+the working files may subsequently change or be removed. A failed file copy
+does not commit the disposition or renewed authority. Retained versions survive
+an uncertain commit acknowledgement and remain subject to the existing binding
+check. This owns only explicitly selected decision evidence, not all research
+files or conversation history. Older decisions keep their original references;
+recover an unavailable historical version explicitly without rewriting it or
+substituting a later draft. The inquiry importer retains
 selected UTF-8 text/JSON as cited evidence records; binary evidence retains its
-original binding with an explicit content omission. Select a readable summary
+selected binding with an explicit content omission. Select a readable summary
 when a large artifact's interpretation is needed in another task. Arbitrary
 owner files and native conversations are not imported. Answering one finite
 question does not exclude a phase, end the whole candidate family or complete

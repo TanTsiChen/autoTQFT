@@ -592,11 +592,15 @@ Actual shared receiving now adds 137 selected descriptions from three original
 inquiries on two completed cases to the earlier 188 records. The 325 records
 are not distinct-model counts. Reports, contrary findings, construction feedback
 and owner decisions are retained; repeated intake adds no records and does not
-change the original inquiries. A selected owner note appended after disposition
-requires explicit old-version recovery: valid role receipts remain readable,
-but automatic inquiry import refuses the changed reference. This separate
-retention gap remains under #690. No current experiment receives new shared
-inputs or additional calculation authority from this indexing.
+change the original inquiries. An older selected owner note appended after
+disposition requires explicit old-version recovery; valid role receipts remain
+readable. The #690 repair now retains selected file versions in the existing
+Program before committing a disposition or renewal, so subsequent working-note
+edits do not invalidate new decisions. Selected text reaches later tasks through
+ordinary catalogue records; binary bodies remain outside those snapshots.
+143 affected tests, three native investment controls and the full-chain gate
+pass; repaired-head independent review remains pending. No current experiment
+receives new shared inputs or additional calculation authority from this indexing.
 
 The [receiving simplification](docs/reports/fullchain-receiving-simplification-2026-11-08.txt)
 addresses [#682](https://github.com/TanTsiChen/autoTQFT/issues/682),

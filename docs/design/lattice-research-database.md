@@ -253,11 +253,18 @@ does not promise that every external file will remain available forever.
 Reopening an original verifies its binding through its owning reader. Missing
 or changed bytes must remain unavailable rather than being replaced silently.
 
-The inquiry adapter also retains documents explicitly selected in a Program
-owner decision as cited evidence records. UTF-8 text/JSON remains readable in a
-selected snapshot without the old task directory; binary content stays with
-its original owner and the coverage explicitly reports the omission. Use a
-selected readable description for a large artifact's relevant interpretation.
+Program retains the file versions explicitly selected by `dispose` and `renew`
+before publishing the decision, so later working-note edits do not change its
+evidence. These copies use the existing material writer and file bindings;
+prepared inputs and role products retain their existing ownership. Old decision
+references are not rewritten: recover unavailable versions explicitly and keep
+later drafts distinct from the evidence originally selected.
+
+The inquiry adapter indexes these selected documents as cited evidence records.
+UTF-8 text/JSON remains readable in a selected snapshot without the old task
+directory; binary content stays with its material owner and the coverage
+explicitly reports the omission. Use a selected readable description for a
+large artifact's relevant interpretation.
 Known non-text/compressed file types and raw binary control bytes are not
 embedded merely because they decode as UTF-8. Unknown extensions can still
 carry ordinary readable notes; this selects a catalogue representation, not

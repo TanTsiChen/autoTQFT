@@ -102,15 +102,25 @@ class NativeInvestmentTest(unittest.TestCase):
             self.assertNotIn('investment', json.loads(owner.read_bytes()))
 
     def test_native_worker_receives_withdrawal_and_delivers_original_calculation(self):
+        self.native_investment_control(retry=False)
+
+    def test_explicit_retry_reenters_native_worker_then_receives_owner_withdrawal(self):
+        self.native_investment_control(retry=True)
+
+    def native_investment_control(self, *, retry):
         from autotqft.realization.research_investment import Program
         from autotqft.realization.research_investment_test import SCOPE
         fixture = proposal_check_program_test.CheckRoleTest()
         fixture.setUp(); self.addCleanup(fixture.doCleanups)
         program = Program.create(fixture.root/'control', owner='consumption owner',
                                  purpose='Native authority transport control.')
+        program.configure_receiving()
         request = program.request('proposal-check', fixture.root/'task', purpose=SCOPE['purpose'])['request']
+        self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'investment_pending')
+        self.assertFalse((program.root/'calls').exists())
         work = program.accept([request], scope=SCOPE, reason='Actual native boundary control.')
         host = research_host.Host()
+        unavailable = [retry]
         native, calls = host.launch_native, []
         def launch(role, task, run, **options):
             calls.append(run)
@@ -119,23 +129,48 @@ class NativeInvestmentTest(unittest.TestCase):
                 command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
                     '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-investment.patch.yml')]
                 kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_PROGRAM_ROOT': str(program.root),
-                                 'AUTOTQFT_MOCK_WORK': work}
+                                 'AUTOTQFT_MOCK_WORK': work,
+                                 'AUTOTQFT_MOCK_INVESTMENT_UNAVAILABLE': '1' if unavailable[0] else '0'}
                 kwargs['timeout'] = 60
                 return execute(command, **kwargs)
             with patch.object(research_host.subprocess, 'run', side_effect=selected):
                 return native(role, task, run, **options)
         host.launch = launch
-        result = program.dispatch(request, host, follow=False)
+        failed_receipt = None
+        if retry:
+            host.review_seconds = .001
+            failure = program.dispatch(request, host)
+            self.assertEqual(failure['status'], 'host_unavailable')
+            self.assertEqual(len(calls), 6)
+            failed_receipt = failure['owner_receiving_receipt']
+            original = program.inspect(request)['original_root']
+            row, = program.pending_returns()
+            program.receive_return(request, row['token'])
+            unavailable[0] = False
+        result = program.dispatch(request, host, follow=False, retry_inference=retry)
         self.assertEqual(result['status'], 'delivered',
-                         {'result': result, 'log': calls[0].with_suffix('.log').read_text()[-6000:]})
-        ledger = json.loads((calls[0]/'worker/ledger.json').read_bytes())
+                         {'result': result, 'log': calls[-1].with_suffix('.log').read_text()[-6000:]})
+        ledger = json.loads((calls[-1]/'worker/ledger.json').read_bytes())
         self.assertEqual(len(ledger['proposal_check']['calculations']), 1)
         self.assertTrue(any(e['class'] == 'investment_required' for e in ledger['errors']), ledger['errors'])
+        manifest = json.loads((calls[-1]/'autotqft-dsh-run.json').read_bytes())['body']
+        self.assertNotIn('bash', manifest['dsh']['registered_tools'])
+        tools = json.loads((calls[-1]/'session/tool-ledger.json').read_bytes())['tool_calls']
+        denied = [call for call in tools if call['tool'] == 'bash']
+        self.assertEqual(len(denied), 1)
+        self.assertTrue(denied[0]['is_error'])
+        authority_reads = [call for call in tools if call['tool'] == 'autotqft_proposal_check_read']
+        self.assertEqual(len(authority_reads), 1)
+        self.assertTrue(authority_reads[0]['is_error'])
+        self.assertEqual(list(fixture.root.rglob('shell-bypass')), [])
         self.assertEqual(program.inspect(request)['status'], 'ended')
-        original = (calls[0]/'worker/ledger.json').read_bytes()
+        if retry:
+            self.assertNotEqual(result['owner_receiving_receipt'], failed_receipt)
+            self.assertEqual(program.inspect(request)['original_root'], original)
+        original = (calls[-1]/'worker/ledger.json').read_bytes()
         self.assertEqual(program.dispatch(request, research_host.Host())['status'], 'delivered')
-        self.assertEqual((calls[0]/'worker/ledger.json').read_bytes(), original)
-        self.assertEqual(len(calls), 1)
+        self.assertEqual((calls[-1]/'worker/ledger.json').read_bytes(), original)
+        self.assertEqual(len(calls), 7 if retry else 1)
 
 
 class NativeAccessWaitTest(unittest.TestCase):

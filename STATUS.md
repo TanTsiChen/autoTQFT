@@ -458,9 +458,16 @@ reply without duplicate execution and refuses an unaccepted successor. Independe
 review of PR #641 found terminal-state reopening and blocked cold receiving
 during authority outages. The repair enforces terminal closure and permits only
 original native receiving offline, with new-command and next-role refusal;
-local and remote native controls retain one original execution. Re-review of
-the corrected source, numerical co-review, controller deployment and useful
-actual adoption remain open.
+local and remote native controls retain one original execution. Independent
+re-review accepted the corrected source; PR #641 is merged at `f25e20b5b`.
+The [controlled-deployment increment](docs/reports/fullchain-controlled-deployment-2026-11-04.txt)
+exposes original Host allocation/retry options through trusted Program dispatch
+and qualifies the existing restricted DSH entry, with a concrete start/recovery
+recipe. Its current-main integration preserves ordered original-return receiving
+and terminal unstarted closure, with 118 combined controls and four native
+investment controls. It leaves current shell-capable outer researchers unchanged
+and outside that guarantee. Independent review of the integrated head, numerical
+scientific co-review and useful original-owner adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
 The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-receiving-2026-11-07.txt)

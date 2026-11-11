@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import mimetypes
 from pathlib import Path
+import re
 
 from autotqft.lattice import catalogue, materials
 from autotqft.lattice.checks import binding
@@ -244,9 +246,23 @@ def inquiry_records(program, request, *, source):
                 value = materials.select(path.parent, path.name, ref)
                 evidence.append(binding(value.raw))
                 selected = resource+'/evidence/'+str(index)
-                try:
-                    data = description(value.raw)
-                except UnicodeDecodeError:
+                media, compression = mimetypes.guess_type(path.name)
+                text_format = (media is None or media.startswith('text/') or
+                               media.endswith(('+json', '+xml')) or media in {
+                                   'application/json', 'application/xml', 'application/javascript',
+                                   'application/x-tex', 'application/x-latex', 'application/yaml',
+                                   'application/x-yaml'})
+                data = None
+                # Decodability alone does not make an archive or raw state a
+                # text document. Unknown extensions may still hold ordinary
+                # notes; escaped JSON control characters remain valid text.
+                if (text_format and compression is None and
+                        not re.search(rb'[\x00-\x08\x0b\x0e-\x1f\x7f]', value.raw)):
+                    try:
+                        data = description(value.raw)
+                    except UnicodeDecodeError:
+                        pass
+                if data is None:
                     data = {'description': 'Binary owner evidence; content remains with the original owner.'}
                     omitted.append(selected+': binary content is not embedded; only its binding is retained.')
                 cited = add('evidence', 'Owner-selected decision evidence', selected, value.raw,

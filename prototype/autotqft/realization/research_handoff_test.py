@@ -2,10 +2,13 @@
 
 Role replies are scripted transport evidence, not physical or agent qualification.
 """
+import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -195,6 +198,58 @@ class ScientificHandoffTest(unittest.TestCase):
         self.assertTrue(any(cited[1]['origin']['resource'] in item for item in coverage['omitted']))
         self.assertEqual(calls, [])
         self.assertEqual(program.inspect(request)['status'], 'paused')
+
+    def test_decodable_binary_owner_evidence_is_not_copied_into_selected_handoff(self):
+        program, request, alias, work, _, _, calls, _ = self.inquiry(start=False)
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode='w', format=tarfile.USTAR_FORMAT) as stream:
+            entry = tarfile.TarInfo('report.txt')
+            payload = b'Original report retained inside an archive.'
+            entry.size = len(payload)
+            stream.addfile(entry, io.BytesIO(payload))
+        binaries = {
+            'zeros.bin': bytes(65536),
+            'states.dat': struct.pack('<128d', *([2.0] * 128)),
+            'reports.tar': archive.getvalue(),
+            'ascii-states.bin': b'A' * 4096,
+            'control-data': bytes([1]) * 256,
+        }
+        texts = {
+            'owner.json': '{"reason":"finite question answered","label":"\\u0000"}',
+            'notes.md': 'A useful finite observation; no bulk exclusion.\n',
+            'formula.tex': r'An explicit hypothesis: $H=J\sum_i S_i^z S_{i+1}^z$.',
+            'extensionless': 'Unicode note: λ = 0.7.\n\tRetain its scope.',
+        }
+        evidence = []
+        for name, raw in binaries.items():
+            raw.decode('utf-8')  # Every binary control bypassed the old fallback.
+            path = self.root/name
+            path.write_bytes(raw); evidence.append(path)
+        for name, text in texts.items():
+            path = self.root/name
+            path.write_text(text); evidence.append(path)
+        program.dispose(work, 'paused', reason='Receive evidence without another calculation.',
+                        evidence=evidence)
+        before = program.inspect(request)
+        rows, coverage = research_catalogue.inquiry_records(program, alias, source='original')
+        catalogue.ingest(self.db, rows, coverage=coverage)
+        question = next(catalogue.identifier(row) for row in rows
+                        if row['origin']['resource']=='episode.json#question')
+        selected = catalogue.snapshot(self.db, selected=[question], related=['concerns'])
+        decision = next(row for row in selected['records'] if row['data'].get('disposition')=='paused')
+        by_id = {row['id']:row for row in selected['records']}
+        cited = [by_id[link['record']] for link in decision['relations'] if link['relation']=='cites']
+        self.assertEqual(len(cited), len(evidence))
+        for row, (name, raw) in zip(cited, binaries.items()):
+            self.assertEqual(set(row['data']), {'description'}, name)
+            self.assertEqual(row['origin']['binding'], research_host.binding(raw))
+            self.assertTrue(any(row['origin']['resource'] in item for item in coverage['omitted']))
+        self.assertEqual(cited[len(binaries)]['data']['json']['label'], '\x00')
+        for row, text in zip(cited[len(binaries)+1:], list(texts.values())[1:]):
+            self.assertEqual(row['data']['text'], text)
+        self.assertLess(len(catalogue.encoded(selected).encode()), 20000)
+        self.assertEqual(before, program.inspect(request))
+        self.assertEqual(calls, [])
 
     def test_unstarted_stopped_inquiry_preserves_absence_without_launch_or_phase_claim(self):
         program, request, alias, work, root, host, calls, _ = self.inquiry(start=False)

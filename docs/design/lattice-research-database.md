@@ -258,6 +258,10 @@ owner decision as cited evidence records. UTF-8 text/JSON remains readable in a
 selected snapshot without the old task directory; binary content stays with
 its original owner and the coverage explicitly reports the omission. Use a
 selected readable description for a large artifact's relevant interpretation.
+Known non-text/compressed file types and raw binary control bytes are not
+embedded merely because they decode as UTF-8. Unknown extensions can still
+carry ordinary readable notes; this selects a catalogue representation, not
+inquiry admission or scientific validity. Original bindings remain available.
 The adapter does not discover arbitrary decision notes or infer investment
 dispositions from them. Owner decisions preserve their inquiry scope; they are
 neither phase exclusions nor automatic completion of a candidate or Search.

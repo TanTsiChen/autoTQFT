@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682",
-  "base_commit": "1848dd201f1866e69e426e1e5f641dceed271cee",
+  "task": "T-FULLCHAIN-SELECTED-MATERIALS-20261111",
+  "base_commit": "8dd2b33828354768b6bc1a464690d48d02b9c0af",
   "done": [
     "Repair PR672 first Search receiving of existing Program returns after independent reports on c3192f9ca. Existing Search outcome distinguishes first receiving from explicit retry; preserve receipt and notice identity, and recover receiving before Host entry. Seven added methods expose fifteen assertion failures before repair. All 145 affected tests, 16 installed-native controls and 177 full-chain gate tests pass; selections overlap and scientific role/model responses are scripted. Independent review and useful adoption remain open.",
     "Repair #670/PR672 after deployed queue execution inherited native workspace confinement. Program now publishes by default; an existing external native host drains one selected Program with operator-pinned argv. Search original locks prevent premature notification; mutable receiver-command substitution is refused. All 77 affected tests and three installed-native controls pass, including actual confined background dispatch to the same ended owner. Model/role responses are scripted; independent review and actual scientific adoption remain open. #674 separately tracks the diagnosed account-priority/unavailability defect; its local operator repair preserves scientific jobs and source. Finish the exact-tip publication gate before pushing this correction.",
@@ -54,15 +54,15 @@
     "Full-chain receives the completed #336 bridge in the original inquiry and coordinates #561 common guidance; #344 P&D remains its own responsibility. Shared execution owns runtime/PBS; numerical and lattice development remain with their respective owners.",
     "Selected #352 producer/consumer/disposition units are complete. Further storage work needs a named unresolved claim/consumer or a reproduced lifecycle defect; no automatic archive sweep or deletion of unique evidence.",
     "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct.",
-    "#678: independently review original ordinary-file indexing and selected owner handoff; then qualify actual native-owner task identity/entry/re-entry and consequential scientific use. Keep the catalogue optional, preserve original inquiry decisions and respect the explicit user pause on background continuation."
+    "#678: shared implementation is merged and #671 actual owner-input adoption is qualified. Next qualify purpose-selected cross-task use and a consequential decision without changing independent experiment isolation.",
+    "#690: retain selected owner evidence at its producing boundary so later working-note edits do not block automatic inquiry import; preserve original bindings and explicit old-reference recovery. Binary representation repair awaits independent follow-up."
   ],
   "scientific_focus_review": {
-    "selected_unit": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682: restore efficient read-only related-record receiving for retained unindexed catalogues.",
-    "expected_value": "Remove repeated relationship-table scans from a supported existing-data path while preserving selected scientific scope and original database bytes.",
-    "alternative": "Requiring a catalogue rewrite would add a prerequisite to receiving. The selected read-path repair directly removes the measured regression without that prerequisite.",
-    "ending_condition": "Publish the bounded missing-index read repair with failing-before/passing-after controls, then receive independent follow-up review. No source catalogue rewrite or background restart.",
-    "disposition": "The reported quadratic regression reproduces. Per-call incoming-ID maps repair only missing-index paths; available indexes remain in use. Ordered #677/#679 integration is separate.",
-    "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
+    "selected_unit": "Repair PR691 selected-evidence binary classification and receive completed scoped scientific products through the existing catalogue.",
+    "expected_value": "Keep selected scientific rationale readable without copying raw state/archive payloads into downstream task context.",
+    "ending_condition": "Public failing-before/passing-after binary controls, affected tests and gates pass; publish for independent follow-up while preserving original scientific inputs.",
+    "disposition": "Independent reviews reproduce decodable binary embedding. The repair chooses text representation without changing source evidence, inquiry authority or numeric semantics. Actual intake and current-main PR649/669 integration are separately received.",
+    "boundary": "Full-chain receiving and representation only. No new DB/schema, automatic continuation, scientific threshold, model-specific routing, account change or experiment input mutation.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",

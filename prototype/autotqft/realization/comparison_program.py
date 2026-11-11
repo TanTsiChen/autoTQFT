@@ -45,6 +45,41 @@ FERMION_ORBIT_CORRESPONDENCE = {
             "required": ["direction", "physical_interpretation"], "additionalProperties": False}},
     "required": ["representatives", "basis"], "additionalProperties": False}
 
+SPIN_SURFACE = {'type': 'object', 'properties': {
+    'sector': {'enum': ['00', '01', '10', '11']},
+    'parity': {'enum': ['even', 'odd', 'total']},
+    'physical_interpretation': TEXT},
+    'required': ['sector', 'parity', 'physical_interpretation'], 'additionalProperties': False}
+SPIN_MAP_CORRESPONDENCE = {'type': 'object', 'properties': {
+    'operation': {'enum': ['S', 'T']}, 'direction': {'enum': ['forward', 'inverse']},
+    'source_sector': {'enum': ['00', '01', '10', '11']},
+    'target_sector': {'enum': ['00', '01', '10', '11']},
+    'parity': {'enum': ['even', 'odd']},
+    'source_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
+        'description': 'Original source-basis index for each measured input column, in the declared direction.'},
+    'target_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
+        'description': 'Original target-basis index for each measured output row, in the declared direction.'},
+    'coordinates': {'const': 'original_producer_bases'}, 'physical_interpretation': TEXT},
+    'required': ['operation', 'direction', 'source_sector', 'target_sector', 'parity',
+                 'source_indices', 'target_indices', 'coordinates', 'physical_interpretation'],
+    'additionalProperties': False}
+SPIN_RESIDUE_CORRESPONDENCE = {'type': 'object', 'properties': {
+    'target_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
+        'description': 'Original object or orbit index for each measured spin residue.'},
+    'period': {'enum': [1, 0.5]}, 'direction': {'enum': ['forward', 'inverse']},
+    'physical_interpretation': TEXT},
+    'required': ['target_indices', 'period', 'direction', 'physical_interpretation'],
+    'additionalProperties': False}
+CENTRAL_CHARGE_CORRESPONDENCE = {'type': 'object', 'properties': {
+    'meaning': {'enum': ['congruence_mod_8', 'absolute']},
+    'orientation': {'enum': ['forward', 'reversed']}, 'physical_interpretation': TEXT},
+    'required': ['meaning', 'orientation', 'physical_interpretation'], 'additionalProperties': False}
+SELECTED_QUANTITIES = {
+    'fermion_orbit_data': FERMION_ORBIT_CORRESPONDENCE,
+    'spin_mapping_class': SPIN_MAP_CORRESPONDENCE,
+    'topological_spins': SPIN_RESIDUE_CORRESPONDENCE,
+    'chiral_central_charge': CENTRAL_CHARGE_CORRESPONDENCE}
+
 
 def _omit_empty(params):
     """Drop null/empty optional values at the top level and inside list entries."""
@@ -240,8 +275,8 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
 
 
 def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
-                             correspondence=None, tolerance=None):
-    """Compare ordinary arrays with a qualified pointed super-modular prediction.
+                             correspondence=None, tolerance=None, qualification_branch=None):
+    """Compare ordinary arrays with original qualified super-modular orbit data.
 
     Supply the output of the retained-category interpretation owner, after its
     original category association has been checked. This operation compares
@@ -257,7 +292,7 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
     its normalization. Missing blocks remain unresolved. Text records a supplied
     physical hypothesis, not proof of its premises. Keep the original evidence.
 
-    Unitary orbit S is conjugate(monodromy)/sqrt(rank/2). A representative block
+    Use the producer's normalized orbit S. A representative block
     of the normalized full super-modular parent instead has a factor 1/sqrt(2).
     This is not normalization relative to a modular extension. Predictions are
     expressed in the declared convention; measured arrays are never rescaled,
@@ -295,16 +330,16 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
         'quantity': 'fermion_orbit_data', 'physical_regime': 'not_established_by_this_comparison',
         'correspondence': deepcopy(correspondence), 'tolerance': tolerance,
         'tolerance_scope': 'Maximum absolute complex-entry discrepancy, not a measurement-error bound or physical acceptance threshold.',
-        'scientific_scope': 'Conditional finite S and vacuum-relative squared twists versus supported pointed fermion-orbit data. Supplied correspondences are hypotheses; neither a match nor bare sVec establishes fractionalized order or a unique physical phase.',
+        'scientific_scope': 'Conditional finite S and vacuum-relative squared twists versus qualified fermion-orbit data. Supplied correspondences are hypotheses; neither a match nor bare sVec establishes fractionalized order or a unique physical phase.',
         'quantities': {key: {'status': 'prediction_unavailable', 'observed': matrix_record(value),
                             'predicted': None, 'difference': None, 'max_entry_discrepancy': None,
                             'within_comparison_tolerance': None} for key, value in observed.items()}}
-    if (prediction.get('status') != 'interpreted' or
-            prediction.get('profile') != 'pointed-unitary-super-modular@v1' or
-            prediction.get('physical_scope', {}).get('type') != 'fermionic_super_modular'):
+    if qualification_branch is None and prediction.get('profile') != 'pointed-unitary-super-modular@v1':
+        return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
+    data, conventions = _prediction_parts(prediction, qualification_branch)
+    if data is None or conventions.get('type') != 'fermionic_super_modular':
         return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
     try:
-        data = prediction['derived_data']
         reduced = data['reduced']
         labels, pairs, reps = data['labels'], data['fermion_pairs'], reduced['representatives']
         q, vacuum = len(reps), reduced['vacuum_index']
@@ -323,7 +358,7 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
         return {**result, 'status': 'prediction_unavailable', 'reason': 'Prediction needs consistent original labels and fermion-orbit coordinates.'}
     result.update(prediction_representatives=deepcopy(reps), prediction_fermion_pairs=deepcopy(pairs),
                   prediction_vacuum_orbit=vacuum, prediction_local_fermion=data['local_fermion'],
-                  prediction_conventions=deepcopy(prediction['physical_scope']), floating_point_certified=False)
+                  prediction_conventions=deepcopy(conventions), floating_point_certified=False)
     for row in result['quantities'].values():
         row['status'] = 'correspondence_unresolved'
     order = None
@@ -395,8 +430,8 @@ def _prediction_parts(prediction, qualification_branch=None):
     """Read conditional data, preserving a qualification's explicitly chosen subject.
 
     A local read view is not a new interpretation envelope or proof. In
-    particular no center, nonunitary or premodular branch is coerced into the
-    bosonic unitary finite-quantity comparison supported here.
+    particular no center, nonunitary or premodular branch is coerced into a
+    bosonic unitary theory. Quantity consumers check their own applicability.
     """
     if qualification_branch is None:
         # Supplied interpretations permit arbitrary scope metadata. Their
@@ -409,14 +444,21 @@ def _prediction_parts(prediction, qualification_branch=None):
                 prediction.get('physical_scope', {}))
     from autotqft.realization.tqft_qualification import select_branch
     if (prediction.get('status') not in ('evaluated', 'unresolved') or
-            prediction.get('scope') not in ('fixed_NF', 'fixed_NF_and_given_braiding')):
+            prediction.get('scope') not in ('fixed_NF', 'fixed_NF_and_given_braiding', 'selected_spin_torus')):
         raise ValueError('A qualification branch needs its original category-level report.')
     selected = select_branch(prediction, qualification_branch)
+    if qualification_branch == 'spin_torus':
+        data = (deepcopy(prediction['data']) if selected['report_status'] == 'evaluated'
+                and selected['unitary'] is True else None)
+        return data, {**selected, 'type': 'fermionic_spin_torus'}
     if (selected['report_status'] != 'evaluated' or selected['status'] != 'PROVED' or
-            qualification_branch != 'bosonic_modular' or selected['unitary'] is not True):
+            selected['unitary'] is not True):
         return None, selected
     original = prediction['interpretations'][qualification_branch]['data']
     data = deepcopy(original)
+    if qualification_branch != 'bosonic_modular':
+        return data, {**selected, 'type': {'fermionic_anyon': 'fermionic_super_modular',
+                                         'state_sum': 'bosonic_Drinfeld_center'}[qualification_branch]}
     data['vacuum_index'] = data['labels'].index(data['unit'])
     examples = []
     for genus, value in enumerate(data.get('closed_surface_dimensions', [])):
@@ -565,8 +607,178 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
             'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}
 
 
+def selected_quantity_comparison(quantity, prediction, observation, *, qualification_branch=None,
+                                correspondence=None, tolerance=None):
+    """Compare an already extracted quantity in its supplied physical coordinates.
+
+    This reads original theory outputs, never derives a category, discovers a
+    spin refinement or estimates an observable from states. A coordinate claim
+    is a supplied hypothesis. Preserve its independent physical justification.
+    """
+    import numpy as np
+    from autotqft.numerical.precision import double_array
+    from autotqft.realization.observables import matrix_from_record, matrix_record
+
+    if quantity not in SELECTED_QUANTITIES:
+        raise ValueError('Unknown selected quantity.')
+    if correspondence is not None:
+        error = next(jsonschema.Draft202012Validator(SELECTED_QUANTITIES[quantity])
+                     .iter_errors(correspondence), None)
+        if error is not None:
+            raise ValueError('Invalid quantity correspondence: ' + error.message)
+    if tolerance is not None and (type(tolerance) not in (int, float) or
+            not math.isfinite(tolerance) or tolerance <= 0):
+        raise ValueError('Use a finite positive comparison tolerance, or omit it.')
+
+    def array(value):
+        converted = matrix_from_record(value) if isinstance(value, dict) else double_array(value, 'Observed quantity')
+        if not np.all(np.isfinite(converted)):
+            raise ValueError('Observed quantities must be finite.')
+        return converted
+
+    if quantity == 'fermion_orbit_data':
+        if not isinstance(observation, dict) or not set(observation) <= {'s', 'twist_squares'}:
+            raise ValueError('Select an object containing only extracted s and/or twist_squares.')
+        s = array(observation['s']) if 's' in observation else None
+        t = array(observation['twist_squares']) if 'twist_squares' in observation else None
+        if t is not None and t.ndim == 2 and t.shape[1] == 1:
+            t = t[:, 0]
+        return fermion_orbit_comparison(prediction, s=s, twist_squares=t,
+            qualification_branch=qualification_branch, correspondence=correspondence, tolerance=tolerance)
+
+    measured = array(observation)
+    if quantity == 'chiral_central_charge':
+        if measured.ndim != 0 or measured.imag != 0:
+            raise ValueError('A central-charge observation is one finite real number.')
+        measured = measured.reshape(1, 1)
+    elif quantity == 'topological_spins':
+        if measured.ndim == 2 and measured.shape[1] == 1:
+            measured = measured[:, 0]
+        if measured.ndim != 1 or not len(measured) or np.any(measured.imag != 0):
+            raise ValueError('Topological spins are a nonempty real vector of spin residues, not twists.')
+        measured = measured[:, None]
+    elif measured.ndim != 2:
+        raise ValueError('Select an extracted spin-sector map matrix.')
+    result = {'quantity': quantity, 'observed': matrix_record(measured),
+        'correspondence': deepcopy(correspondence), 'tolerance': tolerance,
+        'tolerance_scope': 'Maximum entry discrepancy, circular for a declared congruence; not a measurement-error bound.',
+        'physical_regime': 'not_established_by_this_comparison',
+        'scientific_scope': 'Conditional comparison of a frozen extracted quantity in explicitly supplied coordinates. No target fitting, physical phase certification or numerical recomputation.',
+        'floating_point_certified': False}
+    data, conventions = _prediction_parts(prediction, qualification_branch)
+    if data is None:
+        return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
+    result['prediction_conventions'] = deepcopy(conventions)
+    if correspondence is None:
+        return {**result, 'status': 'correspondence_unresolved'}
+
+    def number(value):
+        if isinstance(value, dict) and set(value) == {'rational'}:
+            value = {'rat': value['rational']}
+        return complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+
+    period = None
+    try:
+        if quantity == 'chiral_central_charge':
+            key = ('chiral_central_charge_mod_8' if correspondence['meaning'] == 'congruence_mod_8'
+                   else 'absolute_chiral_central_charge')
+            if data.get(key) is None:
+                return {**result, 'status': 'prediction_unavailable',
+                        'reason': 'The selected theory output does not supply this central-charge meaning.'}
+            expected = np.asarray([[number(data[key])]], dtype=np.complex128)
+            if correspondence['orientation'] == 'reversed':
+                expected = -expected
+            period = 8 if correspondence['meaning'] == 'congruence_mod_8' else None
+            result['absolute_chiral_central_charge'] = data.get('absolute_chiral_central_charge')
+        elif quantity == 'topological_spins':
+            period = correspondence['period']
+            source = data.get('reduced', {}) if period == 0.5 else data
+            key = 'topological_spins_mod_half' if period == 0.5 else 'topological_spins_mod_1'
+            if key not in source:
+                return {**result, 'status': 'prediction_unavailable', 'reason': 'This spin residue is not supplied by the selected theory.'}
+            labels = source['representatives'] if period == 0.5 else source['labels']
+            order = correspondence['target_indices']
+            if sorted(order) != list(range(len(labels))):
+                raise ValueError('Spin-residue correspondence must cover every declared target label once.')
+            order = [int(i) for i in order]  # JSON Schema integers also accept 0.0, 1.0, ...
+            expected = np.asarray([number(v) for v in source[key]], dtype=np.complex128)[:, None]
+            if expected.shape != (len(labels), 1):
+                raise ValueError('Spin residues do not match their original labels.')
+            expected = expected[order]
+            if correspondence['direction'] == 'inverse':
+                expected = -expected
+            result['prediction_labels'] = deepcopy(labels)
+        else:
+            if conventions.get('type') != 'fermionic_spin_torus':
+                return {**result, 'status': 'prediction_unavailable', 'reason': 'A spin map needs an original selected spin refinement.'}
+            inverse = correspondence['direction'] == 'inverse'
+            source, target = correspondence['source_sector'], correspondence['target_sector']
+            original_source = target if inverse else source
+            row = data['maps'][correspondence['operation']][original_source]
+            expected_source, expected_target = row['source_sector'], row['target_sector']
+            if inverse:
+                expected_source, expected_target = expected_target, expected_source
+            result.update(prediction_map=deepcopy(row),
+                genus=data['genus'],
+                prediction_source_basis=deepcopy(data['sectors'][expected_source][correspondence['parity']+'_basis']),
+                prediction_target_basis=deepcopy(data['sectors'][expected_target][correspondence['parity']+'_basis']),
+                spin_convention=data['spin_convention'], basis_convention=data['sector_basis_convention'],
+                T_convention=data['T_convention'],
+                mapping_class_actions_complete=data['mapping_class_actions_complete'])
+            if (source, target) != (expected_source, expected_target):
+                return {**result, 'status': 'correspondence_conflict', 'reason': 'The selected map connects different spin sectors.'}
+            block = row[correspondence['parity']]
+            if block['status'] != 'PROVED' or block.get('matrix') is None:
+                return {**result, 'status': 'prediction_unavailable', 'reason': block.get('reason')}
+            expected = np.asarray([[number(v) for v in line] for line in block['matrix']], dtype=np.complex128)
+            if not expected.size:
+                return {**result, 'status': 'empty_predicted_sector', 'reason': 'The selected parity sector has no topological states; no matrix comparison is made.'}
+            # Odd splitting coordinates need not be orthonormal. The inverse
+            # is not a conjugate transpose and no polar/Gram repair is made.
+            if inverse:
+                condition = float(np.linalg.cond(expected))
+                result['prediction_inverse_condition_number'] = condition if math.isfinite(condition) else None
+                if not math.isfinite(condition):
+                    return {**result, 'status': 'prediction_unavailable', 'reason': 'The inverse is unavailable in binary64.'}
+                expected = np.linalg.inv(expected)
+            rows, columns = correspondence['target_indices'], correspondence['source_indices']
+            if (sorted(rows) != list(range(expected.shape[0])) or
+                    sorted(columns) != list(range(expected.shape[1]))):
+                raise ValueError('Spin-map indices must cover both original bases exactly once.')
+            rows, columns = [int(i) for i in rows], [int(i) for i in columns]
+            expected = expected[np.ix_(rows, columns)]
+    except (KeyError, TypeError, OverflowError, np.linalg.LinAlgError,
+            exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'Requested original theory coordinates cannot be converted.'}
+    if not np.all(np.isfinite(expected)) or period is not None and np.any(expected.imag != 0):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'The prediction is not a finite value in the declared convention.'}
+    result['predicted'] = matrix_record(expected)
+    if measured.shape != expected.shape:
+        return {**result, 'status': 'dimension_mismatch', 'observed_shape': list(measured.shape),
+                'predicted_shape': list(expected.shape)}
+    with np.errstate(over='ignore', invalid='ignore'):
+        if period is not None:
+            # Reduce independently before subtracting; a large supplied lift
+            # must not round away the target's small congruence residue.
+            # Signed residues retain small values on either side of zero.
+            # Shift only out-of-range differences: adding half a period to
+            # every entry can erase a representable sub-ulp discrepancy.
+            delta = np.fmod(np.fmod(measured.real, period)-np.fmod(expected.real, period), period)
+            delta = np.where(delta >= period/2, delta-period,
+                             np.where(delta < -period/2, delta+period, delta))
+        else:
+            delta = measured-expected
+        maximum = float(np.max(np.abs(delta)))
+    if not np.all(np.isfinite(delta)) or not math.isfinite(maximum):
+        return {**result, 'status': 'arithmetic_unavailable'}
+    return {**result, 'status': 'compared_conditionally', 'difference': matrix_record(delta),
+            'comparison_period': period, 'max_entry_discrepancy': maximum,
+            'within_comparison_tolerance': maximum <= tolerance if tolerance is not None else None,
+            'limitation': 'Original measurement quality, physical applicability and coordinate correspondence remain independent obligations. A congruence does not determine an absolute lift; spin maps do not identify a microscopic phase.'}
+
+
 def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None,
-                               correspondence=None, tolerance=None, qualification_branch=None):
+                               correspondence=None, tolerance=None, qualification_branch=None, spin_surface=None):
     """Compare retained quantities with conditional predictions, never fit a phase.
 
     Ordered-prefix coverage, state precision and geometry remain separate.
@@ -574,19 +786,33 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
     limit. All numerical candidates/states are retained, without target selection.
     """
     if quantity == 'modular_data':
+        if spin_surface is not None:
+            raise ValueError('A spin surface accompanies a closed-surface dimension, not ordinary modular data.')
         return modular_quantity_comparison(prediction, observation, correspondence=correspondence,
             tolerance=tolerance, qualification_branch=qualification_branch)
     if correspondence is not None or tolerance is not None:
         raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
     result = {"quantity": quantity, "physical_regime": "not_established_by_this_comparison",
               "scientific_scope": "Finite quantities versus conditional theory predictions; no bulk extrapolation, complete-category identification or admission."}
-    data, _ = _prediction_parts(prediction, qualification_branch)
+    data, conventions = _prediction_parts(prediction, qualification_branch)
     if data is None:
         return {**result, "status": "prediction_unavailable", "prediction_status": prediction.get("status")}
     if quantity == "closed_surface_dimension":
-        predicted = data.get("closed_surface_ground_space", {})
+        if spin_surface is not None:
+            error = next(jsonschema.Draft202012Validator(SPIN_SURFACE).iter_errors(spin_surface), None)
+            if error is not None:
+                raise ValueError('Invalid spin-surface correspondence: ' + error.message)
+            if conventions.get('type') != 'fermionic_spin_torus' or genus != 1:
+                return {**result, 'status': 'prediction_unavailable', 'reason': 'This dimension needs a selected genus-one spin refinement.'}
+            row = data['sectors'][spin_surface['sector']]
+            predicted = {'examples': [{'genus': 1, 'dimension': row['dimensions'][spin_surface['parity']]}],
+                         'assumptions': data['surface_assumptions']}
+            result.update(spin_surface=deepcopy(spin_surface), spin_convention=data['spin_convention'],
+                          prediction_sector=deepcopy(row), parity_correspondence='supplied_not_certified')
+        else:
+            predicted = data.get("closed_surface_ground_space", {})
         examples = [row["dimension"] for row in predicted.get("examples", []) if row.get("genus") == genus]
-        if len(examples) != 1 or type(examples[0]) is not int or examples[0] < 1:
+        if len(examples) != 1 or type(examples[0]) is not int or examples[0] < (0 if spin_surface else 1):
             return {**result, "status": "prediction_unavailable"}
         instance = model["instance"]
         geometry = genus == 1 and len(instance["shape"]) == 2 and all(instance["periodic"])
@@ -606,6 +832,8 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                 "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
     if quantity != "tee_gamma":
         raise ValueError("Unknown finite quantity comparison.")
+    if spin_surface is not None:
+        raise ValueError('A spin surface accompanies a closed-surface dimension, not disk TEE.')
     predicted = data.get("topological_entanglement_entropy", {})
     gamma = predicted.get("gamma_nats", {})
     argument = gamma.get("argument")
@@ -653,11 +881,16 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             "limitation": "Finite measured differences only; assess state refinement, region geometry and finite-size effects from the numerical evidence. Equal gamma distinguishes only total quantum dimension."}
 
 
-@verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data"]},
+@verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data", *SELECTED_QUANTITIES]},
        "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0},
-       "qualification_branch": {"type": "string", "enum": ["state_sum", "bosonic_modular", "fermionic_anyon"],
-           "description": "Explicit branch of an original category-level qualification. The physical quantity comparator currently supports its proved unitary bosonic branch; center and fermionic data remain separate."},
-       "correspondence": MODULAR_CORRESPONDENCE,
+       "qualification_branch": {"type": "string", "enum": ["state_sum", "bosonic_modular", "fermionic_anyon", "spin_torus"],
+           "description": "Explicit subject of the original qualification. spin_torus needs a selected spin-refinement report; no extension is inferred."},
+       "correspondence": {"oneOf": [MODULAR_CORRESPONDENCE, *SELECTED_QUANTITIES.values()]},
+       "observation_path": {**JSON_SELECTION, "description": "Exact path to an already extracted selected quantity in this frozen numerical resource. No supplied replacement values or raw-state estimation."},
+       "observation_paths": {'type': 'object', 'properties': {'s': JSON_SELECTION, 'twist_squares': JSON_SELECTION},
+           'minProperties': 1, 'additionalProperties': False,
+           'description': 'For fermion_orbit_data, select each already extracted array in the same original resource without repackaging it. Use instead of observation_path.'},
+       "spin_surface": SPIN_SURFACE,
        "tolerance": {"type": "number", "exclusiveMinimum": 0, 'description':
            'Optional empirical modular-data comparison threshold: maximum absolute complex-entry '
            'discrepancy, or chord distance for normalized twists. This does not change numerical '
@@ -671,13 +904,57 @@ def compare_quantity(params, session):
     """
     if session.ledger["assessment"] is not None:
         raise ValueError("Comparison is frozen; prepare a new context for another analysis.")
-    if params['quantity'] != 'modular_data' and {'correspondence', 'tolerance'} & params.keys():
+    if params['quantity'] not in {'modular_data', *SELECTED_QUANTITIES} and {'correspondence', 'tolerance'} & params.keys():
         raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
+    if params['quantity'] not in SELECTED_QUANTITIES and 'observation_path' in params:
+        raise ValueError('Observation paths accompany selected extracted quantities only.')
+    if params['quantity'] in SELECTED_QUANTITIES and 'genus' in params:
+        raise ValueError('Genus accompanies a closed-surface dimension; selected spin maps are genus one.')
+    if 'observation_paths' in params and (params['quantity'] != 'fermion_orbit_data' or 'observation_path' in params):
+        raise ValueError('Separate array paths accompany fermion-orbit data instead of observation_path.')
+    if params['quantity'] != 'closed_surface_dimension' and 'spin_surface' in params:
+        raise ValueError('A spin surface accompanies a closed-surface dimension only.')
     observation, prediction = params["observation"], params["prediction"]
     if (session.kinds.get(prediction) not in {"physical_interpretation", "topological_qualification", "reference"}
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
         raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
+    predicted = json.loads(session.resources[prediction])
+    category = json.loads(session.resources["inputs/category.json"])
+    qualification_branch = params.get('qualification_branch')
+    if session.kinds.get(prediction) == 'topological_qualification' or qualification_branch is not None:
+        from autotqft.realization.tqft_qualification import check_qualification
+        check_qualification(session.resources[prediction], category)
+        if qualification_branch is None:
+            raise ValueError('Select the original qualification branch explicitly.')
+    if not predicted.get('complete_presentation_reference') or not predicted.get('retained_result_reference'):
+        raise ValueError('The prediction must retain its category association; it is not an arbitrary expected value.')
+    if params['quantity'] in SELECTED_QUANTITIES:
+        from autotqft.evidence.exact_json import loads_source_json
+        original = loads_source_json(session.resources[observation], allow_float=True)
+        def select(path):
+            selected = original
+            for step in path:
+                if isinstance(selected, dict) and isinstance(step, str) and step in selected:
+                    selected = selected[step]
+                elif (isinstance(selected, list) and type(step) in (int, float)
+                      and 0 <= step < len(selected) and int(step) == step):
+                    selected = selected[int(step)]
+                else:
+                    raise ValueError('The selected observation JSON path is absent.')
+            return selected
+        selected = ({key: select(path) for key, path in params['observation_paths'].items()}
+                    if 'observation_paths' in params else select(params.get('observation_path', [])))
+        originals = [{'resource': key, **{k: value[k] for k in ('sha256', 'byte_count')}}
+                     for key, value in mapping.items() if 'inputs/'+value['name'] == observation]
+        if len(originals) != 1:
+            raise ValueError('The observation must belong to the original frozen numerical study.')
+        result = selected_quantity_comparison(params['quantity'], predicted, selected,
+            qualification_branch=qualification_branch, correspondence=params.get('correspondence'),
+            tolerance=params.get('tolerance'))
+        result['observation_scope'] = 'Already extracted value selected from the original numerical resource. The comparison does not certify its extraction, coordinate hypothesis or physical applicability; inspect the complete resource and original numerical analysis.'
+        return _retain_quantity(params, session, result, predicted, category,
+            {'selected_observation': originals[0], 'numerical_analysis': session.index['numerical']['analysis']})
     def read_numerical(ref):
         item = mapping[ref["resource"]]
         return json.loads(session.resources["inputs/" + item["name"]])
@@ -701,16 +978,6 @@ def compare_quantity(params, session):
         size_refs.extend(experiment_reference(prefix, ref) for ref in old.get('size_analyses', []))
         measurement_refs.extend(experiment_reference(prefix, ref) for ref in old.get('measurements', []))
         analysis_refs.append(experiment_reference(prefix, old['analysis']))
-    predicted = json.loads(session.resources[prediction])
-    category = json.loads(session.resources["inputs/category.json"])
-    qualification_branch = params.get('qualification_branch')
-    if session.kinds.get(prediction) == 'topological_qualification' or qualification_branch is not None:
-        from autotqft.realization.tqft_qualification import check_qualification, select_branch
-        check_qualification(session.resources[prediction], category)
-        if qualification_branch is None:
-            raise ValueError('Select the original qualification branch explicitly.')
-    if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
-        raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
     size_matches = [ref for ref in size_refs
                     if "inputs/" + mapping[ref["resource"]]["name"] == observation]
     if params["quantity"] == "closed_surface_dimension":
@@ -779,7 +1046,7 @@ def compare_quantity(params, session):
             view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
                 genus=params.get("genus", 1),
                 numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None,
-                qualification_branch=qualification_branch)
+                qualification_branch=qualification_branch, spin_surface=params.get('spin_surface'))
             points.append({"plan": key, "instance": deepcopy(model["instance"]),
                 'availability': 'retained_sector_union' if union else request['availability'],
                 "run_status": source.get("status", "not_run"),
@@ -798,7 +1065,7 @@ def compare_quantity(params, session):
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
             read_numerical(source["model"]), genus=params.get("genus", 1),
             correspondence=params.get('correspondence'), tolerance=params.get('tolerance'),
-            qualification_branch=qualification_branch,
+            qualification_branch=qualification_branch, spin_surface=params.get('spin_surface'),
             numerical_summary=read_numerical(source["summary"])
                 if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
         dependencies = {(str(i)+':'+k if len(sources) > 1 else k): row[k]
@@ -817,7 +1084,15 @@ def compare_quantity(params, session):
                     result['numerical_interpretations'].append({**deepcopy(interpretation),
                         'measurement': measured, 'analysis': deepcopy(ref)})
                     dependencies['interpretation:'+ref['resource']] = ref
+    return _retain_quantity(params, session, result, predicted, category, dependencies)
+
+
+def _retain_quantity(params, session, result, predicted, category, dependencies):
+    """Use the same original-input ledger and cold reader for every quantity."""
+    observation, prediction = params['observation'], params['prediction']
+    qualification_branch = params.get('qualification_branch')
     if qualification_branch is not None:
+        from autotqft.realization.tqft_qualification import select_branch
         result['qualification_selection'] = select_branch(predicted, qualification_branch)
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},

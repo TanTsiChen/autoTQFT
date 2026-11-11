@@ -854,7 +854,7 @@ class Host:
             'Compare the original numerical observations and assessment with the separately supplied '
             'category and any conditional TQFT interpretation or category-level qualification. '
             'Preserve the explicitly selected branch: state-sum center, given-braiding anyon data '
-            'and unselected fermionic spin extension have different subjects. '
+            'and a separately selected fermionic spin refinement have different subjects. '
             'Read the actual assumptions and '
             'geometry before matching data. This is independent target-aware comparison, not new '
             'numerical evidence. Optional finite-quantity helpers are documented in '
@@ -863,6 +863,7 @@ class Host:
             'unresolved classification. Do not promote finite evidence to proof or treat absent '
             'or inapplicable measurements as refutation.\n\n'
             + study_handoff.COMPARISON_INQUIRY_GUIDANCE
+            + study_handoff.TQFT_COMPARISON_GUIDANCE
             + '\nCite original files and deliver a report.')
         if comparison['status'] != 'delivered':
             return {**comparison, 'episode': str(root)}

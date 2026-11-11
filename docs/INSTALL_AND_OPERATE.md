@@ -750,11 +750,26 @@ TEE descriptor also supports `tee_gamma` comparison under the existing entropy
 and geometry conditions. The `state_sum` subject is Z(C), not the given category.
 `fermionic_anyon` retains full premodular S and twists, reduced orbit S/T² and,
 for proved unitary inputs, conditional disk TEE, without selecting a spin
-extension. It is not coerced to the older pointed reduced-S profile. These
-branches and nonunitary mathematical data remain readable/citable, but their
-unsupported physical quantity comparisons return `prediction_unavailable`;
-additional receiving remains #648. Target
-reports stay outside the blind numerical research input.
+extension. Its original data now support `fermion_orbit_data`, spin-residue and
+conditional disk-TEE comparisons. The explicitly selected unitary `state_sum`
+branch also supports its supplied disk TEE without relabeling the given category.
+Nonunitary data remain readable/citable; an unsupported quantity returns
+`prediction_unavailable`, not a physical negative. Target reports stay outside
+the blind numerical research input.
+
+`fermion_orbit_data`, `topological_spins`, `chiral_central_charge` and
+`spin_mapping_class` compare already extracted quantities. Use
+`observation_path` to select the exact value in the original frozen numerical
+JSON. For orbit data, `observation_paths.s` and/or
+`observation_paths.twist_squares` select original arrays in that one resource;
+no replacement observation is supplied in the request. A whole-resource binding,
+the selected paths and the original numerical analysis survive cold receiving.
+This does not qualify the extraction or correspondence. The target-aware role
+must justify physical meanings, labels, cycles, orientation and normalization
+from the original evidence. It cannot fit a basis or replace raw values.
+Spin residues use period one or one half; central charge explicitly selects
+`congruence_mod_8` or `absolute`. The comparison never fills a missing absolute
+lift from a congruence. Missing measured quantities remain missing.
 
 For an explicitly selected fermionic modular extension, the separate Python
 operation is `autotqft.evidence.tqft.qualify_spin(parent_root, extension_root,
@@ -767,8 +782,20 @@ explicit source/target S/T maps. Fixed vortices use the complete F data for
 their odd RR S, in the reported `Hom(b,f tensor b)` splitting coordinates. Read each
 block's status; a failed exact replay stays unresolved and a supplied
 nonorthonormal basis is not silently normalized. It does not choose an extension,
-supply an absolute central charge or write a new DB. The existing qualification CLI and lattice preparation
-do not automatically invoke it; full-chain receiving remains #648.
+supply an absolute central charge or write a new DB. The existing qualification
+CLI and lattice preparation do not automatically invoke it. Supply its original
+report as a `topological_qualification` resource and select the `spin_torus`
+branch. Receiving checks the parent binding and retains the extension proof
+references and supplied embedding without rerunning either proof. Each map
+comparison selects operation, direction, source/target spin sector, parity and
+both original index orders. Justify the original producer coordinates; raw odd
+splitting bases are not assumed orthonormal and inverse maps use an inverse,
+not an adjoint. Per-block nonresults remain separate from available maps and
+state counts. `spin_surface` selects the spin sector and even/odd/total parity
+for a genus-one closed-surface dimension comparison. Finite spectral coverage
+and physical parity correspondence remain independent obligations. The
+implementation and downstream acceptance record remain under #648, separately
+from the already accepted theory producer.
 
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python

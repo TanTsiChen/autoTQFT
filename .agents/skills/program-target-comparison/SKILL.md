@@ -62,15 +62,46 @@ two-cut overlaps and uninterpreted physical actions are not silently promoted
 to S. Dimensions derived from S share that measurement's limitations.
 
 An original `topological_qualification` can also supply the prediction. Select
-its `qualification_branch` explicitly. The quantity comparator currently uses
-the proved **unitary bosonic** branch for closed-surface dimensions and modular
-data, retaining the original exact data and given-braiding subject. State-sum
-Z(C), nonunitary and fermionic branches remain readable and citable; unsupported
-quantity comparisons return `prediction_unavailable`, not a physical negative.
-In particular, the full fermionic premodular S is neither the existing pointed
-reduced S nor a spin-sector mapping-class representation. This report supplies
-no TEE prediction. Preserve operational nonresults and branch-specific unknowns;
-do not select another theory or infer a new qualification from serialization.
+its `qualification_branch` explicitly. The proved **unitary bosonic** branch
+supplies full modular data, spin residues, central-charge congruence and
+conditional surface/TEE predictions. The unitary `fermionic_anyon` branch can
+supply nonpointed fermion-orbit S/T², spins modulo one half and conditional
+vacuum-disk TEE, without selecting a spin extension. The `state_sum` subject is
+Z(C); its supplied unitary disk TEE does not change the target to its center.
+Nonunitary mathematical data remain readable and citable. Unsupported quantities
+return `prediction_unavailable`, not a physical negative.
+
+For already extracted quantities use `fermion_orbit_data`, `topological_spins`,
+`chiral_central_charge` or `spin_mapping_class`. `observation_path` selects an
+exact value in the same original frozen numerical JSON. For orbit data,
+`observation_paths.s` and/or `observation_paths.twist_squares` select the original
+arrays without repackaging them. Alternatively select an object with those
+keys. Arrays may use the retained real/imag matrix encoding. Do not square
+twists, repair S, drop raw phases or infer spin sectors to fit a target.
+The supplied correspondence states the physical interpretation, labels,
+orientation and normalization; it is a hypothesis, not a measurement certificate.
+Read the whole original numerical analysis and the selected quantity's source
+quality and coverage. A matching selected value alone cannot establish them.
+
+`spin_torus` selects a separately supplied original genus-one spin-refinement
+report. Its maps retain source/target sectors, parity and original row/column
+bases; S/T can change spin sector. Select both complete index orders and justify
+the original producer coordinates independently. No change of gauge or basis
+is fitted. Odd splitting bases need not be orthonormal; an inverse map uses the
+matrix inverse, not an assumed adjoint. Read each block status and
+`mapping_class_actions_complete`; an unresolved block does not discard other
+maps or dimensions. For `closed_surface_dimension`, `spin_surface` supplies the
+spin sector and even/odd/total parity correspondence. Orbit rank supplies none
+of these dimensions. Surface dimensions are conditional topological state-space
+dimensions, not exact finite-lattice degeneracy.
+
+Spin residues specify period one or one half; they are not twist phases.
+Central-charge comparisons explicitly select congruence modulo eight or an
+absolute value. An unavailable absolute lift remains unavailable even when the
+congruence matches. Conditional vacuum-disk TEE retains its entropy and geometry
+assumptions; it is not an arbitrary region entropy. Preserve operational
+nonresults and branch-specific unknowns. Do not reconstruct categories on read,
+select another theory or infer qualification from serialization.
 
 Use `assess` once to freeze a candidate `summary` and scoped comparisons.
 The summary names its hypothesis and physical/finite-size scope, uses the

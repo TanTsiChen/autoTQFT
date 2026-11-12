@@ -47,13 +47,22 @@ theorem sum_prod_bool_choice (b : ι → Bool) (f : ι × Bool → ℂ) :
   rw [Fintype.sum_bool]
   cases b k <;> simp [add_comm]
 
-/-- **Spherical realizability.** A fusion realization of a rank-one extension with irrational
-`d_X` and `κ > 0` yields a spherical realization of the same fusion ring. -/
-theorem FusionRealization.sphericalCategorifiable_of_rankOne (E : FusionRealization R)
+/-- The original labels identified with one chosen lift of each simple. -/
+def chosenLiftEquiv (b : ι → Bool) : ι ≃ {p : ι × Bool // p.2 = b p.1} where
+  toFun i := ⟨(i, b i), rfl⟩
+  invFun p := p.1.1
+  left_inv _ := rfl
+  right_inv p := Subtype.ext (Prod.ext rfl p.2.symm)
+
+/-- Compatible lifts form a fusion subring of the supplied pivotalization.
+The concrete carrier is retained so its functor to the original category can be used. -/
+theorem PivData.exists_closed_lift (Pd : PivData R)
     (F : FPDim R) (h : R.IsRankOneExtension X) (hirr : Irrational (F.d X))
-    (hκ : 0 < R.rankOneKappa X) : SphericalCategorifiable R := by
+    (hκ : 0 < R.rankOneKappa X) :
+    ∃ b : ι → Bool, ∃ hP : Pd.R'.IsSubring (fun p => p.2 = b p.1),
+      R.IsIso (Pd.R'.sub hP) (chosenLiftEquiv b) := by
   classical
-  obtain ⟨Pd, y, hyq, hy2, hlift⟩ := E.exists_positive_lift F h hirr hκ
+  obtain ⟨y, hyq, hy2, hlift⟩ := Pd.exists_positive_lift F h hirr hκ
   choose b hb using hlift
   obtain ⟨R', E', hN, hdual, hunit, hdim⟩ := Pd
   simp only at hb
@@ -166,11 +175,7 @@ theorem FusionRealization.sphericalCategorifiable_of_rankOne (E : FusionRealizat
       rw [this, hkey] at hne
       exact hne rfl
   have : Fact (R'.IsSubring P) := ⟨hP⟩
-  let e : ι ≃ {p // P p} :=
-    { toFun := fun i => ⟨(i, b i), rfl⟩
-      invFun := fun p => p.1.1
-      left_inv := fun _ => rfl
-      right_inv := fun p => Subtype.ext (Prod.ext rfl p.2.symm) }
+  let e : ι ≃ {p // P p} := chosenLiftEquiv b
   have hiso : R.IsIso (R'.sub hP) e := by
     refine ⟨?_, ?_, ?_⟩
     · intro i j k
@@ -190,6 +195,17 @@ theorem FusionRealization.sphericalCategorifiable_of_rankOne (E : FusionRealizat
       have h1 := hdual (a, b a)
       have h2 := hP.dual_mem (a, b a) rfl
       exact (Prod.ext h1 (by rw [h2, h1])).symm
-  exact SphericalCategorifiable.of_isIso hiso.symm ⟨SubSph.subSph E' P⟩
+  exact ⟨b, hP, hiso⟩
+
+/-- The original spherical-realizability statement follows from the concrete lift subring. -/
+theorem FusionRealization.sphericalCategorifiable_of_rankOne (E : FusionRealization R)
+    (F : FPDim R) (h : R.IsRankOneExtension X) (hirr : Irrational (F.d X))
+    (hκ : 0 < R.rankOneKappa X) : SphericalCategorifiable R := by
+  classical
+  obtain ⟨Pd⟩ := E.nonempty_pivData
+  obtain ⟨b, hP, hiso⟩ := Pd.exists_closed_lift F h hirr hκ
+  letI : Fact (Pd.R'.IsSubring (fun p => p.2 = b p.1)) := ⟨hP⟩
+  exact SphericalCategorifiable.of_isIso hiso.symm
+    ⟨SubSph.subSph Pd.E' (fun p => p.2 = b p.1)⟩
 
 end AutoTQFT

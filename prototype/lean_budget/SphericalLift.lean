@@ -117,13 +117,13 @@ end DSGeneral
 
 open DSGeneral
 
-theorem FusionRealization.exists_positive_lift (E : FusionRealization R) (F : FPDim R)
+/-- Select compatible lifts in the supplied pivotalization, preserving its carrier. -/
+theorem PivData.exists_positive_lift (Pd : PivData R) (F : FPDim R)
     (h : R.IsRankOneExtension X) (hirr : Irrational (F.d X)) (hκpos' : 0 < R.rankOneKappa X) :
-    ∃ Pd : PivData R, ∃ y : ℂ, y ∉ Set.range (algebraMap ℚ ℂ) ∧
+    ∃ y : ℂ, y ∉ Set.range (algebraMap ℚ ℂ) ∧
       y ^ 2 = (R.rankOneN X : ℂ) + (R.rankOneKappa X : ℂ) * y ∧
       ∀ i, ∃ b : Bool, Pd.E'.dimS (i, b) = chiT R X y i := by
-  obtain ⟨⟨R', E', hN, hdual, hunit, hdim⟩⟩ := E.nonempty_pivData
-  refine ⟨⟨R', E', hN, hdual, hunit, hdim⟩, ?_⟩
+  obtain ⟨R', E', hN, hdual, hunit, hdim⟩ := Pd
   show ∃ y : ℂ, y ∉ Set.range (algebraMap ℚ ℂ) ∧
       y ^ 2 = (R.rankOneN X : ℂ) + (R.rankOneKappa X : ℂ) * y ∧
       ∀ i, ∃ b : Bool, E'.dimS (i, b) = chiT R X y i
@@ -434,5 +434,14 @@ theorem FusionRealization.exists_positive_lift (E : FusionRealization R) (F : FP
         simp only [chiT, if_neg hi, hdim, hzi]
         have : z i = -(R.N X X i : ℤ) := by omega
         rw [this]; push_cast; ring
+
+/-- The original existence statement, obtained from the supplied-pivotalization theorem. -/
+theorem FusionRealization.exists_positive_lift (E : FusionRealization R) (F : FPDim R)
+    (h : R.IsRankOneExtension X) (hirr : Irrational (F.d X)) (hκpos' : 0 < R.rankOneKappa X) :
+    ∃ Pd : PivData R, ∃ y : ℂ, y ∉ Set.range (algebraMap ℚ ℂ) ∧
+      y ^ 2 = (R.rankOneN X : ℂ) + (R.rankOneKappa X : ℂ) * y ∧
+      ∀ i, ∃ b : Bool, Pd.E'.dimS (i, b) = chiT R X y i := by
+  obtain ⟨Pd⟩ := E.nonempty_pivData
+  exact ⟨Pd, Pd.exists_positive_lift F h hirr hκpos'⟩
 
 end AutoTQFT

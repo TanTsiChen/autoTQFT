@@ -371,9 +371,9 @@ theorem pivSph_dim (i : ι) :
 
 include E in
 open PivCat in
-/-- **Every fusion realization has a pivotalization.** -/
-theorem nonempty_pivData' : Nonempty (PivData R) := by
-  refine ⟨⟨E.pivCatData.ring, E.pivSph, ?_, ?_, ?_, ?_⟩⟩
+/-- The concrete pivotalization, retaining its forgetful functor to `E.C`. -/
+def pivData : PivData R := by
+  refine ⟨E.pivCatData.ring, E.pivSph, ?_, ?_, ?_, ?_⟩
   · intro a b k
     show Module.finrank ℂ (S' E (k, false) ⟶ S' E a ⊗ S' E b) +
       Module.finrank ℂ (S' E (k, true) ⟶ S' E a ⊗ S' E b) = _
@@ -388,6 +388,10 @@ theorem nonempty_pivData' : Nonempty (PivData R) := by
     unfold SphericalRealization.dimS
     rw [E.pivSph_dim i, ← neg_one_smul ℂ (dim (E.pivSph.S (i, false))), sc_smul]
     ring
+
+include E in
+/-- Every fusion realization has a pivotalization. -/
+theorem nonempty_pivData' : Nonempty (PivData R) := ⟨E.pivData⟩
 
 end FusionRealization
 

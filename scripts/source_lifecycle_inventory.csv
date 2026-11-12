@@ -620,6 +620,17 @@ prototype/lean_budget/AbsorptionFiber.lean,claim-scoped
 prototype/lean_budget/AbstractIzumi.lean,claim-scoped
 prototype/lean_budget/AllMoments.lean,claim-scoped
 prototype/lean_budget/BasedRingIso.lean,claim-scoped
+prototype/lean_budget/BraidedBudget.lean,claim-scoped
+prototype/lean_budget/BraidedBudgetControls.lean,claim-scoped
+prototype/lean_budget/BraidedBudgetReduction.lean,claim-scoped
+prototype/lean_budget/BraidedBudgetScopeAudit.lean,claim-scoped
+prototype/lean_budget/BraidedCentre.lean,claim-scoped
+prototype/lean_budget/BraidedMonodromy.lean,claim-scoped
+prototype/lean_budget/BraidedRankOne.lean,claim-scoped
+prototype/lean_budget/BraidedSpherical.lean,claim-scoped
+prototype/lean_budget/BraidedSymmetricExclusion.lean,claim-scoped
+prototype/lean_budget/BraidedTwistBound.lean,claim-scoped
+prototype/lean_budget/BraidedTwistTrivial.lean,claim-scoped
 prototype/lean_budget/Budget.lean,claim-scoped
 prototype/lean_budget/BudgetCoend.lean,claim-scoped
 prototype/lean_budget/BudgetNearGroup.lean,claim-scoped

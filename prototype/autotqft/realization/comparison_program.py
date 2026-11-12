@@ -609,10 +609,43 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
 
 
 def _periodic_residue(value, period):
-    """Reduce a rational binary64 value without losing its low-order residue."""
+    """Reduce an exact theory value or binary64 rational without early rounding."""
     period = Fraction(period)
     residue = value % period
     return residue-period if residue >= period/2 else residue
+
+
+def _selected_scalar_prediction(quantity, data, correspondence):
+    """Select original theory scalars before conversion to measured precision.
+
+    The comparer and assessment use the same order and direction. Keeping this
+    read exact prevents a rounded representative from becoming a new theory
+    prediction; numerical discrepancies still compare binary64 operands.
+    """
+    if quantity == 'chiral_central_charge':
+        period = 8 if correspondence['meaning'] == 'congruence_mod_8' else None
+        key = 'chiral_central_charge_mod_8' if period else 'absolute_chiral_central_charge'
+        values = [data[key]]
+        inverse = correspondence['orientation'] == 'reversed'
+    else:
+        period = correspondence['period']
+        source = data.get('reduced', {}) if period == 0.5 else data
+        key = 'topological_spins_mod_half' if period == 0.5 else 'topological_spins_mod_1'
+        labels = source['representatives'] if period == 0.5 else source['labels']
+        order = correspondence['target_indices']
+        if sorted(order) != list(range(len(labels))):
+            raise ValueError('Spin-residue correspondence must cover every declared target label once.')
+        if len(source[key]) != len(labels):
+            raise ValueError('Spin residues do not match their original labels.')
+        values = [source[key][int(i)] for i in order]
+        inverse = correspondence['direction'] == 'inverse'
+    selected = []
+    for value in values:
+        if isinstance(value, dict) and set(value) == {'rational'}:
+            value = {'rat': value['rational']}
+        exact = value if type(value) is int else exact_algebraic.decode(value)
+        selected.append(-exact if inverse else exact)
+    return selected, period
 
 
 def selected_quantity_comparison(quantity, prediction, observation, *, qualification_branch=None,
@@ -693,10 +726,8 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
             if data.get(key) is None:
                 return {**result, 'status': 'prediction_unavailable',
                         'reason': 'The selected theory output does not supply this central-charge meaning.'}
-            expected = np.asarray([[number(data[key])]], dtype=np.complex128)
-            if correspondence['orientation'] == 'reversed':
-                expected = -expected
-            period = 8 if correspondence['meaning'] == 'congruence_mod_8' else None
+            values, period = _selected_scalar_prediction(quantity, data, correspondence)
+            expected = np.asarray([[complex(v)] for v in values], dtype=np.complex128)
             result['absolute_chiral_central_charge'] = data.get('absolute_chiral_central_charge')
         elif quantity == 'topological_spins':
             period = correspondence['period']
@@ -705,16 +736,8 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
             if key not in source:
                 return {**result, 'status': 'prediction_unavailable', 'reason': 'This spin residue is not supplied by the selected theory.'}
             labels = source['representatives'] if period == 0.5 else source['labels']
-            order = correspondence['target_indices']
-            if sorted(order) != list(range(len(labels))):
-                raise ValueError('Spin-residue correspondence must cover every declared target label once.')
-            order = [int(i) for i in order]  # JSON Schema integers also accept 0.0, 1.0, ...
-            expected = np.asarray([number(v) for v in source[key]], dtype=np.complex128)[:, None]
-            if expected.shape != (len(labels), 1):
-                raise ValueError('Spin residues do not match their original labels.')
-            expected = expected[order]
-            if correspondence['direction'] == 'inverse':
-                expected = -expected
+            values, period = _selected_scalar_prediction(quantity, data, correspondence)
+            expected = np.asarray([[complex(v)] for v in values], dtype=np.complex128)
             result['prediction_labels'] = deepcopy(labels)
         else:
             if conventions.get('type') != 'fermionic_spin_torus':
@@ -1248,6 +1271,8 @@ def assessment_facts(params, session):
     def evidence_for(item):
         return {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
 
+    original_predictions = {}
+
     def compared_predictions(value):
         # A read view of quantities actually compared, not a new certificate.
         # Directions and label orders have already been applied to predictions.
@@ -1266,22 +1291,52 @@ def assessment_facts(params, session):
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
-            surface = value.get('spin_surface') or request.get('spin_surface', {})
-            return {(value.get('genus', 1), surface.get('sector'), surface.get('parity')): value['predicted_dimension']}
+            return {(): value['predicted_dimension']}
         if value['quantity'] == 'tee_gamma':
             return {(): value['predicted_gamma_nats']}
         period, predicted = value['comparison_period'], value['predicted']
         if period is not None:
-            from autotqft.realization.observables import matrix_from_record
-            # Congruent lifts are the same prediction, even when their raw
-            # representatives differ; do not round before this equality test.
-            predicted = [[_periodic_residue(Fraction(float(v.real)), period) for v in row]
-                         for row in matrix_from_record(predicted)]
-        correspondence = value['correspondence']
-        frame = tuple(correspondence.get(key) for key in ('operation', 'source_sector', 'target_sector', 'parity'))
-        return {(path, period, frame): predicted}
+            source = (value['prediction']['resource'], request.get('qualification_branch'))
+            if source not in original_predictions:
+                original_predictions[source] = _prediction_parts(
+                    json.loads(session.resources[source[0]]), source[1])[0]
+            exact, _ = _selected_scalar_prediction(value['quantity'], original_predictions[source],
+                                                   value['correspondence'])
+            predicted = [[_periodic_residue(v, period)] for v in exact]
+        # Operation/sector/parity are hypotheses about these same measured
+        # entries, not independent observations. Keep them in the original
+        # result, without granting their names discrimination power here.
+        return {(path, period): predicted}
 
-    prediction_views = {key: compared_predictions(value) for key, value in quantities.items()}
+    prediction_views = {}
+
+    def cited_predictions(evidence, *, alternative=False):
+        groups = {}
+        for key in evidence & quantities.keys():
+            value = quantities[key]
+            if key not in prediction_views:
+                prediction_views[key] = compared_predictions(value)
+            group = (value['quantity'], value['observation']['resource'])
+            groups.setdefault(group, []).append({(*group, field): predicted
+                for field, predicted in prediction_views[key].items()})
+        views = []
+        for records in groups.values():
+            combined, conflict = {}, False
+            for record in records:
+                for coordinate, predicted in record.items():
+                    if coordinate in combined and combined[coordinate] != predicted:
+                        conflict = True
+                    combined[coordinate] = predicted
+            # Join compatible split views of this observation only. Conflicting
+            # joint correspondences remain separate; no branch search or mixed
+            # prediction is inferred. A compatible alternative is tested as a
+            # whole so its S and twists cannot match different focal branches.
+            if not conflict:
+                views.append(combined)
+            if conflict or not alternative:
+                views.extend(records)
+        return views
+
     for ordinal, hypothesis in enumerate(hypotheses):
         if hypothesis.get('summary', {}).get('assessment', {}).get('discrimination') != 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET':
             continue
@@ -1289,16 +1344,15 @@ def assessment_facts(params, session):
         if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
                 not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
-        focal = evidence_for(hypothesis) & quantities.keys()
+        focal = cited_predictions(evidence_for(hypothesis))
         for item in competitors:
             evidence = evidence_for(item)
             if evidence and evidence <= quantities.keys():
-                if all(not prediction_views[key] or
-                       any(quantities[key]['quantity'] == quantities[other]['quantity']
-                           and quantities[key]['observation'] == quantities[other]['observation']
-                           and all(field in prediction_views[other] and prediction == prediction_views[other][field]
-                                   for field, prediction in prediction_views[key].items())
-                           for other in focal) for key in evidence):
+                alternative = cited_predictions(evidence, alternative=True)
+                if all(not record or
+                       any(all(coordinate in target and predicted == target[coordinate]
+                               for coordinate, predicted in record.items()) for target in focal)
+                       for record in alternative):
                     raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
     return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
             "tested_alternatives": tested}

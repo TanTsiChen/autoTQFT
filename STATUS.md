@@ -7,6 +7,15 @@ experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
 
+The [fixed-source AnyonWiki audit](docs/reports/anyonwiki-current-complete-data-audit-2026-11-05.md)
+is complete for all 989 linked multiplicity-free presentations at ranks one
+through seven: 965 complete candidates pass and 24 presentations fail, with
+independent source-coordinate witnesses for twenty hexagon and four pentagon
+failures. The twenty failed braidings have positive fusion parents. The report,
+coverage index and compressed original evidence retain 760 selected category
+records. This establishes the stated source coverage, without classification
+exhaustiveness, equivalence, unitarity, modularity or higher-multiplicity claims.
+
 The local [exact braid-capability increment](docs/reports/exact-braid-capability-2026-11-09.md)
 implements bounded witness search and independent exact checks of local density,
 finite braid image, joint Lie span and encoded gate universality. Its joined

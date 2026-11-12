@@ -1,0 +1,63 @@
+[
+  {
+    "name": "positive-NF",
+    "source_id": "FR_6_1_0_6__cat_3_1_1",
+    "expected": "PROVED",
+    "outcome": "PROVED",
+    "runtime": {
+      "Hecke": "0.39.21",
+      "JSON": "1.6.1",
+      "Nemo": "0.56.1",
+      "backend": "julia",
+      "equation_thread_capacity": 4,
+      "julia": "1.12.6"
+    },
+    "record_sha256": "564a9449c88447ed41e74adc5acbf801a31c1d687acbdde7114bf7ebf99010dd",
+    "input_sha256": "0cce8ade781c8357974da4e9732f8c6a68bf96c4d568d4ceff6fa57682d2dba1",
+    "checks": [
+      {
+        "detail": "complete exact coordinates, bases and embeddings supplied",
+        "outcome": "PROVED",
+        "stage": "intake"
+      },
+      {
+        "detail": "all pentagon equations hold",
+        "outcome": "PROVED",
+        "stage": "fusion"
+      }
+    ]
+  },
+  {
+    "name": "negative-NFR",
+    "source_id": "FR_6_1_0_6__cat_3_1_1",
+    "expected": "DISPROVED",
+    "outcome": "DISPROVED",
+    "runtime": {
+      "Hecke": "0.39.21",
+      "JSON": "1.6.1",
+      "Nemo": "0.56.1",
+      "backend": "julia",
+      "equation_thread_capacity": 4,
+      "julia": "1.12.6"
+    },
+    "record_sha256": "349f5ab888dcb8ff90280a0985c2a2b2e1ed76f73ead2291045dd1efbe38a716",
+    "input_sha256": "9dfd12bfb061c848a802b1853219afced96f1fcd915435b19422225e537cf8c1",
+    "checks": [
+      {
+        "detail": "complete exact coordinates, bases and embeddings supplied",
+        "outcome": "PROVED",
+        "stage": "intake"
+      },
+      {
+        "detail": "every N/F coordinate agrees with the supplied NF subject",
+        "outcome": "PROVED",
+        "stage": "fusion_binding"
+      },
+      {
+        "detail": "hexRinv (2,3,3,6,4,5)",
+        "outcome": "DISPROVED",
+        "stage": "braiding"
+      }
+    ]
+  }
+]

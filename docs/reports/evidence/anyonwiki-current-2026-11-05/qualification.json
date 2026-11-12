@@ -1,0 +1,128 @@
+{
+  "controls": [
+    {
+      "expected": "PROVED",
+      "name": "FR_1_1_0_1__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/scalar/ed88f809662452e1251ddda5845fce76cbfd1f8ef535eabe0d0ba413d41afc17.json",
+      "record_sha256": "ed88f809662452e1251ddda5845fce76cbfd1f8ef535eabe0d0ba413d41afc17",
+      "representation": "scalar"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_2_1_0_2__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/scalar/888ea25bac0e7fa675afa086243e4bc14de6bca1b58ac30edb0ac0d816f8420b.json",
+      "record_sha256": "888ea25bac0e7fa675afa086243e4bc14de6bca1b58ac30edb0ac0d816f8420b",
+      "representation": "scalar"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_3_1_0_1__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/scalar/fb784ad621f31d7c98079847d8e14ed6331d90784766994104f865d61bcad5f5.json",
+      "record_sha256": "fb784ad621f31d7c98079847d8e14ed6331d90784766994104f865d61bcad5f5",
+      "representation": "scalar"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_5_1_0_4__cat_2_0_1",
+      "outcome": "PROVED",
+      "record": "controls/scalar/87b48fd3694020df9fd4bb502d019992c63a6148a7e1d688531de16c5e629125.json",
+      "record_sha256": "87b48fd3694020df9fd4bb502d019992c63a6148a7e1d688531de16c5e629125",
+      "representation": "scalar"
+    },
+    {
+      "expected": "DISPROVED",
+      "name": "FR_2_1_0_2__cat_1_1_1__nonunit-zero-associator",
+      "outcome": "DISPROVED",
+      "record": "controls/scalar/4d40f3ce34f22f1874beec680bbef700aed874a252059bc784eb5ae9d70b3caf.json",
+      "record_sha256": "4d40f3ce34f22f1874beec680bbef700aed874a252059bc784eb5ae9d70b3caf",
+      "representation": "scalar"
+    },
+    {
+      "expected": "INPUT_INVALID",
+      "name": "FR_2_1_0_2__cat_1_1_1__unit-zero-associator",
+      "outcome": "INPUT_INVALID",
+      "record": "controls/scalar/c7916c63194b4e8a88c48486530b42427ef1f89ac0416a975e85403826534f65.json",
+      "record_sha256": "c7916c63194b4e8a88c48486530b42427ef1f89ac0416a975e85403826534f65",
+      "representation": "scalar"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_1_1_0_1__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/coefficient-field/0312f3f266890bd6448125e0e8dbe7811db3145931a4e013ba7c1ba800306f91.json",
+      "record_sha256": "0312f3f266890bd6448125e0e8dbe7811db3145931a4e013ba7c1ba800306f91",
+      "representation": "coefficient-field"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_2_1_0_2__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/coefficient-field/bc5e118eab0a6a73a0181d464d5300d06a6128c081c4accfc32eafd1d625fab3.json",
+      "record_sha256": "bc5e118eab0a6a73a0181d464d5300d06a6128c081c4accfc32eafd1d625fab3",
+      "representation": "coefficient-field"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_3_1_0_1__cat_1_1_1",
+      "outcome": "PROVED",
+      "record": "controls/coefficient-field/3c4c2ecc8c4f0f703eb71f41f46a490eee6b2d94d5e4f2b5c2b273a736fe1980.json",
+      "record_sha256": "3c4c2ecc8c4f0f703eb71f41f46a490eee6b2d94d5e4f2b5c2b273a736fe1980",
+      "representation": "coefficient-field"
+    },
+    {
+      "expected": "PROVED",
+      "name": "FR_5_1_0_4__cat_2_0_1",
+      "outcome": "PROVED",
+      "record": "controls/coefficient-field/875cc109a7fe6df51fdd1cff5697c766b91053fef31d5b77b10f07db594fd75d.json",
+      "record_sha256": "875cc109a7fe6df51fdd1cff5697c766b91053fef31d5b77b10f07db594fd75d",
+      "representation": "coefficient-field"
+    },
+    {
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "rigidity: zero F-bubble for 2",
+          "outcome": "DISPROVED",
+          "stage": "fusion"
+        }
+      ],
+      "expected": "DISPROVED",
+      "input_sha256": "839dd754fe41ce02109a823595159f67f0f42f3a9f9bab15453f9f56d91860d8",
+      "name": "zero_nonunit_F",
+      "outcome": "DISPROVED",
+      "record": "controls/coefficient-field/379b55177fd2e70378f8d4b8f4aff148032a41f24fd8324663b04f37151c8e6b.json",
+      "record_sha256": "379b55177fd2e70378f8d4b8f4aff148032a41f24fd8324663b04f37151c8e6b",
+      "representation": "coefficient-field"
+    },
+    {
+      "checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "redundant F-symbol 1|1|1|1|1|1 contradicts its canonical value 1",
+          "outcome": "INPUT_INVALID",
+          "stage": "fusion"
+        }
+      ],
+      "expected": "INPUT_INVALID",
+      "input_sha256": "687df49bb2c8348130c42982e4493d9ec5115e12460c36c0812158cec0966069",
+      "name": "zero_all_F",
+      "outcome": "INPUT_INVALID",
+      "record": "controls/coefficient-field/9366b232c00d34e4bbafcf35c725e26d1ca4ee80fb2cf4a0df475cead489ccc5.json",
+      "record_sha256": "9366b232c00d34e4bbafcf35c725e26d1ca4ee80fb2cf4a0df475cead489ccc5",
+      "representation": "coefficient-field"
+    }
+  ],
+  "field_positive_parent_sha256": "b6a9fd8e9a80bb8dfa16a0496b922182439a8a379ac16e0e335d35b8cb28b466",
+  "scope": "Caller controls; these additional executions do not add catalogue presentations."
+}

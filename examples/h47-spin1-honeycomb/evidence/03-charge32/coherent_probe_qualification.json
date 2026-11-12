@@ -1,0 +1,73 @@
+{
+  "geometry": "unchanged 32 sites",
+  "N": 2,
+  "method": "Independent direct product-basis unit-ladder transitions and momentum lifting; random 3-column test, not a spectral replay",
+  "tests": [
+    {
+      "amount": 1,
+      "destination": 0,
+      "source": 1,
+      "error": 2.0124147528412092e-17
+    },
+    {
+      "amount": 1,
+      "destination": 0,
+      "source": 10,
+      "error": 2.0067114883838956e-17
+    },
+    {
+      "amount": 1,
+      "destination": 1,
+      "source": 17,
+      "error": 3.682055335489639e-17
+    },
+    {
+      "amount": 1,
+      "destination": 0,
+      "source": 0,
+      "error": 7.317226219585734e-17
+    },
+    {
+      "amount": 2,
+      "destination": 0,
+      "source": 1,
+      "error": 9.103425274750777e-19
+    },
+    {
+      "amount": 2,
+      "destination": 0,
+      "source": 10,
+      "error": 8.113426134873485e-19
+    },
+    {
+      "amount": 2,
+      "destination": 1,
+      "source": 17,
+      "error": 8.80810008766198e-19
+    },
+    {
+      "amount": 2,
+      "destination": 0,
+      "source": 0,
+      "error": 8.113426134873485e-19
+    },
+    {
+      "probe": "nn",
+      "i": 0,
+      "j": 0,
+      "error": 6.12804703699134e-17
+    },
+    {
+      "probe": "nn",
+      "i": 0,
+      "j": 5,
+      "error": 8.154072554152657e-19
+    },
+    {
+      "probe": "nn",
+      "i": 1,
+      "j": 22,
+      "error": 3.63652463854581e-19
+    }
+  ]
+}

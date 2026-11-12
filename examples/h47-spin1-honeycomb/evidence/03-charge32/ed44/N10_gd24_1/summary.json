@@ -1,0 +1,270 @@
+[
+  {
+    "N": 10,
+    "momenta": [
+      0,
+      0
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        0
+      ]
+    ],
+    "dimension": 46443940,
+    "full_support": 743063056,
+    "requested_count": 1,
+    "hopping_energies": [
+      -22.92338979236407
+    ],
+    "physical_energies": [
+      0.0766102076359303
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 24,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 1011049,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 275,
+      "matvecs": 260,
+      "reason": 1,
+      "elapsed_seconds": 14473.868663672358,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.127129012073779e-09
+      ],
+      "gram_defect": 1.9984014443252818e-15,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "elapsed_seconds": 14515.062387946993,
+    "reduced_columns": "ed44/N10_gd24_1/k00_columns.npy",
+    "coordinate_map": null,
+    "physical_indices": null,
+    "generic_double_padded_solver_forecast_bytes": 130786282496,
+    "solver_live_component_estimate_bytes": 65393141248,
+    "scope": "Cold smallest-algebraic full physical block search with documented native workspace. Residuals alone do not certify spectral indices."
+  },
+  {
+    "N": 10,
+    "momenta": [
+      0,
+      1
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "dimension": 46440608,
+    "full_support": 743063056,
+    "requested_count": 1,
+    "hopping_energies": [
+      -22.896885682865
+    ],
+    "physical_energies": [
+      0.10311431713499886
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 24,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 1011050,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 262,
+      "matvecs": 247,
+      "reason": 1,
+      "elapsed_seconds": 12516.090971376747,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.970476671996716e-09
+      ],
+      "gram_defect": 2.220446049250313e-16,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "elapsed_seconds": 12555.366051306948,
+    "reduced_columns": "ed44/N10_gd24_1/k01_columns.npy",
+    "coordinate_map": null,
+    "physical_indices": null,
+    "generic_double_padded_solver_forecast_bytes": 130776899584,
+    "solver_live_component_estimate_bytes": 65388449792,
+    "scope": "Cold smallest-algebraic full physical block search with documented native workspace. Residuals alone do not certify spectral indices."
+  },
+  {
+    "N": 10,
+    "momenta": [
+      0,
+      2
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "dimension": 46443940,
+    "full_support": 743063056,
+    "requested_count": 1,
+    "hopping_energies": [
+      -22.91517628601142
+    ],
+    "physical_energies": [
+      0.08482371398858035
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 24,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 1011051,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 314,
+      "matvecs": 296,
+      "reason": 1,
+      "elapsed_seconds": 14995.554728427902,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.553482059069385e-09
+      ],
+      "gram_defect": 3.552713678800501e-15,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "elapsed_seconds": 15032.926684718579,
+    "reduced_columns": "ed44/N10_gd24_1/k02_columns.npy",
+    "coordinate_map": null,
+    "physical_indices": null,
+    "generic_double_padded_solver_forecast_bytes": 130786282496,
+    "solver_live_component_estimate_bytes": 65393141248,
+    "scope": "Cold smallest-algebraic full physical block search with documented native workspace. Residuals alone do not certify spectral indices."
+  },
+  {
+    "N": 10,
+    "momenta": [
+      1,
+      2
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "dimension": 46440608,
+    "full_support": 743063056,
+    "requested_count": 1,
+    "hopping_energies": [
+      -22.895265216897847
+    ],
+    "physical_energies": [
+      0.10473478310215256
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 24,
+      "restart": 6,
+      "block_size": 1,
+      "seed": 1011061,
+      "requested": 1,
+      "returned": 1,
+      "iterations": 277,
+      "matvecs": 262,
+      "reason": 1,
+      "elapsed_seconds": 14015.35499198176,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.775127996480402e-09
+      ],
+      "gram_defect": 3.552713678800501e-15,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "elapsed_seconds": 14059.709549743682,
+    "reduced_columns": "ed44/N10_gd24_1/k12_columns.npy",
+    "coordinate_map": null,
+    "physical_indices": null,
+    "generic_double_padded_solver_forecast_bytes": 130776899584,
+    "solver_live_component_estimate_bytes": 65388449792,
+    "scope": "Cold smallest-algebraic full physical block search with documented native workspace. Residuals alone do not certify spectral indices."
+  }
+]

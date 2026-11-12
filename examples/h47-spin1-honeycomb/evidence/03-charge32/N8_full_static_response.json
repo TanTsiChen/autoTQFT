@@ -1,0 +1,193 @@
+{
+  "physical_instance": "instance_44.json",
+  "source": "ed44/N8_gd3/k00.json",
+  "index_check": "independent_ED_comparisons_01.json",
+  "operator_definition_source": "17_symmetry_order.py",
+  "method": "Complex Hermitian CG on P_out(K-Ehop0)P_out + (E3-E0)P_low, with the measured low partner added spectrally; complete k00 complementary space retained",
+  "observable_normalization": "O=(1/16)sum over cells of local nematic bond component or signed D2 current sum/6. For H(eta)=H-16 sum_mu eta_mu O_mu, susceptibility is d<O_mu>/deta_nu=32 Re sum_m <0|O_mu|m><m|O_nu|0>/(E_m-E0).",
+  "energies": [
+    -0.7567377527844457,
+    -0.750561445410213,
+    -0.4972452820462614
+  ],
+  "complementary_gap_reference": 0.25949247073818427,
+  "numerical_gap_allowance": 1e-06,
+  "conditional_gap_lower_input": 0.2594914707381843,
+  "gram_defect": 9.304352250351783e-16,
+  "physical_H_residuals": [
+    8.796301111237065e-09,
+    8.744333408450897e-09
+  ],
+  "algebraic_check": {
+    "cg_info": 0,
+    "inverse_quadratic": 8.06474069004879,
+    "functional": 8.064740690048787,
+    "residual_norm": 5.3273871770598445e-12
+  },
+  "channels": [
+    {
+      "name": "D1_nematic_x",
+      "ground_mean": {
+        "real": 6.977977570765681e-11,
+        "imag": 2.710505431213761e-18
+      },
+      "ground_variance": 0.04750596225439588,
+      "partner_weight": 0.0001199841172581388,
+      "outside_variance": 0.04738597813713771,
+      "variance_decomposition_error": 2.7755575615628914e-17,
+      "cg_info": 0,
+      "iterations": 112,
+      "rtol": 1e-09,
+      "residual_norm": 1.8101845646862199e-10,
+      "rhs_norm": 0.21768320591432294,
+      "inverse_quadratic": {
+        "real": 0.07075010230211984,
+        "imag": 1.0462550964485118e-17
+      },
+      "quadratic_functional": 0.07075010230211982,
+      "algebraic_complementary_inverse_quadratic_bracket": [
+        0.07075010230211982,
+        0.07075010230211982
+      ],
+      "partner_static_susceptibility_per_cell": 0.6216484251218856,
+      "outside_static_susceptibility_per_cell": 2.264003273667835,
+      "total_static_susceptibility_per_cell": 2.8856516987897205,
+      "partner_fraction_of_total_static_susceptibility": 0.21542739388215595,
+      "solution": "response44_k00/D1_nematic_x_solution.npy",
+      "elapsed_seconds": 398.39097066782415
+    },
+    {
+      "name": "D1_nematic_y",
+      "ground_mean": {
+        "real": 5.149024609463204e-11,
+        "imag": 5.583641188300348e-18
+      },
+      "ground_variance": 0.047505962222525795,
+      "partner_weight": 0.00011998412030765678,
+      "outside_variance": 0.047385978102218104,
+      "variance_decomposition_error": 3.469446951953614e-17,
+      "cg_info": 0,
+      "iterations": 112,
+      "rtol": 1e-09,
+      "residual_norm": 1.8116529959382256e-10,
+      "rhs_norm": 0.21768320583411593,
+      "inverse_quadratic": {
+        "real": 0.07075010221205542,
+        "imag": -8.673617379884035e-18
+      },
+      "quadratic_functional": 0.07075010221205545,
+      "algebraic_complementary_inverse_quadratic_bracket": [
+        0.07075010221205545,
+        0.07075010221205545
+      ],
+      "partner_static_susceptibility_per_cell": 0.6216484409217106,
+      "outside_static_susceptibility_per_cell": 2.2640032707857736,
+      "total_static_susceptibility_per_cell": 2.8856517117074842,
+      "partner_fraction_of_total_static_susceptibility": 0.21542739839309008,
+      "solution": "response44_k00/D1_nematic_y_solution.npy",
+      "elapsed_seconds": 393.36948787793517
+    },
+    {
+      "name": "D2_loop_current",
+      "ground_mean": {
+        "real": -0.027867575611072826,
+        "imag": 6.396792817664476e-18
+      },
+      "ground_variance": 0.0041795154425566675,
+      "partner_weight": 7.093822336674014e-22,
+      "outside_variance": 0.00417951544255667,
+      "variance_decomposition_error": 2.6020852139652106e-18,
+      "cg_info": 0,
+      "iterations": 103,
+      "rtol": 1e-09,
+      "residual_norm": 5.68432103998402e-11,
+      "rhs_norm": 0.06464917201756472,
+      "inverse_quadratic": {
+        "real": 0.009717045408326372,
+        "imag": -9.893344823930228e-19
+      },
+      "quadratic_functional": 0.009717045408326366,
+      "algebraic_complementary_inverse_quadratic_bracket": [
+        0.009717045408326366,
+        0.009717045408326366
+      ],
+      "partner_static_susceptibility_per_cell": 3.675372694704494e-18,
+      "outside_static_susceptibility_per_cell": 0.3109454530664439,
+      "total_static_susceptibility_per_cell": 0.3109454530664439,
+      "partner_fraction_of_total_static_susceptibility": 1.1819991765305304e-17,
+      "solution": "response44_k00/D2_loop_current_solution.npy",
+      "elapsed_seconds": 364.22048602066934
+    }
+  ],
+  "susceptibility_spectral_Gram": [
+    [
+      {
+        "real": 2.8856516987897205,
+        "imag": 3.5122579159748757e-16
+      },
+      {
+        "real": 2.887835058496975e-09,
+        "imag": 0.8828812148281746
+      },
+      {
+        "real": 1.2316311531187788e-09,
+        "imag": 1.056956657619809e-09
+      }
+    ],
+    [
+      {
+        "real": 2.8878350099247176e-09,
+        "imag": -0.8828812148281683
+      },
+      {
+        "real": 2.8856517117074842,
+        "imag": -2.77356354647971e-16
+      },
+      {
+        "real": 1.1095948153021262e-09,
+        "imag": -9.56824165201709e-10
+      }
+    ],
+    [
+      {
+        "real": 1.2316311184243093e-09,
+        "imag": -1.0569554398439288e-09
+      },
+      {
+        "real": 1.1095968258466349e-09,
+        "imag": 9.56824045505789e-10
+      },
+      {
+        "real": 0.3109454530664439,
+        "imag": -3.165870343657673e-17
+      }
+    ]
+  ],
+  "static_susceptibility_matrix": [
+    [
+      2.8856516987897205,
+      2.887835058496975e-09,
+      1.2316311531187788e-09
+    ],
+    [
+      2.8878350099247176e-09,
+      2.8856517117074842,
+      1.1095948153021262e-09
+    ],
+    [
+      1.2316311184243093e-09,
+      1.1095968258466349e-09,
+      0.3109454530664439
+    ]
+  ],
+  "hermiticity_defect": 9.590907261163143e-15,
+  "C3_static_checks": {
+    "nematic_diagonal_difference": -1.2917763747566369e-08,
+    "nematic_cross": 2.887835058496975e-09,
+    "nematic_loop_cross": [
+      1.2316311531187788e-09,
+      1.1095948153021262e-09
+    ]
+  },
+  "scope": "Conditional response of the first N8 eigenray. Number-conserving uniform probes need only the full k00 block; this is not a projection of the physical Hamiltonian to two rays. Algebraic CG brackets address iterative error of this numerically deflated operator ONLY, assuming the stated spectral gap; they exclude eigenpair/index uncertainty and floating-roundoff error and are not rigorous interval certificates. The specified linear conjugate-field response is not a transport stiffness or full flux curvature. Single-size responses do not establish or exclude thermodynamic order; complex hopping already breaks time reversal explicitly."
+}

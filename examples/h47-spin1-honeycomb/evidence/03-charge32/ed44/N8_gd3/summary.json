@@ -1,0 +1,366 @@
+[
+  {
+    "N": 8,
+    "momenta": [
+      0,
+      0
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        0
+      ]
+    ],
+    "dimension": 3108324,
+    "full_support": 49721892,
+    "requested_count": 3,
+    "hopping_energies": [
+      -19.156737752784444,
+      -19.15056144541021,
+      -18.89724528204626
+    ],
+    "physical_energies": [
+      -0.7567377527844457,
+      -0.750561445410213,
+      -0.4972452820462614
+    ],
+    "diagnostics": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_generalized_Davidson",
+        "scalar_dtype": "complex128",
+        "basis_storage": "vecs",
+        "status": "returned",
+        "reason": 1,
+        "failure": null,
+        "requested_count": 3,
+        "returned_count": 3,
+        "block_size": 3,
+        "basis_limit": 64,
+        "restart_size": 6,
+        "native_converged_count": 3,
+        "max_iterations": 1600,
+        "iterations": 271,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 767,
+        "residual_estimates": [
+          8.796301076790003e-09,
+          8.744333395486215e-09,
+          9.51953692130203e-09
+        ],
+        "native_rng_seed": 629110923,
+        "block_actions": 0,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        8.796301111236734e-09,
+        8.744333408450734e-09,
+        9.519536920706769e-09
+      ],
+      "residual_tolerance_met": [
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 1.2076840283294989e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "elapsed_seconds": 2848.9208494648337,
+    "reduced_columns": "ed44/N8_gd3/k00_columns.npy",
+    "coordinate_map": "ed44/N8_gd3/k00_coordinate_map.npz",
+    "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+    "scope": "Numerical cold smallest-algebraic solve in a full physical charge/momentum block. Residuals do not certify eigenvalue indices; coverage requires all inequivalent blocks and assessment of search reliability."
+  },
+  {
+    "N": 8,
+    "momenta": [
+      0,
+      1
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "dimension": 3107392,
+    "full_support": 49721892,
+    "requested_count": 3,
+    "hopping_energies": [
+      -18.90361200989469,
+      -18.878296187161165,
+      -18.852722538821727
+    ],
+    "physical_energies": [
+      -0.5036120098946917,
+      -0.47829618716116684,
+      -0.4527225388217282
+    ],
+    "diagnostics": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_generalized_Davidson",
+        "scalar_dtype": "complex128",
+        "basis_storage": "vecs",
+        "status": "returned",
+        "reason": 1,
+        "failure": null,
+        "requested_count": 3,
+        "returned_count": 3,
+        "block_size": 3,
+        "basis_limit": 64,
+        "restart_size": 6,
+        "native_converged_count": 3,
+        "max_iterations": 1600,
+        "iterations": 276,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 781,
+        "residual_estimates": [
+          9.25056280423552e-09,
+          9.935372094933349e-09,
+          8.893939167941021e-09
+        ],
+        "native_rng_seed": 1487235974,
+        "block_actions": 0,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        9.25056279238863e-09,
+        9.93537212657553e-09,
+        8.893939167221958e-09
+      ],
+      "residual_tolerance_met": [
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 3.1991787782334145e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "elapsed_seconds": 2784.451460422948,
+    "reduced_columns": "ed44/N8_gd3/k01_columns.npy",
+    "coordinate_map": "ed44/N8_gd3/k01_coordinate_map.npz",
+    "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+    "scope": "Numerical cold smallest-algebraic solve in a full physical charge/momentum block. Residuals do not certify eigenvalue indices; coverage requires all inequivalent blocks and assessment of search reliability."
+  },
+  {
+    "N": 8,
+    "momenta": [
+      0,
+      2
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "dimension": 3108288,
+    "full_support": 49721892,
+    "requested_count": 3,
+    "hopping_energies": [
+      -18.91366919071246,
+      -18.89012321431278,
+      -18.86452574402915
+    ],
+    "physical_energies": [
+      -0.5136691907124629,
+      -0.4901232143127814,
+      -0.46452574402915303
+    ],
+    "diagnostics": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_generalized_Davidson",
+        "scalar_dtype": "complex128",
+        "basis_storage": "vecs",
+        "status": "returned",
+        "reason": 1,
+        "failure": null,
+        "requested_count": 3,
+        "returned_count": 3,
+        "block_size": 3,
+        "basis_limit": 64,
+        "restart_size": 6,
+        "native_converged_count": 3,
+        "max_iterations": 1600,
+        "iterations": 285,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 806,
+        "residual_estimates": [
+          9.980886043162463e-09,
+          9.774751783584108e-09,
+          9.945009970206388e-09
+        ],
+        "native_rng_seed": 840564398,
+        "block_actions": 0,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        9.980886046329142e-09,
+        9.774751809418533e-09,
+        9.94500996990216e-09
+      ],
+      "residual_tolerance_met": [
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 6.202824462107998e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "elapsed_seconds": 2905.301059262827,
+    "reduced_columns": "ed44/N8_gd3/k02_columns.npy",
+    "coordinate_map": "ed44/N8_gd3/k02_coordinate_map.npz",
+    "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+    "scope": "Numerical cold smallest-algebraic solve in a full physical charge/momentum block. Residuals do not certify eigenvalue indices; coverage requires all inequivalent blocks and assessment of search reliability."
+  },
+  {
+    "N": 8,
+    "momenta": [
+      1,
+      2
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "dimension": 3107392,
+    "full_support": 49721892,
+    "requested_count": 3,
+    "hopping_energies": [
+      -18.901575867402563,
+      -18.880032151376366,
+      -18.85729062244215
+    ],
+    "physical_energies": [
+      -0.5015758674025648,
+      -0.480032151376367,
+      -0.4572906224421516
+    ],
+    "diagnostics": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_generalized_Davidson",
+        "scalar_dtype": "complex128",
+        "basis_storage": "vecs",
+        "status": "returned",
+        "reason": 1,
+        "failure": null,
+        "requested_count": 3,
+        "returned_count": 3,
+        "block_size": 3,
+        "basis_limit": 64,
+        "restart_size": 6,
+        "native_converged_count": 3,
+        "max_iterations": 1600,
+        "iterations": 294,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 832,
+        "residual_estimates": [
+          9.511550648127795e-09,
+          9.283835262945516e-09,
+          8.994303300091428e-09
+        ],
+        "native_rng_seed": 1100365517,
+        "block_actions": 0,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        9.511550657828799e-09,
+        9.283835249013926e-09,
+        8.994303305522028e-09
+      ],
+      "residual_tolerance_met": [
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 3.949954360136769e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "elapsed_seconds": 3131.927296679467,
+    "reduced_columns": "ed44/N8_gd3/k12_columns.npy",
+    "coordinate_map": "ed44/N8_gd3/k12_coordinate_map.npz",
+    "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+    "scope": "Numerical cold smallest-algebraic solve in a full physical charge/momentum block. Residuals do not certify eigenvalue indices; coverage requires all inequivalent blocks and assessment of search reliability."
+  }
+]

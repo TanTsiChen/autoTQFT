@@ -1,0 +1,773 @@
+{
+  "N": 7,
+  "physical_dimension": 1621224,
+  "sum_block_dimensions": 1621224,
+  "groups": [
+    {
+      "min": -16.2352592088308,
+      "max": -16.235259208830772,
+      "multiplicity": 2,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.2342313071787,
+      "max": -16.2342313071787,
+      "multiplicity": 1,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.194809074649296,
+      "max": -16.194809074649257,
+      "multiplicity": 2,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.193713720800094,
+      "max": -16.19371372080009,
+      "multiplicity": 2,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.180828071404864,
+      "max": -16.180828071404843,
+      "multiplicity": 2,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.179551165580985,
+      "max": -16.179551165580985,
+      "multiplicity": 1,
+      "guarded_complete": false
+    },
+    {
+      "min": -16.17674298564642,
+      "max": -16.176742985646396,
+      "multiplicity": 2,
+      "guarded_complete": false
+    }
+  ],
+  "guard": -16.2352592088308,
+  "blocks": [
+    {
+      "N": 7,
+      "momentum": [
+        0,
+        0
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.2342313071787
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 150,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 148,
+          "residual_estimates": [
+            9.795127402612917e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.795127418487765e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 5.551115123125783e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.795127405663248e-09,
+      "seconds": 28.239408016204834,
+      "state_file": "torus43_charge7/N07_k00_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        0,
+        1
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.194809074649257
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 168,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 166,
+          "residual_estimates": [
+            8.682734479624171e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.682734461640497e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 2.220446049250313e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.682734456935988e-09,
+      "seconds": 31.850464344024658,
+      "state_file": "torus43_charge7/N07_k01_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        0,
+        2
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.194809074649296
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 168,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 166,
+          "residual_estimates": [
+            9.063896563774061e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.063896546517749e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 1.1102230246251565e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.06389655853838e-09,
+      "seconds": 31.05736756324768,
+      "state_file": "torus43_charge7/N07_k02_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        1,
+        0
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.2352592088308
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 159,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 157,
+          "residual_estimates": [
+            8.42755914240606e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.427559125509851e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 4.440892098500626e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.427559126118424e-09,
+      "seconds": 29.731399536132812,
+      "state_file": "torus43_charge7/N07_k10_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        1,
+        1
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.180828071404864
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 181,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 178,
+          "residual_estimates": [
+            9.445215235850721e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.445215246133378e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 0.0,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.445215230232722e-09,
+      "seconds": 32.43092894554138,
+      "state_file": "torus43_charge7/N07_k11_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        1,
+        2
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.193713720800094
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 190,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 187,
+          "residual_estimates": [
+            9.691771698731538e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.691771685701925e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 6.661338147750939e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.691771676148968e-09,
+      "seconds": 33.47928547859192,
+      "state_file": "torus43_charge7/N07_k12_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        2,
+        0
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.179551165580985
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 184,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 181,
+          "residual_estimates": [
+            9.354651472374991e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.354651512857804e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 1.1102230246251565e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.354651508103705e-09,
+      "seconds": 33.047119140625,
+      "state_file": "torus43_charge7/N07_k20_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        2,
+        1
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.17674298564642
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 181,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 178,
+          "residual_estimates": [
+            8.695040340316638e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.695040326994678e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 1.1102230246251565e-15,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.695040342080237e-09,
+      "seconds": 32.74985337257385,
+      "state_file": "torus43_charge7/N07_k21_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        2,
+        2
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.176742985646396
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 179,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 176,
+          "residual_estimates": [
+            8.699913601618327e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.699913610097532e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 2.220446049250313e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.69991362709988e-09,
+      "seconds": 31.227016925811768,
+      "state_file": "torus43_charge7/N07_k22_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        3,
+        0
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.235259208830772
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 160,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 158,
+          "residual_estimates": [
+            9.027828547714803e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          9.027828589357532e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 0.0,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 9.027828609563627e-09,
+      "seconds": 27.861294507980347,
+      "state_file": "torus43_charge7/N07_k30_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        3,
+        1
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.19371372080009
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 190,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 187,
+          "residual_estimates": [
+            8.55203960116304e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.552039597965455e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 8.881784197001252e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.55203960194615e-09,
+      "seconds": 33.020713090896606,
+      "state_file": "torus43_charge7/N07_k31_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    },
+    {
+      "N": 7,
+      "momentum": [
+        3,
+        2
+      ],
+      "dimension": 135102,
+      "energies": [
+        -16.180828071404843
+      ],
+      "diagnostic": {
+        "native": {
+          "library": "slepc",
+          "version": "3.25.1",
+          "petsc_version": "3.25.4",
+          "algorithm": "block_generalized_Davidson",
+          "scalar_dtype": "complex128",
+          "basis_storage": "vecs",
+          "status": "returned",
+          "reason": 1,
+          "failure": null,
+          "requested_count": 1,
+          "returned_count": 1,
+          "block_size": 1,
+          "basis_limit": 64,
+          "restart_size": 6,
+          "native_converged_count": 1,
+          "max_iterations": 800,
+          "iterations": 181,
+          "native_tolerance": 1e-08,
+          "numMatvecs": 178,
+          "residual_estimates": [
+            8.789918184881774e-09
+          ],
+          "native_rng_seed": 906015605,
+          "block_actions": 0,
+          "observation_failures": 0,
+          "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+        },
+        "retained_initial_columns": 0,
+        "absolute_residual_norms": [
+          8.789918217108194e-09
+        ],
+        "residual_tolerance_met": [
+          true
+        ],
+        "orthonormality_frobenius_error": 8.881784197001252e-16,
+        "orthonormality_tolerance_met": true,
+        "residual_tolerance": 1e-08,
+        "orthonormality_tolerance": 1e-08,
+        "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+      },
+      "complete_block": false,
+      "requested_count": 1,
+      "native_lowest_residual": 8.789918187761777e-09,
+      "seconds": 31.482851028442383,
+      "state_file": "torus43_charge7/N07_k32_states.npz",
+      "action": "equal_ladder_fast.action with qualified TranslationSpace coordinates",
+      "state_columns": "in increasing energy; positive translations exp(+2pi i k/L)"
+    }
+  ],
+  "seconds": 381.3271555900574
+}

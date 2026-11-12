@@ -1,0 +1,582 @@
+{
+  "coherent_reference": "N8_k00_coherent_arrays.npz",
+  "coherent_definition": "N8_k00_coherent.json",
+  "entropy_reference": "N8_physical_cut_interference.json",
+  "first_N8_eigenray": {
+    "n_range": [
+      0.24999999999092798,
+      0.25000000000907213
+    ],
+    "D_total": 0.013203954073368067,
+    "rho_max": 0.8403008775004878,
+    "pair_max": 0.0007356545840614664,
+    "density_covariance_max": 0.27459834841130804,
+    "order": {
+      "D1_nematic_x": 6.977962131726745e-11,
+      "D1_nematic_y": 5.149006221394359e-11,
+      "D2_loop_current": -0.02786757561107286
+    }
+  },
+  "preparations": [
+    {
+      "label": "old_N8_chi512",
+      "status": "measured",
+      "pair_matrix_available": false,
+      "current_and_energy_method": "Algebraic reconstruction from stored native one-body matrix with the literal192 forward hopping occurrences and adjoints",
+      "measurement_source": "data/02-compact24/mps44/N8_chi512_measure.json",
+      "projection_source": "projection_old_N8_chi512.json",
+      "variance_source": "data/02-compact24/mps44/N8_chi512_variance.json",
+      "energy": -0.7509483517241974,
+      "energy_above_first_N8_ray": 0.005789401060248278,
+      "variance": 0.03480420151989075,
+      "ed_weights": [
+        0.810813476551783,
+        0.18708113299865814
+      ],
+      "outside_low_two_weight": 0.0021053904495588194,
+      "actual": {
+        "n_range": [
+          0.2492138629011713,
+          0.25078188403339446
+        ],
+        "D_total": 0.013075173614930177,
+        "rho_max": 0.8321696725877432,
+        "pair_max": null,
+        "density_covariance_max": 0.2764731435214009,
+        "order": {
+          "D1_nematic_x": -0.006066685356296741,
+          "D1_nematic_y": -0.010182294577623749,
+          "D2_loop_current": -0.025722675992576237
+        }
+      },
+      "normalized_projection": {
+        "n_range": [
+          0.24999999998941558,
+          0.2500000000105843
+        ],
+        "D_total": 0.01333988386986952,
+        "rho_max": 0.821346897470248,
+        "pair_max": 0.0007924718188194487,
+        "density_covariance_max": 0.27589573146946333,
+        "order": {
+          "D1_nematic_x": -0.004278822606897548,
+          "D1_nematic_y": -0.007402685537768797,
+          "D2_loop_current": -0.02592458439455778
+        }
+      },
+      "differences": {
+        "N8_first_eigenray": {
+          "n": {
+            "max_entry": 0.0007861370897566666,
+            "frobenius": 0.0034706761551688953
+          },
+          "D": {
+            "max_entry": 1.2699910155608563e-05,
+            "frobenius": 3.823050933867467e-05
+          },
+          "rho": {
+            "max_entry": 0.0069352609464044335,
+            "frobenius": 0.07843769601436759
+          },
+          "cov": {
+            "max_entry": 0.0017827372111897805,
+            "frobenius": 0.016928974637030053
+          },
+          "bonds": {
+            "max_entry": 0.013869498595012963,
+            "rms": 0.0038241127195941527
+          },
+          "currents": {
+            "max_entry": 0.0053669628499806755,
+            "rms": 0.002914269619233364
+          }
+        },
+        "normalized_low_two_projection": {
+          "n": {
+            "max_entry": 0.0007861370882442653,
+            "frobenius": 0.0034706761551306386
+          },
+          "D": {
+            "max_entry": 1.6947716377949975e-05,
+            "frobenius": 5.597360192570541e-05
+          },
+          "rho": {
+            "max_entry": 0.003128462465625069,
+            "frobenius": 0.030588788680173593
+          },
+          "cov": {
+            "max_entry": 0.000954513494697648,
+            "frobenius": 0.005411451543205883
+          },
+          "bonds": {
+            "max_entry": 0.006254656129406511,
+            "rms": 0.0013584646372495055
+          },
+          "currents": {
+            "max_entry": 0.0025633038883797125,
+            "rms": 0.0010050302362068747
+          }
+        }
+      },
+      "native_prefix16_S2": 2.0313884473311234,
+      "normalized_projected_prefix16_S2": 2.0756124514224745,
+      "first_ED_ray_prefix16_S2": 2.4746272351116643,
+      "charge_error": 1.7763568394002505e-15,
+      "continuity_divergence_norm": 1.6955714994060563e-05,
+      "energy_contraction_error": 1.787459069646502e-14
+    },
+    {
+      "label": "old_N8_chi1024",
+      "status": "measured",
+      "pair_matrix_available": false,
+      "current_and_energy_method": "Algebraic reconstruction from stored native one-body matrix with the literal192 forward hopping occurrences and adjoints",
+      "measurement_source": "data/02-compact24/mps44/N8_chi1024_measure.json",
+      "projection_source": "projection_old_N8_chi1024.json",
+      "variance_source": "data/02-compact24/mps44/N8_chi1024_variance.json",
+      "energy": -0.7557438498681504,
+      "energy_above_first_N8_ray": 0.0009939029162953084,
+      "variance": 0.0037507653721132253,
+      "ed_weights": [
+        0.8983751945919602,
+        0.101551061205554
+      ],
+      "outside_low_two_weight": 7.37442024857371e-05,
+      "actual": {
+        "n_range": [
+          0.2498967871434897,
+          0.25008631604678194
+        ],
+        "D_total": 0.013249240708576998,
+        "rho_max": 0.8313379511172041,
+        "pair_max": null,
+        "density_covariance_max": 0.27561124160639094,
+        "order": {
+          "D1_nematic_x": -0.003339508714012642,
+          "D1_nematic_y": -0.0057832893801361,
+          "D2_loop_current": -0.026828945322122516
+        }
+      },
+      "normalized_projection": {
+        "n_range": [
+          0.24999999998887637,
+          0.2500000000111237
+        ],
+        "D_total": 0.01327758933645036,
+        "rho_max": 0.8300332147093112,
+        "pair_max": 0.0007793489600369063,
+        "density_covariance_max": 0.27556155408147054,
+        "order": {
+          "D1_nematic_x": -0.00330316091765903,
+          "D1_nematic_y": -0.005734165054021141,
+          "D2_loop_current": -0.026815027358246306
+        }
+      },
+      "differences": {
+        "N8_first_eigenray": {
+          "n": {
+            "max_entry": 0.00010321284743827763,
+            "frobenius": 0.00039152492289484076
+          },
+          "D": {
+            "max_entry": 2.442903004217531e-06,
+            "frobenius": 8.3689959895607e-06
+          },
+          "rho": {
+            "max_entry": 0.0029168934512868367,
+            "frobenius": 0.042361450876403764
+          },
+          "cov": {
+            "max_entry": 0.0009171548654405004,
+            "frobenius": 0.01043881977301705
+          },
+          "bonds": {
+            "max_entry": 0.005833782950668109,
+            "rms": 0.0020831573410886655
+          },
+          "currents": {
+            "max_entry": 0.002511464395321305,
+            "rms": 0.0015792453524744255
+          }
+        },
+        "normalized_low_two_projection": {
+          "n": {
+            "max_entry": 0.00010321284538666875,
+            "frobenius": 0.0003915249229165807
+          },
+          "D": {
+            "max_entry": 1.5284487809996564e-06,
+            "frobenius": 5.5735098276165284e-06
+          },
+          "rho": {
+            "max_entry": 0.00019249259124736083,
+            "frobenius": 0.0024731687022362227
+          },
+          "cov": {
+            "max_entry": 7.26041861923224e-05,
+            "frobenius": 0.0004916078034246664
+          },
+          "bonds": {
+            "max_entry": 0.000384925293607008,
+            "rms": 0.00010298646799316076
+          },
+          "currents": {
+            "max_entry": 0.00023221987318657305,
+            "rms": 7.696586390693464e-05
+          }
+        }
+      },
+      "native_prefix16_S2": 2.113115191405684,
+      "normalized_projected_prefix16_S2": 2.1159468076627395,
+      "first_ED_ray_prefix16_S2": 2.4746272351116643,
+      "charge_error": 8.881784197001252e-16,
+      "continuity_divergence_norm": 1.0475157049761598e-05,
+      "energy_contraction_error": 6.661338147750939e-15
+    },
+    {
+      "label": "ind_N8_chi512",
+      "status": "measured",
+      "pair_matrix_available": true,
+      "current_and_energy_method": "Algebraic reconstruction from stored native one-body matrix with the literal192 forward hopping occurrences and adjoints",
+      "measurement_source": "states/N8_ind512_measure.json",
+      "projection_source": "projection_ind_N8_chi512.json",
+      "variance_source": null,
+      "energy": -0.7509552173685692,
+      "energy_above_first_N8_ray": 0.0057825354158764775,
+      "variance": null,
+      "ed_weights": [
+        0.8134305154338324,
+        0.1844369436867296
+      ],
+      "outside_low_two_weight": 0.0021325408794380385,
+      "actual": {
+        "n_range": [
+          0.24909487921130313,
+          0.2508477961057523
+        ],
+        "D_total": 0.01307528381481195,
+        "rho_max": 0.8318909921646318,
+        "pair_max": 0.0007721311026094552,
+        "density_covariance_max": 0.2764768573156994,
+        "order": {
+          "D1_nematic_x": -0.006124525946639724,
+          "D1_nematic_y": -0.01029642373022891,
+          "D2_loop_current": -0.02573072713801442
+        }
+      },
+      "normalized_projection": {
+        "n_range": [
+          0.24999999998939462,
+          0.2500000000106055
+        ],
+        "D_total": 0.013337966295482485,
+        "rho_max": 0.821614283042472,
+        "pair_max": 0.0007921508987140808,
+        "density_covariance_max": 0.2758863125099916,
+        "order": {
+          "D1_nematic_x": -0.004251086997096644,
+          "D1_nematic_y": -0.007364753920653997,
+          "D2_loop_current": -0.02595199435382659
+        }
+      },
+      "differences": {
+        "N8_first_eigenray": {
+          "n": {
+            "max_entry": 0.0009051207796248462,
+            "frobenius": 0.00394697508049651
+          },
+          "D": {
+            "max_entry": 1.2436264270579379e-05,
+            "frobenius": 3.874052837383244e-05
+          },
+          "rho": {
+            "max_entry": 0.007125278550233974,
+            "frobenius": 0.07918950627172616
+          },
+          "pair": {
+            "max_entry": 1.9520284513543584e-05,
+            "frobenius": 0.0001866019972241554
+          },
+          "cov": {
+            "max_entry": 0.001854419954833736,
+            "frobenius": 0.017079674074428047
+          },
+          "bonds": {
+            "max_entry": 0.01424941168723709,
+            "rms": 0.0038771429694161984
+          },
+          "currents": {
+            "max_entry": 0.005482463228867657,
+            "rms": 0.0029511499956832044
+          }
+        },
+        "normalized_low_two_projection": {
+          "n": {
+            "max_entry": 0.0009051207780914894,
+            "frobenius": 0.003946975080476221
+          },
+          "D": {
+            "max_entry": 1.6624146294344608e-05,
+            "frobenius": 5.60336292572092e-05
+          },
+          "rho": {
+            "max_entry": 0.003347581200117095,
+            "frobenius": 0.03177413833266797
+          },
+          "pair": {
+            "max_entry": 1.6624146294344608e-05,
+            "frobenius": 0.00013138878966848083
+          },
+          "cov": {
+            "max_entry": 0.0010319419603358262,
+            "frobenius": 0.005829231453849308
+          },
+          "bonds": {
+            "max_entry": 0.006692724058857624,
+            "rms": 0.0014634993253374129
+          },
+          "currents": {
+            "max_entry": 0.0026845743462646852,
+            "rms": 0.0010815675427354396
+          }
+        }
+      },
+      "native_prefix16_S2": 2.0285785072919453,
+      "normalized_projected_prefix16_S2": 2.07593316773014,
+      "first_ED_ray_prefix16_S2": 2.4746272351116643,
+      "charge_error": 0.0,
+      "continuity_divergence_norm": 2.5451843743901485e-05,
+      "energy_contraction_error": 4.884981308350689e-15
+    },
+    {
+      "label": "ret_N8_chi2048",
+      "status": "measured",
+      "pair_matrix_available": true,
+      "current_and_energy_method": "Algebraic reconstruction from stored native one-body matrix with the literal192 forward hopping occurrences and adjoints",
+      "measurement_source": "states/N8_ret2048_measure.json",
+      "projection_source": "projection_ret_N8_chi2048.json",
+      "variance_source": "full_accuracy_ret_N8_chi2048.json",
+      "energy": -0.7567299706311338,
+      "energy_above_first_N8_ray": 7.782153311874929e-06,
+      "variance": 7.281646377259533e-05,
+      "ed_weights": [
+        0.999567162111088,
+        0.0004323844439225536
+      ],
+      "outside_low_two_weight": 4.5344498944555056e-07,
+      "actual": {
+        "n_range": [
+          0.2499983924075825,
+          0.2500013155069754
+        ],
+        "D_total": 0.013204221687409135,
+        "rho_max": 0.8402732780781826,
+        "pair_max": 0.000738668963931126,
+        "density_covariance_max": 0.27465911820266764,
+        "order": {
+          "D1_nematic_x": -0.00022515613582695972,
+          "D1_nematic_y": -0.00039114383704549026,
+          "D2_loop_current": -0.02786263244344083
+        }
+      },
+      "normalized_projection": {
+        "n_range": [
+          0.24999999999065323,
+          0.2500000000093468
+        ],
+        "D_total": 0.013204267574738906,
+        "rho_max": 0.8402571630199487,
+        "pair_max": 0.0007386180265867552,
+        "density_covariance_max": 0.2746585838527329,
+        "order": {
+          "D1_nematic_x": -0.0002270429247035466,
+          "D1_nematic_y": -0.0003948149863310709,
+          "D2_loop_current": -0.027863094397091857
+        }
+      },
+      "differences": {
+        "N8_first_eigenray": {
+          "n": {
+            "max_entry": 1.6076014896226898e-06,
+            "frobenius": 5.058064612148546e-06
+          },
+          "D": {
+            "max_entry": 3.548466811738923e-08,
+            "frobenius": 7.505518848655771e-08
+          },
+          "rho": {
+            "max_entry": 0.0001934069331071639,
+            "frobenius": 0.002655594286112906
+          },
+          "pair": {
+            "max_entry": 7.577482687974087e-07,
+            "frobenius": 8.260844819887675e-06
+          },
+          "cov": {
+            "max_entry": 5.460841845510156e-05,
+            "frobenius": 0.0006698955232862711
+          },
+          "bonds": {
+            "max_entry": 0.0003138313436097939,
+            "rms": 0.00013238186422240414
+          },
+          "currents": {
+            "max_entry": 0.00018614883342700853,
+            "rms": 9.512796301005244e-05
+          }
+        },
+        "normalized_low_two_projection": {
+          "n": {
+            "max_entry": 1.607601764291866e-06,
+            "frobenius": 5.05806459667772e-06
+          },
+          "D": {
+            "max_entry": 2.5687763891696358e-08,
+            "frobenius": 5.883062828709705e-08
+          },
+          "rho": {
+            "max_entry": 3.7458800560591564e-06,
+            "frobenius": 4.6655113605000386e-05
+          },
+          "pair": {
+            "max_entry": 2.5687763891696358e-08,
+            "frobenius": 2.624426458603592e-07
+          },
+          "cov": {
+            "max_entry": 1.5801438863483064e-06,
+            "frobenius": 9.841567259814775e-06
+          },
+          "bonds": {
+            "max_entry": 6.906685110663613e-06,
+            "rms": 1.893049825715812e-06
+          },
+          "currents": {
+            "max_entry": 3.603873746302333e-06,
+            "rms": 1.3756247663841335e-06
+          }
+        }
+      },
+      "native_prefix16_S2": 2.4432949604509644,
+      "normalized_projected_prefix16_S2": 2.4432559208568914,
+      "first_ED_ray_prefix16_S2": 2.4746272351116643,
+      "charge_error": 1.7763568394002505e-15,
+      "continuity_divergence_norm": 7.640913449349678e-07,
+      "energy_contraction_error": 1.4988010832439613e-14
+    },
+    {
+      "label": "ind_N8_chi2048",
+      "status": "measured",
+      "pair_matrix_available": true,
+      "current_and_energy_method": "Algebraic reconstruction from stored native one-body matrix with the literal192 forward hopping occurrences and adjoints",
+      "measurement_source": "states/N8_ind2048_measure.json",
+      "projection_source": "projection_ind_N8_chi2048.json",
+      "variance_source": "full_accuracy_ind_N8_chi2048.json",
+      "energy": -0.7567299335021513,
+      "energy_above_first_N8_ray": 7.819282294319052e-06,
+      "variance": 7.281421116727661e-05,
+      "ed_weights": [
+        0.9995610511797139,
+        0.00043849475246768993
+      ],
+      "outside_low_two_weight": 4.5406781834511634e-07,
+      "actual": {
+        "n_range": [
+          0.24999825368980844,
+          0.2500013582040212
+        ],
+        "D_total": 0.013204227556185832,
+        "rho_max": 0.8402725611906848,
+        "pair_max": 0.000738692793001814,
+        "density_covariance_max": 0.274659678716508,
+        "order": {
+          "D1_nematic_x": -0.00022612602480017417,
+          "D1_nematic_y": -0.0003940448015901793,
+          "D2_loop_current": -0.027862571923973758
+        }
+      },
+      "normalized_projection": {
+        "n_range": [
+          0.24999999999065178,
+          0.2500000000093484
+        ],
+        "D_total": 0.013204272005034408,
+        "rho_max": 0.8402565452618296,
+        "pair_max": 0.0007386388968196837,
+        "density_covariance_max": 0.2746591379437479,
+        "order": {
+          "D1_nematic_x": -0.0002281536859061236,
+          "D1_nematic_y": -0.0003978734293299535,
+          "D2_loop_current": -0.027863031070103364
+        }
+      },
+      "differences": {
+        "N8_first_eigenray": {
+          "n": {
+            "max_entry": 1.7463011195428813e-06,
+            "frobenius": 5.62640649190261e-06
+          },
+          "D": {
+            "max_entry": 3.489081420895816e-08,
+            "frobenius": 7.61456047980557e-08
+          },
+          "rho": {
+            "max_entry": 0.00019476961808753834,
+            "frobenius": 0.002673313185825527
+          },
+          "pair": {
+            "max_entry": 7.636904777150591e-07,
+            "frobenius": 8.320573138165926e-06
+          },
+          "cov": {
+            "max_entry": 5.500288437184503e-05,
+            "frobenius": 0.0006744549025060288
+          },
+          "bonds": {
+            "max_entry": 0.0003162959052772085,
+            "rms": 0.00013326381768210304
+          },
+          "currents": {
+            "max_entry": 0.00018732620837239033,
+            "rms": 9.576283592399645e-05
+          }
+        },
+        "normalized_low_two_projection": {
+          "n": {
+            "max_entry": 1.7463008433471483e-06,
+            "frobenius": 5.626406465631177e-06
+          },
+          "D": {
+            "max_entry": 2.4955435942275016e-08,
+            "frobenius": 5.9351637755410447e-08
+          },
+          "rho": {
+            "max_entry": 3.844797312348955e-06,
+            "frobenius": 4.770813807840078e-05
+          },
+          "pair": {
+            "max_entry": 2.4955435942275016e-08,
+            "frobenius": 2.649229881883808e-07
+          },
+          "cov": {
+            "max_entry": 1.6618320502065353e-06,
+            "frobenius": 1.0122076871527492e-05
+          },
+          "bonds": {
+            "max_entry": 7.282633728289412e-06,
+            "rms": 1.9877042629948385e-06
+          },
+          "currents": {
+            "max_entry": 3.75783916777353e-06,
+            "rms": 1.427690527530325e-06
+          }
+        }
+      },
+      "native_prefix16_S2": 2.4430834997061917,
+      "normalized_projected_prefix16_S2": 2.4430374724205977,
+      "first_ED_ray_prefix16_S2": 2.4746272351116643,
+      "charge_error": 3.552713678800501e-15,
+      "continuity_divergence_norm": 7.52222210979677e-07,
+      "energy_contraction_error": 1.176836406102666e-14
+    }
+  ],
+  "scope": "Whole-geometry variational-observable errors versus the ED first N8 eigenray and versus each ray's normalized coherent low-two projection. Distinguishes within-cluster mixing from outside-cluster error. Missing independent endpoint is explicit. No covariance-squaring projection shortcut, no unmeasured variance inferred, and no unrestricted-charge claim."
+}

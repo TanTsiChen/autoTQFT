@@ -1,0 +1,948 @@
+{
+  "time_unix": 1793742689.2204468,
+  "python": "3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:20:25) [GCC 14.3.0]",
+  "physical_conditions": {
+    "charges": []
+  },
+  "input_model_shape": [
+    3,
+    3
+  ],
+  "actual_shape": [
+    4,
+    4
+  ],
+  "exact_match_retained_instance": true,
+  "full_local_dimension": 3,
+  "lowering_operator": [
+    [
+      {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      {
+        "real": 1.0,
+        "imag": 0.0
+      },
+      {
+        "real": 0.0,
+        "imag": 0.0
+      }
+    ],
+    [
+      {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      {
+        "real": 1.0,
+        "imag": 0.0
+      }
+    ],
+    [
+      {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      {
+        "real": 0.0,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "physical_charges_resolved": null,
+  "forward_hoppings": 192,
+  "adjoints": 192,
+  "number_interpreted_terms": 496,
+  "basis": {
+    "factors": [
+      [
+        [
+          0,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          2
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          2
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          3
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          3
+        ],
+        "b1"
+      ]
+    ],
+    "states": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "parities": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "bound_history_texts": [
+    {
+      "file": "data/03-charge32/research_report_final.md",
+      "sha256": "e5afceb2da192c8e106d6942a498e36879fe9e0b30f1d0f1b96f56151a478d95",
+      "byte_count": 20423
+    },
+    {
+      "file": "data/03-charge32/39_final_charge_coverage.py",
+      "sha256": "cabf7a454474534348a2517de63e4e2a968068ce98c60e59cee64bc73cd369c5",
+      "byte_count": 7909
+    },
+    {
+      "file": "data/03-charge32/N10_coverage_qualified_numerical.md",
+      "sha256": "9078c8c3fd81b88dab1e92b84288a637d8d38ae40e9ef184b3028bbcda150e0e",
+      "byte_count": 3365
+    },
+    {
+      "file": "data/03-charge32/N10_k00_independent_comparison.json",
+      "sha256": "cad1560f4b5e599daf630f2e39ec9c04522557e524a8cb2e1ec35511318839ba",
+      "byte_count": 2361
+    },
+    {
+      "file": "data/03-charge32/N8_coverage_qualified_numerical.md",
+      "sha256": "28834a8b0daf3948ecc458163c7573b2a4db2c8071c8e7cbd30d8c64ab189878",
+      "byte_count": 3197
+    },
+    {
+      "file": "data/03-charge32/N8_endpoint_overlap.json",
+      "sha256": "3e360721cef3b780613e7e921617311f6018f0796f858d6fd1e6b76f33710bb5",
+      "byte_count": 997
+    },
+    {
+      "file": "data/03-charge32/N8_full_static_response.json",
+      "sha256": "3e39ec23c32e45064a3e015ac8dda3fca8659e88ab21424e87d5024266843374",
+      "byte_count": 6885
+    },
+    {
+      "file": "data/03-charge32/N8_ind2048_endpoint_summary.json",
+      "sha256": "7c4f107314502ac2997b9612edd4df39b7f5e3c892e66a6eeb143ead0d33e1d8",
+      "byte_count": 2664
+    },
+    {
+      "file": "data/03-charge32/N8_k00_coherent.json",
+      "sha256": "baf1a145cc8cf76fc23d763035f9975e4e0b381ef3f3974cc80c72f60c0f0cac",
+      "byte_count": 52207
+    },
+    {
+      "file": "data/03-charge32/N8_k00_symmetry_order.json",
+      "sha256": "96f0f680a5d850d591ff21ec1151e321955e6a3d427ad28bfa2a3e8fdcdfcc16",
+      "byte_count": 10936
+    },
+    {
+      "file": "data/03-charge32/N8_local_order_interpretation_v2.md",
+      "sha256": "dca36c473cbb4f219bae56e7ee5796d1c4f1d446283da2ab335ffe84d9235a13",
+      "byte_count": 4039
+    },
+    {
+      "file": "data/03-charge32/N8_physical_cut_interference.json",
+      "sha256": "0214db375745a139995d1f22ba4727edd0c88b5feeb9b557454083067ca717ff",
+      "byte_count": 45807
+    },
+    {
+      "file": "data/03-charge32/N8_static_response_assessment_v2.md",
+      "sha256": "2b6ed1ffe4ac05d4bfd8ec491ba653df254c58e8a604305e5e843a75b6f7b56f",
+      "byte_count": 2918
+    },
+    {
+      "file": "data/03-charge32/N9_coverage_qualified_numerical.md",
+      "sha256": "ce0e2b0c217efbff928c89a20ab47f347a13bf83b08d7dad15db822435c9444a",
+      "byte_count": 3529
+    },
+    {
+      "file": "data/03-charge32/all_charge_bound_method.md",
+      "sha256": "38e664b5e9b0346cc763b86218c7087af1f380dd0f71cdba040dc73a06356b15",
+      "byte_count": 3733
+    },
+    {
+      "file": "data/03-charge32/charge_coverage_final_assessment.md",
+      "sha256": "7453d8b89d629ab2fd396bddde17f2749fe75b757f628c3c160faf5ecbff8bde",
+      "byte_count": 3727
+    },
+    {
+      "file": "data/03-charge32/charge_coverage_final_conditional.json",
+      "sha256": "a438e37a41153868df0f64f47d2598462d48cc1f86577d6e9a78c9907ce5317d",
+      "byte_count": 47770
+    },
+    {
+      "file": "data/03-charge32/charge_coverage_final_conditional.tsv",
+      "sha256": "7ecd0c0acc3ef0257c14d657c6d5c8b2bca86fbd4f4611852f8243328cf0044f",
+      "byte_count": 12437
+    },
+    {
+      "file": "data/03-charge32/coherent_probe_qualification.json",
+      "sha256": "e702e9b002ebbd52f0919faef49942137d263c91a16bb6f0aaebad84e393be18",
+      "byte_count": 1401
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/definition.json",
+      "sha256": "f8c5ae6fdefbde13de7da1a0fd58ec2d188002d6046bf72aca02d237926d8b09",
+      "byte_count": 6581
+    },
+    {
+      "file": "data/03-charge32/ed44/N10_gd24_1/summary.json",
+      "sha256": "a0da1f535f4fc4e7f5076b5b0c3e23be8674a77c404282037d5494d6242e08fc",
+      "byte_count": 6257
+    },
+    {
+      "file": "data/03-charge32/ed44/N10_independent_gd16_2/k00.json",
+      "sha256": "3cd4e5e92da19e9fe1a9537f9dcd22dc466c2b88bba95864e8380102c5f17aa4",
+      "byte_count": 1428
+    },
+    {
+      "file": "data/03-charge32/ed44/N7_gd2/summary.json",
+      "sha256": "512962c42ff08cd6437ac677dd6d631f2df6558ace153dfb4fc55b7572f119bf",
+      "byte_count": 9669
+    },
+    {
+      "file": "data/03-charge32/ed44/N7_independent_gd24/summary.json",
+      "sha256": "d053646ef566d47e11af451b488f2bf35328023d35652e2d09c5da7bbde8ce10",
+      "byte_count": 3138
+    },
+    {
+      "file": "data/03-charge32/ed44/N8_gd3/summary.json",
+      "sha256": "12883da06a4cc618662bd423d97bfab91574a56df5d5a8ce36616357ce71a9d2",
+      "byte_count": 10200
+    },
+    {
+      "file": "data/03-charge32/ed44/N8_independent_gd32_4/k00.json",
+      "sha256": "7f38b71fc12d93445851e13837bd0e560cf1067a567220f552a5295ebbc21796",
+      "byte_count": 1509
+    },
+    {
+      "file": "data/03-charge32/ed44/N9_independent_gd24/summary.json",
+      "sha256": "9ec3c962a84f591d773f3dff23d52a139c0f548b50fee7ad4eb0906fcbfe7432",
+      "byte_count": 5977
+    },
+    {
+      "file": "data/03-charge32/ed44/N9_lobpcg1/k00.json",
+      "sha256": "2d9bde4fc0a3f3ed698d87915f43f9df56a7c19cbcd92135981bff1323df1841",
+      "byte_count": 2039
+    },
+    {
+      "file": "data/03-charge32/ed_action_checks.json",
+      "sha256": "1f9965bdb9596659a1988119d81ed5dcdb8ea97419e6ce93e0dad75aafcec9a8",
+      "byte_count": 1802
+    },
+    {
+      "file": "data/03-charge32/full_accuracy_ind_N8_chi2048.json",
+      "sha256": "3d0f833bbd7a1fe3b6fc53e16c51b467674fe6fd9d60a28af2d59821d0f2da68",
+      "byte_count": 1483
+    },
+    {
+      "file": "data/03-charge32/full_accuracy_old_N8_chi1024.json",
+      "sha256": "949961231c67638166e081ec27905bf4fd5ecb77f93b80ff960632db4a19ab86",
+      "byte_count": 2038
+    },
+    {
+      "file": "data/03-charge32/full_accuracy_ret_N8_chi2048.json",
+      "sha256": "085b181cfa50205240a7a0c0cfe5fe07cfa0e86f55bfed376ecd088b7190dc1f",
+      "byte_count": 1487
+    },
+    {
+      "file": "data/03-charge32/gd16_qualification.json",
+      "sha256": "64fb4e3fff99ac64efb876cced08244a6777480957481622eef22f0611cf9c44",
+      "byte_count": 949
+    },
+    {
+      "file": "data/03-charge32/gd32_qualification.json",
+      "sha256": "59207872a24a73815ffdcd86401dc38935db4415d0b6d3e46891e549aae0b5fa",
+      "byte_count": 2446
+    },
+    {
+      "file": "data/03-charge32/half_coefficient_qualification.json",
+      "sha256": "91a828fe1d35d75fc6f9ed00f5737e64367e6afece9c087b7f35743c9ace7610",
+      "byte_count": 5987
+    },
+    {
+      "file": "data/03-charge32/independent2048_assessment.md",
+      "sha256": "1d9de6ec362adc3f14fc8ecb0b37ace3324323f2de6cabe62c25913c3f607038",
+      "byte_count": 4753
+    },
+    {
+      "file": "data/03-charge32/independent_ED_comparisons_01.json",
+      "sha256": "829175ed8f4b300fc083fceb3fd4df5e1466220ab3441a8293e90f4c322ca6c1",
+      "byte_count": 5370
+    },
+    {
+      "file": "data/03-charge32/input_audit.json",
+      "sha256": "3493c17ebc16f2a0eab9fbcebf1e5d9d70e268401fb7e151ac74c9e4a81726c9",
+      "byte_count": 3303
+    },
+    {
+      "file": "data/03-charge32/instance_44.json",
+      "sha256": "28426c05173f04c077d78b2663ec85ed75da13af45cf989eed60619c9e1ed078",
+      "byte_count": 19703
+    },
+    {
+      "file": "data/03-charge32/momentum_symmetry.json",
+      "sha256": "36180c369f83659c5e5440cd328c9c1fe83be3cc7f5477cd4af76028a5fda855",
+      "byte_count": 1666
+    },
+    {
+      "file": "data/03-charge32/native_seed_context_qualification.json",
+      "sha256": "7e54283a0b98c82cbb6578c587bb49b41bd56f4aa74f97d6e090fcac79c7c077",
+      "byte_count": 1204
+    },
+    {
+      "file": "data/03-charge32/one_body_bound_certificate.md",
+      "sha256": "f7fe5583cab87531b0c1e343e380ab5e831358750f7448cc5ce7c087e6a466dc",
+      "byte_count": 3238
+    },
+    {
+      "file": "data/03-charge32/one_body_exact_certificate.json",
+      "sha256": "dfc41e191cf07696121a7d2213f5d3ac7008007c7ed7afa2d987a23989f7bab1",
+      "byte_count": 35679
+    },
+    {
+      "file": "data/03-charge32/physical_conditions.json",
+      "sha256": "feac040c2e6f952b80759a0adeb52ef42dc96f2598869ba5e0f1f783150c678d",
+      "byte_count": 20
+    },
+    {
+      "file": "data/03-charge32/preparation_observable_comparisons_02.json",
+      "sha256": "0bc7b181ee191a55eaeefa0c38f4af01d87d6199bd5535e6760b605b66d92133",
+      "byte_count": 20339
+    },
+    {
+      "file": "data/03-charge32/projection_ind_N8_chi2048.json",
+      "sha256": "72e708813a026b1ff874c7ce05caee9720081ab7d917883c5ef4f13207d8b486",
+      "byte_count": 4025
+    },
+    {
+      "file": "data/03-charge32/projection_ind_N8_chi512.json",
+      "sha256": "6d6186060800da988728bbeadee0892375b8361b0c8e1b2690fbf7ad28124040",
+      "byte_count": 4010
+    },
+    {
+      "file": "data/03-charge32/projection_old_N8_chi1024.json",
+      "sha256": "6d07605e0a81b2b40f36ec2f7cac177dc5c822cacba67d543d1320a786109558",
+      "byte_count": 4141
+    },
+    {
+      "file": "data/03-charge32/projection_old_N8_chi512.json",
+      "sha256": "12626e18b275e1cd90402ece3110a8527e5cdf611e5d1fa998c9195582fd6f58",
+      "byte_count": 4120
+    },
+    {
+      "file": "data/03-charge32/projection_ret_N8_chi2048.json",
+      "sha256": "7345bc22aa34a011c6d988c025a66f2c8fa554437ef83f74ab70a7b42864fdae",
+      "byte_count": 4039
+    },
+    {
+      "file": "data/03-charge32/retained2048_assessment.md",
+      "sha256": "b0f4ac612aaaff5159bbc3382537ed433e8bf5db00f7efc09a228bb977993cf4",
+      "byte_count": 3614
+    },
+    {
+      "file": "data/03-charge32/weak_all_charge_certified.tsv",
+      "sha256": "ce8714cd0d7bfa5fa127d4ffb250b191b39288b9b451162655e68502e5275b8c",
+      "byte_count": 5135
+    }
+  ],
+  "bound_states": [
+    {
+      "file": "data/03-charge32/ed44/N8_gd3/k00_columns.npy",
+      "sha256": "d631716a75e6c81e4b7d33322090adad58c6eb51d94d6edff8e9b125e721d88b",
+      "byte_count": 149199680
+    },
+    {
+      "file": "data/03-charge32/ed44/N8_gd3/k00_coordinate_map.npz",
+      "sha256": "bc21d157ae47ce517a33d49552adc4845da488241ff5afba1f3219507843c93f",
+      "byte_count": 845284480
+    },
+    {
+      "file": "data/03-charge32/ed44/N8_gd3/physical_indices.npy",
+      "sha256": "2c2451aea3df460d7371616312f9a1a306d56ec91d4ccc601102e063810a3c21",
+      "byte_count": 397775264
+    },
+    {
+      "file": "data/03-charge32/ed44/N8_independent_gd32_4/k00_columns.npy",
+      "sha256": "7d2de7e677e439ab8fbfdb7c0323b3dee004ebaced1864c1acf7bc002d264ebf",
+      "byte_count": 198932864
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge0.npy",
+      "sha256": "ad182dd317921af8083987bfe3a1dba62b90925861689ca7263ede96818e1ea6",
+      "byte_count": 8274368
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge1.npy",
+      "sha256": "5913c8319fb1afcdaeb07434d0d62e5f6007105fd75c077e5a73714408997cf6",
+      "byte_count": 56549504
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge2.npy",
+      "sha256": "40c78807c36f8c89a5448e129fda00214efb276c7c5b6b6333b7296b27a0e831",
+      "byte_count": 179859584
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge3.npy",
+      "sha256": "94e6dc3de2453ae6077e30ec34e35faa2748319bd3956f41d7fe1b741587a6a3",
+      "byte_count": 341196928
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge4.npy",
+      "sha256": "bb0e070fbd884ceda3043ce99fdfc8d0f012e43bda47a6af73dbf7b5c0bde062",
+      "byte_count": 419340928
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge5.npy",
+      "sha256": "5b086358b3c65b3bf7465742f7a66d337924b8c3b4fccac2f7cb9cf80d0587e6",
+      "byte_count": 341196928
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge6.npy",
+      "sha256": "c22e75d80b5661db3af6167dacecbe47c15abe9730ea06450ef9a9b864dc4290",
+      "byte_count": 179859584
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge7.npy",
+      "sha256": "77e703505f489752125ce7ad1271c73ec4b4c2442e2c8aa6cc08dafdd0c51cfd",
+      "byte_count": 56549504
+    },
+    {
+      "file": "data/03-charge32/cut44_k00_prefix16/charge8.npy",
+      "sha256": "6ce6e4a0465b0c51a2ffa413cffbfcd90c2184736a5e7f4a0580ef398c6ed22b",
+      "byte_count": 8274368
+    }
+  ],
+  "elapsed_seconds": 7.929935423657298,
+  "qualification": "Retained numerical spectral-index qualifications are inherited, not improved or replaced. Byte identity plus exact physical-input match makes prior state/action checks applicable. No new Hamiltonian solve."
+}

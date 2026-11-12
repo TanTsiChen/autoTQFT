@@ -1,0 +1,27 @@
+{
+  "PETSc_version": [
+    3,
+    25,
+    4
+  ],
+  "SLEPc_version": [
+    3,
+    25,
+    1
+  ],
+  "rng_type": "rander48",
+  "seeds": [
+    1011049,
+    1611029,
+    1011049
+  ],
+  "samples_per_seed": 4096,
+  "same_seed_max_difference": 0.0,
+  "different_seed_difference_norm": 36.9022749943821,
+  "first_mean_real": 0.5010723566949764,
+  "first_mean_imag": 0.49684347989231625,
+  "second_mean_real": 0.49778951446864994,
+  "second_mean_imag": 0.5061520629954366,
+  "seed_api_doc": "Random.setSeed(self, seed: int | None = None) -> None\nSet the seed of random number generator.\n\n        Not collective.\n\n        Parameters\n        ----------\n        seed\n            The value for the seed. If `None`, it only seeds the generator.\n\n        See Also\n        --------\n        getSeed, petsc.PetscRandomSetSeed, petsc.PetscRandomSeed\n\n        \nSource code at petsc4py/PETSc/Random.pyx:180",
+  "scope": "Runtime test of exactly the BV getRandomContext/setSeed sequence used in native_gd_window.py. Distinct seed streams and reproducibility, not Gaussian/zero-mean initialization, eigensolver index certification, or an independent physics test. No eigensolve and no smaller-geometry replay."
+}

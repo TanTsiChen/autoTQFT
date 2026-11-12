@@ -1,0 +1,24 @@
+{
+  "source": "mps44/N8_chi1024.h5",
+  "requirement": {
+    "estimated_peak_bytes": 7494909820,
+    "resident_bytes": 168069488,
+    "stage_workspace_bytes": {
+      "load_preparation": 60902288,
+      "center_mpo": 1119808,
+      "local_products": 1260067168,
+      "energy": 1396024448
+    },
+    "stage_resident_bytes": {
+      "local_products": 4299355744
+    },
+    "runtime_allowance_bytes": 335544320,
+    "allocator_retention_bytes": 0,
+    "allocator_headroom_bytes": 1431873100,
+    "method": "native_environment_local_products",
+    "environment_bytes": 4298795840,
+    "centered_mpo_bytes": 559904,
+    "contracted_sites": 3760,
+    "dtype": "complex128"
+  }
+}

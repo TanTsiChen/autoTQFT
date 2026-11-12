@@ -1,0 +1,445 @@
+{
+  "label": "cylinder22",
+  "all_f": [
+    0.0,
+    -2.3871969827039656,
+    -4.764330576126458,
+    -6.550338989531757,
+    -8.256166431259699,
+    -9.36805261048885,
+    -10.392515051364954,
+    -10.793494166218046,
+    -11.118253103183203,
+    -10.793494166218046,
+    -10.392515051364954,
+    -9.36805261048885,
+    -8.256166431259699,
+    -6.550338989531757,
+    -4.764330576126458,
+    -2.3871969827039656,
+    0.0
+  ],
+  "h": 2.3,
+  "energies_at_h": [
+    0.0,
+    -0.08719698270396581,
+    -0.16433057612645818,
+    0.3496610104682425,
+    0.9438335687403008,
+    2.1319473895111507,
+    3.4074849486350445,
+    5.3065058337819515,
+    7.281746896816795,
+    9.906505833781953,
+    12.607484948635046,
+    15.931947389511148,
+    19.3438335687403,
+    23.349661010468242,
+    27.435669423873538,
+    32.11280301729603,
+    36.8
+  ],
+  "selected_N": 2,
+  "ground_multiplicity": 1,
+  "charge_gap": 0.07713359342249237,
+  "envelope": [
+    {
+      "N": 0,
+      "f": 0.0,
+      "h_lower": 2.3871969827039656,
+      "h_upper": null,
+      "lower_competitor": 1,
+      "upper_competitor": null,
+      "has_open_interval": true
+    },
+    {
+      "N": 1,
+      "f": -2.3871969827039656,
+      "h_lower": 2.377133593422492,
+      "h_upper": 2.3871969827039656,
+      "lower_competitor": 2,
+      "upper_competitor": 0,
+      "has_open_interval": true
+    },
+    {
+      "N": 2,
+      "f": -4.764330576126458,
+      "h_lower": 1.7860084134052991,
+      "h_upper": 2.377133593422492,
+      "lower_competitor": 3,
+      "upper_competitor": 1,
+      "has_open_interval": true
+    },
+    {
+      "N": 3,
+      "f": -6.550338989531757,
+      "h_lower": 1.7058274417279415,
+      "h_upper": 1.7860084134052991,
+      "lower_competitor": 4,
+      "upper_competitor": 2,
+      "has_open_interval": true
+    },
+    {
+      "N": 4,
+      "f": -8.256166431259699,
+      "h_lower": 1.1118861792291508,
+      "h_upper": 1.7058274417279415,
+      "lower_competitor": 5,
+      "upper_competitor": 3,
+      "has_open_interval": true
+    },
+    {
+      "N": 5,
+      "f": -9.36805261048885,
+      "h_lower": 1.0244624408761052,
+      "h_upper": 1.1118861792291508,
+      "lower_competitor": 6,
+      "upper_competitor": 4,
+      "has_open_interval": true
+    },
+    {
+      "N": 6,
+      "f": -10.392515051364954,
+      "h_lower": 0.4009791148530919,
+      "h_upper": 1.0244624408761052,
+      "lower_competitor": 7,
+      "upper_competitor": 5,
+      "has_open_interval": true
+    },
+    {
+      "N": 7,
+      "f": -10.793494166218046,
+      "h_lower": 0.3247589369651571,
+      "h_upper": 0.4009791148530919,
+      "lower_competitor": 8,
+      "upper_competitor": 6,
+      "has_open_interval": true
+    },
+    {
+      "N": 8,
+      "f": -11.118253103183203,
+      "h_lower": -0.3247589369651571,
+      "h_upper": 0.3247589369651571,
+      "lower_competitor": 9,
+      "upper_competitor": 7,
+      "has_open_interval": true
+    },
+    {
+      "N": 9,
+      "f": -10.793494166218046,
+      "h_lower": -0.4009791148530919,
+      "h_upper": -0.3247589369651571,
+      "lower_competitor": 10,
+      "upper_competitor": 8,
+      "has_open_interval": true
+    },
+    {
+      "N": 10,
+      "f": -10.392515051364954,
+      "h_lower": -1.0244624408761052,
+      "h_upper": -0.4009791148530919,
+      "lower_competitor": 11,
+      "upper_competitor": 9,
+      "has_open_interval": true
+    },
+    {
+      "N": 11,
+      "f": -9.36805261048885,
+      "h_lower": -1.1118861792291508,
+      "h_upper": -1.0244624408761052,
+      "lower_competitor": 12,
+      "upper_competitor": 10,
+      "has_open_interval": true
+    },
+    {
+      "N": 12,
+      "f": -8.256166431259699,
+      "h_lower": -1.7058274417279415,
+      "h_upper": -1.1118861792291508,
+      "lower_competitor": 13,
+      "upper_competitor": 11,
+      "has_open_interval": true
+    },
+    {
+      "N": 13,
+      "f": -6.550338989531757,
+      "h_lower": -1.7860084134052991,
+      "h_upper": -1.7058274417279415,
+      "lower_competitor": 14,
+      "upper_competitor": 12,
+      "has_open_interval": true
+    },
+    {
+      "N": 14,
+      "f": -4.764330576126458,
+      "h_lower": -2.377133593422492,
+      "h_upper": -1.7860084134052991,
+      "lower_competitor": 15,
+      "upper_competitor": 13,
+      "has_open_interval": true
+    },
+    {
+      "N": 15,
+      "f": -2.3871969827039656,
+      "h_lower": -2.3871969827039656,
+      "h_upper": -2.377133593422492,
+      "lower_competitor": 16,
+      "upper_competitor": 14,
+      "has_open_interval": true
+    },
+    {
+      "N": 16,
+      "f": 0.0,
+      "h_lower": null,
+      "h_upper": -2.3871969827039656,
+      "lower_competitor": null,
+      "upper_competitor": 15,
+      "has_open_interval": true
+    }
+  ],
+  "pair_binding": 0.010063389281473434,
+  "neutral_groups": [
+    {
+      "min": -4.764330576126458,
+      "max": -4.764330576126458,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.524183418429481,
+      "max": -4.524183418429481,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.17697577119321,
+      "max": -4.17697577119321,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.161063615202767,
+      "max": -4.161063615202767,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -4.076024310232492,
+      "max": -4.076024310232492,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -3.9965279928380477,
+      "max": -3.9965279928380477,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -2.012016332150945,
+      "max": -2.012016332150945,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -2.009090412027945,
+      "max": -2.009090412027945,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.7687951373717663,
+      "max": -1.7687951373717663,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.72060807286424,
+      "max": -1.72060807286424,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.6284896773420117,
+      "max": -1.6284896773420117,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.4427068574883835,
+      "max": -1.4427068574883835,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.2706705652447317,
+      "max": -1.2706705652447317,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.256153027479211,
+      "max": -1.256153027479211,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -1.0468193628424651,
+      "max": -1.0468193628424651,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -0.006395474377413963,
+      "max": -0.006395474377413963,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -0.003350583882900621,
+      "max": -0.003350583882900621,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": -0.0013147329775704303,
+      "max": -0.0013147329775704303,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.5371902187263513,
+      "max": 0.5371902187263513,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.5724116665690575,
+      "max": 0.5724116665690575,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.5762808556330135,
+      "max": 0.5762808556330135,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.5835321284673245,
+      "max": 0.5835321284673245,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.6361418510084165,
+      "max": 0.6361418510084165,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 0.7477995816075741,
+      "max": 0.7477995816075741,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.0811652627575523,
+      "max": 1.0811652627575523,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.1063692415296067,
+      "max": 1.1063692415296067,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 1.6018631252410231,
+      "max": 1.6018631252410231,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 2.3953262496292704,
+      "max": 2.3953262496292704,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 2.425505988551803,
+      "max": 2.425505988551803,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 2.596298131998616,
+      "max": 2.596298131998616,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 3.0903886129315032,
+      "max": 3.0903886129315032,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 3.4342496999687806,
+      "max": 3.4342496999687806,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 3.444013674349555,
+      "max": 3.444013674349555,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.502546744811885,
+      "max": 4.502546744811885,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 4.790193985800694,
+      "max": 4.790193985800694,
+      "multiplicity": 1,
+      "guarded_complete": true
+    },
+    {
+      "min": 5.744238900490016,
+      "max": 5.744238900490016,
+      "multiplicity": 1,
+      "guarded_complete": true
+    }
+  ],
+  "observation_summary": {
+    "total_D": 2.432466625128367e-06,
+    "rho_B_eigenvalues": [
+      1.7140298813253937e-08,
+      6.727082918122794e-08,
+      7.399661545890934e-08,
+      1.0956164968466356e-07,
+      1.5934777924982675e-07,
+      0.04529895530567646,
+      0.8645313770791505,
+      1.0901668078313742
+    ],
+    "rho_pair_eigenvalues": [
+      -1.489688487167857e-22,
+      -4.002036810133284e-23,
+      -8.759091450207933e-24,
+      2.289442769209733e-23,
+      3.638404317304736e-23,
+      5.507809353436365e-23,
+      1.1045628088365022e-22,
+      2.4324666251283674e-06
+    ],
+    "energy_contraction_trace": -4.764330576126456,
+    "density_scalar_defect": 0.0,
+    "max_bond_scalar_defect": 0.0
+  }
+}

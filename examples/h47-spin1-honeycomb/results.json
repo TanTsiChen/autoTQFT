@@ -1,0 +1,176 @@
+{
+  "model": "H47 / M129",
+  "scope": "Own finite numerical records; raw conditional S estimates, no expert results or new solves.",
+  "energy_units": "t1",
+  "exterior_gap_origin": "upper member E1 of the low pair",
+  "spectra": [
+    {
+      "geometry": "4x3 cells",
+      "sites": 24,
+      "N": 6,
+      "E0": -0.5521995033419103,
+      "splitting": 0.0013995147798500085,
+      "neutral_gap": 0.22982415855870464,
+      "unrestricted_gap": 0.06107631414356263
+    },
+    {
+      "geometry": "compact 12 cells",
+      "sites": 24,
+      "N": 6,
+      "E0": -0.561783387719899,
+      "splitting": 0.0021034440674192467,
+      "neutral_gap": 0.24179997529301467,
+      "unrestricted_gap": 0.06639512999179864
+    },
+    {
+      "geometry": "4x4 cells",
+      "sites": 32,
+      "N": 8,
+      "E0": -0.7567377527844457,
+      "splitting": 0.006176307374232692,
+      "neutral_gap": 0.2368922546977501,
+      "unrestricted_gap": 0.06345650663014979
+    }
+  ],
+  "conditional_three_cut_S": [
+    {
+      "geometry": "4x3 cells",
+      "branch_cut2": "diagonal",
+      "label_flips": [
+        false,
+        false,
+        false
+      ],
+      "S": [
+        [
+          {
+            "real": 0.7170954061771359,
+            "imag": -0.008021951634143544
+          },
+          {
+            "real": 0.693933370129996,
+            "imag": 0.00796591313408086
+          }
+        ],
+        [
+          {
+            "real": 0.7019423721244344,
+            "imag": 0.00805785136804002
+          },
+          {
+            "real": -0.7150890455554422,
+            "imag": -0.008001564544554743
+          }
+        ]
+      ],
+      "raw_unitarity_defect": 0.01999130913074872,
+      "relative_distance_to_semion_benchmark": 0.01761335483934847,
+      "replayed_branches": 16,
+      "max_replay_error": 5.55122354228426e-16,
+      "source": "evidence/01-initial/entropy32_43/three_cut_branches.json"
+    },
+    {
+      "geometry": "compact 12 cells",
+      "branch_cut2": "cycle2",
+      "label_flips": [
+        false,
+        false,
+        false
+      ],
+      "S": [
+        [
+          {
+            "real": 0.6925719518079173,
+            "imag": 0.045348287265317436
+          },
+          {
+            "real": 0.7078448407673525,
+            "imag": -0.045239974516446534
+          }
+        ],
+        [
+          {
+            "real": 0.7107330256305715,
+            "imag": -0.044015684731641094
+          },
+          {
+            "real": -0.7076521889786428,
+            "imag": 0.08862548321357319
+          }
+        ]
+      ],
+      "raw_unitarity_defect": 0.054369172568162205,
+      "relative_distance_to_semion_benchmark": 0.08402449745407364,
+      "replayed_branches": 16,
+      "max_replay_error": 6.593044732505606e-16,
+      "source": "evidence/02-compact24/compact12_entropy/three_cut_branches.json"
+    }
+  ],
+  "cuts32": [
+    {
+      "cut": "strip16",
+      "minimum_S2": [
+        2.0746231344772443,
+        2.4255589040411976
+      ],
+      "maximum_S2": 2.9373207925697455,
+      "same_cut_ray_overlap": 0.004247373454309467
+    },
+    {
+      "cut": "strip8",
+      "minimum_S2": [
+        2.0440133104218368,
+        2.38539705228379
+      ],
+      "maximum_S2": 2.7456843491705567,
+      "same_cut_ray_overlap": 0.0039007481736753596
+    },
+    {
+      "cut": "termination16",
+      "minimum_S2": [
+        3.3145417836494664,
+        3.3219243551325257
+      ],
+      "maximum_S2": 3.943466315045243,
+      "same_cut_ray_overlap": 0.007956177559861466
+    },
+    {
+      "cut": "diagonal16",
+      "minimum_S2": [
+        4.751604026638667,
+        4.779415245677014
+      ],
+      "maximum_S2": 5.008176476003202,
+      "same_cut_ray_overlap": 0.10947663262811727
+    },
+    {
+      "cut": "rotated16",
+      "minimum_S2": [
+        2.0746231337423753,
+        2.4255589040115546
+      ],
+      "maximum_S2": 2.9373207926949236,
+      "same_cut_ray_overlap": 0.004247373695035654
+    }
+  ],
+  "three_cut_replay": {
+    "total_branches": 40,
+    "files": [
+      {
+        "source": "evidence/01-initial/entropy32_43/three_cut_branches.json",
+        "replayed_branches": 16,
+        "max_replay_error": 5.55122354228426e-16
+      },
+      {
+        "source": "evidence/02-compact24/compact12_entropy/three_cut_branches.json",
+        "replayed_branches": 16,
+        "max_replay_error": 6.593044732505606e-16
+      },
+      {
+        "source": "evidence/02-compact24/compact12_entropy/thin_three_cut_branches.json",
+        "replayed_branches": 8,
+        "max_replay_error": 5.719012614128092e-16
+      }
+    ]
+  }
+}

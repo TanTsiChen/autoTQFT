@@ -1126,6 +1126,90 @@ class QualificationReceivingTest(unittest.TestCase):
         saved = json.loads(worker.comparison_session.resources[assessment['resource']])
         self.assertTrue(any(saved == json.loads(raw) for raw in files.values() if bytes(raw).lstrip().startswith(b'{')))
 
+    def test_public_exact_spin_map_identity_survives_numerical_inversion(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        import sympy as sp
+        block = self.spin_reports['spin_nonabelian']['data']['maps']['S']['00']['even']['matrix']
+        exact = sp.Matrix([[decode(v) for v in row] for row in block])
+        self.assertEqual((exact*exact).applyfunc(sp.simplify), sp.eye(exact.rows))
+        observed = matrix_record(np.asarray(exact.evalf(), dtype=np.complex128))
+        worker, base = self.selected_comparison_control('spin_nonabelian', [observed], alternative=True)
+        correspondence = self.spin_correspondence(source='00', target='00', parity='even')
+        request = {**base, 'quantity': 'spin_mapping_class', 'qualification_branch': 'spin_torus',
+                   'observation_path': ['observations', 0], 'correspondence': correspondence,
+                   'tolerance': 1e-12}
+        forward = worker.dispatch('target-comparison.compare_quantity', request)
+        inverse = worker.dispatch('target-comparison.compare_quantity', {**request,
+            'prediction': 'inputs/alternative.json',
+            'correspondence': {**correspondence, 'direction': 'inverse'}})
+        values = [json.loads(worker.comparison_session.resources[r['resource']]) for r in (forward, inverse)]
+        self.assertNotEqual(values[0]['predicted'], values[1]['predicted'])
+        self.assertTrue(all(v['within_comparison_tolerance'] for v in values))
+        args = self.discrimination_args(worker, base['prediction'], [forward['resource']], [inverse['resource']])
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', args)
+        self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        self.retain_selected_controls(worker, base['prediction'], 2)
+
+    def test_public_discrimination_is_local_to_observed_coordinates(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        data = self.reports['fermionic']['interpretations']['fermionic_anyon']['data']
+        orbit = data['reduced']
+        observed = {'s': matrix_record(np.array([[complex(decode(v)) for v in row]
+                                                for row in orbit['normalized_S']])),
+                    'twist_squares': matrix_record(np.array([[complex(decode(v))]
+                                                            for v in orbit['twist_squares']]))}
+        worker, base = self.selected_comparison_control('fermionic', [observed, observed], alternative=True)
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': data})
+        request = {**base, 'quantity': 'fermion_orbit_data', 'qualification_branch': 'fermionic_anyon',
+                   'correspondence': correspondence, 'tolerance': 1e-12}
+
+        def view(fields, index=0, *, alternative=False, order=None, s_parent=False, inverse_twists=False):
+            selected = deepcopy(correspondence)
+            if order is not None:
+                selected['representatives'] = [selected['representatives'][i] for i in order]
+            if s_parent:
+                selected['s']['normalization'] = 'normalized_super_modular_parent'
+            if inverse_twists:
+                selected['twist_squares']['direction'] = 'inverse'
+            return worker.dispatch('target-comparison.compare_quantity', {**request,
+                'prediction': 'inputs/alternative.json' if alternative else base['prediction'],
+                'correspondence': selected,
+                'observation_paths': {key: ['observations', index, key] for key in fields}})['resource']
+
+        split = [view(('s',)), view(('twist_squares',))]
+        joint = view(('s', 'twist_squares'), alternative=True)
+        conflict = [view(('s',), 1), view(('s',), 1, order=[1, 0])]
+        # A different observation in the same file cannot erase the identical
+        # split/joint prediction at the selected coordinate.
+        for extra in ([], conflict, conflict[::-1]):
+            args = self.discrimination_args(worker, base['prediction'], split+extra, [joint])
+            with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                worker.dispatch('target-comparison.assess', args)
+            self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        # Even an incompatible joint view of the same observation does not
+        # erase compatible, explicitly cited partial comparisons.
+        incompatible = view(('s', 'twist_squares'), s_parent=True, inverse_twists=True)
+        args = self.discrimination_args(worker, base['prediction'], split+[incompatible], [joint])
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', args)
+        # Do not manufacture a matching joint prediction by selecting one
+        # coordinate from each of two incompatible joint correspondences.
+        crossed = [view(('s', 'twist_squares'), inverse_twists=True),
+                   view(('s', 'twist_squares'), s_parent=True)]
+        args = self.discrimination_args(worker, base['prediction'], crossed, [joint])
+        worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 8)
+            study_handoff.prepare_feedback_task(worker.run_root.parent/'feedback', comparison_run=worker.run_root)
+
     def test_public_unavailable_inverse_retains_finite_nonresult(self):
         target = deepcopy(self.spin_reports['spin_nonabelian'])
         # A finite exact involution in deliberately ill-conditioned coordinates.

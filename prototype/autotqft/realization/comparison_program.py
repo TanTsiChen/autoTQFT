@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import ChainMap
 from copy import deepcopy
 from fractions import Fraction
 import json
@@ -615,6 +616,12 @@ def _periodic_residue(value, period):
     return residue-period if residue >= period/2 else residue
 
 
+def _theory_scalar(value):
+    if isinstance(value, dict) and set(value) == {'rational'}:
+        value = {'rat': value['rational']}
+    return value if type(value) is int else exact_algebraic.decode(value)
+
+
 def _selected_scalar_prediction(quantity, data, correspondence):
     """Select original theory scalars before conversion to measured precision.
 
@@ -641,11 +648,24 @@ def _selected_scalar_prediction(quantity, data, correspondence):
         inverse = correspondence['direction'] == 'inverse'
     selected = []
     for value in values:
-        if isinstance(value, dict) and set(value) == {'rational'}:
-            value = {'rat': value['rational']}
-        exact = value if type(value) is int else exact_algebraic.decode(value)
+        exact = _theory_scalar(value)
         selected.append(-exact if inverse else exact)
     return selected, period
+
+
+def _spin_map_identity(value):
+    """Identify the original theory map, without changing binary64 diagnostics."""
+    import sympy
+    correspondence = value['correspondence']
+    block = value['prediction_map'][correspondence['parity']]['matrix']
+    matrix = sympy.Matrix([[_theory_scalar(v) for v in row] for row in block])
+    if correspondence['direction'] == 'inverse':
+        matrix = matrix.inv(method='DM')
+    matrix = matrix.extract([int(i) for i in correspondence['target_indices']],
+                            [int(i) for i in correspondence['source_indices']])
+    # Reuse the mathematical owner's canonical scalar encoding. Inverting a
+    # rounded matrix can manufacture a difference between identical maps.
+    return [[exact_algebraic.serialize(v) for v in row] for row in matrix.tolist()]
 
 
 def selected_quantity_comparison(quantity, prediction, observation, *, qualification_branch=None,
@@ -714,9 +734,7 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
         return {**result, 'status': 'correspondence_unresolved'}
 
     def number(value):
-        if isinstance(value, dict) and set(value) == {'rational'}:
-            value = {'rat': value['rational']}
-        return complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+        return complex(_theory_scalar(value))
 
     period = None
     try:
@@ -1295,7 +1313,9 @@ def assessment_facts(params, session):
         if value['quantity'] == 'tee_gamma':
             return {(): value['predicted_gamma_nats']}
         period, predicted = value['comparison_period'], value['predicted']
-        if period is not None:
+        if value['quantity'] == 'spin_mapping_class':
+            predicted = _spin_map_identity(value)
+        elif period is not None:
             source = (value['prediction']['resource'], request.get('qualification_branch'))
             if source not in original_predictions:
                 original_predictions[source] = _prediction_parts(
@@ -1321,20 +1341,23 @@ def assessment_facts(params, session):
                 for field, predicted in prediction_views[key].items()})
         views = []
         for records in groups.values():
-            combined, conflict = {}, False
+            if not alternative:
+                views.extend(records)
+                continue
+            combined, conflicts = {}, set()
             for record in records:
                 for coordinate, predicted in record.items():
                     if coordinate in combined and combined[coordinate] != predicted:
-                        conflict = True
+                        conflicts.add(coordinate)
                     combined[coordinate] = predicted
-            # Join compatible split views of this observation only. Conflicting
-            # joint correspondences remain separate; no branch search or mixed
-            # prediction is inferred. A compatible alternative is tested as a
-            # whole so its S and twists cannot match different focal branches.
-            if not conflict:
+            # All unambiguous coordinates still join when a separate observed
+            # coordinate has conflicting views. Keep each conflicting joint
+            # correspondence intact; do not synthesize combinations of them.
+            if not conflicts:
                 views.append(combined)
-            if conflict or not alternative:
-                views.extend(records)
+            else:
+                common = {key: value for key, value in combined.items() if key not in conflicts}
+                views.extend(ChainMap(record, common) for record in records)
         return views
 
     for ordinal, hypothesis in enumerate(hypotheses):
@@ -1345,14 +1368,24 @@ def assessment_facts(params, session):
                 not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
         focal = cited_predictions(evidence_for(hypothesis))
+
+        def covered_by_target(record):
+            # Project onto the alternative's actual measured coordinates.
+            # Compatible partial calls can cover them together. An original
+            # joint view conflicting on any shared coordinate contributes none
+            # of that view, so different correspondences are not spliced.
+            covered = set()
+            for target in focal:
+                shared = record.keys() & target.keys()
+                if all(record[key] == target[key] for key in shared):
+                    covered.update(shared)
+            return len(covered) == len(record)
+
         for item in competitors:
             evidence = evidence_for(item)
             if evidence and evidence <= quantities.keys():
                 alternative = cited_predictions(evidence, alternative=True)
-                if all(not record or
-                       any(all(coordinate in target and predicted == target[coordinate]
-                               for coordinate, predicted in record.items()) for target in focal)
-                       for record in alternative):
+                if all(covered_by_target(record) for record in alternative):
                     raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
     return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
             "tested_alternatives": tested}

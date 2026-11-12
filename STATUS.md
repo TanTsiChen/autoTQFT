@@ -143,16 +143,17 @@ next work. Full-chain receiving under #648 now includes original-report
 preparation, nonpointed orbit quantities, selected spin-sector maps and
 dimensions, spin residues, central-charge meanings and conditional disk TEE.
 Its [receiving report](docs/reports/fullchain-theory-quantity-receiving-2026-11-05.txt)
-records the affected-path validation and review scope. Current repairs preserve
-small circular discrepancies, unavailable inverses and valid integer indices,
-and prevent false discrimination from rounded congruent predictions,
-hypothesized sector labels or split comparison calls. All 165 affected Python
-tests and 16 native schema/drift tests pass; independent implementation and
-semantic review found no outstanding defect. Real comparison and proposer
-feedback on the disclosed algebra control both delivered and cold-reopened:
-equal S/T-squared predictions remained non-distinguishing, and feedback completed
-the bounded exercise without new computation. Numerical tolerances and physical
-criteria are unchanged. #648 acceptance, a microscopic phase,
+records the affected-path validation and review scope. The latest independent
+review reproduced two remaining assessment defects: numerical inversion could
+separate identical exact spin maps, and a conflict at another observation path
+could suppress compatible split views. Their consumer repair uses the original
+exact map for identity and limits joining to compatible observed coordinates.
+Both new public controls fail before repair; all 162 affected tests, seven
+compatibility/arithmetic checks and the full-chain gate pass after repair.
+New native comparison-to-feedback receiving and independent review remain
+pending. Earlier native receiving remains valid for its disclosed algebra
+control but did not exercise these adverse cases. Numerical diagnostics,
+tolerances and physical criteria are unchanged. #648 acceptance, a microscopic phase,
 genuine-multiplicity modular-extension E2E and full release remain separate.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)

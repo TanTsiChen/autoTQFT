@@ -346,3 +346,36 @@ Independent source/semantic review and the affected composition are recorded
 at their stated scopes; #648 scientific receiving acceptance remains open.
 No new microscopic evidence, general autonomy, phase threshold, mathematical
 producer capability or full-release qualification is inferred.
+
+Exact map and observation-local repair (2026-11-12; #697)
+
+A later independent review of d94d470c12e7a1d51d6e338f2d7fccf1a0634e99
+reproduced two additional consumer defects. The original Ising times Fibonacci
+even S map in sector 00 is an exact involution, but numerical inversion changes
+its entries at binary64 rounding scale. Using those rounded entries as theory
+identity permitted an unsupported distinguishing assessment. Separately, one
+resource-wide conflict flag let contradictory views at observations[1] prevent
+joining compatible split S and T-squared views at observations[0].
+
+The fix has two boundaries:
+
+- Exact map identity selects and transforms the original retained theory map
+  with the established algebraic decoder, SymPy matrix inverse and canonical
+  scalar encoding. The original measured arrays, binary64 inverse, discrepancies
+  and tolerances remain unchanged. This adds no numerical precision requirement.
+- The assessment compares actual observed coordinates. Compatible explicitly
+  cited partial views can cover an alternative together. A joint view that
+  disagrees on a shared coordinate cannot contribute isolated matching entries;
+  separate contradictory views cannot manufacture a joint prediction. Conflicts
+  elsewhere do not erase the compatible evidence. No correspondence search,
+  new record field, physical classifier or acceptance threshold is added.
+
+Both new public Worker regressions fail on the unchanged production source.
+With the repair, 162 qualification, fermion-comparison and handoff tests pass
+without skips, including cold reopening and feedback. Seven additional
+compatibility/arithmetic checks and the full-chain gate pass after consolidating
+the existing scalar decoder. The controls also preserve genuinely distinct
+joint predictions and citation-order independence. Actual model-led receiving
+of these two controls and independent review of this repair remain pending.
+The controls use disclosed algebra fixtures; they do not add microscopic phase
+evidence or alter the independent scientific experiments.

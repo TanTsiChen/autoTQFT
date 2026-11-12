@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "fullchain-external-investment-626",
-  "base_commit": "cbbfb7f9ad8e71a77def1aca85db082d44ba892d",
+  "base_commit": "74dce9789cf19f780d8b328ebf227ba50886978a",
   "done": [
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
@@ -70,7 +70,7 @@
     "selected_unit": "Integrate PR649 with current main while preserving merged owner scope, scientific handoffs and original receiving.",
     "expected_value": "Expose existing Host recovery through protected dispatch while preserving current owner inputs, receiving and shared handoffs.",
     "ending_condition": "Affected consumer/native controls and required publication checks pass; publish for independent review without changing running scientific studies.",
-    "disposition": "Integrated published main09dd1e44 and proposed #691 cbbfb7f9a, preserving original-return ordering and retained selected evidence. Only test imports and coordination conflicted. All127 affected tests including four native investment controls pass; TypeScript build passes. Complete required gates and publication receiving, then independent integrated-head review. No scientific experiment changed.",
+    "disposition": "Merged published main74dce9789 after #691 acceptance with no implementation or test change. All127 affected tests including four native controls, TypeScript build and full-chain gate pass on the combined source. Publish the exact integrated head through the native common hook for independent review; current scientific experiments and account configuration remain unchanged.",
     "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -357,7 +357,7 @@
       "boundary": "Program forwards existing options; Host owns allocation, retry and closure. Preserve per-original publication ordering, notification identity and closed-original receiving. No scientific method, auth or live-study source change.",
       "ending_condition": "Combined affected and native controls plus common/full-chain gates pass; publish integrated head for independent review.",
       "next_decision": "Independent integrated-head review, then controlled useful adoption at a safe new inquiry. #626 remains open.",
-      "validation": "127 selected tests including four installed-native investment controls pass, with TypeScript build. Full-chain and publication gates follow."
+      "validation": "127 selected tests including four native investment controls, TypeScript build and full-chain gate pass. Published-main integration changes no implementation or tests. Native common final-tip publication follows."
     }
   }
 }

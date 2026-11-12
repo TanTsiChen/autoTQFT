@@ -179,3 +179,8 @@ choices. Final publication checks, independent integrated-head review and useful
 controlled adoption remain distinct. The proposed #691 prerequisite is not
 described as merged. No active experimental input, runtime, allocation, account,
 physical method or scientific decision was changed by this integration.
+
+Publication receiving update: #691 is now merged at 74dce9789. Integrating that
+published commit changes no implementation or tests from the combined source
+above. The full-chain gate also passes; final native common publication checks
+and independent review of this integrated delivery remain separate.

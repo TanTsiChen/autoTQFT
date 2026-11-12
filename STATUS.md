@@ -515,7 +515,7 @@ re-review accepted the corrected source; PR #641 is merged at `f25e20b5b`.
 The [controlled-deployment increment](docs/reports/fullchain-controlled-deployment-2026-11-04.txt)
 exposes original Host allocation/retry options through trusted Program dispatch
 and qualifies the existing restricted DSH entry, with a concrete start/recovery
-recipe. Its integration with current main and the proposed #691 receiving repair
+recipe. Its integration with current main, including the merged #691 receiving repair
 preserves ordered original returns, retained decision evidence and terminal
 unstarted closure. All 127 selected consumer tests, including four native
 investment controls, and the TypeScript build pass. It leaves current shell-capable outer researchers unchanged

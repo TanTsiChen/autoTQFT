@@ -421,3 +421,52 @@ catalogue tests pass without skips in 393.558 seconds, and the full-chain gate
 passes on the integrated tree. These are implementation-owner checks; the
 current repair still needs independent review before merge. The normal native
 Git hook qualifies the final committed publication tip separately.
+
+Whole-view compatibility repair (2026-11-12; #697)
+
+The later independent review of 86c8a2263 reproduced false discrimination even
+when both hypotheses cite identical original comparison sets. Each set contains
+an sVec S-only view with S=1 and a joint parent-normalized view with
+S=1/sqrt(2), T-squared=1. The previous common-coordinate merge grafted the second
+view's T-squared onto the conflicting first view, inventing S=1, T-squared=1
+only on the alternative side. Existing exact-map and path-local tests had not
+covered this mixed partial/joint set.
+
+The repair stays in the existing assessment consumer. A whole original record
+can contribute to the common view only if none of its coordinates conflicts
+with the other original views. Thus every permitted union consists of compatible
+source records; an individually unambiguous value cannot be detached from its
+conflicting joint prediction. Unrelated compatible observations still join,
+and conflicting joint correspondences remain intact. No new classifier,
+schema, correspondence search or combination enumeration is introduced.
+
+Validation and self-review:
+
+- The new assessment regression fails before the repair. Afterward, every one
+  of the 255 nonempty sets of binary partial/joint two-coordinate views refuses
+  discrimination from the same original set.
+- The public sVec control checks both citation orders for both hypotheses and
+  the identical joint-only control. Invalid discrimination is refused before
+  retention. A normal COMPATIBLE_WITH_MULTIPLE_HYPOTHESES assessment freezes,
+  cold-reopens and reaches proposer feedback with all four comparisons and
+  unchanged original inputs. Native qualification is forbidden during cold read.
+- The qualification, fermion-comparison and study-handoff modules run 164 tests
+  in 327.250 seconds: 162 pass; two optional TeNPy controls skip because that
+  dependency is not installed in this test environment. Earlier unrelated-path,
+  split/joint, conflicting-joint, exact-congruence, inverse-map and unavailable
+  controls pass. No existing test is weakened or removed.
+- A separate bounded check executes the actual view/coverage functions over
+  all 2,951 sets of one to three nonempty partial binary assignments on three
+  coordinates. Every produced view has a compatible original-subset witness,
+  and every original set covers its own resulting views.
+- Whole-path source review finds the join only in assessment_facts; ordinary
+  and selected-quantity comparisons share this consumer. Retention and feedback
+  preserve original records rather than reconstructing theory or regrading
+  completed historical assessments. Producers, numerical methods, measured
+  arrays, tolerances, host instructions and public schemas are unchanged.
+
+These are implementation-side checks and disclosed algebra/transport controls,
+not independent approval or new microscopic evidence. The earlier real-model
+receiving runs were not repeated; their original source scope remains as stated
+above. The repaired publication head still requires independent review. #697
+integration and broader #648 scientific receiving remain open.

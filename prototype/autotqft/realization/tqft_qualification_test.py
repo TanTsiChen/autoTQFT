@@ -245,6 +245,46 @@ class ComparisonArithmeticTest(unittest.TestCase):
                     assessment_facts(args, session)
 
 
+class PredictionViewAssessmentTest(unittest.TestCase):
+    """Bookkeeping controls, not category data or microscopic evidence."""
+
+    def test_identical_original_view_sets_never_supply_discrimination(self):
+        from itertools import combinations, product
+        from types import SimpleNamespace
+        from autotqft.realization.comparison_program import assessment_facts
+        from autotqft.realization.study_handoff_test import comparison_args
+
+        # Every nonempty partial/joint binary assignment of two quantities.
+        # In particular, a joint record's second value cannot be transplanted
+        # to another record that disagrees with its first value.
+        views = [{field: {'predicted': value} for field, value in zip(('S', 'relative_twist'), values)
+                  if value is not None}
+                 for values in product((None, 0, 1), repeat=2) if values != (None, None)]
+        keys = ['quantities/q%04d.json' % i for i in range(len(views))]
+        session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
+            resources={key: json.dumps({'quantity': 'modular_data',
+                'observation': {'resource': 'inputs/one-observation.json'},
+                'branches': [{'status': 'compared_conditionally', 'vacuum_column': 0, **view}]}).encode()
+                for key, view in zip(keys, views)},
+            kinds={'inputs/interpretation.json': 'physical_interpretation',
+                   'inputs/alternative.json': 'reference'},
+            ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+        session.resources['inputs/alternative.json'] = b'{}'
+        args = comparison_args()
+        args['comparisons'][0]['relation'] = 'compatible'
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                                    'target_resources': ['inputs/alternative.json']})
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        for size in range(1, len(keys)+1):
+            for selected in combinations(keys, size):
+                args['comparisons'][0]['evidence_resources'] = list(selected)
+                args['comparisons'][1]['evidence_resources'] = list(reversed(selected))
+                with self.subTest(views=selected), self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                    assessment_facts(args, session)
+
+
 class QualificationReceivingTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1152,6 +1192,63 @@ class QualificationReceivingTest(unittest.TestCase):
             worker.dispatch('target-comparison.assess', args)
         self.assertIsNone(worker.comparison_session.ledger['assessment'])
         self.retain_selected_controls(worker, base['prediction'], 2)
+
+    def test_public_identical_partial_and_joint_views_do_not_create_a_hybrid(self):
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+
+        data = self.reports['abelian']['interpretations']['fermionic_anyon']['data']
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': data})
+        observed = {'s': matrix_record(np.array([[1.]])), 'twist_squares': matrix_record(np.array([[1.]]))}
+        worker, base = self.selected_comparison_control('abelian', [observed], alternative=True)
+        request = {**base, 'quantity': 'fermion_orbit_data', 'qualification_branch': 'fermionic_anyon',
+                   'tolerance': 1e-12}
+        groups = []
+        predictions = []
+        for prediction in (base['prediction'], 'inputs/alternative.json'):
+            refs, values = [], []
+            for fields in (('s',), ('s', 'twist_squares')):
+                selected = deepcopy(correspondence)
+                if len(fields) == 2:
+                    selected['s']['normalization'] = 'normalized_super_modular_parent'
+                reply = worker.dispatch('target-comparison.compare_quantity', {**request,
+                    'prediction': prediction, 'correspondence': selected,
+                    'observation_paths': {key: ['observations', 0, key] for key in fields}})
+                refs.append(reply['resource'])
+                values.append(json.loads(worker.comparison_session.resources[reply['resource']])['quantities'])
+            groups.append(refs)
+            predictions.append(values)
+        self.assertEqual(predictions[0], predictions[1])
+        self.assertNotEqual(predictions[0][0]['s']['predicted'], predictions[0][1]['s']['predicted'])
+        pairs = [(target, alternative) for target in (groups[0], groups[0][::-1])
+                 for alternative in (groups[1], groups[1][::-1])]
+        pairs.append((groups[0][1:], groups[1][1:]))
+        for target, alternative in pairs:
+            args = self.discrimination_args(worker, base['prediction'], target, alternative)
+            with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                worker.dispatch('target-comparison.assess', args)
+            self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        originals = {key: bytes(value) for key, value in worker.comparison_session.resources.items()}
+        args = self.discrimination_args(worker, base['prediction'], *groups)
+        args['summary']['assessment']['discrimination'] = 'COMPATIBLE_WITH_MULTIPLE_HYPOTHESES'
+        args['comparisons'][1]['relation'] = 'compatible'
+        args['tested_alternatives'][0]['result'] = 'not_distinguished'
+        frozen = worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 4)
+            feedback = worker.run_root.parent/'feedback'
+            study_handoff.prepare_feedback_task(feedback, comparison_run=worker.run_root)
+            _, files, _ = lattice_task.read_task(feedback)
+        retained = json.loads(worker.comparison_session.resources[frozen['resource']])
+        self.assertEqual(retained['summary']['assessment']['discrimination'],
+                         'COMPATIBLE_WITH_MULTIPLE_HYPOTHESES')
+        self.assertTrue(any(retained == json.loads(raw) for raw in files.values()
+                            if bytes(raw).lstrip().startswith(b'{')))
+        for key, raw in originals.items():
+            self.assertEqual(bytes(worker.comparison_session.resources[key]), raw)
 
     def test_public_discrimination_is_local_to_observed_coordinates(self):
         from autotqft.backends.exact_algebraic import decode

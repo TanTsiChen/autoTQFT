@@ -152,18 +152,20 @@ next work. Full-chain receiving under #648 now includes original-report
 preparation, nonpointed orbit quantities, selected spin-sector maps and
 dimensions, spin residues, central-charge meanings and conditional disk TEE.
 Its [receiving report](docs/reports/fullchain-theory-quantity-receiving-2026-11-05.txt)
-records the affected-path validation and review scope. The latest independent
-review reproduced two remaining assessment defects: numerical inversion could
-separate identical exact spin maps, and a conflict at another observation path
-could suppress compatible split views. Their consumer repair uses the original
-exact map for identity and limits joining to compatible observed coordinates.
-Both new public controls fail before repair. The current-main composition,
-including selected-material receiving, passes all 227 affected tests without
-skips and the full-chain gate.
-Two actual comparison-to-feedback controls now deliver and cold-reopen: identical
-spin maps and compatible split orbit views remain non-distinguishing, and both
-feedback roles complete the bounded exercise without new computation. Independent
-review of this repair remains pending. Numerical diagnostics,
+records the affected-path validation and review scope. Exact spin-map identity
+and observation-local comparison repairs preserve the earlier public controls.
+A later independent review exposed another join defect: a value without a
+coordinate conflict could be taken from an incompatible joint prediction and
+attached to a competing partial view. The current repair admits only whole
+compatible original records to the common view; it adds no correspondence
+search or classifier. The 164-test qualification/comparison/handoff selection
+passes 162 tests, with two optional TeNPy controls skipped. It includes the new
+public sVec refusal, normal non-discriminating delivery, cold reopening and
+feedback, plus 255 original-view-set controls. A separate bounded check covers
+2,951 three-coordinate record sets without synthesizing unsupported views.
+The two earlier actual comparison-to-feedback controls remain receiving evidence
+for their stated producing revisions, not new model runs on this repair.
+Independent review of the repaired head remains pending. Numerical diagnostics,
 tolerances and physical criteria are unchanged. #648 acceptance, a microscopic phase,
 genuine-multiplicity modular-extension E2E and full release remain separate.
 

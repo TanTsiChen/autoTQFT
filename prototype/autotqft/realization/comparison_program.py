@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import ChainMap
 from copy import deepcopy
 from fractions import Fraction
 import json
@@ -1350,14 +1349,17 @@ def assessment_facts(params, session):
                     if coordinate in combined and combined[coordinate] != predicted:
                         conflicts.add(coordinate)
                     combined[coordinate] = predicted
-            # All unambiguous coordinates still join when a separate observed
-            # coordinate has conflicting views. Keep each conflicting joint
-            # correspondence intact; do not synthesize combinations of them.
+            # Join whole compatible views, not individually unambiguous values.
+            # A joint view with a conflict cannot donate its other coordinates
+            # to the competing view: that would invent a third correspondence.
+            # Independent compatible observations can still join despite a
+            # conflict elsewhere in the same resource.
             if not conflicts:
                 views.append(combined)
             else:
-                common = {key: value for key, value in combined.items() if key not in conflicts}
-                views.extend(ChainMap(record, common) for record in records)
+                common = {key: value for record in records if not conflicts.intersection(record)
+                          for key, value in record.items()}
+                views.extend(record | common for record in records)
         return views
 
     for ordinal, hypothesis in enumerate(hypotheses):

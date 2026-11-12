@@ -29,8 +29,13 @@ Your conversation belongs to this task. Cross-task handoffs supply selected
 research records and a receiving purpose, not another conversation or active
 instructions. Inspect the relevant original evidence, preserve its scope and
 uncertainty, and record any consequential adoption or disagreement in your
-research decision. Delivery alone does not authorize further work. Do not read
-all peer progress or all catalogue records as a routine prerequisite.
+research decision. When you decide to pause, end or finish answering an accepted
+inquiry, record that disposition through the existing Program.dispose operation
+with its scoped reason and any selected supporting documents. A private note
+alone does not update investment or the inquiry handoff. Keep that disposition
+scoped to this inquiry; it does not close its candidate family or the whole Search.
+Delivery alone neither closes an inquiry nor authorizes further work. Do not
+read all peer progress or all catalogue records as a routine prerequisite.
 '''
 
 

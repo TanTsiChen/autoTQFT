@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import mimetypes
 from pathlib import Path
+import re
 
 from autotqft.lattice import catalogue, materials
 from autotqft.lattice.checks import binding
@@ -208,6 +210,9 @@ def inquiry_records(program, request, *, source):
                     **({'selected_inputs': physical} if model is None else {})},
                    relations=[{'relation': 'studies', 'record': model}] if model else [])
     reports, missing = {}, []
+    omitted = ['Native conversations, uncommitted scratch and peer inquiry histories.',
+               'Unselected owner materials and input catalogue contents.',
+               'Native deliveries not yet received into a Host role receipt.']
     for role in ('numerical', 'comparison'):
         if role not in deliveries:
             missing.append(role)
@@ -233,25 +238,48 @@ def inquiry_records(program, request, *, source):
         if decision['disposition'] == 'association':
             continue  # Alias bookkeeping is not another scientific decision.
         evidence = []
-        for ref in decision['evidence']:
+        links = [{'relation': 'concerns', 'record': question}]
+        resource = 'investment/decisions/'+str(decision['ordinal'])
+        for index, ref in enumerate(decision['evidence']):
             if isinstance(ref, dict) and 'file' in ref:
                 path = Path(ref['file'])
                 value = materials.select(path.parent, path.name, ref)
                 evidence.append(binding(value.raw))
+                selected = resource+'/evidence/'+str(index)
+                media, compression = mimetypes.guess_type(path.name)
+                text_format = (media is None or media.startswith('text/') or
+                               media.endswith(('+json', '+xml')) or media in {
+                                   'application/json', 'application/xml', 'application/javascript',
+                                   'application/x-tex', 'application/x-latex', 'application/yaml',
+                                   'application/x-yaml'})
+                data = None
+                # Decodability alone does not make an archive or raw state a
+                # text document. Unknown extensions may still hold ordinary
+                # notes; escaped JSON control characters remain valid text.
+                if (text_format and compression is None and
+                        not re.search(rb'[\x00-\x08\x0b\x0e-\x1f\x7f]', value.raw)):
+                    try:
+                        data = description(value.raw)
+                    except UnicodeDecodeError:
+                        pass
+                if data is None:
+                    data = {'description': 'Binary owner evidence; content remains with the original owner.'}
+                    omitted.append(selected+': binary content is not embedded; only its binding is retained.')
+                cited = add('evidence', 'Owner-selected decision evidence', selected, value.raw,
+                            data, scope=inquiry_scope,
+                            relations=[{'relation': 'concerns', 'record': question}])
+                links.append({'relation': 'cites', 'record': cited})
             else:
                 evidence.append(ref)
         value = {key: decision[key] for key in ('ordinal', 'disposition', 'reason', 'decided_at')}
         value['evidence'] = evidence
         raw = (catalogue.encoded(value)+'\n').encode()
         add('research', 'Owner decision: '+decision['disposition'],
-            'investment/decisions/'+str(decision['ordinal']), raw, value, scope=inquiry_scope,
-            relations=[{'relation': 'concerns', 'record': question}])
+            resource, raw, value, scope=inquiry_scope, relations=links)
     return rows, {'source': source, 'selection': 'one original ordinary-file inquiry',
                   'original_request': original['request'], 'input_binding': binding(manifest.raw),
                   'records': len(rows), 'missing_role_deliveries': missing,
-                  'omitted': ['Native conversations, uncommitted scratch and peer inquiry histories.',
-                              'Unselected owner materials and input catalogue contents.',
-                              'Native deliveries not yet received into a Host role receipt.'],
+                  'omitted': omitted,
                   'scope': 'Retained inputs, committed role products and owner decisions; no inferred phase or novelty.'}
 
 

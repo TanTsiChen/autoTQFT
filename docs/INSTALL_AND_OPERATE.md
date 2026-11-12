@@ -3238,6 +3238,25 @@ the existing per-file output budget are explicit diagnostic limits. A refusal
 does not reduce or crop the page automatically. DSH retains both renderer and
 normalized attachment bytes under the run's `session/images`; provider request
 projection may rescale again. No numerical allocation changes.
+
+Both roles' `describe` results expose `pdf_dependencies` for the selected
+interpreter: `pypdf` for text extraction and `pymupdf` for page rendering. These
+booleans report module discovery only. When the task uses original PDFs, qualify
+the existing confined text and image paths in that deployment, including page
+receiving by its host. On the supported macOS backend, the focused controls are
+run with:
+
+```sh
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B -m unittest \
+  autotqft.realization.lattice_research_test.PdfViewTest
+```
+
+A skipped optional test does not qualify the reader. Exercise a selected
+scientific source as well when its diagrams or notation matter. Missing optional
+software remains an explicit tool nonresult and does not block unrelated research. For matched experiments,
+record any symmetric environment adoption and preserve original inputs,
+allocations and previous failure records.
+
 NumPy/SymPy serve proposal
 diagnostics when installed. Each process has a clean environment and no network,
 child-process, other-session or login-file access. It can write only declared
@@ -4170,6 +4189,26 @@ paused inquiry may `renew WORK --reason ... --evidence NEW_BASIS`; stale
 needs a new accepted purpose before further investment. An unavailable authority
 refuses new commands with an operational nonresult while original file/job
 receiving remains available.
+
+Record a consequential owner disposition through that operation when you adopt
+it; a separate research note alone does not change investment or enter the
+inquiry's shared decision history. Supply the relevant detailed rationale with
+`--evidence` when it belongs in the later handoff. `dispose` and `renew` retain
+the selected file versions in the Program before committing their decision;
+the working files may subsequently change or be removed. A failed file copy
+does not commit the disposition or renewed authority. Retained versions survive
+an uncertain commit acknowledgement and remain subject to the existing binding
+check. This owns only explicitly selected decision evidence, not all research
+files or conversation history. Older decisions keep their original references;
+recover an unavailable historical version explicitly without rewriting it or
+substituting a later draft. The inquiry importer retains
+selected UTF-8 text/JSON as cited evidence records; binary evidence retains its
+selected binding with an explicit content omission. Select a readable summary
+when a large artifact's interpretation is needed in another task. Arbitrary
+owner files and native conversations are not imported. Answering one finite
+question does not exclude a phase, end the whole candidate family or complete
+the Search; the owner chooses those distinct decisions. A delivery alone makes
+none of them automatically.
 
 Ended/answered dispositions cannot become paused, including a delayed pause
 after closure. Repeated closure and terminal-to-terminal annotations keep

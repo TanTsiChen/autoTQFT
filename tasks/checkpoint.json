@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-BRAID-OWNER-20261111",
-  "base_commit": "0c3d60e72c5892f3bd931dbaf9a04165577d292b",
+  "task": "T-FULLCHAIN-SELECTED-MATERIALS-20261111",
+  "base_commit": "e22d2134dce79690967ed019c993bb50288244c0",
   "done": [
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
@@ -63,15 +63,15 @@
     "Full-chain receives the completed #336 bridge in the original inquiry and coordinates #561 common guidance; #344 P&D remains its own responsibility. Shared execution owns runtime/PBS; numerical and lattice development remain with their respective owners.",
     "Selected #352 producer/consumer/disposition units are complete. Further storage work needs a named unresolved claim/consumer or a reproduced lifecycle defect; no automatic archive sweep or deletion of unique evidence.",
     "Preserve independent private tests, stopped pools and original research products. Closed theory reconstruction remains closed; actual-agent qualification, joint structural/scale decisions, author adoption and release acceptance remain distinct.",
-    "#678: independently review original ordinary-file indexing and selected owner handoff; then qualify actual native-owner task identity/entry/re-entry and consequential scientific use. Keep the catalogue optional, preserve original inquiry decisions and respect the explicit user pause on background continuation."
+    "#678: shared implementation is merged and #671 actual owner-input adoption is qualified. Next qualify purpose-selected cross-task use and a consequential decision without changing independent experiment isolation.",
+    "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "T-FULLCHAIN-RECEIVING-SIMPLIFICATION-682: restore efficient read-only related-record receiving for retained unindexed catalogues.",
-    "expected_value": "Remove repeated relationship-table scans from a supported existing-data path while preserving selected scientific scope and original database bytes.",
-    "alternative": "Requiring a catalogue rewrite would add a prerequisite to receiving. The selected read-path repair directly removes the measured regression without that prerequisite.",
-    "ending_condition": "Publish the bounded missing-index read repair with failing-before/passing-after controls, then receive independent follow-up review. No source catalogue rewrite or background restart.",
-    "disposition": "The reported quadratic regression reproduces. Per-call incoming-ID maps repair only missing-index paths; available indexes remain in use. Ordered #677/#679 integration is separate.",
-    "boundary": "No background continuation, auth-order changes, numerical-private task changes, new scientific threshold, new task runtime, full-peer reading or index-completion gate.",
+    "selected_unit": "Retain explicitly selected owner-evidence versions at Program disposition and renewal so later working-note edits do not prevent original receiving or selected handoff.",
+    "expected_value": "Receive the scientific rationale actually selected for a decision without freezing working notes or sharing task conversations.",
+    "ending_condition": "Public producer/import/export/new-Worker controls, rollback and post-commit interruption checks, affected tests and native/full-chain gates pass; publish the repaired head for independent review.",
+    "disposition": "Integrated main 09dd1e44 after its concurrent #668 merge. Only ledger conflicts remained; preserve the new main prefix and replay the five prior branch events through the writer. Implementation and tests remain byte-identical to independently reviewed 0644c8d0. Prior 65 integration tests and both native common gates remain applicable; rerun structural checks and final publication gate. Active scientific experiments and selected inputs remain unchanged.",
+    "boundary": "Only selected decision evidence acquires Program ownership. No new DB/schema, extra numerical precision checks, automatic continuation, account change, or mutation of independent scientific inputs.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",

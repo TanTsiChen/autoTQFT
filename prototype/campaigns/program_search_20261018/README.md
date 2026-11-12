@@ -6,6 +6,10 @@ conjecture about TQFTs. The search ran gpt-6-astra at maximum reasoning effort t
 Machine-local paths, downloaded literature, vendored toolchains and regenerable files larger
 than 2 MB are omitted. Nothing here is a live owner, a test or an entry point. The law below
 is **a conjecture, not a theorem**.
+The current interpretation incorporates the prior-art correction in
+[#430](https://github.com/TanTsiChen/autoTQFT/issues/430); original dated search records,
+proofs and computational evidence remain unchanged. Correcting attribution does not
+independently validate the campaign's computations or settle the universal law's novelty.
 
 ## The conjecture
 
@@ -31,7 +35,7 @@ V_{√2E8}⁺, whose fusion group is F₂¹⁰. Its code counterpart is Liu's bo
 codes, dim ≤ 5L/16 with L = 2c, attained by RM(1,4). Restricted to framed VOAs, the law is
 the code bound. Its content is the claim for all holomorphic VOAs.
 
-## Validity
+## Validity through round 11
 
 **Proved for 1 ≤ n ≤ 15, so for c = 8 and c = 16** (`round10_B905_decision/`).
 
@@ -46,19 +50,25 @@ the code bound. Its content is the claim for all holomorphic VOAs.
   The main workflow verified this independently.
 - **c = 24** (`round11_B905_validity/`). Anomaly-free rank 16 is excluded for 7 Niemeier lattice
   VOAs (exact maximum 13 for A6⁴, A12², A24) and for 23 of the 46 non-lattice Schellekens VOAs.
-  The remaining 17 Niemeier cases and V♮ are open.
+  That round left the remaining 17 Niemeier cases unresolved; later campaign claims and
+  their limits appear below. The Monster 2-rank was already known, as corrected next.
 - **The Monster test.** In V♮ both Monster involution classes are anomaly-free: the twisted
   L₀-spectra are half-integral, with minima 1/2 for 2A and 1 for 2B. So **every** elementary
   abelian 2-subgroup of the Monster acts without anomaly, and the law at V♮ is equivalent to
   **m₂(M) ≤ 15**.
   - Meierfrankenfeld–Shpectorov, Lemma 6.11, construct an elementary abelian subgroup 2¹⁵,
     namely A_iA_j for two arks A_i, A_j through a singular 2⁵.
-  - Gorenstein–Lyons–Solomon, *CFSG* No. 3, Table 5.6.1, records m₂(F₁) only as
-    **"13 to 22"**. The main workflow read the table in the archived scan.
-  - So **the five-eighths law predicts that the 2-rank of the Monster is exactly 15**, which
-    leaves a sharp group-theoretic test. A (Z/2)¹⁶ in the Monster would kill the law
-    immediately, with c_min(D(C2¹⁶)) = 24. The searches found no later determination of m₂(M);
-    the searches were not exhaustive.
+  - The range in Gorenstein–Lyons–Solomon, *CFSG* No. 3, Table 5.6.1, is historical,
+    not the current state of knowledge. R. Lawther, *2F-modules, abelian sets of roots
+    and 2-ranks*, Journal of Algebra **307** (2007), 614–642,
+    [Theorem 2, p. 615](https://www.math.uni-bielefeld.de/~baumeist/sommerschule/Lawther2F.pdf)
+    ([DOI](https://doi.org/10.1016/j.jalgebra.2006.10.012)), establishes
+    **m₂(M) = 15, m₂(2.B) = 15 and m₂(B) = 14**. The following paragraph explicitly
+    updates the previously undetermined GLS entries.
+  - Thus the Monster value is an established consistency check, **not an open numerical
+    prediction or new group-theoretic determination**. The campaign's searches missed
+    this prior result. The VOA/anomaly bridge is a separate mathematical claim; the
+    group-rank theorem alone does not establish the universal five-eighths law.
 - **c = 32 check.** The Barnes–Wall orbifold's 2²⁷ is anomalous, which is consistent with the
   predicted bound of 20.
 - **Odd primes** (`round11_B905_generality/`). r_p⁰ = 4 at c = 8 and 8 at c = 16 for every
@@ -79,9 +89,11 @@ The main workflow also re-derived the cyclic-detection lemma for (Z/2)ʳ.
 
 ## Novelty
 
-The verdict is **NO-PRIOR-LOCATED** for the universal law. Three searches went into this: the
-decide runs, the generality run, and the main workflow's own web searches. Coverage limits are
-in each report's search log.
+The recorded searches reported **NO-PRIOR-LOCATED** for the universal law, not certified
+novelty. They comprised the decide runs, the generality run and the main workflow's web
+searches, with coverage limits in each report. Their missed Monster/Baby Monster prior art
+is corrected here; novelty of the universal VOA statement and any distinct proof method
+requires its own comparison.
 
 - **Known pieces.**
   - Höhn's genus paper (2002) already exhibits V_{√2E8}⁺ at c = 8 to show that VOAs beat the
@@ -91,8 +103,12 @@ in each report's search log.
   - The triply-even code bound is classical (Liu; Betsumiya–Munemasa).
   - The c ≤ 16 maxima are corollaries of known classifications, though their proofs here are
     new write-ups.
-- **Not found anywhere.** A bound on the rank of anomaly-free elementary abelian symmetry groups
-  of holomorphic VOAs in terms of c, and a determination of m₂(Monster).
+  - The Monster and Baby Monster 2-ranks, including the double cover 2.B, are known by
+    Lawther's theorem cited above. K1/K4 and the K13 rank-14 calculation are reproductions
+    of known values, not numerical novelty claims.
+- **Not located in the recorded searches.** The universal bound on the rank of anomaly-free
+  elementary abelian symmetry groups of holomorphic VOAs in terms of c. A search miss
+  does not establish that the statement is absent from the literature.
 
 ## Significance
 
@@ -102,18 +118,20 @@ in each report's search log.
   has 17 against 10.
 - **Coding theory.** It is the VOA analogue of divisible-code bounds, with the same extremal
   object, RM(1,4) and E8.
-- **Finite groups.** At c = 24 it predicts the open value m₂(Monster) = 15, inside GLS's range
-  13–22, and its bound is attained by Meierfrankenfeld–Shpectorov's 2¹⁵.
+- **Finite groups.** At V♮ the proposed bound agrees with the known Monster 2-rank 15;
+  this is a check against established group theory, not a new determination.
 - **Physics.** It bounds the anomaly-free Z₂ⁿ symmetries usable for orbifold model building in
   chiral CFTs, including heterotic settings, and the minimal chiral realization of stacked toric
   codes.
 - **Non-claims.**
-  - It is not proved beyond c = 16.
+  - The round-11 evidence does not prove it beyond c = 16; later scoped claims and their
+    qualifications are recorded below. The universal law remains unproved.
   - It says nothing about the thermal Hall response of a toric-code bulk.
   - Novelty is not certified by a human expert.
 
-**Smallest open cases:** n = 16 at c = 24 (m₂(M) = 15? and the 17 remaining Niemeier VOAs), and
-n = 13 for odd p.
+**Unresolved at round 11:** n = 16 at c = 24 for the then-unsettled VOA cases, and n = 13
+for odd p. The Monster 2-rank is not an open case. See the later campaign below for its
+claimed c = 24 progress and remaining assumptions.
 
 
 ## Prove-or-kill campaign (`b905_prove_kill/`, gpt-6-astra and Aristotle)
@@ -132,7 +150,8 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   Aristotle built on Lean v4.28. A gpt-6-astra port compiles on Lean/Mathlib v4.35.0-rc3. The
   main workflow recompiled it: only `propext`, `Classical.choice` and `Quot.sound` appear, and
   all eight frozen statements are byte-identical.
-- **The Monster 2-rank is 15** (`K1_c24_monster_niemeier/`, `K4_monster_rank_audit/`).
+- **Reproduction of the known Monster 2-rank 15**
+  (`K1_c24_monster_niemeier/`, `K4_monster_rank_audit/`).
   - **Method.** Conjugate into C(2B) = 2^{1+24}.Co1, which gives rank E ≤ 1 + rank A + w(V^A)
     for the Conway image A and the totally singular fixed space in Λ/2Λ. Then exhaust all
     elementary abelian A in the Conway Sylow subgroup 2^11:Syl(M24). K1 covered 504,301
@@ -141,14 +160,16 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   - **Independent audit (K4).** An adversarial audit without `mmgroup` or K1's code rebuilt the
     Leech lattice from GAP's Mathieu group, recomputed the maximum 15, and gave an independent
     rank-15 lift.
-  - **So m₂(M) = 15.** Gorenstein–Lyons–Solomon Table 5.6.1 lists "13 to 22". This is a
-    computer-assisted result, and it relies on the standard structure facts stated in the reports.
+  - **Prior-art interpretation.** The reported computer-assisted result agrees with
+    Lawther's established theorem. It relies on the structure facts stated in the reports;
+    its implementation and any distinct proof-method contribution need separate review.
   - **Consequence.** V♮ satisfies B905 **with equality**: anomaly-free rank 15 = 5·24/8.
 - **c = 24: all 71 holomorphic VOAs excluded at rank 16 (K1, K5, K6, K7; independent audit K8
   PARTIALLY CONFIRMED).** No counterexample was found.
   - **Non-lattice:** all 46 Schellekens VOAs (validity round plus K6, which also closed
     Nos. 5, 16 and 25).
-  - **V♮:** exactly 15, since m₂(M) = 15 (independently audited).
+  - **V♮:** exactly 15 using the stated anomaly bridge and the known m₂(M) = 15;
+    the campaign also reports a computational reproduction.
   - **Niemeier:** all 24 lattice types. A1^24 and D4^6 attain exactly 15. A7^2D5^2, the last
     case, is closed by transporting a hypothetical rank-16 group through a central orbifold to
     D10E7^2.
@@ -217,7 +238,8 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     trials are excluded. P48p/q/n give at most 26/25/27. The moonshine-square swap orbifold has
     exact rank 16. A commuting orbifold can raise the rank (28 → 30), but no example exceeded
     5c/8. Round 4 excluded all 23 classes of V♮ ⊗ V_{E8^3} orbifold variants (each exact rank
-    30), proved a Baby Monster rank-14 bound, and showed canonical transported rank 1 + r − s − δ
+    30), reproduced the known Baby Monster rank-14 bound (Lawther, Theorem 2), and showed
+    canonical transported rank 1 + r − s − δ
     (gain ≤ 1) while full-group gains are unbounded (≥ c/8 − 4); no construction exceeds 5c/8.
     Rounds 5–7 close all 175 enumerated classes, each with exact rank 5c/8 and an individual
     certificate. Open: the arbitrary c = 40 BW32-neighbour bound, whose four BW40 branches have only

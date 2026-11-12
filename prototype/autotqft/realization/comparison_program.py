@@ -36,44 +36,44 @@ FERMION_ORBIT_CORRESPONDENCE = {
             "description": "One original target label from each fermion orbit, in measured order. Either representative of an orbit is allowed; this is a supplied correspondence, not label identification."},
         "basis": {**TEXT, "description": "Explain the proposed physical basis, orbit labels and vacuum correspondence. The comparer does not establish this hypothesis."},
         "s": {"type": "object", "properties": {
-            "direction": {"enum": ["forward", "inverse"]},
-            "normalization": {"enum": ["unitary_fermion_orbits", "normalized_super_modular_parent"]},
+            "direction": {"type": "string", "enum": ["forward", "inverse"]},
+            "normalization": {"type": "string", "enum": ["unitary_fermion_orbits", "normalized_super_modular_parent"]},
             "physical_interpretation": {**TEXT, "description": "Explain the measured cycles/operation, spin/parity conditions and phase convention independently of agreement with the prediction. Omit this entire s block if unresolved."}},
             "required": ["direction", "normalization", "physical_interpretation"], "additionalProperties": False},
         "twist_squares": {"type": "object", "properties": {
-            "direction": {"enum": ["forward", "inverse"]},
+            "direction": {"type": "string", "enum": ["forward", "inverse"]},
             "physical_interpretation": {**TEXT, "description": "Explain why these are vacuum-relative squared twists, with the physical operation, spin-sector maps and framing treatment. Raw overlap phases do not establish this. Omit this block if unresolved."}},
             "required": ["direction", "physical_interpretation"], "additionalProperties": False}},
     "required": ["representatives", "basis"], "additionalProperties": False}
 
 SPIN_SURFACE = {'type': 'object', 'properties': {
-    'sector': {'enum': ['00', '01', '10', '11']},
-    'parity': {'enum': ['even', 'odd', 'total']},
+    'sector': {'type': 'string', 'enum': ['00', '01', '10', '11']},
+    'parity': {'type': 'string', 'enum': ['even', 'odd', 'total']},
     'physical_interpretation': TEXT},
     'required': ['sector', 'parity', 'physical_interpretation'], 'additionalProperties': False}
 SPIN_MAP_CORRESPONDENCE = {'type': 'object', 'properties': {
-    'operation': {'enum': ['S', 'T']}, 'direction': {'enum': ['forward', 'inverse']},
-    'source_sector': {'enum': ['00', '01', '10', '11']},
-    'target_sector': {'enum': ['00', '01', '10', '11']},
-    'parity': {'enum': ['even', 'odd']},
+    'operation': {'type': 'string', 'enum': ['S', 'T']}, 'direction': {'type': 'string', 'enum': ['forward', 'inverse']},
+    'source_sector': {'type': 'string', 'enum': ['00', '01', '10', '11']},
+    'target_sector': {'type': 'string', 'enum': ['00', '01', '10', '11']},
+    'parity': {'type': 'string', 'enum': ['even', 'odd']},
     'source_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
         'description': 'Original source-basis index for each measured input column, in the declared direction.'},
     'target_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
         'description': 'Original target-basis index for each measured output row, in the declared direction.'},
-    'coordinates': {'const': 'original_producer_bases'}, 'physical_interpretation': TEXT},
+    'coordinates': {'type': 'string', 'const': 'original_producer_bases'}, 'physical_interpretation': TEXT},
     'required': ['operation', 'direction', 'source_sector', 'target_sector', 'parity',
                  'source_indices', 'target_indices', 'coordinates', 'physical_interpretation'],
     'additionalProperties': False}
 SPIN_RESIDUE_CORRESPONDENCE = {'type': 'object', 'properties': {
     'target_indices': {**MODULAR_CORRESPONDENCE['properties']['target_indices'],
         'description': 'Original object or orbit index for each measured spin residue.'},
-    'period': {'enum': [1, 0.5]}, 'direction': {'enum': ['forward', 'inverse']},
+    'period': {'type': 'number', 'enum': [1, 0.5]}, 'direction': {'type': 'string', 'enum': ['forward', 'inverse']},
     'physical_interpretation': TEXT},
     'required': ['target_indices', 'period', 'direction', 'physical_interpretation'],
     'additionalProperties': False}
 CENTRAL_CHARGE_CORRESPONDENCE = {'type': 'object', 'properties': {
-    'meaning': {'enum': ['congruence_mod_8', 'absolute']},
-    'orientation': {'enum': ['forward', 'reversed']}, 'physical_interpretation': TEXT},
+    'meaning': {'type': 'string', 'enum': ['congruence_mod_8', 'absolute']},
+    'orientation': {'type': 'string', 'enum': ['forward', 'reversed']}, 'physical_interpretation': TEXT},
     'required': ['meaning', 'orientation', 'physical_interpretation'], 'additionalProperties': False}
 SELECTED_QUANTITIES = {
     'fermion_orbit_data': FERMION_ORBIT_CORRESPONDENCE,

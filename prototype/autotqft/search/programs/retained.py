@@ -187,7 +187,7 @@ def list_retained(params, worker, program):
                     key: value for key, value in spec["R"].items()
                     if key.split("|")[0] == key.split("|")[1]}
                 try:
-                    view["structure"]["braiding_transparency"] = FUSION.braiding_transparency(spec)
+                    view["structure"]["braiding_transparency"] = FUSION.braiding_transparency(spec, allow_native=False)
                 except ExactProductRequiresNative as exc:
                     view["structure"]["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
                 view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"

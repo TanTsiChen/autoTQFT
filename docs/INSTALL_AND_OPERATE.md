@@ -3616,7 +3616,10 @@ such a command, use `verify_record(..., new_session=False)` or
 `CategoryVerificationSession(new_session=False)`; direct `verify` already
 offers `native_new_session=False`. Independent calls keep their own group by
 default. The raw-input and structured category CLIs already select the shared
-group for their verification stage. File/network confinement alone does not prevent arbitrary programs
+group for their verification stage. The ordinary `category_braid.verify` and
+joined `centre_braid.verify` APIs also expose `native_new_session=False`; their
+CLIs select it, and coefficient constructors retain the foreground group by
+default. File/network confinement alone does not prevent arbitrary programs
 from detaching a process session; general C ownership of those descendants is
 tracked separately in [#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
 When preparing or changing this host configuration, check the selected native
@@ -5303,6 +5306,35 @@ certificate replay remains at its mathematical owner; see
 [replayable witnesses](design/replayable-witnesses.md) for the original equations,
 coefficient field, nonzero premises and coverage obligations. Do not substitute
 an engine's exit status, a numerical fit or a finite sample for those checks.
+
+For exact braid-image and computational-capability checks, see the
+[selected rules and input conventions](design/exact-braid-capability.md#calling-the-tools).
+The optional `autotqft.search.braid_capability` CLI proposes witnesses;
+`autotqft.verification.braid_capability` independently replays them. The
+existing pinned Python requirements suffice. A `proved` local-density or
+finite-image claim is not a category-universality verdict. The current generic
+joint-control kernel also leaves reachability and register composition explicit.
+`autotqft.verification.encoded_braid` derives those controls and checks a fixed
+register criterion from N/F/R, rather than accepting compressed matrices. Its
+positive status is `proved_conditional` when only the finite coordinate window
+is supplied. `autotqft.verification.centre_braid` additionally checks original
+compact centre data, using the configured Julia runtime for complete parent NF
+and exact Python arithmetic for positive metrics, centre identities and
+coordinate transport. Only this joined check can yield `proved` for its declared
+encoding. Use an explicit finite-field prime/root and a fresh output file as
+documented in the design. Missing data and unsupported criteria cannot yield a
+universality verdict.
+
+For ordinary complete `spec@v3` N/F/R, the paired commands are
+`autotqft.search.category_braid` and `autotqft.verification.category_braid`.
+Both use the configured Julia exact environment. Supply a request listing
+`sectors` as `{"anyon": label, "total": label}` and an explicit positive
+`max_conductor`. An optional complete `gram` dictionary supplies vertex metrics;
+otherwise the identity is proposed and checked, never assumed. The proposer
+prints a `certificate` field to pass to the verifier. See the
+[complete-category interface](design/exact-braid-capability.md#ordinary-complete-category-input)
+for commands and the exact scope of the global sufficient rules. A missing
+metric or unsupported field remains unresolved, even for a named known UMTC.
 
 When Lean is the selected method, inspect propositions in a research project:
 

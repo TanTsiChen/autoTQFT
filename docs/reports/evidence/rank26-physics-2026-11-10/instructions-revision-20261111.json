@@ -1,0 +1,20 @@
+{
+  "scope": "reproduction instructions only; no new scientific replay or verdict",
+  "original_archive": "rank26-bosonic-fermionic-physics-certificate-20261110.zip",
+  "original_archive_sha256": "0b886abae0ebbb6be8cc5d138ead1a34f1f9768c3cff33b45723e02c87087546",
+  "original_manifest_sha256": "daae1b2e0545e98e3ae5641e76faf7db0696c1ffa487f9a274a6ee236382e778",
+  "original_readme_sha256": "8028525610f3e2cd6237e7f4a7479a47f200b6ba4f50fbb9dfdb10647cc94e64",
+  "archive": "rank26-bosonic-fermionic-physics-certificate-20261111.zip",
+  "archive_sha256": "c16b36e54befee540a31a2ae9a0a6b00931ca3ee943da73420277276bd0561f7",
+  "archive_bytes": 38397047,
+  "changed_members": [
+    "README.md",
+    "manifest.json"
+  ],
+  "unchanged_member_count": 836,
+  "readme_sha256": "b140264aecf7dffcac63892fc379ab58316e01f5a06df1d0bf1c9580dcdbbb90",
+  "manifest_sha256": "7276425fabcc30a87766c3924f413d11e038745d3da4ecd24e6d794574792738",
+  "result_sha256": "15642907caf736384591096276657aa05d2387d5e0fa123d7d8af3cbf0a3bae2",
+  "source_manifest_sha256": "ebde1bf0b9f8fdc9d000ba6712614656286ab100e13e1b5e190963b06c1ee1ef",
+  "input_manifest_sha256": "0d770a18bbb68be02c347d39b4feff435381b79ffadecfad61b8bcfa5093512b"
+}

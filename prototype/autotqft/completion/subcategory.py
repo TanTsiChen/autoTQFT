@@ -57,7 +57,7 @@ def subcategory_structure(parent, *, braided=True, start_ordinal=1, limit=None):
     if not braided:
         return result
     try:
-        view = SPINE.braiding_transparency(parent)
+        view = SPINE.braiding_transparency(parent, allow_native=False)
     except ExactProductRequiresNative as exc:
         result["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
         result["scope"] += "; transparency, centralizers and nondegeneracy are uncomputed, not negative"

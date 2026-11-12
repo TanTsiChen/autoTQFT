@@ -1,0 +1,801 @@
+{
+  "adverse": {
+    "bounded_field_search": {
+      "category_universality": "unresolved",
+      "status": "assessed",
+      "verdict_sha256": "2f36e1660f4701ee9a74f118b03012d0bc81aaa4a2211b35fd24a45ac67eab17"
+    },
+    "bounded_finite_search": {
+      "category_universality": "unresolved",
+      "status": "assessed",
+      "verdict_sha256": "ee119432e342fda511b38f81fac71ff753e1101533cbd52ccafb4dcab734309d"
+    },
+    "coherent_galois_conjugate_without_positive_metric": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "82bef859ea782b614525c635a01a332bd8dd3cd70fb0347fa382cc29c904a0ea"
+    },
+    "false_density_word": {
+      "category_universality": "unresolved",
+      "status": "rejected_certificate",
+      "verdict_sha256": "929584ec8b7b6172c544bd797511856553e8ee3fa32980285f9cff5324b25372"
+    },
+    "incomplete_finite_closure": {
+      "category_universality": "unresolved",
+      "status": "rejected_certificate",
+      "verdict_sha256": "13265fc86f3476a86c0deddc369f4d8242cabbcad50b9ba174a3857688d4dd70"
+    },
+    "ising_not_fibonacci": {
+      "category_universality": "unresolved",
+      "status": "rejected_certificate",
+      "verdict_sha256": "337c04388e0ff53f209a8d8cd7e7ebe1b9041a9a5323c7c5b86c5e3a92f36282"
+    },
+    "ising_not_pointed": {
+      "category_universality": "unresolved",
+      "status": "rejected_certificate",
+      "verdict_sha256": "8230955926b9bec3ffa7aa41103775534b2c2be482f61e4097167a2ccbfac89e"
+    },
+    "missing_F": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "572941212d665fe4b2441993c736957265a010cff685ea64bb48d060902db1a3"
+    },
+    "negative_metric": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "e490a2da09ecc78c693390f7207848a16e0678344a2c21f994ceaf5f9fcbafe6"
+    },
+    "saved_success": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "d88e5acd8541438424b6737f74b5ef4cb46f101b69c047ad0e35a7073b81792d"
+    },
+    "wrong_F": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "637b14ff0b4dc155158fb00a3e0f505ff17d1a129a93e2bbd6979c0f317def3f"
+    },
+    "wrong_R": {
+      "category_universality": "unresolved",
+      "status": "unresolved",
+      "verdict_sha256": "c6fa8c311e1c2bc1ce9b78c4e9c3bea6d0b63c9e5cab00f8efeddc2e64a23c0f"
+    },
+    "wrong_sector_binding": {
+      "category_universality": "unresolved",
+      "status": "rejected_certificate",
+      "verdict_sha256": "b9c4a9b4cbb63475326d9bc16505633bff457ab79dcdf11504f57487bf350811"
+    }
+  },
+  "artifacts": "WORK/braid-generality-qualified-ipzk30u4",
+  "base_commit": "8dd2b33828354768b6bc1a464690d48d02b9c0af",
+  "cases": {
+    "a1-level-1": {
+      "category_universality": "excluded_for_declared_encoding_and_operations",
+      "certificate_sha256": "99042cb4b97fdeca33c5f3143388e827d80ce8642b9c549db4b02d58b4705fe7",
+      "identical_verdicts": true,
+      "input_sha256": "63796f1443eb16c0419c23255cb18187060d30903cd03cc4af40bffaa4bb3090",
+      "maximum_multiplicity": 1,
+      "rank": 2,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "6e8608c61bde22362a659f46e060949251fc47e8c4670c347952a59a516003d3",
+      "sectors": [
+        {
+          "anyon": "1",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "claim": "finite_projective_braid_image",
+            "dimension": 1,
+            "nonclaims": [
+              "no conclusion for other fusion spaces, larger strand counts, or extra operations"
+            ],
+            "projective_group_order": 1,
+            "proof_rule": "reachable_finite_projective_closure_v1",
+            "scope": "the supplied fixed braid representation",
+            "status": "proved"
+          },
+          "dimension": 1,
+          "total": "1"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "c9fcad92d583db284dc8bf5677ef5cc95854463d4d640fa1a0d6bac402a1bb0e"
+    },
+    "a1-level-2": {
+      "category_universality": "unresolved",
+      "certificate_sha256": "4576af4f1c2d40be96694a703998957dd2363272ad53c297ffb88c817adf5dca",
+      "identical_verdicts": true,
+      "input_sha256": "cca067a0fa3e4287c8a687ed435bbe31f0ce660d25d94fc74f874eb8ef7991c8",
+      "maximum_multiplicity": 1,
+      "rank": 3,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "6e8608c61bde22362a659f46e060949251fc47e8c4670c347952a59a516003d3",
+      "sectors": [
+        {
+          "anyon": "1",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "claim": "finite_projective_braid_image",
+            "dimension": 2,
+            "nonclaims": [
+              "no conclusion for other fusion spaces, larger strand counts, or extra operations"
+            ],
+            "projective_group_order": 24,
+            "proof_rule": "reachable_finite_projective_closure_v1",
+            "scope": "the supplied fixed braid representation",
+            "status": "proved"
+          },
+          "dimension": 2,
+          "total": "1"
+        }
+      ],
+      "status": "assessed",
+      "verdict_sha256": "4e8ec974d4fd36b82dc996fc9129cfc775140c612bfdbabedcd2320ab70a0a50"
+    },
+    "a1-level-3": {
+      "category_universality": "proved_for_declared_encoding_and_operations",
+      "certificate_sha256": "2a9ceb32d5f9bb6072e7b6b4cf9864905bc750eb056664576871be2fa7892a08",
+      "identical_verdicts": true,
+      "input_sha256": "d3aca7ba48bb90ee653f42124f0bb247f6184e35ad11a9ac37a858e94ec04605",
+      "maximum_multiplicity": 1,
+      "rank": 4,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "e814bb764ff435debdbc1f485714b338906ad4a203e7970f9f624ceb82761c04",
+      "sectors": [
+        {
+          "anyon": "2",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "checked": [
+              "positive physical metric",
+              "exact unitarity",
+              "braid relation",
+              "irreducibility",
+              "complete exchange spectrum",
+              "infinite projective image",
+              "reducible connected alternatives excluded"
+            ],
+            "claim": "local_projective_density",
+            "commutant_dimension": 1,
+            "connected_closure": "SU(2)",
+            "dimension": 2,
+            "infinite_order_witness": {
+              "galois_power": 2,
+              "positive_trace_excess": [
+                "-2",
+                "0",
+                "-3",
+                "-3"
+              ],
+              "power": 1,
+              "word": [
+                1,
+                -2
+              ]
+            },
+            "projective_closure": "PU(2)",
+            "proof_rule": "compact_B3_density_dim2_dim3_v1",
+            "remaining_for_category_universality": [
+              "encoded entangling control",
+              "uniform action in every external fusion sector",
+              "register composition and preparation/readout conditions"
+            ],
+            "spectrum_exponents": [
+              3,
+              6
+            ],
+            "spectrum_order": 10,
+            "status": "proved",
+            "theorem_dependency": {
+              "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+              "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+              "source": "https://arxiv.org/html/math/0506025v3"
+            }
+          },
+          "dimension": 2,
+          "total": "2"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "90989a7ed98078280a4404a876d914a76c368d8af677e97233a46d6b152dc760"
+    },
+    "a1-level-4": {
+      "category_universality": "unresolved",
+      "certificate_sha256": "39caf993140931ce4bd82a95435dbea284686f4d74bd3051521eaf6fee04c545",
+      "identical_verdicts": true,
+      "input_sha256": "be211c08c3c567b44b9d450c9a344f2e0390393e403fd5bfb4a8f6984f5540da",
+      "maximum_multiplicity": 1,
+      "rank": 5,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "23b9f5ce961f6c663328e81ddafcfdc045acc3ad4ec2ec440bc5b4f762559a63",
+      "sectors": [
+        {
+          "anyon": "1",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "claim": "finite_projective_braid_image",
+            "dimension": 2,
+            "nonclaims": [
+              "no conclusion for other fusion spaces, larger strand counts, or extra operations"
+            ],
+            "projective_group_order": 12,
+            "proof_rule": "reachable_finite_projective_closure_v1",
+            "scope": "the supplied fixed braid representation",
+            "status": "proved"
+          },
+          "dimension": 2,
+          "total": "1"
+        },
+        {
+          "anyon": "2",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "claim": "finite_projective_braid_image",
+            "dimension": 3,
+            "nonclaims": [
+              "no conclusion for other fusion spaces, larger strand counts, or extra operations"
+            ],
+            "projective_group_order": 54,
+            "proof_rule": "reachable_finite_projective_closure_v1",
+            "scope": "the supplied fixed braid representation",
+            "status": "proved"
+          },
+          "dimension": 3,
+          "total": "2"
+        }
+      ],
+      "status": "assessed",
+      "verdict_sha256": "a6fef63df5f08eb215eb78fd4c26f0280d59a9d4a26208c12be7fb93133f5aff"
+    },
+    "a2-level5-neutral": {
+      "category_checks": [
+        {
+          "detail": "complete exact coordinates, bases and embeddings supplied",
+          "outcome": "PROVED",
+          "stage": "intake"
+        },
+        {
+          "detail": "all pentagon equations hold (multiplicity lane)",
+          "outcome": "PROVED",
+          "stage": "fusion"
+        },
+        {
+          "detail": "both matrix hexagon equations hold on 1635 path-space blocks",
+          "outcome": "PROVED",
+          "stage": "braiding"
+        }
+      ],
+      "category_universality": "unresolved",
+      "certificate_sha256": "0306e4a013b4712b44f278e07d6cdc057abb875fd4d82bba433443241cafd442",
+      "identical_verdicts": true,
+      "independent_processes": true,
+      "input_sha256": "aaf5e87a6e7eb4538d2b1e09ab82e66ded35e50bb3f0b5af1ae86a0f0047a3cf",
+      "maximum_multiplicity": 2,
+      "metric": {
+        "data": {
+          "associator_blocks_checked": 1635,
+          "braiding_blocks_checked": 133,
+          "braiding_isometry_checked": true,
+          "compatible_unitarity": true,
+          "conjugation": "qqbar_standard_complex_conjugation@v1",
+          "metric_model": "fusion_space_gram@v1",
+          "negative_scope": "candidate_witness_only"
+        },
+        "outcome": "PROVED",
+        "reason": "complete positive fusion-space metric makes every associator and braiding block an exact isometry"
+      },
+      "rank": 7,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "fbf0c9c9221853caf3e7f1c631bc67a785bd224564c8e9682e52c92923543547",
+      "sectors": [
+        {
+          "anyon": "0,3",
+          "assessment": {
+            "category_universality": "unresolved",
+            "reason": "no supported exact image certificate supplied",
+            "status": "unresolved"
+          },
+          "dimension": 3,
+          "total": "2,2"
+        },
+        {
+          "anyon": "1,1",
+          "assessment": {
+            "category_universality": "unresolved",
+            "reason": "no supported exact image certificate supplied",
+            "status": "unresolved"
+          },
+          "dimension": 8,
+          "total": "1,1"
+        }
+      ],
+      "status": "assessed",
+      "transparency": {
+        "evaluated_nonunit_matrix_entries": 135,
+        "transparent_simple_objects": [
+          "0,0"
+        ]
+      },
+      "verdict_sha256": "08d63c1c59f50d7bea5660e349f247f0f23742f54c59d03682898fa48d935a2c"
+    },
+    "fibonacci": {
+      "category_universality": "proved_for_declared_encoding_and_operations",
+      "certificate_sha256": "9503494353b6f9b27a96385d819557f7cd888eb3ee71000969bd45dfbd43cf4e",
+      "identical_verdicts": true,
+      "input_sha256": "0d6388e1a0829b9287282ad33a4188744a4d3b605c80e39e050a40945d08e47f",
+      "maximum_multiplicity": 1,
+      "rank": 2,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "e54599dd1d3462040aa457a3a6b0d8143efb20873f96e739e3b8b75b23a343e8",
+      "sectors": [
+        {
+          "anyon": "tau",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "checked": [
+              "positive physical metric",
+              "exact unitarity",
+              "braid relation",
+              "irreducibility",
+              "complete exchange spectrum",
+              "infinite projective image",
+              "reducible connected alternatives excluded"
+            ],
+            "claim": "local_projective_density",
+            "commutant_dimension": 1,
+            "connected_closure": "SU(2)",
+            "dimension": 2,
+            "infinite_order_witness": {
+              "galois_power": 2,
+              "positive_trace_excess": [
+                "-2",
+                "0",
+                "-3",
+                "-3"
+              ],
+              "power": 1,
+              "word": [
+                1,
+                -2
+              ]
+            },
+            "projective_closure": "PU(2)",
+            "proof_rule": "compact_B3_density_dim2_dim3_v1",
+            "remaining_for_category_universality": [
+              "encoded entangling control",
+              "uniform action in every external fusion sector",
+              "register composition and preparation/readout conditions"
+            ],
+            "spectrum_exponents": [
+              3,
+              6
+            ],
+            "spectrum_order": 10,
+            "status": "proved",
+            "theorem_dependency": {
+              "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+              "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+              "source": "https://arxiv.org/html/math/0506025v3"
+            }
+          },
+          "dimension": 2,
+          "total": "tau"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "6df23e28ebb443adac421d96cf6b0208ad54ab4278c57932d9f0c5769b4b225e"
+    },
+    "fibonacci-mirror": {
+      "category_universality": "proved_for_declared_encoding_and_operations",
+      "certificate_sha256": "97fd3df5369bfc473a336043299ad25a27f9f3978202f243b61e0d83d279b32d",
+      "identical_verdicts": true,
+      "input_sha256": "63dfd939775c63c333bf26534fabd845c02b00fab760a90cb4c1b8e8092b0daa",
+      "maximum_multiplicity": 1,
+      "rank": 2,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "c2ebf4ccfceb2c849d9051c24a71e9c3b450421f94e7463c958caae28d6d4454",
+      "sectors": [
+        {
+          "anyon": "tau",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "checked": [
+              "positive physical metric",
+              "exact unitarity",
+              "braid relation",
+              "irreducibility",
+              "complete exchange spectrum",
+              "infinite projective image",
+              "reducible connected alternatives excluded"
+            ],
+            "claim": "local_projective_density",
+            "commutant_dimension": 1,
+            "connected_closure": "SU(2)",
+            "dimension": 2,
+            "infinite_order_witness": {
+              "galois_power": 2,
+              "positive_trace_excess": [
+                "-2",
+                "0",
+                "-3",
+                "-3"
+              ],
+              "power": 1,
+              "word": [
+                1,
+                -2
+              ]
+            },
+            "projective_closure": "PU(2)",
+            "proof_rule": "compact_B3_density_dim2_dim3_v1",
+            "remaining_for_category_universality": [
+              "encoded entangling control",
+              "uniform action in every external fusion sector",
+              "register composition and preparation/readout conditions"
+            ],
+            "spectrum_exponents": [
+              4,
+              7
+            ],
+            "spectrum_order": 10,
+            "status": "proved",
+            "theorem_dependency": {
+              "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+              "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+              "source": "https://arxiv.org/html/math/0506025v3"
+            }
+          },
+          "dimension": 2,
+          "total": "tau"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "77000ee552c70a9b2ceaaacb9d02b97ac8e7f87b2abedfd103821cb435503a90"
+    },
+    "fibonacci-renamed": {
+      "category_universality": "proved_for_declared_encoding_and_operations",
+      "certificate_sha256": "6363672c5b6b2912cd9de195cb23f8be3ad322a9b45c65c1978f526a7e6e833e",
+      "identical_verdicts": true,
+      "input_sha256": "d26aca8717f5537ea041cc49698de66430c2e23b00b05df17400fbe54134f98b",
+      "maximum_multiplicity": 1,
+      "rank": 2,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "bf22c7143e61671234a6f794d34906d01f32ea0209ed5b1fde60d58afbad8429",
+      "sectors": [
+        {
+          "anyon": "opaque particle",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "checked": [
+              "positive physical metric",
+              "exact unitarity",
+              "braid relation",
+              "irreducibility",
+              "complete exchange spectrum",
+              "infinite projective image",
+              "reducible connected alternatives excluded"
+            ],
+            "claim": "local_projective_density",
+            "commutant_dimension": 1,
+            "connected_closure": "SU(2)",
+            "dimension": 2,
+            "infinite_order_witness": {
+              "galois_power": 2,
+              "positive_trace_excess": [
+                "-2",
+                "0",
+                "-3",
+                "-3"
+              ],
+              "power": 1,
+              "word": [
+                1,
+                -2
+              ]
+            },
+            "projective_closure": "PU(2)",
+            "proof_rule": "compact_B3_density_dim2_dim3_v1",
+            "remaining_for_category_universality": [
+              "encoded entangling control",
+              "uniform action in every external fusion sector",
+              "register composition and preparation/readout conditions"
+            ],
+            "spectrum_exponents": [
+              3,
+              6
+            ],
+            "spectrum_order": 10,
+            "status": "proved",
+            "theorem_dependency": {
+              "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+              "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+              "source": "https://arxiv.org/html/math/0506025v3"
+            }
+          },
+          "dimension": 2,
+          "total": "opaque particle"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "670408cb25ff8818a75e30305851c8f43219b505e007ee7d0d98dfbf22d62870"
+    },
+    "fibonacci-vertex-gauge": {
+      "category_universality": "proved_for_declared_encoding_and_operations",
+      "certificate_sha256": "9503494353b6f9b27a96385d819557f7cd888eb3ee71000969bd45dfbd43cf4e",
+      "identical_verdicts": true,
+      "input_sha256": "30a1da84fd19b2bd3b0219be26156efeca07f814ef02a67dc90f93aa5c038597",
+      "maximum_multiplicity": 1,
+      "rank": 2,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "9b879515091bcaf33aeedfb96d026e0f760ccf75d94f1de6b32b1804fd783f9d",
+      "sectors": [
+        {
+          "anyon": "tau",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "checked": [
+              "positive physical metric",
+              "exact unitarity",
+              "braid relation",
+              "irreducibility",
+              "complete exchange spectrum",
+              "infinite projective image",
+              "reducible connected alternatives excluded"
+            ],
+            "claim": "local_projective_density",
+            "commutant_dimension": 1,
+            "connected_closure": "SU(2)",
+            "dimension": 2,
+            "infinite_order_witness": {
+              "galois_power": 2,
+              "positive_trace_excess": [
+                "-2",
+                "0",
+                "-3",
+                "-3"
+              ],
+              "power": 1,
+              "word": [
+                1,
+                -2
+              ]
+            },
+            "projective_closure": "PU(2)",
+            "proof_rule": "compact_B3_density_dim2_dim3_v1",
+            "remaining_for_category_universality": [
+              "encoded entangling control",
+              "uniform action in every external fusion sector",
+              "register composition and preparation/readout conditions"
+            ],
+            "spectrum_exponents": [
+              3,
+              6
+            ],
+            "spectrum_order": 10,
+            "status": "proved",
+            "theorem_dependency": {
+              "locator": "Definition (1.1), Lemma 2.1, Propositions 2.3-2.4 and Theorem 3.3",
+              "role": "compact-group spectral criterion; the dimension-two reduction and Galois infinitude witness are proved in the local design note",
+              "source": "https://arxiv.org/html/math/0506025v3"
+            }
+          },
+          "dimension": 2,
+          "total": "tau"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "a262df8c6d5ff2e56b0772a95b17aacf04e7cfd7836067366f08639643ed789f"
+    },
+    "toric-code": {
+      "category_universality": "excluded_for_declared_encoding_and_operations",
+      "certificate_sha256": "438009fabcad8d3894b52b017e1c84eae78bd6f6fa58c19de83a35d8674bc386",
+      "identical_verdicts": true,
+      "input_sha256": "914b3b27e78988609123c5e6a78811a4ab96fac32b363b633b5bb6b1f4b9bd81",
+      "maximum_multiplicity": 1,
+      "rank": 4,
+      "repeated_complete_receiving": 2,
+      "request_sha256": "880c388a9e364e3badac6e530c572fb016cec230ff7fff79ed4229c85cba778b",
+      "sectors": [
+        {
+          "anyon": "e1",
+          "assessment": {
+            "category_binding": "derived from the complete verified N/F/R and positive vertex metric",
+            "category_universality": "unresolved",
+            "claim": "finite_projective_braid_image",
+            "dimension": 1,
+            "nonclaims": [
+              "no conclusion for other fusion spaces, larger strand counts, or extra operations"
+            ],
+            "projective_group_order": 1,
+            "proof_rule": "reachable_finite_projective_closure_v1",
+            "scope": "the supplied fixed braid representation",
+            "status": "proved"
+          },
+          "dimension": 1,
+          "total": "e1"
+        }
+      ],
+      "status": "proved",
+      "verdict_sha256": "6390bda958f82cab28e041f9b291d5f2699cbb770ee51a544c50d2810770392a"
+    }
+  },
+  "claim": "finite repeated qualification of exact computational capability on retained complete UMTC data",
+  "complete_receiving_count": 20,
+  "completed_date": "2026-11-10",
+  "earlier_stages": [
+    "WORK/braid-generality-receiving-rwhtpbnd",
+    "WORK/braid-generality-final-bm_47gym",
+    "WORK/braid-generality-matrix-quix6qdf"
+  ],
+  "failed_or_superseded_attempts": [
+    "First A2 complete receiving stopped after valid NFR and metric checks at unsupported matrix transparency.",
+    "Prototype-only retained-reader harness lacked repository schemas; complete frozen-repository replay passed.",
+    "Initial observer pilot asserted scalar phase PENTAGON; corrected actual native phase MATRIX_PENTAGON passed.",
+    "The interrupted232-test broad suite and superseded queued shared suite are not counted as passes."
+  ],
+  "fixture_writer": {
+    "commit": "2ceb9c2efe32292c91e431de911ef1f990501ce6",
+    "controls": {
+      "checks": [
+        "exact byte import",
+        "idempotent byte import",
+        "different output refused without writes",
+        "incomplete input refused before output creation"
+      ],
+      "files": [
+        {
+          "category_sha256": "63796f1443eb16c0419c23255cb18187060d30903cd03cc4af40bffaa4bb3090",
+          "file": "a1-level-1.json",
+          "stored_sha256": "63796f1443eb16c0419c23255cb18187060d30903cd03cc4af40bffaa4bb3090"
+        },
+        {
+          "category_sha256": "cca067a0fa3e4287c8a687ed435bbe31f0ce660d25d94fc74f874eb8ef7991c8",
+          "file": "a1-level-2.json",
+          "stored_sha256": "cca067a0fa3e4287c8a687ed435bbe31f0ce660d25d94fc74f874eb8ef7991c8"
+        },
+        {
+          "category_sha256": "d3aca7ba48bb90ee653f42124f0bb247f6184e35ad11a9ac37a858e94ec04605",
+          "file": "a1-level-3.json",
+          "stored_sha256": "d3aca7ba48bb90ee653f42124f0bb247f6184e35ad11a9ac37a858e94ec04605"
+        },
+        {
+          "category_sha256": "be211c08c3c567b44b9d450c9a344f2e0390393e403fd5bfb4a8f6984f5540da",
+          "file": "a1-level-4.json",
+          "stored_sha256": "be211c08c3c567b44b9d450c9a344f2e0390393e403fd5bfb4a8f6984f5540da"
+        },
+        {
+          "category_sha256": "914b3b27e78988609123c5e6a78811a4ab96fac32b363b633b5bb6b1f4b9bd81",
+          "file": "toric-code.json",
+          "stored_sha256": "914b3b27e78988609123c5e6a78811a4ab96fac32b363b633b5bb6b1f4b9bd81"
+        },
+        {
+          "category_sha256": "0d6388e1a0829b9287282ad33a4188744a4d3b605c80e39e050a40945d08e47f",
+          "file": "fibonacci.json",
+          "stored_sha256": "0d6388e1a0829b9287282ad33a4188744a4d3b605c80e39e050a40945d08e47f"
+        },
+        {
+          "category_sha256": "aaf5e87a6e7eb4538d2b1e09ab82e66ded35e50bb3f0b5af1ae86a0f0047a3cf",
+          "file": "a2-level5-neutral.json.xz",
+          "stored_sha256": "af9093b9e6a6b0e095382524fab83a2247c6c03306c6cd5024a626546e8381ea"
+        }
+      ],
+      "initial_harness_failure": "Caught ValueError rather than the existing domain IncompletePresentation exception; writer correctly refused incomplete data in both attempts.",
+      "passed": true
+    },
+    "identical_tested_bytes": true,
+    "source": "docs/reports/evidence/braid-capability-2026-11-09/import_fixtures.py",
+    "source_sha256": "d382ceb4051cb65c391b185e7a2a9df0f022e453381cefd3d1cf11dd4b5f750d",
+    "written_sha256": "e997d53f53823693c5dbc33693e6017997e4905dfe119f57c2b3f85f0b294b73"
+  },
+  "limitations": [
+    "not a classification of all UMTCs",
+    "finite B3 image does not decide arbitrary-register universality",
+    "higher-dimensional density criteria unresolved",
+    "no gate compiler or measurement-assisted or fermionic-parity protocol qualification"
+  ],
+  "native_progress_control": {
+    "events": 97,
+    "result_sha256": "6747bd0aedc93d3ae163e97f97f9c27c45216716dbdc22cd02743746f59f81c3",
+    "status": "proved"
+  },
+  "odd_conductor": {
+    "after": "exact local PU(2) density proved",
+    "after_sha256": "b6d9385c5cf07b4d38a8c061dff746a5d0ad3e05e0851a4707bf16ad20234817",
+    "before": "bounded proposal unresolved",
+    "before_sha256": "6cba820e0326ef55d0d0459445ad4710882173263672e2f9bef90f21b03cb8f5",
+    "input_sha256": "cc0cce44587a36b3d9851d1be88730d668921fd9c8c39dce880290201c86e051"
+  },
+  "old_case_regression": {
+    "claim": "same12 pair-charge sectors, joint rank1689; standalone register result remains conditional",
+    "completion": {
+      "elapsed_seconds": 72.64679288864136,
+      "returncode": 0
+    },
+    "result_sha256": "253f35e747d612202dac4f54f434306447832fcc43df274f824edf2f01f21b76"
+  },
+  "publication_gate": "native Git pre-push common suite on the final clean outbound commit",
+  "receipt_is_not_a_mathematical_proof": true,
+  "retained_reader_control": {
+    "elapsed_seconds": 60.7417938709259,
+    "returncode": 0
+  },
+  "runtime": {
+    "hecke": "0.39.21",
+    "julia": "1.12.6",
+    "nemo": "0.56.1",
+    "python": "3.12.13",
+    "python_flint": "0.9.0",
+    "sympy": "1.14.0"
+  },
+  "source_delta_after_corpus_freeze": [
+    "Normalize AUTOTQFT_PROGRESS prefix before observer decoding; mathematical verdict unchanged.",
+    "Explicitly disable native calculations in optional retained/subcategory readers; direct verification still allows it.",
+    "Qualify the actual native progress prefix in the boundary test."
+  ],
+  "source_files_sha256": {
+    "prototype/autotqft/backends/algebraic_products.py": "9f089284140b84cbf82d2cb2e991b21f3d6098112cbc09455d765e641ad9a7c5",
+    "prototype/autotqft/backends/category_braid.py": "7a74117cf33c03175796b6600e0454005f9b96d610f47436017805d8e143d621",
+    "prototype/autotqft/backends/centre_coordinates.py": "02c4ab6c00eba4b9485d43a2a95422e55aeded9bff1f315c668cbc153a8df971",
+    "prototype/autotqft/backends/cyclotomic.py": "68d3e3de9c200d1f09782a36638c6206b289a74437c84a597149c1c935baf173",
+    "prototype/autotqft/backends/fusion_coordinates.py": "1c0c2533ff6a212acd89a04900f022fe087abe2e1014010f50beb2b1ba89d8c3",
+    "prototype/autotqft/backends/quadratic_coordinates.py": "ae855e19b82def61ab16db0c5cb340f2c754376bf62446f4e3558928da286dee",
+    "prototype/autotqft/completion/subcategory.py": "93545e1da24de50958db1febb86f6e6da4b47ce20a3fc957844314104ce3c867",
+    "prototype/autotqft/identity/spine.py": "1029ebba9fa444f9a7a9b1a5ee5f3400ff97f35a89138db91c42c01ae0cd50ea",
+    "prototype/autotqft/identity/spine_canonical_layout_test.py": "24cd893b6c6076015b1864d99c6733b253926b9a29ddb51235985fda70796ba6",
+    "prototype/autotqft/search/braid_capability.py": "5074abed926f5efbf64571e45e3134d74f5d7743b82a63520b93eb3348502794",
+    "prototype/autotqft/search/braided_ty.py": "bcedb5286a0f609a7b159cb507dc320f8b84c793e68c7cd603149c2ae1a4f9c7",
+    "prototype/autotqft/search/braided_ty_e3_test.py": "a570bda69c36cf3d13ff3bea2f4d7b3bf64f4681f50b091f58eb19394c944df8",
+    "prototype/autotqft/search/braided_ty_v4_test.py": "f1677e176619d78985e17a001e882ec033aee8ab552260300e86763f0bbaaabe",
+    "prototype/autotqft/search/category_braid.py": "00e36cbb126ddd34029bb4875a5e95519d526ca2a2eb1b2e68678e1ddeb2d24d",
+    "prototype/autotqft/search/programs/retained.py": "2578d4e8ff6ba00a49078bcd539ad8ef1f46b7d7528b6a3caf991694dbb11f27",
+    "prototype/autotqft/verification/braid_capability.py": "7e413541961ab0366c52293fceff2078f741c448defb12f7da85d4465abb082d",
+    "prototype/autotqft/verification/braid_capability_test.py": "55de01130cd28bab96f9de4776e2d55c2e0b926d78f222e820009e234dba6bf6",
+    "prototype/autotqft/verification/category_braid.py": "08bd98a1fd27e821f0f333e40f275bd6a589be071d10cb81f87ac152aab9559d",
+    "prototype/autotqft/verification/category_braid_test.py": "f2524c214886fd2b9cc948e7239a69f4f2e79c9ad5775b165eadb9e7d9de52d0",
+    "prototype/autotqft/verification/centre.py": "42a5e2dc844bb6ad5b3a3e22f5f4037ad2a25f57cdb9a18032088a09ae79e327",
+    "prototype/autotqft/verification/centre_braid.py": "681c3ac45eed4dda528f1b7f1ee96038af981131ee565472726389d61478937c",
+    "prototype/autotqft/verification/centre_test.py": "003747760a7c80d993864d65b92cc2daa73433192c86cdf4b8435af704c60b05",
+    "prototype/autotqft/verification/encoded_braid.py": "82040305773e9895131e368cdd2d5d0247bd1ead6ac96ed7942f0a036ab51fbf",
+    "prototype/autotqft/verification/encoded_braid_test.py": "c42dcfc6b6f0cecf1a3b96bc5e8cba9276c1618e9751ed6b7c78935b701ac6ec",
+    "prototype/autotqft/verification/fusion_braid_paths.py": "4be9f2602f0230292ff215e51c4d50f7eb2bd5eeaf505540a9e339be452caa68",
+    "prototype/autotqft/verification/fusion_metric.py": "9c3951c4d7e268a0cd1a101bb67a92bed5355506bebc7d32aa370e6d097631ac",
+    "prototype/autotqft/verification/joint_control.py": "7b87225871458d69078cd0fb47b4199cfd84346955ca7fa5d22a01b8cf6c4939",
+    "prototype/jl/algebraic_products.jl": "200ca6eafe37c0ba47803c62656ea680c2d0aca0820a2c6aebb545b5e67422c4",
+    "prototype/jl/category_braid.jl": "f94a7c110919952d88ebff023855a4cf77d81f2d6743e1909cc71fac2da21ab9"
+  },
+  "source_manifest_sha256": {
+    "corpus": "e2d195d64281aab0a17326ad88f0cd13f6e12fda54a7be0dd3e69f705808f83e",
+    "final_api": "f8e525a790fe322a91c7bf1a8d348b26283d86bbaf8039b5b422c70d4ffce1ce",
+    "full_context": "814330adb7dbe2d25e1b04b5e30741cc1d5a89fc69fbc1a35a67aff65d22f6e8"
+  },
+  "status": "passed_for_declared_finite_qualification",
+  "tests": {
+    "capability": {
+      "count": 51,
+      "log_sha256": "f245533a50673faa22c4030bbd8395f163b9b1f7a0c602f20830de11c1984bba",
+      "passed": true
+    },
+    "retained_reader": {
+      "count": 1,
+      "log_sha256": "33a3eb5d637c55ad6c1e0054bc1b2e47a40af36a89b1df743cf588ce899fc3e8",
+      "passed": true
+    },
+    "shared": {
+      "completion": {
+        "elapsed_seconds": 323.3818600177765,
+        "returncode": 0
+      },
+      "count": 65,
+      "log_sha256": "ba61a75b4be9e5e9c17570a8a2aa3ce4b3bda0d35e05db9575a1a002df1f5565",
+      "passed": true
+    }
+  }
+}

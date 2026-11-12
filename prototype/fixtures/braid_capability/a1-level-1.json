@@ -1,0 +1,1 @@
+{"F":{"1|1|1|1|0|0":{"rat":[-1,1]}},"N":[["0","0","0",1],["0","1","1",1],["1","0","1",1],["1","1","0",1]],"R":{"1|1|0":{"coeffs":[1,0,1],"root_index":2,"root_order":"real_imag_lex_exact@v1"}},"cat":"A1-level-1-positive-q6j-gauge","indexing":"scalar@v1","labels":["0","1"],"multiplicity_free":true,"ring":"A1-level-1-fusion-ring","schema":"spec@v3","unit":"0","unrecognised":[]}

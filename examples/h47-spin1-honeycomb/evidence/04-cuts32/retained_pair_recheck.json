@@ -1,0 +1,250 @@
+{
+  "primary": {
+    "N": 8,
+    "momenta": [
+      0,
+      0
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        0
+      ]
+    ],
+    "dimension": 3108324,
+    "full_support": 49721892,
+    "requested_count": 3,
+    "hopping_energies": [
+      -19.156737752784444,
+      -19.15056144541021,
+      -18.89724528204626
+    ],
+    "physical_energies": [
+      -0.7567377527844457,
+      -0.750561445410213,
+      -0.4972452820462614
+    ],
+    "diagnostics": {
+      "native": {
+        "library": "slepc",
+        "version": "3.25.1",
+        "petsc_version": "3.25.4",
+        "algorithm": "block_generalized_Davidson",
+        "scalar_dtype": "complex128",
+        "basis_storage": "vecs",
+        "status": "returned",
+        "reason": 1,
+        "failure": null,
+        "requested_count": 3,
+        "returned_count": 3,
+        "block_size": 3,
+        "basis_limit": 64,
+        "restart_size": 6,
+        "native_converged_count": 3,
+        "max_iterations": 1600,
+        "iterations": 271,
+        "native_tolerance": 1e-08,
+        "numMatvecs": 767,
+        "residual_estimates": [
+          8.796301076790003e-09,
+          8.744333395486215e-09,
+          9.51953692130203e-09
+        ],
+        "native_rng_seed": 629110923,
+        "block_actions": 0,
+        "observation_failures": 0,
+        "scope": "native candidates; physical accuracy and spectral coverage remain consumer checks"
+      },
+      "retained_initial_columns": 0,
+      "absolute_residual_norms": [
+        8.796301111236734e-09,
+        8.744333408450734e-09,
+        9.519536920706769e-09
+      ],
+      "residual_tolerance_met": [
+        true,
+        true,
+        true
+      ],
+      "orthonormality_frobenius_error": 1.2076840283294989e-15,
+      "orthonormality_tolerance_met": true,
+      "residual_tolerance": 1e-08,
+      "orthonormality_tolerance": 1e-08,
+      "scope": "Returned-pair accuracy only; native partial returns remain partial, with no spectral-coverage inference."
+    },
+    "elapsed_seconds": 2848.9208494648337,
+    "reduced_columns": "ed44/N8_gd3/k00_columns.npy",
+    "coordinate_map": "ed44/N8_gd3/k00_coordinate_map.npz",
+    "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+    "scope": "Numerical cold smallest-algebraic solve in a full physical charge/momentum block. Residuals do not certify eigenvalue indices; coverage requires all inequivalent blocks and assessment of search reliability."
+  },
+  "independent": {
+    "N": 8,
+    "momenta": [
+      0,
+      0
+    ],
+    "unitarily_equivalent_momenta": [
+      [
+        0,
+        0
+      ]
+    ],
+    "dimension": 3108324,
+    "full_support": 49721892,
+    "requested_count": 4,
+    "hopping_energies": [
+      -19.156737752784586,
+      -19.150561445410307,
+      -18.897245282046462,
+      -18.890852515330014
+    ],
+    "physical_energies": [
+      -0.7567377527845878,
+      -0.7505614454103089,
+      -0.4972452820464639,
+      -0.4908525153300154
+    ],
+    "diagnostics": {
+      "library": "SLEPc",
+      "version": [
+        3,
+        25,
+        1
+      ],
+      "method": "GD",
+      "ncv": 32,
+      "restart": 6,
+      "block_size": 4,
+      "seed": 886820,
+      "requested": 4,
+      "returned": 4,
+      "iterations": 412,
+      "matvecs": 1364,
+      "reason": 1,
+      "elapsed_seconds": 6398.105034906417,
+      "tolerance": 1e-08,
+      "max_iterations": 2400,
+      "physical_residuals": [
+        9.807975068287735e-09,
+        9.602544661458757e-09,
+        9.972182525257932e-09,
+        9.848121887582233e-09
+      ],
+      "gram_defect": 1.5912230609434288e-14,
+      "scope": "Cold native smallest-algebraic search with explicit ncv. Residuals certify returned pairs, not spectral indices."
+    },
+    "elapsed_seconds": 6416.217927508056,
+    "reduced_columns": "ed44/N8_independent_gd32_4/k00_columns.npy",
+    "coordinate_map": null,
+    "physical_indices": null,
+    "workspace_forecast_bytes": 13527688192,
+    "scope": "Cold smallest-algebraic full physical block search with documented native workspace. Residuals alone do not certify spectral indices."
+  },
+  "primary_gram": [
+    [
+      {
+        "real": 0.9999999999999998,
+        "imag": 0.0
+      },
+      {
+        "real": -7.047314121155779e-18,
+        "imag": -9.69886605924064e-17
+      }
+    ],
+    [
+      {
+        "real": -7.047314121155779e-18,
+        "imag": 9.69886605924064e-17
+      },
+      {
+        "real": 0.9999999999999999,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "independent_gram": [
+    [
+      {
+        "real": 1.000000000000003,
+        "imag": 0.0
+      },
+      {
+        "real": 2.2321012226045323e-16,
+        "imag": 1.0574359313522685e-16
+      }
+    ],
+    [
+      {
+        "real": 2.2321012226045323e-16,
+        "imag": -1.0574359313522685e-16
+      },
+      {
+        "real": 1.000000000000001,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "raw_cross_overlap": [
+    [
+      {
+        "real": 0.9999495505436886,
+        "imag": -0.010044718387152827
+      },
+      {
+        "real": 1.4549725627869409e-12,
+        "imag": -4.2840164467088104e-13
+      }
+    ],
+    [
+      {
+        "real": -1.240764679584852e-12,
+        "imag": -8.720396332936777e-13
+      },
+      {
+        "real": 0.9439883987922416,
+        "imag": 0.32997864013548117
+      }
+    ]
+  ],
+  "independent_phase_alignment": [
+    {
+      "real": 0.9999495505436875,
+      "imag": -0.010044718387152816
+    },
+    {
+      "real": 0.9439883987922407,
+      "imag": 0.3299786401354809
+    }
+  ],
+  "phase_aligned_cross_overlap": [
+    [
+      {
+        "real": 1.000000000000002,
+        "imag": 1.3374765611574266e-17
+      },
+      {
+        "real": 1.2321819183470223e-12,
+        "imag": -8.84511715715415e-13
+      }
+    ],
+    [
+      {
+        "real": -1.2318264762173e-12,
+        "imag": -8.84459220001476e-13
+      },
+      {
+        "real": 0.9999999999999999,
+        "imag": 1.5390478364887801e-16
+      }
+    ]
+  ],
+  "phase_aligned_ray_difference": [
+    8.163407908870954e-09,
+    7.654441955193796e-09
+  ],
+  "subspace_direct_difference": 1.1190697285858456e-08,
+  "basis_difference_opnorm": 8.588904595428711e-09,
+  "purity_continuity_bound_between_normalized_aligned_rays": 3.4355618381714846e-08,
+  "scope": "Reads original reduced arrays only. Original deterministic momentum-coordinate compatibility is inherited from the byte-checked independent comparison. Direct reduced-vector differences independently confirm alignment. Spectral indices retain original numerical, not rigorous, qualification."
+}

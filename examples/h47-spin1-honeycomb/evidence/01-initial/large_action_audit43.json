@@ -1,0 +1,26 @@
+[
+  {
+    "N": 6,
+    "momentum": [
+      0,
+      0
+    ],
+    "physical_dimension": 412896,
+    "block_dimension": 34444,
+    "random_column_native_fast_error": 3.010371432553226e-15,
+    "Hermitian_bilinear_error": 7.273954311358586e-17,
+    "seconds": 1.8049206733703613
+  },
+  {
+    "N": 7,
+    "momentum": [
+      3,
+      2
+    ],
+    "physical_dimension": 1621224,
+    "block_dimension": 135102,
+    "random_column_native_fast_error": 3.4246434112966153e-15,
+    "Hermitian_bilinear_error": 8.275921921288956e-17,
+    "seconds": 3.856428861618042
+  }
+]

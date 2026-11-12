@@ -1,0 +1,1159 @@
+{
+  "physical_instance": "instance_44.json",
+  "coefficient_matrix_source": "geometry_bounds.json",
+  "occurrence_source": "study_common.py:literal_edges",
+  "geometry": [
+    4,
+    4
+  ],
+  "sites": 32,
+  "forward_occurrences": 192,
+  "method": "Exact rational quarter-turn Fourier characters on all16 momenta, with integer-isqrt enclosing intervals for radicals. All 32 Bloch eigenvalues covered; no many-body solve or smaller geometry.",
+  "radicals": {
+    "sqrt5": {
+      "lower_rational": "2236067977499789696409173668731276235440618359/1000000000000000000000000000000000000000000000",
+      "upper_rational": "55901699437494742410229341718281905886015459/25000000000000000000000000000000000000000000",
+      "display_midpoint": 2.23606797749979
+    },
+    "four_sin_2pi_over5": {
+      "lower_rational": "475528258147576786058219666689691071702849317/125000000000000000000000000000000000000000000",
+      "upper_rational": "3804226065180614288465757333517528573622794537/1000000000000000000000000000000000000000000000",
+      "display_midpoint": 3.804226065180614
+    }
+  },
+  "classes": [
+    {
+      "half_trace_coefficients": [
+        "9/10",
+        "-9/10"
+      ],
+      "squared_radius_coefficients": [
+        "3969/2500",
+        "0"
+      ],
+      "momenta": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "momenta": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "18769/2500",
+        "0"
+      ],
+      "momenta": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "momenta": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    }
+  ],
+  "momenta": [
+    {
+      "momentum": [
+        0,
+        0
+      ],
+      "half_trace_coefficients": [
+        "9/10",
+        "-9/10"
+      ],
+      "squared_radius_coefficients": [
+        "3969/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-94898447189992429070730252074325944475862261/40000000000000000000000000000000000000000000",
+          "upper_rational": "-23724611797498107267682563018581486118965565231/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.3724611797498105
+        },
+        {
+          "lower_rational": "36884705062547318307935924535462847025860869/250000000000000000000000000000000000000000000",
+          "upper_rational": "1475388202501892732317436981418513881034434779/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 0.14753882025018927
+        }
+      ]
+    },
+    {
+      "momentum": [
+        0,
+        1
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    },
+    {
+      "momentum": [
+        0,
+        2
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "18769/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-23691796067500630910772478993806171293678144933/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-592294901687515772769311974845154282341953623/250000000000000000000000000000000000000000000",
+          "display_midpoint": -2.369179606750063
+        },
+        {
+          "lower_rational": "31108203932499369089227521006193828706321855077/10000000000000000000000000000000000000000000000",
+          "upper_rational": "3110820393249936908922752100619382870632185509/1000000000000000000000000000000000000000000000",
+          "display_midpoint": 3.110820393249937
+        }
+      ]
+    },
+    {
+      "momentum": [
+        0,
+        3
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    },
+    {
+      "momentum": [
+        1,
+        0
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    },
+    {
+      "momentum": [
+        1,
+        1
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    },
+    {
+      "momentum": [
+        1,
+        2
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        1,
+        3
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        2,
+        0
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "18769/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-23691796067500630910772478993806171293678144933/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-592294901687515772769311974845154282341953623/250000000000000000000000000000000000000000000",
+          "display_midpoint": -2.369179606750063
+        },
+        {
+          "lower_rational": "31108203932499369089227521006193828706321855077/10000000000000000000000000000000000000000000000",
+          "upper_rational": "3110820393249936908922752100619382870632185509/1000000000000000000000000000000000000000000000",
+          "display_midpoint": 3.110820393249937
+        }
+      ]
+    },
+    {
+      "momentum": [
+        2,
+        1
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        2,
+        2
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "18769/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-23691796067500630910772478993806171293678144933/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-592294901687515772769311974845154282341953623/250000000000000000000000000000000000000000000",
+          "display_midpoint": -2.369179606750063
+        },
+        {
+          "lower_rational": "31108203932499369089227521006193828706321855077/10000000000000000000000000000000000000000000000",
+          "upper_rational": "3110820393249936908922752100619382870632185509/1000000000000000000000000000000000000000000000",
+          "display_midpoint": 3.110820393249937
+        }
+      ]
+    },
+    {
+      "momentum": [
+        2,
+        3
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        3,
+        0
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    },
+    {
+      "momentum": [
+        3,
+        1
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        3,
+        2
+      ],
+      "half_trace_coefficients": [
+        "-3/10",
+        "3/10"
+      ],
+      "squared_radius_coefficients": [
+        "15241/2500",
+        "18/25"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-24052143586578717159107214883725289400741763923/10000000000000000000000000000000000000000000000",
+          "upper_rational": "-2405214358657871715910721488372528940074176391/1000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.405214358657872
+        },
+        {
+          "lower_rational": "31468551451577455337562256896112946813385474067/10000000000000000000000000000000000000000000000",
+          "upper_rational": "196678446572359095859764105600705917583659213/62500000000000000000000000000000000000000000",
+          "display_midpoint": 3.1468551451577453
+        }
+      ]
+    },
+    {
+      "momentum": [
+        3,
+        3
+      ],
+      "half_trace_coefficients": [
+        "3/10",
+        "-3/10"
+      ],
+      "squared_radius_coefficients": [
+        "10441/2500",
+        "0"
+      ],
+      "eigenvalue_intervals": [
+        {
+          "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+          "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+          "display_midpoint": -2.414444624854172
+        },
+        {
+          "lower_rational": "418200959588574526696056986963871031284139367/250000000000000000000000000000000000000000000",
+          "upper_rational": "16728038383542981067842279478554841251365574693/10000000000000000000000000000000000000000000000",
+          "display_midpoint": 1.672803838354298
+        }
+      ]
+    }
+  ],
+  "lambda_exact_expression": "-(3/10)(sqrt(5)-1)-sqrt(10441)/50",
+  "lambda_exact_interval": {
+    "lower_rational": "-482888924970834384925946429818849973280185697/200000000000000000000000000000000000000000000",
+    "upper_rational": "-24144446248541719246297321490942498664009284837/10000000000000000000000000000000000000000000000",
+    "display_midpoint": -2.414444624854172
+  },
+  "lambda_minimum_momenta": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "nominal_to_stored_matrix_operator_error_upper_rational": "1872435101932589890098933208523487/2560000000000000000000000000000000000000000000000",
+  "nominal_to_stored_matrix_operator_error_upper_display": 7.314199616924179e-16,
+  "lambda_safe_rational": "-6036111562385431/2500000000000000",
+  "lambda_safe_display": -2.4144446249541724,
+  "field_safe_rational": "2589569785738035/1125899906842624",
+  "audit": [
+    {
+      "k": [
+        0,
+        0
+      ],
+      "bloch_invariance_residual": 4.335559509131367e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        0,
+        1
+      ],
+      "bloch_invariance_residual": 1.1274368112207335e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        0,
+        2
+      ],
+      "bloch_invariance_residual": 8.335919409008911e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 1.3322676295501878e-15
+    },
+    {
+      "k": [
+        0,
+        3
+      ],
+      "bloch_invariance_residual": 1.1274368112207335e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        1,
+        0
+      ],
+      "bloch_invariance_residual": 1.1145513959121702e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        1,
+        1
+      ],
+      "bloch_invariance_residual": 1.1145513959121702e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        1,
+        2
+      ],
+      "bloch_invariance_residual": 3.847177097901253e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        1,
+        3
+      ],
+      "bloch_invariance_residual": 3.141717836627692e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        2,
+        0
+      ],
+      "bloch_invariance_residual": 1.355910293829225e-15,
+      "interval_midpoint_numeric_eigenvalue_difference": 1.3322676295501878e-15
+    },
+    {
+      "k": [
+        2,
+        1
+      ],
+      "bloch_invariance_residual": 3.1401849173675503e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        2,
+        2
+      ],
+      "bloch_invariance_residual": 1.311432590847811e-15,
+      "interval_midpoint_numeric_eigenvalue_difference": 1.3322676295501878e-15
+    },
+    {
+      "k": [
+        2,
+        3
+      ],
+      "bloch_invariance_residual": 3.1401849173675503e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        3,
+        0
+      ],
+      "bloch_invariance_residual": 1.1145513959121702e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        3,
+        1
+      ],
+      "bloch_invariance_residual": 3.141717836627692e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        3,
+        2
+      ],
+      "bloch_invariance_residual": 3.847177097901253e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    },
+    {
+      "k": [
+        3,
+        3
+      ],
+      "bloch_invariance_residual": 1.1145513959121702e-16,
+      "interval_midpoint_numeric_eigenvalue_difference": 4.440892098500626e-16
+    }
+  ],
+  "complete_spectrum_midpoint_vs_original_eigh_max_difference": 1.2434497875801753e-14,
+  "weak_all_charge_bounds": [
+    {
+      "N": 0,
+      "lower_rational": "0",
+      "display_lower": 0.0,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 1,
+      "lower_rational": "-19661436855246268787411341/171798691840000000000000000",
+      "display_lower": -0.11444462495417258,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 2,
+      "lower_rational": "-19661436855246268787411341/85899345920000000000000000",
+      "display_lower": -0.22888924990834517,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 3,
+      "lower_rational": "-58984310565738806362234023/171798691840000000000000000",
+      "display_lower": -0.3433338748625177,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 4,
+      "lower_rational": "-19661436855246268787411341/42949672960000000000000000",
+      "display_lower": -0.45777849981669033,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 5,
+      "lower_rational": "-19661436855246268787411341/34359738368000000000000000",
+      "display_lower": -0.5722231247708629,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 6,
+      "lower_rational": "-58984310565738806362234023/85899345920000000000000000",
+      "display_lower": -0.6866677497250354,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 7,
+      "lower_rational": "-137630057986723881511879387/171798691840000000000000000",
+      "display_lower": -0.801112374679208,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 8,
+      "lower_rational": "-19661436855246268787411341/21474836480000000000000000",
+      "display_lower": -0.9155569996333807,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 9,
+      "lower_rational": "-176952931697216419086702069/171798691840000000000000000",
+      "display_lower": -1.0300016245875532,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 10,
+      "lower_rational": "-19661436855246268787411341/17179869184000000000000000",
+      "display_lower": -1.1444462495417258,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 11,
+      "lower_rational": "-216275805407708956661524751/171798691840000000000000000",
+      "display_lower": -1.2588908744958984,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 12,
+      "lower_rational": "-58984310565738806362234023/42949672960000000000000000",
+      "display_lower": -1.3733354994500708,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 13,
+      "lower_rational": "-255598679118201494236347433/171798691840000000000000000",
+      "display_lower": -1.4877801244042435,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 14,
+      "lower_rational": "-137630057986723881511879387/85899345920000000000000000",
+      "display_lower": -1.602224749358416,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 15,
+      "lower_rational": "-58984310565738806362234023/34359738368000000000000000",
+      "display_lower": -1.7166693743125887,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 16,
+      "lower_rational": "-19661436855246268787411341/10737418240000000000000000",
+      "display_lower": -1.8311139992667613,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 17,
+      "lower_rational": "-334244426539186569385992797/171798691840000000000000000",
+      "display_lower": -1.9455586242209337,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 18,
+      "lower_rational": "-176952931697216419086702069/85899345920000000000000000",
+      "display_lower": -2.0600032491751064,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 19,
+      "lower_rational": "-373567300249679106960815479/171798691840000000000000000",
+      "display_lower": -2.174447874129279,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 20,
+      "lower_rational": "-19661436855246268787411341/8589934592000000000000000",
+      "display_lower": -2.2888924990834516,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 21,
+      "lower_rational": "-412890173960171644535638161/171798691840000000000000000",
+      "display_lower": -2.4033371240376242,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 22,
+      "lower_rational": "-216275805407708956661524751/85899345920000000000000000",
+      "display_lower": -2.517781748991797,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 23,
+      "lower_rational": "-452213047670664182110460843/171798691840000000000000000",
+      "display_lower": -2.6322263739459695,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 24,
+      "lower_rational": "-58984310565738806362234023/21474836480000000000000000",
+      "display_lower": -2.7466709989001417,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 25,
+      "lower_rational": "-19661436855246268787411341/6871947673600000000000000",
+      "display_lower": -2.8611156238543143,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 26,
+      "lower_rational": "-255598679118201494236347433/85899345920000000000000000",
+      "display_lower": -2.975560248808487,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 27,
+      "lower_rational": "-530858795091649257260106207/171798691840000000000000000",
+      "display_lower": -3.0900048737626595,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 28,
+      "lower_rational": "-137630057986723881511879387/42949672960000000000000000",
+      "display_lower": -3.204449498716832,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 29,
+      "lower_rational": "-570181668802141794834928889/171798691840000000000000000",
+      "display_lower": -3.318894123671005,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 30,
+      "lower_rational": "-58984310565738806362234023/17179869184000000000000000",
+      "display_lower": -3.4333387486251774,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 31,
+      "lower_rational": "-609504542512634332409751571/171798691840000000000000000",
+      "display_lower": -3.54778337357935,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 32,
+      "lower_rational": "-19661436855246268787411341/5368709120000000000000000",
+      "display_lower": -3.6622279985335227,
+      "excluded_below_minus_three_quarters": false
+    },
+    {
+      "N": 33,
+      "lower_rational": "180769439951365606555092179/171798691840000000000000000",
+      "display_lower": 1.0522166264206498,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 34,
+      "lower_rational": "99070485927061181430734727/17179869184000000000000000",
+      "display_lower": 5.766661251374822,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 35,
+      "lower_rational": "1800640278589858022059602361/171798691840000000000000000",
+      "display_lower": 10.481105876328995,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 36,
+      "lower_rational": "652643924477276057452964363/42949672960000000000000000",
+      "display_lower": 15.195550501283167,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 37,
+      "lower_rational": "3420511117228350437564112543/171798691840000000000000000",
+      "display_lower": 19.909995126237337,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 38,
+      "lower_rational": "2115223268273798322658183817/85899345920000000000000000",
+      "display_lower": 24.62443975119151,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 39,
+      "lower_rational": "201615278234673714122744909/6871947673600000000000000",
+      "display_lower": 29.338884376145682,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 40,
+      "lower_rational": "731289671898261132602609727/21474836480000000000000000",
+      "display_lower": 34.053329001099854,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 41,
+      "lower_rational": "6660252794505335268573132907/171798691840000000000000000",
+      "display_lower": 38.76777362605403,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 42,
+      "lower_rational": "3735094106912290738162693999/85899345920000000000000000",
+      "display_lower": 43.4822182510082,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 43,
+      "lower_rational": "8280123633143827684077643089/171798691840000000000000000",
+      "display_lower": 48.196662875962375,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 44,
+      "lower_rational": "454502952623153694591494909/8589934592000000000000000",
+      "display_lower": 52.91110750091654,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 45,
+      "lower_rational": "9899994471782320099582153271/171798691840000000000000000",
+      "display_lower": 57.62555212587072,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 46,
+      "lower_rational": "5354964945550783153667204181/85899345920000000000000000",
+      "display_lower": 62.33999675082489,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 47,
+      "lower_rational": "11519865310420812515086663453/171798691840000000000000000",
+      "display_lower": 67.05444137577906,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 48,
+      "lower_rational": "770612545608753670177432409/10737418240000000000000000",
+      "display_lower": 71.76888600073323,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 49,
+      "lower_rational": "2627947229811860986118234727/34359738368000000000000000",
+      "display_lower": 76.4833306256874,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 50,
+      "lower_rational": "6974835784189275569171714363/85899345920000000000000000",
+      "display_lower": 81.19777525064158,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 51,
+      "lower_rational": "14759606987697797346095683817/171798691840000000000000000",
+      "display_lower": 85.91221987559575,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 52,
+      "lower_rational": "3892385601754260888461984727/42949672960000000000000000",
+      "display_lower": 90.62666450054992,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 53,
+      "lower_rational": "16379477826336289761600193999/171798691840000000000000000",
+      "display_lower": 95.34110912550409,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 54,
+      "lower_rational": "1718941324565553596935244909/17179869184000000000000000",
+      "display_lower": 100.05555375045827,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 55,
+      "lower_rational": "17999348664974782177104704181/171798691840000000000000000",
+      "display_lower": 104.76999837541244,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 56,
+      "lower_rational": "2351160510536753548107119909/21474836480000000000000000",
+      "display_lower": 109.48444300036661,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 57,
+      "lower_rational": "19619219503613274592609214363/171798691840000000000000000",
+      "display_lower": 114.19888762532078,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 58,
+      "lower_rational": "10214577461466260400180734727/85899345920000000000000000",
+      "display_lower": 118.91333225027496,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 59,
+      "lower_rational": "4247818068450353401622744909/34359738368000000000000000",
+      "display_lower": 123.62777687522913,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 60,
+      "lower_rational": "5512256440392753303966494909/42949672960000000000000000",
+      "display_lower": 128.3422215001833,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 61,
+      "lower_rational": "22858961180890259423618234727/171798691840000000000000000",
+      "display_lower": 133.05666612513747,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 62,
+      "lower_rational": "11834448300104752815685244909/85899345920000000000000000",
+      "display_lower": 137.77111075009165,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 63,
+      "lower_rational": "24478832019528751839122744909/171798691840000000000000000",
+      "display_lower": 142.4855553750458,
+      "excluded_below_minus_three_quarters": true
+    },
+    {
+      "N": 64,
+      "lower_rational": "2589569785738035/17592186044416",
+      "display_lower": 147.2,
+      "excluded_below_minus_three_quarters": true
+    }
+  ],
+  "excluded_below_minus_three_quarters": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "proof": "Bdag B=n-D and positivity of T-lambda_safe I imply K>=lambda_safe N. The onsite flip |n>->|2-n> combined with complex conjugation preserves off-site K, so f_N=f_(64-N). Combining particle and hole inequalities gives E_N>=h_safe N+lambda_safe min(N,64-N). All arithmetic in the enclosing bounds is rational; the displayed decimal midpoint/eigenvalue comparisons are audits only.",
+  "scope": "Exact-arithmetic bound for the specified nominal coefficient graph, with an explicit rational row-norm enclosure covering the stored floating coefficient graph too. This certifies only the one-body input and weak all-charge bound, NOT the indices of any many-body iterative eigenpairs. It does not close N7..32 by itself; N7/N8 have separate numerical studies and N9/N10 remain separate tasks."
+}

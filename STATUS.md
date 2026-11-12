@@ -1,6 +1,6 @@
 # Project status
 
-Theory selected-spin closeout: 2026-11-05; full-chain qualification receiving: 2026-11-04. Full-chain and numerical qualifications
+Theory selected-spin closeout: 2026-11-05; full-chain decision qualification: 2026-11-05. Full-chain and numerical qualifications
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -15,6 +15,65 @@ failures. The twenty failed braidings have positive fusion parents. The report,
 coverage index and compressed original evidence retain 760 selected category
 records. This establishes the stated source coverage, without classification
 exhaustiveness, equivalence, unitarity, modularity or higher-multiplicity claims.
+
+The local [exact braid-capability increment](docs/reports/exact-braid-capability-2026-11-09.md)
+implements bounded witness search and independent exact checks of local density,
+finite braid image, joint Lie span and encoded gate universality. Its joined
+centre entry now discharges the rank-26 global-category premise: complete
+parent NF, positive vertex metrics, all 26 centre objects and all 676 tensor
+decompositions pass, and all 225 computational F blocks and 4 R blocks bind
+exactly. The full N/F/R-derived register criterion reaches joint rank 1689 on
+all 12 pair-charge sectors and returns `proved` for its declared encoding and
+operations. All 44 related tests, 10 new actual-data controls and the common
+development gate pass. A finite coordinate window alone remains conditional.
+Independent scientific review and research-host adoption remain separate.
+
+The [physical certificate](docs/reports/rank26-physical-capability-certificate-2026-11-10.md)
+now binds the bosonic and fermionic applications to the same original category:
+rank-26 nondegeneracy, its rank-16 full fermion centralizer, non-splitting,
+the specified even-parity qutrit encoding and exact fusion-readout probabilities.
+The complete category/register replay passes, with joint rank 1689 across all
+12 pair-charge sectors. Repeated finite checks, adverse inputs, transported
+gauge, 72 focused tests and the common development gate pass. A portable package
+includes original inputs and frozen source; finite checks and 21 tests also pass
+after extraction. Preparation and final readout remain explicit operational
+assumptions; no efficient compiler or microscopic control is certified.
+The instructions-only package revision fixes required Julia configuration;
+its extracted setup and full original parent admission pass, with all scientific
+inputs, frozen source and original results preserved byte for byte.
+
+The [other-UMTC receiving](docs/reports/braid-capability-generality-2026-11-09.md)
+adds ordinary complete-N/F/R admission, exact basis/field transport and structural
+global rules. It repairs odd-conductor spectra and matrix-valued transparency
+using the maintained exact algebraic backend. Fibonacci and a verified
+Fibonacci subcategory of A1 level 3 support the stated universal encoding;
+pointed examples have no braiding-only fusion-space qubit. Ising and A1 level 4
+retain fixed-space finite-image conclusions, while the genuine-multiplicity A2
+example retains unresolved universality. These outcomes do not constitute a
+general decision procedure for all UMTCs.
+The PR #692 correction carries explicit environments and deadlines through
+transparency and keeps operational failures unresolved. It also preserves
+foreground job ownership through native arithmetic, both verification entrypoints
+and optional Julia image resolution. All 125 affected tests and the process-owner
+regression driver pass, including twelve real external-stop controls and complete
+Fibonacci admission under both ownership choices without ambient Julia settings.
+This cooperative caller correction leaves #519's wider containment scope open.
+
+The bounded [evidence-sufficiency correction](docs/reports/fullchain-evidence-sufficiency-2026-11-05.txt)
+under [#644](https://github.com/TanTsiChen/autoTQFT/issues/644) is implemented and
+qualified at one retained H47 checkpoint, pending independent re-review and main
+adoption. With the same original reports, current main selects geometry growth;
+the correction completes the answered fixed-size question while preserving the
+candidate and treating growth as a separate, unselected investigation. All 66
+focused controls passed. The follow-up repair connects ordinary Host comparisons
+to the same guidance as structured comparisons: 10 affected controls and the
+127-test full-chain gate pass, and a native ordinary comparison receives the
+original numerical delivery and completes the scoped report. Numerical input is
+replayed and feedback is scripted in that qualification; no new solve ran.
+This corrects the earlier growth-selection acceptance judgment and the missed
+comparison entrypoint; it does not establish general stopping
+accuracy, a phase verdict or search-throughput improvement. H47 growth remains
+closed, with no replacement larger-size study selected.
 
 The optional [category-property supplement](docs/design/categorical-refinement-profiles.md#current-optional-property-supplement)
 is independently reviewed and merged through #542 at `77d094e65`, closing #537.
@@ -456,6 +515,28 @@ the corrected source, numerical co-review, controller deployment and useful
 actual adoption remain open.
 These controls do not establish improved scientific yield or close #626.
 
+The [original-inquiry owner receiving increment](docs/reports/fullchain-owner-receiving-2026-11-07.txt)
+under #670 retains selected returns in the protected Program and optionally
+queues attention in the existing native owner. The repaired dispatch publishes
+without assuming external host authority; the selected native adapter notifies
+using its operator-pinned command. Review of `c3192f9ca` reproduced one further
+regression: Program's publication marker incorrectly skipped first receiving in
+a later-selected Search entry. A saved failure could launch another Worker;
+a saved delivery could remain unnotified. The correction uses the entry's
+existing outcome to distinguish initial receiving from an explicitly selected
+retry. Initial receiving reuses the original receipt and any matching notice's
+token, send and acknowledgement state. Recovery of a failed receiving write also
+precedes Host entry. Existing stale-result, ownership, notification-uncertainty
+and completed-Search protections remain covered. Seven added regression methods
+expose fifteen failing subcases on the complete prior source.
+All 145 affected controls, 16 installed-native controls and the 177-test
+full-chain gate pass after repair; these selections overlap. Native runtime and
+queueing are real, with scripted model/role responses. They establish the tested
+receiving behavior, not scientific decision quality. Earlier `23558fc6f` was
+configured for one research owner but did not qualify production receiving;
+that trial does not qualify the current repair. Independent review of this repair
+and useful scientific adoption remain open, so these checks do not close #670.
+
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in
 the protected Program. A candidate stop returns responsibility to the owner;
@@ -535,6 +616,36 @@ the existing export boundary. Retained H03/H08/H18/H24/H37 controls preserve
 original evidence and frozen task context, with one description shared by the
 report view and successor task. Independent publication review and deliberate
 scientific adoption under #627/#553 remain separate from these scripted checks.
+
+The [task handoff increment](docs/reports/fullchain-task-handoffs-2026-11-08.txt)
+under [#678](https://github.com/TanTsiChen/autoTQFT/issues/678), based on #677,
+receives one original ordinary-file inquiry into the existing catalogue and
+selects frozen scientific handoffs with a receiving purpose for another task.
+The repaired adapter checks Program/Host inquiry association, preserves pending
+question roots through acceptance and keeps ambiguous or unencodable JSON views
+as original text. Receipt-only cold receiving checks attachments without
+retaining every payload. Ordinary floating-point observations require no exact
+decimal conversion. All 244 affected tests, six additional public consumer
+controls, four native recovery controls and a retained-inquiry read pass.
+The [structured-data audit](docs/reports/structured-research-data-audit-2026-11-08.txt)
+records the wider type boundaries and a separate DSH numeric-input restriction.
+Repaired-head independent review and actual native-owner task/launcher adoption
+remain open.
+Background research remains user-paused; this delivery restarts no inquiry.
+
+The [receiving simplification](docs/reports/fullchain-receiving-simplification-2026-11-08.txt)
+addresses [#682](https://github.com/TanTsiChen/autoTQFT/issues/682),
+[#683](https://github.com/TanTsiChen/autoTQFT/issues/683) and
+[#684](https://github.com/TanTsiChen/autoTQFT/issues/684) on that source.
+Selected exports read relevant records and contributing import coverage;
+same-operation receiving reuses checked materials. Optional descriptive fields
+and producer qualification pledges no longer control receipt acceptance.
+Original evidence and inquiry association remain checked. All 411 affected
+tests, four installed-native receiving controls, retained-inquiry receiving,
+TypeScript build and the common/full-chain gate pass. Independent review and
+integration remain open.
+Numerical archive sidecars (#685) and DSH floating-input classification (#686)
+are separate owner handoffs; their implementations are unchanged here.
 
 Independently reviewed numerical guidance/performance PRs #525, #527 and #529
 are merged. The combined tree passes 65 focused native MPS, Hamiltonian and
@@ -1314,8 +1425,9 @@ remain broader; the evaluator's acceptance subset is not a runtime checklist.
 | --- | --- |
 | Physical input and constraints | The [local-constraint receiving](docs/reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout) closes #257/#270 at their finite contract/ED scope. Prepared input and exact small-spectrum checks do not establish a phase or arbitrary large constrained-MPS support. |
 | ED action and state quality | Symmetry-reduced actions and standard eigensolvers retain separate precision, returned-count and coverage diagnostics. The [matched large-action comparison](https://github.com/TanTsiChen/autoTQFT/issues/503#issuecomment-6383822278) closes #503: the same returned vector/energy and independently checked residual accompany a 39.1% whole-command time reduction. Both commands returned 1/4 requested states; this is not complete four-state coverage or a universal performance ratio. |
-| Repeated local ED interactions | The [candidate local-support fusion](docs/reports/numerical-local-support-action-2026-11-03.txt) passes complete small controls and seven frozen compute-site comparisons. Existing SciPy/momentum composition is sufficient; the improvement is action cost. Independent review and autonomous method-choice qualification remain open under #632. |
+| Repeated local ED interactions | The [candidate local-support fusion](docs/reports/numerical-local-support-action-2026-11-03.txt) is merged through independently reviewed #636. Seven compute-site comparisons and [three actual numerical-role controls](https://github.com/TanTsiChen/autoTQFT/issues/632#issuecomment-6615902562) qualify action cost, coverage choices, reuse and scoped stopping. Existing SciPy/momentum composition is sufficient; no common prompt defect was reproduced. #632 retains full-chain receiving, not another numerical rerun. |
 | Finite-DMRG preparation | [#155's positive interacting-fermion qualification](https://github.com/TanTsiChen/autoTQFT/issues/155#issuecomment-6378317446) includes product-origin native preparation, independent matched ED and measurements, with distinct transfer controls. It does not reproduce every reference geometry or qualify all larger manifolds. Merged #525 supplies native entangled-block preparation guidance; #527 preserves a complex variational MPS space even for a real MPO. Neither delivery alone qualifies a new large state. |
+| Selected MPS state-quality matrix elements | The [H36/H47 review and selected-product qualification](docs/reports/numerical-selected-products-2026-11-04.txt) adds an optional exact shared-environment contraction with matching resource estimates. Small independent references, two interacting-model cost controls and a retained H36 comparison pass: 260.3 to 49.3 seconds for the same sixteen elements, maximum difference 5.7e-14, with higher memory accounted for. Actual role adoption remains separate. Selected residual components are not full residuals or state-acceptance gates. #622 still owns unresolved preparation and effort choices. |
 | Physical regions and independent entropy | [#150](https://github.com/TanTsiChen/autoTQFT/issues/150#issuecomment-6378371566) and [#152](https://github.com/TanTsiChen/autoTQFT/issues/152#issuecomment-6377823050) are closed after actual region, measurement and consumer receiving. Disk subtraction, annular factors, ordinary EE, ES and S-derived dimensions remain distinct; accurate finite entropy combinations need not be bulk TEE. |
 | MES/S and retained-state analysis | Existing ED/native-MPS operations and the [fixed-cut S1 consumer](https://github.com/TanTsiChen/autoTQFT/issues/428#issuecomment-6332743056) are qualified at their tested scopes. Difficult non-Abelian cases still expose search-domain/cut sensitivity. The [207 fixed-state comparison](https://github.com/TanTsiChen/autoTQFT/issues/464#issuecomment-6377627994) distinguishes a method choice from state error; it is developer-directed evidence, not autonomous method-selection acceptance or proof of a better phase match. |
 | Finite physical T | [#293](https://github.com/TanTsiChen/autoTQFT/issues/293#issuecomment-6378776441) is closed after a positive finite Dehn-path study and actual target-aware receiving. The final seventeen-input package separately receives applicable conditional relative-spin evidence for 102/209. Vacuum, attachment, orientation and framing alternatives and #442's correspondence limits remain; neither receiving establishes universal T applicability. |

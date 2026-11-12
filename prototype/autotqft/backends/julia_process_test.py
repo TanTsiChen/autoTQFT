@@ -188,9 +188,8 @@ def check_exit_diagnostics():
                 'category worker failed: '+BACKEND.process_failure_detail(returncode,observed.stderr))):
             unavailable(lambda: CATEGORY.verify_record(b"{}", braided=False))
         with patch.object(BACKEND, "resolve_configured_julia_process"), \
-                patch.object(BACKEND, "stream_resolved_julia_process",
-                    return_value=BACKEND.JuliaProcessExit(returncode, 1, 0)):
-            unavailable(lambda: PRODUCTS._native_products.__wrapped__(b"[]"), captured=False)
+                patch.object(BACKEND, "capture_process", return_value=observed):
+            unavailable(lambda: PRODUCTS._native_products(b"[]", environment=environment))
     print("EXACT_EXIT_DIAGNOSTICS_PASS", flush=True)
 
 
@@ -460,9 +459,11 @@ def main():
         assert calls[0][0] == [
             "sh", str(resolver), str(project), str(root)]
         assert calls[0][1]["deadline"] is None
+        assert calls[0][1]["new_session"] is True
         with patch.object(BACKEND, "capture_process", side_effect=agreeing_run):
-            BACKEND.configured_julia_command(environment, "driver.jl", repo=root, deadline=123)
+            BACKEND.configured_julia_command(environment, "driver.jl", repo=root, deadline=123,new_session=False)
         assert calls[-1][1]["deadline"] == 123
+        assert calls[-1][1]["new_session"] is False
         for failure in (TimeoutError("exhausted"), subprocess.TimeoutExpired("resolver", 0.1)):
             with patch.object(BACKEND, "capture_process", side_effect=failure):
                 try:
@@ -498,25 +499,26 @@ def main():
 
         if os.name == "posix":
             resolver.write_text('"$JULIA_BIN" -c "import time; time.sleep(5)" &\necho $!\nwait\n')
-            began = time.monotonic()
-            try:
-                BACKEND.configured_julia_command(dict(environment, JULIA_BIN=sys.executable),
-                    "driver.jl", repo=root, deadline=began + 0.15)
-            except subprocess.TimeoutExpired as exc:
-                descendant = int(exc.output.strip())
-            else:
-                raise AssertionError("stalled resolver escaped its deadline")
-            assert time.monotonic() - began < 2
-            # A terminated child may briefly be a zombie awaiting OS reaping,
-            # but it must not keep running after its resolver has timed out.
-            for _ in range(50):
-                status = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="],
-                    capture_output=True, text=True, check=False).stdout.strip()
-                if not status or status.startswith("Z"):
-                    break
-                time.sleep(0.01)
-            else:
-                raise AssertionError("resolver left its Julia child running")
+            for new_session in (True,False):
+                began = time.monotonic()
+                try:
+                    BACKEND.configured_julia_command(dict(environment, JULIA_BIN=sys.executable),
+                        "driver.jl", repo=root, deadline=began + 0.15,new_session=new_session)
+                except subprocess.TimeoutExpired as exc:
+                    descendant = int(exc.output.strip())
+                else:
+                    raise AssertionError("stalled resolver escaped its deadline")
+                assert time.monotonic() - began < 2
+                # A terminated child may briefly be a zombie awaiting OS reaping,
+                # but it must not keep running after its resolver has timed out.
+                for _ in range(50):
+                    status = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="],
+                        capture_output=True, text=True, check=False).stdout.strip()
+                    if not status or status.startswith("Z"):
+                        break
+                    time.sleep(0.01)
+                else:
+                    raise AssertionError("resolver left its Julia child running")
 
         original_popen = BACKEND.subprocess.Popen
         process_calls = []

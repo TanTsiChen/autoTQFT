@@ -37,6 +37,65 @@ def signature(state):
 
 
 class LocalVariance(unittest.TestCase):
+    def test_selected_products_match_independent_matrices_in_order_and_norm(self):
+        rng = np.random.default_rng(410)
+        for family in ('hardcore_boson', 'spinless_fermion'):
+            physical = interpret(chain(family, 5))
+            model, _ = hamiltonian.mpo(physical, charges=[[0, 1]]*5, return_terms=True)
+            sites, mpo = model.H_MPO.sites, model.H_MPO
+            for site in sites:
+                site.add_op('probeN', np.diag([0., 1.]), permute_dense=False)
+                site.add_op('probeC', np.array([[0., 1.], [0., 0.]]),
+                            need_JW=family == 'spinless_fermion', permute_dense=False)
+            full = reference(physical)
+            ray = rng.normal(size=32)+1j*rng.normal(size=32)
+            ray[[i.bit_count() != 2 for i in range(32)]] = 0
+            ray /= np.linalg.norm(ray)
+            for charge in (1, 2):
+                other = rng.normal(size=32)+1j*rng.normal(size=32)
+                other[[i.bit_count() != charge for i in range(32)]] = 0
+                other *= (1.3-.4j)/np.linalg.norm(other)
+                ket, bra = native_ray(.7j*ray, sites, [2]), native_ray(other, sites, [charge])
+                products = [[], [('probeN', 0)], [('probeN', 0), ('probeN', 3)],
+                            [('probeC', 1)], [('probeN', 0)]]
+                if family == 'spinless_fermion':
+                    products[3].insert(0, ('JW', 0))
+                strengths = np.array([1., .3j, -.7, 1., -.2j], np.complex128)
+                terms = TermList(products, strengths)
+                before = [signature(state) for state in (bra, ket)]
+                for shift in (0., .37):
+                    events = []
+                    result = mps_moments.product_matrix_elements(
+                        bra, mpo, ket, terms, shift=shift, observer=events.append)
+                    expected = []
+                    for product, coefficient in terms:
+                        factors = {i: sites[i].get_op(name).to_ndarray() for name, i in product}
+                        operator = np.array([[1.]])
+                        for i in range(5):
+                            operator = np.kron(operator, factors.get(i, np.eye(2)))
+                        expected.append(coefficient*np.vdot(
+                            other, operator @ ((full-shift*np.eye(32)) @ (.7j*ray))))
+                    np.testing.assert_allclose(result['matrix_elements'], expected, atol=3e-13, rtol=0)
+                    self.assertEqual(result['term_count'], len(terms.terms))
+                    returned = [e for e in events if e['phase'].endswith('_term_return')]
+                    self.assertEqual(returned[-1]['completed'], len(terms.terms))
+                    self.assertEqual(result['observer_failures'], 0)
+                self.assertEqual([signature(state) for state in (bra, ket)], before)
+
+    def test_selected_components_can_miss_the_whole_residual(self):
+        from tenpy.networks.site import SpinHalfSite
+        sites = [SpinHalfSite(conserve=None) for _ in range(2)]
+        terms = TermList([[('Sx', 0)]], [2.])
+        mpo = MPOGraph.from_term_list(terms, sites, 'finite', unit_cell_width=1).build_MPO()
+        state = MPS.from_product_state(sites, ['up', 'up'], dtype=np.float64, unit_cell_width=1)
+        insertions = TermList([[('Sz', 0)], [('Sx', 0)]])
+        values = mps_moments.product_matrix_elements(state, mpo, state, insertions)['matrix_elements']
+        self.assertLess(abs(values[0]), 1e-14)
+        self.assertAlmostEqual(values[1].real, .5, delta=1e-14)
+        # An unmeasured direction carries the residual even when the first
+        # selected component is exactly zero. A component is not a full norm.
+        self.assertAlmostEqual(mpo.variance(state), 1., delta=1e-14)
+
     def test_native_ritz_residuals_allow_an_exact_ray_and_energy_shifts(self):
         from tenpy.networks.site import BosonSite
 
@@ -129,6 +188,10 @@ class LocalVariance(unittest.TestCase):
                 try:
                     if kind == 'variance':
                         return mps_moments.variance(states[0], model.H_MPO, terms, observer=observe)
+                    if kind == 'product_matrix_elements':
+                        return mps_moments.product_matrix_elements(
+                            states[0], model.H_MPO, states[1], terms,
+                            shift=-1., observer=observe)
                     return mps_moments.second_moment(states[0], model.H_MPO, states[1], terms,
                                                      shift=-1., observer=observe)
                 except RuntimeError as error:
@@ -141,7 +204,7 @@ class LocalVariance(unittest.TestCase):
         gc.disable()  # Require return/unwind to release buffers, not a GC trigger.
         try:
             with patch.object(MPOEnvironment, '__init__', track):
-                for kind in ('variance', 'second_moment'):
+                for kind in ('variance', 'second_moment', 'product_matrix_elements'):
                     for failed in (False, True):
                         for call in range(3):
                             with self.subTest(kind=kind, failed=failed, call=call):

@@ -3407,11 +3407,55 @@ Paths resolve from the calling directory. Keep operational paths in this local
 manifest, not in source labels. A `lattice_run` entry instead names an original
 Worker run root and a stable research-source label; its owning reader checks
 committed outputs, including failures and unselected revisions. A `document`
-entry selects `path`, `source`, `resource`, `record_kind`, `title`, `scope` and
-`authority`, with optional `relations` and `statements`. File entries can require
+entry selects `path`, `source`, `resource`, `record_kind` and `title`, with optional
+descriptive `scope`/`authority`, `relations` and `statements`. Do not supply
+placeholder scope or qualification text merely to index a report. File entries can require
 an exact `binding` containing `sha256` and `byte_count`. A `snapshot` entry
 reopens an earlier export. Other producers use the common `record`/`ingest`
 interfaces without adding model-specific tables or acceptance rules.
+
+For one ordinary-file numerical inquiry, an `inquiry` source selects `program`
+(the existing Program directory), `request` and a stable `source` label.
+`research_catalogue.inquiry_records(program, request, source=...)` is the same
+Python receiving operation. `Program.read_episode_reports` resolves the original
+request and checks its registered episode against the retained Host investment
+and selected owner inputs before reading role receipts. A shared directory or
+matching physical inputs does not establish that association. Its frozen
+physical inputs, question, committed numerical/comparison reports and owner
+decisions produce existing model/research/evidence/assessment records. Only
+declared report attachments are read. Conversations, scratch, unrelated peers
+and input catalogues are not imported. Numerical assertions and comparison
+interpretations remain producer statements; no phase, target match or novelty
+status is inferred from their text. Ambiguous JSON (including nested duplicate
+keys) remains complete original text instead of silently losing assertions.
+Missing reports are listed in coverage.
+
+This read does not dispatch, acknowledge, renew or stop an inquiry. Run indexing
+after a useful original delivery or decision, independently of its publication.
+If indexing is unavailable, retain the original and retry that import; do not
+repeat research or make an optional DB a receiving prerequisite. Damaged selected
+originals stop that import with their error, leaving earlier committed records
+intact. `research_host.read_investment` supplies the shared read-only association
+check; it creates no missing binding and requires no active investment. The
+public `research_host.read_file_report` checks a receipt and its selected bytes;
+Program supplies inquiry association when indexing, while standalone original
+documents remain readable without adopting them as a new inquiry's results.
+Its `materialize=False` option validates one original at a time without retaining
+all payloads; Host uses this option for receipt-only cold receiving. Catalogue
+imports explicitly retain the selected contents they need. Both paths check
+every selected file, without adding an attachment-size limit.
+To hand over an inquiry with its received reports and owner dispositions,
+select its research question record (`origin.resource = episode.json#question`)
+as the export root, with `--related answers concerns corrects`. Selecting only
+a report does not implicitly include every later owner decision. These explicit
+relations receive the inquiry context without traversing all other studies of
+the same physical model. Retained but not yet Host-received native deliveries
+remain with their original caller; this import does not enter recovery for them.
+Accepting an already indexed pending request preserves that question root, so
+the same explicit export receives its later reports and decisions. Parsed
+numerical descriptions keep ordinary floating-point semantics; import does not
+require exact decimal arithmetic. An unencodable optional JSON view falls back
+to the original UTF-8 report text.
 
 ```sh
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -m autotqft.realization.research_catalogue \
@@ -3430,6 +3474,11 @@ use the latter as `--offset` to read remaining matches. Export refuses an
 existing destination. Repeat `--record ID` to export selected records and their
 declared dependency closure; omission exports the complete indexed selection.
 Coverage describes supplied sources, not all literature or all project history.
+For a selected export it contains the original imports contributing to the
+selected records and dependencies; a shared import keeps its original omissions.
+A live query page carries coverage for that page's records. Use a full export
+when inspecting whole-catalogue coverage, rather than expecting it on every
+small query or handoff. Selected export does not decode unrelated record bodies.
 
 To receive new descriptions starting from an older subject, select its exact
 record ID and the relevant incoming relation names. Subject statements are also
@@ -3540,7 +3589,10 @@ such a command, use `verify_record(..., new_session=False)` or
 `CategoryVerificationSession(new_session=False)`; direct `verify` already
 offers `native_new_session=False`. Independent calls keep their own group by
 default. The raw-input and structured category CLIs already select the shared
-group for their verification stage. File/network confinement alone does not prevent arbitrary programs
+group for their verification stage. The ordinary `category_braid.verify` and
+joined `centre_braid.verify` APIs also expose `native_new_session=False`; their
+CLIs select it, and coefficient constructors retain the foreground group by
+default. File/network confinement alone does not prevent arbitrary programs
 from detaching a process session; general C ownership of those descendants is
 tracked separately in [#519](https://github.com/TanTsiChen/autoTQFT/issues/519).
 When preparing or changing this host configuration, check the selected native
@@ -3964,6 +4016,79 @@ not measure computation or establish an adequate research allocation.
 
 #### External investment control
 
+The external consumption owner's task can be prepared with
+`autotqft.realization.research_scope`. Select **one** scientific brief, or one
+already prepared lattice task supplying both its brief and its bound target.
+Select older tasks and literature separately as references. The shared prompt
+builder supplies operating guidance; do not append a copied campaign acceptance
+file as a second active scientific instruction. This prepares input for the
+existing owner host, not a new agent, permission or investment policy.
+
+```python
+from autotqft.realization import research_scope
+
+owner_input = research_scope.prepare(
+    work / "owner-input", brief=work / "scientific-question.txt",
+    references=[work / "selected-prior-result.txt"],
+    handoffs=[{
+        "catalogue": work / "selected-research.json",
+        "purpose": "Assess whether the selected finite result applies to this question.",
+    }],
+)
+# For category-bound research, use lattice_task=prepared_lattice_task instead
+# of brief=. Its existing category and interpretation remain the selection.
+owner_prompt = research_scope.read(owner_input.root).prompt()
+# Pass owner_prompt to the configured native owner's existing launch/resume
+# entry. Keep account, runtime and process ownership in that local launcher.
+
+request = program.request(
+    "numerical-episode", prepared_episode,
+    purpose="Investigate the explicitly selected finite physical question.",
+    owner_task=owner_input.root,
+)
+# The usual explicit Program.accept(...) still selects this inquiry.
+```
+
+The equivalent preparation and prompt CLI is
+`python -m autotqft.realization.research_scope --help`. Re-entry uses the same
+prepared owner input. A new operator brief produces a new selection; it does
+not overwrite previous packets. `program.owner_input(request_id)` reads the
+canonical original's selection, including when a later alias or different
+current task exists. Existing requests without this optional selection retain
+their original behavior. Do not attach new context to an already admitted
+episode by editing its input or investment record.
+
+Program retains the selection with the original request. Host preserves it in
+the existing investment binding for direct cold re-entry, and supplies its
+scientific objective to ordinary-file comparison, including separate remote
+comparison. It is checked text in the comparison prompt, not a grant to the
+owner's filesystem. Blind NUM receives neither that objective nor the owner's
+selected historical instructions. Explicitly bound target inputs must agree with the original lattice
+task/episode before scientific entry; ordinary research needs no category
+archive. The comparison still reads its original numerical evidence and
+separately supplied interpretation; owner prose is not a category certificate.
+Prepared bindings establish selection integrity, not semantic agreement of
+arbitrary prose, novelty, feasibility or a physical verdict.
+
+`handoffs` is optional. Each entry selects an existing frozen catalogue snapshot
+and a receiving purpose; it does not select another native conversation. Use
+the database export's explicit roots/relations for the relevant products and
+corrections. Their source task/role, applicability and limitations remain in
+the records; this prepared owner task is the recipient. The CLI accepts
+`--handoff PURPOSE SNAPSHOT` repeatedly. It exposes selected locations and
+purposes to the owner without eagerly placing every record in the prompt.
+It grants nothing to NUM or comparison. A target-aware Worker receives a chosen
+snapshot through the existing `research_catalogue.task_resource` path. Actual
+consumer use and native-owner task isolation follow the
+[task/handoff contract](design/lattice-research-database.md#task-conversations-and-scientific-handoffs)
+and remain distinct from preparation and indexing.
+
+The [scope-preparation qualification](reports/fullchain-owner-scope-2026-11-08.txt)
+states the composed tests and adoption limits. Existing campaign launchers must
+adopt this shared preparation at a new or safe entry; adding an unused prepared
+packet does not migrate their instructions. Frozen tasks and pending scientific
+work are not rewritten by that adoption.
+
 `autotqft.realization.research_investment` is the consumption owner's entry for
 one explicitly controlled program. A request is pending until that owner
 accepts its question, purpose, physical conditions, method freedom and return
@@ -4072,6 +4197,201 @@ research is not hot-edited, restarted or rerun for this acceptance. The
 [implementation report](reports/fullchain-external-investment-2026-11-03.txt)
 separates control tests and historical-record replay from actual adoption.
 
+#### Original inquiry owner receiving
+
+Select a receiver on the existing protected Program before entering new work.
+Both `Program.dispatch(...)` and the trusted dispatch CLI publish substantive
+original returns through this shared boundary. Construction/check products,
+category-bound episode feedback and ordinary physical comparison returns use
+the same path. Internal role transitions and quiet pending work do not notify
+the outer owner. The caller still follows original jobs through the existing
+Host. Publication does not require native session-storage access. Notification
+is an external-host responsibility; it does not observe remote jobs again.
+
+```sh
+# Explicit human receiving:
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  configure-receiving --human
+# Alternatively, select a local JSON argv file for the existing owner host:
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  configure-receiving --command-json "$receiver_argv_file"
+python -m autotqft.realization.research_investment --root "$control_dir" returns
+python -m autotqft.realization.research_investment --root "$control_dir" \
+  received "$request_id" --token "$return_token"
+```
+
+The command file contains a nonempty JSON array of executable/argument strings.
+Program appends one attention-text argument; no shell interprets it. A locally
+selected native CLI supporting `queue` can use
+`["codex", "queue", "--thread", "original-thread-id", "--message"]`.
+Use the existing owner's configured executable/account environment. Do not add
+`--resume` or launch a second owner: the selected native host owns idle/active
+turn handling. Its successful queue command establishes only notification, not
+reading the scientific evidence. A stopped host still needs its existing
+process/account recovery; a queued message does not establish live receiving.
+Qualification is specific to the installed native host and must be repeated if
+its supported queue semantics change.
+
+The pending view exposes the original return and its token. Read the referenced
+scientific or operational originals, then acknowledge that exact current token.
+An alias associated with the same original does not create a second obligation.
+Superseded returns remain historical; an old token cannot acknowledge a new
+return. Acknowledgement does not dispose or renew investment. The owner still
+records its scientific decision through Program and separately enters any newly
+accepted inquiry. Withdrawn investment preserves original receiving.
+After an explicit Search reselection, another identical failure has a new token
+in both Search and Program. Without reselection, cold reads of the acknowledged
+result remain coalesced. Quiet progress followed by the same failure also creates
+a new return, including for a Program without Search; quiet observations do not
+notify, and consecutive quiet polls do not grow the notification history.
+
+`returned_at` records the caller-return publication, not remote compute
+completion. `attempted_at`, `notified_at` and `received_at` distinguish notification
+attempt, successful command and explicit owner acknowledgement. Original Host/C
+records remain the completion clock; Program decision/entry records remain
+separate. Native turn completion is not acknowledgement. Human receiving leaves
+an explicit pending obligation without pretending an unattended decision occurred.
+
+The command selection is retained with each return; reconfiguration affects
+future returns and does not silently redirect a pending original. A failed or
+interrupted notification retains the product and visible pending state. The
+attempt is committed before invoking the command. Ordinary re-entry does not
+blindly repeat an uncertain notification or scientific calculation. Inspect the
+original native queue/context before explicitly using `notify-returns --retry`.
+`notify-returns` without `--retry` sends only previously unattempted notifications.
+Neither command performs inference itself or grants new scientific work.
+
+Ordinary `dispatch` and `returned` calls only publish. An explicitly trusted,
+unconfined caller may call `notify_returns()` separately or select
+`notify_owner=True` on dispatch. Do not enable that option inside a research
+sandbox or grant native account/session storage to make it work. The existing
+external native adapter can drain one selected Program without model polling:
+
+```sh
+python integrations/codex/inference_wait.py \
+  --upstream "$AUTOTQFT_INFERENCE_BASE_URL" \
+  --receiving-root "$control_dir" \
+  --receiving-command-json "$receiver_argv_file" \
+  -- codex resume "$original_thread_id"
+```
+
+Keep the operator-selected command file, executable and any script operands
+outside the research workspace's writable grants. The adapter reads the argv
+once before starting the native host and only executes matching retained
+receivers. Changing Program data cannot select another external command or
+destination. A mismatch remains visible without an execution attempt.
+Command pinning alone is not database confinement. The native adapter opens no
+Program database externally: its persistent file-confined child performs all
+Program reads and updates, while the parent only invokes the fixed command.
+The child reuses `autotqft.execution.files.FileGrants`, also used by the file
+owner, with no execution pool or job submission. The documented script launch
+requires only the configured `prototype` package path, including from another
+working directory with absolute source/package paths. It requires the qualified
+local file backend (macOS sandbox or Linux bubblewrap), the selected Python environment and trusted source outside
+the writable Program root. A missing backend remains unavailable; it never
+falls back to unrestricted database access. Root/database replacement or a
+database alias is refused. Filesystem confinement covers substitutions after
+identity checks, SQLite sidecars, and writes after the notification command.
+Restoring the original restores access; an attempted notification without a
+retained receipt remains uncertain and is not automatically sent again.
+Direct `notify_returns(...)` remains an explicitly trusted operator API; its
+`expected_command` argument alone does not make mutable paths safe to access
+with broader filesystem authority.
+The optional native drain checks only this Program once per second, stops with
+the host, and preserves uncertain attempts. Its control-pipe reader runs while
+idle and during notification; EOF terminates the helper even after parent-only
+SIGKILL. Its confinement launcher no longer detaches from the owner's process
+group; backend namespace isolation remains unchanged. An in-flight attempt whose
+acknowledgement is lost remains uncertain.
+A selected, non-completed Search position and its Program return commit together.
+Notification requires their matching durable position;
+availability of a process lock alone is insufficient. The notifier treats
+request identifiers as data, never paths, and opens its lock relative to the
+selected Program without following directory or lock-file symlinks.
+It neither scans peers nor drives scientific decisions or review timers.
+
+Program serializes each original Host observation through this publication;
+another caller receives `host_active` while it is in progress. Explicit adoption
+through `returned` uses that same original lock and the saved-observation checks
+below; lock acquisition alone does not establish observation freshness. Different originals may
+still proceed concurrently. Before publication, Program retains the observed
+return in `return-receiving/<original>/return.json`: a small operational receipt
+with evidence locators, not a second scientific workspace. Publication commits
+the receipt ID, selected Search position and optional notification record in one
+transaction. A retained unpublished receipt takes precedence over Host entry:
+`run`/`advance` republishes it when storage recovers, without calling Host, even
+when it is a failure with no product. A committed receipt cannot consume a later
+explicit retry, including after a lost caller reply. If the original was first
+selected into Search after that receipt was published, the new entry has not yet
+received it. `Search.record` / `Program.returned` and original re-entry through
+`run` / `advance` / `dispatch` first commit this selected receiving without
+entering Host or launching a Worker. A failed receiving write retries the same
+receipt. This distinction uses the entry's existing outcome: it is empty for
+first receiving and retained across an explicit retry selection.
+
+First receiving shares the token of an existing matching Program notice and
+preserves its sent, acknowledged or uncertain state. It does not send that notice
+again. The Search review still needs its separate owner decision; acknowledging
+a Program notice does not select further work. If receiving was configured only
+after the original return and no notification record exists, explicit first
+adoption creates that record with the selected command. Without notification
+configuration, the result is received into Search alone. A completed Search stays
+closed, and quiet progress remains quiet. Host's scientific context
+and original results remain authoritative for actual research re-entry.
+The returned `owner_receiving_error` describes publication or notification failure
+separately from the retained scientific outcome; `advance` retains these diagnostics by
+original in `owner_receiving_errors` while progressing other selected entries.
+Repeated cold receiving does not reopen
+an acknowledged Search return merely because a successful launch code is absent.
+For an unstarted original, the return contains its work disposition and decision
+evidence. Mutable related-request and alias-association context remains available
+through `inspect`; it is not a new return and cannot reopen a completed Search.
+A completed Search keeps its final position even if a later Program observation
+changes, such as an `ended` to `answered` annotation or an unavailable original
+artifact. Those later returns remain visible, notifiable and acknowledgeable
+through Program `returns` / `received`, without a new Search decision. Active,
+waiting and paused Searches continue to receive selected observations normally.
+
+Adopt the shared caller at a safe boundary; do not hot-edit frozen research.
+The trusted Python caller may use `Program.returned(request, saved_outcome)` to
+receive a saved original. Original/owner bindings are checked before any receipt
+replacement or pending publication. A matching current observation reuses its
+receipt, preserving publication and acknowledgement; it cannot consume a newly
+selected Search retry. A delayed different observation is refused without
+changing the current receipt, Search position or notification. `dispatch` returns
+`owner_receiving_receipt` with the observation ID; a contended dispatch returns
+`None` because it made no original observation, and adopting that busy reply does
+nothing. Legacy unstamped values may be adopted initially or when they match the
+current observation; a changed legacy value needs the explicit check below.
+
+For a genuinely new external observation or deliberate recovery of an older
+product, capture `checked = program.return_receipt(request)` **before** observing
+or reviewing that original. Then call
+`program.returned(request, outcome, expected_receipt=checked)`.
+`Search.record` accepts the same keyword. If another observation arrived during
+that work, receiving refuses the replacement: re-read the original and decide
+again. `None` means no prior receipt was observed and also participates in this
+check. This permits recovery of a valid old product and publication of genuinely
+new failures or pending progress; no status is permanently preferred. It grants
+no new calculation, renewal or successor. Do not mechanically read the latest
+ID only to force an unchecked saved value through this boundary, invent a result,
+or treat an intermediate role report as a whole-inquiry return.
+
+This entry separates Program's own top-level `owner_receiving_error` and
+`owner_receiving_receipt` before retention. The saved caller value remains unchanged;
+nested evidence and other outcome fields retain their meaning. Identity comparison uses the same
+separation for earlier saved observations, preserving their acknowledgement and
+uncertain notification attempt rather than creating a new token. Sending that
+uncertain notice again still requires explicit `notify-returns --retry`.
+An old caller does not acquire this integration merely because its Program has
+been configured. Preserve its job/context/allocation identities and qualify the
+actual owner command on the selected source. Unconfigured programs retain their
+existing behavior. This API/state is outside scientific-role grants.
+
+The [qualification report](reports/fullchain-owner-receiving-2026-11-07.txt)
+separates composed controls, native queue controls and actual scientific adoption.
+It does not infer scientific yield from successful notification or test counts.
+
 #### Continuing-search receiving
 
 For an explicitly continuing assignment, the trusted consumption owner can add
@@ -4169,7 +4489,9 @@ path. This neither renews investment nor discards retry/allocation history.
 Candidate failure, `stop`, delivery,
 allocation expiry and an operator model's final answer never imply completion.
 An expired result retains its original episode and retry context. The lifecycle
-does not select new science, wake a native model session or prove search yield.
+does not select new science or prove search yield. Native owner attention, when
+selected, uses the shared [Program receiving boundary](#original-inquiry-owner-receiving)
+after Search has recorded the returned position; Search does not own native turns.
 The owner must consume pending decisions and execute useful selections; integration
 qualification needs actual follow-through, not just an active client or written
 suggestion. Adopt at a new accepted boundary without editing frozen studies.
@@ -4957,6 +5279,35 @@ certificate replay remains at its mathematical owner; see
 [replayable witnesses](design/replayable-witnesses.md) for the original equations,
 coefficient field, nonzero premises and coverage obligations. Do not substitute
 an engine's exit status, a numerical fit or a finite sample for those checks.
+
+For exact braid-image and computational-capability checks, see the
+[selected rules and input conventions](design/exact-braid-capability.md#calling-the-tools).
+The optional `autotqft.search.braid_capability` CLI proposes witnesses;
+`autotqft.verification.braid_capability` independently replays them. The
+existing pinned Python requirements suffice. A `proved` local-density or
+finite-image claim is not a category-universality verdict. The current generic
+joint-control kernel also leaves reachability and register composition explicit.
+`autotqft.verification.encoded_braid` derives those controls and checks a fixed
+register criterion from N/F/R, rather than accepting compressed matrices. Its
+positive status is `proved_conditional` when only the finite coordinate window
+is supplied. `autotqft.verification.centre_braid` additionally checks original
+compact centre data, using the configured Julia runtime for complete parent NF
+and exact Python arithmetic for positive metrics, centre identities and
+coordinate transport. Only this joined check can yield `proved` for its declared
+encoding. Use an explicit finite-field prime/root and a fresh output file as
+documented in the design. Missing data and unsupported criteria cannot yield a
+universality verdict.
+
+For ordinary complete `spec@v3` N/F/R, the paired commands are
+`autotqft.search.category_braid` and `autotqft.verification.category_braid`.
+Both use the configured Julia exact environment. Supply a request listing
+`sectors` as `{"anyon": label, "total": label}` and an explicit positive
+`max_conductor`. An optional complete `gram` dictionary supplies vertex metrics;
+otherwise the identity is proposed and checked, never assumed. The proposer
+prints a `certificate` field to pass to the verifier. See the
+[complete-category interface](design/exact-braid-capability.md#ordinary-complete-category-input)
+for commands and the exact scope of the global sufficient rules. A missing
+metric or unsupported field remains unresolved, even for a named known UMTC.
 
 When Lean is the selected method, inspect propositions in a research project:
 

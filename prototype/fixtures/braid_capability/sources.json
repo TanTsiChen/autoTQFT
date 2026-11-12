@@ -1,0 +1,44 @@
+[
+  {
+    "file": "a1-level-1.json",
+    "source": "symmetry/a1_s1_levels_1_4_release_v1/members/level-0001/artifact.json",
+    "source_sha256": "300dd207100206d6f2a4d48153cdae93a1b3398e23567305a5740f9f936d8c60",
+    "selection": "complete original spec, no omitted coordinates"
+  },
+  {
+    "file": "a1-level-2.json",
+    "source": "symmetry/a1_s1_levels_1_4_release_v1/members/level-0002/artifact.json",
+    "source_sha256": "72dc5eadfb1c4cc243d5b0929dc470692980a945780d4ef7b78c7d8fc87fd628",
+    "selection": "complete original spec, no omitted coordinates"
+  },
+  {
+    "file": "a1-level-3.json",
+    "source": "symmetry/a1_s1_levels_1_4_release_v1/members/level-0003/artifact.json",
+    "source_sha256": "d71decb2706e58fa8cd4c1ed495f274bb828d0590f189c1b2d1535396a549a5c",
+    "selection": "complete original spec, no omitted coordinates"
+  },
+  {
+    "file": "a1-level-4.json",
+    "source": "symmetry/a1_s1_levels_1_4_release_v1/members/level-0004/artifact.json",
+    "source_sha256": "dad0d67f7f53ca9a534aab116aae4b7a330bf874270e2a15bd80750a6a91d17e",
+    "selection": "complete original spec, no omitted coordinates"
+  },
+  {
+    "file": "toric-code.json",
+    "source": "prototype/fixtures/original_category_archives.json",
+    "source_sha256": "be3175f3b9116a5294f08e5cd1e8221889c61a557f2d0ceac6cfe95fa78956df",
+    "selection": "pointed/SPEC.json, complete original data"
+  },
+  {
+    "file": "fibonacci.json",
+    "source": "prototype/fixtures/braided/fibonacci.json",
+    "source_sha256": "d323b0b79f32652877abd9bbe41c7504cc825f41716f549b6ee27c1458ec0001",
+    "selection": "exact conversion of retained expressions into spec@v3 algebraic literals"
+  },
+  {
+    "file": "a2-level5-neutral.json.xz",
+    "source": "WORK/theory-a2-algebra.z4DQsJ/positive-proof/aaf5e87a6e7eb4538d2b1e09ab82e66ded35e50bb3f0b5af1ae86a0f0047a3cf.bin",
+    "source_sha256": "aaf5e87a6e7eb4538d2b1e09ab82e66ded35e50bb3f0b5af1ae86a0f0047a3cf",
+    "selection": "all 9360 F and 148 R coordinates, no gauge or label change"
+  }
+]

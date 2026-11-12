@@ -1,0 +1,35 @@
+{
+  "states": [
+    "states/N8_ret2048.h5",
+    "states/N8_ind2048.h5"
+  ],
+  "norms": [
+    {
+      "real": 0.9999999999999992,
+      "imag": 5.788815732941386e-17
+    },
+    {
+      "real": 0.9999999999999971,
+      "imag": -7.290210517168546e-17
+    }
+  ],
+  "normalized_overlap": {
+    "real": 0.14896143219049818,
+    "imag": 0.9888429927711704
+  },
+  "overlap_magnitude": 0.9999999863164446,
+  "two_ray_projected_overlap": {
+    "real": 0.1489613650112994,
+    "imag": 0.9888425466792385
+  },
+  "overlap_minus_projected": {
+    "real": 6.71791987871817e-08,
+    "imag": 4.4609193183831053e-07
+  },
+  "outside_remainder_Cauchy_bound": 4.537562978104229e-07,
+  "preparation_Gram_eigenvalues": [
+    1.368355539987931e-08,
+    1.9999999863164446
+  ],
+  "scope": "Native full-MPS endpoint overlap and independently reconstructed low-space overlap. Near-identical preparations are not independent manifold directions. The Cauchy comparison is subject to measured numerical Gram/norm accuracy."
+}

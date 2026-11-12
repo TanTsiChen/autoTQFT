@@ -1,0 +1,2817 @@
+{
+  "label": "strip16",
+  "source": "measured_strip16.json",
+  "cut": {
+    "label": "strip16",
+    "region": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "normal": [
+      0,
+      1
+    ],
+    "width_fraction": {
+      "rational": [
+        1,
+        2
+      ]
+    },
+    "offset_fraction": {
+      "rational": [
+        -1,
+        12
+      ]
+    },
+    "cycle": [
+      1,
+      0
+    ],
+    "construction": "Exact continuum torus_band sampled at physical factors",
+    "complement": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "physical_factors": [
+      [
+        [
+          0,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        "b1"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        "b1"
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        "b0"
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        "b1"
+      ]
+    ],
+    "region_components": [
+      {
+        "factor_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "winding_basis": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "complement_components": [
+      {
+        "factor_indices": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "winding_basis": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "crossing_hopping_occurrences": {
+      "D1": [
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 0,
+          "destination": 25,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 2,
+          "destination": 27,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 4,
+          "destination": 29,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 6,
+          "destination": 31,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 16,
+          "destination": 9,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 18,
+          "destination": 11,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 20,
+          "destination": 13,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D1",
+          "direction": 2,
+          "source": 22,
+          "destination": 15,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        }
+      ],
+      "D2": [
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 0,
+          "destination": 24,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                -1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 1,
+          "destination": 25,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                0
+              ],
+              "b1"
+            ],
+            [
+              [
+                0,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 2,
+          "destination": 26,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                -1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 3,
+          "destination": 27,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                0
+              ],
+              "b1"
+            ],
+            [
+              [
+                1,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 4,
+          "destination": 28,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                -1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 5,
+          "destination": 29,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                0
+              ],
+              "b1"
+            ],
+            [
+              [
+                2,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 6,
+          "destination": 30,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                -1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 7,
+          "destination": 31,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                0
+              ],
+              "b1"
+            ],
+            [
+              [
+                3,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 8,
+          "destination": 22,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                2
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 9,
+          "destination": 23,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                1
+              ],
+              "b1"
+            ],
+            [
+              [
+                -1,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 10,
+          "destination": 16,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 11,
+          "destination": 17,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                1
+              ],
+              "b1"
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 12,
+          "destination": 18,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 13,
+          "destination": 19,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                1
+              ],
+              "b1"
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 14,
+          "destination": 20,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                2
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 15,
+          "destination": 21,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                1
+              ],
+              "b1"
+            ],
+            [
+              [
+                2,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 16,
+          "destination": 8,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 17,
+          "destination": 9,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                2
+              ],
+              "b1"
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 18,
+          "destination": 10,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 19,
+          "destination": 11,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                2
+              ],
+              "b1"
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 20,
+          "destination": 12,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 21,
+          "destination": 13,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                2
+              ],
+              "b1"
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 22,
+          "destination": 14,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                1
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 2,
+          "source": 23,
+          "destination": 15,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                2
+              ],
+              "b1"
+            ],
+            [
+              [
+                3,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 24,
+          "destination": 6,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                4
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 25,
+          "destination": 7,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                3
+              ],
+              "b1"
+            ],
+            [
+              [
+                -1,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 26,
+          "destination": 0,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 27,
+          "destination": 1,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                3
+              ],
+              "b1"
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 28,
+          "destination": 2,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                4
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 29,
+          "destination": 3,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                3
+              ],
+              "b1"
+            ],
+            [
+              [
+                1,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 30,
+          "destination": 4,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              "b0"
+            ]
+          ]
+        },
+        {
+          "kind": "D2",
+          "direction": 1,
+          "source": 31,
+          "destination": 5,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                3
+              ],
+              "b1"
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        }
+      ],
+      "D3": [
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 0,
+          "destination": 31,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 0,
+          "destination": 27,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 2,
+          "destination": 25,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 2,
+          "destination": 29,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 4,
+          "destination": 27,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 4,
+          "destination": 31,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 6,
+          "destination": 29,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 6,
+          "destination": 25,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                0
+              ],
+              "b0"
+            ],
+            [
+              [
+                4,
+                -1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 8,
+          "destination": 23,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 10,
+          "destination": 17,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 12,
+          "destination": 19,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 14,
+          "destination": 21,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                1
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                2
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 16,
+          "destination": 15,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 16,
+          "destination": 11,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 18,
+          "destination": 9,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 18,
+          "destination": 13,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 20,
+          "destination": 11,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 20,
+          "destination": 15,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                3,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 0,
+          "source": 22,
+          "destination": 13,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 1,
+          "source": 22,
+          "destination": 9,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                2
+              ],
+              "b0"
+            ],
+            [
+              [
+                4,
+                1
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 24,
+          "destination": 7,
+          "lifted_endpoints": [
+            [
+              [
+                0,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                -1,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 26,
+          "destination": 1,
+          "lifted_endpoints": [
+            [
+              [
+                1,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 28,
+          "destination": 3,
+          "lifted_endpoints": [
+            [
+              [
+                2,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                1,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        },
+        {
+          "kind": "D3",
+          "direction": 2,
+          "source": 30,
+          "destination": 5,
+          "lifted_endpoints": [
+            [
+              [
+                3,
+                3
+              ],
+              "b0"
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              "b1"
+            ]
+          ]
+        }
+      ]
+    },
+    "crossing_counts": {
+      "D1": 8,
+      "D2": 32,
+      "D3": 24
+    },
+    "crossing_D1_direction_counts": [
+      0,
+      0,
+      8
+    ],
+    "cycle_cartesian": [
+      3.4641016151377544,
+      6.0
+    ],
+    "boundary_length": 6.928203230275509,
+    "normal_period": 6.000000000000001,
+    "continuum_width": 3.0000000000000004,
+    "complement_continuum_width": 3.0000000000000004,
+    "boundary_count": 2,
+    "boundary_site_external_D1_degrees": {
+      "0": 1,
+      "1": 0,
+      "2": 1,
+      "3": 0,
+      "4": 1,
+      "5": 0,
+      "6": 1,
+      "7": 0,
+      "8": 0,
+      "9": 1,
+      "10": 0,
+      "11": 1,
+      "12": 0,
+      "13": 1,
+      "14": 0,
+      "15": 1
+    }
+  },
+  "gram": [
+    [
+      {
+        "real": 0.9999999999999999,
+        "imag": 0.0
+      },
+      {
+        "real": -1.8547692204264228e-17,
+        "imag": -1.1102524060805144e-16
+      }
+    ],
+    [
+      {
+        "real": -1.8547692204264228e-17,
+        "imag": 1.1102524060805144e-16
+      },
+      {
+        "real": 0.9999999999999992,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "left_cut_tensor": [
+    [
+      [
+        [
+          {
+            "real": 0.08419436911308036,
+            "imag": 0.0
+          },
+          {
+            "real": 0.031812217554204214,
+            "imag": 0.004036543604730112
+          }
+        ],
+        [
+          {
+            "real": 0.031812217554204235,
+            "imag": -0.004036543604730108
+          },
+          {
+            "real": 0.03564954274501486,
+            "imag": -1.2361310891435327e-19
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "real": 0.0318122175542041,
+            "imag": 0.004036543604730125
+          },
+          {
+            "real": 0.032989876243691346,
+            "imag": 0.008508941013996123
+          }
+        ],
+        [
+          {
+            "real": 0.03564954274501489,
+            "imag": -1.693931631594019e-20
+          },
+          {
+            "real": -0.017124377133232168,
+            "imag": -0.0021728536634775648
+          }
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          {
+            "real": 0.031812217554204235,
+            "imag": -0.004036543604730109
+          },
+          {
+            "real": 0.03564954274501489,
+            "imag": 1.693931631594019e-20
+          }
+        ],
+        [
+          {
+            "real": 0.032989876243691346,
+            "imag": -0.008508941013996123
+          },
+          {
+            "real": -0.01712437713323218,
+            "imag": 0.002172853663477563
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "real": 0.03564954274501486,
+            "imag": 1.2361310891435327e-19
+          },
+          {
+            "real": -0.017124377133232168,
+            "imag": -0.002172853663477564
+          }
+        ],
+        [
+          {
+            "real": -0.01712437713323218,
+            "imag": 0.0021728536634775643
+          },
+          {
+            "real": 0.06170180832884505,
+            "imag": 0.0
+          }
+        ]
+      ]
+    ]
+  ],
+  "purity_Bloch_quadratic": [
+    [
+      0.05429881573298879,
+      0.007343920210486013,
+      0.0009318449706262749,
+      0.005623140196058826
+    ],
+    [
+      0.007343920210486013,
+      0.03431970949435312,
+      0.004254470506998061,
+      0.024468297343718186
+    ],
+    [
+      0.0009318449706262749,
+      0.004254470506998061,
+      0.0013298332506617716,
+      0.003104698634103839
+    ],
+    [
+      0.005623140196058826,
+      0.024468297343718186,
+      0.003104698634103839,
+      0.01864927298797392
+    ]
+  ],
+  "Bloch_Q_eigenvalues": [
+    0.0007899980268349529,
+    0.0007923219588961735,
+    0.05271649574725768
+  ],
+  "Bloch_Q_eigenvectors": [
+    [
+      0.1258773649318052,
+      -0.5817690016403074,
+      -0.8035544273590092
+    ],
+    [
+      -0.9920458099290664,
+      -0.07381878665744489,
+      -0.1019602752968271
+    ],
+    [
+      -8.52744540434736e-08,
+      0.8099972934935415,
+      -0.5864336147707857
+    ]
+  ],
+  "raw_Bloch_imaginary_error": 3.469446951953614e-17,
+  "quadratic_vs_tensor_max_error": 1.3877787807814457e-16,
+  "search": {
+    "Bloch_sphere_starts": 518,
+    "optimization_signs": [
+      -1,
+      1
+    ],
+    "objective_tolerance": 1e-14,
+    "stationarity_refinement": "root on Qn+a=lambda n and n.n=1",
+    "root_tolerance": 1e-12,
+    "unresolved_optimizations": [],
+    "scope": "Full CP1, not fixed-weight phase scan. All distinct stationary points found from covering starts are retained. Numeric global certificates identify global extrema; no formal interval proof or imposed minimum count."
+  },
+  "stationary_points": [
+    {
+      "bloch_vector": [
+        0.8015208360773977,
+        0.10170224036359332,
+        0.589254616985574
+      ],
+      "coefficients": [
+        {
+          "real": 0.8914187054873748,
+          "imag": 0.0
+        },
+        {
+          "real": 0.44957595748407236,
+          "imag": 0.05704515719579195
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999999,
+        "imag": -3.469446951953614e-18
+      },
+      "type": "entropy_local_minimum",
+      "purity": 0.12560375429924037,
+      "S2_nats": 2.0746231344772443,
+      "energy": -0.7554693079154238,
+      "tangent_stationarity_residual": 0.0,
+      "purity_tangent_curvatures": [
+        -0.12244080685710607,
+        -0.12243489618751721
+      ],
+      "entropy_tangent_curvatures": [
+        0.9748180501468224,
+        0.9747709920821823
+      ],
+      "lagrange_multiplier": 0.062010401455387984,
+      "global_purity_maximum_certificate_margin": 0.009293905708130303,
+      "global_purity_minimum_certificate_margin": -0.06122040342855303,
+      "projected_observables": {
+        "D1_nematic_x": -0.004425017352880132,
+        "D1_nematic_y": -0.007664354788243222,
+        "D2_loop_current": -0.025739102257520765,
+        "D1_b0": -0.28397513786664635,
+        "D1_b1": -0.2839751378139232,
+        "D1_b2": -0.2751251032136092,
+        "density_A": 0.24999999998959704,
+        "double_A": 0.0004172768751678866
+      },
+      "nematic_magnitude": 0.008850034626675598,
+      "nematic_angle_radians": -2.0943951075524465,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.2751251032136092,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.5811834124192714,
+              "imag": -3.16906376520303e-09
+            },
+            {
+              "real": 0.8137725979219815,
+              "imag": -6.0829847068164545e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.3377741588713089,
+            0.662225841128691
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": 0.007226023013772541,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.3098811127584788,
+              "imag": -4.586058451601932e-09
+            },
+            {
+              "real": -0.9507753130764213,
+              "imag": 4.586058500925534e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.09602630404443305,
+            0.9039736959555669
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=-1, start=0"
+    },
+    {
+      "bloch_vector": [
+        -0.806457625908993,
+        -0.10232865150006046,
+        -0.5823701097201075
+      ],
+      "coefficients": [
+        {
+          "real": 0.4569627393343425,
+          "imag": 0.0
+        },
+        {
+          "real": -0.8824107049556814,
+          "imag": -0.11196607807577766
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999994,
+        "imag": 0.0
+      },
+      "type": "entropy_local_minimum",
+      "purity": 0.08842868208034288,
+      "S2_nats": 2.4255589040411976,
+      "energy": -0.7518511506957308,
+      "tangent_stationarity_residual": 0.0,
+      "purity_tangent_curvatures": [
+        -0.08526506398106862,
+        -0.0852578119971998
+      ],
+      "entropy_tangent_curvatures": [
+        0.9642240727233736,
+        0.9641420633153601
+      ],
+      "lagrange_multiplier": 0.04342253001736926,
+      "global_purity_maximum_certificate_margin": -0.009293965729888422,
+      "global_purity_minimum_certificate_margin": -0.04263253199053431,
+      "projected_observables": {
+        "D1_nematic_x": 0.004452272236830333,
+        "D1_nematic_y": 0.007711561661587894,
+        "D2_loop_current": -0.019667769126840894,
+        "D1_b0": -0.27207424632106325,
+        "D1_b1": -0.2720742463567036,
+        "D1_b2": -0.28097879075908394,
+        "density_A": 0.25000000001262696,
+        "double_A": 0.00043055014599581155
+      },
+      "nematic_magnitude": 0.00890454442020042,
+      "nematic_angle_radians": 1.0471975477303577,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.28097879075908394,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.8162337605842851,
+              "imag": 6.850995655666759e-09
+            },
+            {
+              "real": -0.5777217739383167,
+              "imag": 1.315041439849321e-08
+            }
+          ],
+          "overlap_abs_squared": [
+            0.6662375519175641,
+            0.3337624480824356
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": -0.007270530073812831,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.9520829177705719,
+              "imag": 9.966856211996744e-09
+            },
+            {
+              "real": 0.30584001976437714,
+              "imag": -9.96685631453641e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.9064618823105255,
+            0.09353811768947466
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=-1, start=5"
+    },
+    {
+      "bloch_vector": [
+        -0.7167253512550188,
+        -0.09094268788233235,
+        0.6914001723959191
+      ],
+      "coefficients": [
+        {
+          "real": 0.9196195333930003,
+          "imag": 0.0
+        },
+        {
+          "real": -0.38968580224183075,
+          "imag": -0.049445822201488576
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999998,
+        "imag": 0.0
+      },
+      "type": "saddle_or_degenerate",
+      "purity": 0.053847669250090234,
+      "S2_nats": 2.9215961585803205,
+      "energy": -0.7557847490889866,
+      "tangent_stationarity_residual": 1.9602501958277336e-18,
+      "purity_tangent_curvatures": [
+        -0.0004386673361455921,
+        0.10005935227706411
+      ],
+      "entropy_tangent_curvatures": [
+        0.008146449832549753,
+        -1.8581928181951244
+      ],
+      "lagrange_multiplier": 0.0010093316949077483,
+      "global_purity_maximum_certificate_margin": -0.05170716405234993,
+      "global_purity_minimum_certificate_margin": -0.00021933366807279548,
+      "projected_observables": {
+        "D1_nematic_x": 0.003956881757022734,
+        "D1_nematic_y": 0.0068535169855823905,
+        "D2_loop_current": -0.026268418198672747,
+        "D1_b0": -0.2789087936436937,
+        "D1_b1": -0.27890879552419473,
+        "D1_b2": -0.2868225552772381,
+        "density_A": 0.2499999999990137,
+        "double_A": 0.00041611967462161937
+      },
+      "nematic_magnitude": 0.007913760693294032,
+      "nematic_angle_radians": 1.0471973454080024,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.2868225552772381,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.9970677719639944,
+              "imag": 3.841619061830986e-08
+            },
+            {
+              "real": 0.07652357878947597,
+              "imag": 7.373947538727962e-08
+            }
+          ],
+          "overlap_abs_squared": [
+            0.9941441418892454,
+            0.005855858110754573
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": -0.0064615585483547375,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.9280280204537226,
+              "imag": 5.8564530450010365e-08
+            },
+            {
+              "real": -0.3725103934828373,
+              "imag": -5.856453096312732e-08
+            }
+          ],
+          "overlap_abs_squared": [
+            0.8612360067472584,
+            0.1387639932527417
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=1, start=3"
+    },
+    {
+      "bloch_vector": [
+        0.4292238965115191,
+        0.05446260537963836,
+        -0.9015545858564142
+      ],
+      "coefficients": [
+        {
+          "real": 0.2218619099164903,
+          "imag": 0.0
+        },
+        {
+          "real": 0.9673221885475531,
+          "imag": 0.1227398731944079
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999994,
+        "imag": 1.3877787807814457e-17
+      },
+      "type": "entropy_local_maximum",
+      "purity": 0.05300755690028593,
+      "S2_nats": 2.9373207925697455,
+      "energy": -0.7508654599788802,
+      "tangent_stationarity_residual": 4.193516323956989e-18,
+      "purity_tangent_curvatures": [
+        0.0004292515643844635,
+        0.10098288427904555
+      ],
+      "entropy_tangent_curvatures": [
+        -0.008097931492899044,
+        -1.9050658091827812
+      ],
+      "lagrange_multiplier": 0.0005753722446427209,
+      "global_purity_maximum_certificate_margin": -0.05214112350261496,
+      "global_purity_minimum_certificate_margin": 0.00021462578219223196,
+      "projected_observables": {
+        "D1_nematic_x": -0.002369650590939326,
+        "D1_nematic_y": -0.0041043518134958835,
+        "D2_loop_current": -0.018013762352903414,
+        "D1_b0": -0.27499233474619794,
+        "D1_b1": -0.2749923327796295,
+        "D1_b2": -0.270253035530888,
+        "density_A": 0.25000000000737105,
+        "double_A": 0.0004341661682974697
+      },
+      "nematic_magnitude": 0.004739298232026135,
+      "nematic_angle_radians": -2.0943954617498424,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.270253035530888,
+          "eigenvector_overlaps": [
+            {
+              "real": 0.2537550665310522,
+              "imag": -1.6004561229977507e-07
+            },
+            {
+              "real": 0.9672685078145061,
+              "imag": -3.072058759200021e-07
+            }
+          ],
+          "overlap_abs_squared": [
+            0.06439163379020432,
+            0.9356083662097956
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": 0.0038696208024457633,
+          "eigenvector_overlaps": [
+            {
+              "real": 0.5326042690712729,
+              "imag": -2.443708367982697e-07
+            },
+            {
+              "real": -0.8463643970341238,
+              "imag": 2.443708389268742e-07
+            }
+          ],
+          "overlap_abs_squared": [
+            0.28366730743300456,
+            0.7163326925669955
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=1, start=0"
+    }
+  ],
+  "entropy_local_minima": [
+    {
+      "bloch_vector": [
+        0.8015208360773977,
+        0.10170224036359332,
+        0.589254616985574
+      ],
+      "coefficients": [
+        {
+          "real": 0.8914187054873748,
+          "imag": 0.0
+        },
+        {
+          "real": 0.44957595748407236,
+          "imag": 0.05704515719579195
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999999,
+        "imag": -3.469446951953614e-18
+      },
+      "type": "entropy_local_minimum",
+      "purity": 0.12560375429924037,
+      "S2_nats": 2.0746231344772443,
+      "energy": -0.7554693079154238,
+      "tangent_stationarity_residual": 0.0,
+      "purity_tangent_curvatures": [
+        -0.12244080685710607,
+        -0.12243489618751721
+      ],
+      "entropy_tangent_curvatures": [
+        0.9748180501468224,
+        0.9747709920821823
+      ],
+      "lagrange_multiplier": 0.062010401455387984,
+      "global_purity_maximum_certificate_margin": 0.009293905708130303,
+      "global_purity_minimum_certificate_margin": -0.06122040342855303,
+      "projected_observables": {
+        "D1_nematic_x": -0.004425017352880132,
+        "D1_nematic_y": -0.007664354788243222,
+        "D2_loop_current": -0.025739102257520765,
+        "D1_b0": -0.28397513786664635,
+        "D1_b1": -0.2839751378139232,
+        "D1_b2": -0.2751251032136092,
+        "density_A": 0.24999999998959704,
+        "double_A": 0.0004172768751678866
+      },
+      "nematic_magnitude": 0.008850034626675598,
+      "nematic_angle_radians": -2.0943951075524465,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.2751251032136092,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.5811834124192714,
+              "imag": -3.16906376520303e-09
+            },
+            {
+              "real": 0.8137725979219815,
+              "imag": -6.0829847068164545e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.3377741588713089,
+            0.662225841128691
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": 0.007226023013772541,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.3098811127584788,
+              "imag": -4.586058451601932e-09
+            },
+            {
+              "real": -0.9507753130764213,
+              "imag": 4.586058500925534e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.09602630404443305,
+            0.9039736959555669
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=-1, start=0"
+    },
+    {
+      "bloch_vector": [
+        -0.806457625908993,
+        -0.10232865150006046,
+        -0.5823701097201075
+      ],
+      "coefficients": [
+        {
+          "real": 0.4569627393343425,
+          "imag": 0.0
+        },
+        {
+          "real": -0.8824107049556814,
+          "imag": -0.11196607807577766
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999994,
+        "imag": 0.0
+      },
+      "type": "entropy_local_minimum",
+      "purity": 0.08842868208034288,
+      "S2_nats": 2.4255589040411976,
+      "energy": -0.7518511506957308,
+      "tangent_stationarity_residual": 0.0,
+      "purity_tangent_curvatures": [
+        -0.08526506398106862,
+        -0.0852578119971998
+      ],
+      "entropy_tangent_curvatures": [
+        0.9642240727233736,
+        0.9641420633153601
+      ],
+      "lagrange_multiplier": 0.04342253001736926,
+      "global_purity_maximum_certificate_margin": -0.009293965729888422,
+      "global_purity_minimum_certificate_margin": -0.04263253199053431,
+      "projected_observables": {
+        "D1_nematic_x": 0.004452272236830333,
+        "D1_nematic_y": 0.007711561661587894,
+        "D2_loop_current": -0.019667769126840894,
+        "D1_b0": -0.27207424632106325,
+        "D1_b1": -0.2720742463567036,
+        "D1_b2": -0.28097879075908394,
+        "density_A": 0.25000000001262696,
+        "double_A": 0.00043055014599581155
+      },
+      "nematic_magnitude": 0.00890454442020042,
+      "nematic_angle_radians": 1.0471975477303577,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.28097879075908394,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.8162337605842851,
+              "imag": 6.850995655666759e-09
+            },
+            {
+              "real": -0.5777217739383167,
+              "imag": 1.315041439849321e-08
+            }
+          ],
+          "overlap_abs_squared": [
+            0.6662375519175641,
+            0.3337624480824356
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": -0.007270530073812831,
+          "eigenvector_overlaps": [
+            {
+              "real": -0.9520829177705719,
+              "imag": 9.966856211996744e-09
+            },
+            {
+              "real": 0.30584001976437714,
+              "imag": -9.96685631453641e-09
+            }
+          ],
+          "overlap_abs_squared": [
+            0.9064618823105255,
+            0.09353811768947466
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=-1, start=5"
+    }
+  ],
+  "entropy_local_maxima": [
+    {
+      "bloch_vector": [
+        0.4292238965115191,
+        0.05446260537963836,
+        -0.9015545858564142
+      ],
+      "coefficients": [
+        {
+          "real": 0.2218619099164903,
+          "imag": 0.0
+        },
+        {
+          "real": 0.9673221885475531,
+          "imag": 0.1227398731944079
+        }
+      ],
+      "physical_norm": {
+        "real": 0.9999999999999994,
+        "imag": 1.3877787807814457e-17
+      },
+      "type": "entropy_local_maximum",
+      "purity": 0.05300755690028593,
+      "S2_nats": 2.9373207925697455,
+      "energy": -0.7508654599788802,
+      "tangent_stationarity_residual": 4.193516323956989e-18,
+      "purity_tangent_curvatures": [
+        0.0004292515643844635,
+        0.10098288427904555
+      ],
+      "entropy_tangent_curvatures": [
+        -0.008097931492899044,
+        -1.9050658091827812
+      ],
+      "lagrange_multiplier": 0.0005753722446427209,
+      "global_purity_maximum_certificate_margin": -0.05214112350261496,
+      "global_purity_minimum_certificate_margin": 0.00021462578219223196,
+      "projected_observables": {
+        "D1_nematic_x": -0.002369650590939326,
+        "D1_nematic_y": -0.0041043518134958835,
+        "D2_loop_current": -0.018013762352903414,
+        "D1_b0": -0.27499233474619794,
+        "D1_b1": -0.2749923327796295,
+        "D1_b2": -0.270253035530888,
+        "density_A": 0.25000000000737105,
+        "double_A": 0.0004341661682974697
+      },
+      "nematic_magnitude": 0.004739298232026135,
+      "nematic_angle_radians": -2.0943954617498424,
+      "geometry_operator_comparison": {
+        "cross_boundary_D1_mean": {
+          "expectation": -0.270253035530888,
+          "eigenvector_overlaps": [
+            {
+              "real": 0.2537550665310522,
+              "imag": -1.6004561229977507e-07
+            },
+            {
+              "real": 0.9672685078145061,
+              "imag": -3.072058759200021e-07
+            }
+          ],
+          "overlap_abs_squared": [
+            0.06439163379020432,
+            0.9356083662097956
+          ]
+        },
+        "D1_geometry_anisotropy": {
+          "expectation": 0.0038696208024457633,
+          "eigenvector_overlaps": [
+            {
+              "real": 0.5326042690712729,
+              "imag": -2.443708367982697e-07
+            },
+            {
+              "real": -0.8463643970341238,
+              "imag": 2.443708389268742e-07
+            }
+          ],
+          "overlap_abs_squared": [
+            0.28366730743300456,
+            0.7163326925669955
+          ]
+        }
+      },
+      "found_by": "sphere optimization sign=1, start=0"
+    }
+  ],
+  "global_entropy_minimum": {
+    "bloch_vector": [
+      0.8015208360773977,
+      0.10170224036359332,
+      0.589254616985574
+    ],
+    "coefficients": [
+      {
+        "real": 0.8914187054873748,
+        "imag": 0.0
+      },
+      {
+        "real": 0.44957595748407236,
+        "imag": 0.05704515719579195
+      }
+    ],
+    "physical_norm": {
+      "real": 0.9999999999999999,
+      "imag": -3.469446951953614e-18
+    },
+    "type": "entropy_local_minimum",
+    "purity": 0.12560375429924037,
+    "S2_nats": 2.0746231344772443,
+    "energy": -0.7554693079154238,
+    "tangent_stationarity_residual": 0.0,
+    "purity_tangent_curvatures": [
+      -0.12244080685710607,
+      -0.12243489618751721
+    ],
+    "entropy_tangent_curvatures": [
+      0.9748180501468224,
+      0.9747709920821823
+    ],
+    "lagrange_multiplier": 0.062010401455387984,
+    "global_purity_maximum_certificate_margin": 0.009293905708130303,
+    "global_purity_minimum_certificate_margin": -0.06122040342855303,
+    "projected_observables": {
+      "D1_nematic_x": -0.004425017352880132,
+      "D1_nematic_y": -0.007664354788243222,
+      "D2_loop_current": -0.025739102257520765,
+      "D1_b0": -0.28397513786664635,
+      "D1_b1": -0.2839751378139232,
+      "D1_b2": -0.2751251032136092,
+      "density_A": 0.24999999998959704,
+      "double_A": 0.0004172768751678866
+    },
+    "nematic_magnitude": 0.008850034626675598,
+    "nematic_angle_radians": -2.0943951075524465,
+    "geometry_operator_comparison": {
+      "cross_boundary_D1_mean": {
+        "expectation": -0.2751251032136092,
+        "eigenvector_overlaps": [
+          {
+            "real": -0.5811834124192714,
+            "imag": -3.16906376520303e-09
+          },
+          {
+            "real": 0.8137725979219815,
+            "imag": -6.0829847068164545e-09
+          }
+        ],
+        "overlap_abs_squared": [
+          0.3377741588713089,
+          0.662225841128691
+        ]
+      },
+      "D1_geometry_anisotropy": {
+        "expectation": 0.007226023013772541,
+        "eigenvector_overlaps": [
+          {
+            "real": -0.3098811127584788,
+            "imag": -4.586058451601932e-09
+          },
+          {
+            "real": -0.9507753130764213,
+            "imag": 4.586058500925534e-09
+          }
+        ],
+        "overlap_abs_squared": [
+          0.09602630404443305,
+          0.9039736959555669
+        ]
+      }
+    },
+    "found_by": "sphere optimization sign=-1, start=0"
+  },
+  "global_entropy_maximum": {
+    "bloch_vector": [
+      0.4292238965115191,
+      0.05446260537963836,
+      -0.9015545858564142
+    ],
+    "coefficients": [
+      {
+        "real": 0.2218619099164903,
+        "imag": 0.0
+      },
+      {
+        "real": 0.9673221885475531,
+        "imag": 0.1227398731944079
+      }
+    ],
+    "physical_norm": {
+      "real": 0.9999999999999994,
+      "imag": 1.3877787807814457e-17
+    },
+    "type": "entropy_local_maximum",
+    "purity": 0.05300755690028593,
+    "S2_nats": 2.9373207925697455,
+    "energy": -0.7508654599788802,
+    "tangent_stationarity_residual": 4.193516323956989e-18,
+    "purity_tangent_curvatures": [
+      0.0004292515643844635,
+      0.10098288427904555
+    ],
+    "entropy_tangent_curvatures": [
+      -0.008097931492899044,
+      -1.9050658091827812
+    ],
+    "lagrange_multiplier": 0.0005753722446427209,
+    "global_purity_maximum_certificate_margin": -0.05214112350261496,
+    "global_purity_minimum_certificate_margin": 0.00021462578219223196,
+    "projected_observables": {
+      "D1_nematic_x": -0.002369650590939326,
+      "D1_nematic_y": -0.0041043518134958835,
+      "D2_loop_current": -0.018013762352903414,
+      "D1_b0": -0.27499233474619794,
+      "D1_b1": -0.2749923327796295,
+      "D1_b2": -0.270253035530888,
+      "density_A": 0.25000000000737105,
+      "double_A": 0.0004341661682974697
+    },
+    "nematic_magnitude": 0.004739298232026135,
+    "nematic_angle_radians": -2.0943954617498424,
+    "geometry_operator_comparison": {
+      "cross_boundary_D1_mean": {
+        "expectation": -0.270253035530888,
+        "eigenvector_overlaps": [
+          {
+            "real": 0.2537550665310522,
+            "imag": -1.6004561229977507e-07
+          },
+          {
+            "real": 0.9672685078145061,
+            "imag": -3.072058759200021e-07
+          }
+        ],
+        "overlap_abs_squared": [
+          0.06439163379020432,
+          0.9356083662097956
+        ]
+      },
+      "D1_geometry_anisotropy": {
+        "expectation": 0.0038696208024457633,
+        "eigenvector_overlaps": [
+          {
+            "real": 0.5326042690712729,
+            "imag": -2.443708367982697e-07
+          },
+          {
+            "real": -0.8463643970341238,
+            "imag": 2.443708389268742e-07
+          }
+        ],
+        "overlap_abs_squared": [
+          0.28366730743300456,
+          0.7163326925669955
+        ]
+      }
+    },
+    "found_by": "sphere optimization sign=1, start=0"
+  },
+  "full_space_entropy_contrast": 0.8626976580925012,
+  "minimum_Gram": [
+    [
+      {
+        "real": 0.9999999999999999,
+        "imag": 2.684551103354574e-18
+      },
+      {
+        "real": 0.0042473734543097,
+        "imag": 6.187924059018028e-10
+      }
+    ],
+    [
+      {
+        "real": 0.0042473734543097,
+        "imag": -6.187924076162655e-10
+      },
+      {
+        "real": 0.9999999999999994,
+        "imag": -3.660319409207226e-18
+      }
+    ]
+  ],
+  "eigenray_S2_nats": [
+    2.474627235111661,
+    2.785442040091118
+  ],
+  "equal_weight_phase_stationary_points": [
+    {
+      "phi": 0.12621212029988574,
+      "purity": 0.10396396737655567,
+      "S2_nats": 2.2637109074076256
+    },
+    {
+      "phi": 1.9160406583493919,
+      "purity": 0.053480295233730955,
+      "S2_nats": 2.9284420063124177
+    },
+    {
+      "phi": 3.2678047719641246,
+      "purity": 0.0743527535257818,
+      "S2_nats": 2.598934572117733
+    },
+    {
+      "phi": 4.6195688883412,
+      "purity": 0.053480295111706745,
+      "S2_nats": 2.9284420085940845
+    }
+  ],
+  "equal_weight_phase_S2_min": 2.2637109074076256,
+  "equal_weight_phase_S2_max": 2.9284420085940845,
+  "equal_incoherent_mixture_reduced_purity": 0.05429881573298884,
+  "equal_incoherent_mixture_reduced_S2_nats": 2.9132528619856286,
+  "mixture_scope": "Reduced entropy of mixed total state, NOT pure-state entanglement.",
+  "geometry_projected_operators": {
+    "cross_boundary_D1_mean": {
+      "matrix": [
+        [
+          {
+            "real": -0.2831225263792914,
+            "imag": -2.8866882842426556e-18
+          },
+          {
+            "real": 0.007244398879075825,
+            "imag": -0.0009192171335100026
+          }
+        ],
+        [
+          {
+            "real": 0.007244398879075826,
+            "imag": 0.0009192171335100084
+          },
+          {
+            "real": -0.2729098731682143,
+            "imag": -1.4704491964334654e-18
+          }
+        ]
+      ],
+      "eigenvalues": [
+        -0.28692691504583534,
+        -0.2691054845016704
+      ],
+      "eigenvectors": [
+        [
+          {
+            "real": -0.8868637510251072,
+            "imag": -0.0
+          },
+          {
+            "real": 0.46203104562104563,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.458355965539119,
+            "imag": 0.05815922946857795
+          },
+          {
+            "real": 0.8798094733144088,
+            "imag": 0.11163603158723225
+          }
+        ]
+      ],
+      "scalar_part": {
+        "real": -0.27801619977375286,
+        "imag": -2.1785687403380605e-18
+      },
+      "traceless_opnorm": 0.008910715272082481
+    },
+    "D1_geometry_anisotropy": {
+      "matrix": [
+        [
+          {
+            "real": -6.489664361453151e-11,
+            "imag": -5.400008937899845e-18
+          },
+          {
+            "real": 0.008872540409141146,
+            "imag": -0.0011258064670620755
+          }
+        ],
+        [
+          {
+            "real": 0.008872540409141122,
+            "imag": 0.0011258064670620824
+          },
+          {
+            "real": 9.037157133739981e-11,
+            "imag": -3.9504163746521405e-18
+          }
+        ]
+      ],
+      "eigenvalues": [
+        -0.008943680075074326,
+        0.008943680100549254
+      ],
+      "eigenvectors": [
+        [
+          {
+            "real": -0.7071067842555081,
+            "imag": -0.0
+          },
+          {
+            "real": -0.7071067781175869,
+            "imag": 0.0
+          }
+        ],
+        [
+          {
+            "real": 0.701482320569102,
+            "imag": 0.08900870512945411
+          },
+          {
+            "real": -0.7014823266582009,
+            "imag": -0.08900870590207917
+          }
+        ]
+      ],
+      "scalar_part": {
+        "real": 1.273746386143415e-11,
+        "imag": -4.675212656275993e-18
+      },
+      "traceless_opnorm": 0.00894368008781179,
+      "weights": [
+        -0.408248290463863,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "definition": "Sum_delta w_delta b_delta, w=(crossing_counts-mean)/Euclidean_norm. Fixed by boundary geometry, not fitted to entropy rays."
+    }
+  }
+}

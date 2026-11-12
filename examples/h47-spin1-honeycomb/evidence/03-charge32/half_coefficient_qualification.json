@@ -1,0 +1,248 @@
+{
+  "N": 2,
+  "geometry": "same32sites",
+  "preparation": "Independent complex native MPS perturbation with seed473217,chi16; no Hamiltonian solve",
+  "checks": [
+    {
+      "q_left": 0,
+      "index_left": 0,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": 3.58350393468926e-10,
+        "imag": -2.839623402591005e-09
+      },
+      "coefficient_amplitude": {
+        "real": 3.583503934689252e-10,
+        "imag": -2.839623402591004e-09
+      },
+      "error": 1.4912210563148264e-24
+    },
+    {
+      "q_left": 0,
+      "index_left": 0,
+      "index_right": 68,
+      "native_amplitude": {
+        "real": -0.00042985847499071915,
+        "imag": -0.00017595133490636697
+      },
+      "coefficient_amplitude": {
+        "real": -0.0004298584749907194,
+        "imag": -0.0001759513349063668
+      },
+      "error": 3.160965356024872e-19
+    },
+    {
+      "q_left": 0,
+      "index_left": 0,
+      "index_right": 104,
+      "native_amplitude": {
+        "real": 0.002586357423944497,
+        "imag": -0.007994396083681823
+      },
+      "coefficient_amplitude": {
+        "real": 0.0025863574239444976,
+        "imag": -0.007994396083681826
+      },
+      "error": 3.496446946337351e-18
+    },
+    {
+      "q_left": 0,
+      "index_left": 0,
+      "index_right": 133,
+      "native_amplitude": {
+        "real": -0.008839050416813522,
+        "imag": -0.0009835268767618077
+      },
+      "coefficient_amplitude": {
+        "real": -0.008839050416813519,
+        "imag": -0.0009835268767618048
+      },
+      "error": 4.470280076681873e-18
+    },
+    {
+      "q_left": 0,
+      "index_left": 0,
+      "index_right": 135,
+      "native_amplitude": {
+        "real": 0.008800102897833617,
+        "imag": -0.00019590446258482355
+      },
+      "coefficient_amplitude": {
+        "real": 0.008800102897833615,
+        "imag": -0.0001959044625848244
+      },
+      "error": 1.927510527226166e-18
+    },
+    {
+      "q_left": 1,
+      "index_left": 0,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": -0.0004300519944840535,
+        "imag": 0.0005645964589059764
+      },
+      "coefficient_amplitude": {
+        "real": -0.00043005199448405325,
+        "imag": 0.0005645964589059766
+      },
+      "error": 3.4711406044596416e-19
+    },
+    {
+      "q_left": 1,
+      "index_left": 8,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": 0.006091836361406713,
+        "imag": -0.014192472170702198
+      },
+      "coefficient_amplitude": {
+        "real": 0.0060918363614067125,
+        "imag": -0.014192472170702193
+      },
+      "error": 5.275955480050203e-18
+    },
+    {
+      "q_left": 1,
+      "index_left": 11,
+      "index_right": 13,
+      "native_amplitude": {
+        "real": 0.04712334888406104,
+        "imag": -0.14054005140323358
+      },
+      "coefficient_amplitude": {
+        "real": 0.04712334888406104,
+        "imag": -0.14054005140323356
+      },
+      "error": 2.7755575615628914e-17
+    },
+    {
+      "q_left": 1,
+      "index_left": 13,
+      "index_right": 13,
+      "native_amplitude": {
+        "real": -0.14087810367941572,
+        "imag": -0.03837820752558004
+      },
+      "coefficient_amplitude": {
+        "real": -0.1408781036794156,
+        "imag": -0.03837820752558001
+      },
+      "error": 1.1631705747361534e-16
+    },
+    {
+      "q_left": 1,
+      "index_left": 14,
+      "index_right": 13,
+      "native_amplitude": {
+        "real": -0.08535480930485853,
+        "imag": -0.1061950434230509
+      },
+      "coefficient_amplitude": {
+        "real": -0.08535480930485852,
+        "imag": -0.10619504342305083
+      },
+      "error": 7.076311083754595e-17
+    },
+    {
+      "q_left": 2,
+      "index_left": 0,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": 0.010874257153199332,
+        "imag": 0.002547664196799483
+      },
+      "coefficient_amplitude": {
+        "real": 0.010874257153199333,
+        "imag": 0.002547664196799481
+      },
+      "error": 2.4532694666933987e-18
+    },
+    {
+      "q_left": 2,
+      "index_left": 67,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": -0.18302671803443982,
+        "imag": -0.027910253768086236
+      },
+      "coefficient_amplitude": {
+        "real": -0.18302671803443982,
+        "imag": -0.027910253768086264
+      },
+      "error": 2.7755575615628914e-17
+    },
+    {
+      "q_left": 2,
+      "index_left": 68,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": 0.02671951793505531,
+        "imag": 0.09984354752699429
+      },
+      "coefficient_amplitude": {
+        "real": 0.026719517935055292,
+        "imag": 0.0998435475269943
+      },
+      "error": 2.2215299868541707e-17
+    },
+    {
+      "q_left": 2,
+      "index_left": 92,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": -0.02510679513173951,
+        "imag": 0.1954781583073389
+      },
+      "coefficient_amplitude": {
+        "real": -0.025106795131739502,
+        "imag": 0.19547815830733886
+      },
+      "error": 2.8609792490763984e-17
+    },
+    {
+      "q_left": 2,
+      "index_left": 106,
+      "index_right": 0,
+      "native_amplitude": {
+        "real": -0.1164257045033322,
+        "imag": 0.12882060468205797
+      },
+      "coefficient_amplitude": {
+        "real": -0.11642570450333214,
+        "imag": 0.12882060468205803
+      },
+      "error": 7.850462293418876e-17
+    }
+  ],
+  "assembled_norm": 0.9999999999999991,
+  "native_norm": {
+    "real": 0.9999999999999989,
+    "imag": 2.646975751878025e-17
+  },
+  "assembled_S2": 0.6298740035373642,
+  "native_entropy": {
+    "region": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "method": "bond",
+    "n": 2,
+    "bond": 16,
+    "entropy_nats": 0.6298740035373644
+  },
+  "scope": "Qualifies exact coefficient contraction, basis order, native norm and partial-trace convention, not any spectral state."
+}

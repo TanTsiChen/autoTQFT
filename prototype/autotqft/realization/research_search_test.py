@@ -82,9 +82,10 @@ class SearchTest(unittest.TestCase):
     def test_selection_survives_crash_before_dispatch_and_return_publication_loss(self):
         request = self.request('original')
         self.choose(request)
-        with patch.object(self.search, 'record', side_effect=OSError('lost receiving publication')):
-            with self.assertRaises(OSError):
-                self.search.run(request, self.host)
+        with patch.object(research_search, 'record_return', side_effect=OSError('lost receiving publication')):
+            failed = self.search.run(request, self.host)
+        self.assertIn('owner_receiving_error', failed)
+        self.assertTrue(failed['entries'][request]['ready'])
         self.assertEqual(len(self.calls), 1)
         cold = research_search.Search(research_investment.Program(self.program.root))
         result = cold.advance(lambda original: self.host)
@@ -112,7 +113,7 @@ class SearchTest(unittest.TestCase):
         current = self.search.run(request, self.host)
         token = current['returns'][0]['return']
         outcome = {**current['entries'][request]['outcome'], 'receiving_note': 'A consequential late return.'}
-        self.search.record(request, outcome)
+        self.search.record(request, outcome, expected_receipt=self.program.return_receipt(request))
         with self.assertRaises(research_search.StaleDecision):
             self.search.decide(revision=current['revision'], reason='Receive the obsolete return.', received=[token])
         self.assertEqual(self.search.status()['returns'][0]['outcome'], outcome)
@@ -162,7 +163,7 @@ class SearchTest(unittest.TestCase):
     def test_pending_original_does_not_block_independent_accepted_work(self):
         first, second = self.request('waiting-original'), self.request('independent')
         self.choose(first, second)
-        with patch.object(self.program, 'dispatch', return_value={'status': 'research_pending', 'episode': 'original-episode', 'review_at': 100}):
+        with patch.object(self.program, '_dispatch', return_value={'status': 'research_pending', 'episode': 'original-episode', 'review_at': 100}):
             result = self.search.run(first, self.host, follow=False)
         self.assertEqual(result['returns'], [])
         self.assertEqual(result['entries'][first]['outcome']['episode'], 'original-episode')
@@ -300,9 +301,9 @@ class SearchTest(unittest.TestCase):
         self.choose(first)
         expired = {'status': 'research_allocation_expired', 'episode': 'original-episode',
                    'pending': {'status': 'research_pending', 'episode': 'original-episode'}}
-        with patch.object(self.program, 'dispatch', return_value=expired):
+        with patch.object(self.program, '_dispatch', return_value=expired):
             state = self.search.run(first, self.host)
-        self.assertEqual(state['entries'][first]['outcome'], expired)
+        self.assertEqual({k: state['entries'][first]['outcome'][k] for k in expired}, expired)
         self.assertEqual(self.search.run(first, self.host), state)
         with self.assertRaises(ValueError):
             self.choose(disposition='complete', received=[state['returns'][0]['return']])
@@ -424,14 +425,14 @@ class SearchTest(unittest.TestCase):
         self.choose(request)
         interrupted = {'status': 'host_interrupted', 'delivery_available': True,
                        'stage': 'numerical', 'episode': 'original-episode'}
-        with patch.object(self.program, 'dispatch', return_value=interrupted):
+        with patch.object(self.program, '_dispatch', return_value=interrupted):
             state = self.search.run(request, self.host)
         token = state['entries'][request]['review']
         with self.assertRaises(ValueError):
             self.choose(received=[token], disposition='complete')
         self.choose(request, received=[token])
         complete = {**interrupted, 'status': 'feedback_ready', 'stage': 'lattice_feedback'}
-        with patch.object(self.program, 'dispatch', return_value=complete):
+        with patch.object(self.program, '_dispatch', return_value=complete):
             state = self.search.run(request, self.host)
         final = self.choose(received=[state['entries'][request]['review']], disposition='complete')
         self.assertEqual(final['status'], 'search_complete')

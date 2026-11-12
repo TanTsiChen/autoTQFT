@@ -1,0 +1,574 @@
+Original inquiry to consumption owner receiving — 2026-11-07
+
+Problem and responsibility
+
+Issue #670 records a valid numerical/comparison delivery followed by roughly
+49 minutes before the original outer owner received it after a root reminder.
+The retained Host caller had completed its responsibility. Its original native
+owner had ended a turn, and the Program return had no shared owner-attention
+join. Optional Search was not deployed and does not itself own native wakeup.
+This is a full-chain caller/owner integration repair, not a PBS or solver fix.
+
+Change
+
+research_receiving retains original returns and their acknowledgement in the
+existing protected Program database. Explicit receiver configuration selects
+human receiving or a local executable argv. Program.dispatch publishes after
+the selected inquiry returns, including actionable operational failures. Quiet
+pending work and internal role transitions do not notify the outer owner.
+Dispatch normally only publishes; an explicitly trusted caller may notify
+separately. The existing external native adapter drains its selected Program
+using a command read once from operator configuration. Mutable Program data
+cannot select a different external command. Program and any selected Search
+position now commit together; the external receiver checks the durable position.
+
+The command receives one compact attention argument identifying the original,
+return token and existing read/acknowledge commands. It may use the external
+native host's queue interface. No additional owner, model scheduler, remote
+push service, all-peer scan or solver heartbeat is implemented. The external
+host retains account, active-turn, queue and process-lifecycle ownership.
+
+Repeated observations and explicit aliases coalesce. Cold receiving may omit
+the earlier successful launch exit code; that transport difference does not
+create another notification for the same delivered product. Changed operational
+returns remain distinct. A stale token cannot acknowledge a changed return.
+Notification is not acknowledgement or permission to renew, change scope or
+start a successor. Original receiving remains possible after withdrawal.
+
+The attempt is committed before the external command. Failed or interrupted
+notification leaves a visible pending obligation and the original scientific
+product. An uncertain attempt is not blindly sent again. An explicit retry
+requires reconciling the original native queue/context. Reconfiguring the next
+receiver does not redirect commands already associated with retained returns.
+
+Qualification
+
+The original 63 Program, Search and receiving tests covered:
+normal delivery; human/withdrawn receiving; concurrent repeats and cold reads;
+same-original aliases; receiver reconfiguration; quiet remote-access waiting;
+allocation/episode/retry preservation; failed return publication; uncertain and
+failed notification; stale return acknowledgement; original caller exceptions;
+Search publication ordering and notification-storage failure preservation; direct construction decision receiving; and actual Host/Files ordinary and category-bound
+episode paths. Role responses are scripted. No scientific correctness or
+scientific decision quality follows from these controls.
+
+The original two opt-in installed-native tests exercised an unconfined caller.
+An unmodified native CLI queues a
+proposal-check return and a distinct numerical-episode feedback return to the
+same idle original thread, without another user status request. Cold re-entry
+does not add another native turn or role launch. With an active owner, one
+pending notification waits in its native queue and runs after that turn; a
+repeated observation produces no competing turn. These controls use fresh
+isolated native threads and scripted model responses. Queue success deliberately
+leaves received_at unset until explicit acknowledgement.
+
+Commands:
+  PYTHONPATH=prototype python -B -m unittest \
+    autotqft.realization.research_receiving_test \
+    autotqft.realization.research_investment_test \
+    autotqft.realization.research_search_test
+  AUTOTQFT_NATIVE_CONTROL=1 PYTHONPATH=prototype:. python -B -m unittest \
+    integrations.codex.native_receiving_test
+
+Those original controls and gate passed. Independent repaired-head review
+remains pending.
+The installed-native controls used native CLI 0.166.0. Native controls are opt-in and do not run in the
+ordinary hook. The focused receiving suite joins the existing full-chain gate.
+
+Adoption and limits
+
+Existing programs require explicit configuration and adoption of the shared
+caller. Frozen jobs, role contexts, retries and source are not hot-edited. A
+trusted caller can publish an actual saved original at a selected receiving
+boundary, without replaying completed ED/DMRG. Local target/account/thread/path
+selection is deployment input, not a conditional in the implementation.
+
+A successful native queue command does not establish that a stopped host has
+resumed; its existing lifecycle must restore it. Use the existing runtime queue
+without starting a second owner. The retained obligation also supports a human
+receiver. No free-standing timer scheduler or mechanism-selection policy is
+added. A caller's expiry/refusal return can notify its selected review boundary;
+arbitrary future Search review timers are not independently driven by this
+increment. Scientific completion, caller publication, notification, explicit
+receiving, decision and actual next entry remain separate timestamps.
+
+Actual useful scientific receiving, elapsed-time effects and independent review
+remain to be established on the adopted source. This report does not close
+#670, #626 or #644. #671's shared task-scope correction is separate. Numerical
+methods, physical acceptance thresholds and first-release obligations are
+unchanged. No H47 size escalation or new numerical-private test is introduced.
+
+Confined-caller correction — 2026-11-08
+
+Actual deployment exposed an authority mismatch: a completed original tried
+to execute the native queue command inside its caller's workspace sandbox.
+The native CLI could not initialize its external session database. Program
+retained the product and failed notification, but the owner was not awakened.
+The earlier unconfined queue tests did not qualify this path. A later actual
+finite-geometry delivery similarly waited more than seven hours before manual
+receiving. These manual reminders are containment, not automatic adoption.
+
+The correction separates return publication from external notification. The
+native adapter uses its existing lifetime and an explicitly selected Program,
+not another daemon. It pins the operator's argv before starting the native
+host and refuses a different retained command. Scientific roles receive no
+account or session-storage grant. Human receiving and explicit trusted commands
+remain supported without the optional adapter. This version also waited for
+the original Search lock. The independent reviews below subsequently showed
+that an available lock did not establish durable publication.
+
+All 77 affected Program/Search/receiving and inference-adapter tests pass,
+including adverse retained-command substitution. Three installed-native
+controls pass; the full-chain gate also passes. The new E2E executes an actual confined background command which
+dispatches a proposal-check, ends the original owner's turn, then publishes a
+valid Worker delivery. The external adapter queues that return into the same
+owner automatically. The confined command proves that writing outside its
+grant remains denied. Repeated observation adds no turn or scientific launch.
+The distinct episode and active-owner controls use the same external adapter.
+Model responses and scientific Worker outputs are scripted; this qualifies the
+runtime boundary, not autonomous scientific adoption or throughput.
+
+Current live callers keep their frozen sources. Reconcile any already failed
+notification against its original queue/context before explicit retry. The
+repair does not erase those attempts, renew research, restart remote jobs, or
+claim nine-line deployment. #670 stays open for independent review and actual
+useful adoption; the separate account-selection defect is tracked in #674.
+
+Independent-review correction — 2026-11-08
+
+Three independent reviews of 12937ffed reproduced five functional defects:
+notification before a durable Search return, lost publication recovery through
+Search, stale concurrent observation superseding delivery, duplicate unstarted
+alias obligations, and mutable identifiers redirecting external lock creation.
+A sixth finding concerns the native negative-control location: a temporary
+checkout's parent can itself be a default writable temporary directory.
+The earlier focused/native passes did not cover these paths.
+
+The repair uses the existing ownership and database:
+- Original dispatch holds one per-original lock through Host observation and
+  return publication. Another original remains independently executable.
+- Program publishes its return and any selected Search position in one existing
+  database transaction. Either write failing rolls both back; selected original
+  re-entry stays due. Host's committed product is the recovery source.
+- Notification checks the durable Search position, rather than inferring it
+  from a free process lock. Cold receiving normalizes the omitted successful
+  launch code in both consumers, without reopening an acknowledged decision.
+- Unstarted paused/ended/answered entries return original inspection data;
+  choosing an alias cannot change the receiving identity.
+- Notification derives no filesystem path from a return identifier. Request
+  identifiers must be original opaque IDs. The shared exclusive-lock primitive
+  has an explicitly scoped form using descriptor-relative opens and no-follow
+  directory/leaf handling; existing unscoped Host locks retain their behavior.
+- The native control's operator helper and forbidden-write sentinel live outside
+  the default temporary write grants, independently of checkout location.
+
+This changes receiving, not authority to continue research. It neither renews
+an allocation nor starts a successor or another numerical computation. Explicit
+saved-return adoption still requires a trusted caller with actual original
+observations. Uncertain native-queue acknowledgements still require original
+queue reconciliation before an explicit retry; no exactly-once external-command
+claim is made. Scientific models, roles, sources, jobs and private campaigns
+are not migrated by this repair.
+
+Validation of this correction:
+- 120 affected Program/Search/receiving/invocation/inference-adapter tests pass.
+  Seven added regression methods fail against unchanged 12937ffed; their
+  original fault/concurrency/path failures are retained. An initial partial
+  source export omitted runtime inputs; it was rejected as setup evidence.
+  The complete-source baseline supplies the reported failing-before result.
+- All three installed-native controls pass. The strengthened confined E2E
+  fails the first return write, cold-receives the committed Worker without a
+  second launch, injects an absolute return identifier from the confined caller,
+  and verifies the external notifier refuses it. After restoring the original
+  identifier, the same ended owner receives one notification. Direct creation
+  of the external lock file remains denied and that file remains absent.
+- The same confined E2E passes with a temporary working directory, qualifying
+  the negative-control location correction separately from the regular run.
+- The full-chain gate, lifecycle inventory, task ledger and diff checks pass.
+  The exact committed-tip common publication gate is recorded in the PR update.
+- Implementation-side review additionally found and corrected a possible
+  duplicate Search decision on cold receiving after acknowledgement; its
+  original launch-code omission control passes without another notification.
+
+The first affected run exposed four old tests that mocked away Program's
+publication boundary. They now inject at Host observation or joint publication,
+retaining their expiry, pending, interruption and recovery assertions. The final
+run has no failures or skips. Native inference responses and scientific-role
+outputs are scripted; native processes, confinement, queueing and recovery are
+real. No new ED/DMRG, real-provider scientific campaign or live research adoption
+is claimed. Independent review of the repaired head remains pending; #670 stays
+open for that review and useful actual adoption.
+
+Database authority and recurring-return correction — 2026-11-08
+
+Independent reports on 92dbec4c3 found two remaining defects. Both were
+independently reproduced before this correction:
+
+- The external notifier reopened a mutable database pathname at every
+  transaction. Pinning its command and confining locks did not confine those
+  database accesses. A confined native owner could install a database symlink;
+  its direct outside write was denied, but the notifier then wrote the other
+  Program's attempted_at and notified_at. This was an actual installed-native
+  control using disposable databases and zero scientific launches, not an
+  arbitrary-command-execution claim.
+- Receiving compared payload content rather than return occurrence. After an
+  acknowledged failure and explicit original reselection, an identical failure
+  left a Search review without a Program notification. Quiet progress was not
+  necessary. The same omission also lost failure-after-progress receiving in
+  a standalone Program without Search.
+
+Repair boundary and implementation:
+
+- The native adapter no longer opens any Program database. Database access
+  runs in a persistent child using the existing file-owner confinement. The
+  external parent executes only its fixed notification command and returns
+  that command's result. Database reads, receipt/error updates and SQLite
+  sidecars share the Program write grant, including during path substitution.
+- FileGrants contains the existing file operations and namespace builder;
+  Files adds the unchanged local/PBS execution responsibilities. The notifier
+  requires no dummy execution pool and adds no submission or scheduler policy.
+  The selected root and singly linked regular database identities are checked;
+  replacement remains unavailable until the original is restored. The
+  confinement boundary, not a check-then-open assumption, limits actual writes.
+- Search counts substantive returns per original. Its return token is shared
+  with Program receiving, so explicit reselection followed by an identical
+  failure creates a fresh obligation and old tokens cannot acknowledge it.
+  Cold observations and unrelated owner decisions remain coalesced.
+- Program retains one quiet transition without notifying; changing polls
+  within that quiet interval do not grow its notification history. This also
+  preserves failure-after-progress receiving for callers without Search.
+  Program/Search publication remains one transaction, with existing per-original
+  observation ordering, original recovery and uncertain-notification handling.
+
+Final implementation-side validation:
+
+- 122 affected Program/Search/receiving/invocation/inference-adapter tests pass.
+  The two added regression methods discriminate unchanged 92dbec4c3 in three
+  cases: explicit retry with and without pending progress, and a standalone
+  Program's recurring failure. Each baseline has zero pending Program returns
+  where a new return is required. Old-token, cold-observation, original-job and
+  notification-uncertainty controls pass on the repair.
+- All seven installed-native suite controls pass. They cover the previous
+  ended/active/confined caller paths, two identical-failure retries in the same
+  owner, pre-open database aliases, a confined owner's database substitution,
+  and substitution after attempted_at commits but before the notification
+  receipt update. The outside Program's records remain unchanged. Restoration
+  permits original receiving; an uncertain delivered notice is not resent.
+- File/PBS suites pass 160 tests; five controls are skipped on this host: four
+  require native Linux facilities and one needs the optional Julia environment.
+  File-grant construction, selected reads and existing local/PBS callers remain
+  covered. The new native receiving path is qualified on macOS; Linux native
+  receiving is not claimed from command-construction tests.
+- The full-chain gate passes all 157 selected tests. The first combined command
+  omitted the Files suites' module directory from PYTHONPATH: its 122 other
+  tests passed and the two import failures were setup failures. Re-running those
+  Files suites with their required path gives the results above.
+
+Native runtime, filesystem confinement and queueing are real; model replies and
+scientific-role products are scripted. These results qualify receiving and
+recovery, not scientific inference quality, search yield or deployment to live
+research. No numerical-private task, remote job, model, investment or original
+scientific context is migrated. Independent repaired-head review and useful
+safe-boundary adoption remain open under #670.
+
+Final caller review also preserves per-original publication diagnostics from
+Search.advance while independent selected entries continue. Its additional
+control recovers the first original without replay and retains both outcomes.
+The native-path evidence above is reused: the final change affects this batch
+return diagnostic, not the exercised native notification or confined run path.
+
+Receiving transition review and repair — 2026-11-08
+
+Review of 8144ceb identified four real gaps. The documented script entry could
+not import the integration-local FileGrants; native tests had supplied an extra
+repository import path. The detached helper survived a killed owner and claimed
+a later return without a live sender. Unstarted returns still copied mutable
+inspection context, so related requests and late alias association reopened
+acknowledged obligations. Joint publication rollback preserved Search readiness
+but re-entered Host, which could launch a failed Worker again when no product
+existed. Earlier successful-product recovery tests did not exercise that case.
+
+The repair separates observed return, publication, notification and decision:
+
+1. Program holds its existing per-original receiving lock. A retained unpublished
+   operational receipt is published before any further Host entry. Otherwise
+   Host runs normally and its returned outcome is retained before publication.
+   This contains only the outcome/evidence locators, not a scientific copy.
+2. Receipt confirmation, Search position and the optional notification record
+   commit together. Failure leaves publication due. A caller-reply loss after
+   commit cannot replay the old receipt into a later explicitly selected retry.
+   Explicit adoption through Program.returned shares this original ordering.
+3. Unstarted returns contain work disposition and non-association decision
+   evidence. Related requests and alias bookkeeping remain readable through
+   Program.inspect, outside return identity. Scientific payloads are not
+   filtered by a general metadata blacklist.
+4. FileGrants, operator-path validation and Linux confinement cleanup now live
+   in execution.files, shared with the unchanged Files command consumer. This
+   makes the documented script entry work with only the prototype package path;
+   no live sys.path mutation or copied confinement implementation is introduced.
+5. The confined receiver continuously reads its sole parent's pipe, including
+   while idle and waiting for a command reply. Parent loss ends the helper;
+   its confinement launcher also remains in the owner's group. These controls
+   retained uncertainty on notification-poll recovery. Subsequent saved-return
+   adoption review disproved the broader no-duplicate claim; see the repair below.
+
+Host still owns actual role invocation and scientific continuation. Investment
+withdrawal/renewal and the native host's turn/account lifecycle are unchanged.
+Subsequent review found that genuine late returns still modified completed
+Searches, contrary to the intended terminal boundary. No peer scans, scheduler, remote
+callbacks, scientific source migration or recomputation is introduced.
+
+Qualification of the repaired transition boundaries
+
+- 128 Program/Search/receiving/invocation/inference-adapter controls pass. The
+  public script is launched from an external working directory with only the
+  prototype package path. Idle parent-only and process-group SIGKILL leave
+  later returns unattempted, and an ordinary restarted receiver sends them.
+  Loss during a send leaves uncertainty without an automatic second attempt.
+- Two added regression methods fail in all six subcases against unchanged
+  8144ceb, using a complete isolated source worktree and the same test code:
+  related requests/late association with active or completed Search, and
+  failure-without-product under either Search or outbox publication rollback.
+  The repaired controls also check explicit retry and a lost reply after commit.
+- Eight installed-native receiving controls pass under the documented package
+  environment. The confined background-to-ended-owner E2E now includes both a
+  successful product and a failed Worker with no product. Publication failure
+  and recovery retain one role launch and deliver one notice to that original
+  owner. Existing outside-database, receipt-write-race and retry controls pass.
+- 36 shared remote-file controls pass through actual JSON subprocess entries;
+  they use local disposable owners, not cluster calculations or an SSH fixture.
+- All 160 full-chain gate tests pass, as do source lifecycle and diff checks.
+  The moved FileGrants/operator-path/confinement definitions are AST-identical
+  to their prior implementations. Only their shared import/entry location changes.
+
+- Shared Files/PBS: 160 pass, five skip (four native Linux controls and the
+  optional Julia control). The separate final run passes after the import move.
+  Repair-stage checks caught a missing retained text-decoder import and a
+  concurrent explicit-adoption regression; both are corrected. The final core
+  run includes concurrent return adoption, preserving original ordering.
+- The publication hook enforces the common gate on the exact clean commit; its
+  outcome is recorded with the PR update.
+
+Earlier dated counts above qualify their recorded revisions only. Native
+runtime, confinement and queueing here are real; model responses and scientific
+role products are scripted. This establishes control-path behavior, not useful
+scientific yield, Linux-native receiving, live adoption or release readiness.
+Independent review of the repaired commit and useful adoption remain open under
+#670. No production job, original scientific context, account configuration or
+scientific policy was changed by that repair iteration. Previously uncertain notifications still require
+reconciliation with the original host; the repair does not clear their attempts.
+
+Saved-return identity and completed Search correction — 2026-11-08
+
+Reviews 5816902254 and 5816911070 reproduce two defects on 7b57a99b7; the
+same-head passing review and test counts do not override their counterexamples.
+The implementation-side audit reproduced both, including controls without Search
+and without any receiving diagnostic. The broad claims about ordinary recovery
+and unchanged Search lifecycle above were insufficiently qualified.
+
+Program.dispatch can add owner_receiving_error after observing a result. Feeding
+that actual saved response into Program.returned previously retained the receiving
+failure as new result content. After notification succeeded but its receipt write
+failed, adoption produced a new token and another notice without explicit retry.
+The diagnostic addition existed in the initial 23558fc6f increment. Separately,
+6981ed2a1 joined Program publication to Search state without preserving completed
+positions: a permitted ended-to-answered annotation or later artifact-read failure
+created a review that completed Search.decide could not acknowledge.
+
+The correction uses the existing owners and entrypoints:
+
+- original_outcome separates exactly Program's reserved top-level
+  owner_receiving_error. Explicit adoption retains the original outcome, while
+  the supplied caller value remains unchanged. Publication/recovery and identity
+  comparison share that meaning, including older saved observations. Other fields
+  and nested scientific evidence remain intact; this is not a general diagnostic
+  filter. Existing notification attempts and acknowledgement tokens are preserved.
+- Completed Search positions are no longer updated by Program returns. The
+  notifier's matching-position rule follows the same boundary: a genuine late
+  Program return remains visible, notifiable and acknowledgeable independently.
+  Active, waiting and paused Search handling remains at its existing owner.
+  Completed searches cannot silently restart, and no return authorizes new work.
+
+Validation on the repaired source:
+
+- Four new public-API regression methods fail in eight subcases on a complete unmodified 7b57a99b7
+  source export and pass afterward. They cover failed notification-receipt
+  adoption, failed outbox publication followed by adoption/acknowledgement/cold
+  read, prior diagnostic-bearing records, meaningful scientific-field changes,
+  nested evidence preservation, and real late changes after Search completion.
+  Tests assert actual notice counts, original tokens, attempt timestamps, launch
+  counts and Search positions. Existing tests and gates were retained.
+- All 132 affected Program/Search/receiving/invocation/inference-adapter tests
+  pass. The full-chain gate passes 164 tests; its coverage overlaps that selection.
+- All 11 installed-native receiving controls pass. Three new controls exercise
+  actual saved-error adoption and explicit notification retry in one fresh native
+  thread; external-host publication recovery without a duplicate native turn;
+  and an actual late Program notification/acknowledgement after Search completion.
+  The existing confinement, parent lifetime and original recovery tests remain.
+  The native runtime and queue are real; model responses and scientific products
+  are scripted. This does not establish real-agent scientific decision quality.
+
+This is implementation-side review and validation. Independent review of the
+new source and useful live adoption remain open; #670 is not closed. No scientific
+job, research-owner configuration or original scientific context was changed in
+this repair. Earlier local records show a limited 23558fc6f trial did configure
+one real research owner and its new-caller source, with production receiving
+explicitly unqualified. That earlier deployment must not be described as absent,
+nor used to qualify this later source. Historical evidence remains retained.
+
+
+Saved-observation order, pre-retention validation and child readiness — 2026-11-08
+
+Review 5817058465 and its three inline findings are reproducible on a93ef89a5.
+The same-head no-finding reports do not invalidate those counterexamples. The
+implementation-side audit distinguishes two product defects from a native-test
+readiness defect. The original evidence remains retained, including the isolated
+native pass and the failure after a four-second child startup delay.
+
+1. Program.returned serialized arrival, not observation. An actual concurrent
+   dispatch saved host_active; after the first Worker delivered, adopting that
+   busy snapshot replaced delivery attention and the active Search review. An
+   older failure adopted after an explicitly selected successful retry did the
+   same. Cold dispatch could still recover the product: the scientific artifact
+   was not deleted. The defect also reproduces on complete earlier 8144ceb24.
+2. A saved result from another accepted original was correctly rejected by
+   publish, but only after retain_return had replaced the selected return.json.
+   Subsequent cold receiving and corrected adoption then encountered that invalid
+   retained value. This ordering regression begins with the 7b57a99b7 receipt
+   addition; complete 8144ceb24 rejects the input without poisoning recovery.
+3. The native background control treated turn/completed as proof that its async
+   child had imported and written its readiness marker. Four seconds of startup
+   delay reproduces FileNotFoundError. This is not another demonstrated runtime
+   notification failure; the test lacked its own readiness/failure handshake.
+
+Repair boundary
+
+- The existing shared binding function checks original_request and
+  consumption_owner before retention or publication, and canonicalizes aliases.
+  An invalid adoption does not replace a receipt or publish its pending result.
+  The caller's dispatched alias remains in its returned investment_request;
+  canonical original identity is used for comparison and publication.
+- The existing retained receipt ID is also returned as owner_receiving_receipt.
+  A contended dispatch returns null: it made no original observation. Adopting
+  that response is a no-op. Saved matching observations reuse the current receipt
+  and its committed marker, including after Search selects an explicit retry.
+  Different stale snapshots are refused before writes, with or without a stamp.
+- A trusted external caller captures Program.return_receipt before obtaining or
+  reviewing evidence and supplies expected_receipt to returned or Search.record.
+  The original lock checks that value before replacement. This permits explicit
+  recovery of an older valid product, fresh failures and quiet progress without
+  declaring one status permanently superior. A changed receipt requires another
+  review; reading the latest ID only to force an unchecked value is not recovery.
+  Initial legacy adoption and equivalent cold observations remain supported.
+- Only Program's reserved top-level receiving diagnostic and receipt field are
+  separated from original outcome identity. Nested scientific fields remain
+  opaque. No new state table, timer, observation clock or scheduler is added.
+  Completed Search, uncertain-send handling and original-only receiving retain
+  their previously corrected boundaries. No new Host work follows from adoption.
+- Native controls wait for atomically written child readiness or completion/error
+  markers with a bounded timeout. The test launcher reports pre-import failures;
+  production retry, polling and lifetime policies are not changed by this test fix.
+
+Validation and review
+
+- Six added public-API regression methods cover delayed busy replies before and
+  after receipt retention, delayed failures after actual successful retry,
+  cross-original/owner rejection with absent/unpublished/published receipts,
+  idempotent saved receiving across reselection, explicit observation races,
+  legacy inputs and aliases without a configured receiver. Four of those methods
+  produce nine assertion failures on a complete a93ef89a5 export with only the
+  new regression tests overlaid, and pass after repair. Negative controls do not rely
+  on missing new methods or altered implementation fragments.
+- 138 affected controls pass: 104 Program/Search/receiving/inference-adapter tests
+  and 34 invocation tests. Existing genuine external-observation tests now supply
+  the captured receipt explicitly; their substantive result/notification
+  assertions are retained. Deliberate old-product recovery remains tested.
+- All 14 installed-native receiving controls pass. Added controls exercise delayed
+  saved adoption through actual native queueing, a four-second startup delay,
+  and explicit child startup failure. Existing confinement, uncertainty, crash
+  lifetime, unpublished-return recovery and completed-Search controls also pass.
+  After the final alias-presentation preservation, the 138 affected tests and
+  170-test full-chain gate pass again; both affected native saved-adoption paths
+  are rerun and pass. The complete native suite was not repeated for that change.
+- The full-chain gate passes 170 tests. Counts overlap with the affected tests and
+  are not additive. Source lifecycle, documentation, ledger and outbound checks
+  are completed at publication; current-head CI results belong to the PR record.
+
+This is implementation-side review/testing, with no additional actionable defect
+identified in these paths. Native macOS runtime, queueing and confinement are
+real; the provider replies and scientific Worker products are scripted. This
+iteration does not qualify real-agent decision quality, Linux-native receiving,
+useful scientific adoption or system-wide throughput. It changes no production
+research source, job, credential choice or scientific policy. Existing poisoned
+operational files are not silently migrated or deleted. The new head still needs
+independent review; #670 and useful original-owner adoption remain open.
+
+
+First Search receiving of an existing Program return — 2026-11-08
+
+Reviews 5818563011 and 5818583011 independently identify one P2 regression on
+c3192f9ca; the same-head passing review 5818577384 does not cover that timing.
+The implementation audit reproduces both consequences with actual disposable
+Worker/Host controls: a retained failure is not received and advance launches
+Worker2; a retained delivery has no Search review and its existing notice is
+withheld. Both creating Search after the return and selecting an existing
+Search's original after the return fail. Complete main 6dc0a3ff7 and complete
+previous a93ef89a5 receive these saved results and remain at one Worker launch.
+An additional native control reproduces zero notices until an extra original
+read, with one Worker throughout. No scientific artifact was deleted.
+
+The root is a scope error in publication idempotence. A Program receipt marker
+can predate its selected Search entry. c3192f9ca correctly stopped minting a new
+receipt for every saved-result adoption, but then treated that old marker as
+proof that the later Search had received the result too. The notifier's ordering
+check correctly refused an unmatched Search position; removing that check would
+mask the missing receiving commit.
+
+The repair remains in the existing receiving owners:
+
+- Search defines first receiving using its existing selected entry with no
+  outcome, excluding completed Search. A ready explicit retry retains its prior
+  outcome and is therefore distinct. There is no new state table or scheduler.
+- Both the retained-return reader and publication use this distinction. Initial
+  saved adoption and original re-entry first commit the retained observation;
+  a failed receiving write can recover without Host or Worker entry. An explicit
+  retry still proceeds through Host after the prior return was received.
+- When a matching Program notice already exists, Search shares its token. The
+  existing notice row, receipt ID, attempted/notified/received timestamps,
+  command and uncertainty are unchanged. A Search review still requires its
+  separate owner decision; adding Search cannot reset Program acknowledgement
+  or produce another notice for that same return.
+- If no notification record exists and the owner has explicitly configured
+  receiving before first adoption, that adoption creates the record. Without
+  receiving configuration, only Search is updated. Quiet returns stay quiet.
+- Publication and Search updates retain their existing transaction. Stale saved
+  results, wrong ownership, concurrent originals, explicit retry, completed
+  Search, native lifetime and confinement keep their existing boundaries.
+
+Validation of the final production changes
+
+- Seven new public-API methods expose fifteen assertion failures on a complete
+  c3192f9ca source export with only the final test file overlaid. They pass after
+  repair. Cases cover both first-selection timings; failed and delivered Workers;
+  pending, notified, acknowledged and uncertain notices; missing prior receiver;
+  concurrent adoption; quiet progress; write rollback and original re-entry.
+- All 145 affected Program/Search/receiving/invocation/inference-adapter tests
+  pass. The initial augmented rollback test also intercepted dispatch-intent
+  writes; its SQLite trigger was narrowed to writes of a non-null outcome so
+  it tests the intended receiving failure. The earlier failed run is retained;
+  the final affected suite and full-chain gate were rerun without that error.
+- All 16 installed-native receiving controls pass in one suite. The two additions
+  qualify delivery-first adoption into an ended native owner and failure-first
+  adoption after its original notice was sent. Neither adds a Worker or notice
+  during receiving. Explicit retry then starts Worker2 and sends its new return.
+  The native notice receipt is awaited independently of model-turn completion.
+- The full-chain gate passes 177 tests. The selections overlap and are not
+  additive. Current-head common/CI publication checks are recorded on the PR.
+
+Implementation-side review found no further actionable defect in these changed
+paths. The fixed source still requires independent review. Native macOS runtime,
+confinement and queueing are real; provider replies and scientific role products
+are scripted. This does not qualify real-agent scientific decisions, Linux-native
+receiving, useful live adoption or throughput. Issue #670 remains open. This repair
+changes no production research source, scientific job, account configuration,
+resource selection or scientific evidence criterion.

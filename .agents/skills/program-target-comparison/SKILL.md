@@ -115,6 +115,15 @@ entropy and modular evidence in its stated physical regime. Separate a
 supported finite-size identification from unresolved extrapolation or DB
 admission; neither unresolved item alone requires an inconclusive assessment.
 
+Assess the original question before recommending further work. Distinguish a
+limitation that changes its answer from an unmet premise of a stronger claim.
+Unverified asymptotic scale separation, finite-cut effects or incomplete identity
+do not alone require another geometry or erase combined positive finite evidence.
+Keep genuinely competing explanations visible. For a useful follow-up, explain
+which conclusion it could change or which distinct question it would answer;
+the caller selects that investment. A future-work suggestion is not required
+physical scope for the next study.
+
 Entropy, modular, response or other predictions are not measurements. Equal
 total quantum dimension or ground-space count need not distinguish categories.
 Geometry and protocol determine whether a modular measurement is available;

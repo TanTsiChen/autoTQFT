@@ -1,0 +1,79 @@
+[
+  {
+    "L": [
+      2,
+      2
+    ],
+    "source": "data/01-initial/inputs/history/weighted-honeycomb/numerical/onebody_2x2.json",
+    "sha256": "1bc53e8f2e85fa09b00ef2ef93088b5d526b414353295157ce8c190de57dd845",
+    "action_error": 0.0,
+    "energies_h0": [
+      -2.3724611797498114,
+      -2.3691796067500643,
+      -2.369179606750063,
+      -2.3691796067500626,
+      0.14753882025018417,
+      3.110820393249931,
+      3.1108203932499388,
+      3.1108203932499396
+    ],
+    "original_owner": "line05-spin1-honeycomb-0001",
+    "scope": "N1 only; no vectors reused; N0 analytic 0"
+  },
+  {
+    "L": [
+      3,
+      2
+    ],
+    "source": "data/01-initial/inputs/history/weighted-honeycomb/numerical/onebody_3x2.json",
+    "sha256": "08c3973c98c9e6f70f32004f4a353896e8c37bbe8c1a64750b14c2969fb60e37",
+    "action_error": 0.0,
+    "energies_h0": [
+      -2.397748944322571,
+      -2.3977489443225704,
+      -2.3962496651059926,
+      -2.396249665105992,
+      -2.3724611797498105,
+      -2.369179606750063,
+      0.14753882025018283,
+      2.397748944322569,
+      2.397748944322572,
+      3.1108203932499423,
+      3.137890451605865,
+      3.137890451605866
+    ],
+    "original_owner": "line05-spin1-honeycomb-0001",
+    "scope": "N1 only; no vectors reused; N0 analytic 0"
+  },
+  {
+    "L": [
+      3,
+      3
+    ],
+    "source": "data/01-initial/inputs/history/weighted-honeycomb/numerical/onebody_3x3.json",
+    "sha256": "754c1dcbe59d1c4abfa9c7920f7e5a38dcb66e8c046a8f46386fe11b914075eb",
+    "action_error": 0.0,
+    "energies_h0": [
+      -2.408870182891889,
+      -2.408870182891888,
+      -2.397748944322571,
+      -2.39774894432257,
+      -2.39774894432257,
+      -2.397748944322569,
+      -2.3977489443225686,
+      -2.3977489443225686,
+      -2.372461179749811,
+      0.14753882025019216,
+      2.3977489443225637,
+      2.3977489443225664,
+      2.3977489443225726,
+      2.3977489443225757,
+      2.3977489443225757,
+      2.397748944322576,
+      3.521331362641698,
+      3.5213313626417024
+    ],
+    "original_owner": "line05-spin1-honeycomb-0001",
+    "scope": "N1 only; no vectors reused; N0 analytic 0"
+  }
+]

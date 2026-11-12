@@ -1,0 +1,34 @@
+{
+  "lambda": -2.408870182891889,
+  "delta": 0.011121238569318237,
+  "A_mode_momentum": [
+    2,
+    1
+  ],
+  "B_mode_momentum": [
+    1,
+    2
+  ],
+  "one_particle_residuals": [
+    1.1903110418859426e-15,
+    1.176115905448165e-15
+  ],
+  "N2_residual": 2.196492408419291e-15,
+  "N2_overlap_ED_abs": 1.0000000000000002,
+  "sufficient_N2_field_interval": [
+    2.40763448971752,
+    2.408870182891889
+  ],
+  "midpoint_field": 2.4082523363047046,
+  "midpoint_charge_gap": 0.0006178465871843465,
+  "onset_charge_multiplicities": {
+    "0": 1,
+    "1": 2,
+    "2": 1
+  },
+  "saturation_charge_multiplicities": {
+    "34": 1,
+    "35": 2,
+    "36": 1
+  }
+}

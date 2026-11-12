@@ -1,0 +1,26 @@
+{
+  "controls": [
+    "positive scope remains conditional",
+    "independent full-path construction matches every earlier compressed coordinate",
+    "omitted non-code triple sector metric",
+    "different contragredient sector",
+    "false infinitude witness",
+    "selector that is not the required finite scalar",
+    "non-Hermitian continuous seed",
+    "nonunitary exchange coordinate",
+    "missing associator is not silently an identity",
+    "omitted multiplicity path in code embedding",
+    "corrupted recoupling fails code identities",
+    "semantic assertions do not supply controls",
+    "supplied compression ignored in a multiplicity-two sector",
+    "text-only proof cannot satisfy missing premises",
+    "zero interaction cannot yield entangling universality"
+  ],
+  "count": 15,
+  "inputs_sha256": {
+    "input": "fcb46033339ccc139448c66f192229ed1eeb35352e543ec595e737d1e65cfe4c",
+    "positive_result": "27f00ddace5c8558f77e991bda6aaaf65a1032a3d85bb49dc77c3217ddf88894",
+    "prior_joint": "c0861d439c9962500051e949ce2d58908b0abbb546f363f1e2fc8c2257190364"
+  },
+  "scope": "exact encoded-rule receiving; no global category admission"
+}

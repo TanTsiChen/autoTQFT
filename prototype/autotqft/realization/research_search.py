@@ -13,7 +13,7 @@ from pathlib import Path
 import time
 
 from autotqft.execution import investment
-from autotqft.realization import research_host, research_invocation
+from autotqft.realization import research_host, research_invocation, research_receiving
 from autotqft.realization.research_investment import Program
 
 
@@ -28,6 +28,63 @@ def encoded(value):
 
 class StaleDecision(ValueError):
     """The owner must receive the newer original result before deciding again."""
+
+
+def retained_position(db):
+    """Read an explicitly created Search in an existing Program transaction."""
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='continuing_search'").fetchone() is None:
+        return None
+    row = db.execute('SELECT state FROM continuing_search WHERE id=1').fetchone()
+    return None if row is None else json.loads(row['state'])
+
+
+def initial_return_missing(db, request):
+    """A selected entry has never received an outcome, unlike a ready retry."""
+    state = retained_position(db)
+    return (state is not None and state['disposition'] != 'complete' and
+            request in state['entries'] and state['entries'][request]['outcome'] is None)
+
+
+def record_return(db, request, outcome, *, existing_token=None):
+    """Commit a selected observation and return its new receiving token, if any.
+
+    Explicit reselection makes the original ready again. An identical failure
+    after that boundary is a new return; cold rereading an unchanged position is
+    not. Count substantive returns per original, not global owner decisions or
+    polls, so an old acknowledgement cannot receive a later identical failure.
+    A completed Search keeps its final position; Program receives later returns.
+    First adoption can share an already published Program token without creating
+    a second notice or changing its acknowledgement/uncertain-send state.
+    """
+    state = retained_position(db)
+    if state is None or state['disposition'] == 'complete' or request not in state['entries']:
+        return
+    entry = state['entries'][request]
+    auto_receive = outcome.get('status') in {'research_pending', 'host_active'}
+    if (entry['outcome'] is not None and entry['ready'] == auto_receive and
+            research_receiving.return_identity(entry['outcome']) == research_receiving.return_identity(outcome)):
+        return
+    token = None
+    if not auto_receive:
+        entry['return_serial'] = entry.get('return_serial', 0) + 1
+        token = existing_token or hashlib.sha256(encoded([request, entry['return_serial'],
+            research_receiving.return_identity(outcome)]).encode()).hexdigest()
+    entry.update(outcome=outcome, ready=auto_receive, review=token)
+    db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
+    return token
+
+
+def return_committed(db, request, outcome):
+    """Require a matching live Search position; completed Searches stay closed.
+
+    A later Program return still has its own notification and acknowledgement,
+    without creating a decision in the completed Search or reopening it.
+    """
+    state = retained_position(db)
+    if state is None or state['disposition'] == 'complete' or request not in state['entries']:
+        return True
+    saved = state['entries'][request]['outcome']
+    return saved is not None and research_receiving.return_identity(saved) == research_receiving.return_identity(outcome)
 
 
 class Search:
@@ -167,7 +224,8 @@ class Search:
         """Run/re-enter one selected original; return the whole search position.
 
         Selection survives a crash before entry. After an uncertain entry or lost
-        receiving publication, Program/Host reopens the original. No owner decision
+        receiving publication, Program republishes its retained return before
+        another Host entry. No owner decision
         is inferred from elapsed time, a role's stop, or operational recovery.
         """
         selected = self.program.inspect(request)
@@ -175,8 +233,7 @@ class Search:
             raise ValueError('Receive an accepted original before dispatch.')
         original = selected['original_request']
         lock_root = self.program.root / 'search-receiving' / original
-        lock_root.mkdir(parents=True, exist_ok=True)
-        with research_invocation.exclusive(lock_root) as lock:
+        with research_invocation.exclusive(lock_root, within=self.program.root) as lock:
             if lock is None:
                 return {**self.status(), 'receiving_active': original}
             with self.state() as (db, state):
@@ -193,8 +250,11 @@ class Search:
                 if entry['dispatch_intent_at'] is None:
                     entry['dispatch_intent_at'] = time.time()
                     db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
-            outcome = self.program.dispatch(original, host, follow=follow, **options)
-            self.record(original, outcome)
+            outcome = self.program.dispatch(original, host, follow=follow, notify_owner=False, **options)
+            if 'owner_receiving_error' in outcome:
+                # Program retained the observed return before publication;
+                # this selected entry remains ready to receive that return.
+                return {**self.status(), 'owner_receiving_error': outcome['owner_receiving_error']}
             return self.status()
 
     def advance(self, host_for, *, decision=None, follow=False, **options):
@@ -206,26 +266,22 @@ class Search:
         this convenience entry submits no parallelism or resource policy.
         """
         snapshot = self.status() if decision is None else self.decide(**decision)
+        errors = {}
         for request in snapshot['ready']:
             entry = snapshot['entries'][request]
             if (snapshot['disposition'] != 'active' and entry['dispatch_intent_at'] is None
                     and 'original_root' not in self.program.inspect(request)):
                 continue
-            self.run(request, host_for(request), follow=follow, **options)
-        return self.status()
+            result = self.run(request, host_for(request), follow=follow, **options)
+            if 'owner_receiving_error' in result:
+                errors[request] = result['owner_receiving_error']
+        return {**self.status(), **({'owner_receiving_errors': errors} if errors else {})}
 
-    def record(self, request, outcome):
-        """Publish an actual Program return under the same per-original lock."""
-        serialized = encoded(outcome)
-        auto_receive = outcome.get('status') in {'research_pending', 'host_active'}
-        with self.state() as (db, state):
-            entry = state['entries'][request]
-            if entry['outcome'] == outcome and (entry['ready'] == auto_receive):
-                return
-            entry.update(outcome=outcome, ready=auto_receive,
-                         review=None if auto_receive else hashlib.sha256(
-                             (request + serialized).encode()).hexdigest())
-            db.execute('UPDATE continuing_search SET state=? WHERE id=1', (encoded(state),))
+    def record(self, request, outcome, *, expected_receipt=research_receiving.UNSPECIFIED):
+        """Publish a trusted original observation with its Program return."""
+        if request not in self.status()['entries']:
+            raise ValueError('Receive an explicitly selected original.')
+        self.program.returned(request, outcome, expected_receipt=expected_receipt)
 
 
 def main():

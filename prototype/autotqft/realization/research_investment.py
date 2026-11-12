@@ -17,8 +17,9 @@ import time
 import uuid
 
 from autotqft.execution import investment
-from autotqft.realization import research_host, study_handoff
-from autotqft.realization.lattice_task import read_task
+from autotqft.lattice import materials
+from autotqft.realization import research_host, research_invocation, study_handoff, research_receiving, research_scope
+from autotqft.realization.lattice_task import read_task, task_context
 
 
 ROLES = {'lattice-proposal': 'lattice_proposer', 'proposal-check': 'proposal_check'}
@@ -91,7 +92,7 @@ and trusted operator actions remain outside this program's guarantee.
             db.close()
         return cls(root)
 
-    def request(self, program, task, *, purpose, materials=()):
+    def request(self, program, task, *, purpose, materials=(), owner_task=None):
         """Retain selected original inputs once; a new request grants no work.
 
         Exact task bytes and purpose deduplicate copied/renamed requests. They
@@ -100,8 +101,11 @@ and trusted operator actions remain outside this program's guarantee.
         """
         _text(purpose)
         task = Path(task).resolve(strict=True)
+        owner_input = None if owner_task is None else research_scope.read(owner_task)
         if program in ROLES:
-            manifest, _, raw = read_task(task, role=ROLES[program])
+            manifest, files, raw = read_task(task, role=ROLES[program])
+            if program == 'lattice-proposal' and owner_input is not None:
+                owner_input.check_target(task_context(manifest, files))
             source = research_host.selected_file(task / 'inputs.json')
             subjects = [e for e in manifest['files'] if e['kind'] in {'check_subject', 'predecessor'}]
         elif program == 'numerical-episode':
@@ -116,8 +120,13 @@ and trusted operator actions remain outside this program's guarantee.
         # Context and original evidence stay with their owners; retain references.
         identity = {'program': program, 'input': {k: source[k] for k in ('sha256', 'byte_count')},
                     'purpose': purpose, 'materials': [{k: r[k] for k in ('sha256', 'byte_count')} for r in selected]}
+        owner_ref = None if owner_input is None else owner_input.reference
+        if owner_ref is not None:
+            identity['owner_input'] = {k: owner_ref[k] for k in ('sha256', 'byte_count')}
         identifier = hashlib.sha256(_json(identity).encode()).hexdigest()
         entry = {'program': program, 'task': str(task), 'source': source}
+        if owner_ref is not None:
+            entry['owner_input'] = owner_ref
         with investment.transaction(self.database) as db:
             if db.execute('SELECT 1 FROM investment_request WHERE id=?', (identifier,)).fetchone() is None:
                 if program == 'numerical-episode' and (task / 'hosts').exists():
@@ -127,6 +136,14 @@ and trusted operator actions remain outside this program's guarantee.
                 db.executemany('INSERT OR IGNORE INTO investment_subject VALUES (?,?)',
                                [(identifier, _json({k: r[k] for k in ('sha256', 'byte_count')})) for r in subjects])
         return self.inspect(identifier)
+
+    def owner_input(self, request):
+        """Read this original's selection, never the owner's later current task."""
+        selected = self.inspect(request)
+        original = self.inspect(selected.get('original_request', request))
+        ref = original['entry'].get('owner_input')
+        return (None if ref is None else
+                research_scope.read(Path(ref['file']).parent, expected=ref))
 
     def inspect(self, request):
         """Owner-facing request/decision context; never a blind numerical input."""
@@ -162,6 +179,31 @@ and trusted operator actions remain outside this program's guarantee.
                 if original is not None:
                     result.update(original_root=original['root'], entered_at=original['entered_at'])
             return result
+
+    def read_episode_reports(self, request):
+        """Receive committed reports with their canonical inquiry association.
+
+        A prepared input directory alone does not identify the reports' owner.
+        Read existing Program/Host bindings; never dispatch, adopt or renew work.
+        Unstarted inquiries can still describe their inputs and owner decisions.
+        Return the checked manifest with the reports for reuse by this receiver.
+        """
+        selected = self.inspect(request)
+        original = self.inspect(selected.get('original_request', request))
+        entry = original['entry']
+        if entry['program'] != 'numerical-episode':
+            raise ValueError('Select an ordinary-file inquiry; use lattice_run for Worker products.')
+        root = Path(entry['task']).resolve(strict=True)
+        manifest = materials.select(root, 'episode.json', entry['source'])
+        receipts = {role: root / (role+'-report.json') for role in ('numerical', 'comparison')}
+        receipts = {role: path for role, path in receipts.items() if path.exists() or path.is_symlink()}
+        if receipts:
+            reserved = original.get('original_root')
+            if reserved is None or Path(reserved).resolve(strict=True) != root:
+                raise ValueError('Select role reports belonging to this original inquiry.')
+            research_host.read_investment(root, expected=(self.binding(original['work']), root),
+                                          owner_input=entry.get('owner_input'))
+        return original, manifest, {role: research_host.read_file_report(path)[1] for role, path in receipts.items()}
 
     def accept(self, requests, *, scope, reason):
         """Accept one question and its selected necessary entries, atomically."""
@@ -245,7 +287,114 @@ and trusted operator actions remain outside this program's guarantee.
     def binding(self, work):
         return investment.selection({'database': str(self.database), 'work': work})
 
-    def dispatch(self, request, host, *, follow=True):
+    def configure_receiving(self, *, command=None):
+        research_receiving.configure(self, command)
+
+    def return_receipt(self, request):
+        """Read the current observation ID before explicit adoption or recovery.
+
+        Capture this before making an external observation or reviewing an old
+        product. returned(expected_receipt=...) checks it again under the lock.
+        """
+        original = self.inspect(request).get('original_request')
+        receipt = None if original is None else research_receiving.retained_return(self, original)
+        return None if receipt is None else receipt['id']
+
+    def returned(self, request, outcome, *, notify=False,
+                 expected_receipt=research_receiving.UNSPECIFIED):
+        """Receive a saved observation without making its arrival time freshness.
+
+        Repeated observations reuse their publication receipt. Replacing an
+        existing different observation requires the caller's checked current
+        receipt ID; this also permits explicit recovery of an older product.
+        Neither path enters Host or authorizes new work.
+        """
+        original = self.inspect(request).get('original_request')
+        if original is None:
+            return
+        observed = outcome.get('owner_receiving_receipt', research_receiving.UNSPECIFIED)
+        outcome = research_receiving.bound_outcome(self, original, outcome)
+        if observed is None:
+            return  # A contended dispatch made no original observation.
+        root = self.root / 'return-receiving' / original
+        with research_invocation.exclusive(root, within=self.root, blocking=True):
+            current = research_receiving.retained_return(self, original)
+            current_id = None if current is None else current['id']
+            if expected_receipt is research_receiving.UNSPECIFIED:
+                if current is not None and research_receiving.return_identity(outcome) == research_receiving.return_identity(
+                        research_receiving.bound_outcome(self, original, current['outcome'])):
+                    self._publish_return(request, current['outcome'], receipt=current_id, notify=notify)
+                    return
+                if current is not None or observed is not research_receiving.UNSPECIFIED:
+                    raise ValueError('Saved return differs from the current original observation; '
+                                     're-enter the original or explicitly check expected_receipt.')
+            elif expected_receipt != current_id:
+                raise ValueError('The original observation changed after expected_receipt was checked.')
+            # First receive an older retained observation. A later cold dispatch
+            # cannot resurrect that failure after this explicit adoption.
+            pending = research_receiving.unpublished_return(self, original)
+            if pending is not None:
+                research_receiving.publish(self, request, pending['outcome'], receipt=pending['id'])
+            retained = research_receiving.retain_return(self, original, outcome)
+            self._publish_return(request, outcome, receipt=retained['id'], notify=notify)
+
+    def _publish_return(self, request, outcome, *, receipt, notify=False):
+        research_receiving.publish(self, request, outcome, receipt=receipt)
+        if notify:
+            self.notify_returns()
+
+    def pending_returns(self):
+        return research_receiving.pending(self)
+
+    def receive_return(self, request, token):
+        research_receiving.received(self, request, token)
+
+    def notify_returns(self, *, retry=False, expected_command=None, deliver=None):
+        return research_receiving.notify(self, retry=retry,
+            expected_command=expected_command, deliver=deliver)
+
+    def dispatch(self, request, host, *, follow=True, notify_owner=False):
+        selected = self.inspect(request)
+        if 'original_request' not in selected:
+            return selected
+        original = research_receiving.original_identifier(selected['original_request'])
+        # Keep the observed Host return and its publication in the same original
+        # order. Independent inquiries have distinct locks and remain concurrent.
+        root = self.root / 'return-receiving' / original
+        with research_invocation.exclusive(root, within=self.root) as lock:
+            if lock is None:
+                return {'status': 'host_active', 'investment_request': request,
+                        'original_request': original, 'consumption_owner': self.owner,
+                        'owner_receiving_receipt': None}
+            return self._dispatch_return(request, host, follow=follow, notify_owner=notify_owner)
+
+    def _dispatch_return(self, request, host, *, follow, notify_owner):
+        """Observe and publish under dispatch's original receiving lock."""
+        original = self.inspect(request)['original_request']
+        receipt = research_receiving.unpublished_return(self, original)
+        if receipt is None:
+            try:
+                outcome = self._dispatch(request, host, follow=follow)
+            except Exception as exc:
+                # Preserve the actual caller exception and its receiving duty.
+                # Recovery of publication must not retry this failed role.
+                receipt = research_receiving.retain_return(self, original,
+                    {'status': 'stage_incomplete', **research_invocation.failure_details(exc)})
+                try:
+                    self._publish_return(request, receipt['outcome'], receipt=receipt['id'], notify=notify_owner)
+                except Exception:
+                    pass  # The retained return remains due; raise the Host error.
+                raise
+            receipt = research_receiving.retain_return(self, original, outcome)
+        outcome = {**research_receiving.original_outcome(receipt['outcome']),
+                   'owner_receiving_receipt': receipt['id']}
+        try:
+            self._publish_return(request, outcome, receipt=receipt['id'], notify=notify_owner)
+        except Exception as exc:
+            return {**outcome, 'owner_receiving_error': research_invocation.failure_details(exc)}
+        return outcome
+
+    def _dispatch(self, request, host, *, follow=True):
         """Execute/re-enter only the original Host entry selected by this owner.
 
         No output root, Host/runtime selection or successor action is accepted
@@ -265,10 +414,18 @@ and trusted operator actions remain outside this program's guarantee.
                 if 'file' in ref:
                     research_host.checked_file(ref)
         if selected['status'] != 'accepted' and 'original_root' not in selected:
-            return selected
+            # A return is the original work's disposition, not its mutable
+            # inspection view. Related requests/associations stay in inspect().
+            return {'status': original['status'], 'work': original['work'],
+                    'decisions': [d for d in original['decisions'] if d['disposition'] != 'association'],
+                    'inference_attempted': False, 'investment_request': original['request'],
+                    'original_request': original['request'], 'consumption_owner': self.owner}
         task = Path(entry['task'])
+        owner_input = self.owner_input(request)
         if entry['program'] in ROLES:
-            read_task(task, role=ROLES[entry['program']])
+            manifest, files, _ = read_task(task, role=ROLES[entry['program']])
+            if entry['program'] == 'lattice-proposal' and owner_input is not None:
+                owner_input.check_target(task_context(manifest, files))
             root = self.root / 'calls' / selected['original_request']
         else:
             root = task
@@ -281,7 +438,7 @@ and trusted operator actions remain outside this program's guarantee.
             for workspace in (root, root / 'numerical', root / 'comparison'):
                 db.execute('INSERT OR IGNORE INTO investment_surface VALUES (?,?)',
                            (selected['work'], str(workspace)))
-        with _host_investment(host, grant, root):
+        with _host_investment(host, grant, root, owner_input=owner_input):
             # A terminal owner decision cannot renew. Host, under its original
             # lock, decides whether this reservation ever became retained work.
             closure = ({'closed_original': selected}
@@ -304,15 +461,21 @@ and trusted operator actions remain outside this program's guarantee.
 
 
 @contextmanager
-def _host_investment(host, grant, root):
+def _host_investment(host, grant, root, *, owner_input=None):
     previous = host.investment, host.investment_root
+    previous_input = host.owner_input
     if previous[0] is not None and previous != (grant, root):
         raise ValueError('A controlled Host cannot switch its accepted inquiry.')
+    if previous[0] is not None and previous_input is not None and (
+            owner_input is None or previous_input.manifest.raw != owner_input.manifest.raw):
+        raise ValueError('A controlled Host cannot switch its owner input selection.')
     host.investment, host.investment_root = grant, root
+    host.owner_input = owner_input
     try:
         yield
     finally:
         host.investment, host.investment_root = previous
+        host.owner_input = previous_input
 
 
 def main():
@@ -329,7 +492,17 @@ def main():
     request.add_argument('--task', required=True)
     request.add_argument('--purpose', required=True)
     request.add_argument('--material', action='append', default=[])
+    request.add_argument('--owner-task', help='Prepared current owner input; frozen with this original inquiry.')
     inspect = commands.add_parser('inspect'); inspect.add_argument('request')
+    receiver = commands.add_parser('configure-receiving')
+    mode = receiver.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--human', action='store_true')
+    mode.add_argument('--command-json', help='Local JSON argv; the final argument is attention text.')
+    commands.add_parser('returns')
+    notify = commands.add_parser('notify-returns')
+    notify.add_argument('--retry', action='store_true', help='Retry only after reconciling the original host queue/context.')
+    received = commands.add_parser('received'); received.add_argument('request')
+    received.add_argument('--token', required=True)
     accept = commands.add_parser('accept')
     accept.add_argument('requests', nargs='+')
     accept.add_argument('--scope', required=True, help='Owner-selected JSON question/purpose/conditions/freedom/return_boundary.')
@@ -355,9 +528,22 @@ def main():
     else:
         program = Program(args.root)
         if args.operation == 'request':
-            result = program.request(args.program, args.task, purpose=args.purpose, materials=args.material)
+            result = program.request(args.program, args.task, purpose=args.purpose,
+                                     materials=args.material, owner_task=args.owner_task)
         elif args.operation == 'inspect':
             result = program.inspect(args.request)
+        elif args.operation == 'configure-receiving':
+            command = None if args.human else json.loads(Path(args.command_json).read_bytes())
+            program.configure_receiving(command=command)
+            result = {'status': 'receiving_configured', 'owner': program.owner,
+                      'receiver': 'human' if command is None else 'operator_command'}
+        elif args.operation == 'returns':
+            result = {'owner': program.owner, 'pending': program.pending_returns()}
+        elif args.operation == 'notify-returns':
+            result = {'owner': program.owner, 'pending': program.notify_returns(retry=args.retry)}
+        elif args.operation == 'received':
+            program.receive_return(args.request, args.token)
+            result = {'status': 'received', 'request': args.request, 'token': args.token}
         elif args.operation == 'accept':
             result = {'work': program.accept(args.requests, scope=json.loads(Path(args.scope).read_bytes()), reason=args.reason)}
         elif args.operation == 'associate':

@@ -1,0 +1,58 @@
+{
+  "source": "data/02-compact24/mps44/N8_chi1024.h5",
+  "physical_instance": "instance_44.json",
+  "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+  "charge": 8,
+  "full_support": 49721892,
+  "method": "Exact native-MPS coefficient reconstruction followed by qualified direct unit-ladder action in the complete fixed-charge product basis, no momentum restriction",
+  "energy": {
+    "real": -0.7557438498681854,
+    "imag": -1.4127587988355152e-14
+  },
+  "hopping_energy": {
+    "real": -19.155743849868184,
+    "imag": -1.4127587988355152e-14
+  },
+  "variance": {
+    "real": 0.00375076537211621,
+    "imag": 0.0
+  },
+  "residual_norm": 0.061243492487906094,
+  "native_norm": {
+    "real": 0.9999999999999993,
+    "imag": 1.7440979784103422e-17
+  },
+  "reconstructed_norm": 0.9999999999999977,
+  "norm_error": 1.665425863763815e-15,
+  "ed_low_two_source": "ed44/N8_gd3/k00.json",
+  "ed_bra_overlaps": [
+    {
+      "real": -0.06199809277475679,
+      "imag": -0.9457967176324162
+    },
+    {
+      "real": 0.01965936675533178,
+      "imag": -0.31806378370435906
+    }
+  ],
+  "ed_ray_weights": [
+    0.898375194591962,
+    0.1015510612055542
+  ],
+  "outside_two_ray_weight": 7.37442024837387e-05,
+  "variance_contribution_from_two_approximate_ED_eigenrays": 3.6148425910770204e-06,
+  "elapsed_seconds": 99.50500520505011,
+  "scope": "Physical state-accuracy and preparation-content measurements. No variational or residual-only claim of lowest index or lower bound on another sector.",
+  "reference_comparison": {
+    "source": "data/02-compact24/mps44/N8_chi1024_variance.json",
+    "energy_difference": {
+      "real": -3.430589146091734e-14,
+      "imag": -1.4127587988355152e-14
+    },
+    "variance_difference": {
+      "real": 2.9845917404180966e-15,
+      "imag": 1.292412264445608e-15
+    },
+    "within_1e-9_absolute": true
+  }
+}

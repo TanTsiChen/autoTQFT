@@ -1,4 +1,4 @@
-"""Optional lower-workspace second moments of prepared finite native MPS.
+"""Optional second moments and selected products of prepared finite native MPS.
 
 TeNPy owns the MPO, its local operators, charge-block contractions and cached
 environments. Complete local Hamiltonian products share identical contraction
@@ -34,7 +34,7 @@ def product_prefixes(terms, length):
     so long identity/JW tails run iteratively instead of retaining every prefix.
     This mathematical plan is also consumed by the operation's memory estimate.
     """
-    double_array(terms.strength, 'Native Hamiltonian term coefficients')
+    double_array(terms.strength, 'Native local-product coefficients')
     roots, scalars, support = {}, [], 0
     for index, (term, coefficient) in enumerate(terms):
         indices = [i for _, i in term]
@@ -189,7 +189,30 @@ def second_moment(bra, mpo, ket, terms, *, shift=0., observer=None):
     return _measure(bra, mpo, ket, terms, shift=float(shift), observer=observer)
 
 
-def _measure(bra, mpo, ket, terms, *, shift, observer):
+def product_matrix_elements(bra, mpo, ket, insertions, *, shift=0., observer=None):
+    """Return each coefficient * <bra|O_j (H-shift)|ket>.
+
+    Supply prepared finite native MPS, the complete Hermitian physical MPO H,
+    and a native TermList of selected local products O_j. Unlike variance and
+    second_moment, these insertions need not sum to H. Their ordered distinct
+    sites and any JW strings are caller inputs; no adjoint is silently applied.
+    Results include both stored MPS norms and tensor phases, in the original
+    TermList order. An empty product is identity.
+
+    One native H environment and identical local-product prefixes are shared.
+    No transformed MPS, canonicalization, truncation, solve or H|ket> is formed.
+    A real shift can reduce cancellation when testing residual components.
+    These are selected matrix elements, not the full variance, a residual norm
+    or an accuracy certificate. Small components can miss a large residual.
+    The caller owns test directions, their Gram matrix and interpretation.
+    """
+    if np.ndim(shift) != 0 or not np.isrealobj(shift) or not np.isfinite(shift):
+        raise ValueError('Use a finite real energy shift.')
+    return _measure(bra, mpo, ket, insertions, shift=float(shift),
+                    observer=observer, elementwise=True)
+
+
+def _measure(bra, mpo, ket, terms, *, shift, observer, elementwise=False):
     from tenpy.networks.mpo import MPOEnvironment, MPOGraph
     from tenpy.networks.terms import TermList
 
@@ -204,11 +227,11 @@ def _measure(bra, mpo, ket, terms, *, shift, observer):
     require_double_dtype(mpo.dtype, 'Hamiltonian MPO')
     roots, scalars, sites, support = product_prefixes(terms, ket.L)
     for name, i in {(name, i) for term in terms.terms for name, i in term}:
-        require_double_dtype(mpo.sites[i].get_op(name).dtype, 'Native Hamiltonian local operator')
+        require_double_dtype(mpo.sites[i].get_op(name).dtype, 'Native local-product operator')
 
     started, failures = time.monotonic(), 0
     normalized = shift is None
-    label = 'variance' if normalized else 'second_moment'
+    label = 'product_matrix_elements' if elementwise else ('variance' if normalized else 'second_moment')
 
     def observe(phase, **values):
         nonlocal failures
@@ -229,10 +252,19 @@ def _measure(bra, mpo, ket, terms, *, shift, observer):
         mpo.sites, 'finite', unit_cell_width=mpo.unit_cell_width).build_MPO()
     centered = mpo + scalar
     del scalar
-    scalars.append((len(terms.terms), -shift))
+    if not elementwise:
+        scalars.append((len(terms.terms), -shift))
     environment = MPOEnvironment(bra, centered, ket)
     observe('center_return', mpo_bond=max(centered.chi))
-    values = _products(environment, roots, scalars, len(terms.terms)+1, observe)
+    count = len(terms.terms)+(not elementwise)
+    values = _products(environment, roots, scalars, count, observe)
+    if elementwise:
+        observe('return', completed=count, total=count)
+        return {'matrix_elements': [complex(scale*value) for value in values],
+                'shift': shift, 'term_count': count,
+                'contracted_sites': sites, 'term_support_sites': support,
+                'method': 'native_environment_local_products',
+                'observer_failures': failures}
     real = [float(np.real(value)) for value in values]
     imag = [float(np.imag(value)) for value in values]
     absolute = [float(abs(value)) for value in values]

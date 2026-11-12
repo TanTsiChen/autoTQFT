@@ -1012,10 +1012,25 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
             'omitted_state_bytes': sum(ref['byte_count'] for key, (_, _, ref) in arrays.items() if key not in selected)}
 
 
-COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its proposed target
+# Scientific guidance shared by structured Worker and ordinary-file comparisons.
+# Keep tool names, grants and delivery instructions in their respective callers.
+COMPARISON_INQUIRY_GUIDANCE = """First assess what the original question
+can conclude from the combined finite evidence. Distinguish a limitation of that
+answer from work needed only for a stronger claim, such as asymptotic scaling or
+complete target identification. Unverified scale separation, finite-cut effects
+and incomplete identity do not by themselves erase positive finite support or
+require a larger calculation. A genuine competing explanation still matters.
+When recommending further work, explain which current conclusion it could change
+or which distinct stronger question it would answer. The caller evaluates that
+recommendation; it is not a new required physical scope. Size and geometry are
+means to answer a selected question, not default progress criteria.
+"""
+
+
+COMPARISON_BRIEF = ("""# Compare a frozen finite numerical study with its proposed target
 
 Read the complete category and its separately supplied physical interpretation,
-the physical definition, original frozen numerical analysis, all attempted-run
+the physical definition, original question and frozen numerical analysis, all attempted-run
 outcomes, and relevant original numerical results. Preserve each method's
 complete or partial coverage and unresolved windows; empirical stability does
 not establish omitted lowest indices or multiplicities. The handoff index maps original
@@ -1034,9 +1049,9 @@ the proposed multiplicity using internal splitting and the exterior gap,
 including when the window-allocation heuristic did not select it. That
 heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
 estimates; accurate eigenstates are a separate requirement for state observables.
-Preserve every size and competing prefix, and separate ED-scale screening from
-an asymptotic claim. A larger study may be useful when small sizes cannot decide.
-Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
+Preserve every size and competing prefix. """
+    + COMPARISON_INQUIRY_GUIDANCE
+    + """Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
 Freeze a candidate summary naming the hypothesis and its physical/finite-size
 scope, the existing direction/discrimination/robustness/data-adequacy assessment
@@ -1047,7 +1062,7 @@ or a confidence probability. A later round may revise this interpretation while
 the original assessment stays frozen.
 This role has no execution or raw-state estimator; arrays remain bound in the
 upstream numerical archive for a separately qualified reanalysis capability.
-"""
+""")
 
 
 def _legacy_numerical_model(candidate):
@@ -1195,28 +1210,41 @@ def candidate_inputs(*, candidate, checks=(), resources=(), context=None):
 FEEDBACK_BRIEF = """# Consider the numerical evidence and independent comparison
 
 Read the original numerical analysis, outcomes and separate target comparison.
-Cite both in decide; retain their conclusions, uncertainties and alternatives.
-Choose research, an explicit check, study of an explicitly selected candidate,
-or stop with pause, abandon_candidate or complete_episode. Explain the next
-consequential inquiry or the reason to stop. An unchanged candidate needs no
-new submission; changed source/model bytes require fresh independent checks.
+Cite both in decide. First determine what the retained evidence answers at the
+selected question's scope, preserving uncertainties and competing explanations.
+A finite existence result, target identification and a thermodynamic claim have
+different requirements. Useful evidence for another order remains useful.
+
+Evaluate a report's further-work recommendations independently; they are research
+suggestions, not instructions to select a successor. Do not promote every stated
+limitation into a required investigation. A completed size, finite-cut dependence,
+unverified asymptotic scale separation or incomplete S/T does not by itself call
+for growth or refinement. Conclude an answered question with its limitations.
+For a still-consequential uncertainty, explain what the proposed work could change
+and why its physical scope is needed. A distinct stronger question is new
+investment, not an unperformed part of the completed inquiry. Use the existing
+decision reason and sources; no prescribed action or measurement list follows.
+
+Choose research, an explicit check, study of an explicitly selected candidate, or
+stop with pause, abandon_candidate or complete_episode. An unchanged candidate
+needs no new submission; changed source/model bytes need fresh independent checks.
 
 For a study, optional decide.numerical_research states a physical question and
 selected general references with target_answers=not_supplied. Numerical research
 chooses methods and numerical settings within the requested physical scope,
-including sizes and points left open by the question. You may request a physical
-size/geometry, growth of the shortest circumference, or improved accuracy and
-coverage at a retained size; distinguish required scope from suggested tactics.
+including sizes and points left open by the question. Explicit geometry, growth
+or retained-state refinement requests remain supported. State physical conditions
+needed to answer that question separately from suggested numerical tactics;
+matching shapes, parity, all shortest cycles and cut widths are not universal
+requirements on each new calculation. Preserve explicit caller requirements.
 Receive what was achieved and any unperformed part with its reason. Delivery
 alone does not satisfy an unmet objective. The question retains its
 target-aware selection provenance; target answers and this transcript are not
 passed to independent numerical research. A completed study's allocation does
 not decide whether a new study is useful or authorized.
 
-Preserve supported scientific conclusions at their recorded scope. Unresolved
-thermodynamic proof or database admission alone does not require another round.
-A different supported phase remains useful. Completing an episode can preserve
-a candidate with limitations; the lattice research choice does not replace the
+Completing an episode can preserve a candidate with limitations. Unresolved DB
+admission alone does not require another round. The choice does not replace the
 independent evidence assessment or grant phase/admission authority.
 """
 

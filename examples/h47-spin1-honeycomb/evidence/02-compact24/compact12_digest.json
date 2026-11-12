@@ -1,0 +1,715 @@
+{
+  "spectrum": {
+    "selected_N": 6,
+    "selected_E0": -0.561783387719899,
+    "minimum_other_charge_lower_gap": 0.0684984740592185,
+    "sufficient_field_interval": [
+      [
+        2.2936811431434174,
+        24
+      ],
+      [
+        2.3669650008175283,
+        4
+      ]
+    ]
+  },
+  "q2_window": {
+    "q": 2,
+    "width": 0.0021034440674192467,
+    "neutral_exterior_separation": 0.24179997529301467,
+    "other_charge_exterior_lower_estimate": 0.06639502999179925,
+    "inside_guard": true,
+    "minimum_other_charge_direct_gap": 0.06849857405921789
+  },
+  "distant_charge_worst_lower": [
+    -0.4480438643014182,
+    24
+  ],
+  "N5_above_N4_N6_chord": 0.0015334732416878438,
+  "local": {
+    "ground_ray": {
+      "density_scalar_defect": 0.0,
+      "D_scalar_defect": 0.0,
+      "max_bond_scalar_defect": 0.0,
+      "max_current_scalar_defect": 0.0,
+      "total_D": 0.010773360377783004,
+      "coherent_continuity_error": 6.832859798799884e-11,
+      "energy_contraction_trace": -14.361783387719901,
+      "rho_trace_error": 7.105427357601002e-15,
+      "pair_trace_error": 1.734723475976807e-18,
+      "max_rho_B": 0.6660857981269823,
+      "max_rho_pair": 0.0008836837857690445,
+      "max_density_covariance": 0.27953667928656917,
+      "density_range": [
+        0.2499999998856648,
+        0.25000000010656037
+      ]
+    },
+    "candidate_q2": {
+      "density_scalar_defect": 2.075682996600191e-10,
+      "D_scalar_defect": 1.4122895431756369e-05,
+      "max_bond_scalar_defect": 0.008841735070886347,
+      "max_current_scalar_defect": 0.008176444031442272,
+      "total_D": 0.010434410935437111,
+      "coherent_continuity_error": 1.6516277815062518e-10,
+      "energy_contraction_trace": -14.360731665686197,
+      "rho_trace_error": 0.0,
+      "pair_trace_error": 0.0,
+      "max_rho_B": 0.7800225453344134,
+      "max_rho_pair": 0.0008655824719368788,
+      "max_density_covariance": 0.2788758135581809,
+      "density_range": [
+        0.2499999998684219,
+        0.250000000154424
+      ]
+    }
+  },
+  "entropy": [
+    {
+      "source": "compact12_entropy/cycle1.json",
+      "region": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "sites": 12,
+      "distinct_ray_abs_overlap": 0.022021006808094268,
+      "candidate_entropies": [
+        2.0926470856790966,
+        2.209060898522336
+      ],
+      "S2_min": 2.092647085679096,
+      "S2_max": 2.8373670831311357,
+      "S2_contrast": 0.7447199974520395,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        2.7927509646288476e-11,
+        3.383068915965711e-12
+      ]
+    },
+    {
+      "source": "compact12_entropy/cycle1_offset.json",
+      "region": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        18,
+        19
+      ],
+      "sites": 12,
+      "distinct_ray_abs_overlap": 0.02202100343006012,
+      "candidate_entropies": [
+        2.0926470888100512,
+        2.209060896905207
+      ],
+      "S2_min": 2.0926470888100517,
+      "S2_max": 2.8373670822020483,
+      "S2_contrast": 0.7447199933919966,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        9.110489486888683e-11,
+        4.994657287672032e-13
+      ]
+    },
+    {
+      "source": "compact12_entropy/cycle2.json",
+      "region": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        11,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "sites": 12,
+      "distinct_ray_abs_overlap": 0.02202100465751337,
+      "candidate_entropies": [
+        2.0926470874437313,
+        2.209060896551259
+      ],
+      "S2_min": 2.0926470874437317,
+      "S2_max": 2.8373670837663125,
+      "S2_contrast": 0.7447199963225808,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        1.3181618595168575e-12,
+        9.096981250061785e-12
+      ]
+    },
+    {
+      "source": "compact12_entropy/cycle2_thinner.json",
+      "region": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        11,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "sites": 12,
+      "distinct_ray_abs_overlap": 0.02202100487323694,
+      "candidate_entropies": [
+        2.0926470874437313,
+        2.209060896551259
+      ],
+      "S2_min": 2.0926470874437317,
+      "S2_max": 2.8373670837663125,
+      "S2_contrast": 0.7447199963225808,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        1.3181618595168575e-12,
+        9.096981250061785e-12
+      ]
+    },
+    {
+      "source": "compact12_entropy/cycle2_width_one_third.json",
+      "region": [
+        0,
+        1,
+        2,
+        11,
+        17,
+        18,
+        19,
+        20
+      ],
+      "sites": 8,
+      "distinct_ray_abs_overlap": 0.015108505645206672,
+      "candidate_entropies": [
+        2.05961142952544,
+        2.199020932112672
+      ],
+      "S2_min": 2.0596114295254404,
+      "S2_max": 2.6721385423038457,
+      "S2_contrast": 0.6125271127784053,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        3.8021794925350915e-11,
+        8.653966510272788e-12
+      ]
+    },
+    {
+      "source": "compact12_entropy/cycle3.json",
+      "region": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        21,
+        22,
+        23
+      ],
+      "sites": 12,
+      "distinct_ray_abs_overlap": 0.02202100021099275,
+      "candidate_entropies": [
+        2.0926470892040183,
+        2.209060898177453
+      ],
+      "S2_min": 2.0926470892040188,
+      "S2_max": 2.8373670821705095,
+      "S2_contrast": 0.7447199929664907,
+      "all_searches_successful": true,
+      "max_cache_direct_difference": 4.440892098500626e-16,
+      "extremum_bound_defects": [
+        2.387729258668131e-11,
+        3.040360895569054e-13
+      ]
+    }
+  ],
+  "modular": {
+    "primary": {
+      "unitarity_defect_range": [
+        0.054358164015237874,
+        0.1387387014163511
+      ],
+      "symmetry_defect_range": [
+        0.004029599819296567,
+        0.062340130353897086
+      ],
+      "nontrivial_spin_real_range": [
+        -0.10997494451669576,
+        0.1433637619077128
+      ],
+      "nontrivial_spin_imag_range": [
+        -0.9998904808443823,
+        0.9998904808443824
+      ],
+      "unflipped_S": [
+        [
+          {
+            "real": 0.6925719518079173,
+            "imag": 0.045348287265317436
+          },
+          {
+            "real": 0.7078448407673525,
+            "imag": -0.045239974516446534
+          }
+        ],
+        [
+          {
+            "real": 0.7107330256305715,
+            "imag": -0.044015684731641094
+          },
+          {
+            "real": -0.7076521889786428,
+            "imag": 0.08862548321357319
+          }
+        ]
+      ],
+      "unflipped_abs_X31": [
+        [
+          0.6911690874664413,
+          0.7120946589791314
+        ],
+        [
+          0.7120946626371359,
+          0.7131802723799395
+        ]
+      ],
+      "conditional_raw_dimension_estimators": [
+        {
+          "flips": [
+            false,
+            false,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4377292071045535,
+            "imag": -0.0941397596644182
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": -9.97625043064716e-18
+            },
+            {
+              "real": 1.013430321341292,
+              "imag": -0.13167917588049782
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            false,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4015579188430374,
+            "imag": -1.9480438077844308e-05
+          },
+          "raw_row_ratios": [
+            {
+              "real": 0.9999999999999999,
+              "imag": 0.0
+            },
+            {
+              "real": 1.0293197664729097,
+              "imag": 0.0017705214903155134
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            true,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4376466626787843,
+            "imag": 0.09412625748594523
+          },
+          "raw_row_ratios": [
+            {
+              "real": 0.9999999999999999,
+              "imag": -9.975677663634388e-18
+            },
+            {
+              "real": 1.021485436854082,
+              "imag": 0.13245325823937537
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            true,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3641586190214128,
+            "imag": -3.4601415542675806e-05
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9744161647033119,
+              "imag": -2.3374455675643543e-05
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            false,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4063878644914012,
+            "imag": 1.8878955152109973e-06
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9426665124124862,
+              "imag": -2.4844444611532352e-05
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            false,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3941524038906914,
+            "imag": 0.08574204619024259
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9909507117448272,
+              "imag": 0.12064025169275641
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            true,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4474762661105223,
+            "imag": 2.0758107474649152e-05
+          },
+          "raw_row_ratios": [
+            {
+              "real": 0.9999999999999999,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9993198902085554,
+              "imag": 0.0018293391653667244
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            true,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3942277018359213,
+            "imag": -0.08575375182688981
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.98361327289764,
+              "imag": -0.11996399765582014
+            }
+          ]
+        }
+      ]
+    },
+    "thin8": {
+      "unitarity_defect_range": [
+        0.04253621331136117,
+        0.12385569191946584
+      ],
+      "symmetry_defect_range": [
+        0.003384759481217769,
+        0.052167399060636915
+      ],
+      "nontrivial_spin_real_range": [
+        -0.1093749388356994,
+        0.11128072208830096
+      ],
+      "nontrivial_spin_imag_range": [
+        -0.999988783681367,
+        0.9999887836813671
+      ],
+      "unflipped_S": [
+        [
+          {
+            "real": 0.6921581357941458,
+            "imag": 0.03770036250873499
+          },
+          {
+            "real": 0.7087387140523665,
+            "imag": -0.03762144525149693
+          }
+        ],
+        [
+          {
+            "real": 0.7111151476433075,
+            "imag": -0.03733708322749552
+          },
+          {
+            "real": -0.7084535163156684,
+            "imag": 0.08197385481227103
+          }
+        ]
+      ],
+      "unflipped_abs_X31": [
+        [
+          0.6911690874664418,
+          0.7120946589791313
+        ],
+        [
+          0.712094662637136,
+          0.7131802723799391
+        ]
+      ],
+      "conditional_raw_dimension_estimators": [
+        {
+          "flips": [
+            false,
+            false,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4404830020441615,
+            "imag": -0.07846000582284142
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 1.0179742916695753,
+              "imag": -0.10980069602853819
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            false,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3883038649797457,
+            "imag": 1.330420708053212e-06
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 1.4699238930479128e-22
+            },
+            {
+              "real": 0.9997577780688197,
+              "imag": -0.00010258669667171086
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            true,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4404867071938658,
+            "imag": 0.0784605089842114
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 1.024789987335109,
+              "imag": 0.11035164890339126
+            }
+          ]
+        },
+        {
+          "flips": [
+            false,
+            true,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3907269123554071,
+            "imag": 1.2886195821525942e-06
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 1.003297319019516,
+              "imag": 9.911354593502053e-06
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            false,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4205650846347504,
+            "imag": -4.3721483532178374e-07
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9724248751426584,
+              "imag": 1.012172196708607e-05
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            false,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.3965417009178627,
+            "imag": 0.07217945885955798
+          },
+          "raw_row_ratios": [
+            {
+              "real": 1.0,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9937141580519152,
+              "imag": 0.10150884665663595
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            true,
+            false
+          ],
+          "raw_inverse_S00": {
+            "real": 1.4179566939761332,
+            "imag": -3.8578733113290955e-07
+          },
+          "raw_row_ratios": [
+            {
+              "real": 0.9999999999999999,
+              "imag": -3.7533001174299004e-23
+            },
+            {
+              "real": 0.968809579188151,
+              "imag": -0.00010477514809727
+            }
+          ]
+        },
+        {
+          "flips": [
+            true,
+            true,
+            true
+          ],
+          "raw_inverse_S00": {
+            "real": 1.396538301281992,
+            "imag": -0.07217901609832862
+          },
+          "raw_row_ratios": [
+            {
+              "real": 0.9999999999999999,
+              "imag": 0.0
+            },
+            {
+              "real": 0.9874440952708909,
+              "imag": -0.10101952896202872
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "primary_thin_abs_ray_overlap": [
+    [
+      0.9999001545516059,
+      0.029236234445315087
+    ],
+    [
+      0.007891382363994977,
+      0.9999739531210604
+    ]
+  ],
+  "curvature": {
+    "min_tangent_curvature": 0.795783024686464,
+    "max_tangent_gradient": 5.261035872416074e-09,
+    "max_extrema_Schmidt_error": 8.881784197001252e-16
+  }
+}

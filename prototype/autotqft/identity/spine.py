@@ -885,7 +885,8 @@ def invertible_fusion_group(parent):
     }
 
 
-def braiding_transparency(parent, *, allow_native=True):
+def braiding_transparency(parent, *, allow_native=True, environment=None, deadline=None,
+                          native_new_session=False):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Complete N/R double-braiding relation, conditional on category validity.
 
@@ -899,7 +900,9 @@ def braiding_transparency(parent, *, allow_native=True):
     No F/R coherence, ribbon, modular or physical symmetry verdict is produced.
     """
     from autotqft.backends import algebraic_products as PRODUCTS
+    from autotqft.backends import julia_process as JULIA
     from autotqft.evidence import category_contract as CONTRACT
+    JULIA.remaining_seconds(deadline)
     scalar = parent.get("indexing") == "scalar@v1"
     # Both indexings use only N/R. Check their exact shape and coordinates
     # without reading F or counting its universe. Complete category validity
@@ -929,7 +932,8 @@ def braiding_transparency(parent, *, allow_native=True):
         products = PRODUCTS.multiply([
             [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
             for a, b, c in selected], allow_native=allow_native,
-            coefficient_fields=(parent.get("coefficient_field"),)*2)
+            coefficient_fields=(parent.get("coefficient_field"),)*2,
+            environment=environment, deadline=deadline, new_session=native_new_session)
         for (a, b, c), value in zip(selected, products, strict=True):
             if value != {"rat": [1, 1]}:
                 for subject, partner in ((a, b), (b, a)):
@@ -941,27 +945,53 @@ def braiding_transparency(parent, *, allow_native=True):
         from autotqft.backends import exact_algebraic as EXACT
         from autotqft.backends import scalar_alphabets as ALPHABETS
 
+        native_sums = None
         if all(set(value) == {"rat"} for value in parent["R"].values()):
             entries = {key: Fraction(*value["rat"]) for key, value in parent["R"].items()}
             zero, one = Fraction(0), Fraction(1)
             encode = lambda value: {"rat": [value.numerator, value.denominator]}
         else:
             # Select the whole R alphabet before computing any relation. Reuse
-            # bounded exact fields; an optional read never starts native work
-            # or an unbounded primitive-element search for an arbitrary field.
+            # bounded exact fields first. Optional readers disable native work;
+            # explicit verification can use the maintained exact QQBar codec.
             decoded = ALPHABETS.scalar_field_values(parent["R"].values(),
                                                    generator=parent.get("coefficient_field"))
             if decoded is None:
-                raise PRODUCTS.ExactProductRequiresNative(
-                    "matrix double braiding is outside the selected local exact fields")
-            field = EXACT.Field(decoded.values())
-            values = {key: field(value) for key, value in decoded.items()}
-            entries = {key: values[CI.canonical_json(value)] for key, value in parent["R"].items()}
-            zero, one = field.zero, field.one
-            encode = lambda value: EXACT.serialize(field.K.to_sympy(value))
+                if not allow_native:
+                    raise PRODUCTS.ExactProductRequiresNative(
+                        "matrix double braiding is outside the selected local exact fields")
+                terms = [
+                    [[parent["R"][f"{a}|{b}|{c}|{i+1}|{k+1}"],
+                      parent["R"][f"{b}|{a}|{c}|{k+1}|{j+1}"]]
+                     for k in range(channels[a, b, c])]
+                    for a, b, c in selected
+                    for i in range(channels[a, b, c])
+                    for j in range(channels[a, b, c])]
+                native_sums = iter(PRODUCTS.sum_products(
+                    terms, coefficient_fields=(parent.get("coefficient_field"),)*2,
+                    environment=environment, deadline=deadline, new_session=native_new_session))
+            else:
+                field = EXACT.Field(decoded.values())
+                values = {key: field(value) for key, value in decoded.items()}
+                entries = {key: values[CI.canonical_json(value)] for key, value in parent["R"].items()}
+                zero, one = field.zero, field.one
+                encode = lambda value: EXACT.serialize(field.K.to_sympy(value))
         for a, b, c in selected:
             dimension = channels[a, b, c]
             forward, reverse = "|".join((a, b, c)), "|".join((b, a, c))
+            if native_sums is not None:
+                for i in range(dimension):
+                    for j in range(dimension):
+                        value = next(native_sums)
+                        matrix_entries += 1
+                        identity = {"rat": [int(i == j), 1]}
+                        if value != identity:
+                            noncentralizing[a].add(b)
+                            witnesses.setdefault(a, {
+                                "partner": b, "fusion_channel": c,
+                                "source_basis_index": i+1, "target_basis_index": j+1,
+                                "double_braiding_entry": value, "identity_entry": identity})
+                continue
             right_rows = [[(j, value) for j in range(dimension)
                            if (value := entries[f"{reverse}|{k+1}|{j+1}"]) != zero]
                           for k in range(dimension)]
@@ -993,4 +1023,5 @@ def braiding_transparency(parent, *, allow_native=True):
     }
     if not scalar:
         result["evaluated_nonunit_matrix_entries"] = matrix_entries
+    JULIA.remaining_seconds(deadline)
     return result

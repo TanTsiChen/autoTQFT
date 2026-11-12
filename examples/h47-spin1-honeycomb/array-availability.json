@@ -1,0 +1,1532 @@
+{
+  "scope": "Referenced numerical arrays are not in this Git package. This index records mentions, not a new storage-availability check.",
+  "records": [
+    {
+      "stage": "01-initial",
+      "recorded_path": "_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/fast_momentum_study.py",
+        "evidence/01-initial/momentum_study.py",
+        "evidence/01-initial/momentum_study_v2.py"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/05_bound_and_seed_observations.py",
+        "evidence/01-initial/observations/seed33_N02_q1.json",
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N02_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N02_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q2.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q1.json",
+        "evidence/01-initial/observations/seed33_N04_q2.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N04_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/microscopic_symmetry.json",
+        "evidence/01-initial/observations/seed33_N04_q8.json",
+        "evidence/01-initial/observations/seed33_N04_q9.json",
+        "evidence/01-initial/seed33_dilute/N04_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N05_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N05_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "seed33_dilute/N06_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/seed33_dilute/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/04_observe_controls.py",
+        "evidence/01-initial/13_final_evidence_tables.py",
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/observations/torus22_N02_q1.json",
+        "evidence/01-initial/observations/torus22_N02_q3.json",
+        "evidence/01-initial/torus22/N02.json",
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N03_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N04_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N05_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N06_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N07_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N08_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/05_bound_and_seed_observations.py",
+        "evidence/01-initial/observations/torus22_balanced.json",
+        "evidence/01-initial/torus22/N08.json",
+        "evidence/01-initial/torus22/summary.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus22/N{N:02d}_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/01_validate_complete22.py"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/entropy32_43/torus32_cycle_x.json",
+        "evidence/01-initial/entropy32_43/torus32_cycle_y.json",
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/observations/torus32_N03_q1.json",
+        "evidence/01-initial/observations/torus32_N03_q2.json",
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/entropy32_43/torus32_cycle_x.json",
+        "evidence/01-initial/entropy32_43/torus32_cycle_y.json",
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/observations/torus32_N03_q1.json",
+        "evidence/01-initial/observations/torus32_N03_q2.json",
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N03_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N03_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/observations/torus32_balanced.json",
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus32/N12_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus32/N12_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/entropy32_43/torus43_cycle_x.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_x_offset.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_y.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_y_thinner.json",
+        "evidence/01-initial/entropy32_43/torus43_diagonal.json",
+        "evidence/01-initial/entropy32_43/torus43_diagonal_thinner.json",
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/observations/torus43_N06_q1.json",
+        "evidence/01-initial/observations/torus43_N06_q2.json",
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/entropy32_43/torus43_cycle_x.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_x_offset.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_y.json",
+        "evidence/01-initial/entropy32_43/torus43_cycle_y_thinner.json",
+        "evidence/01-initial/entropy32_43/torus43_diagonal.json",
+        "evidence/01-initial/entropy32_43/torus43_diagonal_thinner.json",
+        "evidence/01-initial/final_evidence_tables.json",
+        "evidence/01-initial/observations/torus43_N06_q2.json",
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k30_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k31_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43/N06_k32_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43/N06_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k00_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k01_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k02_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k10_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k11_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k12_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k20_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k21_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k22_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k30_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k31_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "torus43_charge7/N07_k32_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/torus43_charge7/N07_coverage.json"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "{folder}/N{N:02d}_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/04_observe_controls.py"
+      ]
+    },
+    {
+      "stage": "01-initial",
+      "recorded_path": "{folder}/N{ng:02d}_states.npz",
+      "referenced_by": [
+        "evidence/01-initial/04_observe_controls.py"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12_results.md"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N02_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N02_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N02_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N02_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N03_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N03_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N03_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N03_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N04_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N04_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N04_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N04_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N05_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N05_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N05_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N05_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/scan_N2_N6.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N06_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N06_coverage.json",
+        "evidence/02-compact24/compact12/N06_k00.json",
+        "evidence/02-compact24/compact12/scan_N2_N6.json",
+        "evidence/02-compact24/compact12_entropy/cycle1.json",
+        "evidence/02-compact24/compact12_entropy/cycle1_offset.json",
+        "evidence/02-compact24/compact12_entropy/cycle2.json",
+        "evidence/02-compact24/compact12_entropy/cycle2_thinner.json",
+        "evidence/02-compact24/compact12_entropy/cycle2_width_one_third.json",
+        "evidence/02-compact24/compact12_entropy/cycle3.json",
+        "evidence/02-compact24/compact12_entropy/summary.json",
+        "evidence/02-compact24/compact12_observations/candidate_q2.json",
+        "evidence/02-compact24/compact12_observations/ground_ray.json",
+        "evidence/02-compact24/compact12_spectral_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N06_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N06_coverage.json",
+        "evidence/02-compact24/compact12/N06_k01.json",
+        "evidence/02-compact24/compact12/scan_N2_N6.json",
+        "evidence/02-compact24/compact12_spectral_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N06_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N06_coverage.json",
+        "evidence/02-compact24/compact12/N06_k10.json",
+        "evidence/02-compact24/compact12/scan_N2_N6.json",
+        "evidence/02-compact24/compact12_spectral_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N06_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N06_coverage.json",
+        "evidence/02-compact24/compact12/N06_k11.json",
+        "evidence/02-compact24/compact12/scan_N2_N6.json",
+        "evidence/02-compact24/compact12_spectral_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N07_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N07_coverage.json",
+        "evidence/02-compact24/compact12/N07_k00.json",
+        "evidence/02-compact24/compact12/scan_N7.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N07_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N07_coverage.json",
+        "evidence/02-compact24/compact12/N07_k01.json",
+        "evidence/02-compact24/compact12/scan_N7.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N07_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N07_coverage.json",
+        "evidence/02-compact24/compact12/N07_k10.json",
+        "evidence/02-compact24/compact12/scan_N7.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "compact12/N07_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/compact12/N07_coverage.json",
+        "evidence/02-compact24/compact12/N07_k11.json",
+        "evidence/02-compact24/compact12/scan_N7.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N7_chi256.h5",
+      "referenced_by": [
+        "evidence/02-compact24/mps44/N7_chi256_measure.json",
+        "evidence/02-compact24/mps44/N7_chi256_solve.json",
+        "evidence/02-compact24/mps44/N7_chi512_solve.json",
+        "evidence/02-compact24/mps44/final_assessment.json",
+        "evidence/02-compact24/mps44/refinement512_plans.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N7_chi512.h5",
+      "referenced_by": [
+        "evidence/02-compact24/mps44/N7_chi512_measure.json",
+        "evidence/02-compact24/mps44/N7_chi512_solve.json",
+        "evidence/02-compact24/mps44/N7_chi512_variance.json",
+        "evidence/02-compact24/mps44/final_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N8_chi1024.h5",
+      "referenced_by": [
+        "evidence/02-compact24/20_variance_N8_1024.py",
+        "evidence/02-compact24/mps44/N8_chi1024_measure.json",
+        "evidence/02-compact24/mps44/N8_chi1024_solve.json",
+        "evidence/02-compact24/mps44/N8_chi1024_variance.json",
+        "evidence/02-compact24/mps44/N8_chi1024_variance_plan.json",
+        "evidence/02-compact24/mps44/final_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N8_chi256.h5",
+      "referenced_by": [
+        "evidence/02-compact24/mps44/N8_chi256_measure.json",
+        "evidence/02-compact24/mps44/N8_chi256_solve.json",
+        "evidence/02-compact24/mps44/N8_chi256_variance.json",
+        "evidence/02-compact24/mps44/N8_chi512_solve.json",
+        "evidence/02-compact24/mps44/final_assessment.json",
+        "evidence/02-compact24/mps44/refinement512_plans.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N8_chi512.h5",
+      "referenced_by": [
+        "evidence/02-compact24/mps44/N8_chi1024_plan.json",
+        "evidence/02-compact24/mps44/N8_chi1024_solve.json",
+        "evidence/02-compact24/mps44/N8_chi512_measure.json",
+        "evidence/02-compact24/mps44/N8_chi512_solve.json",
+        "evidence/02-compact24/mps44/N8_chi512_variance.json",
+        "evidence/02-compact24/mps44/final_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "mps44/N9_chi256.h5",
+      "referenced_by": [
+        "evidence/02-compact24/mps44/N9_chi256_measure.json",
+        "evidence/02-compact24/mps44/N9_chi256_solve.json",
+        "evidence/02-compact24/mps44/final_assessment.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k02_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k10_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k11_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k12_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k20_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k21_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "seed33_dilute/N04_k22_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "torus22/N02_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "torus32/N03_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "torus32/N03_k01_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "torus43/N06_k00_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "02-compact24",
+      "recorded_path": "torus43/N06_k20_states.npz",
+      "referenced_by": [
+        "evidence/02-compact24/reused_history/final_evidence_tables.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "N8_k00_coherent_arrays.npz",
+      "referenced_by": [
+        "evidence/03-charge32/N8_k00_coherent.json",
+        "evidence/03-charge32/preparation_observable_comparisons_02.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge0.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge1.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge2.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge3.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge4.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge5.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge6.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge7.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "cut44_k00_prefix16/charge8.npy",
+      "referenced_by": [
+        "evidence/03-charge32/cut44_k00_prefix16/definition.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "data/02-compact24/mps44/N8_chi1024.h5",
+      "referenced_by": [
+        "evidence/03-charge32/full_accuracy_old_N8_chi1024.json",
+        "evidence/03-charge32/projection_old_N8_chi1024.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "data/02-compact24/mps44/N8_chi512.h5",
+      "referenced_by": [
+        "evidence/03-charge32/projection_old_N8_chi512.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N10_gd24_1/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N10_gd24_1/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N10_gd24_1/k01_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N10_gd24_1/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N10_gd24_1/k02_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N10_gd24_1/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N10_gd24_1/k12_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N10_gd24_1/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N10_independent_gd16_2/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N10_independent_gd16_2/k00.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k00_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k01_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k01_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k02_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k02_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k12_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/k12_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_gd2/physical_indices.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_gd2/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_independent_gd24/k01_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N7_independent_gd24/k12_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N7_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k00_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k01_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k01_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k02_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k02_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k12_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/k12_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_gd3/physical_indices.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_gd3/summary.json",
+        "evidence/03-charge32/full_accuracy_ind_N8_chi2048.json",
+        "evidence/03-charge32/full_accuracy_old_N8_chi1024.json",
+        "evidence/03-charge32/full_accuracy_ret_N8_chi2048.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N8_independent_gd32_4/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N8_independent_gd32_4/k00.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_independent_gd24/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_independent_gd24/k01_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_independent_gd24/k02_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_independent_gd24/k12_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_independent_gd24/summary.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_lobpcg1/k00_columns.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_lobpcg1/k00.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_lobpcg1/k00_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_lobpcg1/k00.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "ed44/N9_lobpcg1/physical_indices.npy",
+      "referenced_by": [
+        "evidence/03-charge32/ed44/N9_lobpcg1/k00.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "response44_k00/D1_nematic_x_solution.npy",
+      "referenced_by": [
+        "evidence/03-charge32/N8_full_static_response.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "response44_k00/D1_nematic_y_solution.npy",
+      "referenced_by": [
+        "evidence/03-charge32/N8_full_static_response.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "response44_k00/D2_loop_current_solution.npy",
+      "referenced_by": [
+        "evidence/03-charge32/N8_full_static_response.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "states/N8_ind2048.h5",
+      "referenced_by": [
+        "evidence/03-charge32/N8_endpoint_overlap.json",
+        "evidence/03-charge32/full_accuracy_ind_N8_chi2048.json",
+        "evidence/03-charge32/projection_ind_N8_chi2048.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "states/N8_ind512.h5",
+      "referenced_by": [
+        "evidence/03-charge32/projection_ind_N8_chi512.json"
+      ]
+    },
+    {
+      "stage": "03-charge32",
+      "recorded_path": "states/N8_ret2048.h5",
+      "referenced_by": [
+        "evidence/03-charge32/N8_endpoint_overlap.json",
+        "evidence/03-charge32/full_accuracy_ret_N8_chi2048.json",
+        "evidence/03-charge32/projection_ret_N8_chi2048.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "cut44_k00_prefix16/charge{q}.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/02_measure_cuts.py"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge0.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge1.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge2.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge3.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge4.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge5.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge6.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge7.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/cut44_k00_prefix16/charge8.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/ed44/N8_gd3/k00_columns.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json",
+        "evidence/04-cuts32/measured_diagonal16.json",
+        "evidence/04-cuts32/measured_diagonal16_independent.json",
+        "evidence/04-cuts32/measured_rotated16.json",
+        "evidence/04-cuts32/measured_strip16.json",
+        "evidence/04-cuts32/measured_strip8.json",
+        "evidence/04-cuts32/measured_termination16.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/ed44/N8_gd3/k00_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/ed44/N8_gd3/physical_indices.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "data/03-charge32/ed44/N8_independent_gd32_4/k00_columns.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/input_state_audit.json",
+        "evidence/04-cuts32/measured_diagonal16_independent.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "ed44/N8_gd3/k00_columns.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/retained_pair_recheck.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "ed44/N8_gd3/k00_coordinate_map.npz",
+      "referenced_by": [
+        "evidence/04-cuts32/retained_pair_recheck.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "ed44/N8_gd3/physical_indices.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/retained_pair_recheck.json"
+      ]
+    },
+    {
+      "stage": "04-cuts32",
+      "recorded_path": "ed44/N8_independent_gd32_4/k00_columns.npy",
+      "referenced_by": [
+        "evidence/04-cuts32/retained_pair_recheck.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "source": "states/N8_ret2048.h5",
+  "physical_instance": "instance_44.json",
+  "physical_indices": "ed44/N8_gd3/physical_indices.npy",
+  "charge": 8,
+  "full_support": 49721892,
+  "method": "Exact native-MPS coefficient reconstruction followed by qualified direct unit-ladder action in the complete fixed-charge product basis, no momentum restriction",
+  "energy": {
+    "real": -0.7567299706310884,
+    "imag": -1.1463052729254744e-14
+  },
+  "hopping_energy": {
+    "real": -19.156729970631087,
+    "imag": -1.1463052729254744e-14
+  },
+  "variance": {
+    "real": 7.281646377259533e-05,
+    "imag": 0.0
+  },
+  "residual_norm": 0.008533256340494837,
+  "native_norm": {
+    "real": 0.9999999999999992,
+    "imag": 5.788815732941386e-17
+  },
+  "reconstructed_norm": 0.9999999999999998,
+  "norm_error": 5.58121698073953e-16,
+  "ed_low_two_source": "ed44/N8_gd3/k00.json",
+  "ed_bra_overlaps": [
+    {
+      "real": -0.06554585875935294,
+      "imag": -0.9976326490801042
+    },
+    {
+      "real": 0.0012951003300128833,
+      "imag": -0.02075348546769322
+    }
+  ],
+  "ed_ray_weights": [
+    0.9995671621110873,
+    0.0004323844439225533
+  ],
+  "outside_two_ray_weight": 4.534449901116844e-07,
+  "variance_contribution_from_two_approximate_ED_eigenrays": 1.6513067928106688e-08,
+  "elapsed_seconds": 117.11846920847893,
+  "scope": "Physical state-accuracy and preparation-content measurements. No variational or residual-only claim of lowest index or lower bound on another sector."
+}

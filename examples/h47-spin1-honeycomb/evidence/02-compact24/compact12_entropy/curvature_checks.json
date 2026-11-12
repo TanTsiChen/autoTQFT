@@ -1,0 +1,164 @@
+[
+  {
+    "source": "compact12_entropy/cycle1.json",
+    "candidate_minima": [
+      {
+        "candidate": 7,
+        "S2": 2.0926470856790966,
+        "tangent_gradient_norm": 4.659055914136054e-09,
+        "tangent_curvatures": [
+          0.9518635981595629,
+          0.9535227342876468
+        ]
+      },
+      {
+        "candidate": 6,
+        "S2": 2.2090608985223366,
+        "tangent_gradient_norm": 2.0891247033481552e-10,
+        "tangent_curvatures": [
+          0.9457409511031124,
+          0.9477247214557343
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      4.440892098500626e-16
+    ]
+  },
+  {
+    "source": "compact12_entropy/cycle1_offset.json",
+    "candidate_minima": [
+      {
+        "candidate": 6,
+        "S2": 2.0926470888100517,
+        "tangent_gradient_norm": 1.7547748874118698e-11,
+        "tangent_curvatures": [
+          0.9518635986179409,
+          0.9535227344760985
+        ]
+      },
+      {
+        "candidate": 1,
+        "S2": 2.209060896905208,
+        "tangent_gradient_norm": 2.6775806885083594e-11,
+        "tangent_curvatures": [
+          0.9457409516165415,
+          0.9477247218292705
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      4.440892098500626e-16
+    ]
+  },
+  {
+    "source": "compact12_entropy/cycle2.json",
+    "candidate_minima": [
+      {
+        "candidate": 10,
+        "S2": 2.0926470874437317,
+        "tangent_gradient_norm": 1.4203347257715478e-09,
+        "tangent_curvatures": [
+          0.9518635986762892,
+          0.9535227346498604
+        ]
+      },
+      {
+        "candidate": 15,
+        "S2": 2.2090608965512595,
+        "tangent_gradient_norm": 4.5639704893348056e-09,
+        "tangent_curvatures": [
+          0.9457409515614065,
+          0.9477247219496441
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      4.440892098500626e-16
+    ]
+  },
+  {
+    "source": "compact12_entropy/cycle2_thinner.json",
+    "candidate_minima": [
+      {
+        "candidate": 7,
+        "S2": 2.0926470874437317,
+        "tangent_gradient_norm": 5.261035872416074e-09,
+        "tangent_curvatures": [
+          0.9518635986188301,
+          0.9535227346307074
+        ]
+      },
+      {
+        "candidate": 10,
+        "S2": 2.20906089655126,
+        "tangent_gradient_norm": 3.8097601956039183e-10,
+        "tangent_curvatures": [
+          0.9457409516038893,
+          0.947724721963805
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      4.440892098500626e-16
+    ]
+  },
+  {
+    "source": "compact12_entropy/cycle2_width_one_third.json",
+    "candidate_minima": [
+      {
+        "candidate": 3,
+        "S2": 2.0596114295254404,
+        "tangent_gradient_norm": 6.096081551089517e-10,
+        "tangent_curvatures": [
+          0.8224465564494907,
+          0.8230306555468205
+        ]
+      },
+      {
+        "candidate": 8,
+        "S2": 2.199020932112673,
+        "tangent_gradient_norm": 2.547519572747518e-12,
+        "tangent_curvatures": [
+          0.795783024686464,
+          0.7965228126068741
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      8.881784197001252e-16
+    ]
+  },
+  {
+    "source": "compact12_entropy/cycle3.json",
+    "candidate_minima": [
+      {
+        "candidate": 14,
+        "S2": 2.0926470892040188,
+        "tangent_gradient_norm": 2.2702170602794086e-09,
+        "tangent_curvatures": [
+          0.9518635985626918,
+          0.9535227343125063
+        ]
+      },
+      {
+        "candidate": 9,
+        "S2": 2.2090608981774538,
+        "tangent_gradient_norm": 4.2566889479852095e-09,
+        "tangent_curvatures": [
+          0.9457409516907019,
+          0.9477247216608643
+        ]
+      }
+    ],
+    "global_extrema_Schmidt_errors": [
+      4.440892098500626e-16,
+      0.0
+    ]
+  }
+]

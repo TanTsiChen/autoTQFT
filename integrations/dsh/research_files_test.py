@@ -18,7 +18,9 @@ from unittest.mock import Mock, patch
 
 import psutil
 
-from research_files import Files, _confinement_command, _wait_confinement
+from research_files import Files
+from autotqft.execution import files as file_grants
+from autotqft.execution.files import _confinement_command, _wait_confinement
 from autotqft.execution import local
 
 
@@ -99,7 +101,7 @@ def linux_arguments_platform():
     # On other platforms these controls exercise argv/env forwarding only.
     # The real Linux tests below separately qualify subreaping and namespaces.
     joiner = (nullcontext() if sys.platform == 'linux' else
-              patch('research_files._confinement_command', side_effect=lambda command, workspace: command))
+              patch('autotqft.execution.files._confinement_command', side_effect=lambda command, workspace: command))
     with joiner, patch('research_files.sys.platform', 'linux'):
         yield
 
@@ -119,7 +121,7 @@ class ConfinementLifetimeTest(unittest.TestCase):
         self.assertEqual(wrapped[3:], ['--wait-confinement', *command])
         alias = self.workspace/'operator-alias'
         alias.symlink_to(wrapped[2])
-        with patch('research_files.__file__', str(alias)):
+        with patch('autotqft.execution.files.__file__', str(alias)):
             with self.assertRaisesRegex(ValueError, 'mutable alias'):
                 _confinement_command(command, self.workspace)
         with patch('research_files.sys.executable', str(alias)):
@@ -129,7 +131,7 @@ class ConfinementLifetimeTest(unittest.TestCase):
     def test_isolated_cleanup_bootstrap_imports_without_project_pythonpath(self):
         # The Linux cleanup owner runs this file with -I, outside scientific
         # and project imports. Optional admission policy must not break startup.
-        adapter = Path(__file__).with_name('research_files.py')
+        adapter = Path(file_grants.__file__)
         result = subprocess.run([sys.executable, '-I', '-c',
             'import runpy,sys;runpy.run_path(sys.argv[1],run_name="cleanup_bootstrap")', str(adapter)],
             capture_output=True, text=True, timeout=10)

@@ -1,0 +1,140 @@
+Scoped scientific receiving without redundant acceptance rules
+2026-11-08
+
+Scope and ownership
+
+This increment addresses #682, #683 and #684 on PR #679's repaired parent
+1848dd201f1866e69e426e1e5f641dceed271cee. It leaves that original branch intact.
+The audit also opened #685 for numerical archive sidecars and #686 for DSH
+floating-input classification. Those separate owners receive their reproductions
+and boundaries; neither implementation is changed here. Background research is
+user-paused. No account order, numerical-private task or scientific investment
+is changed.
+
+Problem and resulting behavior
+
+1. Selected catalogue exports previously decoded the whole records table and
+   returned every import's coverage. They now follow selected roots, explicitly
+   requested incoming relations and necessary dependencies. Indexed relationship
+   lookups stay selective; each relationship table lacking its lookup index is
+   scanned once into temporary ID mappings during a read. Export does not write
+   or upgrade a retained catalogue. Unrelated record bodies and coverage are not
+   decoded or delivered.
+   Live query coverage follows the returned page; a full export still exposes
+   all indexed coverage. A contributing import's original declaration remains
+   whole, including shared omissions. This is import-level provenance, not an
+   invented per-record account of which sources were exhaustively studied.
+
+2. Adapters no longer validate descriptions before public ingest repeats the
+   same work. The core validates, serializes and computes the storage ID together,
+   reusing that serialization for the record body. Snapshot metadata and each
+   record are checked without serializing every record once more as envelope
+   metadata. Building a relation can still compute a referenced description's
+   ID before ingestion; the public ingest boundary independently validates its
+   input. No trusted-input flag or persistent cache waives that boundary.
+
+3. Program inquiry receiving passes its checked episode manifest to the
+   catalogue adapter. Owner-task preparation returns its selected Material
+   values and newly written manifest rather than reopening and revalidating
+   all the same contents. Subsequent cold reads still verify original bindings.
+   Existing Program/Host association, aliases and original recovery remain
+   authoritative. Receipt-only reads do not materialize all attachments.
+
+4. Missing qualification boilerplate no longer blocks an otherwise supported
+   check report. Any producer declaration is preserved, while the reader always
+   returns retention-only authority requiring separate qualification. Subject,
+   request, checker-source and evidence correspondence remain checked. This does
+   not change mathematical acceptance or the check role's phase-assessment scope.
+
+5. Descriptive record scope, origin-authority notes and snapshot scope prose
+   can be absent or empty, including through the document import CLI and
+   ordinary document/record builders. Meaningful supplied metadata is retained; the reader
+   does not fabricate applicability or authority. Actual source bindings, record
+   types, statement subjects/evidence and scientific payloads keep their existing
+   responsibilities. Scientific data/scope extension fields remain open. Existing
+   records and snapshot IDs are not reminted; no format version changes.
+
+Validation
+
+Five focused regressions fail on the unchanged parent for their reported
+reasons: unrelated decoding, missing optional descriptions, missing qualification
+pledge, document-import-to-Worker access without those fields, and duplicate preparation-time
+snapshot validation. The repaired tree passes the affected 411 Python tests,
+including the actual Worker proposal/check, public import/export, Host and
+comparison/feedback consumers. A shared-import control preserves its original
+coverage and omissions. Changed originals, wrong subjects/inquiries, missing
+bindings and invalid dependency references retain their adverse controls.
+
+TypeScript build, four installed-native receiving/recovery controls and the
+required common/full-chain development gate pass. These selections overlap;
+their counts are not added into an independent-evidence total. The controls use scripted scientific role replies and do not
+establish autonomous scientific adoption or a new topological phase.
+
+A read-only retained inquiry supplies 38 descriptions: one model description,
+three research descriptions, 33 evidence/attachment descriptions and one
+assessment. Repeated import adds zero records, the selected handoff remains
+readable with the scratch DB offline, copied Program authority remains refused,
+and original Program/receipt hashes are unchanged. There are zero inference or
+scientific launches in this retained-control run. These are not 38 independent
+models or physical observations.
+
+Measured bounded controls
+
+For an eight-description ordinary-file import, record validations fall from
+16 to 8, ID hashes from 24 to 16, and complete record serializations from 7 to 3
+per record. The episode manifest is read once instead of twice. Preparing the
+selected owner handoff validates its snapshot once rather than twice and reads
+only the brief and selected original snapshot; later cold receiving still checks
+its bindings and snapshot.
+
+Adding twelve unrelated 128-KiB records leaves a one-record export's records and
+coverage unchanged. Its Python peak allocation stays around 11 KB, versus about
+1.74 MB on the original implementation. This is a controlled Python allocation
+comparison, not a whole-process RSS bound or proof of a historic throughput
+bottleneck. No numeric, timing or physical-acceptance threshold is added.
+
+Read-only legacy catalogue regression and repair
+
+Independent review of bbbacfb8d reproduced a real performance regression on
+catalogues created by the parent: the new incoming closure repeated an unindexed
+relationship-table scan for every visited record. Indexes were installed only
+by ingest, so a read-only export could not benefit from them. Passing tests on
+newly created indexed catalogues had missed this supported retained-data path.
+
+An implementation-side reproduction used the actual parent ingest and export
+on correction chains of 2,500, 5,000 and 10,000 records. The affected head took
+0.153, 0.605 and 2.323 seconds. With the repair it took 0.012, 0.038 and 0.086
+seconds; the actual parent took about 0.063 seconds at 10,000. Records and
+coverage agree with the parent and the original database bytes stay unchanged.
+These are bounded synthetic measurements, not production latency guarantees.
+
+The repair uses available indexes and builds only per-call incoming ID maps for
+tables missing those indexes. It does not decode unrelated scientific bodies,
+persist a cache, create a migration requirement or alter receiving semantics.
+An explicit empty relation selection still receives only subject statements;
+outgoing dependencies are followed after the incoming closure as before.
+
+The new regression fails before the repair for each missing-index combination:
+links alone, statements alone, or both. It measures SQLite instruction growth
+when the closure doubles, avoiding a machine-specific wall-clock limit. All
+three cases now pass with identical exports and unchanged database bytes.
+Selected receiving also excludes unrelated bodies/coverage on both indexed and
+unindexed catalogues. All 46 directly affected catalogue/material/handoff/scope
+tests and the common/full-chain development gate pass. The native push hook
+also checks the final committed outbound tip before publication.
+
+Setup corrections and remaining work
+
+The first expanded run encountered the new worktree's missing generated
+TypeScript launcher. Building the unchanged bundle corrected the missing-DSH
+preflight test path; the complete 411-test selection then passed. One native
+fixture also requires its documented test-file entrypoint for its local helper
+import; production imports were not changed to accommodate the test command.
+
+Current-head independent reviews found no actionable defects in #677/#679;
+their ordered integration remains separate from this performance repair.
+The repaired #687 head still needs independent follow-up review.
+The actual owner/task adoption work under #678 stays separate. #685 and #686
+remain assigned handoffs, not silently completed by these catalogue changes.
+This increment supplies receiving repairs without restarting scientific work,
+installing another control framework or requiring stronger numerical evidence.

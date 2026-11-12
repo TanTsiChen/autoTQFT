@@ -1,0 +1,136 @@
+Structured research data: responsibility and numeric-type audit
+2026-11-08
+
+Scope
+
+Audit main 0c7dcd9b777608b58e5172b021e4d3f2d4003e03 and the PR #679
+increment at d11036de3966ce72a4e934803d6e34ab14d2fc7d. The current repair
+changes the inquiry catalogue adapter and receipt reader; the wider numerical,
+symbolic and JavaScript paths inspected here have identical source on main.
+
+The source inventory covers 207 production Python files under prototype/autotqft
+and integrations/dsh, plus 77 JSON-schema files. It locates exact-number
+conversions and explicit numeric field declarations. It is a static inventory,
+not exhaustive behavioral qualification of every method or generated schema.
+The traced paths cover lattice definitions, numerical input/outputs, scientific
+reports, catalogue import/export, task handoffs, shared JSON selection, category
+source/evidence readers, and the DSH model-facing tool bridge.
+
+Decision
+
+Numerical observations use ordinary binary64 real values or complex128 arrays.
+Sizes, counts and indices retain their discrete meaning. Exact symbolic
+definitions and mathematical proofs have separate owners. The catalogue and
+transport must not invent decimal-precision or physical-acceptance requirements.
+
+The proposed decimal-token round-trip check for #679 is withdrawn. Underflow
+of 1e-400 to 0.0 and rounding of 1.0000000000000001 to 1.0 are ordinary
+binary64 behavior, not sufficient evidence of a numerical-correctness defect.
+There is no Decimal comparison, rationalization, precision threshold or
+rejection of ordinary finite floats in this repair. Original file bindings
+retain source-byte identity independently of a parsed numeric view.
+
+Confirmed overbroad numeric restriction outside #679
+
+integrations/dsh/packages/bundle/src/exact-json.ts:decodeToolArguments applies
+Number.isInteger / Number.isSafeInteger to every numeric leaf before a Worker
+sees it. JavaScript has already parsed these leaves as numbers; having no
+fractional part does not establish that a scientific field is an exact integer.
+
+A composed control registers a tool with energy:type=number and size:type=integer
+through the actual tools.apply entrypoint. energy=0.03, size=24 reaches invoke
+once. energy=1e16, size=24 is rejected as an unsafe bare integer with zero Worker
+calls. Direct finite numeric transport accepts the value. The cause is the
+shared pre-dispatch classifier, not numerical validation or the catalogue.
+
+This is a reproducible interface restriction. No retained search failure or
+measured search slowdown from this magnitude range was established. It is not
+a reason to delay #679 or resume scientific jobs. Follow-up belongs to the DSH
+transport owner: distinguish exact-integer input from floating input using the
+actual argument/token and declared semantics. Preserve true large integers
+without imposing their encoding on all number-valued scientific fields. Do not
+fix this by dropping large-integer protection globally or introducing another
+universal scientific-value wrapper. Qualify both directions and installed
+provider/history replay before changing that shared boundary.
+
+PR #679 failures and repaired boundaries
+
+1. A valid UTF-8 ordinary report can contain a JSON escape which parses to an
+   unencodable string. Previously this optional view aborted the whole import
+   during record hashing. Encoding is now checked inside the existing text
+   fallback. The report remains readable as original text; no new producer
+   rejection or Unicode normalization is introduced.
+2. Receipt-only cold receiving materialized all attachments. It now validates
+   each original without retaining all bodies. Catalogue consumers explicitly
+   materialize selected contents. Both paths still check every bound file.
+3. Investment acceptance added context to content-derived input/question IDs.
+   Later evidence became unreachable from a previously selected question root.
+   Roots now keep the immutable original request and inputs; investment scope
+   stays on linked reports and decisions. No new identity registry, mutable
+   record ID, automatic snapshot update or model-equivalence test is added.
+
+Other inspected boundaries
+
+- lattice/catalogue.py validates a record envelope and references. Its data and
+  scientific scope are open dictionaries; no energy/gap/entropy cutoff, decimal
+  precision check, topology vocabulary or required positive phase verdict is
+  applied. DB -> snapshot -> read controls preserve integer dimensions and
+  floating observations, matrices and annotation values.
+- realization/resource_read.py selects exact keys/indices, not exact decimal
+  numbers. Ordinary numeric values remain floats. Ambiguous duplicate keys
+  cannot identify one structured value, while the original text stays readable.
+- realization/research_question.py permits ordinary reference metadata,
+  including object-valued schema metadata. Its role-exposure checks keep
+  target-aware material out of blind numerical inputs; they do not assess
+  numerical accuracy or require catalogue membership.
+- lattice/expressions.py and numerical_input.py use written-decimal rational
+  expressions in the declared symbolic Hamiltonian language. That existing
+  design supports algebra, adjoints and charge definitions. It is not the
+  numerical-result format. A small actual dense solve after that handoff returns
+  float64 energies. Replacing the symbolic language wholesale with floats is
+  not justified by the report-import finding.
+- Numerical schemas use integers for counts, shapes, sectors and bond limits,
+  and numbers for errors/tolerances and scalar observations. The inventory
+  found no explicit energy/gap/entropy/residual-value field declared integer.
+  Integer residual-count fields in theory schemas are counts, not residuals.
+- numerical_precision.double_array accepts integer literals for floating
+  computation and ordinary double arrays. Its refusal of reduced-precision
+  buffers implements the existing double-precision policy. This is separate
+  from physical convergence or identifying a phase.
+- evidence/exact_json.py separates exact proof encoding from source_bytes and
+  loads_source_json. Descriptive finite floats are accepted by the latter.
+  Current category source receiving uses that descriptive reader; proof-only
+  scalar constraints do not belong in report indexing.
+- Ordinary scientific feedback accepts prose or JSON with original references.
+  Catalogue use remains optional. Neither an unavailable index nor a missing
+  optional structured view authorizes rerunning science or stronger proof work.
+
+Validation and limits
+
+The three new #679 regressions fail on the preceding implementation and pass
+after repair. The float controls pass on both; no lossless-number rule is added.
+All 244 affected tests and four installed-native recovery controls pass. Six
+additional shared-reader/symbolic-handoff controls pass. Native scientific role
+replies are scripted. A retained original inquiry yields 38 descriptions, zero
+duplicate additions and usable selected handoffs with the test index offline;
+the original Program and receipt hashes remain unchanged, with zero launches.
+
+For sixteen one-MiB attachments, measured peak Python allocation is 1,069,870
+bytes after repair, versus 1,067,886 on the pre-PR base and approximately
+16.8 MB on the reported head. This is a residency control, not a whole-process
+RSS bound. The returned receipt is unchanged.
+
+An additional legacy category-metadata control cannot initialize its fixture:
+its prerequisite identity operation does not return the expected terminal
+outcome. That method was not counted as passing metadata qualification; the
+same initialization failure reproduces on the unchanged pre-PR base, and the
+category files are unchanged by #679. The catalogue/native controls above do
+not establish every theory integration or a complete solver campaign.
+
+The required common/full-chain development gate passes on the repaired tree,
+including its original-file, mathematical-reader and host integration controls.
+
+No live scientific run, native conversation, credential order or numerical
+session configuration was changed. Background research remains user-paused.
+This audit supplies concrete repair boundaries, not a new runtime gate,
+mandatory report template, scientific threshold or task-admission policy.

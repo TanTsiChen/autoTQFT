@@ -7,15 +7,20 @@ second request, resumes a goal or replays a response stream.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
+import os
+from pathlib import Path
 import select
+import queue
 import signal
 import socket
 import ssl
+import stat
 import subprocess
 import sys
 import threading
@@ -201,6 +206,8 @@ def main(argv=None):
     parser.add_argument('--delay', type=float, default=10)
     parser.add_argument('--max-delay', type=float, default=60)
     parser.add_argument('--timeout', type=float, default=300, help='Upstream socket timeout in seconds.')
+    parser.add_argument('--receiving-root', help='This owner\'s existing Program root; notify from the external host.')
+    parser.add_argument('--receiving-command-json', help='Operator-selected argv JSON, read once before starting the host.')
     parser.add_argument('command', nargs=argparse.REMAINDER, help='-- codex [native arguments]')
     args = parser.parse_args(argv)
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
@@ -208,6 +215,17 @@ def main(argv=None):
         parser.error('Provide a native command and an alphanumeric provider ID.')
     if args.retries < 0:
         parser.error('The native retry count must be nonnegative.')
+    receiver = None
+    if bool(args.receiving_root) != bool(args.receiving_command_json):
+        parser.error('Select both the Program root and an operator-owned notification command file.')
+    if args.receiving_root:
+        # Optional and explicit. Do not import the scientific framework for
+        # ordinary native inference, discover peers or create another Program.
+        receiver = receiving_selection(args.receiving_root)
+        receiving_command = json.loads(Path(args.receiving_command_json).read_text())
+        if (not isinstance(receiving_command, list) or not receiving_command or
+                any(not isinstance(arg, str) or not arg or '\0' in arg for arg in receiving_command)):
+            parser.error('The notification command must be a nonempty argv list.')
     # Only tokens before the native option terminator are configuration. Keep
     # prompt/script operands literal, including ones resembling native flags.
     boundary = command.index('--', 1) if '--' in command[1:] else len(command)
@@ -249,6 +267,11 @@ def main(argv=None):
     launch = [command[0], '--no-daemon', *command[1:boundary], *options, *command[boundary:]]
     try:
         child = subprocess.Popen(launch)
+        receiving = None
+        if receiver is not None:
+            receiving = threading.Thread(target=receive_owner_returns,
+                args=(receiver, receiving_command, server.stopping, server.observe), daemon=True)
+            receiving.start()
         previous = signal.signal(signal.SIGTERM, lambda signum, frame: child.send_signal(signum))
         while True:
             try:
@@ -261,10 +284,146 @@ def main(argv=None):
         if 'previous' in locals():
             signal.signal(signal.SIGTERM, previous)
         server.stopping.set()
+        if 'receiving' in locals() and receiving is not None:
+            receiving.join()
         server.shutdown()
         server.server_close()
         serving.join()
 
 
+def receiving_selection(root):
+    """Select filesystem identity without opening any mutable SQLite database."""
+    root = Path(root).resolve(strict=True)
+    identities = []
+    for path, check in ((root, stat.S_ISDIR), (root/'investment.sqlite', stat.S_ISREG)):
+        value = path.lstat()
+        if not check(value.st_mode) or path != root and value.st_nlink != 1:
+            raise ValueError('Select an original Program directory and regular database.')
+        identities.append([value.st_dev, value.st_ino])
+    return {'root': str(root), 'identities': identities}
+
+
+def receiving_helper():
+    """Database access runs inside the existing Files namespace, never outside it.
+
+    The parent alone executes its fixed notification command. The child can
+    propose a message and receive that command's result, not select executable
+    code or paths for the external host. SQLite and all its sidecars retain the
+    same write grant even if a path changes after an identity check.
+    """
+    from autotqft.realization.research_investment import Program
+    config = json.loads(sys.stdin.readline())
+    root = Path(config['root'])
+    replies = queue.Queue()
+
+    def receive_replies():
+        # This pipe has exactly one writer: the external owner process. Listen
+        # while idle as well as during a send. EOF also arrives after SIGKILL,
+        # without relying on that owner's Python cleanup or another DB poll.
+        try:
+            for line in sys.stdin:
+                replies.put(line)
+        finally:
+            os._exit(0)
+
+    threading.Thread(target=receive_replies, daemon=True).start()
+
+    def deliver(command, message):
+        print(json.dumps({'notice': message}), flush=True)
+        return json.loads(replies.get())['error']
+
+    previous = object()
+    while True:
+        try:
+            # Refuse pre-existing aliases and replacement files. Confinement,
+            # rather than this check, closes concurrent pathname substitution.
+            if receiving_selection(root) != config['selection']:
+                raise ValueError('The selected Program or database was replaced.')
+            program = Program(root)
+            program.notify_returns(expected_command=config['command'], deliver=deliver)
+            status = None
+        except EOFError:
+            return
+        except Exception as exc:
+            status = type(exc).__name__
+        if status != previous:
+            print(json.dumps({'status': 'owner_receiving_unavailable' if status else 'owner_receiving_available',
+                              'error': status}), flush=True)
+            previous = status
+        time.sleep(config['interval'])
+
+
+@contextmanager
+def receiving_process(selection, command, interval):
+    """Reuse host file confinement for one long-lived, non-inference receiver."""
+    from autotqft.execution.files import FileGrants, operator_path
+    root = Path(selection['root'])
+    source = operator_path(__file__, root)
+    repository = source.parents[2]
+    environment = {'PATH': os.defpath, 'PYTHONSAFEPATH': '1',
+                   'PYTHONPATH': os.pathsep.join((str(repository/'prototype'), str(repository)))}
+    operator_path(sys.executable, root)  # Validate aliases but preserve venv identity.
+    files = FileGrants({'workspace': str(root), 'read_paths': [],
+        'python': sys.executable,
+        'runtime_paths': [str(repository), sys.prefix, sys.base_prefix]})
+    if files.workspace != root:
+        raise ValueError('The selected Program root was redirected before confinement.')
+    launch = [*files.command(source, environment), '--owner-receiving-helper']
+    child = subprocess.Popen(launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        env=environment, cwd=root, bufsize=0)
+    config = {'root': str(root), 'selection': selection, 'command': command, 'interval': interval}
+    try:
+        child.stdin.write((json.dumps(config)+'\n').encode())
+        yield child
+    finally:
+        try:
+            if child.poll() is None:
+                child.terminate()
+            child.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+        except ProcessLookupError:
+            child.wait()
+        child.stdin.close(); child.stdout.close()
+
+
+def receive_owner_returns(selection, command, stopping, observe, interval=1):
+    """Drain one selected owner's returns in its existing external host.
+
+    No inference runs here. Program owns notification identity, uncertainty and
+    acknowledgement; the native host owns queueing and active turns. This loop
+    ends with that host and neither dispatches nor recovers scientific work.
+    """
+    from autotqft.realization.research_receiving import send_notice
+    previous = None
+    while not stopping.is_set():
+        try:
+            with receiving_process(selection, command, interval) as child:
+                buffered = b''
+                while not stopping.is_set():
+                    if not select.select([child.stdout], [], [], .1)[0]:
+                        continue
+                    chunk = os.read(child.stdout.fileno(), 65536)
+                    if not chunk:
+                        raise RuntimeError('Confined receiving process exited.')
+                    buffered += chunk
+                    while b'\n' in buffered:
+                        line, buffered = buffered.split(b'\n', 1)
+                        event = json.loads(line)
+                        if 'notice' in event:
+                            error = send_notice(command, event['notice'])
+                            child.stdin.write((json.dumps({'error': error})+'\n').encode())
+                        elif event != previous:
+                            observe(event)
+                            previous = event
+        except Exception as exc:
+            event = {'status': 'owner_receiving_unavailable', 'error': type(exc).__name__}
+            if event != previous:
+                observe(event)
+                previous = event
+        stopping.wait(interval)
+
+
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(receiving_helper() if sys.argv[1:] == ['--owner-receiving-helper'] else main())

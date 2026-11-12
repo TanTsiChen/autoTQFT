@@ -1,0 +1,44 @@
+{
+  "scope": "Same 32-site full ordinary C3 factors; random complex two-column N=2 physical arrays used only to qualify arbitrary site mapping and contraction. No spectral inheritance from N=2.",
+  "tests": [
+    {
+      "cut": "strip16",
+      "tensor_vs_public_blocks_error": 0.0,
+      "S2_streamed": 1.7981749798486926,
+      "S2_public": 1.7981749798486921,
+      "norm": 0.9999999999999999
+    },
+    {
+      "cut": "strip8",
+      "tensor_vs_public_blocks_error": 0.0,
+      "S2_streamed": 1.0198236547423272,
+      "S2_public": 1.0198236547423278,
+      "norm": 1.0
+    },
+    {
+      "cut": "termination16",
+      "tensor_vs_public_blocks_error": 0.0,
+      "S2_streamed": 1.8264450059768804,
+      "S2_public": 1.8264450059768806,
+      "norm": 0.9999999999999999
+    },
+    {
+      "cut": "diagonal16",
+      "tensor_vs_public_blocks_error": 0.0,
+      "S2_streamed": 1.8365939281758483,
+      "S2_public": 1.8365939281758479,
+      "norm": 0.9999999999999999
+    },
+    {
+      "cut": "rotated16",
+      "tensor_vs_public_blocks_error": 0.0,
+      "S2_streamed": 1.8230676713217493,
+      "S2_public": 1.8230676713217495,
+      "norm": 0.9999999999999999
+    }
+  ],
+  "public_API": "vectors.schmidt_blocks and vectors.entropy",
+  "method": "Exact charge-block coefficient expansion from sorted product indices; preserves all n=2 local occupations. Left-cut quartic tensor evaluated on smaller Gram side, with index order preserved.",
+  "precision": "complex128 throughout",
+  "elapsed_seconds": 0.43149268068373203
+}

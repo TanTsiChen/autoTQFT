@@ -1,0 +1,1087 @@
+{
+  "physical_conditions": {
+    "charges": []
+  },
+  "field": 2.3,
+  "M": 24,
+  "selected_N": 6,
+  "selected_density": 0.25,
+  "selected_Sz": -18,
+  "selected_E0": -0.561783387719899,
+  "unrestricted_selection_numerically_resolved": true,
+  "minimum_other_charge_lower_gap": 0.0684984740592185,
+  "minima_h0": {
+    "0": 0.0,
+    "1": -2.4162999691064493,
+    "2": -4.832599938212901,
+    "3": -7.235064375428574,
+    "4": -9.627853186084842,
+    "5": -11.993284813660681,
+    "6": -14.361783387719898,
+    "7": -16.230679360421245
+  },
+  "all_charge_comparison": [
+    {
+      "N": 0,
+      "energy_lower_estimate_h2p3": 0.0,
+      "energy_direct_h2p3": 0.0,
+      "gap_lower_estimate_to_ground": 0.561783387719899,
+      "source": {
+        "method": "analytic vacuum or coefficient spectrum"
+      }
+    },
+    {
+      "N": 1,
+      "energy_lower_estimate_h2p3": -0.1163000691064493,
+      "energy_direct_h2p3": -0.11629996910644946,
+      "gap_lower_estimate_to_ground": 0.4454833186134497,
+      "source": {
+        "method": "analytic vacuum or coefficient spectrum"
+      }
+    },
+    {
+      "N": 2,
+      "energy_lower_estimate_h2p3": -0.23260003821290187,
+      "energy_direct_h2p3": -0.2325999382129016,
+      "gap_lower_estimate_to_ground": 0.3291833495069971,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 3,
+      "energy_lower_estimate_h2p3": -0.33506447542857476,
+      "energy_direct_h2p3": -0.3350643754285745,
+      "gap_lower_estimate_to_ground": 0.22671891229132424,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 4,
+      "energy_lower_estimate_h2p3": -0.42785328608484186,
+      "energy_direct_h2p3": -0.42785318608484246,
+      "gap_lower_estimate_to_ground": 0.13393010163505714,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 5,
+      "energy_lower_estimate_h2p3": -0.4932849136606805,
+      "energy_direct_h2p3": -0.4932848136606811,
+      "gap_lower_estimate_to_ground": 0.0684984740592185,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 6,
+      "energy_lower_estimate_h2p3": -0.5617834877198984,
+      "energy_direct_h2p3": -0.561783387719899,
+      "gap_lower_estimate_to_ground": -9.99999993922529e-08,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 7,
+      "energy_lower_estimate_h2p3": -0.13067946042124845,
+      "energy_direct_h2p3": -0.13067936042124728,
+      "gap_lower_estimate_to_ground": 0.43110392729865055,
+      "source": {
+        "method": "numerical minimum over every supercell momentum"
+      }
+    },
+    {
+      "N": 8,
+      "energy_lower_estimate_h2p3": -0.14934795476714058,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.4124354329527584,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 9,
+      "energy_lower_estimate_h2p3": -0.1680164491130327,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.3937669386068663,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 10,
+      "energy_lower_estimate_h2p3": -0.18668494345892483,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.37509844426097416,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 11,
+      "energy_lower_estimate_h2p3": -0.20535343780481696,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.35642994991508203,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 12,
+      "energy_lower_estimate_h2p3": -0.2240219321507091,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.3377614555691899,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 13,
+      "energy_lower_estimate_h2p3": -0.24269042649660122,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.3190929612232978,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 14,
+      "energy_lower_estimate_h2p3": -0.2613589208424969,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.3004244668774021,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 15,
+      "energy_lower_estimate_h2p3": -0.2800274151883855,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.2817559725315135,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 16,
+      "energy_lower_estimate_h2p3": -0.29869590953428116,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.26308747818561784,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 17,
+      "energy_lower_estimate_h2p3": -0.31736440388016973,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.24441898383972926,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 18,
+      "energy_lower_estimate_h2p3": -0.3360328982260654,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.22575048949383358,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 19,
+      "energy_lower_estimate_h2p3": -0.3547013925719611,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.2070819951479379,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 20,
+      "energy_lower_estimate_h2p3": -0.37336988691784967,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.18841350080204933,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 21,
+      "energy_lower_estimate_h2p3": -0.39203838126374535,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.16974500645615365,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 22,
+      "energy_lower_estimate_h2p3": -0.4107068756096339,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.15107651211026507,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 23,
+      "energy_lower_estimate_h2p3": -0.4293753699555225,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.1324080177643765,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 24,
+      "energy_lower_estimate_h2p3": -0.4480438643014182,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 0.11373952341848081,
+      "source": {
+        "method": "r=7 auxiliary few-particle theorem"
+      }
+    },
+    {
+      "N": 25,
+      "energy_lower_estimate_h2p3": 4.170624630044472,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 4.732408017764371,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 23
+      }
+    },
+    {
+      "N": 26,
+      "energy_lower_estimate_h2p3": 8.789293124390369,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 9.351076512110268,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 22
+      }
+    },
+    {
+      "N": 27,
+      "energy_lower_estimate_h2p3": 13.407961618736252,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 13.96974500645615,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 21
+      }
+    },
+    {
+      "N": 28,
+      "energy_lower_estimate_h2p3": 18.026630113082142,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 18.58841350080204,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 20
+      }
+    },
+    {
+      "N": 29,
+      "energy_lower_estimate_h2p3": 22.645298607428032,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 23.20708199514793,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 19
+      }
+    },
+    {
+      "N": 30,
+      "energy_lower_estimate_h2p3": 27.263967101773936,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 27.825750489493835,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 18
+      }
+    },
+    {
+      "N": 31,
+      "energy_lower_estimate_h2p3": 31.882635596119833,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 32.44441898383973,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 17
+      }
+    },
+    {
+      "N": 32,
+      "energy_lower_estimate_h2p3": 36.501304090465716,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 37.063087478185615,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 16
+      }
+    },
+    {
+      "N": 33,
+      "energy_lower_estimate_h2p3": 41.119972584811606,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 41.681755972531505,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 15
+      }
+    },
+    {
+      "N": 34,
+      "energy_lower_estimate_h2p3": 45.738641079157496,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 46.300424466877395,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 14
+      }
+    },
+    {
+      "N": 35,
+      "energy_lower_estimate_h2p3": 50.3573095735034,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 50.9190929612233,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 13
+      }
+    },
+    {
+      "N": 36,
+      "energy_lower_estimate_h2p3": 54.97597806784929,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 55.53776145556919,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 12
+      }
+    },
+    {
+      "N": 37,
+      "energy_lower_estimate_h2p3": 59.59464656219518,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 60.15642994991508,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 11
+      }
+    },
+    {
+      "N": 38,
+      "energy_lower_estimate_h2p3": 64.21331505654106,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 64.77509844426096,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 10
+      }
+    },
+    {
+      "N": 39,
+      "energy_lower_estimate_h2p3": 68.83198355088696,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 69.39376693860686,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 9
+      }
+    },
+    {
+      "N": 40,
+      "energy_lower_estimate_h2p3": 73.45065204523286,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 74.01243543295276,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 8
+      }
+    },
+    {
+      "N": 41,
+      "energy_lower_estimate_h2p3": 78.06932053957875,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 78.63110392729865,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 7
+      }
+    },
+    {
+      "N": 42,
+      "energy_lower_estimate_h2p3": 82.2382165122801,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 82.7999999,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 6
+      }
+    },
+    {
+      "N": 43,
+      "energy_lower_estimate_h2p3": 86.90671508633932,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 87.46849847405922,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 5
+      }
+    },
+    {
+      "N": 44,
+      "energy_lower_estimate_h2p3": 91.57214671391515,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 92.13393010163504,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 4
+      }
+    },
+    {
+      "N": 45,
+      "energy_lower_estimate_h2p3": 96.26493552457141,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 96.82671891229131,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 3
+      }
+    },
+    {
+      "N": 46,
+      "energy_lower_estimate_h2p3": 100.9673999617871,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 101.529183349507,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 2
+      }
+    },
+    {
+      "N": 47,
+      "energy_lower_estimate_h2p3": 105.68369993089354,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 106.24548331861344,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 1
+      }
+    },
+    {
+      "N": 48,
+      "energy_lower_estimate_h2p3": 110.39999999999999,
+      "energy_direct_h2p3": null,
+      "gap_lower_estimate_to_ground": 110.96178338771989,
+      "source": {
+        "method": "spin antiunitary reflection",
+        "reflected_N": 0
+      }
+    }
+  ],
+  "numerical_allowance": 1e-07,
+  "bound_scope": "Exact auxiliary hard-core theorem as in supplied few_particle_bound.md; numerical lowest assignments are not rigorous interval enclosures. Fresh f_r and lambda from this geometry only.",
+  "sufficient_field_interval": [
+    [
+      2.2936811431434174,
+      24
+    ],
+    [
+      2.3669650008175283,
+      4
+    ]
+  ],
+  "quality": [
+    {
+      "N": 2,
+      "full_dimension": 300,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 84,
+          "complete_block": true,
+          "native_lowest_residual": 6.6590182283183255e-15,
+          "maximum_returned_residual": 3.509998374259127e-14,
+          "gram_error": 3.657066965862606e-13
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 72,
+          "complete_block": true,
+          "native_lowest_residual": 5.755865867705363e-15,
+          "maximum_returned_residual": 1.6352950953288557e-14,
+          "gram_error": 2.0135877208332275e-13
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 72,
+          "complete_block": true,
+          "native_lowest_residual": 6.229003358529447e-15,
+          "maximum_returned_residual": 1.563450976785554e-14,
+          "gram_error": 1.1178506404385835e-13
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 72,
+          "complete_block": true,
+          "native_lowest_residual": 4.801729653853198e-15,
+          "maximum_returned_residual": 2.0440139074603642e-14,
+          "gram_error": 2.396509789084871e-13
+        }
+      ],
+      "neutral_guard_h0": "Infinity"
+    },
+    {
+      "N": 3,
+      "full_dimension": 2576,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 8.581198368122714e-09,
+          "maximum_returned_residual": 9.900442889276273e-09,
+          "gram_error": 1.0900207258460087e-14
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.175919237952527e-09,
+          "maximum_returned_residual": 9.841127023900154e-09,
+          "gram_error": 5.303922914224624e-15
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 8.136406631092882e-09,
+          "maximum_returned_residual": 9.659158534376076e-09,
+          "gram_error": 8.482583348938361e-15
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.718612500625414e-09,
+          "maximum_returned_residual": 9.718612447981382e-09,
+          "gram_error": 9.670745996196316e-15
+        }
+      ],
+      "neutral_guard_h0": -7.2304883415112595
+    },
+    {
+      "N": 4,
+      "full_dimension": 16974,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 3,
+          "complete_block": false,
+          "native_lowest_residual": 9.669348128582515e-09,
+          "maximum_returned_residual": 9.852206827431489e-09,
+          "gram_error": 9.424651353453383e-15
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 9.943676879932981e-09,
+          "maximum_returned_residual": 9.94367685876761e-09,
+          "gram_error": 3.1086244689504383e-15
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 9.243586180654016e-09,
+          "maximum_returned_residual": 9.243586135750212e-09,
+          "gram_error": 4.440892098500626e-15
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 2,
+          "complete_block": false,
+          "native_lowest_residual": 9.830139778204733e-09,
+          "maximum_returned_residual": 9.83013974465715e-09,
+          "gram_error": 8.025767480879935e-15
+        }
+      ],
+      "neutral_guard_h0": -9.623329879989246
+    },
+    {
+      "N": 5,
+      "full_dimension": 91080,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.45560004647182e-09,
+          "maximum_returned_residual": 9.836176303521691e-09,
+          "gram_error": 1.0966288150791274e-14
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.62339754430122e-09,
+          "maximum_returned_residual": 9.86949632509384e-09,
+          "gram_error": 8.059087288582674e-15
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.980946188312072e-09,
+          "maximum_returned_residual": 9.980946170341152e-09,
+          "gram_error": 7.988046826280604e-15
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.732278711552436e-09,
+          "maximum_returned_residual": 9.923231540457404e-09,
+          "gram_error": 7.0564862556760785e-15
+        }
+      ],
+      "neutral_guard_h0": -11.988137576955245
+    },
+    {
+      "N": 6,
+      "full_dimension": 412896,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 8.767178454034605e-09,
+          "maximum_returned_residual": 9.551625871221257e-09,
+          "gram_error": 5.2057207958383725e-15
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.862471776977677e-09,
+          "maximum_returned_residual": 9.862471765601804e-09,
+          "gram_error": 4.546044057700484e-15
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.163636094896466e-09,
+          "maximum_returned_residual": 9.16363609593835e-09,
+          "gram_error": 5.888930731093404e-15
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 4,
+          "returned_count": 4,
+          "complete_block": false,
+          "native_lowest_residual": 9.904989135306252e-09,
+          "maximum_returned_residual": 9.904989140695857e-09,
+          "gram_error": 4.754423054019987e-15
+        }
+      ],
+      "neutral_guard_h0": -14.115130110230735
+    },
+    {
+      "N": 7,
+      "full_dimension": 1621224,
+      "block_returns": [
+        {
+          "momentum": [
+            0,
+            0
+          ],
+          "requested_count": 1,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 9.514283384471425e-09,
+          "maximum_returned_residual": 9.51428339649878e-09,
+          "gram_error": 1.3322676295501878e-15
+        },
+        {
+          "momentum": [
+            0,
+            1
+          ],
+          "requested_count": 1,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 8.568768106786015e-09,
+          "maximum_returned_residual": 8.568768085330132e-09,
+          "gram_error": 5.551115123125783e-16
+        },
+        {
+          "momentum": [
+            1,
+            0
+          ],
+          "requested_count": 1,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 8.94903719142921e-09,
+          "maximum_returned_residual": 8.949037187449858e-09,
+          "gram_error": 0.0
+        },
+        {
+          "momentum": [
+            1,
+            1
+          ],
+          "requested_count": 1,
+          "returned_count": 1,
+          "complete_block": false,
+          "native_lowest_residual": 9.370610581091242e-09,
+          "maximum_returned_residual": 9.37061058703624e-09,
+          "gram_error": 1.3322676295501878e-15
+        }
+      ],
+      "neutral_guard_h0": -16.230679360421245
+    }
+  ],
+  "selected_charge_levels": [
+    {
+      "energy_h0": -14.361783387719898,
+      "column": 0,
+      "source": "compact12/N06_k00_states.npz",
+      "momentum_supercell": [
+        0,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.359679943652479,
+      "column": 1,
+      "source": "compact12/N06_k00_states.npz",
+      "momentum_supercell": [
+        0,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.117879968359464,
+      "column": 0,
+      "source": "compact12/N06_k01_states.npz",
+      "momentum_supercell": [
+        0,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.117879968359443,
+      "column": 0,
+      "source": "compact12/N06_k11_states.npz",
+      "momentum_supercell": [
+        1,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.11787996835944,
+      "column": 0,
+      "source": "compact12/N06_k10_states.npz",
+      "momentum_supercell": [
+        1,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.115130110230742,
+      "column": 2,
+      "source": "compact12/N06_k00_states.npz",
+      "momentum_supercell": [
+        0,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.115130110230735,
+      "column": 3,
+      "source": "compact12/N06_k00_states.npz",
+      "momentum_supercell": [
+        0,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268204,
+      "column": 1,
+      "source": "compact12/N06_k01_states.npz",
+      "momentum_supercell": [
+        0,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268182,
+      "column": 1,
+      "source": "compact12/N06_k10_states.npz",
+      "momentum_supercell": [
+        1,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268182,
+      "column": 2,
+      "source": "compact12/N06_k10_states.npz",
+      "momentum_supercell": [
+        1,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268179,
+      "column": 1,
+      "source": "compact12/N06_k11_states.npz",
+      "momentum_supercell": [
+        1,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268161,
+      "column": 2,
+      "source": "compact12/N06_k11_states.npz",
+      "momentum_supercell": [
+        1,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.111627730268085,
+      "column": 2,
+      "source": "compact12/N06_k01_states.npz",
+      "momentum_supercell": [
+        0,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.103066988494447,
+      "column": 3,
+      "source": "compact12/N06_k11_states.npz",
+      "momentum_supercell": [
+        1,
+        1
+      ]
+    },
+    {
+      "energy_h0": -14.103066988494442,
+      "column": 3,
+      "source": "compact12/N06_k10_states.npz",
+      "momentum_supercell": [
+        1,
+        0
+      ]
+    },
+    {
+      "energy_h0": -14.103066988494358,
+      "column": 3,
+      "source": "compact12/N06_k01_states.npz",
+      "momentum_supercell": [
+        0,
+        1
+      ]
+    }
+  ],
+  "neutral_windows": [
+    {
+      "q": 1,
+      "width": 0.0,
+      "neutral_exterior_separation": 0.0021034440674192467,
+      "other_charge_exterior_lower_estimate": 0.0684984740592185,
+      "inside_guard": true
+    },
+    {
+      "q": 2,
+      "width": 0.0021034440674192467,
+      "neutral_exterior_separation": 0.24179997529301467,
+      "other_charge_exterior_lower_estimate": 0.06639502999179925,
+      "inside_guard": true
+    },
+    {
+      "q": 3,
+      "width": 0.24390341936043392,
+      "neutral_exterior_separation": 2.1316282072803006e-14,
+      "other_charge_exterior_lower_estimate": -0.17540494530121542,
+      "inside_guard": true
+    },
+    {
+      "q": 4,
+      "width": 0.24390341936045523,
+      "neutral_exterior_separation": 3.552713678800501e-15,
+      "other_charge_exterior_lower_estimate": -0.17540494530123674,
+      "inside_guard": true
+    },
+    {
+      "q": 5,
+      "width": 0.24390341936045878,
+      "neutral_exterior_separation": 0.0027498581286966584,
+      "other_charge_exterior_lower_estimate": -0.1754049453012403,
+      "inside_guard": false
+    },
+    {
+      "q": 6,
+      "width": 0.24665327748915544,
+      "neutral_exterior_separation": 7.105427357601002e-15,
+      "other_charge_exterior_lower_estimate": -0.17815480342993695,
+      "inside_guard": false
+    },
+    {
+      "q": 7,
+      "width": 0.24665327748916255,
+      "neutral_exterior_separation": 0.0035023799625317764,
+      "other_charge_exterior_lower_estimate": -0.17815480342994405,
+      "inside_guard": false
+    },
+    {
+      "q": 8,
+      "width": 0.2501556574516943,
+      "neutral_exterior_separation": 2.1316282072803006e-14,
+      "other_charge_exterior_lower_estimate": -0.18165718339247583,
+      "inside_guard": false
+    },
+    {
+      "q": 9,
+      "width": 0.25015565745171564,
+      "neutral_exterior_separation": 0.0,
+      "other_charge_exterior_lower_estimate": -0.18165718339249715,
+      "inside_guard": false
+    },
+    {
+      "q": 10,
+      "width": 0.25015565745171564,
+      "neutral_exterior_separation": 3.552713678800501e-15,
+      "other_charge_exterior_lower_estimate": -0.18165718339249715,
+      "inside_guard": false
+    },
+    {
+      "q": 11,
+      "width": 0.2501556574517192,
+      "neutral_exterior_separation": 1.7763568394002505e-14,
+      "other_charge_exterior_lower_estimate": -0.1816571833925007,
+      "inside_guard": false
+    },
+    {
+      "q": 12,
+      "width": 0.25015565745173696,
+      "neutral_exterior_separation": 7.638334409421077e-14,
+      "other_charge_exterior_lower_estimate": -0.18165718339251846,
+      "inside_guard": false
+    },
+    {
+      "q": 13,
+      "width": 0.25015565745181334,
+      "neutral_exterior_separation": 0.008560741773637304,
+      "other_charge_exterior_lower_estimate": -0.18165718339259485,
+      "inside_guard": false
+    },
+    {
+      "q": 14,
+      "width": 0.25871639922545064,
+      "neutral_exterior_separation": 5.329070518200751e-15,
+      "other_charge_exterior_lower_estimate": -0.19021792516623215,
+      "inside_guard": false
+    },
+    {
+      "q": 15,
+      "width": 0.258716399225456,
+      "neutral_exterior_separation": 8.348877145181177e-14,
+      "other_charge_exterior_lower_estimate": -0.19021792516623748,
+      "inside_guard": false
+    }
+  ]
+}

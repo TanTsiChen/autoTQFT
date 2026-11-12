@@ -1,0 +1,16 @@
+{
+  "source": "mps44/N7_chi512.h5",
+  "energy": {
+    "real": -0.6852765756535596,
+    "imag": 0.0
+  },
+  "variance": {
+    "real": 0.0033635076373692424,
+    "imag": 2.542550694359064e-15
+  },
+  "sum_abs_terms": 0.010566356340060725,
+  "term_count": 417,
+  "contracted_sites": 3760,
+  "method": "native_environment_local_products",
+  "observer_failures": 0
+}

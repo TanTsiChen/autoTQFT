@@ -19,6 +19,7 @@ the needed responsibility; implementation size is not an architectural rule.
 
 | Object | Responsibility |
 | --- | --- |
+| Task conversation | Native messages, tool interaction and transient context for one task and role. Its original host owns persistence and recovery; it is not a shared research input. |
 | Research history | The retained trajectory of questions, attempted mechanisms, revisions, checks, observations and decisions, including uncertainty, failures and reasons for changing direction. Its original research owner preserves sequence and context. |
 | Research materials | Papers, notes, derivations, code, model definitions, raw data, reports and partially formed ideas. They can be inspected, cited and used without a DB entry or a common classification. Access and evidence qualification remain with their existing owners. |
 | Database | A derived, explicitly scoped index of selected descriptions, relationships and assessments that supports discovery and cross-inquiry reuse. It is neither a complete research memory nor the authority for available scientific capabilities. |
@@ -38,6 +39,91 @@ do not invent classifications merely to make ingestion succeed. Indexing never
 authorizes deleting original material or replacing detailed history with a
 summary. Existing retention and scientific-reader requirements still apply.
 
+## Task conversations and scientific handoffs
+
+A scientific task owns its question, role, allowed inputs and original work.
+Its native conversation remains within that task and role. Same-task recovery,
+authorized account changes and supported context replacement preserve that
+identity and its work; another independent task receives selected research
+products rather than inheriting its conversation. A long-lived portfolio owner
+can retain its own coordinating task and receive child deliveries. A different
+geometry, bond dimension or tool call is not by itself a new task. Existing
+Program/Host and native host boundaries own these identities and lifetimes;
+the catalogue adds no session registry or conversation runtime.
+
+Reusable scientific history is distinct from the raw conversation. At meaningful
+product or decision boundaries retain the question, physical definition,
+mechanism, source inspection, evidence, interpretation and relevant continuation
+or stop reason through the existing record writers. Preserve original task and
+role attribution, applicability, uncertainty and source bindings. Store original
+papers, code, arrays and reports with their existing owners. Indexing may follow
+original publication; unavailable indexing cannot erase the delivery or suspend
+unrelated science. Selected unindexed material remains usable.
+
+Cross-task discussion uses the existing communication channels. A scientific
+handoff identifies its source task/role, intended recipient and question,
+selected products or record references, applicability and uncertainty, and the
+requested decision or action. Small questions and clarifications do not need a
+complete model dossier, DB admission or human approval. Send the information
+needed for the question; do not broadcast native conversations or require
+routine reading of every peer's progress.
+
+The receiver checks association, original evidence and role exposure at their
+existing boundaries, then records consequential adoption, disagreement or the
+remaining question in its own research decision. Arrival does not establish
+reading, acceptance, new investment or permission to run computations. A stopped
+inquiry and its original results retain their disposition; changed task names,
+new conversations or new catalogue snapshots do not renew it. Meaningful
+scientific use is assessed from the resulting decision, not inferred from a
+lookup count or acknowledgement.
+
+Target-aware owners, proposers and comparison roles can receive appropriate
+research records. Blind NUM receives only physical inputs, a neutral question
+and eligible numerical history through its existing preparation owner. A message
+or catalogue cannot bypass this boundary with expected order, rank, S/T or
+novelty judgments. Facts, interpretations, target match and novelty retain
+their separate scientific meanings.
+
+The current ordinary-file adapter indexes one explicitly selected Program
+inquiry through `research_catalogue.inquiry_records`. Program resolves aliases
+to the original and checks its reserved episode and retained Host investment/
+owner-input association before reading role reports. Matching input bytes or
+sharing a directory alone cannot attribute a report to another inquiry. This
+check reads the existing association without binding or admitting work; paused
+and closed originals remain readable. Unstarted inquiries can still contribute
+their selected inputs and decisions without reports. The adapter checks frozen
+inputs and retains owner decisions. It does not enter Host, scan peer workspaces, restore
+native history, infer scientific claims or copy input catalogue contents.
+Missing role deliveries remain declared omissions; malformed selected originals
+fail that import without publishing a partial batch.
+Report and attachment descriptions use structured JSON only when object keys
+are unambiguous, values are finite and the view is UTF-8 encodable. Otherwise the
+complete original text is preserved, including contrary assertions and duplicate
+keys; indexing does not repair or adjudicate the producer's text.
+
+Numerical observations use ordinary floating-point values. Import does not
+require decimal-token equality, exact rational conversion or a new accuracy
+threshold. Sizes, counts and indices retain their producer-defined integer
+meaning; original file bindings identify the source bytes independently of a
+parsed JSON view. Exact mathematical validation belongs to its scientific owner.
+
+An inquiry's input/question roots depend on its original request and frozen
+inputs, not its later investment scope. Acceptance and subsequent reports or
+decisions link to those same roots; investment scope stays with the linked
+reports and decisions. Exporting later evidence is explicit and does not change
+an earlier frozen snapshot.
+
+`research_scope.prepare(..., handoffs=...)` selects frozen catalogue snapshots
+with a receiving purpose for the new owner's task. The recipient is that
+prepared task, while source requests/roles and scientific scope remain in the
+selected records. The shared prompt exposes locations and purposes, not another
+task's active instructions or transcript. This is owner preparation, not an
+automatic numerical grant; other target-aware consumers use the existing
+typed `research_catalogue` task resource. An old inquiry keeps its original
+selection. Actual native-owner adoption and task/conversation enforcement remain
+separate qualification under [#678](https://github.com/TanTsiChen/autoTQFT/issues/678);
+input and record controls alone do not establish those outcomes.
+
 ## Records, original evidence and identity
 
 Four record kinds share one storage/query contract:
@@ -49,9 +135,12 @@ Four record kinds share one storage/query contract:
 | `evidence` | A scoped analytical/numerical observation, attempted calculation, inspected source or report. Failed executions remain attempts. |
 | `assessment` | Interpretation of selected subjects and evidence, including competing hypotheses, corrections, model relationships and novelty. |
 
-Every record has a title, origin, scope, data, relations and statements. Origin
-names the source kind, stable source key, original resource, exact byte binding
-and declared authority. Original documents and arrays remain with their producing
+Every record has a title, origin, data, relations and statements. Origin
+names the source kind, stable source key, original resource and exact byte binding.
+Descriptive record scope and origin authority notes are optional; retain them
+when informative without requiring placeholder text. Their absence supplies no
+scientific applicability or qualification. Structured statements still retain
+their subject, evidence and scoped reasoning. Original documents and arrays remain with their producing
 owner. The catalogue stores descriptions and references; it is not another
 numerical archive. Imported text retains its original meaning. A successful
 import checks structure and correspondence, not the truth of a scientific claim.
@@ -145,6 +234,19 @@ not all literature or project history. A reader sees one consistent snapshot
 of records and coverage. The DB is not a scheduler or an exclusive reservation
 system for research directions.
 
+Selected exports read the requested roots and necessary dependencies, rather
+than decoding every stored description. Their coverage contains the original
+imports that contributed those records; unrelated imports are excluded. A shared
+import's declaration and omissions remain intact, not rewritten into purported
+per-record coverage. Full exports retain all indexed coverage. Record IDs and
+historical snapshots do not change when these internal reads are narrowed.
+
+Construction adapters build descriptions; public ingest/read operations validate
+them. Reuse checked bytes and serialized records within the owning operation.
+Owner-task preparation returns its already selected materials; a later cold
+read checks the original bindings again. No persisted trust flag or cross-call
+filesystem cache substitutes for that check.
+
 Large evidence remains in its existing storage. Explicit source bindings and
 document pointers permit a later original read; indexing a historical record
 does not promise that every external file will remain available forever.
@@ -159,6 +261,11 @@ and statement aspect/status. All terms must match. Pages expose the total and
 next offset; no unseen top-k truncation, scientific ranking or success filter
 is applied. A future ranking method must keep its heuristic status and coverage
 visible. An empty result describes only the selected catalogue.
+Live query coverage describes imports contributing to the returned page, not
+the full searchable corpus. Explicit full export provides that corpus coverage.
+Frozen queries retain the supplied snapshot's already selected coverage. Missing
+optional snapshot explanatory prose does not prevent its records being read;
+the consumer still treats all indexed assertions as source descriptions.
 
 These queries can still have coverage and vocabulary bias. Testset seeding,
 lexical terms, available structured descriptions, repeated provenance and the

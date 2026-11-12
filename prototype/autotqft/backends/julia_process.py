@@ -158,6 +158,15 @@ def stop_process(child, *, new_session):
     before termination, including when the child is inside C-backed algebra.
     Closing abandoned pipes avoids blocking cleanup on unread output.
     """
+    descendants = []
+    if not new_session and child.poll() is None:
+        # The runner owns our shared group, so never signal that entire group
+        # here. A cooperative resolver may itself be waiting for a native child.
+        import psutil
+        try:
+            descendants = psutil.Process(child.pid).children(recursive=True)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
     try:
         if os.name == "posix" and new_session:
             # A dead immediate owner can still have children in its group.
@@ -171,7 +180,14 @@ def stop_process(child, *, new_session):
             if stream is not None:
                 stream.close()
     finally:
+        for descendant in reversed(descendants):
+            try:
+                descendant.kill()
+            except psutil.NoSuchProcess:
+                pass
         child.wait()
+        if descendants:
+            psutil.wait_procs(descendants, timeout=1)
 
 
 def capture_process(command, *, repo, environment, deadline=None, text=False,
@@ -244,7 +260,8 @@ def capture_process(command, *, repo, environment, deadline=None, text=False,
 
 def resolve_package_sysimage(
         environment: Mapping[str, str], runtime: JuliaProcessRuntime, *,
-        repo: os.PathLike[str] | str, deadline: float | None = None) -> str | None:
+        repo: os.PathLike[str] | str, deadline: float | None = None,
+        new_session: bool = True) -> str | None:
     """Return the configured package image only when its resolver agrees.
 
     Missing, stale, malformed, or unavailable images fall back to plain Julia.
@@ -268,7 +285,7 @@ def resolve_package_sysimage(
                 runtime.project,
                 os.path.dirname(configured),
             ],
-            repo=repo, environment=environment, deadline=deadline,
+            repo=repo, environment=environment, deadline=deadline, new_session=new_session,
         )
     except TimeoutError:
         raise  # an exhausted budget is not permission to start plain Julia
@@ -290,22 +307,26 @@ def resolve_package_sysimage(
 def configured_julia_command(
         environment: Mapping[str, str],
         *arguments: os.PathLike[str] | str,
-        repo: os.PathLike[str] | str, deadline: float | None = None) -> list[str]:
+        repo: os.PathLike[str] | str, deadline: float | None = None,
+        new_session: bool = True) -> list[str]:
     """Build the one configured Julia command used at process boundaries."""
 
-    resolved = resolve_configured_julia_process(environment, repo=repo, deadline=deadline)
+    resolved = resolve_configured_julia_process(environment, repo=repo, deadline=deadline,
+                                               new_session=new_session)
     return resolved.command(*arguments)
 
 
 def resolve_configured_julia_process(
         environment: Mapping[str, str], *,
-        repo: os.PathLike[str] | str, deadline: float | None = None) -> ResolvedJuliaProcess:
+        repo: os.PathLike[str] | str, deadline: float | None = None,
+        new_session: bool = True) -> ResolvedJuliaProcess:
     """Resolve exactly one configured command prefix before a backend call."""
 
     runtime = JuliaProcessRuntime.from_environment(environment)
     return ResolvedJuliaProcess(
         runtime=runtime,
-        sysimage=resolve_package_sysimage(environment, runtime, repo=repo, deadline=deadline))
+        sysimage=resolve_package_sysimage(environment, runtime, repo=repo, deadline=deadline,
+                                         new_session=new_session))
 
 
 def stream_resolved_julia_process(

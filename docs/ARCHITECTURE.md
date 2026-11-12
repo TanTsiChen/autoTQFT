@@ -316,6 +316,38 @@ library declarations/origins. It neither interprets
 research prose nor promotes a `FINDING.json` to a category proof. Additional
 axioms require their own trust review; source generation is not acceptance.
 
+The optional [braid-capability mathematics](design/exact-braid-capability.md)
+separates bounded witness proposals in `search.braid_capability` from exact
+checks in `verification.braid_capability` and `verification.joint_control`.
+`verification.fusion_braid_paths` derives complete ambient paths and braid
+actions from selected N/F/R coordinates; `verification.encoded_braid` checks
+the paired-SU(3) triple-register criterion using those derived controls.
+`backends.cyclotomic` supplies their exact matrix arithmetic. Local
+density, fixed-representation finite image, joint Lie span and universality
+under a declared tensor gate model have different claim scopes. No saved
+verdict or research narrative is a proof input. The encoded rule checks
+reachability and register composition conditional on a globally unitary
+braided parent. `verification.centre_braid` joins that rule to original compact
+centre data through `verification.centre`: maintained complete parent NF,
+positive vertex metrics, full centre coherence and tensor decompositions,
+and exact binding of the computational F/R window. The thin
+`backends.fusion_coordinates`, `quadratic_coordinates` and `centre_coordinates`
+own coordinate arithmetic, without validity authority. The joined check
+discharges that register rule's global category premise. Its conclusion is universality for
+the declared encoding and operations, not a general category classifier.
+
+The ordinary complete-N/F/R entry is `verification.category_braid`, with bounded
+certificate proposals in `search.category_braid`. It invokes the maintained
+complete category predicate, then the existing positive-metric and transparency
+checks. `backends.category_braid` and `jl/category_braid.jl` reconstruct selected
+braid matrices from all fusion channels, normalize their basis exactly and use
+the shared algebraic coefficient-field recognizer. Saved results are not inputs
+to acceptance. Global sufficient rules match a complete Fibonacci subcategory or
+prove that all fixed-label fusion spaces of a pointed category have dimension at
+most one. Other local density/finite-image results retain unresolved register
+universality. This optional mathematical entry does not change host or database
+admission policy.
+
 Keep necessary evidence once and actual source recoverable; uncommitted generated
 source must be retained explicitly. Git cannot recover data or programs never
 committed to it. Retire a campaign ledger only after selecting the methods,
@@ -1017,6 +1049,16 @@ Optional lookup is lazy; receiving a run indexes its outputs without recursively
 copying all available catalogue context. Unindexed material remains usable
 through the original research and resource owners.
 
+The [task/handoff boundary](design/lattice-research-database.md#task-conversations-and-scientific-handoffs)
+keeps native conversations within their original task and role. Reusable
+scientific products have separate original owners and shared catalogue records.
+`research_catalogue.inquiry_records` receives ordinary-file Host products through
+`Program.read_episode_reports`, which checks the original episode association
+using the same read-only binding reader as Host re-entry. `research_scope` selects purpose-specific frozen
+handoffs for an owner task. These operations neither import native conversation
+history nor confer investment or numerical input grants. Native host lifecycle,
+role input preparation and Program receiving keep their existing responsibilities.
+
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
 `lattice.numerical_input.prepare_numerical_input` transports the existing v2 definition
@@ -1119,6 +1161,15 @@ The direct `lattice.research.decide` operation gives initial and feedback
 research one decision meaning: research, explicit check, selected candidate study,
 or scoped stop. `lattice.products.read_candidate` reads a selected proposal and
 its bound model/source independently of the producing Worker and target.
+`realization.research_scope` prepares one external owner's selected scientific
+task, keeping historical instructions as explicitly selected material. It reuses
+material bindings and existing prepared category inputs. Program freezes that
+selection with each inquiry; Host preserves it on original re-entry and exposes
+the objective to comparison, outside blind NUM. Common operating guidance does
+not carry a campaign target. This input adapter adds no permission, scientific
+verdict or mutable current-target registry; changing the owner's current task
+does not rebind pending originals. See the [operator entry](INSTALL_AND_OPERATE.md#external-investment-control).
+
 `realization.study_handoff` owns complete invocation recovery and cross-domain
 joins; independent scientific product reading does not require those archives.
 The [candidate receiving unit](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-candidate-product-boundary-2026-10-04.md)
@@ -1166,6 +1217,68 @@ at the remote owner after withdrawal. It does not copy decision state or own
 remote job lifecycle. See the [deployment boundary](INSTALL_AND_OPERATE.md#external-investment-control)
 and [qualification limits](reports/fullchain-external-investment-2026-11-03.txt).
 
+Explicit owner receiving uses that same protected Program. At a substantive
+original dispatch return, `realization.research_receiving` retains the actual
+outcome and its acknowledgement in the Program database. An operator-selected
+command can queue attention in the owner's existing native host; a human owner
+can receive the visible pending obligation directly. Repeated observations of
+the same return coalesce. Notification, acknowledgement and investment decisions
+are separate transitions. The external host retains responsibility for active
+turns, accounts, queueing and process recovery; this integration adds no model
+lifecycle or scientific scheduler. Dispatch normally only publishes the return;
+notification executes at the external host's authority boundary, with an
+operator-selected command fixed outside the research workspace. The optional
+native entry drains only its selected Program while the existing host lives.
+It uses the shared `execution.files.FileGrants` namespace builder for database
+access, independently of execution-pool configuration and the DSH adapter's
+import path. A persistent confined child reads and updates that Program; the external adapter only executes its
+fixed notification command and returns the result. This also confines SQLite
+sidecars and receipt/error updates when paths change during a notification.
+No Program database is opened by the external adapter. The selected root and
+regular, singly linked database identities are retained; replacement makes
+receiving unavailable until the original is restored. The adapter does not
+execute a different command supplied through mutable Program data. A continuous
+control-pipe reader binds the helper to its parent's lifetime, including abnormal
+exit while idle; loss during an attempted send retains notification uncertainty.
+Program's original dispatch lock orders Host observation through return
+publication; different originals remain independent. A small retained operational
+return precedes database publication, after original/owner validation; outstanding publication replays that
+receipt without entering Host. The receipt's publication marker, the return and
+any non-completed selected Search position commit in one transaction. Thus failure without a
+scientific product is recoverable without another scientific attempt, while a
+later explicit retry remains distinct. A Program publication can predate a
+Search entry: a newly selected entry with no outcome still needs first receiving
+of that retained return. Saved adoption and original re-entry complete this
+receiving before Host entry, including after a receiving write failure. An
+existing matching Program notice supplies the same token without changing its
+send or acknowledgement state. An explicitly reselected entry already has an
+outcome and is not first receiving. The notifier checks that
+durable position, accepts only original identifiers, and confines lock opens to
+the selected Program without following symlinks. A completed Search retains its
+final position; genuine later Program returns have their own notification and
+acknowledgement without reopening that Search. See
+[owner receiving](INSTALL_AND_OPERATE.md#original-inquiry-owner-receiving)
+for adoption, uncertain delivery and qualification limits.
+
+Return identity distinguishes an explicitly reselected inquiry from cold
+observation of its previous result. Program's top-level `owner_receiving_error`
+and `owner_receiving_receipt` describe publication diagnostics and observation
+provenance, excluded from adopted outcomes and their identity. A contended
+dispatch has no receipt because it made no original observation. Saved-result
+adoption reuses the current matching receipt; a different saved result cannot
+replace it merely by arriving later. Explicit external observation or recovery
+captures the current receipt before reviewing the evidence and checks it again
+under the original lock. This uses the existing receipt, not a second clock,
+state store or status-ranking rule. Other outcome fields and nested scientific
+evidence are retained.
+A substantive Search return has a
+per-original serial and a token shared with Program receiving; acknowledgement
+of an earlier identical failure cannot receive a later one. A standalone
+Program also retains quiet progress before a recurring failure, without
+notifying on quiet work or retaining every poll as an attention event. Unstarted
+work returns its original disposition and evidence, not its mutable inspection
+view; association and related-request bookkeeping cannot create an obligation.
+
 The optional `realization.research_search` retains continuing-search receiving
 in that same protected Program: explicit selected originals, their returns and
 the consumption owner's next decision. It uses Program/Host for actual dispatch,
@@ -1177,8 +1290,10 @@ a completed return, and an unstarted paused inquiry is not overall completion.
 Program supplies explicit terminal disposition; Host qualifies never-started
 closure under the original lock using its existing context and delivery readers.
 This includes reserved roots and preserves every earlier role in an episode.
-Multiple selected inquiries remain possible. No mechanism selection, native model
-wakeup, scientific evidence store or cluster scheduler is introduced.
+Multiple selected inquiries remain possible. Search itself provides no mechanism
+selection, native model wakeup, scientific evidence store or cluster scheduler;
+the separately selected Program receiving command connects an original return
+to an existing external host.
 
 The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the

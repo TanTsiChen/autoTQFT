@@ -1,0 +1,97 @@
+{
+  "primary": "ed44/N10_gd24_1/k00.json",
+  "independent": "ed44/N10_independent_gd16_2/k00.json",
+  "dimension": 46443940,
+  "same_deterministic_physical_coordinate_construction": true,
+  "primary_energies": [
+    0.0766102076359303
+  ],
+  "independent_energies": [
+    0.07661020763561055,
+    0.08467189207366843
+  ],
+  "energy_differences_from_primary": [
+    -3.197442310920451e-13,
+    0.008061684437738137
+  ],
+  "nearest_independent_energy_index": 0,
+  "independent_lower_than_primary_by_more_than_2e_7": false,
+  "primary_gram": [
+    [
+      {
+        "real": 1.0000000000000016,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "independent_gram": [
+    [
+      {
+        "real": 1.0000000000000133,
+        "imag": 0.0
+      },
+      {
+        "real": -4.597017211338539e-17,
+        "imag": -2.1684043449710089e-16
+      }
+    ],
+    [
+      {
+        "real": -4.597017211338539e-17,
+        "imag": 2.1684043449710089e-16
+      },
+      {
+        "real": 1.0000000000000098,
+        "imag": 0.0
+      }
+    ]
+  ],
+  "cross_gram": [
+    [
+      {
+        "real": -0.9999994980993535,
+        "imag": -0.0010018987246149128
+      },
+      {
+        "real": 4.5553040506352005e-11,
+        "imag": -1.5173906402210502e-11
+      }
+    ]
+  ],
+  "normalized_cross_gram": [
+    {
+      "real": -0.9999994980993462,
+      "imag": -0.0010018987246149054
+    },
+    {
+      "real": 4.555304050635175e-11,
+      "imag": -1.5173906402210418e-11
+    }
+  ],
+  "overlap_magnitudes": [
+    0.9999999999999993,
+    4.80138202487197e-11
+  ],
+  "phase_aligned_pair_difference_norms": [
+    1.222872113807264e-08,
+    1.414213562339144
+  ],
+  "primary_outside_independent_span_norm": 1.2228626878472922e-08,
+  "primary_residuals": [
+    9.127129012073779e-09
+  ],
+  "independent_residuals": [
+    9.860615457809088e-09,
+    9.562124304443804e-09
+  ],
+  "requested_counts": [
+    1,
+    2
+  ],
+  "returned_counts": [
+    1,
+    2
+  ],
+  "both_requested_counts_returned": true,
+  "scope": "Streamed comparison of saved original windows, including direct aligned-vector differences rather than subtracting near-unit overlaps. Changed cold seed/workspace and enlarged requested count test search reliability. This is not a residual-only index proof, does not establish a global N10 minimum without other momenta, and does not automatically authorize a many-body lower input."
+}

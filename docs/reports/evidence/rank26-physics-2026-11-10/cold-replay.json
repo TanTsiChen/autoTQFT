@@ -1,0 +1,36 @@
+{
+  "archive_sha256": "0b886abae0ebbb6be8cc5d138ead1a34f1f9768c3cff33b45723e02c87087546",
+  "manifests_checked": {
+    "manifest.json": 837,
+    "source-manifest.json": 789,
+    "input-manifest.json": 33
+  },
+  "stages": [
+    {
+      "stage": "qualification",
+      "exit_code": 0,
+      "seconds": 12.137617292
+    },
+    {
+      "stage": "parity",
+      "exit_code": 0,
+      "seconds": 0.2778920419999995
+    },
+    {
+      "stage": "tests",
+      "exit_code": 0,
+      "seconds": 0.2850666250000007
+    }
+  ],
+  "local_parity_identical": true,
+  "scope": "Cold finite-predicate and 21-test replay; full global-category replay is the original result in the archive.",
+  "finite_physical_results_identical": true,
+  "controls_identical": true,
+  "focused_tests": 21,
+  "result_sha256": "15642907caf736384591096276657aa05d2387d5e0fa123d7d8af3cbf0a3bae2",
+  "replay_evidence_sha256": {
+    "fresh-qualification.json": "1737f5f763d373a7a2929802a74f40c8f9b1e46f6c306573ecdc4aed789571b2",
+    "fresh-local-parity.json": "3b649e04f61280e01c62fe3b4a20201c348ce7ed3928c7e21efcca3491d53de0",
+    "tests.log": "f80a87d40094ce9f582931e22e8fb2af04f83ef35b0e65e9c506d0e6171e5c82"
+  }
+}

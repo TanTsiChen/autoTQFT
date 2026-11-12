@@ -642,8 +642,11 @@ Program before committing a disposition or renewal, so subsequent working-note
 edits do not invalidate new decisions. Selected text reaches later tasks through
 ordinary catalogue records; binary bodies remain outside those snapshots.
 143 affected tests, three native investment controls and the full-chain gate
-pass; repaired-head independent review remains pending. No current experiment
-receives new shared inputs or additional calculation authority from this indexing.
+pass. Two independent repaired-head reviews found no actionable defects.
+Integration with published main preserves the reviewed implementation and tests;
+65 affected integration controls pass. Actual PDF deployment and purposeful
+cross-task use remain separate. No current experiment receives new shared
+inputs or additional calculation authority from this indexing.
 
 The [receiving simplification](docs/reports/fullchain-receiving-simplification-2026-11-08.txt)
 addresses [#682](https://github.com/TanTsiChen/autoTQFT/issues/682),

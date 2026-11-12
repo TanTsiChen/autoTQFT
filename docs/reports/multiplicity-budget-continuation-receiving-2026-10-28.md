@@ -1,5 +1,9 @@
 # Multiplicity-budget continuation receiving — 2026-10-28
 
+The October audit below retains its original source scope. The later
+[all-braided receiving](#all-braided-receiving--2026-11-12) records the independently
+reviewed #673 result; it does not rewrite the earlier proof inventory.
+
 ## Subject and receiving boundary
 
 This audit receives the later **Multiplicity Laws Research Campaign / Aristotle
@@ -173,3 +177,55 @@ novelty/priority assessment separate. The manuscript itself has not been edited.
 No automatic pruning, new framework dependency, category-DB promotion or
 additional research campaign is authorized by this unit. The fresh replay is
 a one-off receiving check, not a new ordinary-development or research gate.
+
+## All-braided receiving — 2026-11-12
+
+[PR #673](https://github.com/TanTsiChen/autoTQFT/pull/673), reviewed at
+`30fed9205b2348d843e40a93b8da151854007ee5`, is merged as
+[`70b103e6e`](https://github.com/TanTsiChen/autoTQFT/commit/70b103e6e7f11becb4060be7b39257ffb989b3a9)
+into `mb-case-study-20261015`. This is a research-branch merge, not a wholesale
+import into main. The original campaign and supplemental proof contributions
+remain in that history. The [source review packet](https://github.com/TanTsiChen/autoTQFT/blob/70b103e6e7f11becb4060be7b39257ffb989b3a9/docs/reports/braided-multiplicity-budget-2026-11-07.md)
+contains the proof chain, pinned dependencies and reproduction commands.
+
+The expanded endpoint
+`AutoTQFT.BraidedFusionRealization.multiplicity_budget_explicit` proves
+
+`M² + M <= FPdim(C) - rank(C) + 2`
+
+for a complex braided fusion category in the explicit `FusionRealization`
+representation. `M` is the maximum over all fusion coefficients and
+`FPdim(C)` is the sum of squared simple FP dimensions. The theorem requires
+neither unitarity nor modularity/nondegeneracy, parity, bounded rank or bounded
+multiplicity. The actual braiding is retained through the reduction, and
+FP-dimension existence is proved rather than assumed as an unresolved supplier.
+Symmetric and degenerate braided categories are included; arbitrary commutative
+fusion rings are not.
+
+The [independent review](https://github.com/TanTsiChen/autoTQFT/pull/673#pullrequestreview-5816269736)
+rebuilt all fourteen changed modules and three inherited definition/consumer
+modules, checked a separately written Hom-space statement, and passed
+`leanchecker --fresh -v BraidedBudget` in 913.305 seconds. Thirteen selected
+declarations were safe, nonpartial propositions with only standard logical
+axioms, checked by declaration and origin. The
+[follow-up review](https://github.com/TanTsiChen/autoTQFT/pull/673#pullrequestreview-5882093588)
+again rebuilt all fourteen changed modules, checked the 102-module scope-consumer
+closure and replayed that consumer. The theorem's own 100-module local closure
+does not import `Budget.lean`; the earlier admitted non-braided branches are
+not proof premises. Both reviews found no actionable defect in their stated scope.
+These are received checks on the unchanged reviewed source, not new Lean runs
+performed for this documentation update.
+
+The explicit model uses `Type 1` objects, `Type 0` Hom spaces and finite chosen
+simple labels. Review checked the definitions against ordinary complex fusion
+categories; a general equivalence/universe-transport theorem into that model is
+not separately formalized. Replay uses Lean's own kernel and reused compiled
+unchanged dependencies, not a second checker or a wholly cold environment build.
+
+The all-braided FP-dimension result is therefore no longer an outstanding proof
+task. The unrestricted **non-braided** conjecture, literature priority and author
+adoption remain separate. Do not substitute arbitrary spherical dimensions,
+describe this as only an odd-parameter result, or infer a new category from it.
+This receiving changes no production verifier, pruning predicate, category DB,
+research-host policy or runtime dependency; research sources stay on the cited
+branch. Any future search use must independently justify its actual premises.

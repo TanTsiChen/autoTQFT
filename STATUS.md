@@ -1,11 +1,19 @@
 # Project status
 
-Theory selected-spin closeout: 2026-11-05; full-chain decision qualification: 2026-11-05. Full-chain and numerical qualifications
+Theory research receiving: 2026-11-12; full-chain decision qualification: 2026-11-05. Full-chain and numerical qualifications
 retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
 remains in the [checkpoint](tasks/checkpoint.json),
 [ledger](tasks/ledger.jsonl) and dated reports.
+
+Theory has received shared main `74dce9789`, including #691's selected owner
+evidence and inquiry-disposition handoff. Forty focused research-investment,
+handoff and scope tests pass on that baseline. These check retained evidence,
+restart/failure handling and role boundaries; they are not a new live-agent
+qualification or a mathematical proof. No theory-core change or new research
+run was needed. #669/#697's comparison corrections remain with full-chain;
+this receiving does not close their scientific-discrimination obligations.
 
 The [fixed-source AnyonWiki audit](docs/reports/anyonwiki-current-complete-data-audit-2026-11-05.md)
 is complete for all 989 linked multiplicity-free presentations at ranks one
@@ -1683,9 +1691,22 @@ with kernel proofs, and adds uniform N=2,3,4 exclusions, an all-branch pointed
 parameter family and conditional Rep(S3)/Rep(Q8)/Rep(Dic3) results. N is the
 complement's FP dimension, not rank. The all-source inventory finds only four
 declarations with admitted-proof dependency, all downstream of the two open
-branches in `budget_core_N_ge_five`. The general budget remains unproved;
+branches in `budget_core_N_ge_five`. That snapshot does not prove the general budget;
 “only odd cases” is not the current result. Reduced-equation results retain
 their premises and are not automatically categorical exclusions or new categories.
+
+The subsequent [all-braided proof receiving](docs/reports/multiplicity-budget-continuation-receiving-2026-10-28.md#all-braided-receiving--2026-11-12)
+closes the FP-dimension inequality `M² + M <= FPdim(C) - rank(C) + 2` for
+complex braided fusion categories in the reviewed finite labelled
+`FusionRealization` representation. #673 is independently reviewed and merged
+at `70b103e6e` into `mb-case-study-20261015`, not main. Its expanded endpoint
+has no unitarity, modularity, parity or bounded-rank/multiplicity requirement;
+the admitted non-braided `Budget` module is outside its proof dependencies.
+The independent full fresh-kernel replay and semantic checks are received,
+not claimed rerun in this status update. The unrestricted non-braided conjecture
+and novelty assessment remain separate. No Lean runtime requirement, production
+pruning rule or inherited research package is added to the maintained framework.
+
 The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
 identifies the author-side evidence and citation updates, including the supplied
 Session 28 material and the distinct original/continued Lean assurance scopes.

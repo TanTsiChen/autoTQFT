@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-SELECTED-MATERIALS-20261111",
-  "base_commit": "e22d2134dce79690967ed019c993bb50288244c0",
+  "task": "fullchain-theory-receiving-648",
+  "base_commit": "74dce9789cf19f780d8b328ebf227ba50886978a",
   "done": [
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
@@ -67,11 +67,11 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Retain explicitly selected owner-evidence versions at Program disposition and renewal so later working-note edits do not prevent original receiving or selected handoff.",
-    "expected_value": "Receive the scientific rationale actually selected for a decision without freezing working notes or sharing task conversations.",
-    "ending_condition": "Public producer/import/export/new-Worker controls, rollback and post-commit interruption checks, affected tests and native/full-chain gates pass; publish the repaired head for independent review.",
-    "disposition": "Integrated main 09dd1e44 after its concurrent #668 merge. Only ledger conflicts remained; preserve the new main prefix and replay the five prior branch events through the writer. Implementation and tests remain byte-identical to independently reviewed 0644c8d0. Prior 65 integration tests and both native common gates remain applicable; rerun structural checks and final publication gate. Active scientific experiments and selected inputs remain unchanged.",
-    "boundary": "Only selected decision evidence acquires Program ownership. No new DB/schema, extra numerical precision checks, automatic continuation, account change, or mutation of independent scientific inputs.",
+    "selected_unit": "Repair the reproduced exact inverse-map and observation-coordinate discrimination defects in PR #669 under #697.",
+    "expected_value": "Keep identical theoretical predictions non-distinguishing through actual comparison, saved assessment and proposer feedback without changing numerical precision or physical criteria.",
+    "ending_condition": "The new controls fail before and pass after the narrow consumer repair; qualified public/cold/native receiving, focused validation and independent review cover the final publication head.",
+    "disposition": "Current-main74dce9789 composition passes all227 selected tests without skips and the full-chain gate. Both public defects reproduce before repair. Two actual gpt-6-astra/max comparison-feedback controls on unchanged implementationd13f76019 deliver and cold-reopen with non-discrimination and bounded completion. Publish the coherent integrated head through the native common hook; independent repair review and648 scientific acceptance remain open. No active experiment changed.",
+    "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
@@ -349,6 +349,13 @@
       "ending_condition": "Successful original-data joined replay, repeated finite receiving and adverse controls, a portable source/input/result package and clear operational assumptions.",
       "reconsideration_condition": "Any failed morphism identity or unproved physical bridge leaves the affected claim unresolved. No rounded matrix, scalar monodromy assumption or incomplete sector list may replace it.",
       "outcome": "Original-data joined category/register proof completed in 2079.1 seconds: bosonic and fixed-even-parity fermionic universality proved, joint rank 1689 on all 12 pair-charge sectors. Full centralizer, non-splitting and 225 exact readout probabilities bind to the original coordinates. Repeated finite predicates, 12 adverse controls, one transported-gauge control, two odd-channel controls, 72 distinct focused tests and the common gate pass. Portable source/input/result package created; all 837 file digests and finite results reproduce after extraction, with 21 cold tests passing. Operational preparation/readout assumptions remain explicit. Local completion; no publication or independent review is inferred."
+    },
+    "fullchain_theory_receiving_648": {
+      "status": "repair_qualified_pending_independent_review",
+      "implementation": "d13f7601987e52a16c57ab440368d1f39a23542e",
+      "actual_receiving": "Two disclosed algebra controls: 2 spin-map comparisons and 5 observation-coordinate comparisons, followed by real proposer feedback and cold reopening. Both retain non-discrimination and close only the software exercise.",
+      "boundary": "Measured binary64 data and physical criteria remain unchanged; no theory producer or solver changes, no scientific intervention.",
+      "integration_validation": "227 affected tests without skips, full-chain gate, main-prefix ledger replay and exact comparison/handoff source identity checks pass."
     }
   }
 }

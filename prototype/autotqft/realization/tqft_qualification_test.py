@@ -20,7 +20,7 @@ from autotqft.verification.category_test import c2, check
 from autotqft.verification.properties_test import semion
 from autotqft.realization import lattice_task, research_loop, study_handoff
 from autotqft.realization.tqft_qualification import check_qualification, select_branch
-from autotqft.realization.comparison_program import finite_quantity_comparison
+from autotqft.realization.comparison_program import finite_quantity_comparison, selected_quantity_comparison
 from autotqft.realization.research_question import validate_research
 from autotqft.dshworker import Worker, WorkerRefused
 
@@ -144,14 +144,112 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                                                qualification_branch='bosonic_modular')
                 self.assertEqual(worker.comparison_session.ledger['quantity_comparisons'], [])
 
+    def test_selected_observation_path_accepts_schema_integral_float_index(self):
+        worker, request, _ = self.comparison(self.prediction)
+        root = worker.run_root.parent
+        manifest, inputs, _ = lattice_task.read_task(root/'cmp-input', role='target_comparison')
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        raw = b'{"values":[1.0],"scope":"Algebra transport control, not measured central charge."}'
+        index = json.loads(inputs['handoff.json'])
+        index['numerical_resources']['controls/extracted.json'] = {
+            'name': 'extracted.json', **lattice_task.binding(raw)}
+        files['extracted.json'] = ('numerical_evidence', raw)
+        files['handoff.json'] = ('reference', lattice_task.json_text(index).encode())
+        lattice_task.freeze_task(root/'selected-input', role='target_comparison', files=files)
+        selected = Worker(root/'selected-comparison', 'target-comparison', comparison_task=root/'selected-input')
+        self.addCleanup(selected.close)
+        request.update(quantity='chiral_central_charge', observation='inputs/extracted.json',
+            correspondence={'meaning': 'congruence_mod_8', 'orientation': 'forward',
+                            'physical_interpretation': 'Independent scalar selection control.'})
+        records = []
+        for position in (0, 0.):
+            reply = selected.dispatch('target-comparison.compare_quantity',
+                {**request, 'observation_path': ['values', position]})
+            records.append(json.loads(selected.comparison_session.resources[reply['resource']]))
+        self.assertEqual(records[0], records[1])
+        for position in (.5, -1., True):
+            with self.subTest(position=position), self.assertRaises(WorkerRefused):
+                selected.dispatch('target-comparison.compare_quantity',
+                    {**request, 'observation_path': ['values', position]})
+
 
 @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
                      'native runtime not configured')
+class ComparisonArithmeticTest(unittest.TestCase):
+    def test_circular_discrepancy_matches_independent_nearest_lift_arithmetic(self):
+        from fractions import Fraction
+        import numpy as np
+        rng = np.random.default_rng(669697)
+        target = 7.
+        prediction = {'status': 'interpreted', 'physical_scope': {'type': 'bosonic_unitary_modular'},
+                      'derived_data': {'chiral_central_charge_mod_8': {'rat': [7, 1]}}}
+        correspondence = {'meaning': 'congruence_mod_8', 'orientation': 'forward',
+                          'physical_interpretation': 'Binary64 arithmetic control, not measured data.'}
+        observations = [np.nextafter(-1., 0.), np.nextafter(-1., -np.inf),
+                        0., 3., -5., np.nextafter(0., 1.), np.finfo(float).max, -np.finfo(float).max]
+        observations += np.ldexp(rng.uniform(-1., 1., 256), rng.integers(-1073, 1024, 256)).tolist()
+        for observed in observations:
+            result = selected_quantity_comparison('chiral_central_charge', prediction, observed,
+                                                 correspondence=correspondence, tolerance=1e-20)
+            difference = Fraction(float(observed))-Fraction(target)
+            nearest = (2*difference+8)//16
+            self.assertEqual(result['max_entry_discrepancy'], abs(float(difference-8*nearest)))
+        self.assertEqual(selected_quantity_comparison('chiral_central_charge', prediction,
+            np.nextafter(-1., 0.), correspondence=correspondence)['max_entry_discrepancy'], 2**-53)
+
+    def test_discrimination_uses_congruences_selected_paths_and_availability(self):
+        from types import SimpleNamespace
+        from autotqft.realization.comparison_program import assessment_facts
+        from autotqft.realization.study_handoff_test import comparison_args
+        correspondence = {'meaning': 'congruence_mod_8', 'orientation': 'forward',
+                          'physical_interpretation': 'Supplied algebra hypothesis only.'}
+        for case in ('equal', 'congruent_lift', 'different', 'different_path', 'unavailable', 'modular_unavailable'):
+            with self.subTest(case=case):
+                values, originals = [], {}
+                for ordinal, charge in enumerate((1, 9 if case == 'congruent_lift' else 2 if case == 'different' else 1)):
+                    prediction = {'status': 'interpreted', 'physical_scope': {'type': 'bosonic_unitary_modular'},
+                                  'derived_data': {'chiral_central_charge_mod_8': {'rat': [charge, 1]}}}
+                    value = selected_quantity_comparison('chiral_central_charge', prediction, 1.,
+                        correspondence=None if ordinal and case == 'unavailable' else correspondence)
+                    if ordinal and case == 'modular_unavailable':
+                        value = finite_quantity_comparison('modular_data', {'status': 'unresolved'}, {}, {})
+                    source = 'inputs/alternative.json' if ordinal else 'inputs/interpretation.json'
+                    originals[source] = json.dumps(prediction).encode()
+                    value.update(prediction={'resource': source}, observation={'resource': 'inputs/observation.json'},
+                                 request={'observation_path': ['values', int(bool(ordinal and case == 'different_path'))]})
+                    values.append(value)
+                keys = ['quantities/q0001.json', 'quantities/q0002.json']
+                resources = {key: json.dumps(value).encode() for key, value in zip(keys, values)}
+                resources.update(originals)
+                session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
+                    resources=resources, kinds={'inputs/interpretation.json': 'physical_interpretation',
+                                                'inputs/alternative.json': 'reference'},
+                    ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+                args = comparison_args()
+                args['comparisons'][0].update(relation='compatible', evidence_resources=[keys[0]])
+                args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                    'target_resources': ['inputs/alternative.json'], 'evidence_resources': [keys[1]]})
+                args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+                args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                               'comparison_indices': [1.0], 'result': 'disfavored'}]
+                if case in {'different', 'different_path'}:
+                    self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                        assessment_facts(args, session)
+                # An ordinary assessment does not ask for theoretical
+                # discrimination and must not acquire its extra read/work.
+                args['summary']['assessment']['discrimination'] = 'NO_VALID_COMPARISON'
+                with patch('autotqft.realization.comparison_program._selected_scalar_prediction',
+                           side_effect=AssertionError('No discrimination identity requested')):
+                    assessment_facts(args, session)
+
+
 class QualificationReceivingTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from autotqft.completion.deligne import product_spec
-        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation, cyclic_sixth_root_presentation
 
         cls.temporary = tempfile.TemporaryDirectory(prefix='autotqft-qualification-receiving-')
         cls.addClassCleanup(cls.temporary.cleanup)
@@ -172,7 +270,10 @@ class QualificationReceivingTest(unittest.TestCase):
         for value in nonunitary['R'].values():
             value['root_index'] = 3
         cases = {'bosonic': (semion(), True),
+                 'abelian': (fermion, True),
                  'fermionic': (product_spec(fibonacci_presentation(), fermion), True),
+                 'thirds': (cyclic_sixth_root_presentation(3, 1), True),
+                 'thirds_mirror': (cyclic_sixth_root_presentation(3, 2), True),
                  'nonunitary': (nonunitary, True),
                  'fusion': (c2(braided=False), False)}
         cls.tasks, cls.reports, cls.originals = {}, {}, {}
@@ -189,12 +290,41 @@ class QualificationReceivingTest(unittest.TestCase):
             cls.reports[name] = json.loads(lattice_task.read_task(task)[1]['qualification.json'])
             if cls.reports[name]['status'] != 'evaluated':
                 raise AssertionError(cls.reports[name])
+        from itertools import product
+        from autotqft.completion.subcategory import restrict_spec
+        from autotqft.realization.tqft_interpretation_test import ising_presentation, presentation
+        ising, fib = ising_presentation(), fibonacci_presentation()
+        extension = product_spec(ising, fib)
+        coordinates = dict(zip(product(ising['labels'], fib['labels']), extension['labels']))
+        spin_cases = {
+            'spin_abelian': (presentation('0010'), 'e12', ['0', 'e12']),
+            'spin_nonabelian': (extension, coordinates['psi', '1'],
+                [coordinates[a, b] for a in ('1', 'psi') for b in fib['labels']])}
+        cls.spin_reports = {}
+        for name, (extension, fermion, labels) in spin_cases.items():
+            parent = restrict_spec(extension, labels)
+            category, extension_root = cls.root/(name+'-category'), cls.root/(name+'-extension')
+            for destination, spec in ((category, parent), (extension_root, extension)):
+                destination.mkdir()
+                proof = check(spec)
+                if proof.outcome != 'PROVED':
+                    raise AssertionError(proof.checks)
+                RECORD.retain(proof, destination/RECORD.FILE)
+            cls.originals[name] = {p.name: p.read_bytes() for p in category.iterdir() if p.is_file()}
+            report = tqft.qualify_spin(category, extension_root, fermion=fermion,
+                embedding={label: label for label in labels}, seconds=180)
+            if report['status'] != 'evaluated':
+                raise AssertionError(report)
+            task = cls.root/(name+'-task')
+            lattice_task.prepare_lattice_task(task, category_root=category, brief=cls.brief,
+                resources=[('spin.json', 'topological_qualification', json.dumps(report).encode())])
+            cls.tasks[name], cls.spin_reports[name] = task, report
 
     def output(self, name):
         return self.root/(self._testMethodName+'-'+name)
 
-    def proposal(self, root):
-        author = Worker(root/'proposal', 'lattice-proposal', self.tasks['bosonic'])
+    def proposal(self, root, name='bosonic'):
+        author = Worker(root/'proposal', 'lattice-proposal', self.tasks[name])
         self.addCleanup(author.close)
         model = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/binary-cell.json'
         author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': model.read_text()})
@@ -344,15 +474,21 @@ class QualificationReceivingTest(unittest.TestCase):
                          'topological_qualification')
 
     def test_ordinary_file_host_exposes_qualification_only_to_comparison_and_feedback(self):
+        for name in ('bosonic', 'abelian', 'fermionic', 'spin_nonabelian'):
+            with self.subTest(name=name):
+                self.ordinary_file_host_receiving(name)
+
+    def ordinary_file_host_receiving(self, name):
         from autotqft.realization import research_host
         from autotqft.realization.lattice_program_test import candidate_ref
 
-        root = self.output('host'); root.mkdir()
-        self.proposal(root)
-        category = self.root/'bosonic-category'
+        root = self.output('host-'+name); root.mkdir()
+        self.proposal(root, name)
+        category = self.root/(name+'-category')
         candidate = study_handoff.reopen_proposal(root/'proposal', 'r0001', category)
-        _, originals, _ = lattice_task.read_task(self.tasks['bosonic'])
-        expected = originals['qualification.json']
+        _, originals, _ = lattice_task.read_task(self.tasks[name])
+        prediction_file = 'spin.json' if name.startswith('spin_') else 'qualification.json'
+        expected = originals[prediction_file]
         observed = []
         def launch(program, task, run, **options):
             if program == 'research-files':
@@ -362,11 +498,13 @@ class QualificationReceivingTest(unittest.TestCase):
                 contents = [p.read_bytes() for p in paths if p.is_file()]
                 if role == 'numerical':
                     self.assertNotIn(expected, contents)
+                    self.assertNotIn(study_handoff.TQFT_COMPARISON_GUIDANCE, options['prompt'])
                     for path in paths:
                         self.assertFalse(category.is_relative_to(path))
                         self.assertFalse((root/'proposal').is_relative_to(path))
                 else:
                     self.assertIn(expected, contents)
+                    self.assertIn(study_handoff.TQFT_COMPARISON_GUIDANCE, options['prompt'])
                 workspace = Path(grants['workspace'])
                 (workspace/'report.md').write_text('Scripted transport delivery; no scientific finding.')
                 report = research_host.selected_file(workspace/'report.md')
@@ -375,7 +513,7 @@ class QualificationReceivingTest(unittest.TestCase):
                 observed.append(role)
             else:
                 _, files, _ = lattice_task.read_task(task)
-                self.assertEqual(files['qualification.json'], expected)
+                self.assertEqual(files[prediction_file], expected)
                 worker = Worker(run, program, task); self.addCleanup(worker.close)
                 required = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']
                 worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
@@ -408,6 +546,686 @@ class QualificationReceivingTest(unittest.TestCase):
             else: changed['interpretations']['bosonic_modular']['data']['quantum_dimensions'][0] = 1.0
             with self.assertRaises(ValueError):
                 check_qualification(json.dumps(changed).encode(), category)
+
+    def test_nonpointed_orbit_data_and_spin_residues_use_original_coordinates(self):
+        import math
+        import numpy as np
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        target = self.reports['fermionic']
+        data = target['interpretations']['fermionic_anyon']['data']
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': data})
+        phi = (1+math.sqrt(5))/2
+        s = np.asarray([[1, phi], [phi, -1]])/math.sqrt(1+phi**2)
+        t2 = np.exp(2j*np.pi*np.asarray([0., .8]))
+        original = deepcopy(target)
+        result = selected_quantity_comparison('fermion_orbit_data', target,
+            {'s': s, 'twist_squares': t2}, qualification_branch='fermionic_anyon',
+            correspondence=correspondence, tolerance=1e-12)
+        self.assertEqual(result['status'], 'compared', result)
+        self.assertTrue(all(row['within_comparison_tolerance'] for row in result['quantities'].values()))
+        wrong = selected_quantity_comparison('fermion_orbit_data', target, {'s': s/math.sqrt(2)},
+            qualification_branch='fermionic_anyon', correspondence=correspondence, tolerance=1e-12)
+        self.assertFalse(wrong['quantities']['s']['within_comparison_tolerance'])
+        spins = selected_quantity_comparison('topological_spins', target, [0., .4],
+            qualification_branch='fermionic_anyon', tolerance=1e-12,
+            correspondence={'target_indices': [0, 1], 'period': .5, 'direction': 'forward',
+                            'physical_interpretation': 'Independent Fibonacci orbit spin residues, algebra control.'})
+        self.assertTrue(spins['within_comparison_tolerance'], spins)
+        self.assertEqual(target, original)
+
+    def test_central_charge_congruence_does_not_supply_an_absolute_lift(self):
+        correspondence = {'meaning': 'congruence_mod_8', 'orientation': 'forward',
+                          'physical_interpretation': 'Independent semion central-charge algebra control.'}
+        for observed, orientation in [(9., 'forward'), (-1., 'reversed')]:
+            result = selected_quantity_comparison('chiral_central_charge', self.reports['bosonic'], observed,
+                qualification_branch='bosonic_modular', correspondence={**correspondence, 'orientation': orientation},
+                tolerance=1e-12)
+            self.assertTrue(result['within_comparison_tolerance'])
+            self.assertIsNone(result['absolute_chiral_central_charge'])
+        result = selected_quantity_comparison('chiral_central_charge', self.reports['bosonic'], 1.,
+            qualification_branch='bosonic_modular', correspondence={**correspondence, 'meaning': 'absolute'})
+        self.assertEqual(result['status'], 'prediction_unavailable')
+        large = selected_quantity_comparison('chiral_central_charge', self.reports['bosonic'], 1e308,
+            qualification_branch='bosonic_modular', correspondence=correspondence, tolerance=1e-12)
+        self.assertEqual(large['max_entry_discrepancy'], 1.)
+        self.assertFalse(large['within_comparison_tolerance'])
+        result = selected_quantity_comparison('chiral_central_charge', self.reports['fermionic'], 2.8,
+            qualification_branch='fermionic_anyon', correspondence=correspondence)
+        self.assertEqual(result['status'], 'prediction_unavailable')
+        for observed in [float('nan'), float('inf'), [1.], 1j]:
+            with self.subTest(observed=observed), self.assertRaises(ValueError):
+                selected_quantity_comparison('chiral_central_charge', self.reports['bosonic'], observed,
+                    qualification_branch='bosonic_modular', correspondence=correspondence)
+
+    @staticmethod
+    def spin_correspondence(operation='S', source='11', target='11', parity='odd', indices=(0, 1)):
+        return {'operation': operation, 'direction': 'forward', 'source_sector': source,
+            'target_sector': target, 'parity': parity, 'source_indices': list(indices),
+            'target_indices': list(indices), 'coordinates': 'original_producer_bases',
+            'physical_interpretation': 'Independent product-theory algebra in the original splitting bases; no microscopic assertion.'}
+
+    def test_selected_spin_maps_preserve_sectors_parity_and_unavailable_blocks(self):
+        import math
+        import numpy as np
+        target = self.spin_reports['spin_nonabelian']
+        phi = (1+math.sqrt(5))/2
+        s = (1-1j)/math.sqrt(2)*np.asarray([[1, phi], [phi, -1]])/math.sqrt(1+phi**2)
+        correspondence = self.spin_correspondence()
+        result = selected_quantity_comparison('spin_mapping_class', target, s,
+            qualification_branch='spin_torus', correspondence=correspondence, tolerance=1e-12)
+        self.assertTrue(result['within_comparison_tolerance'], result)
+        changed = deepcopy(target)
+        changed['data']['mapping_class_actions_complete'] = False
+        changed['data']['maps']['S']['11']['odd'] = {'status': 'UNRESOLVED', 'matrix': None,
+            'reason': 'Injected producer nonresult, not a scientific negative.'}
+        self.assertEqual(select_branch(changed, 'spin_torus')['status'], changed['status'])
+        result = selected_quantity_comparison('spin_mapping_class', changed, s,
+            qualification_branch='spin_torus', correspondence=correspondence)
+        self.assertEqual(result['status'], 'prediction_unavailable')
+        even = selected_quantity_comparison('spin_mapping_class', changed, s,
+            qualification_branch='spin_torus', correspondence=self.spin_correspondence(source='00', target='00', parity='even'))
+        self.assertEqual(even['status'], 'compared_conditionally')
+        self.assertFalse(even['mapping_class_actions_complete'])
+        wrong = selected_quantity_comparison('spin_mapping_class', self.spin_reports['spin_abelian'], [[1.]],
+            qualification_branch='spin_torus', correspondence=self.spin_correspondence('T', '00', '00', 'even', (0,)))
+        self.assertEqual(wrong['status'], 'correspondence_conflict')
+        right = selected_quantity_comparison('spin_mapping_class', self.spin_reports['spin_abelian'], [[1.]],
+            qualification_branch='spin_torus', correspondence=self.spin_correspondence('T', '00', '01', 'even', (0,)),
+            tolerance=1e-12)
+        self.assertTrue(right['within_comparison_tolerance'])
+        surface = {'sector': '11', 'parity': 'odd', 'physical_interpretation': 'Algebraic parity-resolved torus control.'}
+        dimension = finite_quantity_comparison('closed_surface_dimension', changed, {'prefixes': []},
+            {'instance': {'shape': [2, 2], 'periodic': [True, True]}},
+            qualification_branch='spin_torus', spin_surface=surface)
+        self.assertEqual(dimension['predicted_dimension'], 2)
+        self.assertIsNone(dimension['ground_state_degeneracy'])
+        self.assertEqual(finite_quantity_comparison('closed_surface_dimension', changed, {}, {},
+            qualification_branch='spin_torus')['status'], 'prediction_unavailable')
+
+    def test_nonorthonormal_spin_inverse_is_not_an_adjoint(self):
+        import numpy as np
+        from autotqft.backends.exact_algebraic import decode, serialize
+        import sympy
+        # Synthetic coordinate change tests consumer arithmetic only. Native
+        # producer gauge qualification is independently covered by spin_test.
+        target = deepcopy(self.spin_reports['spin_nonabelian'])
+        block = target['data']['maps']['S']['11']['odd']
+        scales = [sympy.Integer(1), sympy.Integer(3)]
+        block['matrix'] = [[serialize(decode(value)*scales[j]/scales[i])
+                            for j, value in enumerate(row)] for i, row in enumerate(block['matrix'])]
+        matrix = np.array([[complex(decode(v)) for v in row] for row in block['matrix']])
+        expected = np.linalg.inv(matrix)
+        self.assertGreater(np.max(np.abs(expected-matrix.conj().T)), 1.)
+        result = selected_quantity_comparison('spin_mapping_class', target, expected,
+            qualification_branch='spin_torus', correspondence={**self.spin_correspondence(), 'direction': 'inverse'},
+            tolerance=1e-12)
+        self.assertTrue(result['within_comparison_tolerance'])
+
+    def test_original_spin_refinement_binding_and_continuation(self):
+        name = 'spin_nonabelian'
+        _, files, _ = lattice_task.read_task(self.tasks[name])
+        category, report = json.loads(files['category.json']), self.spin_reports[name]
+        for field in ['retained_result_reference', 'extension_result_reference', 'embedding']:
+            changed = deepcopy(report); changed[field] = {}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_qualification(json.dumps(changed).encode(), category)
+        run = self.output('spin-research')
+        worker = Worker(run, 'lattice-proposal', self.tasks[name]); self.addCleanup(worker.close)
+        worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'A physical bridge remains unresolved.',
+                                                  'sources': ['inputs/spin.json']})
+        worker.checkpoint()
+        def launch(program, task, destination):
+            _, inputs, _ = lattice_task.read_task(task)
+            self.assertEqual(json.loads(inputs['spin.json']), report)
+            next_worker = Worker(destination, program, task); self.addCleanup(next_worker.close)
+            required = next_worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']
+            next_worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
+                'reason': 'The selected receiving control is complete.', 'sources': ['inputs/spin.json']+required})
+            next_worker.checkpoint()
+            return 0
+        with patch.object(tqft, 'qualify_spin', side_effect=AssertionError('No spin replay on receiving')):
+            result = research_loop.run_lattice_research(self.output('spin-continued'), research_run=run,
+                                                        max_rounds=1, launch=launch)
+        self.assertEqual(result['status'], 'research_episode_completed', result)
+
+    def test_actual_entropy_receiving_for_bosonic_abelian_and_nonabelian_fermionic_targets(self):
+        from autotqft.realization.legacy_study_test_support import Worker as TinyWorker, prepare_task
+        from autotqft.realization.study_handoff_test import comparison_args
+        for name, branch in [('bosonic', 'bosonic_modular'), ('abelian', 'fermionic_anyon'),
+                             ('fermionic', 'fermionic_anyon'), ('spin_nonabelian', 'spin_torus')]:
+            with self.subTest(name=name):
+                root = self.output('entropy-'+name); root.mkdir()
+                model = self.proposal(root, name)
+                prepare_task(model, root/'num-input', {'max_dimension': 256, 'max_cells': 8,
+                    'max_runs': 1, 'quality_tolerance': 1e-9})
+                numerical = TinyWorker(root/'numerical', 'numerical-study', numerical_task=root/'num-input')
+                self.addCleanup(numerical.close)
+                numerical.dispatch('numerical-study.create_experiment', {'shape': [2, 1],
+                    'reason': 'Complete tiny product-state entropy control, not a topological realization.'})
+                numerical.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+                measurement = numerical.dispatch('numerical-study.measure', {'experiment_id': 'p0001', 'kind': 'tee',
+                    'qs': [1], 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill',
+                    'memory_bytes': 256*1024**2, 'reason': 'Finite product-state subtraction; no bulk interpretation.'})
+                numerical.dispatch('numerical-study.analyze', {'observations': 'Actual finite product-state entropy.',
+                    'limitations': 'No realization, scale or phase claim.', 'next_questions': 'This receiving control is complete.'})
+                numerical.checkpoint()
+                study_handoff.prepare_comparison_task(root/'cmp-input', proposal_run=root/'proposal', revision='r0001',
+                    category_root=self.root/(name+'-category'), numerical_run=root/'numerical')
+                comparison = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-input')
+                self.addCleanup(comparison.close)
+                session = comparison.comparison_session
+                observed = 'inputs/'+session.index['numerical_resources'][measurement['resource']]['name']
+                predicted = 'inputs/'+('spin.json' if branch == 'spin_torus' else 'qualification.json')
+                answer = comparison.dispatch('target-comparison.compare_quantity', {'quantity': 'tee_gamma',
+                    'prediction': predicted, 'observation': observed, 'qualification_branch': branch})
+                record = json.loads(session.resources[answer['resource']])
+                self.assertEqual(record['status'], 'compared', record)
+                self.assertEqual(record['states'][0]['observed_gamma_nats'], 0.)
+                self.assertEqual(record['physical_regime'], 'not_established_by_this_comparison')
+                args = comparison_args(comparison); args['comparisons'][0]['target_resources'] = [predicted]
+                comparison.dispatch('target-comparison.assess', args); comparison.checkpoint()
+                with patch.object(tqft, 'qualify', side_effect=AssertionError('No category replay')), patch.object(
+                        tqft, 'qualify_spin', side_effect=AssertionError('No spin replay')):
+                    self.assertEqual(len(study_handoff.reopen_comparison(root/'comparison')['quantity_files']), 1)
+                    study_handoff.prepare_feedback_task(root/'feedback-input', comparison_run=root/'comparison')
+                    _, feedback, _ = lattice_task.read_task(root/'feedback-input')
+                original = self.spin_reports[name] if branch == 'spin_torus' else self.reports[name]
+                self.assertEqual(json.loads(feedback[predicted.removeprefix('inputs/')]), original)
+
+    def test_public_selected_arrays_keep_original_paths_discrepancies_and_cold_bindings(self):
+        import math
+        import numpy as np
+        from autotqft.realization.legacy_study_test_support import Worker as TinyWorker, prepare_task
+        from autotqft.realization.study_handoff_test import comparison_args
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        from autotqft.realization.observables import matrix_record
+        from autotqft.realization.lattice_task import binding, json_text
+        root = self.output('selected-arrays'); root.mkdir()
+        model = self.proposal(root, 'fermionic')
+        prepare_task(model, root/'num-input', {'max_dimension': 256, 'max_cells': 8,
+                                             'max_runs': 1, 'quality_tolerance': 1e-9})
+        numerical = TinyWorker(root/'numerical', 'numerical-study', numerical_task=root/'num-input')
+        self.addCleanup(numerical.close)
+        numerical.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'reason': 'Tiny interface control.'})
+        numerical.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+        numerical.dispatch('numerical-study.analyze', {'observations': 'Complete product-space spectrum.',
+            'limitations': 'No topological realization.', 'next_questions': 'Control complete.'})
+        numerical.checkpoint()
+        study_handoff.prepare_comparison_task(root/'cmp-input', proposal_run=root/'proposal', revision='r0001',
+            category_root=self.root/'fermionic-category', numerical_run=root/'numerical')
+        # This additional frozen resource is an explicit algebra/transport
+        # fixture, not an assertion that the tiny model measured modular data.
+        phi = (1+math.sqrt(5))/2
+        s = np.asarray([[1, phi], [phi, -1]])/math.sqrt(1+phi**2)
+        raw = json_text({'scope': 'Independent algebra control, not a microscopic measurement.',
+            'arrays': {'S': matrix_record(s), 'wrong_S': matrix_record(s/math.sqrt(2)),
+                       'T2': matrix_record(np.exp(2j*np.pi*np.asarray([0., .8]))[:, None])}}).encode()
+        manifest, inputs, _ = lattice_task.read_task(root/'cmp-input', role='target_comparison')
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        index = json.loads(inputs['handoff.json'])
+        index['numerical_resources']['controls/extracted.json'] = {'name': 'extracted.json', **binding(raw)}
+        files['extracted.json'] = ('numerical_evidence', raw)
+        files['handoff.json'] = ('reference', json_text(index).encode())
+        lattice_task.freeze_task(root/'cmp-controls', role='target_comparison', files=files)
+        worker = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-controls')
+        self.addCleanup(worker.close)
+        data = self.reports['fermionic']['interpretations']['fermionic_anyon']['data']
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': data})
+        request = {'quantity': 'fermion_orbit_data', 'prediction': 'inputs/qualification.json',
+            'qualification_branch': 'fermionic_anyon', 'observation': 'inputs/extracted.json',
+            'observation_paths': {'s': ['arrays', 'S'], 'twist_squares': ['arrays', 'T2']},
+            'correspondence': correspondence, 'tolerance': 1e-12}
+        reply = worker.dispatch('target-comparison.compare_quantity', request)
+        record = json.loads(worker.comparison_session.resources[reply['resource']])
+        self.assertTrue(all(row['within_comparison_tolerance'] for row in record['quantities'].values()))
+        self.assertEqual(record['request'], request)
+        bad = {**request, 'observation_paths': {'s': ['arrays', 'wrong_S']}}
+        reply = worker.dispatch('target-comparison.compare_quantity', bad)
+        record = json.loads(worker.comparison_session.resources[reply['resource']])
+        self.assertFalse(record['quantities']['s']['within_comparison_tolerance'])
+        for paths in [{'s': ['arrays', 'absent']}, {'s': ['arrays', 0]}]:
+            with self.subTest(paths=paths), self.assertRaises(WorkerRefused):
+                worker.dispatch('target-comparison.compare_quantity', {**request, 'observation_paths': paths})
+        self.assertEqual(len(worker.comparison_session.ledger['quantity_comparisons']), 2)
+        assessment = comparison_args(worker)
+        assessment['comparisons'][0]['target_resources'] = ['inputs/qualification.json']
+        worker.dispatch('target-comparison.assess', assessment); worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold mathematics')):
+            reopened = study_handoff.reopen_comparison(root/'comparison')
+            self.assertEqual(len(reopened['quantity_files']), 2)
+            study_handoff.prepare_feedback_task(root/'feedback', comparison_run=root/'comparison')
+        _, feedback, _ = lattice_task.read_task(root/'feedback')
+        self.assertIn(raw, feedback.values())
+
+    def selected_comparison_control(self, name, observations, *, prediction=None, alternative=False,
+                                    alternative_prediction=None):
+        """Public transport of declared algebra controls, not measured phase data."""
+        from autotqft.realization.legacy_study_test_support import Worker as TinyWorker, prepare_task
+        from autotqft.realization.lattice_task import binding, json_text
+        root = Path(tempfile.mkdtemp(prefix=self.output(name).name+'-', dir=self.root))
+        model = self.proposal(root, name)
+        prepare_task(model, root/'num-input', {'max_dimension': 256, 'max_cells': 8,
+                                             'max_runs': 1, 'quality_tolerance': 1e-9})
+        numerical = TinyWorker(root/'numerical', 'numerical-study', numerical_task=root/'num-input')
+        self.addCleanup(numerical.close)
+        numerical.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'reason': 'Tiny transport control.'})
+        numerical.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+        numerical.dispatch('numerical-study.analyze', {'observations': 'Complete tiny spectrum.',
+            'limitations': 'No microscopic phase or modular measurement.', 'next_questions': 'None for transport.'})
+        numerical.checkpoint()
+        study_handoff.prepare_comparison_task(root/'cmp-input', proposal_run=root/'proposal', revision='r0001',
+            category_root=self.root/(name+'-category'), numerical_run=root/'numerical')
+        manifest, inputs, _ = lattice_task.read_task(root/'cmp-input', role='target_comparison')
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        prediction_name = 'spin.json' if name.startswith('spin_') else 'qualification.json'
+        if prediction is not None:
+            files[prediction_name] = ('topological_qualification', json_text(prediction).encode())
+        if alternative:
+            # Default: same original category under a different correspondence.
+            # A supplied alternative can instead retain its own original theory.
+            files['alternative.json'] = ('reference', files[prediction_name][1] if alternative_prediction is None
+                                         else json_text(alternative_prediction).encode())
+        raw = json_text({'scope': 'Independent algebra/coordinate control only.', 'observations': observations}).encode()
+        index = json.loads(inputs['handoff.json'])
+        index['numerical_resources']['controls/extracted.json'] = {'name': 'extracted.json', **binding(raw)}
+        files['extracted.json'] = ('numerical_evidence', raw)
+        files['handoff.json'] = ('reference', json_text(index).encode())
+        lattice_task.freeze_task(root/'cmp-controls', role='target_comparison', files=files)
+        worker = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-controls')
+        self.addCleanup(worker.close)
+        return worker, {'prediction': 'inputs/'+prediction_name, 'observation': 'inputs/extracted.json'}
+
+    def retain_selected_controls(self, worker, prediction, count):
+        from autotqft.realization.study_handoff_test import comparison_args
+        assessment = comparison_args(worker)
+        assessment['comparisons'][0]['target_resources'] = [prediction]
+        worker.dispatch('target-comparison.assess', assessment); worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), count)
+            study_handoff.prepare_feedback_task(worker.run_root.parent/'feedback', comparison_run=worker.run_root)
+
+    def test_public_circular_comparison_preserves_small_signed_residuals(self):
+        import numpy as np
+        cases = [('bosonic', 'bosonic_modular', 'chiral_central_charge', 1.,
+                  {'meaning': 'congruence_mod_8', 'orientation': 'forward',
+                   'physical_interpretation': 'Independent central-charge arithmetic control.'}),
+                 ('fermionic', 'fermionic_anyon', 'topological_spins', .4,
+                  {'target_indices': [0, 1], 'period': .5, 'direction': 'forward',
+                   'physical_interpretation': 'Independent spin-residue arithmetic control.'})]
+        for name, branch, quantity, target, correspondence in cases:
+            with self.subTest(quantity=quantity):
+                values = [np.nextafter(target, -np.inf), np.nextafter(target, np.inf)]
+                observed = values if quantity == 'chiral_central_charge' else [[0., v] for v in values]
+                if quantity == 'topological_spins':
+                    observed += [[-1e-20, target], [1e-20, target]]
+                worker, base = self.selected_comparison_control(name, observed)
+                for i, value in enumerate(observed):
+                    reply = worker.dispatch('target-comparison.compare_quantity', {**base,
+                        'quantity': quantity, 'qualification_branch': branch,
+                        'observation_path': ['observations', i], 'correspondence': correspondence,
+                        'tolerance': 1e-22})
+                    result = json.loads(worker.comparison_session.resources[reply['resource']])
+                    expected = abs(values[i]-target) if i < 2 else 1e-20
+                    self.assertEqual(result['max_entry_discrepancy'], expected)
+                    self.assertFalse(result['within_comparison_tolerance'])
+                self.retain_selected_controls(worker, base['prediction'], len(observed))
+
+    def test_public_integral_float_indices_preserve_declared_order(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        target = self.spin_reports['spin_nonabelian']
+        matrix = np.array([[complex(decode(v)) for v in row] for row in target['data']['maps']['S']['11']['odd']['matrix']])
+        controls = [('fermionic', 'fermionic_anyon', 'topological_spins', [.4, 0.],
+                     {'target_indices': [1., 0.], 'period': .5, 'direction': 'forward',
+                      'physical_interpretation': 'Declared reversed label order, algebra control.'}),
+                    ('spin_nonabelian', 'spin_torus', 'spin_mapping_class', matrix_record(matrix[::-1, ::-1]),
+                     {**self.spin_correspondence(), 'source_indices': [1., 0.], 'target_indices': [1., 0.]})]
+        for name, branch, quantity, observation, correspondence in controls:
+            with self.subTest(quantity=quantity):
+                worker, base = self.selected_comparison_control(name, [observation])
+                request = {**base, 'quantity': quantity, 'qualification_branch': branch,
+                    'observation_path': ['observations', 0], 'correspondence': correspondence, 'tolerance': 1e-12}
+                reply = worker.dispatch('target-comparison.compare_quantity', request)
+                result = json.loads(worker.comparison_session.resources[reply['resource']])
+                self.assertTrue(result['within_comparison_tolerance'])
+                self.assertEqual(result['request'], request)
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch('target-comparison.compare_quantity', {**request,
+                        'correspondence': {**correspondence, 'target_indices': [1., .5]}})
+                self.retain_selected_controls(worker, base['prediction'], 1)
+
+    def test_public_circular_comparison_across_period_representatives(self):
+        from fractions import Fraction
+        import numpy as np
+        controls = [
+            ('bosonic', 'bosonic_modular', 'chiral_central_charge', -1., 8.,
+             {'meaning': 'congruence_mod_8', 'orientation': 'reversed',
+              'physical_interpretation': 'Independent reversed-orientation congruence control.'}),
+            ('bosonic', 'bosonic_modular', 'topological_spins', -.25, 1.,
+             {'target_indices': [0, 1], 'period': 1, 'direction': 'inverse',
+              'physical_interpretation': 'Independent inverse-twist congruence control.'}),
+            ('fermionic', 'fermionic_anyon', 'topological_spins', .4, .5,
+             {'target_indices': [0, 1], 'period': .5, 'direction': 'forward',
+              'physical_interpretation': 'Independent fermion-orbit congruence control.'})]
+        for name, branch, quantity, target, period, correspondence in controls:
+            with self.subTest(quantity=quantity, period=period):
+                lifts = [target+period, target-period]
+                values = [v for lift in lifts for v in (lift, np.nextafter(lift, -np.inf), np.nextafter(lift, np.inf))]
+                values += [np.finfo(float).max, -np.finfo(float).max]
+                observations = values if quantity == 'chiral_central_charge' else [[0., v] for v in values]
+                worker, base = self.selected_comparison_control(name, observations)
+                for i, observed in enumerate(values):
+                    reply = worker.dispatch('target-comparison.compare_quantity', {**base,
+                        'quantity': quantity, 'qualification_branch': branch,
+                        'observation_path': ['observations', i], 'correspondence': correspondence,
+                        'tolerance': 1e-22})
+                    result = json.loads(worker.comparison_session.resources[reply['resource']])
+                    difference = Fraction(float(observed))-Fraction(target)
+                    quotient = (2*difference+Fraction(period))//(2*Fraction(period))
+                    expected = abs(float(difference-quotient*Fraction(period)))
+                    self.assertEqual(result['max_entry_discrepancy'], expected)
+                    self.assertEqual(result['within_comparison_tolerance'], expected <= 1e-22)
+                    self.assertFalse(result['floating_point_certified'])
+                self.retain_selected_controls(worker, base['prediction'], len(values))
+
+    def test_public_selected_discrimination_and_cold_feedback(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.observables import matrix_record
+        from autotqft.realization.study_handoff_test import comparison_args
+        import numpy as np
+        orbit = self.reports['fermionic']['interpretations']['fermionic_anyon']['data']['reduced']
+        s = [[complex(decode(v)) for v in row] for row in orbit['normalized_S']]
+        t = [[complex(decode(v))] for v in orbit['twist_squares']]
+        spin = self.spin_reports['spin_nonabelian']['data']['maps']['S']['11']['odd']['matrix']
+        controls = [
+            ('bosonic', 'bosonic_modular', 'chiral_central_charge', 1.,
+             {'meaning': 'congruence_mod_8', 'orientation': 'forward', 'physical_interpretation': 'Algebra control.'},
+             {'orientation': 'reversed'}),
+            ('bosonic', 'bosonic_modular', 'topological_spins', [0., .25],
+             {'target_indices': [0, 1], 'period': 1, 'direction': 'forward', 'physical_interpretation': 'Algebra control.'},
+             {'direction': 'inverse'}),
+            ('fermionic', 'fermionic_anyon', 'fermion_orbit_data',
+             {'s': matrix_record(np.array(s)), 'twist_squares': matrix_record(np.array(t))},
+             {'representatives': orbit['representatives'], 'basis': 'Original independent algebra basis.',
+              's': {'direction': 'forward', 'normalization': 'unitary_fermion_orbits', 'physical_interpretation': 'Algebra control.'},
+              'twist_squares': {'direction': 'forward', 'physical_interpretation': 'Algebra control.'}},
+             {'twist_squares': {'direction': 'inverse', 'physical_interpretation': 'Algebra control.'}}),
+            ('spin_nonabelian', 'spin_torus', 'spin_mapping_class',
+             matrix_record(np.array([[complex(decode(v)) for v in row] for row in spin])),
+             self.spin_correspondence(), {'source_indices': [1, 0]})]
+        for name, branch, quantity, observation, correspondence, change in controls:
+            with self.subTest(quantity=quantity):
+                worker, base = self.selected_comparison_control(name, [observation], alternative=True)
+                request = {**base, 'quantity': quantity, 'qualification_branch': branch,
+                           'observation_path': ['observations', 0], 'correspondence': correspondence}
+                target = worker.dispatch('target-comparison.compare_quantity', request)
+                args = comparison_args(worker)
+                args['comparisons'][0].update(relation='compatible', target_resources=[base['prediction']],
+                                               evidence_resources=[target['resource']])
+                args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                    'target_resources': ['inputs/alternative.json']})
+                args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+                args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                               'comparison_indices': [1.0], 'result': 'disfavored'}]
+                options = [correspondence, None]
+                if quantity == 'fermion_orbit_data':
+                    options.append({k: v for k, v in correspondence.items() if k != 'twist_squares'})
+                for supplied in options:
+                    alternative = worker.dispatch('target-comparison.compare_quantity',
+                        {**request, 'prediction': 'inputs/alternative.json', 'correspondence': supplied})
+                    args['comparisons'][1]['evidence_resources'] = [alternative['resource']]
+                    with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                        worker.dispatch('target-comparison.assess', args)
+                    self.assertIsNone(worker.comparison_session.ledger['assessment'])
+                # A different prediction permits a scoped comparison, but does
+                # not certify the supplied physical hypothesis or a phase.
+                alternative = worker.dispatch('target-comparison.compare_quantity',
+                    {**request, 'prediction': 'inputs/alternative.json', 'correspondence': {**correspondence, **change}})
+                args['comparisons'][1]['evidence_resources'] = [alternative['resource']]
+                frozen = worker.dispatch('target-comparison.assess', args)
+                worker.checkpoint()
+                with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold native recomputation')):
+                    reopened = study_handoff.reopen_comparison(worker.run_root)
+                    self.assertEqual(len(reopened['quantity_files']), len(options)+2)
+                    study_handoff.prepare_feedback_task(worker.run_root.parent/'feedback', comparison_run=worker.run_root)
+                retained = json.loads(worker.comparison_session.resources[frozen['resource']])
+                self.assertEqual(retained['tested_alternatives'][0]['comparison_indices'], [1.0])
+                self.assertEqual(retained['authority'], 'target_informed_interpretation_not_phase_or_admission_verdict')
+
+    def discrimination_args(self, worker, prediction, target, alternative):
+        from autotqft.realization.study_handoff_test import comparison_args
+        args = comparison_args(worker)
+        args['comparisons'][0].update(relation='compatible', target_resources=[prediction],
+                                       evidence_resources=target)
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+            'target_resources': ['inputs/alternative.json'], 'evidence_resources': alternative})
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        return args
+
+    def test_public_exact_spin_congruence_is_not_rounding_discrimination(self):
+        original = self.reports['thirds_mirror']
+        # An ordinary supplied interpretation of the alternative's original
+        # qualified data, not a qualification of the selected target category.
+        alternative = {'status': 'interpreted', 'physical_scope': {'type': 'bosonic_unitary_modular'},
+            'derived_data': original['interpretations']['bosonic_modular']['data'],
+            **{k: original[k] for k in ('retained_result_reference', 'complete_presentation_reference')}}
+        self.assertEqual(alternative['derived_data']['topological_spins_mod_1'],
+                         [{'rat': [0, 1]}, {'rat': [2, 3]}, {'rat': [2, 3]}])
+        worker, base = self.selected_comparison_control('thirds', [[0., 1/3, 1/3]],
+                                                       alternative=True, alternative_prediction=alternative)
+        correspondence = {'target_indices': [0, 1, 2], 'period': 1, 'direction': 'forward',
+                          'physical_interpretation': 'Original pointed-category congruence control.'}
+        request = {**base, 'quantity': 'topological_spins', 'observation_path': ['observations', 0],
+                   'correspondence': correspondence, 'tolerance': 1e-12}
+        target = worker.dispatch('target-comparison.compare_quantity',
+                                 {**request, 'qualification_branch': 'bosonic_modular'})
+        inverse = worker.dispatch('target-comparison.compare_quantity', {**request,
+            'prediction': 'inputs/alternative.json', 'correspondence': {**correspondence, 'direction': 'inverse'}})
+        values = [json.loads(worker.comparison_session.resources[r['resource']]) for r in (target, inverse)]
+        self.assertEqual([v['max_entry_discrepancy'] for v in values], [0., 2**-54])
+        self.assertTrue(all(v['within_comparison_tolerance'] for v in values))
+        args = self.discrimination_args(worker, base['prediction'], [target['resource']], [inverse['resource']])
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', args)
+        self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        # Genuinely different residue predictions remain usable. This permits
+        # an assessment; it does not certify its physical interpretation.
+        forward = worker.dispatch('target-comparison.compare_quantity',
+                                  {**request, 'prediction': 'inputs/alternative.json'})
+        args['comparisons'][1]['evidence_resources'] = [forward['resource']]
+        worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 3)
+            study_handoff.prepare_feedback_task(worker.run_root.parent/'feedback', comparison_run=worker.run_root)
+
+    def test_public_hypothesized_sectors_do_not_add_observed_evidence(self):
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        for quantity in ('spin_mapping_class', 'closed_surface_dimension'):
+            with self.subTest(quantity=quantity):
+                worker, base = self.selected_comparison_control('spin_abelian',
+                    [matrix_record(np.array([[1.]])), matrix_record(np.array([[1.]]))], alternative=True)
+                request = {**base, 'quantity': quantity, 'qualification_branch': 'spin_torus'}
+                if quantity == 'spin_mapping_class':
+                    request.update(observation_path=['observations', 0], correspondence={
+                        'operation': 'S', 'direction': 'forward', 'source_sector': '00', 'target_sector': '00',
+                        'parity': 'even', 'source_indices': [0], 'target_indices': [0],
+                        'coordinates': 'original_producer_bases', 'physical_interpretation': 'Algebra control.'})
+                    changed = {'correspondence': {**request['correspondence'],
+                                                 'source_sector': '11', 'target_sector': '11'}}
+                else:
+                    mapping = worker.comparison_session.index['numerical_resources']
+                    request.update(observation='inputs/'+mapping['runs/p0001/prefixes.json']['name'],
+                                   spin_surface={'sector': '00', 'parity': 'even',
+                                                 'physical_interpretation': 'Algebra control.'})
+                    changed = {'spin_surface': {**request['spin_surface'], 'sector': '11'}}
+                target = worker.dispatch('target-comparison.compare_quantity', request)
+                alternative = worker.dispatch('target-comparison.compare_quantity',
+                    {**request, **changed, 'prediction': 'inputs/alternative.json'})
+                key = 'predicted' if quantity == 'spin_mapping_class' else 'predicted_dimension'
+                values = [json.loads(worker.comparison_session.resources[r['resource']])
+                          for r in (target, alternative)]
+                self.assertEqual(values[0][key], values[1][key])
+                args = self.discrimination_args(worker, base['prediction'],
+                                                [target['resource']], [alternative['resource']])
+                with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                    worker.dispatch('target-comparison.assess', args)
+                self.assertIsNone(worker.comparison_session.ledger['assessment'])
+                # The physical label stays in provenance and is not silently
+                # changed to make the two comparison objects look identical.
+                field = 'correspondence' if quantity == 'spin_mapping_class' else 'spin_surface'
+                self.assertNotEqual(values[0][field], values[1][field])
+                self.retain_selected_controls(worker, base['prediction'], 2)
+
+    def test_public_discrimination_is_independent_of_comparison_grouping(self):
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        orbit = self.reports['abelian']['interpretations']['fermionic_anyon']['data']
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': orbit})
+        observed = {'s': matrix_record(np.array([[1.]])), 'twist_squares': matrix_record(np.array([[1.]]))}
+        worker, base = self.selected_comparison_control('abelian', [observed, observed], alternative=True)
+        request = {**base, 'quantity': 'fermion_orbit_data', 'qualification_branch': 'fermionic_anyon',
+                   'correspondence': correspondence, 'tolerance': 1e-12}
+        refs = []
+        for prediction in (base['prediction'], 'inputs/alternative.json'):
+            group = []
+            for fields in (('s',), ('twist_squares',), ('s', 'twist_squares')):
+                reply = worker.dispatch('target-comparison.compare_quantity', {**request, 'prediction': prediction,
+                    'observation_paths': {key: ['observations', 0, key] for key in fields}})
+                value = json.loads(worker.comparison_session.resources[reply['resource']])
+                self.assertTrue(all(row['max_entry_discrepancy'] == 0 for row in value['quantities'].values()))
+                group.append(reply['resource'])
+            refs.append(group)
+        for target in (refs[0][:2], refs[0][1::-1], refs[0][2:]):
+            for alternative in (refs[1][:2], refs[1][1::-1], refs[1][2:]):
+                args = self.discrimination_args(worker, base['prediction'], target, alternative)
+                with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                    worker.dispatch('target-comparison.assess', args)
+                self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        # Distinct extracted measurements in the same file remain distinct;
+        # equality alone cannot disqualify other scientific reasoning about them.
+        separate = worker.dispatch('target-comparison.compare_quantity', {**request,
+            'prediction': 'inputs/alternative.json',
+            'observation_paths': {key: ['observations', 1, key] for key in observed}})
+        args = self.discrimination_args(worker, base['prediction'], refs[0][:2], [separate['resource']])
+        assessment = worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 7)
+            feedback = worker.run_root.parent/'feedback'
+            study_handoff.prepare_feedback_task(feedback, comparison_run=worker.run_root)
+            _, files, _ = lattice_task.read_task(feedback)
+        saved = json.loads(worker.comparison_session.resources[assessment['resource']])
+        self.assertTrue(any(saved == json.loads(raw) for raw in files.values() if bytes(raw).lstrip().startswith(b'{')))
+
+    def test_public_exact_spin_map_identity_survives_numerical_inversion(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        import sympy as sp
+        block = self.spin_reports['spin_nonabelian']['data']['maps']['S']['00']['even']['matrix']
+        exact = sp.Matrix([[decode(v) for v in row] for row in block])
+        self.assertEqual((exact*exact).applyfunc(sp.simplify), sp.eye(exact.rows))
+        observed = matrix_record(np.asarray(exact.evalf(), dtype=np.complex128))
+        worker, base = self.selected_comparison_control('spin_nonabelian', [observed], alternative=True)
+        correspondence = self.spin_correspondence(source='00', target='00', parity='even')
+        request = {**base, 'quantity': 'spin_mapping_class', 'qualification_branch': 'spin_torus',
+                   'observation_path': ['observations', 0], 'correspondence': correspondence,
+                   'tolerance': 1e-12}
+        forward = worker.dispatch('target-comparison.compare_quantity', request)
+        inverse = worker.dispatch('target-comparison.compare_quantity', {**request,
+            'prediction': 'inputs/alternative.json',
+            'correspondence': {**correspondence, 'direction': 'inverse'}})
+        values = [json.loads(worker.comparison_session.resources[r['resource']]) for r in (forward, inverse)]
+        self.assertNotEqual(values[0]['predicted'], values[1]['predicted'])
+        self.assertTrue(all(v['within_comparison_tolerance'] for v in values))
+        args = self.discrimination_args(worker, base['prediction'], [forward['resource']], [inverse['resource']])
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', args)
+        self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        self.retain_selected_controls(worker, base['prediction'], 2)
+
+    def test_public_discrimination_is_local_to_observed_coordinates(self):
+        from autotqft.backends.exact_algebraic import decode
+        from autotqft.realization.fermion_comparison_test import FermionOrbitComparisonTest
+        from autotqft.realization.observables import matrix_record
+        import numpy as np
+        data = self.reports['fermionic']['interpretations']['fermionic_anyon']['data']
+        orbit = data['reduced']
+        observed = {'s': matrix_record(np.array([[complex(decode(v)) for v in row]
+                                                for row in orbit['normalized_S']])),
+                    'twist_squares': matrix_record(np.array([[complex(decode(v))]
+                                                            for v in orbit['twist_squares']]))}
+        worker, base = self.selected_comparison_control('fermionic', [observed, observed], alternative=True)
+        correspondence = FermionOrbitComparisonTest.correspondence({'derived_data': data})
+        request = {**base, 'quantity': 'fermion_orbit_data', 'qualification_branch': 'fermionic_anyon',
+                   'correspondence': correspondence, 'tolerance': 1e-12}
+
+        def view(fields, index=0, *, alternative=False, order=None, s_parent=False, inverse_twists=False):
+            selected = deepcopy(correspondence)
+            if order is not None:
+                selected['representatives'] = [selected['representatives'][i] for i in order]
+            if s_parent:
+                selected['s']['normalization'] = 'normalized_super_modular_parent'
+            if inverse_twists:
+                selected['twist_squares']['direction'] = 'inverse'
+            return worker.dispatch('target-comparison.compare_quantity', {**request,
+                'prediction': 'inputs/alternative.json' if alternative else base['prediction'],
+                'correspondence': selected,
+                'observation_paths': {key: ['observations', index, key] for key in fields}})['resource']
+
+        split = [view(('s',)), view(('twist_squares',))]
+        joint = view(('s', 'twist_squares'), alternative=True)
+        conflict = [view(('s',), 1), view(('s',), 1, order=[1, 0])]
+        # A different observation in the same file cannot erase the identical
+        # split/joint prediction at the selected coordinate.
+        for extra in ([], conflict, conflict[::-1]):
+            args = self.discrimination_args(worker, base['prediction'], split+extra, [joint])
+            with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                worker.dispatch('target-comparison.assess', args)
+            self.assertIsNone(worker.comparison_session.ledger['assessment'])
+        # Even an incompatible joint view of the same observation does not
+        # erase compatible, explicitly cited partial comparisons.
+        incompatible = view(('s', 'twist_squares'), s_parent=True, inverse_twists=True)
+        args = self.discrimination_args(worker, base['prediction'], split+[incompatible], [joint])
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', args)
+        # Do not manufacture a matching joint prediction by selecting one
+        # coordinate from each of two incompatible joint correspondences.
+        crossed = [view(('s', 'twist_squares'), inverse_twists=True),
+                   view(('s', 'twist_squares'), s_parent=True)]
+        args = self.discrimination_args(worker, base['prediction'], crossed, [joint])
+        worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('No cold theory recomputation')):
+            reopened = study_handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 8)
+            study_handoff.prepare_feedback_task(worker.run_root.parent/'feedback', comparison_run=worker.run_root)
+
+    def test_public_unavailable_inverse_retains_finite_nonresult(self):
+        target = deepcopy(self.spin_reports['spin_nonabelian'])
+        # A finite exact involution in deliberately ill-conditioned coordinates.
+        # Its eigenvalues match the even S block; this consumer fixture does
+        # not qualify a native producer gauge or a microscopic extracted map.
+        target['data']['maps']['S']['00']['even']['matrix'] = [[1, 10**200], [0, -1]]
+        worker, base = self.selected_comparison_control('spin_nonabelian', [[[1., 0.], [0., 1.]]], prediction=target)
+        reply = worker.dispatch('target-comparison.compare_quantity', {**base, 'quantity': 'spin_mapping_class',
+            'qualification_branch': 'spin_torus', 'observation_path': ['observations', 0],
+            'correspondence': {**self.spin_correspondence(source='00', target='00', parity='even'),
+                               'direction': 'inverse'}})
+        result = json.loads(worker.comparison_session.resources[reply['resource']])
+        self.assertEqual(result['status'], 'prediction_unavailable')
+        self.assertNotIn('predicted', result)
+        json.dumps(result, allow_nan=False)
+        self.retain_selected_controls(worker, base['prediction'], 1)
 
     def test_operational_unknown_is_delivered_and_not_a_category_rejection(self):
         from autotqft.verification import qualification

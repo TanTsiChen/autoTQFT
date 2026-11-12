@@ -148,8 +148,24 @@ equals reviewed `943df5ef4`. The [acceptance reconciliation](docs/reports/theory
 closes #647 at the selected unitary genus-one producer scope and closes the
 specific modular-replay defect #663. Higher-genus quantities and extension
 discovery are deferred capabilities, not implied by this closure or automatic
-next work. Full-chain receiving and comparison remain #648; no microscopic
-phase, genuine-multiplicity modular-extension E2E or full release is claimed.
+next work. Full-chain receiving under #648 now includes original-report
+preparation, nonpointed orbit quantities, selected spin-sector maps and
+dimensions, spin residues, central-charge meanings and conditional disk TEE.
+Its [receiving report](docs/reports/fullchain-theory-quantity-receiving-2026-11-05.txt)
+records the affected-path validation and review scope. The latest independent
+review reproduced two remaining assessment defects: numerical inversion could
+separate identical exact spin maps, and a conflict at another observation path
+could suppress compatible split views. Their consumer repair uses the original
+exact map for identity and limits joining to compatible observed coordinates.
+Both new public controls fail before repair. The current-main composition,
+including selected-material receiving, passes all 227 affected tests without
+skips and the full-chain gate.
+Two actual comparison-to-feedback controls now deliver and cold-reopen: identical
+spin maps and compatible split orbit views remain non-distinguishing, and both
+feedback roles complete the bounded exercise without new computation. Independent
+review of this repair remains pending. Numerical diagnostics,
+tolerances and physical criteria are unchanged. #648 acceptance, a microscopic phase,
+genuine-multiplicity modular-extension E2E and full release remain separate.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,

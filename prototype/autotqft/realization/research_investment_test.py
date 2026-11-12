@@ -5,9 +5,11 @@ judgment, physical equivalence, autonomous research yield or live adoption.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import tempfile
 import threading
 import time
@@ -16,7 +18,7 @@ from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.execution import investment
-from autotqft.realization import research_host, research_investment
+from autotqft.realization import research_host, research_investment, research_receiving
 from autotqft.realization.proposal_check_program import prepare_check_task
 
 
@@ -363,12 +365,128 @@ class InvestmentTest(unittest.TestCase):
         self.program.dispose(work, 'answered', reason='Receive the already answered question.', evidence=[original])
         result = self.program.dispatch(request, self.host)
         self.assertEqual(result['status'], 'answered')
-        self.assertEqual(result['decisions'][-1]['evidence'][0]['file'], str(original))
+        reference = result['decisions'][-1]['evidence'][0]
+        retained = Path(reference['file'])
+        self.assertNotEqual(retained, original)
+        self.assertTrue(retained.is_relative_to(self.program.root))
+        self.assertEqual(retained.read_bytes(), original.read_bytes())
         self.assertEqual(self.calls, [])
         original.write_text('Changed original')
+        original.unlink()
+        cold = research_investment.Program(self.program.root)
+        received = cold.dispatch(request, self.host)
+        # Each observation has a fresh publication receipt, while the retained
+        # scientific finding and its selected evidence remain unchanged.
+        self.assertEqual(research_receiving.original_outcome(received),
+                         research_receiving.original_outcome(result))
+        self.assertEqual(research_host.checked_file(reference).read_text(), 'Original finite finding E1399.')
+        retained.write_text('Changed retained evidence')
         with self.assertRaises(ValueError):
-            self.program.dispatch(request, self.host)
+            cold.dispatch(request, self.host)
         self.assertEqual(self.calls, [])
+
+    def test_pause_and_renew_retain_their_selected_versions_of_one_working_note(self):
+        request = self.request()
+        work = self.accept(request)
+        note = self.root/'owner-review.md'
+        note.write_text('First finite result; further investment is paused.')
+        self.program.dispose(work, 'paused', reason='Receive the original finite result.', evidence=[note])
+        note.write_text('New basis for the same original question.')
+        self.program.renew(work, reason='Select the new basis explicitly.', evidence=[note])
+        note.write_text('Later working draft, not selected in either decision.')
+        cold = research_investment.Program(self.program.root)
+        inspected = cold.inspect(request)
+        self.assertEqual(inspected['status'], 'accepted')
+        decisions = inspected['decisions'][-2:]
+        self.assertEqual([d['disposition'] for d in decisions], ['paused', 'renewed'])
+        retained = [research_host.checked_file(d['evidence'][0]).read_text() for d in decisions]
+        self.assertEqual(retained, ['First finite result; further investment is paused.',
+                                   'New basis for the same original question.'])
+        self.assertEqual(cold.dispatch(request, self.host)['status'], 'delivered')
+        self.assertEqual(len(self.calls), 1)
+
+    def test_failed_decision_does_not_publish_authority_or_partial_evidence(self):
+        request = self.request()
+        work = self.accept(request)
+        note = self.root/'owner-review.md'; note.write_text('Selected finite evidence.')
+        for operation in ('dispose', 'renew'):
+            if operation=='renew':
+                self.program.dispose(work, 'paused', reason='Pause the original inquiry.')
+            before = self.program.inspect(request)
+            files_before = set(self.program.root.rglob('*'))
+            with self.subTest(operation=operation, failure='missing second file'):
+                with self.assertRaises((ValueError, OSError)):
+                    if operation=='dispose':
+                        self.program.dispose(work, 'ended', reason='Receive finite evidence.',
+                                             evidence=[note, self.root/'missing.txt'])
+                    else:
+                        self.program.renew(work, reason='Select a new basis.',
+                                           evidence=[note, self.root/'missing.txt'])
+                self.assertEqual(before, self.program.inspect(request))
+                self.assertEqual(set(self.program.root.rglob('*')), files_before)
+            retain = research_investment.materials.retain
+            def fail_copy(*args, **kwargs):
+                retain(*args, **kwargs)
+                raise OSError('Injected copy failure before returning its reference')
+            with self.subTest(operation=operation, failure='first selected copy'), patch.object(
+                    research_investment.materials, 'retain', side_effect=fail_copy):
+                with self.assertRaisesRegex(OSError, 'copy failure'):
+                    if operation=='dispose':
+                        self.program.dispose(work, 'ended', reason='Receive finite evidence.', evidence=[note])
+                    else:
+                        self.program.renew(work, reason='Select a new basis.', evidence=[note])
+                self.assertEqual(before, self.program.inspect(request))
+                self.assertEqual(set(self.program.root.rglob('*')), files_before)
+            with investment.transaction(self.program.database) as db:
+                db.execute("""CREATE TRIGGER refuse_decision BEFORE INSERT ON investment_decision
+                              BEGIN SELECT RAISE(ABORT, 'injected decision storage failure'); END""")
+            try:
+                with self.subTest(operation=operation, failure='decision transaction'):
+                    with self.assertRaises(sqlite3.IntegrityError):
+                        if operation=='dispose':
+                            self.program.dispose(work, 'ended', reason='Receive finite evidence.', evidence=[note])
+                        else:
+                            self.program.renew(work, reason='Select a new basis.', evidence=[note])
+                    self.assertEqual(before, self.program.inspect(request))
+                    self.assertEqual(set(self.program.root.rglob('*')), files_before)
+            finally:
+                with investment.transaction(self.program.database) as db:
+                    db.execute('DROP TRIGGER refuse_decision')
+        self.assertEqual(self.calls, [])
+
+    def test_committed_decision_keeps_its_evidence_when_acknowledgement_is_lost(self):
+        transaction = investment.transaction
+        for operation in ('dispose', 'renew'):
+            request = self.request('A separate '+operation+' publication control.')
+            work = self.accept(request)
+            if operation=='renew':
+                self.program.dispose(work, 'paused', reason='Pause this original inquiry.')
+            note = self.root/(operation+'-note.txt')
+            note.write_text('Selected '+operation+' evidence.')
+            interrupted = False
+            @contextmanager
+            def lose_acknowledgement(database):
+                nonlocal interrupted
+                with transaction(database) as db:
+                    yield db
+                if not interrupted:
+                    interrupted = True
+                    raise OSError('Injected lost acknowledgement after commit')
+            with self.subTest(operation=operation), patch.object(
+                    investment, 'transaction', lose_acknowledgement):
+                with self.assertRaisesRegex(OSError, 'after commit'):
+                    if operation=='dispose':
+                        self.program.dispose(work, 'answered', reason='Receive finite evidence.', evidence=[note])
+                    else:
+                        self.program.renew(work, reason='Select a new basis.', evidence=[note])
+            note.unlink()
+            cold = research_investment.Program(self.program.root)
+            retained = cold.inspect(request)['decisions'][-1]['evidence'][0]
+            self.assertEqual(research_host.checked_file(retained).read_text(),
+                             'Selected '+operation+' evidence.')
+            self.assertEqual(cold.dispatch(request, self.host)['status'],
+                             'answered' if operation=='dispose' else 'delivered')
+        self.assertEqual(len(self.calls), 1)
 
     def test_numerical_episode_keeps_blind_inputs_and_returns_successor_to_owner(self):
         from autotqft.realization.research_host_test import ResearchHostTest

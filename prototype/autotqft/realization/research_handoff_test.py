@@ -2,10 +2,13 @@
 
 Role replies are scripted transport evidence, not physical or agent qualification.
 """
+import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -87,11 +90,19 @@ class ScientificHandoffTest(unittest.TestCase):
 
     def test_public_import_selected_handoff_and_new_worker_do_not_share_conversation(self):
         program, request, alias, work, root, host, calls, owner = self.inquiry()
-        program.dispose(work, 'answered', reason='Finite question answered; phase remains unassessed.')
+        note = self.root/'selected-owner-decision.txt'
+        rationale = ('The competing-state control remains unresolved. End this finite inquiry; '
+                     'this is not phase exclusion or a decision about other constructions.')
+        note.write_text(rationale)
+        (self.root/'unselected-owner-notes.txt').write_text('PRIVATE_OWNER_NOTE_NOT_SHARED')
+        program.dispose(work, 'answered', reason='Finite question answered; phase remains unassessed.',
+                        evidence=[note])
+        note.write_text(rationale+'\nLATER_UNSELECTED_WORKING_NOTE')
         rows, coverage = research_catalogue.inquiry_records(program, request, source='inquiry-a')
         self.assertEqual(research_catalogue.inquiry_records(program, alias, source='inquiry-a'), (rows, coverage))
         serialized = catalogue.encoded(rows)
-        for marker in ('PRIVATE_CONVERSATION', 'UNCOMMITTED_SCRATCH', 'TARGET_A_ONLY', str(root)):
+        for marker in ('PRIVATE_CONVERSATION', 'UNCOMMITTED_SCRATCH', 'PRIVATE_OWNER_NOTE',
+                       'TARGET_A_ONLY', 'LATER_UNSELECTED_WORKING_NOTE', str(root), str(note)):
             self.assertNotIn(marker, serialized)
         self.assertFalse(any(row['statements'] for row in rows))
         self.assertEqual({row['kind'] for row in rows}, catalogue.KINDS)
@@ -125,10 +136,13 @@ class ScientificHandoffTest(unittest.TestCase):
         self.assertNotIn('TARGET_A_ONLY', prompt)
         self.assertIn('different conditions', prompt)
         self.assertEqual(program.owner_input(request).manifest.raw, owner.manifest.raw)
+        self.assertEqual(program.inspect(request)['status'], 'answered')
+        self.assertEqual(program.dispatch(alias, host)['status'], 'delivered')
 
         # A selected snapshot remains usable without opening the live DB or any
         # old native conversation. The new Worker receives it as research data.
         self.db.unlink()
+        note.unlink()
         native = root/'hosts/numerical-0001/native-private.txt'
         native.unlink()
         resource, kind, raw = research_catalogue.task_resource(json.loads(selected.handoffs[0][1].raw))
@@ -144,6 +158,12 @@ class ScientificHandoffTest(unittest.TestCase):
         evidence = worker.dispatch('lattice-proposal.read',
                                    {'resource':'inputs/'+resource, 'json_path':located['matches'][0]['json_path']})
         self.assertIn('No physical conclusion.', evidence['text'])
+        selected_decision = worker.dispatch('lattice-proposal.catalogue',
+                                           {'resource':'inputs/'+resource, 'query':'competing-state'})
+        self.assertEqual(selected_decision['total'], 1)
+        received = worker.dispatch('lattice-proposal.read', {
+            'resource':'inputs/'+resource, 'json_path':selected_decision['matches'][0]['json_path']})
+        self.assertIn(rationale, received['text'])
         worker.dispatch('lattice-proposal.decide', {
             'action':'research', 'reason':'Test transfer of the finite evidence; no phase or novelty is established.',
             'sources':['inputs/'+resource]})
@@ -151,13 +171,86 @@ class ScientificHandoffTest(unittest.TestCase):
         outputs, _ = research_catalogue.lattice_records(worker.run_root, source='inquiry-b')
         self.assertEqual(len(outputs), 1)
         self.assertIn('Test transfer', catalogue.encoded(outputs))
-        self.assertEqual(program.inspect(request)['status'], 'answered')
-        self.assertEqual(program.dispatch(alias, host)['status'], 'delivered')
         self.assertEqual(len(calls), 2)
         for role, options, grants in calls:
             self.assertEqual('TARGET_A_ONLY' in options['prompt'], role=='comparison')
             self.assertNotIn('TARGET_B_ONLY', options['prompt'])
             self.assertFalse(any(str(snapshot)==path for path in grants['read_paths']))
+
+    def test_owner_json_and_binary_evidence_keep_scope_and_explicit_omissions(self):
+        program, request, alias, work, _, _, calls, _ = self.inquiry(start=False)
+        note = self.root/'owner.json'
+        note.write_text('{"reason":"unresolved control","size":18,"gap":0.02}')
+        binary = self.root/'states.bin'
+        binary.write_bytes(b'\xff\x00binary-control')
+        program.dispose(work, 'paused', reason='Defer this original question.', evidence=[note, binary])
+        rows, coverage = research_catalogue.inquiry_records(program, alias, source='original')
+        decision = next(row for row in rows if row['data'].get('disposition')=='paused')
+        by_id = {catalogue.identifier(row):row for row in rows}
+        cited = [by_id[link['record']] for link in decision['relations'] if link['relation']=='cites']
+        self.assertEqual(len(cited), 2)
+        self.assertEqual(cited[0]['data']['json'], {'reason':'unresolved control','size':18,'gap':0.02})
+        for row in cited:
+            self.assertEqual(row['kind'], 'evidence')
+            self.assertEqual(row['scope'], decision['scope'])
+            self.assertEqual(row['statements'], [])
+        self.assertIn('original owner', cited[1]['data']['description'])
+        self.assertEqual(cited[1]['origin']['binding'], research_host.binding(binary.read_bytes()))
+        self.assertTrue(any(cited[1]['origin']['resource'] in item for item in coverage['omitted']))
+        self.assertEqual(calls, [])
+        self.assertEqual(program.inspect(request)['status'], 'paused')
+
+    def test_decodable_binary_owner_evidence_is_not_copied_into_selected_handoff(self):
+        program, request, alias, work, _, _, calls, _ = self.inquiry(start=False)
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode='w', format=tarfile.USTAR_FORMAT) as stream:
+            entry = tarfile.TarInfo('report.txt')
+            payload = b'Original report retained inside an archive.'
+            entry.size = len(payload)
+            stream.addfile(entry, io.BytesIO(payload))
+        binaries = {
+            'zeros.bin': bytes(65536),
+            'states.dat': struct.pack('<128d', *([2.0] * 128)),
+            'reports.tar': archive.getvalue(),
+            'ascii-states.bin': b'A' * 4096,
+            'control-data': bytes([1]) * 256,
+        }
+        texts = {
+            'owner.json': '{"reason":"finite question answered","label":"\\u0000"}',
+            'notes.md': 'A useful finite observation; no bulk exclusion.\n',
+            'formula.tex': r'An explicit hypothesis: $H=J\sum_i S_i^z S_{i+1}^z$.',
+            'extensionless': 'Unicode note: λ = 0.7.\n\tRetain its scope.',
+        }
+        evidence = []
+        for name, raw in binaries.items():
+            raw.decode('utf-8')  # Every binary control bypassed the old fallback.
+            path = self.root/name
+            path.write_bytes(raw); evidence.append(path)
+        for name, text in texts.items():
+            path = self.root/name
+            path.write_text(text); evidence.append(path)
+        program.dispose(work, 'paused', reason='Receive evidence without another calculation.',
+                        evidence=evidence)
+        before = program.inspect(request)
+        rows, coverage = research_catalogue.inquiry_records(program, alias, source='original')
+        catalogue.ingest(self.db, rows, coverage=coverage)
+        question = next(catalogue.identifier(row) for row in rows
+                        if row['origin']['resource']=='episode.json#question')
+        selected = catalogue.snapshot(self.db, selected=[question], related=['concerns'])
+        decision = next(row for row in selected['records'] if row['data'].get('disposition')=='paused')
+        by_id = {row['id']:row for row in selected['records']}
+        cited = [by_id[link['record']] for link in decision['relations'] if link['relation']=='cites']
+        self.assertEqual(len(cited), len(evidence))
+        for row, (name, raw) in zip(cited, binaries.items()):
+            self.assertEqual(set(row['data']), {'description'}, name)
+            self.assertEqual(row['origin']['binding'], research_host.binding(raw))
+            self.assertTrue(any(row['origin']['resource'] in item for item in coverage['omitted']))
+        self.assertEqual(cited[len(binaries)]['data']['json']['label'], '\x00')
+        for row, text in zip(cited[len(binaries)+1:], list(texts.values())[1:]):
+            self.assertEqual(row['data']['text'], text)
+        self.assertLess(len(catalogue.encoded(selected).encode()), 20000)
+        self.assertEqual(before, program.inspect(request))
+        self.assertEqual(calls, [])
 
     def test_unstarted_stopped_inquiry_preserves_absence_without_launch_or_phase_claim(self):
         program, request, alias, work, root, host, calls, _ = self.inquiry(start=False)

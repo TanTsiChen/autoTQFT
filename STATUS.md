@@ -525,8 +525,12 @@ full-chain gate pass after repair; these selections overlap. Native runtime and
 queueing are real, with scripted model/role responses. They establish the tested
 receiving behavior, not scientific decision quality. Earlier `23558fc6f` was
 configured for one research owner but did not qualify production receiving;
-that trial does not qualify the current repair. Independent review of this repair
-and useful scientific adoption remain open, so these checks do not close #670.
+that trial does not qualify the current repair. Independent repair review and
+merge of #672 are complete. One natural production return on 2026-11-08 reached
+the native owner queue after 0.677 seconds; the owner acknowledged and recorded
+a scientific decision without a manual wakeup or inquiry replay. This measures
+Program return to owner receiving, not remote-job completion to analysis.
+Remaining deployment coverage keeps #670 open.
 
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in
@@ -620,9 +624,26 @@ decimal conversion. All 244 affected tests, six additional public consumer
 controls, four native recovery controls and a retained-inquiry read pass.
 The [structured-data audit](docs/reports/structured-research-data-audit-2026-11-08.txt)
 records the wider type boundaries and a separate DSH numeric-input restriction.
-Repaired-head independent review and actual native-owner task/launcher adoption
-remain open.
-Background research remains user-paused; this delivery restarts no inquiry.
+Independent review and merge of #677/#679 are complete. Two new independent
+research tasks use the shared owner-input assembly; both actual launch prompts
+match it and all 20 inspected original requests retain their respective selection.
+This completes the bounded #671 adoption. Purpose-selected cross-task receiving
+and consequential use remain under #678; these independent tasks retain their
+original isolation.
+
+Actual shared receiving now adds 137 selected descriptions from three original
+inquiries on two completed cases to the earlier 188 records. The 325 records
+are not distinct-model counts. Reports, contrary findings, construction feedback
+and owner decisions are retained; repeated intake adds no records and does not
+change the original inquiries. An older selected owner note appended after
+disposition requires explicit old-version recovery; valid role receipts remain
+readable. The #690 repair now retains selected file versions in the existing
+Program before committing a disposition or renewal, so subsequent working-note
+edits do not invalidate new decisions. Selected text reaches later tasks through
+ordinary catalogue records; binary bodies remain outside those snapshots.
+143 affected tests, three native investment controls and the full-chain gate
+pass; repaired-head independent review remains pending. No current experiment
+receives new shared inputs or additional calculation authority from this indexing.
 
 The [receiving simplification](docs/reports/fullchain-receiving-simplification-2026-11-08.txt)
 addresses [#682](https://github.com/TanTsiChen/autoTQFT/issues/682),
@@ -634,7 +655,7 @@ and producer qualification pledges no longer control receipt acceptance.
 Original evidence and inquiry association remain checked. All 411 affected
 tests, four installed-native receiving controls, retained-inquiry receiving,
 TypeScript build and the common/full-chain gate pass. Independent review and
-integration remain open.
+integration of #687 are complete.
 Numerical archive sidecars (#685) and DSH floating-input classification (#686)
 are separate owner handoffs; their implementations are unchanged here.
 

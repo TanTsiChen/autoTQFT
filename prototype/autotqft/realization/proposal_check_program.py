@@ -311,6 +311,7 @@ def describe(params, session):
             "drafts": sorted(session.ledger['drafts']), "report": session.ledger["report"],
             "report_rows": "Each row needs role=subject_claim for a conclusion about the supplied subject, or role=control/diagnostic with subject_resource naming explicit bytes. A control also needs expected_status=passed/failed. Status is the observed outcome of that row's claim; an expected failed control is not a failed candidate. The host binds the selected subject and retains it as evidence. Historical unlabelled rows remain unlabelled.",
             "execution": confined.execution_capability(),
+            "pdf_dependencies": lattice_research.pdf_dependencies(),
             "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
             "limits": "Unqualified check production; no model proposal, numerical study, code adoption or scientific admission."}
 

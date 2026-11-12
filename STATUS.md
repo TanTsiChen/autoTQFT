@@ -143,11 +143,17 @@ next work. Full-chain receiving under #648 now includes original-report
 preparation, nonpointed orbit quantities, selected spin-sector maps and
 dimensions, spin residues, central-charge meanings and conditional disk TEE.
 Its [receiving report](docs/reports/fullchain-theory-quantity-receiving-2026-11-05.txt)
-records the affected-path validation and separate independent/theory review
-obligation. Current-main repairs preserve small signed circular discrepancies,
-serializable unavailable inverses and schema-valid integral-float indices/paths;
-43 qualification/fermion/scope tests pass without skips. No microscopic phase, genuine-multiplicity modular-extension E2E
-or full release is claimed.
+records the affected-path validation and review scope. Current repairs preserve
+small circular discrepancies, unavailable inverses and valid integer indices,
+and prevent false discrimination from rounded congruent predictions,
+hypothesized sector labels or split comparison calls. All 165 affected Python
+tests and 16 native schema/drift tests pass; independent implementation and
+semantic review found no outstanding defect. Real comparison and proposer
+feedback on the disclosed algebra control both delivered and cold-reopened:
+equal S/T-squared predictions remained non-distinguishing, and feedback completed
+the bounded exercise without new computation. Numerical tolerances and physical
+criteria are unchanged. #648 acceptance, a microscopic phase,
+genuine-multiplicity modular-extension E2E and full release remain separate.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,

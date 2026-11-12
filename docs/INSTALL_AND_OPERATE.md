@@ -775,6 +775,13 @@ observational paths and declared conventions. Equal predictions, including
 congruent residues, cannot distinguish alternatives; unavailable portions of a
 comparison supply no exclusion. Different predictions do not by themselves
 establish measurement quality, physical applicability or phase identification.
+Congruence identity uses the original exact theory prediction; the measured
+discrepancy and its tolerance remain binary64. Hypothesized sector, parity and
+operation labels do not add measurements. Compatible cited views of the same
+quantity and original observation are combined, so splitting S and squared
+twists across calls cannot create a distinction. Conflicting joint predictions
+remain separate; this guard does not search correspondence assignments or mix
+different hypotheses into an artificial match.
 
 For an explicitly selected fermionic modular extension, the separate Python
 operation is `autotqft.evidence.tqft.qualify_spin(parent_root, extension_root,

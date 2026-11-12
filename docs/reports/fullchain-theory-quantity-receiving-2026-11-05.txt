@@ -1,8 +1,8 @@
 Original theory quantities in full-chain receiving
 2026-11-05. Issue #648; implementation based on main 6dc0a3ff7.
 
-Latest repair: see "Second-round receiving repair" below. The dated November
-11 arithmetic description records the first repair, not the final algorithm.
+Latest repair: see "Discrimination receiving repair" below. Earlier dated
+sections retain their then-current algorithms, evidence and validation limits.
 
 Current-main repair and integration (2026-11-11)
 
@@ -257,3 +257,92 @@ No new live-agent campaign, remote computation, full release qualification or
 physical-phase inference was run. The comparison's exact rational handling is
 only of already-converted binary64 values; it does not certify their error or
 recover information lost upstream. Final-head independent review remains open.
+
+Discrimination receiving repair (2026-11-12; #648 / #697)
+
+The three current-head reports reproduce defects in the final assessment
+consumer, after comparison itself has returned. They do not establish a new
+numerical precision requirement. Exact Z3 spin predictions [0, 1/3, 1/3]
+and inverse [0, 2/3, 2/3] are congruent, but reconstructing their identity
+from rounded predictions manufactured a difference. Identical selected
+spin-sector maps and dimensions were also treated as different evidence
+because their hypothesized sector names differed. Finally, splitting the
+target's orbit S and squared twists across calls could evade a comparison
+against the identical jointly requested alternative.
+
+The repair uses the existing original prediction resources and assessment:
+
+- Recover original exact scalar predictions only when a requested
+  discrimination assessment needs their congruence identity. Selection and
+  orientation are shared with the numerical comparer. Measured quantities,
+  retained discrepancies and tolerances remain binary64 and unchanged.
+- Identify a compared observable by its actual frozen resource and selected
+  coordinates. A hypothesized sector, parity or operation remains retained
+  context; its label alone contributes no extra measurement.
+- Join compatible cited views within each quantity and observation. Preserve
+  conflicting joint predictions as separate views. Do not construct an
+  artificial match from S in one correspondence and twists in another, or
+  let a conflict in one observation suppress a valid join in another.
+
+This is the existing refusal of unsupported discrimination, not a new phase
+classifier. It neither searches correspondence assignments nor proves that
+different predictions are experimentally distinguishable. Other scientific
+evidence can still support an assessment through the existing interface.
+There are no new retained fields, precision policies, hashes, numerical
+stopping rules or target data in blind numerical inputs. Producer proofs,
+solvers and running scientific tasks are unchanged.
+
+All 165 affected Python tests pass without skips, including public Worker
+dispatch, retained assessment, cold reopening and feedback. Independent review
+found and resolved an intermediate joint-correspondence mixing error; final
+review reports no outstanding finding, with 32 grouping/order controls and
+separate arithmetic, availability and original-resource controls. The complete
+full-chain development selection passes.
+
+An actual native comparison launch additionally exposed enum/const-only
+parameter declarations rejected by the installed tool compiler. Explicit
+types implied by the existing allowed values repair registration without
+changing accepted inputs. A regression compiles the actual exported Python
+verb schemas through the native compiler: all 16 drift tests pass, as does
+the TypeScript build. Independent review confirms the schema delta introduces
+no other validation policy.
+
+Actual native receiving on implementation a20d99e0e:
+
+- Reuse the original complete sVec qualification and a separately supplied
+  identical alternative. A fresh four-dimensional ED transport fixture has
+  complete energies [0, 2, 5, 10]. Independently supplied orbit S=[[1]] and
+  squared twists=[[1]] are explicitly algebra controls, not measurements from
+  this Hamiltonian. The English task specifies separate target calls and a
+  joint alternative call, but does not prescribe the assessment result.
+- The real comparison agent made all three requested calls against the same
+  original resource and paths. All four entry discrepancies were zero. Its
+  frozen assessment retained COMPATIBLE_WITH_MULTIPLE_HYPOTHESES and the
+  alternative's not_distinguished result, without a microscopic phase claim.
+- Real proposer feedback cited the original numerical analysis, assessment and
+  all three quantity results. It chose stop/complete_episode for the answered
+  software exercise, retained the candidate, and authorized no new physical
+  calculation. Missing physical observations were not treated as a model
+  disproof or as unfinished work requiring automatic refinement.
+- Both native invocations exited successfully and were independently reopened
+  through the original comparison and feedback readers. The comparison and
+  feedback roles used actual gpt-6-astra inference at max effort with fast mode
+  disabled. The tiny numerical solve and supplied algebra controls are fixture
+  preparation, not an agent-run scientific campaign. Deterministic adverse
+  tests, rather than this cooperative agent's choice, establish refusal of
+  the previously accepted false discrimination labels.
+
+The first local driver had an unsupported supervision argument and later an
+unsupported comparison-resume option after a provider quota refusal; neither
+produced scientific work. The schema-registration failure above was also
+retained before its repair. A further driver check initially failed to recognize
+an empty usage event. The completed run used the same frozen task after
+confirming zero prior model output and no prior comparison. These failures
+are not counted as passing E2E evidence, and no started scientific context was
+discarded. No background campaign, account policy or frozen source was changed.
+
+The native final-tip Git hook runs the required common publication gate.
+Independent source/semantic review and the affected composition are recorded
+at their stated scopes; #648 scientific receiving acceptance remains open.
+No new microscopic evidence, general autonomy, phase threshold, mathematical
+producer capability or full-release qualification is inferred.

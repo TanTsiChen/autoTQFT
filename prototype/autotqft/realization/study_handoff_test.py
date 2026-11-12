@@ -391,6 +391,21 @@ class ModularQuantityTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                         assessment_facts(args, session)
 
+    def test_schema_integral_float_modular_indices_preserve_original_request(self):
+        target = self.targets[1]
+        measured = self.measurement(target)
+        whole = self.correspondence([1, 0])
+        floating = self.correspondence([1., 0.])
+        original = deepcopy(floating)
+        expected = self.compare(target, measured, correspondence=whole)
+        actual = self.compare(target, measured, correspondence=floating)
+        self.assertEqual(actual, expected)
+        self.assertEqual(floating, original)
+        self.assertTrue(all(type(i) is float for i in actual['correspondence']['target_indices']))
+        for invalid in ([0, 1.5], [False, 1], [0, 0], [-1, 0]):
+            with self.assertRaises(ValueError):
+                self.compare(target, measured, correspondence=self.correspondence(invalid))
+
 
 class StudyHandoffTest(unittest.TestCase):
 

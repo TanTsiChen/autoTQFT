@@ -770,6 +770,11 @@ from the original evidence. It cannot fit a basis or replace raw values.
 Spin residues use period one or one half; central charge explicitly selects
 `congruence_mod_8` or `absolute`. The comparison never fills a missing absolute
 lift from a congruence. Missing measured quantities remain missing.
+Final assessments compare only the predictions actually tested, in the selected
+observational paths and declared conventions. Equal predictions, including
+congruent residues, cannot distinguish alternatives; unavailable portions of a
+comparison supply no exclusion. Different predictions do not by themselves
+establish measurement quality, physical applicability or phase identification.
 
 For an explicitly selected fermionic modular extension, the separate Python
 operation is `autotqft.evidence.tqft.qualify_spin(parent_root, extension_root,

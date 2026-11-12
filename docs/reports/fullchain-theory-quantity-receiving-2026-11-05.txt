@@ -1,6 +1,9 @@
 Original theory quantities in full-chain receiving
 2026-11-05. Issue #648; implementation based on main 6dc0a3ff7.
 
+Latest repair: see "Second-round receiving repair" below. The dated November
+11 arithmetic description records the first repair, not the final algorithm.
+
 Current-main repair and integration (2026-11-11)
 
 Integrated with main 8dd2b33828354768b6bc1a464690d48d02b9c0af, including #651,
@@ -200,3 +203,57 @@ No theory verifier or numerical solver changes are included. No historical
 research input, completed result or live source pin is rewritten. Scientific
 adoption by the continuing search portfolios and first-release showcase
 qualification remain separate from this implementation's test results.
+
+Second-round receiving repair (2026-11-12; #648 / #697)
+
+The current-head independent reports identify two remaining receiving defects:
+opposite-signed period representatives can erase a nonzero discrepancy, and
+the final alternative-discrimination consumer does not handle the newly
+exposed quantity shapes/statuses. The latter both rejects valid orbit-data
+assessments and accepts discrimination based on identical central charges.
+The same-cause index audit also reproduces a pre-existing ordinary modular
+array-index failure and an assessment-row index failure for schema-valid
+integral JSON numbers. These are comparison-consumer defects, not failures of
+category consistency, qualification mathematics or numerical solvers.
+
+The repair integrates main a3d264250 and changes the existing consumer only:
+
+- Compute periodic discrepancy by subtracting/wrapping exact binary64 input
+  values and rounding once for the binary64 diagnostic. It does not improve
+  the original measurement or algebraic-to-binary64 conversion accuracy.
+- Read only actually compared predictions for all supported quantity kinds.
+  Preserve selected paths, periodic meanings and spin-sector context. Compared
+  subsets with equal predictions and unavailable portions cannot supply a
+  distinction. Distinct predictions still require a scoped scientific judgment;
+  no new classifier, acceptance threshold or proof envelope is introduced.
+- Normalize validated modular-array and assessment-row indices for access,
+  retaining their original requests. Invalid/nonintegral values remain refused.
+
+The review source and other sessions' worktrees were left unchanged. The merge
+preserves both task histories through the existing ledger writer. Original
+category/qualification evidence is not recomputed by comparison or cold reads.
+The shared receiving implementation remains full-chain-owned; this authorized
+theory-side repair/co-review does not close #648 or replace independent review.
+
+Validation of this repair:
+
+- All 67 qualification, orbit, scope, modular and adjacent handoff tests pass
+  without skips in 254.820 seconds. This includes public dispatch, retained
+  assessment, cold reopening and feedback for all four newly exposed kinds;
+  equal, partial, unavailable and genuinely different compared predictions;
+  schema-integral indices; and period-one, half-period and period-eight inputs.
+- 264 independently checked nearest-lift arithmetic cases cover tiny residuals,
+  alternate representatives, subnormal/large values and half-period boundaries.
+  The original #697 Z6/mirrored-S reproduction now permits scoped assessment
+  with discrepancies 5.117875266520903e-16 and 1.0000000000000004.
+- The complete full-chain development selection passes. Lifecycle inventory,
+  task ledger, whitespace and incremental privacy checks pass. The native Git
+  pre-push hook runs the common gate on the final committed publication tip.
+- The first expanded test run exposed two fixture-directory collisions, not
+  product failures. Independent temporary directories correct the fixture;
+  the complete successful rerun above supersedes that attempt.
+
+No new live-agent campaign, remote computation, full release qualification or
+physical-phase inference was run. The comparison's exact rational handling is
+only of already-converted binary64 values; it does not certify their error or
+recover information lost upstream. Final-head independent review remains open.

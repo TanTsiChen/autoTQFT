@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
@@ -543,7 +544,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     branches = measured.get('candidates', []) if generator else [measured]
     if not branches:
         return {**result, 'status': 'observation_unavailable'}
-    order = correspondence['target_indices'] if correspondence else None
+    order = [int(i) for i in correspondence['target_indices']] if correspondence else None
     if order is not None and sorted(order) != list(range(q)):
         raise ValueError('The joint correspondence must be a permutation of all target label indices.')
     target_vacuum_column = order.index(vacuum) if order is not None else None
@@ -605,6 +606,13 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     return {**result, 'status': 'compared' if any(row['status'] == 'compared_conditionally' for row in rows)
             else 'unresolved', 'branches': rows,
             'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}
+
+
+def _periodic_residue(value, period):
+    """Reduce a rational binary64 value without losing its low-order residue."""
+    period = Fraction(period)
+    residue = value % period
+    return residue-period if residue >= period/2 else residue
 
 
 def selected_quantity_comparison(quantity, prediction, observation, *, qualification_branch=None,
@@ -758,14 +766,13 @@ def selected_quantity_comparison(quantity, prediction, observation, *, qualifica
                 'predicted_shape': list(expected.shape)}
     with np.errstate(over='ignore', invalid='ignore'):
         if period is not None:
-            # Reduce independently before subtracting; a large supplied lift
-            # must not round away the target's small congruence residue.
-            # Signed residues retain small values on either side of zero.
-            # Shift only out-of-range differences: adding half a period to
-            # every entry can erase a representable sub-ulp discrepancy.
-            delta = np.fmod(np.fmod(measured.real, period)-np.fmod(expected.real, period), period)
-            delta = np.where(delta >= period/2, delta-period,
-                             np.where(delta < -period/2, delta+period, delta))
+            # Even independently reduced floats can cancel across a period
+            # boundary. Subtract and wrap the exact binary64 input values,
+            # then round once for the diagnostic; no precision is claimed
+            # for the original measurement or algebraic-to-float conversion.
+            delta = np.asarray([float(_periodic_residue(
+                Fraction(float(a))-Fraction(float(b)), period))
+                for a, b in zip(measured.real.flat, expected.real.flat)]).reshape(expected.shape)
         else:
             delta = measured-expected
         maximum = float(np.max(np.abs(delta)))
@@ -1209,7 +1216,7 @@ def assessment_facts(params, session):
         if kind != 'reference' and key not in supplied and alternative.get('origin') == 'supplied_before_study':
             raise ValueError('A current numerical output is not a hypothesis supplied before the study.')
         seen.add(identity)
-        indices = alternative["comparison_indices"]
+        indices = [int(i) for i in alternative["comparison_indices"]]
         if any(i >= len(rows) or key not in rows[i]["target_resources"] for i in indices):
             raise ValueError("Each alternative must cite comparison rows for that hypothesis (zero-based indices).")
         if any(not rows[i]["evidence_resources"] for i in indices):
@@ -1239,36 +1246,60 @@ def assessment_facts(params, session):
                   for ref in session.ledger['quantity_comparisons']}
 
     def evidence_for(item):
-        return {key for i in item['comparison_indices'] for key in rows[i]['evidence_resources']}
+        return {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
 
     def compared_predictions(value):
+        # A read view of quantities actually compared, not a new certificate.
+        # Directions and label orders have already been applied to predictions.
+        # Unmeasured data, prose, receipt identities and unavailable branches
+        # supply no discrimination. Paths distinguish observations in one file.
+        request = value.get('request', {})
+        path = tuple(request.get('observation_path', []))
         if value['quantity'] == 'modular_data':
-            # Use only quantities actually compared, in the measured columns
-            # and declared directions. Unmeasured twists, abstract label names
-            # or a different receipt cannot distinguish identical predictions.
-            return {row['vacuum_column']: {name: row[name]['predicted']
+            return {(row['vacuum_column'], name): row[name]['predicted']
+                    for row in value.get('branches', []) if row['status'] == 'compared_conditionally'
                     for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension')
                     if name in row and row[name]['predicted'] is not None}
-                    for row in value['branches'] if row['status'] == 'compared_conditionally'}
-        return value['predicted_dimension'] if value['quantity'] == 'closed_surface_dimension' else value['predicted_gamma_nats']
+        if value['quantity'] == 'fermion_orbit_data':
+            return {(name, tuple(request.get('observation_paths', {}).get(name, [*path, name]))): row['predicted']
+                    for name, row in value['quantities'].items() if row['status'] == 'compared_conditionally'}
+        if value['status'] not in {'compared', 'compared_conditionally'}:
+            return {}
+        if value['quantity'] == 'closed_surface_dimension':
+            surface = value.get('spin_surface') or request.get('spin_surface', {})
+            return {(value.get('genus', 1), surface.get('sector'), surface.get('parity')): value['predicted_dimension']}
+        if value['quantity'] == 'tee_gamma':
+            return {(): value['predicted_gamma_nats']}
+        period, predicted = value['comparison_period'], value['predicted']
+        if period is not None:
+            from autotqft.realization.observables import matrix_from_record
+            # Congruent lifts are the same prediction, even when their raw
+            # representatives differ; do not round before this equality test.
+            predicted = [[_periodic_residue(Fraction(float(v.real)), period) for v in row]
+                         for row in matrix_from_record(predicted)]
+        correspondence = value['correspondence']
+        frame = tuple(correspondence.get(key) for key in ('operation', 'source_sector', 'target_sector', 'parity'))
+        return {(path, period, frame): predicted}
 
+    prediction_views = {key: compared_predictions(value) for key, value in quantities.items()}
     for ordinal, hypothesis in enumerate(hypotheses):
         if hypothesis.get('summary', {}).get('assessment', {}).get('discrimination') != 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET':
             continue
         competitors = [item for i, item in enumerate(hypotheses) if i != ordinal]
         if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
-                not any(rows[i]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
+                not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
-        focal = [quantities[key] for key in evidence_for(hypothesis) if key in quantities]
+        focal = evidence_for(hypothesis) & quantities.keys()
         for item in competitors:
             evidence = evidence_for(item)
             if evidence and evidence <= quantities.keys():
-                values = [quantities[key] for key in evidence]
-                if all(any(value['quantity'] == other['quantity'] and value['observation'] == other['observation']
-                           and value['status'] == other['status'] == 'compared'
-                           and compared_predictions(value) == compared_predictions(other)
-                           for other in focal) for value in values):
-                    raise ValueError('Equal measured coarse predictions do not distinguish the supplied alternatives.')
+                if all(not prediction_views[key] or
+                       any(quantities[key]['quantity'] == quantities[other]['quantity']
+                           and quantities[key]['observation'] == quantities[other]['observation']
+                           and all(field in prediction_views[other] and prediction == prediction_views[other][field]
+                                   for field, prediction in prediction_views[key].items())
+                           for other in focal) for key in evidence):
+                    raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
     return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
             "tested_alternatives": tested}
 

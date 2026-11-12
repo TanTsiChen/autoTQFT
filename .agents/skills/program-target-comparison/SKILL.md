@@ -130,7 +130,10 @@ A completed numerical analysis alone does not establish that its hypothesis
 was supplied beforehand. The origin declaration proves neither prospective
 registration nor independence from retained evidence. Preserve the
 original target even when an alternative appears more promising. Equal
-coarse predictions alone cannot distinguish those hypotheses. All deterministic
+coarse predictions alone cannot distinguish those hypotheses. This includes
+actually compared subsets of orbit data and congruent spin/central-charge
+residues; an unavailable quantity supplies no exclusion. Differences only
+permit a scoped assessment, not automatic identification. All deterministic
 comparisons are retained even if omitted from your citations. Do not invent an
 acceptance score or calibrated confidence.
 Each row states a claim,

@@ -212,6 +212,11 @@ resource preparation may proceed alongside bounded receiving:
    now has completed mechanical and scoped semantic receiving, including fresh
    kernel replay; use its qualified results rather than treating the earlier
    35-module snapshot as the latest proof scope.
+   The subsequent [all-braided continuation](reports/multiplicity-budget-continuation-receiving-2026-10-28.md#all-braided-receiving--2026-11-12)
+   is independently reviewed and merged through #673 into its research branch.
+   Receive its FP-dimension theorem for complex braided fusion categories,
+   with the documented finite-labelled-model boundary, without importing the
+   inherited proof project into main or reopening the completed proof check.
    The [manuscript/premise handoff](reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
    now identifies the author-side updates: supplied Session 28 material,
    completed thesis review, bibliographic credit, separate Lean assurance
@@ -219,8 +224,10 @@ resource preparation may proceed alongside bounded receiving:
    [five-case written categorical supplier](reports/even-centre-premises-2026-10-25.md)
    is independently reviewed and merged through #571. Its original arithmetic
    audit remains historical evidence; later formal suppliers and kernel-proof
-   replacements belong to the continuation's receiving scope. General MB, final
-   priority assessment and author adoption remain separate. Do not rerun unchanged
+   replacements belong to the continuation's receiving scope. The unrestricted
+   non-braided budget, novelty/priority assessment and author adoption remain
+   separate; they are not missing premises of the received braided theorem.
+   Do not rerun unchanged
    finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Receive new independent findings

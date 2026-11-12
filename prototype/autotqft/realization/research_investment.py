@@ -2,7 +2,8 @@
 
 Researchers produce tasks and decisions; this protected caller retains requests
 and enforces the consumption owner's selections. It does not judge physical
-equivalence, infer novelty, schedule jobs or copy scientific evidence. A work
+equivalence, infer novelty or schedule jobs. It retains the files explicitly
+selected for owner decisions; role products keep their existing owners. A work
 can contain several explicitly selected necessary entries. Numerical methods
 inside an entry need no further investment decision. A delivered proposer
 decision is returned to the owner, never automatically dispatched as a successor.
@@ -12,6 +13,7 @@ from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sqlite3
 import time
 import uuid
@@ -254,13 +256,49 @@ and trusted operator actions remain outside this program's guarantee.
             db.execute('INSERT INTO investment_decision(work,disposition,reason,evidence,decided_at) VALUES (?,?,?,?,?)',
                        (prior['work'], 'association', reason, _json([{'request': request, 'original': original}]), time.time()))
 
+    @contextmanager
+    def _decision_evidence(self, evidence):
+        """Own the selected file versions before committing a decision.
+
+        Working notes may change afterwards. Keep one file's bytes at a time;
+        clean up failed writes only when their decision is known not committed.
+        Prepared inputs and original role products keep their existing owners.
+        """
+        directory = None
+        references = []
+        try:
+            for index, selected in enumerate(evidence):
+                path = Path(selected).resolve(strict=True)
+                raw = path.read_bytes()
+                if directory is None:
+                    directory = self.root / ('decision-evidence-' + str(uuid.uuid4()))
+                retained = materials.retain(directory, str(index)+'-'+path.name, raw)
+                references.append({'file': str(retained.path), **research_host.binding(raw)})
+                del raw, retained
+            yield references
+        except BaseException:
+            if directory is not None:
+                # A commit may succeed even if its acknowledgement is lost.
+                # Remove only files known not to be referenced by a decision;
+                # leave uncertain storage for original recovery.
+                try:
+                    committed = None
+                    if references:
+                        with investment.transaction(self.database) as db:
+                            committed = db.execute('SELECT 1 FROM investment_decision WHERE evidence=? LIMIT 1',
+                                                   (_json(references),)).fetchone()
+                    if committed is None:
+                        shutil.rmtree(directory, ignore_errors=True)
+                except Exception:
+                    pass
+            raise
+
     def dispose(self, work, status, *, reason, evidence=()):
         """End/pause investment independently of physics; retain old evidence."""
         if status not in {'paused', 'ended', 'answered'}:
             raise ValueError('Select a scoped investment disposition, not a physical verdict.')
         _text(reason)
-        references = [research_host.selected_file(p) for p in evidence]
-        with investment.transaction(self.database) as db:
+        with self._decision_evidence(evidence) as references, investment.transaction(self.database) as db:
             previous = db.execute('SELECT status FROM investment_work WHERE id=?', (work,)).fetchone()
             if previous is None:
                 raise ValueError('Unknown accepted inquiry.')
@@ -273,10 +311,9 @@ and trusted operator actions remain outside this program's guarantee.
     def renew(self, work, *, reason, evidence):
         """Explicit owner renewal of the same paused question, never a successor."""
         _text(reason)
-        references = [research_host.selected_file(p) for p in evidence]
-        if not references:
-            raise ValueError('Renewal needs its selected new basis; waiting is not approval.')
-        with investment.transaction(self.database) as db:
+        with self._decision_evidence(evidence) as references, investment.transaction(self.database) as db:
+            if not references:
+                raise ValueError('Renewal needs its selected new basis; waiting is not approval.')
             row = db.execute('SELECT status FROM investment_work WHERE id=?', (work,)).fetchone()
             if row is None or row['status'] != 'paused':
                 raise ValueError('Only a paused original can renew; a new purpose needs a new accepted request.')

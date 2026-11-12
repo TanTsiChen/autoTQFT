@@ -39,6 +39,25 @@ def diagram_pdf():
 
 
 class PdfRequestTest(unittest.TestCase):
+    def test_public_descriptions_expose_missing_dependencies_without_reading_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            freeze_task(root/'lattice-task', role='lattice_proposer', files={
+                'brief.md':('brief', b'Research tooling control'),
+                'category.json':('category', b'{"fixture":true}'),
+                'source.pdf':('reference', b'%PDF-1.7\n not parsed by describe')})
+            prepare_check_task(root/'check-task', brief='Read the selected source.',
+                subjects={'principle_binding':('claim.json', b'{}')})
+            for role in ('lattice-proposal', 'proposal-check'):
+                worker = (Worker(root/role, role, root/'lattice-task') if role=='lattice-proposal'
+                          else Worker(root/role, role, check_task=root/'check-task'))
+                self.addCleanup(worker.close)
+                with patch.object(research.importlib.util, 'find_spec', return_value=None), \
+                     patch.object(confined, 'isolated_python', side_effect=AssertionError('No source reading')):
+                    info = worker.dispatch(role+'.describe', {})
+                    self.assertEqual(info['pdf_dependencies'], {'pypdf':False, 'pymupdf':False})
+                    self.assertGreater(info['total_resources'], 0)
+
     def test_missing_renderer_and_invalid_navigation_never_execute(self):
         raw = b"%PDF-1.7\n unparsed control"
         with patch.object(confined, "isolated_python", side_effect=AssertionError("No parsing permitted")):
@@ -60,6 +79,32 @@ class PdfRequestTest(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "darwin" and importlib.util.find_spec("pymupdf"),
                      "Optional PyMuPDF and qualified confinement are required.")
 class PdfViewTest(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('pypdf'), 'Optional pypdf is required.')
+    def test_public_fetch_extracts_original_pdf_text_in_selected_runtime(self):
+        import pymupdf
+        with pymupdf.open() as document:
+            page = document.new_page()
+            page.insert_text((40, 40), 'Original scientific source control')
+            raw = document.tobytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            freeze_task(root/'task', role='lattice_proposer', files={
+                'brief.md':('brief', b'Read the selected source.'),
+                'category.json':('category', b'{"fixture":true}')})
+            worker = Worker(root/'run', 'lattice-proposal', root/'task')
+            self.addCleanup(worker.close)
+            self.assertEqual(worker.dispatch('lattice-proposal.describe', {})['pdf_dependencies'],
+                             {'pypdf':True, 'pymupdf':True})
+            with patch.object(research, 'retrieve', return_value=({'status':'retrieved'}, raw)):
+                fetched = worker.dispatch('lattice-proposal.fetch',
+                                          {'arxiv_id':'2401.12345v2', 'representation':'pdf'})
+            self.assertEqual(fetched['extraction']['status'], 'completed', fetched)
+            text = next(row['resource'] for row in fetched['files'] if row['resource'].endswith('/text.txt'))
+            self.assertIn('Original scientific source control',
+                          worker.dispatch('lattice-proposal.read', {'resource':text})['text'])
+            original = next(row for row in fetched['files'] if row['resource'].endswith('/source.pdf'))
+            self.assertEqual(original['sha256'], binding(raw)['sha256'])
+
     def test_both_roles_see_graphics_from_only_their_exact_supplied_pdf(self):
         import pymupdf
         with tempfile.TemporaryDirectory() as temporary:

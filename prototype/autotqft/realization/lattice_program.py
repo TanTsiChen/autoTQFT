@@ -311,6 +311,7 @@ def describe(params, session):
                         (["search and fetch public arXiv sources"]
                          if session.research_policy["literature_access"] == "enabled" else []),
         "diagnostic_execution": confined.execution_capability(),
+        "pdf_dependencies": lattice_research.pdf_dependencies(),
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
                    "Research policy controls new retrieval, not supplied sources or pretrained knowledge",
                    "No numerical planning, solver or phase/admission verdict",

@@ -1166,8 +1166,11 @@ task, keeping historical instructions as explicitly selected material. It reuses
 material bindings and existing prepared category inputs. Program freezes that
 selection with each inquiry; Host preserves it on original re-entry and exposes
 the objective to comparison, outside blind NUM. Common operating guidance does
-not carry a campaign target. This input adapter adds no permission, scientific
-verdict or mutable current-target registry; changing the owner's current task
+not carry a campaign target. It distinguishes grounds for an informative
+investigation from evidence for a realization claim, while leaving investment
+and justified stopping with the owner. A subordinate proposer's skill is not
+the external owner's instruction channel. This input adapter adds no permission,
+scientific verdict or mutable current-target registry; changing the owner's current task
 does not rebind pending originals. See the [operator entry](INSTALL_AND_OPERATE.md#external-investment-control).
 For explicitly continuing assignments, the same launch/re-entry prompt can
 include a compact view of an existing Search alongside that selected objective.

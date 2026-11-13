@@ -39,6 +39,7 @@ class OwnerInputTest(unittest.TestCase):
         command = [sys.executable, '-m', 'autotqft.realization.research_scope', 'prompt',
                    '--task', str(selected.root)]
         first = subprocess.check_output(command, env=os.environ, text=True)
+        self.assertIn(research_scope.OPERATING_GUIDANCE, first)
         self.assertIn(self.brief.read_text(), first)
         self.assertNotIn(self.old.read_text(), first)
         self.assertIn(str(self.old), first)
@@ -173,6 +174,7 @@ class OwnerInputTest(unittest.TestCase):
         self.assertEqual((old/'numerical-report.json').read_bytes(), numerical)
         self.assertEqual([role for role, _, _ in calls], ['numerical', 'comparison', 'comparison'])
         for role, prompt, grants in calls:
+            self.assertNotIn(research_scope.OPERATING_GUIDANCE, prompt)
             self.assertNotIn('target B', prompt)
             self.assertNotIn(self.old.read_text(), prompt)
             self.assertEqual('U(1)_4' in prompt, role == 'comparison')

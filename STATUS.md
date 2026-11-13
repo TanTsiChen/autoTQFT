@@ -591,6 +591,16 @@ Subordinate computation uses scripted Worker transport; no new search yield or
 long-running production adoption is claimed. Those remain under #553. Frozen
 research, numerical methods, PBS policy and native process supervision are unchanged.
 
+The [exploratory-investment increment](docs/reports/fullchain-owner-exploration-2026-11-13.txt)
+under #702 exposes the distinction between investigating an uncertain mechanism
+and claiming a realization in the common external-owner prompt. The 36 focused
+tests and 201 overlapping common/full-chain checks pass. Four isolated native
+controls cover a useful finite successor, justified completion and matched
+original-data receiving. Both base and repaired owners choose further work in
+the matched pair; it does not demonstrate a causal improvement or qualify full
+numerical follow-through. Independent review and production qualification remain
+open. Existing experimental tasks and their scientific instructions are unchanged.
+
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and
 ordinary command path. Original start/deadline history survives continuation;

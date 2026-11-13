@@ -4082,6 +4082,14 @@ builder supplies operating guidance; do not append a copied campaign acceptance
 file as a second active scientific instruction. This prepares input for the
 existing owner host, not a new agent, permission or investment policy.
 
+The common owner guidance also separates exploratory investment from a claim
+of realization: an informative feasible investigation can be worthwhile while
+its mechanism is unresolved. It preserves justified stopping, without requiring
+a no-go proof, prescribed parameter scan or positive outcome. Pass the assembled
+prompt at fresh entry and re-entry rather than relying on a subordinate
+proposer's skill to reach the external owner. This is an instruction change,
+not an automatic update to a running conversation or frozen experimental task.
+
 ```python
 from autotqft.realization import research_scope
 

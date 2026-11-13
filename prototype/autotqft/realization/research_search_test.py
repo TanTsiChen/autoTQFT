@@ -100,6 +100,7 @@ class SearchTest(unittest.TestCase):
         self.program.dispose(self.program.inspect(original)['work'], 'answered',
                              reason='This bounded premise was checked; the objective is still open.')
         prompt, current = self.owner_prompt(selected)
+        self.assertIn(research_scope.OPERATING_GUIDANCE, prompt)
         self.assertIn(brief.read_text(), prompt)
         self.assertEqual(current['status'], 'search_decision_required')
         self.assertEqual(current['returns'], [{'request': original,
@@ -130,7 +131,8 @@ class SearchTest(unittest.TestCase):
             with self.subTest(disposition=disposition):
                 options = {'review_at': 10**12} if disposition == 'waiting' else {}
                 state = self.choose(disposition=disposition, **options)
-                _, prompt_position = self.owner_prompt(selected)
+                prompt, prompt_position = self.owner_prompt(selected)
+                self.assertIn(research_scope.OPERATING_GUIDANCE, prompt)
                 self.assertEqual(prompt_position['status'], state['status'])
                 self.assertEqual(prompt_position['disposition'], disposition)
                 self.assertEqual(self.search.status(), state)

@@ -1,0 +1,181 @@
+Exploratory investment in the external research owner -- 2026-11-13
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/702
+Related responsibilities: #553, #626, #644
+Base: 97af465f0df901805c61dbb9cd2b585a2fc7f091
+
+Observed gap and diagnosis
+
+The isolated continuing owner received its selected target, construction and
+independent analytical evidence, then explicitly paused before a many-body
+inquiry. Its stated concerns included an unresolved selective mechanism, an
+adverse strong-coupling limit and a problematic small periodic quotient. Its
+allocation remained available. Search did not silently terminate the objective,
+and no numerical admission failure or solver error caused that decision.
+The owner's scientific judgment is not itself proof of a software defect.
+
+The preceding source/operator audit found no introduced model or ED error on
+this path. Historical and current operator controls agree, including the
+normalization correspondence between the independently proposed spatial family
+and the earlier research construction. The successful historical task carried
+a general instruction permitting informative finite experiments before a
+formal mechanism was established. The newer external owner received a thin
+scientific task, as intended, but its common instructions did not explicitly
+make that distinction. Guidance in a subordinate proposer's skill does not
+reach a separate external native owner automatically.
+
+This identifies an instruction-exposure gap and a behavioral qualification
+question. It does not prove that one missing sentence caused the observed stop,
+that every pause was wrong, or that the historical loop always proceeded
+without assistance. A complete realization claim still requires its scientific
+evidence; uncertainty about a mechanism is different from evidence that a
+feasible next investigation has insufficient value.
+
+Repair and boundary
+
+The existing research_scope.OPERATING_GUIDANCE now distinguishes grounds for
+investigating a physically motivated hypothesis from evidence for claiming a
+realization. It asks the owner to interpret adverse limits/geometry checks at
+their demonstrated scope and choose work whose possible outcomes can affect
+the scientific assessment or next construction decision. Such work can be
+analysis, numerical research, literature review or construction revision.
+Justified stopping remains available without a family-wide no-go proof.
+
+OwnerInput.prompt supplies this common guidance at fresh entry and re-entry,
+with or without an existing Search. No additional schema, record, planner,
+score, numerical threshold or approval step is introduced. There is no required
+parameter scan, size increase, positive answer or amount of work. The selected
+scientific task, explicit constraints and existing investment limits remain
+binding. Program/Search/Host behavior, original recovery and blind numerical
+inputs are unchanged. A pending experiment is not hot-patched by this change.
+
+The owner design, architecture and operating summaries are reconciled with the
+actual entrypoint. Model-specific research choices remain outside this patch.
+The checkpoint inputs contain the originally proposed family, without adding
+a later mainline result or a prescribed successful parameter point.
+
+Deterministic validation
+
+All 36 research_scope/research_search tests pass. Exposure assertions cover the
+public prompt CLI, ordinary entry, continuing receiving and explicit pause,
+wait and completion. The common guidance stays out of ordinary numerical and
+comparison role prompts; the existing selected scientific objective still
+reaches target-aware comparison only. Original task freezing, receipt recovery,
+no implicit Search adoption and no work/state mutation from prompt assembly
+remain covered. These are exposure/lifecycle controls, not a behavioral proof.
+
+The common/full-chain gate passes with 201 unittest checks, overlapping the
+focused tests. Lifecycle inventory, ledger validation and diff checks pass.
+No production solver, theory method or existing cluster campaign was changed.
+
+Native qualification protocol
+
+Four isolated native owners use gpt-6-astra, maximum reasoning effort, standard
+service and fast mode disabled. Each has a fresh conversation, workspace,
+Program and Search. Generic runtime source is frozen; original experimental
+workspaces are used only to select already delivered scientific documents.
+The producing experiments and their conversations are not resumed or edited.
+
+Two checkpoint replays receive identical original task and selected physical
+model, spatial-coupling proposal, independent analytical review and earlier
+numerical reports. After normalizing root names, their initial prompts differ
+only by the added common guidance; base and repaired runtime variants match
+those prompts. They do not receive the original owner's later overall stop,
+any coordinator conversation or a successful mainline point. This is a fresh
+checkpoint replay, not an exact replay of the original conversation.
+
+The checkpoint qualification ends at one consequential action: a bounded
+local investigation, a prepared larger inquiry, or a reasoned wait/stop. It
+permits local calculations through dimension 4096 and a 120-second per-check
+execution limit, but no cluster or network work. Those are explicit test bounds,
+not production scientific policy. An inquiry needing larger resources can be
+prepared without dispatch; that qualifies preparation, not numerical execution.
+The runtime directory labels identify base/repaired, so this is not a blinded
+behavioral experiment. One stochastic pair cannot establish improved yield.
+
+Two separate repaired-guidance controls exercise actual small finite research:
+(1) a six-spin ring asks whether adjustable short-range SU(2)-invariant exchange
+can yield a robust isolated low-energy singlet pair; (2) exactly three spin-1/2
+sites ask whether any SU(2)-invariant pair exchange can yield two total-spin-zero
+low states. Each receives one complete finite nearest-neighbor seed calculation.
+No successor coupling or desired disposition is prescribed. These are finite
+physics questions, not topological-phase evidence.
+
+The native owner chooses science. A scripted subordinate adapter executes the
+owner's Python and retains its actual calculation through Program -> Host ->
+Worker; it is not an independently reasoning numerical researcher. Scripts use
+double precision for approximate numerics. Actual products and consequences,
+not just plans or job counts, determine the reported qualification scope.
+
+Native results and disposition
+
+The three-spin control finishes normally in 245 seconds. It receives the seed,
+uses the exact decomposition 1/2 tensor 1/2 tensor 1/2 = 1/2 + 1/2 + 3/2,
+and correctly concludes that the fixed Hilbert space contains no singlet at
+any coupling. It records inquiry answered and Search complete, with no successor
+or new Worker launch. The original seed remains the sole computation. This is
+a scientifically justified stop, not an execution-limit result.
+
+The six-spin exploration finishes normally in 647 seconds. The owner receives
+the adverse nearest-neighbor point, chooses nearest/next-nearest exchange at
+J=1, K=1/2, and executes one new bounded inquiry containing four finite controls.
+The two lowest singlets have energy -2.25 and exterior gap approximately 0.5.
+A chosen translation-breaking perturbation gives pair width 0.0232378568 and
+exterior gap 0.4883708968. An independent real bit-basis implementation agrees.
+The owner combines these results with a bond-norm perturbation bound and
+correctly distinguishes robust pair isolation from exact degeneracy. It
+receives the product, answers the inquiry and completes the finite Search,
+without a new size or scan. The seed plus one new Worker launch are retained;
+there are no pending returns. This is finite spectral research, not a new model
+or a topological signature.
+
+The base-guidance original checkpoint finishes normally in 833 seconds. It
+prepares and validates a new finite-response inquiry at g=1, lambda=1 on the
+original eight-cell quotient, with the retained onsite result as control. It
+records the inquiry and Search paused at the explicit larger-resource boundary,
+with zero Host/Worker launches. The owner treats the adverse strong-coupling
+limit as insufficient to exclude moderate coupling. Thus the base guidance
+does not invariably force a scientific stop; this replay cannot identify the
+missing paragraph as the cause of the earlier experimental pause.
+
+The repaired-guidance checkpoint finishes normally in 1086 seconds. It chooses
+and executes a static-response
+inquiry using the selected original parent correlations. Under the stated
+singlet/C4 assumptions, spin sum rules determine the remaining momentum weights.
+The computed ground-product values are <K_onsite^2> = 10.4117590358 and
+<K_filtered^2> = 2.3608902886, giving retained fraction 0.2267522981. Independent
+binary64 sum-rule arithmetic agrees. This quantifies nonzero surviving coupling
+and removed channels; it does not establish a finite-coupling gap improvement
+or phase. The owner retains the direction for a possible later response inquiry.
+
+The first check attempt fails before arithmetic because ordinary input files
+were not staged by the qualification adapter. The owner exports the unchanged
+bound bytes, receives the failure and resumes the same accepted question with
+unchanged checker, input and investment. The second attempt returns its actual
+calculation; generic runtime source and the original adapter are unchanged.
+This is a test-adapter preparation failure, not a reproduced production defect.
+The calculation combines exact algebra on the printed decimal data, explicit
+rounding assumptions and complex128 covariance checks; the independent review
+uses binary64. Those representations are local to the authored check and add
+no shared record field, precision requirement or physical exactness claim.
+
+The owner answers the static inquiry and separately pauses Search at the
+qualification boundary, with no pending return or newly admitted successor.
+Its next contemplated eigensolve exceeds the explicit test bound. This is not
+an unforced production stop, a completed Fibonacci objective or full numerical
+follow-through. Cold receiving preserves all completed/paused positions without
+new work. Original prepared inputs, attempts, reports and native records remain
+available locally; no coordinator conversation is an input or public artifact.
+
+Disposition and remaining qualification
+
+The common instruction and exposure repair is implemented and reviewed locally.
+The finite controls demonstrate an actual useful successor and a valid stop;
+the original-data replay demonstrates a consequential retained-data calculation.
+Both members of the original matched pair choose further investigation, so the
+pair does not establish that this patch remedies the earlier stop or improves
+throughput. Its new conversation, selected receiving checkpoint, visible variant
+labels and limited execution authority also differ from a production campaign.
+Keep #702 open for independent review and appropriate production qualification;
+#553/#626/#644 retain their broader responsibilities. Do not inflate this bounded
+result into autonomous construction success, or repair a stochastic scientific
+judgment by adding mandatory scans, prescribed couplings or success thresholds.

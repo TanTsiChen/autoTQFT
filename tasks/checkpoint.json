@@ -1,8 +1,9 @@
 {
   "schema": "checkpoint@v0",
-  "task": "fullchain-theory-receiving-648",
-  "base_commit": "74dce9789cf19f780d8b328ebf227ba50886978a",
+  "task": "F-OWNER-EXPLORATION-702-20261113",
+  "base_commit": "97af465f0df901805c61dbb9cd2b585a2fc7f091",
   "done": [
+    "Complete the bounded #702 common-owner exploration instruction and exposure repair, with scoped deterministic/native qualification. See docs/reports/fullchain-owner-exploration-2026-11-13.txt; no solver, investment or existing experimental task changes. Broader production qualification remains open.",
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
     "Completed T-RANK26-PHYSICS-CERT-20261110: original-coordinate bosonic/fermionic encoded computation and readout certificate, portable package and cold finite replay. Evidence: docs/reports/rank26-physical-capability-certificate-2026-11-10.md.",
@@ -50,6 +51,7 @@
     "Reproduced PR687 legacy read-only closure regression on actual parent-created catalogues; repaired missing-index traversal without database writes or unrelated body decoding. 46 affected tests and before/after scaling controls pass; current-head review and publication follow."
   ],
   "remaining": [
+    "Issue #702: independent review of the coherent owner-guidance change and production qualification of scientific decisions. The bounded matched pair does not establish causal autonomy or throughput improvement; preserve frozen experiments and do not prescribe a coupling, scan or positive outcome.",
     "PR #692: receive independent review of the foreground-ownership correction before merge. Git/PR state records final publication. Keep #519 open for shared-platform containment and arbitrary detached descendants; preserve original scientific jobs and archives.",
     "Braid-capability follow-ups are distinct from the completed module and physical-certificate units: independent scientific review and research-host adoption. General classification, efficient compilation and microscopic preparation/readout controls are not established by the declared encoded criterion.",
     "#682/#683/#684: publish the qualified receiving repair stacked on #679 and receive independent review before ordered integration. #685 belongs to numerical archive receiving; #686 belongs to shared DSH transport. Preserve the user pause and actual source/role/inquiry checks.",
@@ -67,11 +69,11 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Repair the reproduced exact inverse-map and observation-coordinate discrimination defects in PR #669 under #697.",
-    "expected_value": "Keep identical theoretical predictions non-distinguishing through actual comparison, saved assessment and proposer feedback without changing numerical precision or physical criteria.",
-    "ending_condition": "The new controls fail before and pass after the narrow consumer repair; qualified public/cold/native receiving, focused validation and independent review cover the final publication head.",
-    "disposition": "Current-main74dce9789 composition passes all227 selected tests without skips and the full-chain gate. Both public defects reproduce before repair. Two actual gpt-6-astra/max comparison-feedback controls on unchanged implementationd13f76019 deliver and cold-reopen with non-discrimination and bounded completion. Publish the coherent integrated head through the native common hook; independent repair review and648 scientific acceptance remain open. No active experiment changed.",
-    "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
+    "selected_unit": "Qualify exploratory investment under mechanism uncertainty in the external owner under #702.",
+    "expected_value": "Keep thin scientific tasks while exposing common research judgment at the actual owner entry; distinguish informative exploration from realization claims and preserve justified stopping.",
+    "ending_condition": "The shared owner instruction and summaries are reviewed; exposure, authority/blind-role boundaries and affected gates pass; isolated actual owner decisions are inspected with explicit qualification limits.",
+    "disposition": "Common owner instruction and summaries repaired under #702. All 36 focused tests and 201 overlapping common/full-chain gate checks pass. Four isolated native owners completed: finite successor, valid stop, and base/repaired original-data receiving. Both variants choose further work; causal improvement and production numerical follow-through remain unqualified. All original returns received and cold state preserved; existing experiments unchanged.",
+    "boundary": "Full-chain owner guidance only; no prescribed coupling, parameter scan, numerical threshold, autonomous retry, new investment authority, or frozen experimental mutation.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",

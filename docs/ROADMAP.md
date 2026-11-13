@@ -1512,6 +1512,14 @@ and re-entry, then qualify useful scientific decisions in production. The
 [isolated owner control](reports/fullchain-owner-continuation-2026-11-12.txt)
 establishes one bounded follow-through, without changing frozen experiments or
 requiring a successor after every inquiry.
+[#702](https://github.com/TanTsiChen/autoTQFT/issues/702) narrows the next owner
+qualification to exploratory investment under mechanism uncertainty. The common
+owner guidance now distinguishes grounds for an informative test from a claim
+of realization and preserves justified stopping. The
+[bounded receiving controls](reports/fullchain-owner-exploration-2026-11-13.txt)
+do not establish improved production yield. Assess actual scientific decisions
+and their consequences without prescribing a mechanism, parameter scan or
+positive outcome; keep existing independent experiments frozen.
 [#678](https://github.com/TanTsiChen/autoTQFT/issues/678) connects task-local
 conversations, shared scientific records and purpose-specific cross-task
 handoffs. First qualify original ordinary-file product receiving and selected

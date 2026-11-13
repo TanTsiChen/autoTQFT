@@ -161,6 +161,20 @@ provenance. This adds no solver-control API or automatic escalation policy.
 
 ### Research assignments and coordination
 
+The external research owner distinguishes grounds for investing in a question
+from evidence for claiming a realization. A physically motivated candidate and
+a feasible test that can change the assessment or next construction decision
+can warrant exploration before its mechanism is controlled or a positive
+numerical signature exists. Interpret an adverse limit or geometry check at its
+demonstrated scope. Neither uncertainty alone nor spare resources decides
+whether to continue. Analysis, numerical investigation, literature review,
+construction revision and a justified stop remain research choices; stopping
+does not require a family-wide no-go proof. The common
+`research_scope.OwnerInput.prompt()` supplies this guidance at owner launch and
+re-entry, with or without an explicitly continuing Search. Keep model-specific
+instructions in the selected task. This does not grant work, prescribe a scan,
+or change the evidence needed to claim a phase or mechanism.
+
 The task author distinguishes the authorized target and explicit physical
 restrictions from an initial division of work. An initial local-moment,
 conserved-matter or other construction direction is revisable before it is

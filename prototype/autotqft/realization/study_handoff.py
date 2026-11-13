@@ -1027,6 +1027,27 @@ means to answer a selected question, not default progress criteria.
 """
 
 
+TQFT_COMPARISON_GUIDANCE = """Use an explicitly selected original theory report and preserve its subject.
+The unitary bosonic branch supplies full S, twists/spin residues and conditional
+surface and entropy predictions. A unitary fermionic anyon branch can supply
+normalized fermion-orbit S, squared twists/spins modulo one half and conditional
+vacuum-disk TEE without selecting a spin extension. Orbit count is not spin-sector
+GSD. A separately supplied selected spin refinement reports genus-one sectors,
+even/odd dimensions, source-to-target S/T maps and their original bases. Read
+each block status: evaluated does not mean all maps are available. Keep raw
+splitting coordinates; do not replace spin maps with extension S, parent S/T²,
+a Euclidean-unitarity assumption or a fitted basis. Use independent physical
+justification for any proposed label, cycle, spin/parity or framing correspondence.
+Central charge modulo eight is distinct from an absolute lift. Conditional disk
+TEE is distinct from arbitrary region entropy; topological state-space dimensions
+are not exact finite-lattice degeneracy. Keep missing numerical evidence,
+mathematically undetermined quantities and unavailable software distinguishable.
+Read retained predictions without repeating category proofs or selecting a
+replacement theory. Optional comparison helpers only compare already extracted
+quantities; they do not estimate observables or establish a physical phase.
+"""
+
+
 COMPARISON_BRIEF = ("""# Compare a frozen finite numerical study with its proposed target
 
 Read the complete category and its separately supplied physical interpretation,
@@ -1051,6 +1072,7 @@ heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
 estimates; accurate eigenstates are a separate requirement for state observables.
 Preserve every size and competing prefix. """
     + COMPARISON_INQUIRY_GUIDANCE
+    + TQFT_COMPARISON_GUIDANCE
     + """Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
 Freeze a candidate summary naming the hypothesis and its physical/finite-size

@@ -1,5 +1,6 @@
 /** Profile drift: the accounted surface refuses to call a run `completed` when the installed bundle or the tool roster differs from what the checkout and the program manifests declare. */
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -49,6 +50,16 @@ describe('profile drift', () => {
     program.verbs[0].parameters = { type: 'object', properties: { result: { enum: ['unresolved'] } } }
     expect(() => checkParameterSchemas([program])).toThrow(/type/)
     program.verbs[0].parameters = { type: 'object', properties: { result: { type: 'string', enum: ['unresolved'] } } }
+    expect(() => checkParameterSchemas([program])).not.toThrow()
+  })
+  it('compiles the real comparison verb schemas before model allocation', () => {
+    const raw = execFileSync(process.env.AUTOTQFT_PYTHON ?? 'python3', ['-B', '-c',
+      'import json\nfrom autotqft.realization import comparison_program as owner\n' +
+      'print(json.dumps({"verbs": [{"parameters": value.parameters} for value in vars(owner).values() if hasattr(value, "parameters")]}))'], {
+      cwd: REPO, env: { ...process.env, PYTHONPATH: join(REPO, 'prototype') }, encoding: 'utf8',
+    })
+    const program = JSON.parse(raw)
+    expect(program.verbs.length).toBeGreaterThan(0)
     expect(() => checkParameterSchemas([program])).not.toThrow()
   })
   it('is null when the installed patch and the roster match the checkout and the manifests', () => {

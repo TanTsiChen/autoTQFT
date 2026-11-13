@@ -470,3 +470,39 @@ not independent approval or new microscopic evidence. The earlier real-model
 receiving runs were not repeated; their original source scope remains as stated
 above. The repaired publication head still requires independent review. #697
 integration and broader #648 scientific receiving remain open.
+
+Native test-selection repair (2026-11-12; #700)
+
+The independent review of 7d1d79ef5 found a test-environment regression, not
+another production comparison defect. An earlier insertion placed the two
+pure-Python arithmetic controls immediately after the native skip decorator.
+It consequently guarded the arithmetic class instead of QualificationReceivingTest.
+Configured-Julia runs concealed this error: without Julia, the arithmetic tests
+were skipped and native setup failed rather than skipping.
+
+The correction restores the existing decorator to the native class. A small
+isolated subprocess regression removes both native-runtime environment settings
+and runs the actual arithmetic, prediction-view and one native receiving test.
+It checks execution and skip outcomes, not decorator source spelling. This
+regression fails before the correction and passes afterward, including when the
+outer suite has a configured native runtime. The PR's other added test classes
+and adjacent comparison/handoff selection show no analogous misplaced guard.
+No production algorithm, schema, mathematical predicate, execution configuration
+or optional-dependency policy changes.
+
+Validation and self-review:
+
+- Without Julia, the complete qualification module runs 37 tests: nine pass and
+  its 28 native cases skip, in 3.649 seconds.
+- With configured Julia, qualification, fermion comparison and study handoff run
+  165 tests in 303.501 seconds: 163 pass and two optional TeNPy controls skip.
+  All native qualification cases execute, including original-proof retention,
+  public comparison, cold feedback, and the earlier #697 adverse controls.
+- The same three-module selection without Julia runs 165 tests in 44.656 seconds:
+  135 pass, 28 native cases skip, and the same two optional TeNPy controls skip.
+  Thus the correction does not hide the ordinary Python consumer checks.
+
+These are implementation-side regression and consumer checks. No new live-agent
+study, cluster campaign, full release gate or physical qualification is claimed.
+The test-only publication still needs independent review; #700 integration and
+the broader #648 acceptance remain separate and open.

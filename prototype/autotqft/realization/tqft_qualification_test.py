@@ -10,6 +10,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -173,8 +174,6 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                     {**request, 'observation_path': ['values', position]})
 
 
-@unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
-                     'native runtime not configured')
 class ComparisonArithmeticTest(unittest.TestCase):
     def test_circular_discrepancy_matches_independent_nearest_lift_arithmetic(self):
         from fractions import Fraction
@@ -285,6 +284,33 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                     assessment_facts(args, session)
 
 
+class RuntimeSelectionTest(unittest.TestCase):
+    def test_missing_native_runtime_runs_python_controls_and_skips_native_receiving(self):
+        environment = {key: value for key, value in os.environ.items()
+                       if key not in {'JULIA_BIN', 'JULIA_VERIFY_PROJECT'}}
+        probe = '''
+import json
+import unittest
+from autotqft.realization import tqft_qualification_test as tests
+
+suite = unittest.defaultTestLoader.loadTestsFromNames([
+    'ComparisonArithmeticTest', 'PredictionViewAssessmentTest',
+    'QualificationReceivingTest.test_explicit_operation_and_original_proofs_stay_read_only',
+], tests)
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+print(json.dumps({'successful': result.wasSuccessful(), 'run': result.testsRun,
+                  'skipped': [test.id() for test, reason in result.skipped]}))
+'''
+        completed = subprocess.run([sys.executable, '-B', '-c', probe], env=environment,
+            cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(json.loads(completed.stdout), {'successful': True, 'run': 4,
+            'skipped': ['autotqft.realization.tqft_qualification_test.QualificationReceivingTest.'
+                        'test_explicit_operation_and_original_proofs_stay_read_only']}, completed.stderr)
+
+
+@unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
+                     'native runtime not configured')
 class QualificationReceivingTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

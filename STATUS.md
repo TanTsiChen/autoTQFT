@@ -158,14 +158,19 @@ A later independent review exposed another join defect: a value without a
 coordinate conflict could be taken from an incompatible joint prediction and
 attached to a competing partial view. The current repair admits only whole
 compatible original records to the common view; it adds no correspondence
-search or classifier. The 164-test qualification/comparison/handoff selection
-passes 162 tests, with two optional TeNPy controls skipped. It includes the new
+search or classifier. The 165-test qualification/comparison/handoff selection
+passes 163 tests, with two optional TeNPy controls skipped. It includes the new
 public sVec refusal, normal non-discriminating delivery, cold reopening and
 feedback, plus 255 original-view-set controls. A separate bounded check covers
 2,951 three-coordinate record sets without synthesizing unsupported views.
 The two earlier actual comparison-to-feedback controls remain receiving evidence
 for their stated producing revisions, not new model runs on this repair.
-Independent review of the repaired head remains pending. Numerical diagnostics,
+Independent review found no further production defect but exposed a misplaced
+native-runtime test guard (#700). The guard is restored to the native class;
+an isolated no-Julia regression keeps the arithmetic controls runnable. The
+same full selection without Julia passes 135 tests and skips only the 28 native
+and two optional TeNPy controls. Independent review of this test-only correction
+remains pending. Numerical diagnostics,
 tolerances and physical criteria are unchanged. #648 acceptance, a microscopic phase,
 genuine-multiplicity modular-extension E2E and full release remain separate.
 

@@ -1169,6 +1169,11 @@ the objective to comparison, outside blind NUM. Common operating guidance does
 not carry a campaign target. This input adapter adds no permission, scientific
 verdict or mutable current-target registry; changing the owner's current task
 does not rebind pending originals. See the [operator entry](INSTALL_AND_OPERATE.md#external-investment-control).
+For explicitly continuing assignments, the same launch/re-entry prompt can
+include a compact view of an existing Search alongside that selected objective.
+It references pending original returns without importing report/history contents.
+The adapter neither creates a Search nor selects, accepts or dispatches work;
+scientific follow-through and scoped stopping remain owner decisions.
 
 `realization.study_handoff` owns complete invocation recovery and cross-domain
 joins; independent scientific product reading does not require those archives.

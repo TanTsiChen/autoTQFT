@@ -37,6 +37,22 @@ scoped to this inquiry; it does not close its candidate family or the whole Sear
 Delivery alone neither closes an inquiry nor authorizes further work. Do not
 read all peer progress or all catalogue records as a routine prerequisite.
 '''
+CONTINUING_GUIDANCE = '''This explicitly selected Search belongs to the continuing assignment above.
+An inquiry returning, or all current inquiries being answered, leaves the owner
+to assess that assignment; it does not establish that the research objective is
+finished. Receive relevant original evidence, then decide whether to continue
+an accepted inquiry, accept a useful new question, wait, pause or complete the
+Search. Use existing delegated authority and Program/Search operations. No
+successor, parameter scan, larger size or additional computation is mandatory.
+A scientific reason to stop one point or mechanism need not apply to the whole
+assignment; conversely, an unmet target alone does not justify more investment.
+Record the scope and reason of the decision, including a justified overall stop.
+The position below is a launch/re-entry snapshot, not new authority. Read the
+current position before committing a decision and inspect only relevant original
+returns. Respect explicit pause, completion, allocation and investment limits.
+Temporary original-only recovery does not select a narrower scientific objective
+or authorize new work; further decisions require the existing owner's delegation.
+'''
 
 
 def _selected(path):
@@ -68,7 +84,7 @@ class OwnerInput:
     def reference(self):
         return {'file': str(self.manifest.path), **materials.binding(self.manifest.raw)}
 
-    def prompt(self):
+    def prompt(self, *, search=None):
         """The same assembly serves cold launch and same-selection re-entry."""
         sources = {'scope': str(self.scope.path),
                    'target_context': {name: str(value.path) for name, (_, value) in self.target.items()},
@@ -76,8 +92,22 @@ class OwnerInput:
         if self.handoffs:
             sources['research_handoffs'] = [
                 {'purpose': purpose, 'catalogue': str(value.path)} for purpose, value in self.handoffs]
-        return (OPERATING_GUIDANCE + '\nSelected scientific task:\n' + self.scope.raw.decode('utf-8')
-                + '\n\nSelected original files (context, not extra authority):\n' + json_text(sources))
+        prompt = (OPERATING_GUIDANCE + '\nSelected scientific task:\n' + self.scope.raw.decode('utf-8')
+                  + '\n\nSelected original files (context, not extra authority):\n' + json_text(sources))
+        if search is not None:
+            # Use the existing position, without importing reports, peer history
+            # or catalogue contents into every owner launch. Reading never adopts
+            # a Program, selects an inquiry or changes its investment.
+            position = search.status()
+            current = {'program_root': str(search.program.root),
+                       **{key: position[key] for key in
+                          ('revision', 'status', 'disposition', 'reason', 'review_at', 'ready')},
+                       'returns': [{'request': item['request'], 'return': item['return'],
+                                    'status': item['outcome'].get('status')}
+                                   for item in position['returns']]}
+            prompt += ('\n\n' + CONTINUING_GUIDANCE + '\nCurrent continuing-search position:\n'
+                       + json_text(current))
+        return prompt
 
     def comparison_guidance(self):
         # Inline the checked task: ordinary comparison can have a different,
@@ -200,6 +230,7 @@ def main():
                                  help='Receive selected research records for this task, without native history.')
     prompt = commands.add_parser('prompt')
     prompt.add_argument('--task', required=True)
+    prompt.add_argument('--search-root', help='Include an existing Program/Search position on launch or re-entry.')
     args = parser.parse_args()
     if args.operation == 'prepare':
         prepared = prepare(args.output, brief=args.brief, lattice_task=args.lattice_task,
@@ -207,7 +238,12 @@ def main():
                                                                for purpose, snapshot in args.handoff])
         print(json_text({'task': str(prepared.root), **materials.binding(prepared.manifest.raw)}), end='')
     else:
-        print(read(args.task).prompt(), end='')
+        search = None
+        if args.search_root:
+            from autotqft.realization.research_investment import Program
+            from autotqft.realization.research_search import Search
+            search = Search(Program(args.search_root))
+        print(read(args.task).prompt(search=search), end='')
 
 
 if __name__ == '__main__':

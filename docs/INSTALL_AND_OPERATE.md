@@ -4059,6 +4059,8 @@ owner_input = research_scope.prepare(
 owner_prompt = research_scope.read(owner_input.root).prompt()
 # Pass owner_prompt to the configured native owner's existing launch/resume
 # entry. Keep account, runtime and process ownership in that local launcher.
+# For an explicitly continuing assignment with an existing Search, use
+# .prompt(search=search) at both entries, as described below.
 
 request = program.request(
     "numerical-episode", prepared_episode,
@@ -4444,6 +4446,9 @@ semantics do not depend on a particular model or deployment.
 from autotqft.realization.research_search import Search
 
 search = Search.create(program)  # Once; use Search(program) on restart.
+owner_prompt = research_scope.read(owner_input.root).prompt(search=search)
+# Supply this assembly to the existing owner launch/resume entry. Reassemble
+# on re-entry so the original objective and current position are both present.
 position = search.status()
 # request_id is an original already accepted using Program.accept(...).
 position = search.advance(host_for, decision={
@@ -4452,6 +4457,25 @@ position = search.advance(host_for, decision={
     "reason": "Investigate the accepted mechanism's unresolved finite premise.",
 })
 ```
+
+The prompt includes the original selected task and a compact current Search
+position: status, disposition, revision, decision reason, review time, ready
+requests and pending return tokens/statuses. It does not inline completed-entry
+history, scientific reports, peer progress or catalogue contents. Read relevant
+original evidence when making a decision, and reread the position before
+committing it. This snapshot is context, not a second current-state store.
+The equivalent CLI is `python -m autotqft.realization.research_scope prompt
+--task "$owner_input_dir" --search-root "$control_dir"`; the Search must already
+exist. Omitting `--search-root` preserves ordinary task preparation.
+
+Completing an inquiry, or receiving all current inquiries, does not by itself
+finish a continuing assignment. The owner decides whether useful work remains
+within its delegation, or whether to wait, pause or explicitly complete the
+Search, recording the scope and reason. A successor, parameter scan or larger
+system is never mandatory. Temporary original-only recovery preserves the
+scientific objective but grants no new work. Explicit pauses, completed Searches,
+allocation limits and withdrawn investment remain binding. This prompt assembly
+does not restart an exited owner; the existing launcher owns operational re-entry.
 
 `host_for(request_id)` supplies the existing trusted Host configuration for that
 original. `advance` commits the decision before entering Program/Host and runs

@@ -560,8 +560,13 @@ zero-start closure. A fresh three-role native E2E preserves numerical evidence,
 withdrawn receiving, renewal and completed feedback without repeated numerical
 work. Four independent repaired-head reviews found no actionable issues; the
 reviewed runtime and tests remain unchanged when receiving main after PR #658.
-Useful production adoption is separate; no frozen research,
-numerical method, PBS policy or native model supervisor changes.
+The [owner continuation qualification](docs/reports/fullchain-owner-continuation-2026-11-12.txt)
+adds the existing Search position to shared task launch/re-entry. An isolated
+real owner receives an answered finite inquiry, accepts and executes a new one,
+then records inquiry closure and justified overall completion separately.
+Subordinate computation uses scripted Worker transport; no new search yield or
+long-running production adoption is claimed. Those remain under #553. Frozen
+research, numerical methods, PBS policy and native process supervision are unchanged.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and

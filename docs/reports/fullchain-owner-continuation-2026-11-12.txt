@@ -1,0 +1,92 @@
+Continuing owner objective and receiving position -- 2026-11-12
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/553
+Base: 74dce9789cf19f780d8b328ebf227ba50886978a
+
+Problem and scope
+
+An individual inquiry returning or being answered is different from completing
+the continuing scientific assignment. Operational recovery can present a narrow
+receiving task without keeping the original assignment and current decision
+position together. The recent experimental audit supports this adoption problem;
+it does not establish that Search falsely marked those experiments complete.
+The inspected frozen campaigns used Program directly, and their individual
+scientific stopping decisions must still be assessed on their own evidence.
+
+This increment adds an optional existing Search to OwnerInput.prompt and the
+equivalent research_scope prompt CLI (--search-root). Initial launch and cold
+re-entry assemble the same prepared scientific objective with the current
+Search position. The prompt distinguishes an inquiry disposition from a decision
+about the continuing assignment. Useful further inquiry and justified overall
+stopping are both possible; neither a successor nor a parameter scan is forced.
+
+The view contains status/disposition, revision, reason, review time, ready request
+IDs and pending return tokens/statuses. It excludes full outcomes, completed
+entry history, scientific reports and catalogue contents. This is a projection
+of existing state, with no new database, scientific policy field or authority.
+Prompt assembly does not create/adopt a Search, select a request, renew investment,
+restart a process or grant new calculations. Ordinary prompt calls without a
+Search and the comparison/blind-numerical boundary keep their existing behavior.
+Explicit pause, completion, allocation and investment limits remain binding.
+Existing owner launchers must explicitly use this assembly for continuing work.
+
+Validation
+
+The 36 focused research_scope/research_search tests pass. Composed controls use
+the public prompt CLI and actual Program -> Host -> Worker receiving to cover:
+
+* The original objective remains present when an individual inquiry is answered.
+* Receiving every existing return leaves an active empty Search decision due.
+* A separately accepted successor is selected and actually enters a distinct
+  original; building the prompt itself neither launches work nor changes state.
+* Pause, wait and complete remain visible without being reactivated.
+* An ordinary Program is not silently adopted as a Search by prompt preparation.
+* Existing scope freezing, original re-entry and target-blind role tests pass.
+
+The common/full-chain development gate passes, including the focused modules.
+Its unittest selections report 213 tests; counts overlap with the 36 above.
+These are bounded development checks, not full numerical or theory campaigns.
+
+An isolated native-owner qualification uses a fresh workspace, the frozen base
+plus the changed research_scope module, gpt-6-astra at max effort, standard
+service and fast mode off. It starts with an already answered finite square
+inquiry and a still-open continuing objective. No existing experimental thread,
+scientific prompt, source checkout or job is changed.
+
+The selected objective asks whether an isolated two-singlet low-energy sector
+can be robust in a four-spin-1/2 Heisenberg exchange network, or instead requires
+fine tuning. The seed is the unmodified nearest-neighbor square at J=1, computed
+in the complete 16-dimensional Hilbert space. The owner is not given a required
+successor mechanism or parameter point. Small local finite checks are delegated;
+cluster work, source edits and interaction with other campaigns are excluded.
+
+The owner reads the retained initial result, distinguishes its answered question
+from the broader objective, and authors a new spin-resolved spectral inquiry.
+It accepts, selects and executes that inquiry through Program/Search/Host,
+receiving actual finite calculations through the original Worker product reader.
+The additional exchange cases and the analytic robustness argument are the
+owner's choices; they are not a prescribed scan or a scientific policy.
+
+The owner then receives the new product and closes that inquiry as answered.
+It separately commits Search completion with a scientific sufficiency reason:
+the finite existence question is answered by an analytic open-neighborhood gap
+bound and numerical controls, while exact singlet degeneracy needs additional
+bond relations. This is not a claim about topology. The native invocation exits
+normally after 527 seconds. Final inspection finds two answered inquiries, two
+distinct original Worker launches (seed plus owner-selected successor), no pending
+returns and search_complete. Cold prompt assembly preserves that terminal position
+without changing it or starting work. The original native input/events, finite
+products, decision/report files and acceptance observation are retained locally.
+
+The owner uses real inference. The subordinate check adapter runs the owner's
+Python calculation and retains its actual output through Worker; it is scripted
+transport, not another inference-based researcher or an independent scientific
+reviewer. Initial local adapter setup errors were corrected before native owner
+launch; they are not product-regression evidence.
+
+Qualification boundary
+
+This is a bounded owner-follow-through control. It does not show that a Fibonacci
+construction search will succeed, measure a production throughput improvement,
+or causally attribute earlier experimental stops to one prompt. It does not
+qualify quota handoff or all long-running launcher configurations. Issue #553
+retains production adoption and scientific follow-through responsibilities.

@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "F-OWNER-EXPLORATION-702-20261113",
-  "base_commit": "97af465f0df901805c61dbb9cd2b585a2fc7f091",
+  "task": "fullchain-external-investment-626",
+  "base_commit": "c0044dc70c13bac709d7b08d3be4c257ca85c867",
   "done": [
     "Complete the bounded #702 common-owner exploration instruction and exposure repair, with scoped deterministic/native qualification. See docs/reports/fullchain-owner-exploration-2026-11-13.txt; no solver, investment or existing experimental task changes. Broader production qualification remains open.",
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
@@ -69,11 +69,11 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Qualify exploratory investment under mechanism uncertainty in the external owner under #702.",
-    "expected_value": "Keep thin scientific tasks while exposing common research judgment at the actual owner entry; distinguish informative exploration from realization claims and preserve justified stopping.",
-    "ending_condition": "The shared owner instruction and summaries are reviewed; exposure, authority/blind-role boundaries and affected gates pass; isolated actual owner decisions are inspected with explicit qualification limits.",
-    "disposition": "Common owner instruction and summaries repaired under #702. All 36 focused tests and 201 overlapping common/full-chain gate checks pass. Four isolated native owners completed: finite successor, valid stop, and base/repaired original-data receiving. Both variants choose further work; causal improvement and production numerical follow-through remain unqualified. All original returns received and cold state preserved; existing experiments unchanged.",
-    "boundary": "Full-chain owner guidance only; no prescribed coupling, parameter scan, numerical threshold, autonomous retry, new investment authority, or frozen experimental mutation.",
+    "selected_unit": "Receive PR #649 on current main without changing its reviewed recovery implementation.",
+    "expected_value": "Expose existing explicit Host allocation and inference retry through protected dispatch before the fresh discovery experiment.",
+    "ending_condition": "Review the current-main integration, pass affected/native controls and publication checks, and receive the exact reviewed commit; useful scientific adoption remains separate.",
+    "disposition": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626.",
+    "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",
@@ -358,6 +358,15 @@
       "actual_receiving": "Two disclosed algebra controls: 2 spin-map comparisons and 5 observation-coordinate comparisons, followed by real proposer feedback and cold reopening. Both retain non-discrimination and close only the software exercise.",
       "boundary": "Measured binary64 data and physical criteria remain unchanged; no theory producer or solver changes, no scientific intervention.",
       "integration_validation": "227 affected tests without skips, full-chain gate, main-prefix ledger replay and exact comparison/handoff source identity checks pass."
+    },
+    "fullchain_controlled_deployment_626": {
+      "task": "fullchain-external-investment-626",
+      "selected_unit": "Receive PR #649 on current main without changing its reviewed recovery implementation.",
+      "expected_value": "Use the existing owner-selected allocation and retry controls through protected Program dispatch without losing original receiving.",
+      "boundary": "Program forwards existing options; Host owns allocation, retry and closure. Preserve per-original publication ordering, notification identity and closed-original receiving. No scientific method, auth or live-study source change.",
+      "ending_condition": "Combined affected and native controls plus common/full-chain gates pass; publish integrated head for independent review.",
+      "next_decision": "Complete integration review and publication, then use the qualified source for fresh isolated inquiries.",
+      "validation": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626."
     }
   }
 }

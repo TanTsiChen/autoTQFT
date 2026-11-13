@@ -1,0 +1,211 @@
+Controlled deployment of the existing investment entry
+Date: 2026-11-04
+Integration update: 2026-11-13
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/626
+Base: 5ed93f5ed07c20dc738c4c5d709e23ced98093d4
+
+Current receiving (2026-11-13)
+
+The reviewed delivery fe98ea08e is integrated with published main c0044dc70,
+including #669, #701 and #704. Its implementation and affected test files are
+byte-identical to the independently reviewed head. Source merging introduces
+no manual conflict resolution. The two coordination conflicts preserve both
+histories: the ledger retains its first-parent bytes and appends the missing
+main events through the existing writer; the checkpoint retains both scopes.
+
+All 228 affected Program, receiving, Search, owner-scope and handoff tests pass.
+Four installed-native investment controls pass in 137.104 seconds. The
+full-chain gate passes 206 checks with overlapping coverage. The initial native
+invocation lacked the required runtime environment and failed before entry;
+the qualified rerun uses the configured Python and work root. The earlier
+TypeScript build remains applicable because its implementation is unchanged.
+Final common publication checks run on the exact commit through the native hook.
+
+Two independent reviews qualified fe98ea08e. This additional current-main
+integration was reviewed by the implementation session; it is not another
+independent review. Native role/provider choices are scripted. No live-cluster
+or autonomous scientific outcome is inferred. Useful controlled adoption and
+numerical scientific receiving remain under #626. The fresh experiment can
+use this qualified source after publication receiving; old experiments keep
+their scientific records, source pins and stopped disposition.
+
+Current-main integration (2026-11-11)
+
+The increment is integrated with main 8dd2b33828354768b6bc1a464690d48d02b9c0af,
+including merged PRs #651, #662, #672, #677, #679 and #687. The original implementation's direct
+dispatch has become an ordered original-return boundary. Explicit inference
+retry now passes through that boundary to Host; it does not bypass the lock,
+receive/publish ordering, pending publication recovery or notification identity.
+Both Host entry paths retain closed_original, so retry cannot reopen a terminal
+never-started inquiry. CLI allocation still uses Host's existing history checks.
+The current owner-input selection and ordinary inquiry report/handoff readers
+are preserved. Only coordination records required manual conflict resolution;
+the ledger retains main's prefix and replays branch events through its writer.
+
+New composed controls cover expired Worker and numerical originals closed by
+their owner, cold receiving without duplicate obligations, and explicit retry
+while a completed original still needs publication. The existing ordinary
+episode test double now accepts Host's optional retry keyword and checks that
+its default is false. It does not stand in for the native recovery test.
+
+The native recovery control exhausts six actual DSH invocations with injected
+provider errors, explicitly retries the same original, performs one confined
+calculation, receives external withdrawal, refuses the next calculation and
+delivers the original product. Cold dispatch preserves it. Native contexts,
+manifests and execution are real; provider responses and owner actions in this
+control are scripted. It is not an actual scientific or live-provider campaign.
+
+Validation: all 118 Program/receiving/Search/scope/handoff controls, four native investment
+controls, the TypeScript build and common/full-chain gates pass. Suite selections
+overlap. Local setup initially lacked the required work root and package-manager
+PATH; those failures did not qualify the native route. A first mixed scripted/
+native retry fixture lacked native continuation manifests and was replaced by
+the real native failure/retry control. Source review checked both dispatch
+branches and current publication/closure semantics. This is implementation-side
+review; the integrated head still needs independent review and useful controlled
+adoption. Earlier reviews of 0393d65ed do not qualify this integration. #626 stays
+open, and existing research sources, accounts and jobs remain unchanged. The
+latest native controls pass in 140.773 seconds. Their provider choices remain
+scripted; this is not a new live-provider or scientific-search qualification.
+
+Observed gap
+
+PR #641 is merged and independently reviewed. Its protected Program/Host/File
+boundary does not automatically constrain an outer researcher with shell and
+network access. A read-only inspection of the current full-chain launcher finds
+workspace-write plus network access, a researcher-writable runner and allocation,
+and a direct Host.receive call without a Program investment binding. Instructions
+to execute only the accepted task do not remove those capabilities. This is an
+exposed route, not evidence that a live researcher exploited it. Existing frozen
+studies must not be relabelled as qualified controlled deployments.
+
+Selected unit and plan, before implementation
+
+Use the existing trusted consumption owner -> Program -> Host -> restricted DSH
+research role for the next useful owner-selected inquiry. Do not launch another
+unrestricted shell researcher around that role. The original consumption owner
+still decides questions, scope and adoption; the research role chooses methods
+within that scope. No new controller, scheduler or approval service is needed.
+
+The command-line dispatch currently cannot pass the Host's existing explicit
+time allocation or renew an exhausted inference retry allowance. Local launchers
+already use those options through the Host API. Expose them through Program
+dispatch, preserving cold allocation inheritance and explicit retry semantics.
+No new default deadline, automatic retry renewal or research budget is added.
+
+Before editing production code, add failing controls for deadline inheritance
+through cold CLI re-entry and explicit retry through the same original Host.
+Then qualify the native entry, restricted tool roster, an attempted shell call,
+confined direct-execution attempts, withdrawal and original-result receiving.
+Reuse the existing remote-owner and cold-outage controls where unchanged.
+Publish commands for start, re-entry, withdrawal and authority-outage receiving,
+with exact qualified and unqualified routes. Review the diff and run affected
+tests and required gates before draft publication.
+
+Ending condition and boundary
+
+The unit ends with a usable deployment recipe, scoped runtime evidence, review
+and a draft PR/handoff. Numerical scientific co-review and the original owner's
+useful adoption with measured delivery/decision/entry times remain separate.
+#626 stays open. No live H36/NASS/Fibonacci controller, frozen input, scientific
+job, credential selection or solver is changed; no scientific campaign is run
+to qualify an execution boundary. Trusted owner actions and other programs
+remain outside this selected deployment's guarantee. This mechanism cannot
+decide physical equivalence or whether arbitrary admitted code is useful.
+
+Implementation and scoped self-review
+
+Program.dispatch forwards the existing retry_inference option to either Worker
+receiving or a numerical episode. CLI dispatch also constructs Host with an
+optional --time-allocation JSON file. Both defaults are unchanged. Host retains
+allocation validation/inheritance, original roots, locking, bounded inference
+recovery and result readers. No admission predicate, role tool, numerical method,
+provider/account selection or remote transport implementation changes.
+
+The operation guide now gives the selected owner/role deployment, persistent
+start, original request re-entry, withdrawal and saved-selection outage receiving.
+Program itself needs its database; the outage recipe uses the original Host API
+with the retained binding. A dedicated proposer control exercises that path,
+receives its original notes, refuses calculation offline and reuses the completed
+result when authority returns. No replacement Program or grant is created.
+
+Self-review checked default/explicit recovery, both dispatch branches, cold
+allocation history, pending/terminal investment, unsupported tools, original
+receiving, blind inputs and the deployment's exposed capabilities. No additional
+actionable defect was found. This is implementation-session review, not an
+independent review or numerical scientific co-review.
+
+Validation (CPython 3.12.13, pinned base requirements, macOS arm64; Node 22.23.2)
+
+- Three CLI controls fail on the original implementation because allocation and
+  retry options are absent. The Worker failure fixture was corrected to retain
+  a real Worker context before recording this baseline; its initial missing
+  context was a fixture error, not a production finding.
+- All 23 Program controls pass, including cold deadline inheritance, rejected
+  deadline reset, explicit extension, refusal to extend time through retry,
+  exhausted Worker/NUM retry, original binding/root reuse and the outage recipe.
+- All seven File investment controls pass in 2.660 s. Real confined payloads
+  attempt authority read/write, direct submission, another Host and network
+  access. No bypass succeeds; one original execution and unchanged authority
+  are retained. Local/PBS fixtures preserve original-only receiving.
+- All three native investment controls pass in 31.047 s. The native checker
+  now attempts an unsupported shell call and an authority-file read; both fail,
+  shell is absent from the actual registered roster and no marker is created.
+  Owner withdrawal refuses the second calculation while the original is
+  delivered once. Local and loopback remote outage receiving retain the original
+  command, context and blind NUM boundary.
+- Six selected native composition controls pass in 37.81 s: independent check,
+  comparison, proposer/response continuation, lattice authoring and refusal of
+  a drifted profile with an extra shell tool. The other 78 cases were not selected;
+  they are not optional passing skips or a full composition qualification.
+- TypeScript build passes. The full-chain gate passes 103 tests, including the
+  23 Program controls above; these overlapping counts must not be added as
+  independent evidence. The ordinary development gate, source inventory, privacy
+  scan, append-only ledger validation and diff checks also pass. The push hook
+  repeats the required ordinary gate on the published commit.
+
+The native processes and confined calculations are real; inference choices and
+mathematical fixtures are scripted. The additional remote check is loopback, not
+a new real PBS qualification. Reuse #641's unchanged remote implementation
+evidence and retain its disclosed PBS inventory/optional-environment limits.
+This unit proves neither improved scientific yield nor exhaustive security of
+arbitrary hosts, operating systems, plugins or operator-written recovery code.
+
+Receiving and next decision
+
+The original consumption owner can select a useful new inquiry after review,
+prepare the frozen source/runtime and use the documented Program/Host/DSH entry.
+Keep any unrestricted outer researcher out of this claimed deployment. Record
+request/material delivery, owner decision, association, actual Host/C start and
+human intervention separately. Numerical co-review checks that the accepted
+scope and exposed tools preserve method autonomy and blindness. Neither that
+scientific decision nor actual adoption is replaced by these controls. Existing
+H36/NASS/Fibonacci studies remain with their original owners; #626 stays open.
+
+Integration receiving (2026-11-12)
+
+The proposed delivery is integrated over published main 09dd1e44 and the
+reviewed #691 selected-evidence repair at cbbfb7f9a. The Program implementation
+merges without a source conflict: the existing retry option still forwards
+through ordered original receiving, and #691 still retains selected decision
+versions before publishing authority. The sole test conflict is resolved by
+keeping both required context-manager imports. Main coordination history is
+preserved; four branch-only task events are replayed through its writer.
+
+All 127 selected Program, receiving, Search, scope, handoff and native-investment
+tests pass without skips. This count includes the four native controls; it is
+not an additional 127 plus four. The TypeScript compiler build passes. An initial
+shell lacked the selected package-manager wrapper; a second invocation exposed
+its version mismatch. Invoking the configured build through the existing pinned
+TypeScript compiler succeeds without changing dependencies or source.
+
+These are implementation-owner integration checks with scripted native role
+choices. Final publication checks, independent integrated-head review and useful
+controlled adoption remain distinct. The proposed #691 prerequisite is not
+described as merged. No active experimental input, runtime, allocation, account,
+physical method or scientific decision was changed by this integration.
+
+Publication receiving update: #691 is now merged at 74dce9789. Integrating that
+published commit changes no implementation or tests from the combined source
+above. The full-chain gate also passes; final native common publication checks
+and independent review of this integrated delivery remain separate.

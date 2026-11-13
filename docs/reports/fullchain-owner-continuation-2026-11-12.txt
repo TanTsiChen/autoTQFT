@@ -90,3 +90,14 @@ construction search will succeed, measure a production throughput improvement,
 or causally attribute earlier experimental stops to one prompt. It does not
 qualify quota handoff or all long-running launcher configurations. Issue #553
 retains production adoption and scientific follow-through responsibilities.
+
+Main integration before merge
+
+Main advanced to 5c8bcedebb3f881090dd57c1cf292d7dba540fb6 after the independent
+reviews. The only conflict was the append-only task ledger. The first-parent
+history is preserved and twelve main-only events are replayed through the
+committed writer; their contents change only in sequence numbers. The owner implementation and
+both affected test modules remain byte-identical to reviewed fae8589fb. The
+integrated common/full-chain gate, ledger validation and diff checks pass.
+The original native qualification remains scoped to its frozen source above;
+it was not rerun or injected into the independent research experiments.

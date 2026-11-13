@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
-from autotqft.realization import lattice_task, research_host, research_investment, research_search
+from autotqft.realization import lattice_task, research_host, research_investment, research_scope, research_search
 from autotqft.realization.proposal_check_program import prepare_check_task
 
 
@@ -78,6 +78,63 @@ class SearchTest(unittest.TestCase):
         self.assertNotEqual(self.calls[0], self.calls[1])
         self.assertEqual(result['status'], 'search_decision_required')
         self.assertEqual(self.program.inspect(first)['status'], 'ended')
+
+    def owner_prompt(self, selected):
+        stream = io.StringIO()
+        with patch.object(sys, 'argv', ['research_scope', 'prompt', '--task', str(selected.root),
+                                       '--search-root', str(self.program.root)]), redirect_stdout(stream):
+            research_scope.main()
+        prompt = stream.getvalue()
+        position = json.loads(prompt.split('\nCurrent continuing-search position:\n', 1)[1])
+        return prompt, position
+
+    def test_owner_reentry_keeps_objective_and_receives_current_search_without_reports(self):
+        brief = self.root/'objective.txt'
+        brief.write_text('Find a useful construction; decide the value of further research from evidence.')
+        selected = research_scope.prepare(self.root/'owner-input', brief=brief)
+        original = self.request('first-premise')
+        self.choose(original)
+        _, before = self.owner_prompt(selected)
+        self.assertEqual(before['ready'], [original])
+        returned = self.search.run(original, self.host)
+        self.program.dispose(self.program.inspect(original)['work'], 'answered',
+                             reason='This bounded premise was checked; the objective is still open.')
+        prompt, current = self.owner_prompt(selected)
+        self.assertIn(brief.read_text(), prompt)
+        self.assertEqual(current['status'], 'search_decision_required')
+        self.assertEqual(current['returns'], [{'request': original,
+            'return': returned['returns'][0]['return'], 'status': 'delivered'}])
+        self.assertNotIn('entries', current)
+        self.assertNotIn('outcome', current['returns'][0])
+        self.assertEqual(self.search.status(), returned)
+        self.assertEqual(len(self.calls), 1)
+
+        # Receiving all existing work still leaves the owner decision open.
+        self.choose(received=[current['returns'][0]['return']])
+        _, received = self.owner_prompt(selected)
+        self.assertEqual(received['returns'], [])
+        self.assertEqual(received['status'], 'search_decision_required')
+        successor = self.request('distinct-next-question')
+        self.choose(successor)
+        _, next_position = self.owner_prompt(selected)
+        self.assertEqual(next_position['ready'], [successor])
+        self.search.advance(lambda request: self.host)
+        self.assertEqual(len(self.calls), 2)
+        self.assertNotEqual(self.calls[0], self.calls[1])
+
+    def test_owner_prompt_preserves_explicit_pause_wait_and_completion(self):
+        brief = self.root/'objective.txt'
+        brief.write_text('A continuing assignment with explicitly controlled investment.')
+        selected = research_scope.prepare(self.root/'owner-input', brief=brief)
+        for disposition in ('paused', 'waiting', 'complete'):
+            with self.subTest(disposition=disposition):
+                options = {'review_at': 10**12} if disposition == 'waiting' else {}
+                state = self.choose(disposition=disposition, **options)
+                _, prompt_position = self.owner_prompt(selected)
+                self.assertEqual(prompt_position['status'], state['status'])
+                self.assertEqual(prompt_position['disposition'], disposition)
+                self.assertEqual(self.search.status(), state)
+                self.assertEqual(self.calls, [])
 
     def test_selection_survives_crash_before_dispatch_and_return_publication_loss(self):
         request = self.request('original')

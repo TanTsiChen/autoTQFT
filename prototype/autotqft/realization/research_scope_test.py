@@ -71,6 +71,19 @@ class OwnerInputTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'one scientific'):
             self.prepare('two-active-inputs', brief=self.brief, lattice_task=target)
 
+    def test_prompt_cannot_silently_adopt_a_program_as_continuing_search(self):
+        selected = self.prepare()
+        program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
+        command = [sys.executable, '-m', 'autotqft.realization.research_scope', 'prompt',
+                   '--task', str(selected.root), '--search-root', str(program.root)]
+        result = subprocess.run(command, capture_output=True, text=True, env=os.environ)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, '')
+        from autotqft.execution import investment
+        with investment.transaction(program.database) as db:
+            self.assertIsNone(db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='continuing_search'").fetchone())
+
     def test_changed_prepared_input_is_not_silently_accepted_on_reentry(self):
         selected = self.prepare()
         expected = materials.binding(selected.manifest.raw)

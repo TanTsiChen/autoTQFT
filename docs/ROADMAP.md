@@ -1506,6 +1506,12 @@ queue controls do not establish actual scientific receiving or throughput.
 [#671](https://github.com/TanTsiChen/autoTQFT/issues/671) separately owns faithful
 scientific scope in shared task preparation/re-entry. Neither repair changes
 within-inquiry numerical autonomy or supplies a scientific continuation rule.
+[#553](https://github.com/TanTsiChen/autoTQFT/issues/553) retains continuing-owner
+adoption: use the shared task/position assembly at explicit continuing launch
+and re-entry, then qualify useful scientific decisions in production. The
+[isolated owner control](reports/fullchain-owner-continuation-2026-11-12.txt)
+establishes one bounded follow-through, without changing frozen experiments or
+requiring a successor after every inquiry.
 [#678](https://github.com/TanTsiChen/autoTQFT/issues/678) connects task-local
 conversations, shared scientific records and purpose-specific cross-task
 handoffs. First qualify original ordinary-file product receiving and selected

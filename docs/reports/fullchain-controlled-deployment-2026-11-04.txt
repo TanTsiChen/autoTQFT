@@ -1,8 +1,33 @@
 Controlled deployment of the existing investment entry
 Date: 2026-11-04
-Integration update: 2026-11-11
+Integration update: 2026-11-13
 Issue: https://github.com/TanTsiChen/autoTQFT/issues/626
 Base: 5ed93f5ed07c20dc738c4c5d709e23ced98093d4
+
+Current receiving (2026-11-13)
+
+The reviewed delivery fe98ea08e is integrated with published main c0044dc70,
+including #669, #701 and #704. Its implementation and affected test files are
+byte-identical to the independently reviewed head. Source merging introduces
+no manual conflict resolution. The two coordination conflicts preserve both
+histories: the ledger retains its first-parent bytes and appends the missing
+main events through the existing writer; the checkpoint retains both scopes.
+
+All 228 affected Program, receiving, Search, owner-scope and handoff tests pass.
+Four installed-native investment controls pass in 137.104 seconds. The
+full-chain gate passes 206 checks with overlapping coverage. The initial native
+invocation lacked the required runtime environment and failed before entry;
+the qualified rerun uses the configured Python and work root. The earlier
+TypeScript build remains applicable because its implementation is unchanged.
+Final common publication checks run on the exact commit through the native hook.
+
+Two independent reviews qualified fe98ea08e. This additional current-main
+integration was reviewed by the implementation session; it is not another
+independent review. Native role/provider choices are scripted. No live-cluster
+or autonomous scientific outcome is inferred. Useful controlled adoption and
+numerical scientific receiving remain under #626. The fresh experiment can
+use this qualified source after publication receiving; old experiments keep
+their scientific records, source pins and stopped disposition.
 
 Current-main integration (2026-11-11)
 

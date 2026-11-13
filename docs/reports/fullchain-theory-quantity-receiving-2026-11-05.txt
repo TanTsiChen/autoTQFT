@@ -1,0 +1,508 @@
+Original theory quantities in full-chain receiving
+2026-11-05. Issue #648; implementation based on main 6dc0a3ff7.
+
+Latest repair: see "Discrimination receiving repair" below. Earlier dated
+sections retain their then-current algorithms, evidence and validation limits.
+
+Current-main repair and integration (2026-11-11)
+
+Integrated with main 8dd2b33828354768b6bc1a464690d48d02b9c0af, including #651,
+#672, #677, #679 and #687. The three independently reported defects are full-chain
+consumption problems; the mathematical producer and scientific measurement are unchanged.
+Current owner-input selection, comparison scope and original report receiving
+remain in place. Only coordination records required manual conflict resolution;
+main's ledger prefix is preserved and branch events use the committed writer.
+
+Circular discrepancies previously added half the period to every residual.
+That addition could round a small representable difference to zero. Signed
+remainders now preserve values on either side of zero, and only out-of-range
+differences shift by a period. Separate reduction of large supplied lifts is
+preserved. This does not certify floating-point error or change a tolerance.
+
+An unavailable inverse previously retained an infinite condition diagnostic,
+so strict JSON retention failed instead of saving prediction_unavailable.
+An unrepresentable condition is now null with the same nonresult and reason;
+no inverse, repaired matrix or physical negative is substituted.
+
+JSON Schema integers include integral floats. Spin-residue and spin-map orders
+passed permutation validation but remained floating NumPy indices. Normalize
+them only after their existing completeness/permutation validation, retaining
+the original request unchanged. Public reproduction also found the same
+mismatch in an extracted-observation JSON array path: 0.0 was accepted by the
+schema and then reported absent. That selection now accepts integral indices
+while refusing fractions, negative positions and booleans. No schema is
+narrowed, invalid index truncated, label selected or alignment fitted.
+
+Before repair, public controls reproduce lost signed discrepancies and both
+matrix/vector indexing failures; a separate public control reproduces the
+JSON-path failure. The inverse control reproduces prediction_unavailable with
+Infinity followed by a strict-JSON exception. Its first synthetic coordinate
+fixture spent excessive time in symbolic serialization and was stopped; the
+replacement is a simple finite exact involution in ill-conditioned coordinates.
+It exercises consumer arithmetic, not producer gauge qualification. Index-order
+controls use decoded source arrays to isolate permutation transport; the
+independent mathematical formula controls below remain separate.
+
+The repair regressions traverse public Worker dispatch, retained comparisons,
+cold comparison reopening and feedback with original input bindings. Small
+negative/positive residuals, non-finite inverse diagnostics, integral-float
+orders and selected paths retain their intended meanings. A separate scalar
+remainder probe checks 32 signed boundary/order cases. All 43 current
+qualification/fermion/scope tests pass in 290.466 seconds without skips,
+including the four repair regressions. An initial run omitted the selected
+Julia environment and skipped 20 native cases; it is superseded by this
+configured run. The TypeScript build and common/full-chain gates pass.
+The separate 32-case scalar control remains the earlier repair evidence.
+The earlier 34-test and native scientific-role records below describe their
+original implementation. The DSH TypeScript sources are unchanged by this repair.
+No new model inference, scientific campaign, PBS job or frozen research-source
+change is used for these repairs. Independent integrated-head review and theory
+semantic co-review remain required; #648 stays open.
+
+Purpose and ownership
+
+Theory has delivered category-derived quantities and an optional selected
+unitary genus-one spin refinement through #652, #658 and #664. This increment
+lets full-chain consumers use those original reports. It does not implement a
+mathematical producer, select a modular extension, reconstruct a category,
+estimate observables from eigenstates, or certify a microscopic phase.
+
+The existing topological_qualification resource and comparison ledger remain
+the owners. Preparation checks the selected parent association and preserves
+the extension references, complete supplied embedding and original exact data.
+The same resource survives pre-candidate research continuation, ordinary Host
+comparison, structured target-comparison and cold proposer feedback. Blind
+numerical inputs do not receive the target report or comparison guidance.
+
+Delivered comparisons
+
+1. The unitary bosonic branch retains its full S and vacuum-relative twist
+   comparison. Spin residues and central-charge congruence use the original
+   label and braiding convention. Conditional disk TEE and surface dimensions
+   retain their existing physical assumptions.
+2. The unitary fermionic anyon branch supplies nonpointed fermion-orbit S,
+   squared twists, spin residues modulo one half and conditional disk TEE.
+   A normalized parent submatrix differs from the normalized orbit S by the
+   stated factor. Neither matrix is a selected spin-sector representation;
+   orbit count supplies no fermionic torus ground-space dimension.
+3. A supplied selected spin report provides genus-one source-to-target S/T
+   maps and even/odd/total state-space dimensions. Each comparison preserves
+   the sector, parity, direction and both complete basis index orders.
+   Evaluated is the original report disposition, not an aggregate proof
+   label. Individual unavailable blocks do not erase available maps or counts.
+   Raw odd splitting coordinates need not be orthonormal. An inverse uses
+   the matrix inverse, not an adjoint, and records its conditioning.
+4. Central charge explicitly distinguishes congruence modulo eight from an
+   absolute value. Missing absolute lifts remain unavailable. Spin residues
+   use period one or one half; they are not complex twist phases. Circular
+   differences reduce the supplied lift and prediction separately before
+   subtraction, preserving a small predicted residue against a large lift.
+5. The selected unitary state-sum branch can use its original disk-TEE
+   descriptor. Its subject remains the Drinfeld center, not the given
+   braided category. Unsupported or nonunitary physical comparisons remain
+   unavailable without erasing the retained mathematical data.
+
+Already extracted numerical arrays are selected by exact JSON paths inside
+one original frozen numerical resource. Whole-resource bindings, the paths,
+the original numerical assessment and the declared correspondence survive
+the existing comparison ledger and cold reader. Replacement numerical values
+cannot be supplied in a comparison request. Missing paths and nonfinite
+observations are refused; wrong dimensions, wrong sectors and unavailable
+predictions remain distinguishable.
+
+A supplied correspondence is a physical hypothesis. This implementation does
+not discover labels, fit a basis or gauge, repair measured S, rescale measured
+data, choose a vacuum by target closeness, or infer missing quantities.
+Entry discrepancies and optional tolerances are comparison diagnostics, not
+observable-error bounds or phase thresholds. Conditional vacuum-disk TEE is
+not arbitrary finite-region entropy; topological surface dimensions are not
+exact finite-size lattice degeneracies. Entanglement spectra are excluded.
+
+Validation design
+
+The original-proof controls cover semion, sVec, nonpointed Fibonacci times
+sVec, a nonunitary braided input and a fusion-only input. Selected-spin
+receiving uses the Abelian toric extension of sVec and an Ising times
+Fibonacci extension with its original centralizer parent. Expected test
+matrices use independent semion/Fibonacci product formulas; supplied exact
+producer values are not copied into the observed arrays.
+
+The affected controls exercise:
+- original proof -> preparation -> proposer -> finite comparison -> cold
+  feedback, including the separately supplied spin resource;
+- a tiny real dense ED/entropy transport control for bosonic, Abelian
+  fermionic, non-Abelian fermionic and selected-spin inputs;
+- ordinary Host numerical isolation, comparison exposure and cold feedback;
+- original JSON array paths, partial available S/T-squared, deliberately
+  wrong normalization, wrong spin-sector T, incomplete maps, absent absolute
+  charge, malformed observations and nonunitary applicability;
+- nonorthonormal inverse-map behavior and unchanged original reports; and
+- ordinary supplied interpretations with structured scope metadata.
+
+These are receiving and finite arithmetic controls. The tiny density model
+is not a topological realization of any of the supplied theories. Scripted
+roles qualify transport composition, not autonomous scientific performance.
+
+Validation results
+
+All 34 affected qualification/fermion comparison tests passed in 280.145
+seconds, with no skips. The common/full-chain development gate passed,
+including 139 unittest cases and its standalone lifecycle, privacy,
+environment, reference and gate controls. The TypeScript build passed.
+Runtime/source dependencies were explicit; no unrelated theory or numerical
+campaign was used as a development gate.
+
+The first native ordinary-Host comparison read the selected spin report and
+independent algebra controls, delivered a scoped report and reached scripted
+feedback. It preserved odd RR S, even T from 00 to 01, zero even/two odd RR
+dimensions, c=33/10 modulo eight and the missing absolute lift. Its deliberate
+00-to-00 T hypothesis was rejected as a routing mismatch. It did not claim
+microscopic evidence or demand a larger lattice for this algebra question.
+Report SHA256: 2a61ba8b545ab1606cf9192dfedbc8e7bb8154b188a2c9dab99e4b9c997bb3f9.
+
+That first attempt could not execute its optional arithmetic command because
+its operator pool was absent. A follow-up exposed a second setup omission:
+the selected Python's base standard library was outside its runtime grants.
+The failed attempts are retained and do not qualify executable arithmetic.
+The corrected confined runtime passed an actual helper-import/scalar-decoder
+preflight. No production permission was broadened and no sandbox was disabled.
+
+The final native comparison used the exact affected-test implementation and
+the unchanged original proof/report inputs. It discovered and called
+selected_quantity_comparison. Its first call omitted the explicit branch;
+the helper refused it. The agent read the contract and corrected the call to
+spin_torus without replacing inputs or coordinates. The successful command
+reported maximum discrepancies 1.1102230246251565e-16 for odd RR S and
+1.5700924586837752e-16 for even T from 00 to 01. The deliberate T from 00 to
+00 returned correspondence_conflict. The modulo-eight discrepancy was zero;
+the absent absolute lift and absent entropy observation remained absent.
+RR dimensions were compared as algebraic counts, not a measured spectrum.
+
+The agent delivered its report and seven attachments, including arithmetic
+results, the original failed script and its explicit-branch correction.
+All eight bindings were verified and all eight files survived cold feedback.
+The original Host reached feedback_ready; the scripted proposer stopped the
+software control without authorizing a successor. The model was gpt-6-astra,
+effort max, with fast mode disabled. NUM and final feedback were scripted;
+comparison inference and its confined arithmetic commands were real. No
+physical eigensolve, new entropy measurement or category proof occurred.
+Final report SHA256:
+392e6bd653c3e7509ce2eec83167395a76d68edaf41a486d9f7db2cf71f1a767.
+Arithmetic attachment SHA256:
+75e0b224e20db649f65093c3c975867fd2d4394e0d4e3f63ea3dee2b9d929688.
+
+Independent code review and theory semantic co-review remain required for
+#648 acceptance. Numerical owners retain the extraction, precision, coverage
+and physical applicability of actual measured quantities.
+
+Review boundary
+
+Full-chain owns this receiving implementation. Theory co-reviews the subject,
+normalization, spin/parity, basis, entropy and framing meanings at this head.
+No theory verifier or numerical solver changes are included. No historical
+research input, completed result or live source pin is rewritten. Scientific
+adoption by the continuing search portfolios and first-release showcase
+qualification remain separate from this implementation's test results.
+
+Second-round receiving repair (2026-11-12; #648 / #697)
+
+The current-head independent reports identify two remaining receiving defects:
+opposite-signed period representatives can erase a nonzero discrepancy, and
+the final alternative-discrimination consumer does not handle the newly
+exposed quantity shapes/statuses. The latter both rejects valid orbit-data
+assessments and accepts discrimination based on identical central charges.
+The same-cause index audit also reproduces a pre-existing ordinary modular
+array-index failure and an assessment-row index failure for schema-valid
+integral JSON numbers. These are comparison-consumer defects, not failures of
+category consistency, qualification mathematics or numerical solvers.
+
+The repair integrates main a3d264250 and changes the existing consumer only:
+
+- Compute periodic discrepancy by subtracting/wrapping exact binary64 input
+  values and rounding once for the binary64 diagnostic. It does not improve
+  the original measurement or algebraic-to-binary64 conversion accuracy.
+- Read only actually compared predictions for all supported quantity kinds.
+  Preserve selected paths, periodic meanings and spin-sector context. Compared
+  subsets with equal predictions and unavailable portions cannot supply a
+  distinction. Distinct predictions still require a scoped scientific judgment;
+  no new classifier, acceptance threshold or proof envelope is introduced.
+- Normalize validated modular-array and assessment-row indices for access,
+  retaining their original requests. Invalid/nonintegral values remain refused.
+
+The review source and other sessions' worktrees were left unchanged. The merge
+preserves both task histories through the existing ledger writer. Original
+category/qualification evidence is not recomputed by comparison or cold reads.
+The shared receiving implementation remains full-chain-owned; this authorized
+theory-side repair/co-review does not close #648 or replace independent review.
+
+Validation of this repair:
+
+- All 67 qualification, orbit, scope, modular and adjacent handoff tests pass
+  without skips in 254.820 seconds. This includes public dispatch, retained
+  assessment, cold reopening and feedback for all four newly exposed kinds;
+  equal, partial, unavailable and genuinely different compared predictions;
+  schema-integral indices; and period-one, half-period and period-eight inputs.
+- 264 independently checked nearest-lift arithmetic cases cover tiny residuals,
+  alternate representatives, subnormal/large values and half-period boundaries.
+  The original #697 Z6/mirrored-S reproduction now permits scoped assessment
+  with discrepancies 5.117875266520903e-16 and 1.0000000000000004.
+- The complete full-chain development selection passes. Lifecycle inventory,
+  task ledger, whitespace and incremental privacy checks pass. The native Git
+  pre-push hook runs the common gate on the final committed publication tip.
+- The first expanded test run exposed two fixture-directory collisions, not
+  product failures. Independent temporary directories correct the fixture;
+  the complete successful rerun above supersedes that attempt.
+
+No new live-agent campaign, remote computation, full release qualification or
+physical-phase inference was run. The comparison's exact rational handling is
+only of already-converted binary64 values; it does not certify their error or
+recover information lost upstream. Final-head independent review remains open.
+
+Discrimination receiving repair (2026-11-12; #648 / #697)
+
+The three current-head reports reproduce defects in the final assessment
+consumer, after comparison itself has returned. They do not establish a new
+numerical precision requirement. Exact Z3 spin predictions [0, 1/3, 1/3]
+and inverse [0, 2/3, 2/3] are congruent, but reconstructing their identity
+from rounded predictions manufactured a difference. Identical selected
+spin-sector maps and dimensions were also treated as different evidence
+because their hypothesized sector names differed. Finally, splitting the
+target's orbit S and squared twists across calls could evade a comparison
+against the identical jointly requested alternative.
+
+The repair uses the existing original prediction resources and assessment:
+
+- Recover original exact scalar predictions only when a requested
+  discrimination assessment needs their congruence identity. Selection and
+  orientation are shared with the numerical comparer. Measured quantities,
+  retained discrepancies and tolerances remain binary64 and unchanged.
+- Identify a compared observable by its actual frozen resource and selected
+  coordinates. A hypothesized sector, parity or operation remains retained
+  context; its label alone contributes no extra measurement.
+- Join compatible cited views within each quantity and observation. Preserve
+  conflicting joint predictions as separate views. Do not construct an
+  artificial match from S in one correspondence and twists in another, or
+  let a conflict in one observation suppress a valid join in another.
+
+This is the existing refusal of unsupported discrimination, not a new phase
+classifier. It neither searches correspondence assignments nor proves that
+different predictions are experimentally distinguishable. Other scientific
+evidence can still support an assessment through the existing interface.
+There are no new retained fields, precision policies, hashes, numerical
+stopping rules or target data in blind numerical inputs. Producer proofs,
+solvers and running scientific tasks are unchanged.
+
+All 165 affected Python tests pass without skips, including public Worker
+dispatch, retained assessment, cold reopening and feedback. Independent review
+found and resolved an intermediate joint-correspondence mixing error; final
+review reports no outstanding finding, with 32 grouping/order controls and
+separate arithmetic, availability and original-resource controls. The complete
+full-chain development selection passes.
+
+An actual native comparison launch additionally exposed enum/const-only
+parameter declarations rejected by the installed tool compiler. Explicit
+types implied by the existing allowed values repair registration without
+changing accepted inputs. A regression compiles the actual exported Python
+verb schemas through the native compiler: all 16 drift tests pass, as does
+the TypeScript build. Independent review confirms the schema delta introduces
+no other validation policy.
+
+Actual native receiving on implementation a20d99e0e:
+
+- Reuse the original complete sVec qualification and a separately supplied
+  identical alternative. A fresh four-dimensional ED transport fixture has
+  complete energies [0, 2, 5, 10]. Independently supplied orbit S=[[1]] and
+  squared twists=[[1]] are explicitly algebra controls, not measurements from
+  this Hamiltonian. The English task specifies separate target calls and a
+  joint alternative call, but does not prescribe the assessment result.
+- The real comparison agent made all three requested calls against the same
+  original resource and paths. All four entry discrepancies were zero. Its
+  frozen assessment retained COMPATIBLE_WITH_MULTIPLE_HYPOTHESES and the
+  alternative's not_distinguished result, without a microscopic phase claim.
+- Real proposer feedback cited the original numerical analysis, assessment and
+  all three quantity results. It chose stop/complete_episode for the answered
+  software exercise, retained the candidate, and authorized no new physical
+  calculation. Missing physical observations were not treated as a model
+  disproof or as unfinished work requiring automatic refinement.
+- Both native invocations exited successfully and were independently reopened
+  through the original comparison and feedback readers. The comparison and
+  feedback roles used actual gpt-6-astra inference at max effort with fast mode
+  disabled. The tiny numerical solve and supplied algebra controls are fixture
+  preparation, not an agent-run scientific campaign. Deterministic adverse
+  tests, rather than this cooperative agent's choice, establish refusal of
+  the previously accepted false discrimination labels.
+
+The first local driver had an unsupported supervision argument and later an
+unsupported comparison-resume option after a provider quota refusal; neither
+produced scientific work. The schema-registration failure above was also
+retained before its repair. A further driver check initially failed to recognize
+an empty usage event. The completed run used the same frozen task after
+confirming zero prior model output and no prior comparison. These failures
+are not counted as passing E2E evidence, and no started scientific context was
+discarded. No background campaign, account policy or frozen source was changed.
+
+The native final-tip Git hook runs the required common publication gate.
+Independent source/semantic review and the affected composition are recorded
+at their stated scopes; #648 scientific receiving acceptance remains open.
+No new microscopic evidence, general autonomy, phase threshold, mathematical
+producer capability or full-release qualification is inferred.
+
+Exact map and observation-local repair (2026-11-12; #697)
+
+A later independent review of d94d470c12e7a1d51d6e338f2d7fccf1a0634e99
+reproduced two additional consumer defects. The original Ising times Fibonacci
+even S map in sector 00 is an exact involution, but numerical inversion changes
+its entries at binary64 rounding scale. Using those rounded entries as theory
+identity permitted an unsupported distinguishing assessment. Separately, one
+resource-wide conflict flag let contradictory views at observations[1] prevent
+joining compatible split S and T-squared views at observations[0].
+
+The fix has two boundaries:
+
+- Exact map identity selects and transforms the original retained theory map
+  with the established algebraic decoder, SymPy matrix inverse and canonical
+  scalar encoding. The original measured arrays, binary64 inverse, discrepancies
+  and tolerances remain unchanged. This adds no numerical precision requirement.
+- The assessment compares actual observed coordinates. Compatible explicitly
+  cited partial views can cover an alternative together. A joint view that
+  disagrees on a shared coordinate cannot contribute isolated matching entries;
+  separate contradictory views cannot manufacture a joint prediction. Conflicts
+  elsewhere do not erase the compatible evidence. No correspondence search,
+  new record field, physical classifier or acceptance threshold is added.
+
+Both new public Worker regressions fail on the unchanged production source.
+With the repair, 162 qualification, fermion-comparison and handoff tests pass
+without skips, including cold reopening and feedback. Seven additional
+compatibility/arithmetic checks and the full-chain gate pass after consolidating
+the existing scalar decoder. The controls also preserve genuinely distinct
+joint predictions and citation-order independence. Actual model-led receiving
+of these two controls is detailed below; independent repair review remains open.
+The controls use disclosed algebra fixtures; they do not add microscopic phase
+evidence or alter the independent scientific experiments.
+
+Actual receiving of the two repaired paths completed on d13f76019:
+
+- The spin-map comparison reads the original Ising times Fibonacci report and
+  the same supplied array for both directions. It retains two comparisons with
+  discrepancies 0 and 2.220446049250313e-16 at tolerance 1e-12, and concludes
+  COMPATIBLE_WITH_MULTIPLE_HYPOTHESES with the inverse hypothesis not_distinguished.
+  Real proposer feedback preserves both diagnostics and closes only this
+  answered software exercise, without a microscopic conclusion or new work.
+- The orbit comparison reads the original sVec report, compares target S and
+  T-squared separately at observations[0], then compares the alternative jointly.
+  Two additional views at observations[1] keep their unresolved normalization
+  interpretation. All five requested comparisons are retained; the assessment
+  again records multiple compatible hypotheses and a non-distinguished
+  alternative. Feedback completes the bounded exercise without a successor.
+- Both comparison roles and both feedback roles deliver on their first launch,
+  exit zero and pass original cold reopening. Their ledgers retain no request
+  errors. All four use actual gpt-6-astra inference with max effort and fast mode
+  disabled. The two tasks specify operations and evidence scope, not a required
+  assessment label. Deterministic adverse tests establish refusal of false
+  discrimination; these cooperative model runs qualify actual receiving.
+
+Each task separately includes a four-dimensional ED transport fixture and
+explicitly disclosed algebra arrays. The latter are not extracted physical
+observations from that Hamiltonian. The result supplies no new phase evidence,
+solver qualification or autonomous search claim. The frozen experimental A/B
+tasks receive no messages, shared inputs or configuration changes from this
+qualification. Current-main integration preserves the comparison implementation
+and its regression tests; the merged selected-material interfaces receive
+separate combined regression coverage before publication. Independent review
+of the repair remains open.
+
+Integration with published main 74dce9789 preserves both original histories
+and replays only the nine PR-owned task events through the existing writer.
+The comparison implementation, its qualification tests and the ordinary
+comparison handoff are byte-identical to the actual receiving source d13f76019.
+The new main-side selected-material interfaces compose without a source conflict.
+All 227 selected qualification, comparison, handoff, investment, scope and
+catalogue tests pass without skips in 393.558 seconds, and the full-chain gate
+passes on the integrated tree. These are implementation-owner checks; the
+current repair still needs independent review before merge. The normal native
+Git hook qualifies the final committed publication tip separately.
+
+Whole-view compatibility repair (2026-11-12; #697)
+
+The later independent review of 86c8a2263 reproduced false discrimination even
+when both hypotheses cite identical original comparison sets. Each set contains
+an sVec S-only view with S=1 and a joint parent-normalized view with
+S=1/sqrt(2), T-squared=1. The previous common-coordinate merge grafted the second
+view's T-squared onto the conflicting first view, inventing S=1, T-squared=1
+only on the alternative side. Existing exact-map and path-local tests had not
+covered this mixed partial/joint set.
+
+The repair stays in the existing assessment consumer. A whole original record
+can contribute to the common view only if none of its coordinates conflicts
+with the other original views. Thus every permitted union consists of compatible
+source records; an individually unambiguous value cannot be detached from its
+conflicting joint prediction. Unrelated compatible observations still join,
+and conflicting joint correspondences remain intact. No new classifier,
+schema, correspondence search or combination enumeration is introduced.
+
+Validation and self-review:
+
+- The new assessment regression fails before the repair. Afterward, every one
+  of the 255 nonempty sets of binary partial/joint two-coordinate views refuses
+  discrimination from the same original set.
+- The public sVec control checks both citation orders for both hypotheses and
+  the identical joint-only control. Invalid discrimination is refused before
+  retention. A normal COMPATIBLE_WITH_MULTIPLE_HYPOTHESES assessment freezes,
+  cold-reopens and reaches proposer feedback with all four comparisons and
+  unchanged original inputs. Native qualification is forbidden during cold read.
+- The qualification, fermion-comparison and study-handoff modules run 164 tests
+  in 327.250 seconds: 162 pass; two optional TeNPy controls skip because that
+  dependency is not installed in this test environment. Earlier unrelated-path,
+  split/joint, conflicting-joint, exact-congruence, inverse-map and unavailable
+  controls pass. No existing test is weakened or removed.
+- A separate bounded check executes the actual view/coverage functions over
+  all 2,951 sets of one to three nonempty partial binary assignments on three
+  coordinates. Every produced view has a compatible original-subset witness,
+  and every original set covers its own resulting views.
+- Whole-path source review finds the join only in assessment_facts; ordinary
+  and selected-quantity comparisons share this consumer. Retention and feedback
+  preserve original records rather than reconstructing theory or regrading
+  completed historical assessments. Producers, numerical methods, measured
+  arrays, tolerances, host instructions and public schemas are unchanged.
+
+These are implementation-side checks and disclosed algebra/transport controls,
+not independent approval or new microscopic evidence. The earlier real-model
+receiving runs were not repeated; their original source scope remains as stated
+above. The repaired publication head still requires independent review. #697
+integration and broader #648 scientific receiving remain open.
+
+Native test-selection repair (2026-11-12; #700)
+
+The independent review of 7d1d79ef5 found a test-environment regression, not
+another production comparison defect. An earlier insertion placed the two
+pure-Python arithmetic controls immediately after the native skip decorator.
+It consequently guarded the arithmetic class instead of QualificationReceivingTest.
+Configured-Julia runs concealed this error: without Julia, the arithmetic tests
+were skipped and native setup failed rather than skipping.
+
+The correction restores the existing decorator to the native class. A small
+isolated subprocess regression removes both native-runtime environment settings
+and runs the actual arithmetic, prediction-view and one native receiving test.
+It checks execution and skip outcomes, not decorator source spelling. This
+regression fails before the correction and passes afterward, including when the
+outer suite has a configured native runtime. The PR's other added test classes
+and adjacent comparison/handoff selection show no analogous misplaced guard.
+No production algorithm, schema, mathematical predicate, execution configuration
+or optional-dependency policy changes.
+
+Validation and self-review:
+
+- Without Julia, the complete qualification module runs 37 tests: nine pass and
+  its 28 native cases skip, in 3.649 seconds.
+- With configured Julia, qualification, fermion comparison and study handoff run
+  165 tests in 303.501 seconds: 163 pass and two optional TeNPy controls skip.
+  All native qualification cases execute, including original-proof retention,
+  public comparison, cold feedback, and the earlier #697 adverse controls.
+- The same three-module selection without Julia runs 165 tests in 44.656 seconds:
+  135 pass, 28 native cases skip, and the same two optional TeNPy controls skip.
+  Thus the correction does not hide the ordinary Python consumer checks.
+
+These are implementation-side regression and consumer checks. No new live-agent
+study, cluster campaign, full release gate or physical qualification is claimed.
+The test-only publication still needs independent review; #700 integration and
+the broader #648 acceptance remain separate and open.

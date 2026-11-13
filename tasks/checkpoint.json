@@ -1,8 +1,9 @@
 {
   "schema": "checkpoint@v0",
   "task": "fullchain-external-investment-626",
-  "base_commit": "74dce9789cf19f780d8b328ebf227ba50886978a",
+  "base_commit": "c0044dc70c13bac709d7b08d3be4c257ca85c867",
   "done": [
+    "Complete the bounded #702 common-owner exploration instruction and exposure repair, with scoped deterministic/native qualification. See docs/reports/fullchain-owner-exploration-2026-11-13.txt; no solver, investment or existing experimental task changes. Broader production qualification remains open.",
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
     "Completed T-RANK26-PHYSICS-CERT-20261110: original-coordinate bosonic/fermionic encoded computation and readout certificate, portable package and cold finite replay. Evidence: docs/reports/rank26-physical-capability-certificate-2026-11-10.md.",
@@ -50,6 +51,7 @@
     "Reproduced PR687 legacy read-only closure regression on actual parent-created catalogues; repaired missing-index traversal without database writes or unrelated body decoding. 46 affected tests and before/after scaling controls pass; current-head review and publication follow."
   ],
   "remaining": [
+    "Issue #702: independent review of the coherent owner-guidance change and production qualification of scientific decisions. The bounded matched pair does not establish causal autonomy or throughput improvement; preserve frozen experiments and do not prescribe a coupling, scan or positive outcome.",
     "PR #692: receive independent review of the foreground-ownership correction before merge. Git/PR state records final publication. Keep #519 open for shared-platform containment and arbitrary detached descendants; preserve original scientific jobs and archives.",
     "Braid-capability follow-ups are distinct from the completed module and physical-certificate units: independent scientific review and research-host adoption. General classification, efficient compilation and microscopic preparation/readout controls are not established by the declared encoded criterion.",
     "#682/#683/#684: publish the qualified receiving repair stacked on #679 and receive independent review before ordered integration. #685 belongs to numerical archive receiving; #686 belongs to shared DSH transport. Preserve the user pause and actual source/role/inquiry checks.",
@@ -67,10 +69,10 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Integrate PR649 with current main while preserving merged owner scope, scientific handoffs and original receiving.",
-    "expected_value": "Expose existing Host recovery through protected dispatch while preserving current owner inputs, receiving and shared handoffs.",
-    "ending_condition": "Affected consumer/native controls and required publication checks pass; publish for independent review without changing running scientific studies.",
-    "disposition": "Merged published main74dce9789 after #691 acceptance with no implementation or test change. All127 affected tests including four native controls, TypeScript build and full-chain gate pass on the combined source. Publish the exact integrated head through the native common hook for independent review; current scientific experiments and account configuration remain unchanged.",
+    "selected_unit": "Receive PR #649 on current main without changing its reviewed recovery implementation.",
+    "expected_value": "Expose existing explicit Host allocation and inference retry through protected dispatch before the fresh discovery experiment.",
+    "ending_condition": "Review the current-main integration, pass affected/native controls and publication checks, and receive the exact reviewed commit; useful scientific adoption remains separate.",
+    "disposition": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626.",
     "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
@@ -350,14 +352,21 @@
       "reconsideration_condition": "Any failed morphism identity or unproved physical bridge leaves the affected claim unresolved. No rounded matrix, scalar monodromy assumption or incomplete sector list may replace it.",
       "outcome": "Original-data joined category/register proof completed in 2079.1 seconds: bosonic and fixed-even-parity fermionic universality proved, joint rank 1689 on all 12 pair-charge sectors. Full centralizer, non-splitting and 225 exact readout probabilities bind to the original coordinates. Repeated finite predicates, 12 adverse controls, one transported-gauge control, two odd-channel controls, 72 distinct focused tests and the common gate pass. Portable source/input/result package created; all 837 file digests and finite results reproduce after extraction, with 21 cold tests passing. Operational preparation/readout assumptions remain explicit. Local completion; no publication or independent review is inferred."
     },
+    "fullchain_theory_receiving_648": {
+      "status": "repair_qualified_pending_independent_review",
+      "implementation": "d13f7601987e52a16c57ab440368d1f39a23542e",
+      "actual_receiving": "Two disclosed algebra controls: 2 spin-map comparisons and 5 observation-coordinate comparisons, followed by real proposer feedback and cold reopening. Both retain non-discrimination and close only the software exercise.",
+      "boundary": "Measured binary64 data and physical criteria remain unchanged; no theory producer or solver changes, no scientific intervention.",
+      "integration_validation": "227 affected tests without skips, full-chain gate, main-prefix ledger replay and exact comparison/handoff source identity checks pass."
+    },
     "fullchain_controlled_deployment_626": {
       "task": "fullchain-external-investment-626",
-      "selected_unit": "Receive existing Host retry/allocation forwarding on current main plus proposed selected-evidence repair #691.",
+      "selected_unit": "Receive PR #649 on current main without changing its reviewed recovery implementation.",
       "expected_value": "Use the existing owner-selected allocation and retry controls through protected Program dispatch without losing original receiving.",
       "boundary": "Program forwards existing options; Host owns allocation, retry and closure. Preserve per-original publication ordering, notification identity and closed-original receiving. No scientific method, auth or live-study source change.",
       "ending_condition": "Combined affected and native controls plus common/full-chain gates pass; publish integrated head for independent review.",
-      "next_decision": "Independent integrated-head review, then controlled useful adoption at a safe new inquiry. #626 remains open.",
-      "validation": "127 selected tests including four native investment controls, TypeScript build and full-chain gate pass. Published-main integration changes no implementation or tests. Native common final-tip publication follows."
+      "next_decision": "Complete integration review and publication, then use the qualified source for fresh isolated inquiries.",
+      "validation": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626."
     }
   }
 }

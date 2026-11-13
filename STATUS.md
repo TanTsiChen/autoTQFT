@@ -148,8 +148,31 @@ equals reviewed `943df5ef4`. The [acceptance reconciliation](docs/reports/theory
 closes #647 at the selected unitary genus-one producer scope and closes the
 specific modular-replay defect #663. Higher-genus quantities and extension
 discovery are deferred capabilities, not implied by this closure or automatic
-next work. Full-chain receiving and comparison remain #648; no microscopic
-phase, genuine-multiplicity modular-extension E2E or full release is claimed.
+next work. Full-chain receiving under #648 now includes original-report
+preparation, nonpointed orbit quantities, selected spin-sector maps and
+dimensions, spin residues, central-charge meanings and conditional disk TEE.
+Its [receiving report](docs/reports/fullchain-theory-quantity-receiving-2026-11-05.txt)
+records the affected-path validation and review scope. Exact spin-map identity
+and observation-local comparison repairs preserve the earlier public controls.
+A later independent review exposed another join defect: a value without a
+coordinate conflict could be taken from an incompatible joint prediction and
+attached to a competing partial view. The current repair admits only whole
+compatible original records to the common view; it adds no correspondence
+search or classifier. The 165-test qualification/comparison/handoff selection
+passes 163 tests, with two optional TeNPy controls skipped. It includes the new
+public sVec refusal, normal non-discriminating delivery, cold reopening and
+feedback, plus 255 original-view-set controls. A separate bounded check covers
+2,951 three-coordinate record sets without synthesizing unsupported views.
+The two earlier actual comparison-to-feedback controls remain receiving evidence
+for their stated producing revisions, not new model runs on this repair.
+Independent review found no further production defect but exposed a misplaced
+native-runtime test guard (#700). The guard is restored to the native class;
+an isolated no-Julia regression keeps the arithmetic controls runnable. The
+same full selection without Julia passes 135 tests and skips only the 28 native
+and two optional TeNPy controls. Independent review of this test-only correction
+remains pending. Numerical diagnostics,
+tolerances and physical criteria are unchanged. #648 acceptance, a microscopic phase,
+genuine-multiplicity modular-extension E2E and full release remain separate.
 
 The separate [#538 consumer increment](docs/reports/fullchain-category-properties-2026-10-25.txt)
 carries explicitly selected original property records through category input,
@@ -568,8 +591,23 @@ zero-start closure. A fresh three-role native E2E preserves numerical evidence,
 withdrawn receiving, renewal and completed feedback without repeated numerical
 work. Four independent repaired-head reviews found no actionable issues; the
 reviewed runtime and tests remain unchanged when receiving main after PR #658.
-Useful production adoption is separate; no frozen research,
-numerical method, PBS policy or native model supervisor changes.
+The [owner continuation qualification](docs/reports/fullchain-owner-continuation-2026-11-12.txt)
+adds the existing Search position to shared task launch/re-entry. An isolated
+real owner receives an answered finite inquiry, accepts and executes a new one,
+then records inquiry closure and justified overall completion separately.
+Subordinate computation uses scripted Worker transport; no new search yield or
+long-running production adoption is claimed. Those remain under #553. Frozen
+research, numerical methods, PBS policy and native process supervision are unchanged.
+
+The [exploratory-investment increment](docs/reports/fullchain-owner-exploration-2026-11-13.txt)
+under #702 exposes the distinction between investigating an uncertain mechanism
+and claiming a realization in the common external-owner prompt. The 36 focused
+tests and 201 overlapping common/full-chain checks pass. Four isolated native
+controls cover a useful finite successor, justified completion and matched
+original-data receiving. Both base and repaired owners choose further work in
+the matched pair; it does not demonstrate a causal improvement or qualify full
+numerical follow-through. Independent review and production qualification remain
+open. Existing experimental tasks and their scientific instructions are unchanged.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and

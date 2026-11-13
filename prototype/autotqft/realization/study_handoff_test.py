@@ -391,6 +391,82 @@ class ModularQuantityTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                         assessment_facts(args, session)
 
+    def test_discrimination_does_not_mix_conflicting_joint_correspondences(self):
+        from autotqft.realization.comparison_program import assessment_facts
+        target = self.targets[-1]  # Original complex cyclic-four S and twists.
+        measurement = self.measurement(target)
+        order = list(range(len(target['derived_data']['labels'])))
+        values = [self.compare(target, measurement,
+            correspondence=self.correspondence(order, s_direction=s, twist_direction=t))
+            for s, t in (('forward', 'forward'), ('inverse', 'inverse'), ('forward', 'inverse'))]
+        for value in values:
+            value['observation'] = {'resource': 'inputs/one-measurement.json'}
+        keys = ['quantities/q%04d.json' % i for i in range(1, 4)]
+        session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
+            resources={**{key: json_text(value).encode() for key, value in zip(keys, values)},
+                       'inputs/alternative.json': json_text(target).encode()},
+            kinds={'inputs/interpretation.json': 'physical_interpretation', 'inputs/alternative.json': 'reference'},
+            ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+        split_hybrid = []
+        for field, direction in (('s_direction', 'forward'), ('twist_direction', 'inverse')):
+            value = self.compare(target, measurement, correspondence={
+                'target_indices': order, field: direction, 'reason': 'Split joint-correspondence control.'})
+            value['observation'] = {'resource': 'inputs/one-measurement.json'}
+            key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
+            session.resources[key] = json_text(value).encode()
+            session.ledger['quantity_comparisons'].append({'resource': key})
+            split_hybrid.append(key)
+        for focal in (keys[:2], keys[1::-1]):
+            args = comparison_args()
+            args['comparisons'][0].update(relation='compatible', evidence_resources=[focal[0]])
+            args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'unresolved',
+                                       'evidence_resources': [focal[1]]})
+            args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                'target_resources': ['inputs/alternative.json'], 'evidence_resources': [keys[2]]})
+            args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+            args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                           'comparison_indices': [2], 'result': 'disfavored'}]
+            # No complete focal prediction equals the alternative. A match
+            # assembled from the S of one and twists of another is artificial.
+            self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0, 1])
+            args['comparisons'][2]['evidence_resources'] = split_hybrid
+            self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0, 1])
+            # Genuinely equal whole-record views still cannot distinguish,
+            # even when the hypothesis cites conflicting correspondence branches.
+            args['comparisons'][2]['evidence_resources'] = keys[:2]
+            with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                assessment_facts(args, session)
+        # Ambiguity in one observation does not disable a compatible join of
+        # split S/twist comparisons on another original observation.
+        partials = []
+        for direction in ('s_direction', 'twist_direction'):
+            correspondence = {'target_indices': order, direction: 'forward', 'reason': 'Partial algebra control.'}
+            value = self.compare(target, measurement, correspondence=correspondence)
+            value['observation'] = {'resource': 'inputs/another-measurement.json'}
+            key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
+            session.resources[key] = json_text(value).encode()
+            session.ledger['quantity_comparisons'].append({'resource': key})
+            partials.append(key)
+            args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'evidence_resources': [key]})
+        args['comparisons'][2]['evidence_resources'] = partials
+        with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+            assessment_facts(args, session)
+
+    def test_schema_integral_float_modular_indices_preserve_original_request(self):
+        target = self.targets[1]
+        measured = self.measurement(target)
+        whole = self.correspondence([1, 0])
+        floating = self.correspondence([1., 0.])
+        original = deepcopy(floating)
+        expected = self.compare(target, measured, correspondence=whole)
+        actual = self.compare(target, measured, correspondence=floating)
+        self.assertEqual(actual, expected)
+        self.assertEqual(floating, original)
+        self.assertTrue(all(type(i) is float for i in actual['correspondence']['target_indices']))
+        for invalid in ([0, 1.5], [False, 1], [0, 0], [-1, 0]):
+            with self.assertRaises(ValueError):
+                self.compare(target, measured, correspondence=self.correspondence(invalid))
+
 
 class StudyHandoffTest(unittest.TestCase):
 

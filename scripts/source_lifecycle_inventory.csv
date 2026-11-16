@@ -760,6 +760,7 @@ research/fibonacci-bilayer-sos/full_layer_trial.py,claim-scoped
 research/fibonacci-bilayer-sos/global_spectral.py,claim-scoped
 research/fibonacci-bilayer-sos/gram.py,claim-scoped
 research/fibonacci-bilayer-sos/index_coercivity.py,claim-scoped
+research/fibonacci-bilayer-sos/integer_residual.cpp,claim-scoped
 research/fibonacci-bilayer-sos/layer_ceiling.py,claim-scoped
 research/fibonacci-bilayer-sos/layer_constraints.py,claim-scoped
 research/fibonacci-bilayer-sos/layer_marginal.py,claim-scoped

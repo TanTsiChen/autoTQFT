@@ -62,3 +62,7 @@ Its Accelerate linkage and float64/complex128 small Hermitian controls were chec
 
 Energy certification at these two finite sizes establishes neither a thermodynamic phase nor an excitation-gap result.
 The 4x4 calculation remains deferred.
+
+The source inventory now recognizes C++ translation units and explicitly classifies the exact residual kernel as claim-scoped.
+The actual source scan finds it, and removing its entry is rejected.
+This bounded coverage repair is tracked in [issue 707](https://github.com/TanTsiChen/autoTQFT/issues/707).

@@ -1,7 +1,7 @@
 # Evidence for collaborator review
 
 The JSON files in this directory are byte-identical copies of the original completed records.
-`manifest.json` maps each copy to its path relative to the external run archive and gives its SHA-256 digest.
+`manifest.json` maps each copy to its original run or publication-review directory and gives its SHA-256 digest.
 The copies expose the endpoints, model binding, complete sector counts and arithmetic allowances for review.
 Hashes establish the identity of these records, not their mathematical correctness.
 

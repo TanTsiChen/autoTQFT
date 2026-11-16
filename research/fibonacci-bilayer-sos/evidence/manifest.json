@@ -1,0 +1,42 @@
+{
+  "3x3-global-problem.json": {
+    "original_run_path": "fibonacci-accuracy-20261114/global-problem.json",
+    "sha256": "7c8d19d78b4ba185dde6d90a5c738d55289189602b410df3a6dee0107c3cec4e"
+  },
+  "3x3-global-receipt.json": {
+    "original_run_path": "fibonacci-accuracy-20261114/global-receipt.json",
+    "sha256": "ac2c94e3e6f5161ed2e263c3187c2dafd8d91d789194b8f4937566b1dff08c9f"
+  },
+  "3x3-publication-replay.json": {
+    "publication_review_path": "fibonacci-publication-20261116/3x3/global-receipt.json",
+    "sha256": "ac2c94e3e6f5161ed2e263c3187c2dafd8d91d789194b8f4937566b1dff08c9f"
+  },
+  "3x3-spectral-intervals.json": {
+    "original_run_path": "fibonacci-accuracy-20261114/spectral-intervals.json",
+    "sha256": "5a0853b25e6a3ec31a93495ebd2e1c9ce25b56cde4f59a3f81f0e1bf467df39c"
+  },
+  "3x4-model.json": {
+    "original_run_path": "fibonacci-3x4-singlet-1e8-20261115/trial/model.json",
+    "sha256": "7e6bc6090f49e14c0029fc7a58c9b888233c3ea4cf3cd204d8a238bc83998656"
+  },
+  "3x4-precision-receipt.json": {
+    "original_run_path": "fibonacci-3x4-singlet-1e8-20261115/replay.json",
+    "sha256": "1e8241afc29213fb3e34490644ec3dfbb2cc5b86ce2637fb4fe3442622da8150"
+  },
+  "3x4-prior-accuracy-receipt.json": {
+    "original_run_path": "fibonacci-3x4-singlet-accuracy-20261115/replay.json",
+    "sha256": "4d555748305d8f6893f438b5b6862105924b3fab776475fff6158f75e15765ff"
+  },
+  "3x4-publication-replay.json": {
+    "publication_review_path": "fibonacci-publication-20261116/3x4/replay.json",
+    "sha256": "1e8241afc29213fb3e34490644ec3dfbb2cc5b86ce2637fb4fe3442622da8150"
+  },
+  "3x4-second-level-receipt.json": {
+    "original_run_path": "fibonacci-3x4-singlet-accuracy-20261115/index-v2/full-B/receipt.json",
+    "sha256": "2543c31e1841df7e69c8959925dbb336d83de8ead3e79412ec66b8cd72aed5e2"
+  },
+  "3x4-sector-receipt.json": {
+    "original_run_path": "fibonacci-3x4-coupled-20261115/final-norm/full-B/receipt.json",
+    "sha256": "5983138573d01ffe1d29ab8b8812cb0c2e999c31f0d861d4822ee3946b42b777"
+  }
+}

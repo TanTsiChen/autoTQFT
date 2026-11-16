@@ -1,0 +1,2812 @@
+{
+  "assignment": {
+    "b0": "h0",
+    "b1": "h1"
+  },
+  "conditions": [
+    {
+      "ge": [
+        {
+          "extent": 0
+        },
+        3
+      ]
+    },
+    {
+      "ge": [
+        {
+          "extent": 1
+        },
+        3
+      ]
+    },
+    {
+      "ge": [
+        {
+          "parameter": "p0"
+        },
+        0
+      ]
+    },
+    {
+      "ge": [
+        1,
+        {
+          "parameter": "p0"
+        }
+      ]
+    }
+  ],
+  "domains": {
+    "d0": {
+      "members": [
+        "s0",
+        "s1"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "d1": {
+      "members": [
+        "s0",
+        "s1"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                -1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "d2": {
+      "members": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b0",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "r2",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r3",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b0",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "d3": {
+      "members": [
+        "s0",
+        "s1"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "d4": {
+      "members": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b1",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b1",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "r2",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b1",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "r3",
+          "members": {
+            "s0": {
+              "basis": "b1",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b1",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s2": {
+              "basis": "b1",
+              "offset": [
+                1,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "d5": {
+      "members": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "outside": "omit",
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "s2": {
+              "basis": "b0",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "s3": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            },
+            "s4": {
+              "basis": "b1",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s5": {
+              "basis": "b1",
+              "offset": [
+                1,
+                0
+              ]
+            },
+            "s6": {
+              "basis": "b1",
+              "offset": [
+                1,
+                1
+              ]
+            },
+            "s7": {
+              "basis": "b1",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "format": "lattice-model@v2",
+  "instance": {
+    "parameters": {
+      "p0": 1
+    },
+    "periodic": [
+      true,
+      true
+    ],
+    "shape": [
+      3,
+      3
+    ]
+  },
+  "lattice": {
+    "basis": [
+      {
+        "id": "b0",
+        "position": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "b1",
+        "position": [
+          0,
+          0
+        ]
+      }
+    ],
+    "vectors": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "local_spaces": {
+    "h0": {
+      "basis": {
+        "states": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "operators": {
+        "o0": {
+          "matrix": [
+            [
+              0,
+              {
+                "sqrt": 3
+              },
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              {
+                "sqrt": 3
+              }
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "o1": {
+          "expression": {
+            "adjoint": {
+              "operator": "o0"
+            }
+          }
+        },
+        "o2": {
+          "expression": {
+            "sum": [
+              {
+                "scale": [
+                  {
+                    "rational": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "operator": "o0"
+                  }
+                ]
+              },
+              {
+                "scale": [
+                  {
+                    "rational": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "operator": "o1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "o3": {
+          "expression": {
+            "sum": [
+              {
+                "scale": [
+                  {
+                    "complex": [
+                      0,
+                      {
+                        "rational": [
+                          -1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "o0"
+                  }
+                ]
+              },
+              {
+                "scale": [
+                  {
+                    "complex": [
+                      0,
+                      {
+                        "rational": [
+                          1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "o1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "o4": {
+          "matrix": [
+            [
+              {
+                "rational": [
+                  3,
+                  2
+                ]
+              },
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              },
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              {
+                "rational": [
+                  -3,
+                  2
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "parity": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "h1": {
+      "basis": {
+        "states": [
+          0,
+          1
+        ]
+      },
+      "operators": {
+        "o0": {
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "o1": {
+          "expression": {
+            "adjoint": {
+              "operator": "o0"
+            }
+          }
+        },
+        "o2": {
+          "expression": {
+            "sum": [
+              {
+                "scale": [
+                  {
+                    "rational": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "operator": "o0"
+                  }
+                ]
+              },
+              {
+                "scale": [
+                  {
+                    "rational": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "operator": "o1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "o3": {
+          "expression": {
+            "sum": [
+              {
+                "scale": [
+                  {
+                    "complex": [
+                      0,
+                      {
+                        "rational": [
+                          -1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "o0"
+                  }
+                ]
+              },
+              {
+                "scale": [
+                  {
+                    "complex": [
+                      0,
+                      {
+                        "rational": [
+                          1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operator": "o1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "o4": {
+          "matrix": [
+            [
+              {
+                "rational": [
+                  1,
+                  2
+                ]
+              },
+              0
+            ],
+            [
+              0,
+              {
+                "rational": [
+                  -1,
+                  2
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "parity": [
+        1,
+        1
+      ]
+    }
+  },
+  "reference_order": {
+    "axes": [
+      1,
+      0
+    ],
+    "basis": [
+      "b0",
+      "b1"
+    ]
+  },
+  "terms": [
+    {
+      "coefficient": 1,
+      "domain": "d0",
+      "id": "t0",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h0",
+          "o2",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": 1,
+      "domain": "d0",
+      "id": "t1",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h0",
+          "o3",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": 1,
+      "domain": "d0",
+      "id": "t2",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h0",
+          "o4",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "rational": [
+          1,
+          2
+        ]
+      },
+      "domain": "d1",
+      "id": "t3",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h0",
+          "o2",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "rational": [
+          1,
+          2
+        ]
+      },
+      "domain": "d1",
+      "id": "t4",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h0",
+          "o3",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "rational": [
+          1,
+          2
+        ]
+      },
+      "domain": "d1",
+      "id": "t5",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h0",
+          "o4",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t6",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h0",
+          "o4",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t7",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h0",
+          "o3",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t8",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h0",
+          "o4",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t9",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h0",
+          "o2",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t10",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h0",
+          "o3",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          {
+            "rational": [
+              3,
+              20
+            ]
+          }
+        ]
+      },
+      "domain": "d2",
+      "id": "t11",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h0",
+          "o2",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": 1,
+      "domain": "d3",
+      "id": "t12",
+      "operators": [
+        [
+          "h1",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": 1,
+      "domain": "d3",
+      "id": "t13",
+      "operators": [
+        [
+          "h1",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": 1,
+      "domain": "d3",
+      "id": "t14",
+      "operators": [
+        [
+          "h1",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t15",
+      "operators": [
+        [
+          "h1",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t16",
+      "operators": [
+        [
+          "h1",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t17",
+      "operators": [
+        [
+          "h1",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t18",
+      "operators": [
+        [
+          "h1",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t19",
+      "operators": [
+        [
+          "h1",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          -1,
+          1
+        ]
+      },
+      "domain": "d4",
+      "id": "t20",
+      "operators": [
+        [
+          "h1",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s2"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t21",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t22",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t23",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t24",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t25",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t26",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t27",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t28",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t29",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t30",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s0"
+        ],
+        [
+          "h1",
+          "o2",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t31",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s0"
+        ],
+        [
+          "h1",
+          "o3",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t32",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s0"
+        ],
+        [
+          "h1",
+          "o4",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t33",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t34",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t35",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t36",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t37",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t38",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t39",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t40",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t41",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t42",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s1"
+        ],
+        [
+          "h1",
+          "o2",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t43",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s1"
+        ],
+        [
+          "h1",
+          "o3",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t44",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s1"
+        ],
+        [
+          "h1",
+          "o4",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t45",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s2"
+        ],
+        [
+          "h1",
+          "o2",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t46",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s2"
+        ],
+        [
+          "h1",
+          "o3",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t47",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s2"
+        ],
+        [
+          "h1",
+          "o4",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t48",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s2"
+        ],
+        [
+          "h1",
+          "o2",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t49",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s2"
+        ],
+        [
+          "h1",
+          "o3",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t50",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s2"
+        ],
+        [
+          "h1",
+          "o4",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t51",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s2"
+        ],
+        [
+          "h1",
+          "o2",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t52",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s2"
+        ],
+        [
+          "h1",
+          "o3",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t53",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s2"
+        ],
+        [
+          "h1",
+          "o4",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t54",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s2"
+        ],
+        [
+          "h1",
+          "o2",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t55",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s2"
+        ],
+        [
+          "h1",
+          "o3",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t56",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s2"
+        ],
+        [
+          "h1",
+          "o4",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t57",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s3"
+        ],
+        [
+          "h1",
+          "o2",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t58",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s3"
+        ],
+        [
+          "h1",
+          "o3",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t59",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s3"
+        ],
+        [
+          "h1",
+          "o4",
+          "s4"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t60",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s3"
+        ],
+        [
+          "h1",
+          "o2",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t61",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s3"
+        ],
+        [
+          "h1",
+          "o3",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t62",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s3"
+        ],
+        [
+          "h1",
+          "o4",
+          "s5"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t63",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s3"
+        ],
+        [
+          "h1",
+          "o2",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t64",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s3"
+        ],
+        [
+          "h1",
+          "o3",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t65",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s3"
+        ],
+        [
+          "h1",
+          "o4",
+          "s6"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t66",
+      "operators": [
+        [
+          "h0",
+          "o2",
+          "s3"
+        ],
+        [
+          "h1",
+          "o2",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t67",
+      "operators": [
+        [
+          "h0",
+          "o3",
+          "s3"
+        ],
+        [
+          "h1",
+          "o3",
+          "s7"
+        ]
+      ]
+    },
+    {
+      "coefficient": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              16
+            ]
+          },
+          {
+            "parameter": "p0"
+          }
+        ]
+      },
+      "domain": "d5",
+      "hc": false,
+      "id": "t68",
+      "operators": [
+        [
+          "h0",
+          "o4",
+          "s3"
+        ],
+        [
+          "h1",
+          "o4",
+          "s7"
+        ]
+      ]
+    }
+  ],
+  "units": {
+    "energy": "E0",
+    "length": "a0"
+  }
+}

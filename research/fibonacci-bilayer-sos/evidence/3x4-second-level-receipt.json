@@ -1,0 +1,22 @@
+{
+  "B_dimension": 14,
+  "at_most_one_below": "-9535305453/200000000",
+  "bindings": {
+    "band": "a0646dbfdd36f8c423088867fb3467ea79432a3f2289eea89fe9e876f360cc58",
+    "focused": "cdbc7c054b0e509289b70182352fdad8d4dd3db0784c4ca10aee41e91ed87dca",
+    "prior": "a85cbec1428e28638bffe95c5ae227519df3d91be2ba30b956271fbb1a4bb846",
+    "remainder": "e908578d8c16b8e64ff8761649431773c9a10e9457069307230ca44a478b2f0e",
+    "selective": "2194231d89c1ec5428662bb532eda49f7b3beb40707b16393d3764a1ffcc774c",
+    "spin": "a5ad6168b83677562a99ed3a582bf969eb6aee30992d67e492a9d05833db16ed"
+  },
+  "complement": -47.67651913079091,
+  "conditions": "982d94f5263dab27ed1b22ccdc94386cb1c9a6177cf83e1e55666e7421160d47",
+  "model": "7e6bc6090f49e14c0029fc7a58c9b888233c3ea4cf3cd204d8a238bc83998656",
+  "scope": "physical-sector-eigenvalue-count",
+  "sector": "00:0",
+  "shape": [
+    3,
+    4
+  ],
+  "units": "total/J_ref"
+}

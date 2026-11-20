@@ -412,7 +412,10 @@ def _pinned_inputs(command, grants=(), paths=(), working_directory=None, *, inpu
                 roots.append(Path(entry[2]))
             if option == '--bind' and working_directory is not None and entry[1] == str(working_directory):
                 kept += ['--bind-fd', retain(_open_components(working_directory)), entry[2]]
-            elif option == '--symlink' and Path(entry[2]) in aliases:
+            elif option in {'--symlink', '--dir'}:
+                # These entries describe selected-input traversal only. Rebuild
+                # them from this node's layout, even when an old alias is now a
+                # regular object or a traversal directory has become a link.
                 continue
             else:
                 kept += entry
@@ -423,8 +426,8 @@ def _pinned_inputs(command, grants=(), paths=(), working_directory=None, *, inpu
         for alias, target in aliases.items():
             if not any(alias == root or root.is_dir() and root in alias.parents for root in roots):
                 extra += ['--symlink', target, str(alias)]
-        # Global namespace options are parsed before any mount operation. Put
-        # inputs before existing aliases/workspace mounts, preserving path use.
+        # Global namespace options are parsed before any mount operation.
+        # Rebuilt inputs precede workspace/runtime mounts, preserving path use.
         yield [*command[:start], *extra, *kept, *command[end:]], tuple(fds)
 
 

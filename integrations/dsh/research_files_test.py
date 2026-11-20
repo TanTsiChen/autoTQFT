@@ -496,6 +496,82 @@ Path(os.environ['AUTOTQFT_WORKSPACE'], 'summary.json').write_text(json.dumps({'s
                 if kind == 'link':
                     self.assertIn(str(producer/'walk'), prepared)
 
+    def changed_input_layout(self, kind, *, native=False):
+        producer = self.root/kind; producer.mkdir()
+        old = producer/'old'; old.mkdir()
+        old_state = old/'state'; old_state.write_text('Submission-host data')
+        selected = producer/'selected'
+        if kind == 'traversal':
+            selected.mkdir()
+            (producer/'state').write_text('Submission-host data')
+            name = selected/'..'/'state'
+        else:
+            if kind == 'chain':
+                (producer/'middle').symlink_to('old/state')
+                selected.symlink_to('middle')
+            else:
+                selected.symlink_to('old' if kind in ('directory', 'parent') else 'old/state')
+            name = selected/'state' if kind == 'parent' else selected
+        config = self.config | {'read_paths': [str(producer)]}
+        if not native:
+            config['bubblewrap'] = str(linux_arguments_fixture(self.root))
+        owner = Files(config)
+        script = self.workspace/(kind+'.py')
+        with patch('research_files.sys.platform', 'linux'):
+            wrapped = owner.command(script, {}, [str(name)])
+        if kind == 'traversal':
+            selected.rmdir()
+            (producer/'current'/'child').mkdir(parents=True)
+            selected.symlink_to('current/child')
+            state = producer/'current'/'state'
+            read_name = name
+        else:
+            selected.unlink()
+            if kind in ('directory', 'parent'):
+                selected.mkdir()
+                state = selected/'state'
+            else:
+                state = selected
+            read_name = state
+        state.write_text('Execution-node data')
+        hidden = producer/'unselected'; hidden.write_text('Unselected data')
+        script.write_text('from pathlib import Path\n'
+            'assert Path('+repr(str(read_name))+').read_text() == "Execution-node data"\n'
+            'for name in '+repr([str(old_state), str(hidden)])+':\n'
+            '    try: Path(name).read_text()\n'
+            '    except OSError: pass\n'
+            '    else: raise AssertionError("Unselected input exposed")\n')
+        return wrapped, state
+
+    def test_input_namespace_replaces_submission_links_and_traversal_directories(self):
+        for kind in ('file', 'directory', 'parent', 'chain', 'traversal'):
+            with self.subTest(layout=kind):
+                wrapped, state = self.changed_input_layout(kind)
+                split = wrapped.index('--wait-confinement')
+                grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+                paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+                mounts = json.loads(wrapped[wrapped.index('--input-mounts')+1])
+                with file_grants._pinned_inputs(wrapped[split+1:], grants, paths,
+                                                input_mounts=mounts) as (prepared, fds):
+                    links = [prepared[i+1:i+3] for i, arg in enumerate(prepared) if arg == '--symlink']
+                    expected = ([['current/child', str(self.root/kind/'selected')]]
+                                if kind == 'traversal' else [])
+                    self.assertEqual(links, expected)
+                    directories = [prepared[i+1] for i, arg in enumerate(prepared) if arg == '--dir']
+                    self.assertNotIn(str(self.root/kind/'selected'), directories)
+                    data = prepared.index('--ro-bind-fd')
+                    target = state.parent if kind == 'directory' else state
+                    self.assertEqual(prepared[data+2], str(target))
+                    self.assertEqual(os.fstat(int(prepared[data+1])).st_ino, target.stat().st_ino)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Requires native Linux input namespace')
+    def test_native_input_namespace_uses_execution_node_layout(self):
+        for kind in ('file', 'directory', 'parent', 'chain', 'traversal'):
+            with self.subTest(layout=kind):
+                wrapped, _ = self.changed_input_layout(kind, native=True)
+                result = subprocess.run(wrapped, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     @unittest.skipUnless(sys.platform == 'linux', 'Requires native Linux FD mounts')
     def test_native_compute_only_selected_path_preserves_traversal(self):
         producer = self.root/'producer'

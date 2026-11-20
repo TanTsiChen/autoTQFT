@@ -687,8 +687,10 @@ All selected inputs are resolved against their grants on the execution node,
 including explicitly granted producer data outside the consumer's namespace.
 The adapter opens authorized objects without following replaceable path
 components and retains their descriptors through bubblewrap's FD mounts.
-Supported in-grant aliases retain their selected pathnames; unselected directory
-contents are not added to make those names traversable. Use a qualified
+Input aliases and empty traversal directories are rebuilt from the execution
+node's layout. Supported in-grant aliases retain their selected pathnames;
+unselected directory contents are not added to make those names traversable.
+Use a qualified
 bubblewrap runtime supporting `--ro-bind-fd` and `--bind-fd` for fresh commands
 with selected data or node-local working directories. Original job inspection
 does not require these capabilities. Holding a descriptor protects object

@@ -79,16 +79,23 @@ class Files(FileGrants):
                     # into both observation and retained startup. Missing retired
                     # observers must not prevent reading or reusing originals.
                     path = operator_path(node['observer'][0], self.workspace, strict=False)
+                    if self.working_root is not None:
+                        operator_path(path, self.working_root, strict=False)
                     node['observer'] = [str(path)]
             self.pbs = dict(self.pbs, destinations=cluster.destinations)
         self.environment = dict(config.get('environment', {}))
         investment.require_private(config.get('investment'), workspace=self.workspace,
                                    reads=self.reads, runtime=self.runtime)
+        if self.working_root is not None:
+            investment.require_private(config.get('investment'), workspace=self.working_root)
         self.investment = investment.selection(config.get('investment'))
         self.review_seconds = config.get('review_interval_seconds', 300)
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
                for p in [self.pool]):
             raise ValueError('Research workspace must be separate from inputs, runtime and execution pool.')
+        if self.working_root is not None and (self.working_root == self.pool or
+                self.pool in self.working_root.parents or self.working_root in self.pool.parents):
+            raise ValueError('Working data must be separate from execution records.')
 
     def _original(self, name, *, submitting=False):
         """Resolve a workspace label or a returned original execution name.
@@ -125,6 +132,26 @@ class Files(FileGrants):
                 raise ValueError('Job belongs to another research workspace.')
         return dict(directory=directories[0], status='absent')
 
+    def _execution_command(self, source, original, read_paths):
+        """Keep original storage identity; prepare fresh working data only at execution."""
+        work = None
+        if 'request' in original:
+            selected = original['request'].get('env', {}).get('AUTOTQFT_WORKDIR')
+            if selected is not None:
+                work = Path(selected)
+        elif self.working_root is not None:
+            work = self.working_root / PurePosixPath(original['directory']).name
+        scratch = (self.workspace if work is None else work) / '.tmp'
+        env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
+               'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
+        if work is None:
+            command = self.command(source, env, read_paths)
+            scratch.mkdir(exist_ok=True)
+        else:
+            env.update(AUTOTQFT_WORKDIR=str(work), AUTOTQFT_WORKSPACE=str(self.workspace))
+            command = self.command(source, env, read_paths, working_directory=work)
+        return command, env
+
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,
             sharing=None, walltime_seconds=None, read_paths=None, submit_before=None, original_only=False):
         from autotqft.execution.grants import AdmissionExpired
@@ -138,11 +165,6 @@ class Files(FileGrants):
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
-        scratch = self.workspace / '.tmp'
-        env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
-               'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
-        command = self.command(source, env, read_paths)
-        scratch.mkdir(exist_ok=True)
         if self.pbs is not None:
             from autotqft.execution import pbs
             cluster = self.pbs_cluster()
@@ -163,6 +185,7 @@ class Files(FileGrants):
                 execution_name = PurePosixPath(original['directory']).name
                 if original_only and 'request' not in original:
                     raise InvestmentRequired()
+                command, env = self._execution_command(source, original, read_paths)
                 with admit(self.investment, self.workspace, original='request' in original):
                     pbs.submit(cluster, execution_name, command, cwd=str(self.workspace),
                                memory_bytes=memory_bytes, threads=threads, env=env,
@@ -189,6 +212,7 @@ class Files(FileGrants):
         try:
             if original_only and 'request' not in original:
                 raise InvestmentRequired()
+            command, env = self._execution_command(source, original, read_paths)
             with admit(self.investment, self.workspace, original='request' in original):
                 job = local.submit(self.pool, Path(original['directory']).name,
                     command,
@@ -306,6 +330,8 @@ class Files(FileGrants):
         facts['name'] = name
         facts['requirements'] = {key: request[key] for key in ('memory_bytes', 'threads')}
         facts['script'] = request['command'][-1]
+        if request.get('env', {}).get('AUTOTQFT_WORKDIR') is not None:
+            facts['working_directory'] = request['env']['AUTOTQFT_WORKDIR']
         output = job / 'output.log'
         if include_output and output.exists():
             with output.open('rb') as stream:
@@ -422,6 +448,8 @@ class Files(FileGrants):
         result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested', 'cost') if key in facts}
         result.update(name=job.name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
+        if request.get('env', {}).get('AUTOTQFT_WORKDIR') is not None:
+            result['working_directory'] = request['env']['AUTOTQFT_WORKDIR']
         result['reservation'] = {'memory_bytes': request.get('memory_reservation_bytes', request['memory_bytes'])}
         eligible = {host.lower().split('.')[0] for host in
                     request.get('compute_hosts', [request['compute_host']])}
@@ -725,6 +753,8 @@ def read_config(path):
     config = json.loads(Path(path).read_text())
     workspace = Path(config['workspace']).resolve(strict=True)
     operator_path(path, workspace)
+    if config.get('working_root') is not None:
+        operator_path(path, Path(config['working_root']).resolve())
     return config
 
 

@@ -18,7 +18,7 @@ from unittest.mock import Mock, patch
 
 import psutil
 
-from research_files import Files
+from research_files import Files, read_config
 from autotqft.execution import files as file_grants
 from autotqft.execution.files import _confinement_command, _wait_confinement
 from autotqft.execution import local
@@ -79,7 +79,9 @@ for option in arguments:
         environment[key] = value
     elif option in ('--ro-bind', '--bind', '--symlink'):
         next(arguments); next(arguments)
-    elif option in ('--cap-drop', '--proc', '--dev', '--chdir', '--dir'):
+    elif option == '--chdir':
+        os.chdir(next(arguments))
+    elif option in ('--cap-drop', '--proc', '--dev', '--dir'):
         next(arguments)
     elif option in ('--unshare-all', '--new-session', '--die-with-parent'):
         pass
@@ -100,8 +102,12 @@ os.execve(command[0], command, environment)
 def linux_arguments_platform():
     # On other platforms these controls exercise argv/env forwarding only.
     # The real Linux tests below separately qualify subreaping and namespaces.
+    def prepare(command, workspace, *, working_directory=None, working_reads=()):
+        if working_directory is not None:
+            file_grants._prepare_working_directory(working_directory, working_reads)
+        return command
     joiner = (nullcontext() if sys.platform == 'linux' else
-              patch('autotqft.execution.files._confinement_command', side_effect=lambda command, workspace: command))
+              patch('autotqft.execution.files._confinement_command', side_effect=prepare))
     with joiner, patch('research_files.sys.platform', 'linux'):
         yield
 
@@ -290,6 +296,76 @@ class FileResearchTest(unittest.TestCase):
         (job/'state.json').write_text(json.dumps(dict(status='completed',
             usage={'elapsed_seconds': 4, 'user_cpu_seconds': 1, 'system_cpu_seconds': 0})))
         check_optional_telemetry_replies(self, job, None)
+
+    def test_local_working_data_and_followup_keep_shared_receipts_and_original_jobs(self):
+        data = self.root/'node-data'
+        self.config.update(working_root=str(data), bubblewrap=str(linux_arguments_fixture(self.root)))
+        self.files = Files(self.config)
+        self.files.write('produce.py', '''import json, os
+from pathlib import Path
+assert Path.cwd() == Path(os.environ['AUTOTQFT_WORKDIR'])
+assert Path(os.environ['TMPDIR']).parent == Path.cwd()
+Path('state.bin').write_bytes(b'needed state')
+Path(os.environ['AUTOTQFT_WORKSPACE'], 'summary.json').write_text(json.dumps({'state': str(Path.cwd()/'state.bin')}))
+''')
+        with linux_arguments_platform():
+            first = self.files.run('produce', 'produce.py', 64*1024**2, 1, read_paths=[])
+            complete = self.wait(first['name'])
+            self.assertEqual(complete['working_directory'], str(data/first['name']))
+            request = (self.pool/'jobs'/first['name']/'request.json').read_bytes()
+            cold = Files(self.config).run('produce', 'produce.py', 64*1024**2, 1, read_paths=[])
+            self.assertEqual(cold['name'], first['name'])
+            self.assertEqual((self.pool/'jobs'/first['name']/'request.json').read_bytes(), request)
+            state = json.loads((self.workspace/'summary.json').read_text())['state']
+            self.files.write('measure.py', 'import os\nfrom pathlib import Path\n'
+                'value=Path('+repr(state)+').read_bytes()\n'
+                'Path(os.environ["AUTOTQFT_WORKSPACE"], "report.txt").write_text(value.decode())\n')
+            second = self.files.run('measure', 'measure.py', 64*1024**2, 1, read_paths=[state])
+            measured = self.wait(second['name'])
+        self.assertNotEqual(measured['working_directory'], complete['working_directory'])
+        self.assertFalse((self.workspace/'state.bin').exists())
+        self.assertEqual(self.files.read('report.txt')['text'], 'needed state')
+        self.assertEqual(self.files.finish('report.txt')['file'], str(self.workspace/'report.txt'))
+        launch = json.loads((data/second['name']/'launch.json').read_text())['arguments']
+        self.assertIn(state, launch)
+        self.assertNotIn(str(data), launch)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 2)
+
+    def test_adding_working_root_does_not_move_an_original(self):
+        launcher = linux_arguments_fixture(self.root)
+        self.config['bubblewrap'] = str(launcher)
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\nPath("result").write_text("original")\n')
+        with linux_arguments_platform():
+            original = self.files.run('legacy', 'work.py', 64*1024**2, 1)
+            self.wait(original['name'])
+            data = self.root/'new-data'
+            newer = Files(self.config | {'working_root': str(data)})
+            recovered = newer.run('legacy', 'work.py', 64*1024**2, 1)
+        self.assertEqual(recovered['name'], original['name'])
+        self.assertNotIn('working_directory', recovered)
+        self.assertFalse(data.exists())
+        self.assertEqual((self.workspace/'result').read_text(), 'original')
+
+    def test_working_data_grants_do_not_widen_other_locations(self):
+        for root in (self.workspace, self.workspace/'data', self.pool, self.pool/'data', self.root):
+            with self.subTest(root=root), self.assertRaisesRegex(ValueError, 'separate'):
+                Files(self.config | {'working_root': str(root)})
+        data = self.root/'data'; data.mkdir()
+        exposed = data/'owner.json'
+        exposed.write_text(json.dumps(self.config | {'working_root': str(data)}))
+        with self.assertRaisesRegex(ValueError, 'Operator'):
+            read_config(exposed)
+        with self.assertRaisesRegex(ValueError, 'Operator'):
+            Files(self.config | {'working_root': str(data), 'bubblewrap': str(data/'launcher')})
+        local_input = data/'input'; local_input.symlink_to(self.target)
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            file_grants._prepare_working_directory(data/'fresh', [local_input])
+        self.assertFalse((data/'fresh').exists())
+        job = data/'original'; job.mkdir()
+        (job/'.tmp').symlink_to(self.workspace)
+        with self.assertRaisesRegex(ValueError, 'temporary directory'):
+            file_grants._prepare_working_directory(job)
 
     def test_local_walltime_is_not_silently_accepted(self):
         self.files.write('work.py', 'from pathlib import Path; Path("unexpected").touch()\n')

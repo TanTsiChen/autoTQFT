@@ -1,11 +1,30 @@
 import { describe, expect, it, vi } from 'vitest'
-import { runtimeEnvironment } from '../src/research-files.js'
+import { apply, runtimeEnvironment } from '../src/research-files.js'
 import { fileResume, parse, prepareFileGrants } from '../src/launch.js'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 describe('ordinary file research host', () => {
+  it('exposes compute-local storage and publication through the ordinary role entrypoint', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'files-storage-guidance-')))
+    try {
+      const config = join(root, 'grants.json')
+      writeFileSync(config, JSON.stringify({ workspace: '/receive', read_paths: [],
+        remote: { workspace: '/shared/science', read_paths: ['/shared/inputs'] } }))
+      vi.stubEnv('AUTOTQFT_FILE_CONFIG', config)
+      const section = vi.fn()
+      apply({ effect: vi.fn(), on: vi.fn(), systemPrompt: { section },
+        tools: { register: vi.fn() } } as unknown as Parameters<typeof apply>[0])
+      const text = section.mock.calls[0][0].text as string
+      expect(text).toContain('Research workspace: /shared/science')
+      expect(text).toContain('AUTOTQFT_WORKDIR')
+      expect(text).toContain('AUTOTQFT_WORKSPACE')
+      expect(text).toContain('eligible_destinations')
+      expect(text).toContain('same pathname on another node')
+      expect(text).not.toContain('Research workspace: /receive')
+    } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
+  })
   it('reuses only an unfinished file-role native home', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'files-native-context-')))
     try {
@@ -92,6 +111,10 @@ describe('ordinary file research host', () => {
       rmSync(exposed)
       expect(() => prepareFileGrants(config, join(alias, 'invocation'), join(root, 'home'))).toThrow('separate')
       expect(() => prepareFileGrants(config, join(root, 'invocation'), join(alias, 'home'))).toThrow('separate')
+      const data = join(root, 'node-data'); mkdirSync(data)
+      writeFileSync(config, JSON.stringify({ ...grants, working_root: data }))
+      expect(() => prepareFileGrants(config, join(data, 'invocation'), join(root, 'home'))).toThrow('separate')
+      writeFileSync(config, JSON.stringify(grants))
       const accepted = prepareFileGrants(config, join(root, 'invocation'), join(root, 'home'))
       writeFileSync(config, JSON.stringify({ ...grants, read_paths: ['/unexposed'] }))
       expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).read_paths).toEqual(['/selected'])

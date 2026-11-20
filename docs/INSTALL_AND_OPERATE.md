@@ -3612,6 +3612,20 @@ grants. Other history remains readable through `research_read`; this selection
 does not transfer data or change the invocation's grants. Follow the
 [command-input locality boundary](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary)
 when preparing shared workspaces and eligible destinations for retained-state work.
+For Linux numerical commands, add a role-specific absolute `working_root` on
+verified compute-node-local storage. Each new command receives a separate
+directory there as its initial working directory and `AUTOTQFT_WORKDIR`, with
+local `HOME`/`TMPDIR`. Keep large arrays and useful retained states there;
+write compact progress and final text reports to `AUTOTQFT_WORKSPACE`, the
+unchanged shared workspace. Job details expose `working_directory`; record
+the actual execution host with it. To reuse a state, select its path through
+the next command's `read_paths` and restrict `eligible_destinations` to nodes
+where it is available. `research_read` cannot inspect an unmounted compute-local
+directory. Other commands' data are not mounted by default, and no automatic
+transfer or deletion is performed. See the
+[storage boundary](../prototype/autotqft/execution/PBS.md#shared-storage-and-numerical-workspaces).
+Omitting this option preserves existing workspace behavior; adding it does
+not relocate or relaunch an already recorded original command.
 Keep these grants outside Git; paths and host capacity are
 installation choices. Configure the pool with `autotqft.execution.local.configure`
 and keep the writable scientific workspace separate from host invocation roots.
@@ -3663,7 +3677,8 @@ records. It is not a physical failure or a reason to change solver algorithms.
 
 Optional PBS use follows the [shared-file host boundary](../prototype/autotqft/execution/PBS.md#scientific-callers-and-host-access).
 Select only the assigned private cluster profile as `pbs`; do not pass a whole
-cluster catalogue. The controller and compute node must share the exact paths.
+cluster catalogue. The controller and compute node share control records,
+scripts and publication paths; `working_root` is resolved on the execution node.
 The adapter performs no transfers or automatic local-to-remote routing. Linux
 execution needs qualified bubblewrap/user namespaces; neither a missing runtime
 nor a failed transport permits unconfined execution. Theory and numerical roles
@@ -3683,7 +3698,9 @@ For local inference with a remote scientific workspace, select an optional
 absolute remote paths; `command` is an operator-supplied argument list beginning
 with an absolute local executable, normally SSH invoking `research_files.py`
 with a remote grants file. The remote file owner applies the existing grants,
-confinement and execution backend. Keep that configuration and any symlinks
+confinement and execution backend. Configure `working_root` in that remote
+grants file; the local transport does not duplicate the storage setting.
+Keep that configuration and any symlinks
 used to locate it outside the writable research workspace. The Python file
 owner checks this separation before serving operations, independently of the
 local launcher's configuration checks. Local `workspace` is a separate receiving

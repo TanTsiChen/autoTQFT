@@ -30,6 +30,19 @@ class FileGrants:
             launcher = shutil.which(launcher)
         self.bubblewrap = None if launcher is None else str(Path(launcher).resolve())
         self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
+        self.working_root = None
+        if config.get('working_root') is not None:
+            root = Path(config['working_root'])
+            if not root.is_absolute():
+                raise ValueError('working_root must be an absolute operator-selected data directory.')
+            root = operator_path(root, self.workspace, strict=False)
+            if any(root == p or root in p.parents or p in root.parents
+                   for p in [self.workspace, *self.reads, *self.runtime]):
+                raise ValueError('Working data must be separate from shared workspace, inputs and runtime.')
+            for executable in (self.python, self.bubblewrap):
+                if executable is not None:
+                    operator_path(executable, root, strict=False)
+            self.working_root = root
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
                for p in [*self.reads, *self.runtime]):
             raise ValueError('Research workspace must be separate from inputs and runtime.')
@@ -115,7 +128,8 @@ class FileGrants:
         for name in paths:
             requested = self.workspace / name
             path = requested.resolve()
-            if not any(path == grant or grant in path.parents for grant in self.reads):
+            grants = [*self.reads, *([self.working_root] if self.working_root is not None else [])]
+            if not any(path == grant or grant in path.parents for grant in grants):
                 raise PermissionError('Select command inputs within the role read-only grants.')
             selected.append(path)
             # The canonical target supplies the data. Trace pathname entries
@@ -163,7 +177,7 @@ class FileGrants:
                 '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))\n'
                 '(allow file-write* (subpath '+quote(self.workspace)+'))\n')
 
-    def command(self, source, env, read_paths=None):
+    def command(self, source, env, read_paths=None, *, working_directory=None):
         """Confinement belongs to the host, not to either command backend.
 
         PBS deployments share these exact paths with the controller. Linux
@@ -172,6 +186,12 @@ class FileGrants:
         namespace, allowing a theory script to invoke its granted verifier.
         """
         reads, aliases, traversed = self.command_reads(read_paths)
+        if working_directory is not None:
+            working_directory = Path(working_directory)
+            if self.working_root is None or working_directory.parent != self.working_root:
+                raise ValueError('The command working directory must belong to its operator data root.')
+            if sys.platform != 'linux':
+                raise RuntimeError('Node-local command workspaces require the qualified Linux backend.')
         if sys.platform == 'linux':
             if getattr(self, 'pbs', None) is None:
                 from autotqft.execution.local import THREAD_ENV
@@ -210,7 +230,10 @@ class FileGrants:
                 if alias in roots or any(parent in alias.parents for parent in [self.workspace, *directories]):
                     continue
                 command += ['--symlink', target, str(alias)]
-            command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
+            command += ['--bind', str(self.workspace), str(self.workspace)]
+            if working_directory is not None:
+                command += ['--bind', str(working_directory), str(working_directory)]
+            command += ['--chdir', str(self.workspace if working_directory is None else working_directory)]
             for key, value in env.items():
                 if key not in THREAD_ENV:
                     command += ['--setenv', key, value]
@@ -219,10 +242,14 @@ class FileGrants:
             # than freezing mutable requirements into the command's identity.
             # Paths and operator values remain literal argv, never shell code.
             forward = ' '.join(f'--setenv {key} "${{{key}}}"' for key in THREAD_ENV)
-            return _confinement_command(['/bin/sh', '-c',
+            launch = ['/bin/sh', '-c',
                     'confinement=$1; shift; exec "$confinement" --clearenv '+forward+' "$@"',
-                    'research-confinement', *command, '--', str(self.python), '-B', str(source)],
-                    self.workspace)
+                    'research-confinement', *command, '--', str(self.python), '-B', str(source)]
+            if working_directory is None:
+                return _confinement_command(launch, self.workspace)
+            working_reads = [p for p in reads if p == self.working_root or self.working_root in p.parents]
+            return _confinement_command(launch, self.workspace, working_directory=working_directory,
+                                        working_reads=working_reads)
         return ['/usr/bin/sandbox-exec', '-p', self.profile(reads), str(self.python), '-B', str(source)]
 
 
@@ -249,12 +276,38 @@ def operator_path(path, workspace, *, strict=True):
     return resolved
 
 
-def _confinement_command(command, workspace):
+def _confinement_command(command, workspace, *, working_directory=None, working_reads=()):
     # The bootstrap runs outside the file namespace. Neither its interpreter nor
     # its code may be redirected through the writable scientific workspace.
     python = operator_path(sys.executable, workspace)
     script = operator_path(__file__, workspace)
-    return [str(python), '-I', str(script), '--wait-confinement', *command]
+    if working_directory is not None:
+        for path in (python, script):
+            operator_path(path, Path(working_directory).parent)
+    prepare = ([] if working_directory is None else
+               ['--working-directory', str(working_directory)])
+    for path in working_reads:
+        prepare += ['--working-input', str(path)]
+    return [str(python), '-I', str(script), *prepare, '--wait-confinement', *command]
+
+
+def _prepare_working_directory(directory, reads=()):
+    """Create the selected data directory on the actual execution node."""
+    directory = Path(directory)
+    if not directory.is_absolute() or directory.resolve() != directory:
+        raise ValueError('The selected working directory must not traverse a mutable alias.')
+    # These paths need not exist on the submission host. Resolve them on the
+    # selected compute node before mounting; a node-local alias is not a grant
+    # to read another task's files outside this role's data root.
+    for path in reads:
+        resolved = Path(path).resolve(strict=True)
+        if resolved != directory.parent and directory.parent not in resolved.parents:
+            raise ValueError('Working input is outside the selected data root.')
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    temporary = directory / '.tmp'
+    if temporary.is_symlink():
+        raise ValueError('The command temporary directory must remain inside its working directory.')
+    temporary.mkdir(exist_ok=True, mode=0o700)
 
 
 def _wait_confinement(command):
@@ -291,6 +344,14 @@ def _wait_confinement(command):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] != ['--wait-confinement']:
+    arguments = sys.argv[1:]
+    if arguments[:1] == ['--working-directory']:
+        directory, reads = arguments[1], []
+        arguments = arguments[2:]
+        while arguments[:1] == ['--working-input']:
+            reads.append(arguments[1])
+            arguments = arguments[2:]
+        _prepare_working_directory(directory, reads)
+    if arguments[:1] != ['--wait-confinement']:
         raise ValueError('Select the confinement cleanup entry.')
-    raise SystemExit(_wait_confinement(sys.argv[2:]))
+    raise SystemExit(_wait_confinement(arguments[1:]))

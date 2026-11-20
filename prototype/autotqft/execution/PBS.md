@@ -650,7 +650,7 @@ site configuration/operations records.
 | Qualified source and packages | Shared, predominantly read-only; reuse a suitable frozen source for long work. A fresh numerical workspace does not require another complete Git checkout or environment copy. |
 | PBS records, progress logs and small numerical summaries | Shared, so the controlling agent can inspect them without reading state arrays. Keep log volume reasonable. |
 | Active wavefunctions, eigenvectors, MPS, numerical scratch and repeated checkpoints | A fresh workspace on the allocated node's verified local storage. Use that node's home when it has been verified local. |
-| Scientific outputs selected for retention or reuse | Publish small results and copy selected large state archives to shared storage at meaningful handoff/checkpoint boundaries, rather than after every update or measurement. |
+| Scientific outputs selected for retention or reuse | Publish small results with the retained state's actual host and path. Keep needed large states in that node's local data directory unless the operator deliberately selects a separate archive destination. Shared storage is not the default state archive. |
 
 The numerical command prepares its workspace after PBS assigns a host, resolves
 that host's home, stages needed inputs once, and directs state files and temporary
@@ -660,13 +660,34 @@ command changes directory or passes explicit local output paths before solving.
 Keep the existing numerical file formats. C continues to accept an ordinary
 command and does not acquire a state-transfer, retention or placement controller.
 
+For the ordinary-file host, select an absolute, role-specific `working_root`
+on verified node-local storage. The shared file adapter creates a separate
+directory for each original command after placement, starts the confined Python
+there, and supplies `AUTOTQFT_WORKDIR`. `HOME` and `TMPDIR` use its `.tmp`
+directory. `AUTOTQFT_WORKSPACE` retains the shared workspace for code, compact
+progress and reports. The command may write both locations; this is an explicit
+storage interface, not a file-size classifier or automatic garbage collector.
+Job details return `working_directory`; combine it with the observed execution
+host, not just the initially requested destination. Existing originals retain
+their original locations when this option is added for future submissions.
+
+Later commands can select needed paths under their role's `working_root` with
+`research_run.read_paths`. These mounts are read-only and are checked on the
+execution node; the whole data root is not mounted by default. Select only
+destinations holding those inputs using the existing `eligible_destinations`.
+Data from another role requires an explicit read grant. A submission host
+cannot read an unmounted compute-local state through `research_read`; publish
+small observations to the shared workspace. No automatic data movement or new
+placement service is introduced.
+
 Before an expensive job exits, retain the results and any state needed for
 future measurements, continuation or independent checking. Verify a necessary
 copy before retiring its original; choose recovery checkpoints according to
 recomputation cost. A later PBS job may run on another node and must not assume
 the same home contains the previous state. Stage the selected retained state
-once for that new command. Shared storage remains available for these deliberate
-transfers; it is not the working filesystem for repeated large-state I/O.
+once for that new command, or select its existing host. Shared storage may be
+used for an explicitly selected transfer, with a removal plan; it is not the
+working filesystem for repeated large-state I/O.
 
 Retire disposable staging and scientifically unneeded intermediate states when
 their consumers finish. On failed transfer or unresolved scientific use, retain

@@ -4,10 +4,13 @@ No execution pool, scientific role, provider or research state is owned here.
 The isolated Linux cleanup entry imports only the standard library.
 """
 import codecs
+from contextlib import contextmanager, ExitStack
+import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -37,12 +40,16 @@ class FileGrants:
                 raise ValueError('working_root must be an absolute operator-selected data directory.')
             root = operator_path(root, self.workspace, strict=False)
             if any(root == p or root in p.parents or p in root.parents
-                   for p in [self.workspace, *self.reads, *self.runtime]):
-                raise ValueError('Working data must be separate from shared workspace, inputs and runtime.')
+                   for p in [self.workspace, *self.runtime]):
+                raise ValueError('Working data must be separate from shared workspace and runtime.')
             for executable in (self.python, self.bubblewrap):
                 if executable is not None:
                     operator_path(executable, root, strict=False)
             self.working_root = root
+        # The configured disk base is not a grant to other research workspaces.
+        # Reuse the existing workspace identity; no role registry is required.
+        self.working_data = (None if self.working_root is None else
+                             self.working_root / hashlib.sha256(str(self.workspace).encode()).hexdigest())
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
                for p in [*self.reads, *self.runtime]):
             raise ValueError('Research workspace must be separate from inputs and runtime.')
@@ -116,40 +123,12 @@ class FileGrants:
                 break
         return {'pages': result}
 
-    def command_reads(self, paths):
+    def command_reads(self, paths, *, working_data=None):
         """Return authorized data and the entries needed to traverse its selected names."""
         if paths is None:
             return self.reads, {}, set()
-        if not isinstance(paths, (list, tuple)) or any(not isinstance(p, str) for p in paths):
-            raise ValueError('Command read_paths must be a list of granted file or directory paths.')
-        selected = []
-        aliases = {}
-        traversed = set()
-        for name in paths:
-            requested = self.workspace / name
-            path = requested.resolve()
-            grants = [*self.reads, *([self.working_root] if self.working_root is not None else [])]
-            if not any(path == grant or grant in path.parents for grant in grants):
-                raise PermissionError('Select command inputs within the role read-only grants.')
-            selected.append(path)
-            # The canonical target supplies the data. Trace pathname entries
-            # separately, including link targets: links supplied by a mounted
-            # directory/workspace retain their original intermediate names.
-            pending = [requested]
-            while pending:
-                trace = pending.pop()
-                for entry in reversed([trace, *trace.parents]):
-                    if entry.is_symlink():
-                        alias = entry.parent.resolve()/entry.name
-                        if alias not in aliases:
-                            target = os.readlink(entry)
-                            aliases[alias] = target
-                            pending.append(entry.parent/target)
-                    elif entry.is_dir():
-                        # Existing directories before '..' are needed even
-                        # when they are not ancestors of the final data path.
-                        traversed.add(entry.resolve())
-        return list(dict.fromkeys(selected)), aliases, traversed
+        data = self.working_data if working_data is None else working_data
+        return _selected_reads(self.workspace, [*self.reads, *([] if data is None else [data])], paths)
 
     def profile(self, reads=None):
         """Read confinement is a host responsibility, independent of C and ED.
@@ -177,19 +156,20 @@ class FileGrants:
                 '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))\n'
                 '(allow file-write* (subpath '+quote(self.workspace)+'))\n')
 
-    def command(self, source, env, read_paths=None, *, working_directory=None):
-        """Confinement belongs to the host, not to either command backend.
+    def command(self, source, env, read_paths=None, *, working_directory=None, original=None):
+        """Construct a confined request; an original only reconstructs its identity.
 
-        PBS deployments share these exact paths with the controller. Linux
-        requires site-qualified bubblewrap/user namespaces; never fall back to
-        unconfined execution. Child runtimes remain inside the same file/network
-        namespace, allowing a theory script to invoke its granted verifier.
+        Files supplies original only after establishing workspace ownership.
+        Its recorded storage and bootstrap are retained for request comparison;
+        this is not authority to launch a new command with historical grants.
         """
-        reads, aliases, traversed = self.command_reads(read_paths)
+        data = (Path(working_directory).parent if original is not None and
+                working_directory is not None else self.working_data)
+        reads, aliases, traversed = self.command_reads(read_paths, working_data=data)
         if working_directory is not None:
             working_directory = Path(working_directory)
-            if self.working_root is None or working_directory.parent != self.working_root:
-                raise ValueError('The command working directory must belong to its operator data root.')
+            if data is None or working_directory.parent != data:
+                raise ValueError('The command working directory must belong to its workspace data directory.')
             if sys.platform != 'linux':
                 raise RuntimeError('Node-local command workspaces require the qualified Linux backend.')
         if sys.platform == 'linux':
@@ -202,6 +182,12 @@ class FileGrants:
                 raise RuntimeError('This host needs a qualified bubblewrap installation.')
             if Path(launcher).resolve().is_relative_to(self.workspace):
                 raise ValueError('The confinement launcher must be outside the writable research workspace.')
+            if original is None and (reads or working_directory is not None):
+                help_text = subprocess.run([launcher, '--help'], capture_output=True,
+                                           text=True, check=True, timeout=10).stdout
+                if '--ro-bind-fd' not in help_text or '--bind-fd' not in help_text:
+                    raise RuntimeError('Selected inputs and working data require bubblewrap FD mounts '
+                                       '(--ro-bind-fd and --bind-fd). Original job inspection remains available.')
             command = [launcher, '--unshare-all', '--new-session', '--die-with-parent',
                        '--cap-drop', 'ALL', '--proc', '/proc', '--dev', '/dev']
             roots = [*reads, *self.runtime, self.python, self.python.resolve()]
@@ -216,17 +202,11 @@ class FileGrants:
                     continue
                 command += ['--ro-bind', str(root), str(root)]
             for directory in sorted(traversed):
-                # Bind destinations already supply their ancestors and the
-                # contents of selected directories. Other traversal entries
-                # are empty namespace directories, never additional mounts.
                 if not any(directory == root or directory in root.parents or
                            root.is_dir() and root in directory.parents
                            for root in [self.workspace, *roots]):
                     command += ['--dir', str(directory)]
             for alias, target in aliases.items():
-                # Mounted directories and the workspace retain their own
-                # links. Otherwise recreate only the captured link entries;
-                # their parents' contents acquire no additional read grant.
                 if alias in roots or any(parent in alias.parents for parent in [self.workspace, *directories]):
                     continue
                 command += ['--symlink', target, str(alias)]
@@ -237,21 +217,60 @@ class FileGrants:
             for key, value in env.items():
                 if key not in THREAD_ENV:
                     command += ['--setenv', key, value]
-            # C sets the current thread request at actual startup. Forward only
-            # those named values after clearing the sandbox environment, rather
-            # than freezing mutable requirements into the command's identity.
-            # Paths and operator values remain literal argv, never shell code.
             forward = ' '.join(f'--setenv {key} "${{{key}}}"' for key in THREAD_ENV)
             launch = ['/bin/sh', '-c',
                     'confinement=$1; shift; exec "$confinement" --clearenv '+forward+' "$@"',
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)]
-            if working_directory is None:
-                return _confinement_command(launch, self.workspace)
-            working_reads = [p for p in reads if p == self.working_root or self.working_root in p.parents]
+            selected_names = self.reads if read_paths is None else [self.workspace / name for name in read_paths]
+            if original is not None:
+                # Retain the accepted bootstrap bytes, including its original
+                # data authority. C still compares the complete command/env and
+                # requirements before returning the original, without relaunch.
+                split = (original.index('--wait-confinement') + 1
+                         if '--wait-confinement' in original else 0)
+                bootstrap = original[:split]
+                # Caller selections remain part of C's request identity even
+                # if two spellings collapsed to the same submission-host path.
+                if '--input-paths' in bootstrap:
+                    bootstrap[bootstrap.index('--input-paths')+1] = json.dumps(list(map(str, selected_names)))
+                return [*bootstrap, *launch]
             return _confinement_command(launch, self.workspace, working_directory=working_directory,
-                                        working_reads=working_reads)
+                input_grants=[*self.reads, *([] if data is None else [data])], input_mounts=reads,
+                input_paths=selected_names)
         return ['/usr/bin/sandbox-exec', '-p', self.profile(reads), str(self.python), '-B', str(source)]
 
+
+def _selected_reads(workspace, grants, paths):
+    """Resolve selected names, retaining only their required traversal entries."""
+    if not isinstance(paths, (list, tuple)) or any(not isinstance(p, str) for p in paths):
+        raise ValueError('Command read_paths must be a list of granted file or directory paths.')
+    selected = []
+    aliases = {}
+    traversed = set()
+    for name in paths:
+        requested = workspace / name
+        path = requested.resolve()
+        if not any(path == grant or grant in path.parents for grant in grants):
+            raise PermissionError('Select command inputs within the role read-only grants.')
+        selected.append(path)
+        # The canonical target supplies the data. Trace pathname entries
+        # separately, including link targets: links supplied by a mounted
+        # directory/workspace retain their original intermediate names.
+        pending = [requested]
+        while pending:
+            trace = pending.pop()
+            for entry in reversed([trace, *trace.parents]):
+                if entry.is_symlink():
+                    alias = entry.parent.resolve()/entry.name
+                    if alias not in aliases:
+                        target = os.readlink(entry)
+                        aliases[alias] = target
+                        pending.append(entry.parent/target)
+                elif entry.is_dir():
+                    # Existing directories before '..' are needed even
+                    # when they are not ancestors of the final data path.
+                    traversed.add(entry.resolve())
+    return list(dict.fromkeys(selected)), aliases, traversed
 
 def operator_path(path, workspace, *, strict=True):
     """Resolve operator authority outside mutable research paths and aliases."""
@@ -276,7 +295,8 @@ def operator_path(path, workspace, *, strict=True):
     return resolved
 
 
-def _confinement_command(command, workspace, *, working_directory=None, working_reads=()):
+def _confinement_command(command, workspace, *, working_directory=None, input_grants=(), input_paths=(),
+                         input_mounts=None):
     # The bootstrap runs outside the file namespace. Neither its interpreter nor
     # its code may be redirected through the writable scientific workspace.
     python = operator_path(sys.executable, workspace)
@@ -286,8 +306,10 @@ def _confinement_command(command, workspace, *, working_directory=None, working_
             operator_path(path, Path(working_directory).parent)
     prepare = ([] if working_directory is None else
                ['--working-directory', str(working_directory)])
-    for path in working_reads:
-        prepare += ['--working-input', str(path)]
+    if input_paths or working_directory is not None:
+        prepare += ['--input-grants', json.dumps(list(map(str, input_grants))),
+                    '--input-paths', json.dumps(list(map(str, input_paths))),
+                    '--input-mounts', json.dumps(list(map(str, input_paths if input_mounts is None else input_mounts)))]
     return [str(python), '-I', str(script), *prepare, '--wait-confinement', *command]
 
 
@@ -310,7 +332,103 @@ def _prepare_working_directory(directory, reads=()):
     temporary.mkdir(exist_ok=True, mode=0o700)
 
 
-def _wait_confinement(command):
+def _open_components(path, *, directory_fd=None):
+    """Open a canonical path without following any replaceable component."""
+    flags = getattr(os, 'O_PATH', os.O_RDONLY) | os.O_NOFOLLOW | os.O_CLOEXEC
+    fd = os.open('/', flags | os.O_DIRECTORY) if directory_fd is None else os.dup(directory_fd)
+    parts = Path(path).parts
+    if parts[:1] == ('/',):
+        parts = parts[1:]
+    try:
+        for i, part in enumerate(parts):
+            child = os.open(part, flags | (os.O_DIRECTORY if i < len(parts)-1 else 0), dir_fd=fd)
+            os.close(fd)
+            fd = child
+        if not (stat.S_ISREG(os.fstat(fd).st_mode) or stat.S_ISDIR(os.fstat(fd).st_mode)):
+            raise PermissionError('Select a regular file or directory within the input grants.')
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _open_granted(path, grants):
+    """Pin a resolved target relative to its grant, including the grant root."""
+    grant = next((root for root in sorted(grants, key=lambda p: len(p.parts), reverse=True)
+                  if path == root or root in path.parents), None)
+    if grant is None:
+        raise PermissionError('Selected input is outside its read-only grants on the execution node.')
+    root_fd = _open_components(grant)
+    try:
+        return _open_components(path.relative_to(grant), directory_fd=root_fd)
+    finally:
+        os.close(root_fd)
+
+
+@contextmanager
+def _pinned_inputs(command, grants=(), paths=(), working_directory=None, *, input_mounts=None):
+    """Bind selected data to open objects until bubblewrap consumes their FDs.
+
+    Resolution happens on the execution node. No array is read or copied. An
+    object can still change in place; this is input authorization, not a data
+    snapshot or producer-completion protocol. Runtime mounts are operator-owned.
+    """
+    if not paths and working_directory is None:
+        yield command, ()
+        return
+    grants = list(map(Path, grants))
+    reads, aliases, traversed = _selected_reads(Path('/'), grants, list(map(str, paths)))
+    # Command has a host-owned shell wrapper followed by bubblewrap's argv.
+    start = command.index('research-confinement') + 2
+    end = command.index('--', start)
+    options, extra, kept = command[start:end], [], []
+    # The submission host's mount spellings and the caller's selected names
+    # differ for aliases and '..'. Replace the former; resolve the latter here.
+    originals = set(map(str, paths if input_mounts is None else input_mounts))
+    with ExitStack() as stack:
+        fds = []
+        def retain(fd):
+            stack.callback(os.close, fd)
+            fds.append(fd)
+            return str(fd)
+        pinned = {}
+        for path in reads:
+            pinned[path] = retain(_open_granted(path, grants))
+        directories = [p for p in reads if stat.S_ISDIR(os.fstat(int(pinned[p])).st_mode)]
+        mounted = [p for p in reads if not any(parent in p.parents for parent in directories)]
+        for path in mounted:
+            extra += ['--ro-bind-fd', pinned[path], str(path)]
+        roots = [*mounted]
+        i = 0
+        while i < len(options):
+            option = options[i]
+            count = 3 if option in {'--bind', '--ro-bind', '--symlink', '--setenv'} else (
+                    2 if option in {'--proc', '--dev', '--dir', '--chdir', '--cap-drop'} else 1)
+            entry = options[i:i+count]
+            i += count
+            if option == '--ro-bind' and entry[1] in originals:
+                continue
+            if option in {'--bind', '--ro-bind'}:
+                roots.append(Path(entry[2]))
+            if option == '--bind' and working_directory is not None and entry[1] == str(working_directory):
+                kept += ['--bind-fd', retain(_open_components(working_directory)), entry[2]]
+            elif option == '--symlink' and Path(entry[2]) in aliases:
+                continue
+            else:
+                kept += entry
+        for directory in sorted(traversed):
+            if not any(directory == root or directory in root.parents or
+                       root.is_dir() and root in directory.parents for root in roots):
+                extra += ['--dir', str(directory)]
+        for alias, target in aliases.items():
+            if not any(alias == root or root.is_dir() and root in alias.parents for root in roots):
+                extra += ['--symlink', target, str(alias)]
+        # Global namespace options are parsed before any mount operation. Put
+        # inputs before existing aliases/workspace mounts, preserving path use.
+        yield [*command[:start], *extra, *kept, *command[end:]], tuple(fds)
+
+
+def _wait_confinement(command, *, pass_fds=()):
     """Join this launcher's namespace cleanup before returning its native status.
 
     Bubblewrap's monitor returns when the payload exits; its namespace init can
@@ -328,7 +446,7 @@ def _wait_confinement(command):
     library.prctl.restype = ctypes.c_int
     if library.prctl(36, 1, 0, 0, 0):  # PR_SET_CHILD_SUBREAPER
         raise OSError(ctypes.get_errno(), 'Cannot own confinement cleanup.')
-    child = subprocess.Popen(command)
+    child = subprocess.Popen(command, pass_fds=pass_fds)
     code = child.wait()
     while True:
         try:
@@ -345,6 +463,7 @@ def _wait_confinement(command):
 
 if __name__ == '__main__':
     arguments = sys.argv[1:]
+    directory, grants, paths, mounts = None, [], [], None
     if arguments[:1] == ['--working-directory']:
         directory, reads = arguments[1], []
         arguments = arguments[2:]
@@ -352,6 +471,16 @@ if __name__ == '__main__':
             reads.append(arguments[1])
             arguments = arguments[2:]
         _prepare_working_directory(directory, reads)
+    if arguments[:1] == ['--input-grants']:
+        grants = json.loads(arguments[1])
+        if arguments[2:3] != ['--input-paths']:
+            raise ValueError('Select input paths with their grants.')
+        paths = json.loads(arguments[3])
+        arguments = arguments[4:]
+        if arguments[:1] == ['--input-mounts']:
+            mounts = json.loads(arguments[1])
+            arguments = arguments[2:]
     if arguments[:1] != ['--wait-confinement']:
         raise ValueError('Select the confinement cleanup entry.')
-    raise SystemExit(_wait_confinement(arguments[1:]))
+    with _pinned_inputs(arguments[1:], grants, paths, directory, input_mounts=mounts) as (command, fds):
+        raise SystemExit(_wait_confinement(command, pass_fds=fds))

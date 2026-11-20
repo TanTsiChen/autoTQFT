@@ -69,6 +69,9 @@ def linux_arguments_fixture(root):
     launcher = Path(root) / "bwrap arguments 'quoted'"
     launcher.write_text('#!' + sys.executable + '\n' + '''import json, os, sys
 from pathlib import Path
+if sys.argv[1:] == ['--help']:
+    print('--ro-bind-fd FD DEST --bind-fd FD DEST')
+    raise SystemExit(0)
 arguments = iter(sys.argv[1:])
 environment = dict(os.environ)
 for option in arguments:
@@ -77,7 +80,7 @@ for option in arguments:
     elif option == '--setenv':
         key, value = next(arguments), next(arguments)
         environment[key] = value
-    elif option in ('--ro-bind', '--bind', '--symlink'):
+    elif option in ('--ro-bind', '--bind', '--symlink', '--ro-bind-fd', '--bind-fd'):
         next(arguments); next(arguments)
     elif option == '--chdir':
         os.chdir(next(arguments))
@@ -102,9 +105,9 @@ os.execve(command[0], command, environment)
 def linux_arguments_platform():
     # On other platforms these controls exercise argv/env forwarding only.
     # The real Linux tests below separately qualify subreaping and namespaces.
-    def prepare(command, workspace, *, working_directory=None, working_reads=()):
+    def prepare(command, workspace, *, working_directory=None, input_grants=(), input_paths=(), input_mounts=None):
         if working_directory is not None:
-            file_grants._prepare_working_directory(working_directory, working_reads)
+            file_grants._prepare_working_directory(working_directory)
         return command
     joiner = (nullcontext() if sys.platform == 'linux' else
               patch('autotqft.execution.files._confinement_command', side_effect=prepare))
@@ -311,7 +314,7 @@ Path(os.environ['AUTOTQFT_WORKSPACE'], 'summary.json').write_text(json.dumps({'s
         with linux_arguments_platform():
             first = self.files.run('produce', 'produce.py', 64*1024**2, 1, read_paths=[])
             complete = self.wait(first['name'])
-            self.assertEqual(complete['working_directory'], str(data/first['name']))
+            self.assertEqual(complete['working_directory'], str(self.files.working_data/first['name']))
             request = (self.pool/'jobs'/first['name']/'request.json').read_bytes()
             cold = Files(self.config).run('produce', 'produce.py', 64*1024**2, 1, read_paths=[])
             self.assertEqual(cold['name'], first['name'])
@@ -326,7 +329,7 @@ Path(os.environ['AUTOTQFT_WORKSPACE'], 'summary.json').write_text(json.dumps({'s
         self.assertFalse((self.workspace/'state.bin').exists())
         self.assertEqual(self.files.read('report.txt')['text'], 'needed state')
         self.assertEqual(self.files.finish('report.txt')['file'], str(self.workspace/'report.txt'))
-        launch = json.loads((data/second['name']/'launch.json').read_text())['arguments']
+        launch = json.loads((self.files.working_data/second['name']/'launch.json').read_text())['arguments']
         self.assertIn(state, launch)
         self.assertNotIn(str(data), launch)
         self.assertEqual(len(list((self.pool/'jobs').iterdir())), 2)
@@ -346,6 +349,220 @@ Path(os.environ['AUTOTQFT_WORKSPACE'], 'summary.json').write_text(json.dumps({'s
         self.assertNotIn('working_directory', recovered)
         self.assertFalse(data.exists())
         self.assertEqual((self.workspace/'result').read_text(), 'original')
+
+    def test_original_receiving_survives_changed_and_removed_storage_without_widening_new_work(self):
+        self.config.update(working_root=str(self.root/'old-data'),
+                           bubblewrap=str(linux_arguments_fixture(self.root)))
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\nPath("state.txt").write_text("original")\n')
+        self.files.write('different.py', 'raise AssertionError("Changed request must not run")\n')
+        with linux_arguments_platform():
+            original = self.files.run('original', 'work.py', 64*1024**2, 1, read_paths=[])
+            self.wait(original['name'])
+            request = self.pool/'jobs'/original['name']/'request.json'
+            before = request.read_bytes()
+            for updated in (self.config | {'working_root': str(self.root/'new-data')},
+                            {k: v for k, v in self.config.items() if k != 'working_root'}):
+                owner = Files(updated)
+                for original_only in (False, True):
+                    received = owner.run('original', 'work.py', 64*1024**2, 1,
+                                         read_paths=[], original_only=original_only)
+                    self.assertEqual(received['status'], 'completed')
+                    self.assertEqual(received['working_directory'], original['working_directory'])
+                with self.assertRaisesRegex(ValueError, 'different command'):
+                    owner.run('original', 'different.py', 64*1024**2, 1,
+                              read_paths=[], original_only=True)
+                with self.assertRaises(PermissionError):
+                    owner.run('new', 'work.py', 64*1024**2, 1,
+                              read_paths=[str(Path(original['working_directory'])/'state.txt')])
+                self.assertEqual(owner.run('absent', 'work.py', 64*1024**2, 1,
+                                          read_paths=[], original_only=True)['status'], 'investment_required')
+                self.assertEqual(request.read_bytes(), before)
+            self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_missing_fd_mount_capability_refuses_before_admission(self):
+        launcher = self.root/'old-bwrap'
+        launcher.write_text('#!/bin/sh\necho "--ro-bind SRC DEST"\n')
+        launcher.chmod(0o700)
+        self.files = Files(self.config | {'bubblewrap': str(launcher)})
+        self.files.write('work.py', 'raise AssertionError("Unsupported launcher")\n')
+        with patch('research_files.sys.platform', 'linux'), self.assertRaisesRegex(RuntimeError, 'FD mounts'):
+            self.files.run('unsupported', 'work.py', 64*1024**2, 1)
+        self.assertEqual(list((self.pool/'jobs').iterdir()), [])
+
+    def input_command(self, path, producer, *, local_work=False):
+        config = self.config | {'read_paths': [str(producer)],
+                                'bubblewrap': str(linux_arguments_fixture(self.root))}
+        if local_work:
+            config['working_root'] = str(self.root/'consumer')
+        owner = Files(config)
+        work = None if owner.working_data is None else owner.working_data/'job'
+        with patch('research_files.sys.platform', 'linux'):
+            wrapped = owner.command(self.workspace/'work.py', {}, [str(path)], working_directory=work)
+        split = wrapped.index('--wait-confinement')
+        return wrapped, wrapped[split+1:], work
+
+    def test_compute_only_input_is_checked_against_its_explicit_grant(self):
+        for local_work in (False, True):
+            producer = self.root/('producer-'+str(local_work))
+            selected = producer/'state'
+            wrapped, command, work = self.input_command(selected, producer, local_work=local_work)
+            grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+            paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+            producer.mkdir(); selected.symlink_to(self.target)
+            with self.assertRaises(PermissionError):
+                with file_grants._pinned_inputs(command, grants, paths, work):
+                    self.fail('Out-of-grant compute-local input was accepted')
+            selected.unlink()
+            actual = producer/'actual'; actual.write_text('Authorized producer output')
+            selected.symlink_to('actual')
+            if work is not None:
+                file_grants._prepare_working_directory(work)
+            with file_grants._pinned_inputs(command, grants, paths, work) as (prepared, fds):
+                mounts = [prepared[i+1:i+3] for i, v in enumerate(prepared) if v == '--ro-bind-fd']
+                self.assertEqual([m[1] for m in mounts], [str(actual)])
+                self.assertEqual(os.fstat(int(mounts[0][0])).st_ino, actual.stat().st_ino)
+                self.assertIn(str(selected), prepared)
+                self.assertNotIn(str(self.target), prepared)
+            for fd in fds:
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_pinned_inputs_survive_file_and_parent_replacement(self):
+        for replacement in ('file', 'parent'):
+            producer = self.root/replacement; producer.mkdir()
+            parent = producer/'data'; parent.mkdir()
+            selected = parent/'state'; selected.write_text('Authorized original')
+            wrapped, command, work = self.input_command(selected, producer)
+            grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+            paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+            inode = selected.stat().st_ino
+            with file_grants._pinned_inputs(command, grants, paths) as (prepared, fds):
+                if replacement == 'file':
+                    selected.rename(parent/'saved')
+                    selected.symlink_to(self.target)
+                else:
+                    parent.rename(producer/'saved')
+                    parent.symlink_to(self.root)
+                mount = prepared.index('--ro-bind-fd')
+                self.assertEqual(os.fstat(int(prepared[mount+1])).st_ino, inode)
+                self.assertEqual(prepared[mount+2], str(selected))
+                self.assertIn(int(prepared[mount+1]), fds)
+            for fd in fds:
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_input_swap_between_resolution_and_open_is_refused(self):
+        producer = self.root/'producer'; producer.mkdir()
+        data = producer/'data'; data.mkdir()
+        selected = data/'state'; selected.write_text('Authorized')
+        wrapped, command, work = self.input_command(selected, producer)
+        real_open = file_grants._open_granted
+        def swap(path, grants):
+            data.rename(producer/'saved')
+            data.symlink_to(self.root)
+            return real_open(path, grants)
+        grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+        paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+        with patch.object(file_grants, '_open_granted', side_effect=swap), self.assertRaises(OSError):
+            with file_grants._pinned_inputs(command, grants, paths):
+                self.fail('Changed input traversal was accepted')
+
+    def test_compute_only_selected_names_preserve_parent_and_link_traversal(self):
+        for kind in ('directory', 'link'):
+            producer = self.root/kind
+            selected = producer/'walk'/'..'/'state'
+            wrapped, command, _ = self.input_command(selected, producer)
+            grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+            paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+            mounts = json.loads(wrapped[wrapped.index('--input-mounts')+1])
+            self.assertEqual(paths, [str(selected)])
+            producer.mkdir()
+            if kind == 'directory':
+                walk = producer/'walk'; walk.mkdir()
+                data = producer/'state'
+            else:
+                walk = producer/'actual'/'child'; walk.mkdir(parents=True)
+                (producer/'walk').symlink_to('actual/child')
+                data = producer/'actual'/'state'
+            data.write_text('Node-local evidence')
+            with file_grants._pinned_inputs(command, grants, paths, input_mounts=mounts) as (prepared, fds):
+                actual = prepared.index('--ro-bind-fd')
+                self.assertEqual(prepared[actual+2], str(data))
+                self.assertEqual(os.fstat(int(prepared[actual+1])).st_ino, data.stat().st_ino)
+                directories = [prepared[i+1] for i,v in enumerate(prepared) if v == '--dir']
+                self.assertIn(str(walk), directories)
+                self.assertNotIn('--ro-bind', prepared[:actual])
+                if kind == 'link':
+                    self.assertIn(str(producer/'walk'), prepared)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Requires native Linux FD mounts')
+    def test_native_compute_only_selected_path_preserves_traversal(self):
+        producer = self.root/'producer'
+        selected = producer/'link'/'..'/'state'
+        owner = Files(self.config | {'read_paths': [str(producer)]})
+        script = self.workspace/'read.py'
+        wrapped = owner.command(script, {}, [str(selected)])
+        walk = producer/'actual'/'child'; walk.mkdir(parents=True)
+        (producer/'link').symlink_to('actual/child')
+        (producer/'actual'/'state').write_text('Selected node-local data')
+        (walk/'unselected').write_text('Unselected data')
+        script.write_text('from pathlib import Path\n'
+            'assert Path('+repr(str(selected))+').read_text() == "Selected node-local data"\n'
+            'try: Path('+repr(str(walk/'unselected'))+').read_text()\n'
+            'except OSError: pass\n'
+            'else: raise AssertionError("Unselected directory contents exposed")\n')
+        result = subprocess.run(wrapped, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Requires native Linux bootstrap')
+    def test_native_original_selection_change_is_not_hidden_by_retained_bootstrap(self):
+        self.files.write('work.py', 'from pathlib import Path\nPath("result").write_text("once")\n')
+        first = self.files.run('original', 'work.py', 64*1024**2, 1, read_paths=[str(self.input)])
+        self.wait(first['name'])
+        changed = self.root/'absent'/'..'/self.input.name
+        self.assertEqual(changed.resolve(), self.input)
+        request = self.pool/'jobs'/first['name']/'request.json'
+        before = request.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            self.files.run('original', 'work.py', 64*1024**2, 1, read_paths=[str(changed)], original_only=True)
+        self.assertEqual(request.read_bytes(), before)
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Requires native Linux FD mounts')
+    def test_native_fd_mounts_keep_selected_objects_through_replacement(self):
+        for replacement in ('file', 'parent', 'directory'):
+            producer = self.root/replacement; producer.mkdir()
+            data = producer/'data'; data.mkdir()
+            selected = data/'state'; selected.write_text('Authorized original')
+            source = data if replacement == 'directory' else selected
+            owner = Files(self.config | {'read_paths': [str(producer)]})
+            script = self.workspace/(replacement+'.py')
+            wrapped = owner.command(script, {'PATH': '/usr/bin:/bin'}, [str(source)])
+            split = wrapped.index('--wait-confinement')
+            grants = json.loads(wrapped[wrapped.index('--input-grants')+1])
+            paths = json.loads(wrapped[wrapped.index('--input-paths')+1])
+            with file_grants._pinned_inputs(wrapped[split+1:], grants, paths) as (prepared, fds):
+                if replacement == 'file':
+                    selected.rename(data/'saved')
+                    selected.symlink_to(self.target)
+                else:
+                    data.rename(producer/'saved')
+                    data.symlink_to(self.root)
+                script.write_text('import os\nfrom pathlib import Path\n'
+                    'for fd in '+repr(list(fds))+':\n'
+                    '    try: os.fstat(fd)\n'
+                    '    except OSError: pass\n'
+                    '    else: raise AssertionError("Setup FD reached payload")\n'
+                    'assert Path('+repr(str(selected))+').read_text() == "Authorized original"\n'
+                    'try: Path('+repr(str(selected))+').write_text("changed")\n'
+                    'except OSError: pass\n'
+                    'else: raise AssertionError("Input is writable")\n'
+                    'try: Path('+repr(str(self.target))+').read_text()\n'
+                    'except OSError: pass\n'
+                    'else: raise AssertionError("Unselected input exposed")\n')
+                result = subprocess.run(prepared, pass_fds=fds, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_working_data_grants_do_not_widen_other_locations(self):
         for root in (self.workspace, self.workspace/'data', self.pool, self.pool/'data', self.root):

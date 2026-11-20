@@ -3612,20 +3612,34 @@ grants. Other history remains readable through `research_read`; this selection
 does not transfer data or change the invocation's grants. Follow the
 [command-input locality boundary](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary)
 when preparing shared workspaces and eligible destinations for retained-state work.
-For Linux numerical commands, add a role-specific absolute `working_root` on
-verified compute-node-local storage. Each new command receives a separate
-directory there as its initial working directory and `AUTOTQFT_WORKDIR`, with
+For Linux numerical commands, add an absolute `working_root` storage base on
+verified compute-node-local storage. The adapter derives disjoint data namespaces
+from the research workspaces, including default Host roles and separate episodes.
+Each new command receives a separate directory within its workspace namespace
+as its initial working directory and `AUTOTQFT_WORKDIR`, with
 local `HOME`/`TMPDIR`. Keep large arrays and useful retained states there;
 write compact progress and final text reports to `AUTOTQFT_WORKSPACE`, the
 unchanged shared workspace. Job details expose `working_directory`; record
 the actual execution host with it. To reuse a state, select its path through
 the next command's `read_paths` and restrict `eligible_destinations` to nodes
 where it is available. `research_read` cannot inspect an unmounted compute-local
-directory. Other commands' data are not mounted by default, and no automatic
+directory. Data from other workspaces require explicit read grants; a shared
+storage base does not authorize reading all roles' results. Selected data are
+validated on the execution node and mounted through retained file descriptors,
+including explicitly granted producer data outside the consumer's own namespace.
+Use a qualified bubblewrap runtime supporting `--ro-bind-fd` and `--bind-fd` for
+fresh commands with selected data or local working directories. Pinning an object
+does not freeze concurrent in-place writes; consume ready producer outputs.
+Other commands' data are not mounted by default, and no automatic
 transfer or deletion is performed. See the
 [storage boundary](../prototype/autotqft/execution/PBS.md#shared-storage-and-numerical-workspaces).
-Omitting this option preserves existing workspace behavior; adding it does
-not relocate or relaunch an already recorded original command.
+Omitting this option preserves existing workspace behavior. Adding, changing
+or removing it for future commands does not relocate or relaunch an already
+recorded original. Re-entry retains that original's bootstrap and storage while
+still matching command arguments and requirements. It grants no old data access
+to new commands; use explicit input grants when receiving historical data from
+another namespace. Existing job inspection remains available with an older
+confinement runtime.
 Keep these grants outside Git; paths and host capacity are
 installation choices. Configure the pool with `autotqft.execution.local.configure`
 and keep the writable scientific workspace separate from host invocation roots.

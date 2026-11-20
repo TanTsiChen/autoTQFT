@@ -660,22 +660,41 @@ command changes directory or passes explicit local output paths before solving.
 Keep the existing numerical file formats. C continues to accept an ordinary
 command and does not acquire a state-transfer, retention or placement controller.
 
-For the ordinary-file host, select an absolute, role-specific `working_root`
-on verified node-local storage. The shared file adapter creates a separate
-directory for each original command after placement, starts the confined Python
+For the ordinary-file host, select an absolute `working_root` storage base
+on verified node-local storage. The shared file adapter derives a separate data
+namespace from each research workspace and creates a directory for each original
+command there after placement. Default numerical/comparison roles and separate
+episodes therefore do not share an implicit data grant, even with one runtime
+configuration. The adapter starts the confined Python
 there, and supplies `AUTOTQFT_WORKDIR`. `HOME` and `TMPDIR` use its `.tmp`
 directory. `AUTOTQFT_WORKSPACE` retains the shared workspace for code, compact
 progress and reports. The command may write both locations; this is an explicit
 storage interface, not a file-size classifier or automatic garbage collector.
 Job details return `working_directory`; combine it with the observed execution
 host, not just the initially requested destination. Existing originals retain
-their original locations when this option is added for future submissions.
+their original locations when this option is added, changed or removed for
+future submissions. Receiving the same request retains its original bootstrap
+and storage identity; it does not grant that old directory to new commands.
+Changed command arguments and requirements still fail original-request matching.
 
-Later commands can select needed paths under their role's `working_root` with
+Later commands can select needed paths under their own workspace data namespace with
 `research_run.read_paths`. These mounts are read-only and are checked on the
 execution node; the whole data root is not mounted by default. Select only
 destinations holding those inputs using the existing `eligible_destinations`.
-Data from another role requires an explicit read grant. A submission host
+Data from another workspace, including another role or episode, requires an
+explicit read grant. The storage base itself is not an implicit read grant.
+All selected inputs are resolved against their grants on the execution node,
+including explicitly granted producer data outside the consumer's namespace.
+The adapter opens authorized objects without following replaceable path
+components and retains their descriptors through bubblewrap's FD mounts.
+Supported in-grant aliases retain their selected pathnames; unselected directory
+contents are not added to make those names traversable. Use a qualified
+bubblewrap runtime supporting `--ro-bind-fd` and `--bind-fd` for fresh commands
+with selected data or node-local working directories. Original job inspection
+does not require these capabilities. Holding a descriptor protects object
+selection, not a snapshot of bytes being modified in place; choose ready
+producer outputs for scientific consumption. No array copy or content hash is
+required for mounting. A submission host
 cannot read an unmounted compute-local state through `research_read`; publish
 small observations to the shared workspace. No automatic data movement or new
 placement service is introduced.

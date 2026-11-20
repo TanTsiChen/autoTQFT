@@ -139,17 +139,18 @@ class Files(FileGrants):
             selected = original['request'].get('env', {}).get('AUTOTQFT_WORKDIR')
             if selected is not None:
                 work = Path(selected)
-        elif self.working_root is not None:
-            work = self.working_root / PurePosixPath(original['directory']).name
+        elif self.working_data is not None:
+            work = self.working_data / PurePosixPath(original['directory']).name
         scratch = (self.workspace if work is None else work) / '.tmp'
         env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
+        prior = original.get('request', {}).get('command')
         if work is None:
-            command = self.command(source, env, read_paths)
+            command = self.command(source, env, read_paths, original=prior)
             scratch.mkdir(exist_ok=True)
         else:
             env.update(AUTOTQFT_WORKDIR=str(work), AUTOTQFT_WORKSPACE=str(self.workspace))
-            command = self.command(source, env, read_paths, working_directory=work)
+            command = self.command(source, env, read_paths, working_directory=work, original=prior)
         return command, env
 
     def run(self, name, script, memory_bytes, threads, destination=None, eligible_destinations=None,

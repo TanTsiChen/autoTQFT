@@ -542,6 +542,13 @@ def main():
     notify.add_argument('--retry', action='store_true', help='Retry only after reconciling the original host queue/context.')
     received = commands.add_parser('received'); received.add_argument('request')
     received.add_argument('--token', required=True)
+    receipt = commands.add_parser('return-receipt')
+    receipt.add_argument('request')
+    returned = commands.add_parser('returned')
+    returned.add_argument('request')
+    returned.add_argument('--outcome', required=True, help='Actual saved original caller outcome JSON; never an intermediate role report.')
+    returned.add_argument('--observation', help='return-receipt JSON captured before observing or reviewing this original.')
+    returned.add_argument('--notify-owner', action='store_true', help='Execute the configured receiver only from the trusted external host.')
     accept = commands.add_parser('accept')
     accept.add_argument('requests', nargs='+')
     accept.add_argument('--scope', required=True, help='Owner-selected JSON question/purpose/conditions/freedom/return_boundary.')
@@ -586,6 +593,20 @@ def main():
         elif args.operation == 'received':
             program.receive_return(args.request, args.token)
             result = {'status': 'received', 'request': args.request, 'token': args.token}
+        elif args.operation in {'return-receipt', 'returned'}:
+            original = program.inspect(args.request).get('original_request')
+            if original is None:
+                raise ValueError('Select an associated original inquiry for return receiving.')
+            if args.operation == 'returned':
+                keywords = {}
+                if args.observation is not None:
+                    checked = json.loads(Path(args.observation).read_bytes())
+                    if checked['original_request'] != original:
+                        raise ValueError('The captured observation belongs to another original inquiry.')
+                    keywords['expected_receipt'] = checked['receipt']
+                program.returned(args.request, json.loads(Path(args.outcome).read_bytes()),
+                                 notify=args.notify_owner, **keywords)
+            result = {'original_request': original, 'receipt': program.return_receipt(original)}
         elif args.operation == 'accept':
             result = {'work': program.accept(args.requests, scope=json.loads(Path(args.scope).read_bytes()), reason=args.reason)}
         elif args.operation == 'associate':

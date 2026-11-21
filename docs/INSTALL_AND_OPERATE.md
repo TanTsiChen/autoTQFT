@@ -4600,6 +4600,40 @@ no new calculation, renewal or successor. Do not mechanically read the latest
 ID only to force an unchecked saved value through this boundary, invent a result,
 or treat an intermediate role report as a whole-inquiry return.
 
+The same operations are available to an external caller whose scientific source
+must remain frozen. Run the maintained receiver in a separate process with its
+own `PYTHONPATH`; the scientific process keeps its original source and runtime:
+
+```sh
+# Before the selected original observation:
+PYTHONPATH="$receiving_source/prototype" "$receiving_python" -B -m \
+  autotqft.realization.research_investment --root "$control_dir" \
+  return-receipt "$request_id" > "$observation_file"
+
+# After the original caller has saved its actual whole-inquiry return:
+PYTHONPATH="$receiving_source/prototype" "$receiving_python" -B -m \
+  autotqft.realization.research_investment --root "$control_dir" \
+  returned "$request_id" --outcome "$outcome_file" --observation "$observation_file"
+```
+
+The observation file contains the canonical `original_request` and current
+`receipt` (possibly `null`); another original's capture cannot authorize this
+replacement. Both commands print the current receipt view. That view is not an
+owner acknowledgement, notification receipt or scientific completion verdict.
+In particular, adopting a contended reply with no observation publishes nothing.
+These commands enter neither Host nor a Worker and do not renew withdrawn work.
+They use the existing Program return records, not a separate receiving database.
+
+After a lost publication reply, `returned` without `--observation` can receive
+the same saved outcome again under the Python API's matching-observation rules;
+a different current outcome is refused. Do not recapture the current receipt
+just to retry a stale result. Publication is silent by default. The existing
+external notifier can deliver the pending notice, or a trusted external caller
+may explicitly use `--notify-owner`. The research role cannot select that
+command. Configuring a receiver alone does not add publication to a frozen
+caller: its actual invocation/return boundary must use these operations and be
+qualified before automatic receiving is claimed.
+
 This entry separates Program's own top-level `owner_receiving_error` and
 `owner_receiving_receipt` before retention. The saved caller value remains unchanged;
 nested evidence and other outcome fields retain their meaning. Identity comparison uses the same

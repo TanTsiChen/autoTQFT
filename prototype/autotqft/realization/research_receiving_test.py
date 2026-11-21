@@ -51,6 +51,106 @@ class ReceivingTest(unittest.TestCase):
             investment={'binding': self.host.investment, 'root': str(self.host.investment_root)}).checkpoint()
         return 1
 
+    def receiving_cli(self, *arguments, error=None):
+        # The scientific caller may use a different frozen source. Exercise the
+        # maintained receiver in its own process, outside the source directory.
+        result = subprocess.run([sys.executable, '-B', '-m',
+            'autotqft.realization.research_investment', '--root', str(self.program.root), *arguments],
+            cwd=self.fixture.root, env={**os.environ,
+                'PYTHONPATH': str(Path(research_investment.__file__).parents[2])},
+            capture_output=True, text=True, timeout=30)
+        if error is not None:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def receiving_json(self, name, value):
+        path = self.fixture.root/name
+        path.write_text(json.dumps(value))
+        return str(path)
+
+    def test_cli_adopts_an_external_original_without_repeating_scientific_work(self):
+        checked = self.receiving_cli('return-receipt', self.request)
+        self.assertEqual(checked, {'original_request': self.request, 'receipt': None})
+        # The pre-receiving Program entered this same original Host path but
+        # returned without publishing an owner receipt.
+        outcome = self.program._dispatch(self.request, self.host)
+        self.assertEqual(outcome['status'], 'delivered')
+        self.assertEqual(self.program.pending_returns(), [])
+        original = Path(self.program.inspect(self.request)['original_root'])
+        files = {str(p.relative_to(original)): p.read_bytes() for p in original.rglob('*') if p.is_file()}
+        saved = self.receiving_json('outcome.json', outcome)
+        captured = self.receiving_json('observation.json', checked)
+        received = self.receiving_cli('returned', self.request, '--outcome', saved, '--observation', captured)
+        self.assertEqual(received['original_request'], self.request)
+        self.assertIsNotNone(received['receipt'])
+        self.assertEqual(self.notices(), [])  # Publication alone cannot execute a receiver.
+        self.assertEqual(len(self.program.pending_returns()), 1)
+        # A lost acknowledgement of publication can re-adopt the same saved
+        # outcome without claiming a new observation.
+        self.assertEqual(self.receiving_cli('returned', self.request, '--outcome', saved,
+                                          '--notify-owner'), received)
+        self.assertEqual(len(self.notices()), 1)
+        token = self.program.pending_returns()[0]['token']
+        self.receiving_cli('received', self.request, '--token', token)
+        self.assertEqual(self.receiving_cli('returned', self.request, '--outcome', saved,
+                                          '--notify-owner'), received)
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(len(self.notices()), 1)
+        self.assertEqual(len(self.fixture.calls), 1)
+        self.assertEqual({str(p.relative_to(original)): p.read_bytes()
+                          for p in original.rglob('*') if p.is_file()}, files)
+
+    def test_cli_refuses_an_external_observation_superseded_before_publication(self):
+        captured = self.receiving_json('observation.json', self.receiving_cli('return-receipt', self.request))
+        saved = self.receiving_json('old-outcome.json', {'status': 'stage_incomplete'})
+        self.program.dispatch(self.request, self.host)
+        before = self.retained_state()
+        self.receiving_cli('returned', self.request, '--outcome', saved, '--observation', captured,
+                           error='changed after expected_receipt')
+        self.receiving_cli('returned', self.request, '--outcome', saved,
+                           error='current original observation')
+        self.assertEqual(self.retained_state(), before)
+
+    def test_cli_capture_binds_the_original_and_accepts_its_alias(self):
+        other = self.fixture.request('An independent inquiry.'); self.fixture.accept(other)
+        wrong = self.receiving_json('wrong-observation.json', self.receiving_cli('return-receipt', other))
+        captured = self.receiving_json('observation.json', self.receiving_cli('return-receipt', self.request))
+        saved = self.receiving_json('outcome.json', {'status': 'stage_incomplete'})
+        before = self.retained_state()
+        self.receiving_cli('returned', self.request, '--outcome', saved, '--observation', wrong,
+                           error='another original inquiry')
+        self.assertEqual(self.retained_state(), before)
+        alias = self.fixture.request('Another name for the selected original.')
+        self.program.associate(alias, self.request, reason='Explicit same-inquiry association.')
+        result = self.receiving_cli('returned', alias, '--outcome', saved, '--observation', captured)
+        self.assertEqual(result['original_request'], self.request)
+        self.assertEqual(self.program.return_receipt(alias), result['receipt'])
+        self.assertEqual(len(self.fixture.calls), 0)
+
+    def test_cli_receives_delivered_work_after_investment_withdrawal(self):
+        captured = self.receiving_json('observation.json', self.receiving_cli('return-receipt', self.request))
+        outcome = self.program._dispatch(self.request, self.host)
+        saved = self.receiving_json('outcome.json', outcome)
+        self.program.dispose(self.work, 'ended', reason='No further investment selected.')
+        self.receiving_cli('returned', self.request, '--outcome', saved, '--observation', captured)
+        self.assertEqual(self.program.inspect(self.request)['status'], 'ended')
+        self.assertEqual(self.program.pending_returns()[0]['outcome']['status'], 'delivered')
+        self.assertEqual(len(self.fixture.calls), 1)
+
+    def test_cli_does_not_publish_an_unassociated_or_contended_observation(self):
+        pending = self.fixture.request('A question not yet selected.')
+        busy = self.receiving_json('busy.json', {'status': 'host_active', 'owner_receiving_receipt': None})
+        for arguments in [('return-receipt', pending), ('returned', pending, '--outcome', busy)]:
+            self.receiving_cli(*arguments, error='associated original inquiry')
+        result = self.receiving_cli('returned', self.request, '--outcome', busy, '--notify-owner')
+        self.assertEqual(result, {'original_request': self.request, 'receipt': None})
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(self.notices(), [])
+        self.assertEqual(len(self.fixture.calls), 0)
+
     def test_first_search_selection_receives_existing_failed_and_delivered_returns(self):
         for failed in (False, True):
             for search_before in (False, True):

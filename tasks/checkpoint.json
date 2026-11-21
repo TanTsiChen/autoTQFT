@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "fullchain-external-investment-626",
-  "base_commit": "c0044dc70c13bac709d7b08d3be4c257ca85c867",
+  "base_commit": "295a292d0264272af53ffa8cccd3ffffc8d77afe",
   "done": [
     "Complete the bounded #702 common-owner exploration instruction and exposure repair, with scoped deterministic/native qualification. See docs/reports/fullchain-owner-exploration-2026-11-13.txt; no solver, investment or existing experimental task changes. Broader production qualification remains open.",
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
@@ -69,11 +69,11 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Receive PR #649 on current main without changing its reviewed recovery implementation.",
-    "expected_value": "Expose existing explicit Host allocation and inference retry through protected dispatch before the fresh discovery experiment.",
-    "ending_condition": "Review the current-main integration, pass affected/native controls and publication checks, and receive the exact reviewed commit; useful scientific adoption remains separate.",
-    "disposition": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626.",
-    "boundary": "Full-chain caller/owner integration only. External native host owns queue/turn/account lifecycle; numerical owns methods and accuracy within the accepted question; execution owns original jobs. No automatic successor, renewal, second scheduler or frozen-source rewrite.",
+    "selected_unit": "Qualify original-return publication from a frozen scientific caller under #670.",
+    "expected_value": "Avoid completed work waiting for an unnotified owner while preserving the actual original outcome and frozen scientific source.",
+    "ending_condition": "A thin shared CLI, original/cross-process receiving controls and a reviewable PR; actual deployment receiving remains separately observed.",
+    "disposition": "Shared CLI repair and self-review complete. Five new cross-process controls, all 112 affected tests and current-main 211-check full-chain gate pass; actual frozen-source Program/Host/Worker composition retains one launch and one notification. Publish for independent review. Production publication adoption remains open under #670; #711/#712 retain actual matched research qualification without live prompt changes.",
+    "boundary": "Protected original-return receiving only. Existing Program receipts and notifier own publication; external host owns process/account recovery; numerical owns methods and quality. No new scheduler, successor choice, numerical rerun or scientific verdict.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",
       "outcome": "Numerical receiving of #561 with the existing supplied-question, quiet-command review and explicit delivery boundaries.",

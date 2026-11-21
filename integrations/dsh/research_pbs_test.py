@@ -780,6 +780,32 @@ print(identifier)
         return [json.loads(s) for s in (self.root/'calls.jsonl').read_text().splitlines()
                 if json.loads(s)[0] == 'qsub']
 
+    def test_storage_change_receives_pbs_original_and_preserves_request_checks(self):
+        self.config.update(working_root=str(self.root/'old-data'),
+                           bubblewrap=str(linux_arguments_fixture(self.root)))
+        self.files = Files(self.config)
+        self.files.write('work.py', 'from pathlib import Path\nPath("state").write_text("original")\n')
+        self.files.write('changed.py', 'raise AssertionError("Changed command")\n')
+        with linux_arguments_platform():
+            original = self.files.run('stored', 'work.py', 64*1024**2, 1, read_paths=[])
+            self.assertEqual(self.wait(original['name'])['status'], 'completed')
+            request = self.files.pool/original['name']/'request.json'
+            before = request.read_bytes()
+            for config in (self.config | {'working_root': str(self.root/'new-data')},
+                           {k: v for k, v in self.config.items() if k != 'working_root'}):
+                owner = Files(config)
+                received = owner.run('stored', 'work.py', 64*1024**2, 1,
+                                     read_paths=[], original_only=True)
+                self.assertEqual(received['status'], 'completed')
+                self.assertEqual(received['working_directory'], original['working_directory'])
+                for script, memory in [('changed.py', 64*1024**2), ('work.py', 65*1024**2)]:
+                    with self.assertRaisesRegex(ValueError, 'changed PBS command or requirement'):
+                        owner.run('stored', script, memory, 1, read_paths=[], original_only=True)
+                self.assertEqual(owner.run('absent', 'work.py', 64*1024**2, 1,
+                                          read_paths=[], original_only=True)['status'], 'investment_required')
+                self.assertEqual(request.read_bytes(), before)
+            self.assertEqual(len(self.submissions()), 1)
+
     def test_command_walltime_survives_hosted_submission_and_cold_reentry(self):
         if sys.platform == 'linux':
             self.config['bubblewrap'] = str(linux_arguments_fixture(self.root))

@@ -481,14 +481,15 @@ export function fileResume(previous: string): { home: string; grants: unknown } 
 export function prepareFileGrants(configPath: string, runRoot: string, dshHome: string): { workspace: string; configFile: string } {
   const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
     workspace: string; read_paths: string[]; runtime_paths: string[]; pool?: string; python: string
-    pbs?: Record<string, unknown>; bubblewrap?: string | null
+    pbs?: Record<string, unknown>; bubblewrap?: string | null; working_root?: string
   }
   const workspace = realpathSync(resolve(config.workspace))
   const physical = (path: string): string => existsSync(path)
     ? realpathSync(path) : join(physical(dirname(path)), basename(path))
+  const writable = [workspace, ...(config.working_root === undefined ? [] : [physical(resolve(config.working_root))])]
   for (const path of [configPath, runRoot, dshHome].map(path => physical(resolve(path)))) {
-    if (path === workspace || path.startsWith(workspace + sep) || workspace.startsWith(path + sep)) {
-      throw new Error('Scientific workspace must be separate from operator configuration, the host run root and DSH home.')
+    if (writable.some(root => path === root || path.startsWith(root + sep) || root.startsWith(path + sep))) {
+      throw new Error('Scientific workspace and working data must be separate from operator configuration, the host run root and DSH home.')
     }
   }
   // Resolve local configuration before DSH changes cwd. Preserve the selected

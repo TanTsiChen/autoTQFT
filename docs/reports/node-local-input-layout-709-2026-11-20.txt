@@ -1,0 +1,60 @@
+Execution-node input layout: PR 710 follow-up qualification
+2026-11-20 UTC
+
+Finding and cause
+
+The independent report on head 348612d4cc10d6668eb47768b43bba9011299c96 is:
+https://github.com/TanTsiChen/autoTQFT/pull/710#pullrequestreview-5987438139
+Issue 709 already tracks the finding.
+
+The bootstrap re-resolved and pinned selected data on the execution node, but
+removed an old symlink operation only if that destination remained in the new
+alias map. A link that became a regular file or directory therefore retained
+its old symlink operation alongside the authorized FD mount. Native bubblewrap
+refused startup because the destination already existed as a non-symlink.
+The analogous directory-to-link transition retained an obsolete --dir operation
+and also failed startup. These are namespace reconstruction failures, not a
+demonstrated authorization escape or a numerical-method failure.
+
+Repair and boundary
+
+The common file-grant bootstrap discards submission-side input symlink and
+empty-directory operations, then rebuilds both from execution-node resolution.
+Review of the command builder confirms that these two option types describe
+only selected-input traversal. Operator runtime mounts, workspace mounts,
+environment, working-directory setup and request identity retain their existing
+owners and behavior. No new grant, configuration field, file copy, content hash
+or fallback backend is introduced.
+
+The existing grant check and descriptor pinning still authorize the selected
+objects and keep them stable through mounting. This is not a snapshot of bytes
+being changed in place. Producers remain responsible for publishing ready data.
+The patch does not change research prompts, scientific thresholds, PBS placement,
+production account settings or running scientific deployments.
+
+Reproduction and native validation
+
+Two regression methods cover five layout transitions each: selected link to
+file, selected link to directory, directory-link ancestor to ordinary directory,
+link chain to file, and an ordinary traversal directory becoming a link.
+Before the fix, every case reproduced the conflicting namespace operations;
+each actual Linux payload also failed to start. After the fix, all five native
+payloads read the authorized execution-node data, and attempts to read the old
+target or unselected sibling failed.
+
+All 16 selected native Linux controls passed with unmodified bubblewrap 0.13.1
+on Linux 5.15. These include the new transitions, existing alias chains and
+parent traversal, selected directory reuse, absent traversal paths, explicit
+producer grants, post-check replacement controls, default Host role isolation,
+and original request/recovery controls. No native control was skipped.
+
+The complete File/PBS suites ran 180 tests: 171 passed and nine native-platform
+tests were skipped on the local macOS host. The Linux run above separately
+qualifies the affected native input behavior. The common and full-chain
+development gate also passed, including structural and privacy checks.
+
+The native follow-up ran the actual bootstrap and namespace launcher in an
+isolated test deployment. It did not repeat the earlier five-job live PBS flow
+or start a scientific solve. That earlier flow and its scope remain recorded
+in node-local-working-data-709-2026-11-19.txt. Repairing-session self-review and
+these controls do not substitute for independent review of the updated PR head.

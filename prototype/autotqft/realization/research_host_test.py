@@ -33,6 +33,33 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class ResearchRecordTest(unittest.TestCase):
+    def test_default_host_working_data_is_workspace_scoped_with_explicit_reuse(self):
+        from autotqft.execution.files import FileGrants
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            runtime = dict(read_paths=[], runtime_paths=[], python=sys.executable,
+                           pool=str(root/'pool'), working_root=str(root/'data'), environment={})
+            host = research_host.Host(runtime, launch=lambda *a, **k: self.fail('No inference'))
+            configs = []
+            with patch.object(host, 'file_access', return_value='Controlled owner unavailability'):
+                for name, role in [('first', 'numerical'), ('first', 'comparison'), ('second', 'numerical')]:
+                    episode = root/name; episode.mkdir(exist_ok=True)
+                    host._files_role(episode, role, [], 'Grant construction control.')
+                    configs.append(json.loads((episode/(role+'-0001-grants.json')).read_bytes()))
+            grants = list(map(FileGrants, configs))
+            self.assertEqual(len({g.working_data for g in grants}), 3)
+            comparison = grants[1].working_data/'job'/'target-aware.txt'
+            comparison.parent.mkdir(parents=True); comparison.write_text('Synthetic comparison only.')
+            own = grants[0].working_data/'job'/'state.txt'
+            own.parent.mkdir(parents=True); own.write_text('Own numerical state.')
+            self.assertEqual(grants[0].command_reads([str(own)])[0], [own])
+            for ungranted in (comparison, root/'data', grants[2].working_data):
+                with self.subTest(path=ungranted), self.assertRaises(PermissionError):
+                    grants[0].command_reads([str(ungranted)])
+            explicit = FileGrants(configs[0] | {'read_paths': [str(grants[1].working_data)]})
+            self.assertEqual(explicit.command_reads([str(comparison)])[0], [comparison])
+
     def test_cold_receipt_validates_each_file_without_retaining_all_payloads(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

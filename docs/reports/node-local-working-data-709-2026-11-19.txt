@@ -1,0 +1,96 @@
+Node-local working data: review repair and qualification
+2026-11-19 America/New_York
+
+Scope
+
+This report accompanies the repair after PR 710 head
+03ffae9196c0596a5c530d15246a07881d820682. Issue 709 tracks the work.
+The change concerns ordinary-file storage grants, Linux input mounting and
+original-command receiving. It does not change numerical methods, topology
+assessment, research investment decisions or PBS placement policy.
+
+Reports received
+
+https://github.com/TanTsiChen/autoTQFT/pull/710#pullrequestreview-5986387517
+https://github.com/TanTsiChen/autoTQFT/pull/710#pullrequestreview-5986403880
+https://github.com/TanTsiChen/autoTQFT/pull/710#pullrequestreview-5986794398
+
+These reviews concern the same head and identify four distinct defects:
+default Host roles share an implicit data-root grant; explicitly granted
+cross-role compute-local inputs skip execution-side checking; checked paths
+remain replaceable before binding; and changing/removing working_root prevents
+original-only receiving. Independent controls in the repairing session also
+reproduced all four before the changes.
+
+Repair
+
+The operator selects one storage base. FileGrants derives a stable namespace
+from the existing research workspace identity, separating default roles and
+episodes without another registry or role-specific configuration layer. Each
+new command writes its own directory. Another workspace's data require explicit
+read grants, including when both workspaces use the same storage base.
+
+The Linux bootstrap receives selected names and their grants. It resolves them
+on the execution node and opens the authorized targets through directory
+descriptors without following replaceable canonical path components. It keeps
+those descriptors until bubblewrap performs its FD-based mounts. Files and
+directories are not copied or content-hashed. Selected aliases and traversal
+directories remain available without mounting unselected directory contents.
+This applies to explicit producer grants even without a consumer working_root.
+
+Original receiving uses the recorded working location and bootstrap. The
+existing executor still compares command arguments, environment and resource
+requirements. A storage setting change does not relocate or relaunch an
+original or authorize its old data for new work. Caller input selections remain
+part of request identity even if different spellings normalize to the same
+path on the submission host.
+
+Self-review additionally covered compute-only paths containing an intermediate
+symlink and '..'. Keeping only a submission-host canonical path loses this
+meaning; the repaired bootstrap retains the caller's spelling for execution-
+node resolution. Native controls also check that changing this selection cannot
+be hidden by retaining an original bootstrap.
+
+Validation
+
+- File/PBS suites: 178 tests, 170 pass and eight platform-specific skips.
+- Host and remote-file control suites: all 143 tests pass.
+- TypeScript build and all nine research-files tests pass.
+- Common and full-chain development gate passes, including lifecycle, privacy,
+  scientific-reference and affected shared-consumer checks.
+- Final-source native Linux selection: all 12 tests pass. These cover actual
+  FD mounts after file, parent-directory and directory replacement; descriptor
+  closure before payload entry; readonly inputs; selected aliases and empty
+  traversal directories; compute-only selection; resolution/open replacement;
+  changed original input selection; default Host scope and recovery controls.
+- Final-source live PBS flow: five actual jobs, each requesting one CPU,
+  512 MiB and a three-minute walltime. Four succeed: node-local production,
+  same-workspace readonly reuse, explicitly granted cross-role reuse, and reuse
+  by a consumer without a local working root. The fifth fails as intended:
+  a compute-only symlink points outside its grant, and the scientific payload's
+  start marker is absent. Changed/removed-root re-entry receives the original
+  completed job, leaves its request unchanged and does not add submissions.
+  Changed-script re-entry is refused. Small reports are delivered through the
+  ordinary shared-workspace receiving path.
+
+Environment and limits
+
+The native runtime was unmodified upstream bubblewrap 0.13.1, built in a private
+user-level installation and exercised on Linux 5.15. The prior 0.6.1 runtime
+lacks the FD-mount interface. Fresh commands requiring it report this capability
+requirement before admission. Existing job inspection remains available.
+Build setup initially lacked the development-header include path; that was
+corrected through ordinary build options, without changing upstream source.
+The first native selection also lacked jsonschema for the Host test; an isolated
+test dependency directory supplied it. The final 12-test run has no skips.
+
+These are execution-boundary and file-flow qualifications, not a new ED/DMRG
+campaign, autonomous-agent behavioral qualification or scientific release claim.
+Pinning an object does not freeze concurrent writes to its bytes; producer
+checkpoint publication and selection of ready inputs remain research concerns.
+Existing scientific deployments and account settings were not switched to the
+new runtime. Storage migration remains a separate authorized maintenance task;
+scientific artifacts and conversations are preserved.
+
+Independent review of the repaired PR head and merge remain separate from the
+repairing session's self-review and the checks reported here.

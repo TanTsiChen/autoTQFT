@@ -1,0 +1,58 @@
+External original-return receiving — bounded qualification, 2026-11-21
+
+Problem and boundary
+
+A frozen scientific caller can complete its original inquiry without publishing
+an owner receiving obligation. Configuring the maintained notifier does not
+supply the missing publication. Actual retained full-chain evidence under #670
+shows this deployment gap; it is not a new failure in the current Program
+receiver. A later manual original receipt does not qualify automatic receiving.
+
+The protected Program CLI now exposes its existing return_receipt and returned
+operations. An external caller captures the original's current receipt before
+observing it, runs its unchanged scientific code, and publishes its actual saved
+whole-inquiry return through a separate maintained process. The existing API
+checks the original/owner binding and captured receipt, retains the outcome, and
+uses the existing Program/Search publication and notification mechanism.
+
+There is no new database, clock, polling loop, status preference, research-role
+power, inferred completion, or successor selection. The optional notification
+flag is for the trusted external host. Owner acknowledgement and scientific
+investment remain separate. A role report alone is not a whole-inquiry return.
+Unassociated requests are refused; aliases identify their canonical original.
+A contended dispatch with no observation does not publish. A changed later
+observation refuses an earlier capture. Matching cold adoption coalesces under
+the existing API; receipt equality is not a scientific evidence predicate.
+
+Validation
+
+Five new cross-process CLI controls pass. They exercise an actual original Host
+and Worker delivery, repeated/cold adoption and acknowledgement, stale returns,
+wrong-original captures and accepted aliases, receiving after withdrawal, and
+unassociated/contended observations. The scientific original's files remain
+unchanged and one Worker launch remains one launch.
+
+All 112 affected investment/receiving/Search tests pass. The common/full-chain
+development gate passes with 223 overlapping unittest checks; lifecycle,
+ledger and diff checks pass. These totals are not independent scientific tests.
+After receiving #710 on main295a292d0, the unchanged repair passes all 112
+affected tests and the current 211-check full-chain gate again.
+
+A separate private composition used the actual frozen pre-receiving source
+fc6f9542f85bef655f90a1d77af6c633a6b2e91f in its own process. Its original public
+Program/Host/Worker path delivered once without a receiving receipt. The new CLI
+received that actual outcome, notified once, acknowledged it, and coalesced cold
+re-adoption. The final pending count was zero. The role result was scripted;
+there was no model inference, remote numerical computation or live Program
+mutation in that control. This checks cross-source operational compatibility,
+not research quality or production receiving latency.
+
+Remaining adoption
+
+The publication boundary must be adopted explicitly in the actual frozen
+caller's future invocations or original receiving, without hot-editing a running
+scientific process. Existing owner-host notification remains its own configured
+operation. A naturally returned production inquiry and the corresponding owner
+receipt still need observation after adoption; do not close #670 from these
+controls alone. Independent code review is also pending. Research selection and
+numerical evidence interpretation remain separately tracked by #711 and #712.

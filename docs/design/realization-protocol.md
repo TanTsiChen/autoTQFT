@@ -14,9 +14,12 @@ establish a numerical result, or activate a scientific writer.
 
 ## 1. Confirmed requirements and provisional choices
 
-The confirmed direction is an automated loop from category proposal and exact
-verification to target-conditioned lattice proposal, numerical
-characterization, scoped evidence assessment, and subsequent research.
+The confirmed direction connects category proposal and exact verification to
+target-conditioned lattice proposal, numerical characterization, scoped evidence
+assessment and subsequent research. Full-chain automation serves the
+[scientific-progress objective](lattice-proposer.md#scientific-progress-and-expert-intervention):
+reach and present valuable positive or adverse evidence and consequential choices
+for human assessment and guidance. Execution continuity is a supporting capability.
 Realization work can consume one suitable verified target while category
 development continues. Independent ED and native finite DMRG are implemented;
 their actual qualification scopes belong in status, not in this design.

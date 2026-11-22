@@ -33,6 +33,11 @@ continuum model, and action outputs remain within the broader
 [scientific scope](docs/SCIENCE_OVERVIEW.md#from-category-to-realization).
 See the [realization design](docs/design/realization-protocol.md).
 
+Full-chain automation aims to reach and present
+[scientifically valuable points for human assessment and guidance](docs/design/lattice-proposer.md#scientific-progress-and-expert-intervention).
+Promising leads, scoped adverse findings and consequential choices all matter;
+recognizing a useful lead and confirming a phase have different evidence requirements.
+
 The [first executable lattice contract](docs/design/lattice-model-v2-release.md)
 provides `lattice-model@v2`, mechanical validation, independent and unified
 interpretation, reviewed examples and the numerical handoff. It defines the

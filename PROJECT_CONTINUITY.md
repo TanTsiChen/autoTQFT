@@ -12,6 +12,13 @@ proposal and verifiable numerical evidence for the proposed low-energy TQFT.
 Retain enough evidence for another researcher to inspect each conclusion and
 its limits. Infrastructure serves these scientific responsibilities.
 
+For full-chain research, automation should produce scientifically valuable points
+for human assessment and guidance, including credible positive leads and scoped
+adverse findings. Apply the [research objective](docs/design/lattice-proposer.md#scientific-progress-and-expert-intervention)
+without equating useful progress with continuous execution or zero intervention.
+Keep the threshold for surfacing a promising candidate separate from phase
+confirmation, and examine missed positive opportunities when qualifying behavior.
+
 The numerical scientific mainline is **2+1-dimensional phases with intrinsic
 topological order described by a low-energy TQFT**. Scientific progress must
 increase evidence about two-dimensional candidates: candidate ground manifolds,

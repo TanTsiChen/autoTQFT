@@ -570,7 +570,26 @@ merge of #672 are complete. One natural production return on 2026-11-08 reached
 the native owner queue after 0.677 seconds; the owner acknowledged and recorded
 a scientific decision without a manual wakeup or inquiry replay. This measures
 Program return to owner receiving, not remote-job completion to analysis.
-Remaining deployment coverage keeps #670 open.
+The [subsequent receiving closeout](docs/reports/fullchain-receiving-closeout-2026-11-27.txt)
+receives #713's frozen-caller publication and #715's external attachment repair.
+Natural mainline and independent-inquiry returns were notified and acknowledged;
+the inspected Programs have no outstanding receiving obligations. #670 and #715
+are closed at their publication, attachment and original-receiving scopes.
+Notification timing starts at Program publication; it does not measure remote-job
+completion delay or establish scientific decision quality. New investment remains
+a separate owner decision.
+
+The [comparison-input repair](docs/reports/fullchain-comparison-inputs-2026-11-26.txt)
+is independently reviewed and merged through #719. Ordinary Host comparison and
+explicit preparation share the original-target selection. Fresh SSH preparation
+receives five original target files and the original numerical report through the
+actual comparison owner, denies those target reads to numerics and preserves cold
+receiving. No inference or scientific command runs in that control. #717 retains
+adoption in a new scientific inquiry; completed input limitations remain recorded.
+The three category-handoff failures reported under #718 were caused by missing
+optional identity-runtime dependencies: all 24 tests pass unchanged in the
+existing theory environment, with an additional public failure/retry receiving
+control. The proposed assertion repair is withdrawn; no source change is needed.
 
 The optional [continuing-search receiver](docs/INSTALL_AND_OPERATE.md#continuing-search-receiving)
 under #553 keeps selected originals, returned inquiries and owner decisions in
@@ -606,8 +625,9 @@ tests and 201 overlapping common/full-chain checks pass. Four isolated native
 controls cover a useful finite successor, justified completion and matched
 original-data receiving. Both base and repaired owners choose further work in
 the matched pair; it does not demonstrate a causal improvement or qualify full
-numerical follow-through. Independent review and production qualification remain
-open. Existing experimental tasks and their scientific instructions are unchanged.
+numerical follow-through. Independent review and merge through #704 are complete;
+production behavioral qualification remains open under #702. Existing experimental
+tasks and their scientific instructions are unchanged.
 
 The time-allocation increment under [#623](https://github.com/TanTsiChen/autoTQFT/issues/623)
 adds explicit, renewable admission windows to the existing full-chain caller and

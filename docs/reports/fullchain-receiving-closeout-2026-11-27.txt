@@ -1,0 +1,80 @@
+Full-chain receiving closeout — 27 November 2026
+
+Source: main 1b174a2968f9d2ec580cf62cd2954001418f0c69.
+This receiving changes coordination facts, not scientific or execution code.
+
+Original-return receiving
+
+PR #672 supplied the shared owner-receiving path; #713 supplied original-return
+publication for frozen external callers. The #715 operator repair and its health
+increment have independent reviews and 36 focused controls per selected deployment
+environment, including installed-native notification/acknowledgement and adverse
+lifetime controls. Those earlier tests are reused, not claimed as rerun here.
+
+Read-only original Program observations now establish subsequent natural returns:
+
+Original inquiry        Published UTC           Notify delay    Acknowledged UTC
+Mainline 0069           Nov 25 18:38:10.615       0.865 seconds   Nov 25 18:42:10.502
+F1 0051                 Nov 27 02:24:55.558       0.127 seconds   Nov 27 02:29:15.154
+F1 0052 expiry          Nov 27 03:00:02.646       0.574 seconds   Nov 27 03:07:01.600
+F3 eight-cell inquiry   Nov 26 22:56:49.132       0.375 seconds   Nov 26 23:03:40.562
+
+These notices have no recorded error. The three inspected Programs have no
+unacknowledged retained returns. The original mainline has received numerical,
+comparison and feedback results and answered its bounded question. F1 received
+the completed measurements despite expiry before another feedback inference.
+F3 retains its physical findings and its separate target-input limitation. Current
+inspection confirms the selected F1/F3 owners, receivers and guardian parents are
+alive. The auditing session did not notify, acknowledge, renew or dispatch science.
+
+This closes #670 and #715 at their implemented/deployed receiving scopes. The
+timings start at Program publication, not remote numerical-job completion. They
+do not establish universal throughput, phase identity or useful research choices.
+Receiving an answer does not authorize a successor calculation.
+
+Remote comparison inputs
+
+PR #719 is merged after independent review. The current shared selected-material
+reader and the existing operator provisioner prepared an isolated fresh remote
+namespace through SSH. The actual comparison owner received five original target
+files (798,865 bytes) and the original numerical report (12,997 bytes), matching
+the originals. Every target read by the separate numerical owner was refused.
+Cold receiving returned the same bytes; original F3 inputs and receipts remain
+unchanged. No inference, numerical command or PBS submission ran.
+
+The first audit assertion incorrectly expected an exception class name in the
+file-owner error response. It was corrected to the actual permission diagnostic;
+the same prepared namespace was then read without restaging. This was a control
+assertion correction, not a production defect. #717 remains open for adoption at
+the next useful scientific inquiry. Completed F3 inputs are not retrofitted.
+
+Category-handoff test diagnosis
+
+The three failures recorded in #718 were produced by a test environment missing
+igraph, an optional exact-identity dependency. The fixture explicitly requests
+identity. Its failure correctly leaves verification positive and identity
+not_computed. With the existing theory environment, all 24 category-handoff tests
+pass on unchanged main. The original identity and duplicate assertions are correct.
+
+A separate composed public-Worker control injects only identity-runtime failure
+after real verification. The original positive category still prepares a readable
+lattice task. Restoring the real runtime identifies both original proofs and finds
+their duplicate; the proof bytes are unchanged. Selected-occurrence receiving
+remains separate from run-wide identity comparison. #718 is closed without a
+production patch, dependency installation or weakened test assertions.
+
+Next boundaries
+
+The #702 implementation was reviewed and merged in #704; improved production
+behavior remains to be qualified. PR #714 separately documents the agreed
+scientific-progress objective and has owner receiving review, not an independent
+behavioral qualification. Neither receiving closeout changes frozen experiments,
+research instructions, numerical thresholds, allocation or first-release duties.
+
+References
+
+https://github.com/TanTsiChen/autoTQFT/issues/670#issuecomment-7209510021
+https://github.com/TanTsiChen/autoTQFT/issues/715#issuecomment-7209510337
+https://github.com/TanTsiChen/autoTQFT/issues/717#issuecomment-7209509755
+https://github.com/TanTsiChen/autoTQFT/issues/718
+https://github.com/TanTsiChen/autoTQFT/pull/714

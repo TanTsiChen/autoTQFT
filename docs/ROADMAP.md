@@ -1498,11 +1498,14 @@ does not mean reducing budgets, precision or the required scientific question.
 and proposer roles retain scientific decisions. Full-chain receives the evidence,
 decision and actual next action across proposals to qualify useful throughput.
 
-[#670](https://github.com/TanTsiChen/autoTQFT/issues/670) repairs the shared
-original-inquiry return to its consumption owner. Qualify normal ended-owner
-receiving, active-owner queueing, human acknowledgement, original recovery and
-consequential adoption through the existing Program/Host boundary. Native host
-queue controls do not establish actual scientific receiving or throughput.
+[#670](https://github.com/TanTsiChen/autoTQFT/issues/670) is closed at the shared
+original-inquiry publication, notification and receiving boundary, including
+frozen-caller adoption and physically different natural returns. The external
+attachment repair #715 is also received. Use these existing paths; research
+yield and decision quality remain separate qualifications. The
+[receiving closeout](reports/fullchain-receiving-closeout-2026-11-27.txt) records
+the measured scope and remaining comparison-input adoption under #717. Receive
+that input selection at a new useful inquiry without replaying completed science.
 [#671](https://github.com/TanTsiChen/autoTQFT/issues/671) separately owns faithful
 scientific scope in shared task preparation/re-entry. Neither repair changes
 within-inquiry numerical autonomy or supplies a scientific continuation rule.

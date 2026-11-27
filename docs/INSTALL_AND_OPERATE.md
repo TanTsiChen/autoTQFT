@@ -4088,6 +4088,41 @@ original inputs. This option does not deploy environments, transfer inputs or
 add PBS scheduling. Local comparison can read already received text without
 copying state arrays or exposing the target to numerical research.
 
+For a new remote comparison, build its target bundle from the same resolved
+context used by Host, instead of maintaining a filename list in each experiment:
+
+```python
+from autotqft.lattice import materials
+from autotqft.realization.lattice_task import (
+    comparison_materials, inherited_context, read_task, task_context)
+
+# candidate is the selected original proposal; task is the selected current task.
+manifest, inputs, _ = read_task(task)
+current = task_context(manifest, inputs)
+context = inherited_context(candidate['context'], current=current)
+comparison_input.mkdir(parents=True)  # fresh local staging directory
+for name, original in comparison_materials(context).items():
+    (comparison_input / name).write_bytes(materials.data(original))
+# Stage this bundle with the existing explicit deployment operation for the
+# separate comparison owner. Pass current as lattice_context to Host.prepare.
+```
+
+Without a selected current task, use `inherited_context(candidate['context'])`.
+The selection includes current category, interpretation/qualification and the
+original members explicitly listed by `construction-context.json`, when present.
+It preserves logical filenames and original bytes, including files represented
+locally by material locators. It does not copy unselected research history,
+catalogues or policy, invent a theory report, or recursively follow provenance
+links. Selected physical inputs and the original numerical delivery are supplied
+separately. Keep this bundle out of the numerical input directory and grants.
+
+After a changed preparation, check the selected files through the comparison's
+actual file owner and confirm numerical isolation. A local binding or a successful
+directory/execution preflight does not establish that those scientific files were
+staged. Do not repeat this check for every unchanged invocation. Preserve completed
+inquiries and their reported input limitations; a useful supplementary comparison
+is a separately selected question and does not require repeating numerics.
+
 At a completed caller's explicit study/research/check limit, use
 `--continue-research <previous-output>` instead. The new explicit allowances are
 additional work, not a reset of the scientific inquiry. This entry reads the

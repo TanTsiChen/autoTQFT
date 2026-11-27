@@ -367,6 +367,16 @@
       "ending_condition": "Combined affected and native controls plus common/full-chain gates pass; publish integrated head for independent review.",
       "next_decision": "Complete integration review and publication, then use the qualified source for fresh isolated inquiries.",
       "validation": "Current-main integration preserves the independently reviewed implementation and tests. All 228 affected tests, four native controls and 206 overlapping full-chain checks pass. Final common publication runs on the exact commit; useful scientific adoption remains under #626."
+    },
+    "fullchain_comparison_input_717": {
+      "task": "F-COMPARISON-INPUT-717-20261126",
+      "issue": "https://github.com/TanTsiChen/autoTQFT/issues/717",
+      "outcome": "Prepare the current original target and explicitly indexed category members for the actual comparison owner.",
+      "reason": "An actual remote comparison received physical inputs but lacked its retained local target; explicit preparation had omitted those files.",
+      "boundary": "Shared selected-material reader and existing explicit deployment; preserve numerical blindness and all accepted inquiries. No transport fallback, scientific prompt, geometry policy or new experiment.",
+      "ending_condition": "Selected-input and original-delivery receiving, affected tests, gates and review pass; qualify a future actual preparation separately from scientific research.",
+      "validation": "168 direct tests and 223 overlapping gate tests pass. Five original F3 target files and 27 numerical files remain unchanged and are readable through separate fixture file owners; numerical target access is denied. No SSH/inference/solve.",
+      "next_decision": "Publish the scoped repair for independent review, then receive it at fresh preparation. Preserve completed F3 limitations; do not restart D1."
     }
   }
 }

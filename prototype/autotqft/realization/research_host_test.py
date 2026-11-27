@@ -33,6 +33,30 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class ResearchRecordTest(unittest.TestCase):
+    def test_comparison_materials_keep_only_selected_target_and_indexed_originals(self):
+        category = b'{"target":"input-selection fixture"}'
+        original = materials.Material(Path('/fixture/original.json'), b'{"original":"unchanged"}')
+        index = json.dumps({'resources': [{'resource': 'retained-presentation.json'}]}).encode()
+        context = {
+            'category.json': ('category', category),
+            'selected-interpretation.json': ('physical_interpretation', b'{"branch":"given-braiding"}'),
+            'qualified.json': ('topological_qualification', b'{"scope":"selected fixture"}'),
+            'construction-context.json': ('reference', index),
+            'retained-presentation.json': ('reference', original),
+            'history-interpretation.json': ('reference', b'{"branch":"old"}'),
+            'policy.json': ('research_policy', b'{}'),
+            'catalogue.json': ('research_catalogue', b'{}'),
+            'owner-notes.md': ('reference', b'Unselected research history'),
+        }
+        selected = lattice_task.comparison_materials(context)
+        self.assertEqual(set(selected), {'category.json', 'selected-interpretation.json',
+            'qualified.json', 'construction-context.json', 'retained-presentation.json'})
+        self.assertIs(selected['retained-presentation.json'], original)
+        self.assertIs(selected['category.json'], category)
+        del context['retained-presentation.json']
+        with self.assertRaisesRegex(ValueError, 'retained-presentation.json'):
+            lattice_task.comparison_materials(context)
+
     def test_default_host_working_data_is_workspace_scoped_with_explicit_reuse(self):
         from autotqft.execution.files import FileGrants
 
@@ -1257,7 +1281,8 @@ class ResearchHostTest(unittest.TestCase):
             self.assertNotIn('pool', grants)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
-    def test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(self, controlled=False):
+    def test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(
+            self, controlled=False, remote_comparison=False):
         remote_workspace = self.root/'remote-workspace'; remote_workspace.mkdir()
         remote_inputs = self.root/'remote-inputs'; remote_inputs.mkdir()
         owner_path = self.root/'remote-owner.json'
@@ -1271,6 +1296,17 @@ class ResearchHostTest(unittest.TestCase):
         numerical = {**self.runtime, 'python': sys.executable, 'remote': remote,
                      'review_interval_seconds': 90}
         comparison = {**self.runtime, 'python': sys.executable, 'review_interval_seconds': 20}
+        comparison_inputs = self.root/'comparison-inputs'
+        comparison_workspace = self.root/'comparison-workspace'
+        comparison_owner_path = self.root/'comparison-owner.json'
+        if remote_comparison:
+            comparison_inputs.mkdir(); comparison_workspace.mkdir()
+            comparison_owner = {**comparison, 'workspace': str(comparison_workspace),
+                'read_paths': [str(comparison_inputs), str(remote_workspace)]}
+            comparison_owner_path.write_text(json.dumps(comparison_owner))
+            comparison['remote'] = {'workspace': str(comparison_workspace),
+                'read_paths': comparison_owner['read_paths'],
+                'command': [*endpoint[:-1], str(comparison_owner_path)]}
         self.host = research_host.Host(numerical, comparison_runtime=comparison)
         root = self.prepare()
         if controlled:
@@ -1293,6 +1329,24 @@ class ResearchHostTest(unittest.TestCase):
                 env={**os.environ, 'PYTHONPATH': str(REPO/'prototype'), 'PYTHONDONTWRITEBYTECODE': '1'})
             return json.loads(result.stdout)
 
+        if remote_comparison:
+            selected = lattice_task.comparison_materials(lattice_task.inherited_context(
+                self.candidate['context']))
+            (self.root/'receiving').mkdir()
+            comparison_config = self.root/'comparison-client.json'
+            comparison_config.write_text(json.dumps({**comparison,
+                'workspace': str(self.root/'receiving'), 'read_paths': [str(target)]}))
+            # Local Host paths neither deploy an input nor expand remote grants.
+            self.assertIn('entries', call(comparison_config, 'read', path='.')['result'])
+            self.assertIn('error', call(comparison_config, 'read', path=str(target)))
+            self.assertIn('error', call(comparison_config, 'read',
+                path=str(comparison_inputs/'category.json')))
+            # Explicit preparation copies original bytes under their logical names.
+            for name, raw in selected.items():
+                (comparison_inputs/name).write_bytes(materials.data(raw))
+            for path in (root/'input').iterdir():
+                (comparison_inputs/path.name).write_bytes(path.read_bytes())
+
         observed = []
         def launch(program, task, run, **options):
             if program != 'research-files':
@@ -1300,7 +1354,8 @@ class ResearchHostTest(unittest.TestCase):
             role = run.name.split('-')[0]
             observed.append(role)
             grants = json.loads(task.read_bytes())
-            target_read = call(task, 'read', path=str(target))
+            target_read = call(task, 'read', path=str(
+                comparison_inputs/'category.json' if remote_comparison else target))
             if role == 'numerical':
                 self.assertEqual(grants['remote'], remote)
                 if controlled:
@@ -1312,14 +1367,22 @@ class ResearchHostTest(unittest.TestCase):
                 self.assertIn('lattice-model@v2', call(task, 'read',
                     path=str(remote_inputs/'model.json'))['result']['text'])
             else:
-                self.assertNotIn('remote', grants)
+                if remote_comparison:
+                    self.assertEqual(grants['remote'], comparison['remote'])
+                    for name, raw in selected.items():
+                        self.assertEqual(call(task, 'read', path=str(comparison_inputs/name))['result']['text'],
+                                         materials.data(raw).decode())
+                    report = remote_workspace/'assessment.md'
+                else:
+                    self.assertNotIn('remote', grants)
+                    report = root/'numerical/assessment.md'
                 self.assertEqual(grants['review_interval_seconds'], 20)
                 self.assertIn('TARGET_CONTEXT', target_read['result']['text'])
                 self.assertIn('Transport only', call(task, 'read',
-                    path=str(root/'numerical/assessment.md'))['result']['text'])
+                    path=str(report))['result']['text'])
                 # A distinct comparison workspace cannot rewrite the blind result.
                 self.assertIn('error', call(task, 'write',
-                    path=str(root/'numerical/assessment.md'), text='changed'))
+                    path=str(report), text='changed'))
                 if observed.count('comparison') == 1:
                     run.mkdir()
                     return 17
@@ -1354,6 +1417,37 @@ class ResearchHostTest(unittest.TestCase):
 
     def test_controlled_remote_blind_delivery_keeps_original_authority_on_cold_reentry(self):
         self.test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(controlled=True)
+
+    def test_separate_remote_comparison_staging_receiving_and_cold_reentry(self):
+        self.test_remote_blind_delivery_reaches_separate_local_comparison_and_cli_reentry(
+            controlled=True, remote_comparison=True)
+
+    def test_current_target_selection_and_indexed_members_reach_only_comparison(self):
+        # Reuse the resolved context at the actual Host role boundary. The
+        # mathematical-reader fixture remains a transport fixture, not a proof.
+        current_interpretation = {**self.old_interpretation, 'profile': 'fixture-current-profile'}
+        current = {'interpretation.json': ('physical_interpretation',
+                                          lattice_task.json_text(current_interpretation).encode())}
+        original = self.root/'original-member.json'
+        original.write_text('{"scope":"original input fixture"}')
+        index = self.root/'construction-context.json'
+        index.write_text(json.dumps({'resources': [{'resource': 'retained-member.json'}]}))
+        inherit = lattice_task.inherited_context
+        def with_originals(*args, **kwargs):
+            return {**inherit(*args, **kwargs),
+                'construction-context.json': ('reference', materials.select(index.parent, index.name)),
+                'retained-member.json': ('reference', materials.select(original.parent, original.name))}
+        with patch.object(research_host, 'inherited_context', with_originals):
+            root = self.prepare(lattice_context=current)
+            self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        comparison = json.loads((root/'comparison-0001-grants.json').read_bytes())['read_paths']
+        numerical = json.loads((root/'numerical-0001-grants.json').read_bytes())['read_paths']
+        for path in (original, index):
+            self.assertIn(str(path), comparison)
+            self.assertNotIn(str(path), numerical)
+        interpretation_bytes = [Path(p).read_bytes() for p in comparison
+                                if Path(p).is_file() and Path(p).name == 'interpretation.json']
+        self.assertEqual(interpretation_bytes, [lattice_task.json_text(current_interpretation).encode()])
 
     def test_comparison_owner_handoff_preserves_blind_originals_and_prepared_grants(self):
         route = ['/operator/original-comparison']

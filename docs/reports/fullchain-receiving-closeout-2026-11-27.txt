@@ -65,6 +65,13 @@ production patch, dependency installation or weakened test assertions.
 
 Next boundaries
 
+The current checkpoint's selected unit, disposition and remaining work now reflect
+this receiving, replacing the older pending-publication/adoption instructions.
+Both original #670 ledger tasks are closed through the committed writer. The
+redundant newly added checkpoint block is removed; history remains in the ledger
+and dated reports. #717 adoption and #702/#626/#644 scientific qualifications stay
+open, with no new runtime or research authority from this coordination update.
+
 The #702 implementation was reviewed and merged in #704; improved production
 behavior remains to be qualified. PR #714 separately documents the agreed
 scientific-progress objective and has owner receiving review, not an independent

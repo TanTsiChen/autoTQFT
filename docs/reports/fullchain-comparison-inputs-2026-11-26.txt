@@ -1,0 +1,78 @@
+SELECTED COMPARISON INPUT PREPARATION
+26 November 2026
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/717
+Base: 88c4519afdcdca96ca3f9f8f46c94e5cf5e7e0ab
+
+Observed failure and cause
+
+An ordinary remote comparison in F3 retained its target in the local Host
+context, but its preparation copied only physical and authoring material to
+the separate comparison owner. The report explicitly recorded unavailable
+category/interpretation files. The owner subsequently corrected its mistaken
+input-exposure claim. The finite physical result remains useful; the missing
+category-specific comparison was not completed.
+
+The transport behaves as documented: local Host read paths do not deploy files
+or expand remote owner grants. #540/#541 supplied separate numerical/comparison
+ownership, with explicit staging retained as an operator responsibility. F1/F2
+preparations staged their target files explicitly. This is not a transport
+regression or evidence against the physical candidate.
+
+A related local omission was reproduced: ordinary Host comparison exposed typed
+category/interpretation/qualification files but omitted the original category
+members explicitly selected in construction-context.json. A new affected-path
+control fails against unchanged main at that missing-member assertion.
+
+Repair and boundary
+
+lattice_task.comparison_materials selects target materials from the resolved
+current context. Ordinary Host comparison and explicit remote preparation use
+the same selection. It includes the original category, current interpretation
+or qualification, and the members named by the existing construction-context
+index. Logical filenames and original bytes survive local material locators.
+Historical interpretations do not regain active status, and unrelated history,
+catalogues and research policy are not added to this target bundle.
+
+The operating guide shows how to stage this selection with the existing
+deployment operation. The helper does not transfer files, expand remote grants,
+reconstruct theory, crawl nested provenance or change numerical input. Physical
+inputs and original numerical reports remain separately supplied. Missing
+explicitly indexed members are reported rather than silently dropped.
+
+Use the corrected preparation for fresh inquiries. Existing frozen grants,
+accepted questions, reports, jobs and scientific instructions remain unchanged;
+an in-progress role continues on its original source and exposure. A completed
+inquiry's missing-input limitation remains part of its evidence. A supplementary
+comparison is separately selected only if it can affect a research decision.
+
+Validation
+
+- Three added controls cover selected versus historical context, original
+  dependencies, missing selected members, actual separate file-owner reads,
+  numerical denial, ordinary Host delivery, a comparison interruption, CLI
+  re-entry and cold receiving. The composed path launches numerical once;
+  comparison recovery reuses that original delivery.
+- 168 direct Host/lattice-program tests pass without skips after building the
+  unchanged native launcher and supplying its documented local environment.
+- The common/full-chain gate passes: 223 counted tests, with overlapping
+  coverage, plus lifecycle, privacy and reference checks. TypeScript build and
+  diff checks pass. These are not independent scientific campaigns.
+- Actual F3 originals were read through isolated subprocess file owners:
+  5 target files (798865 bytes) and 27 numerical delivery files (1199862 bytes).
+  All comparison reads reproduce the original bytes; all numerical reads of
+  target files are denied. Local bindings alone still grant no remote access.
+  Original files/receipts remain unchanged, cold receipt reading succeeds,
+  and no inference, scheduler submission or scientific calculation runs.
+
+The broader exploratory selection found three existing category-handoff tests
+whose expected identity dispositions differ from current main. All three also
+fail with unchanged main implementations. They are outside this input-preparation
+repair and tracked at https://github.com/TanTsiChen/autoTQFT/issues/718.
+That broader selection also skipped 35 optional native-theory tests
+because their runtime was not configured; they are not reported as passing.
+
+The actual-original control uses local subprocess namespaces, not SSH or live
+research inference. It qualifies selected-input receiving, not category semantics,
+scientific judgment or improved search performance. Production deployment of a
+fresh prepared comparison and independent review remain separate. No F-line
+prompt or research state was changed; the withdrawn D1 restart remains withdrawn.

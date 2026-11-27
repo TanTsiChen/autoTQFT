@@ -307,6 +307,29 @@ def inherited_context(context, *, current=None):
     return files
 
 
+def comparison_materials(context):
+    """Select original target files from the resolved current research context.
+
+    Ordinary Host comparison and explicit remote preparation share this selection.
+    Returned names are logical input names, not local locator filenames. Preserve
+    the values' original bytes when staging them for a separate file owner. This
+    neither deploys files nor grants access; physical inputs and numerical reports
+    are supplied separately. Unselected history and research policy stay outside
+    this target bundle.
+    """
+    names = {name for name, (kind, _) in context.items()
+             if kind in {'category', 'physical_interpretation', 'topological_qualification'}}
+    if 'construction-context.json' in context:
+        names.add('construction-context.json')
+        index = json.loads(materials.data(context['construction-context.json'][1]))
+        names.update(row['resource'] for row in index['resources'])
+    missing = names - context.keys()
+    if missing:
+        raise ValueError('Missing selected comparison material: ' + ', '.join(sorted(missing)))
+    return {name: (context.selected(name) if isinstance(context, materials.Files)
+                   else context[name])[1] for name in context if name in names}
+
+
 def candidate_context(manifest, inputs):
     """Select standing task context, not an invocation's accumulated history.
 

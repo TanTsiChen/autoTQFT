@@ -25,7 +25,7 @@ from autotqft.execution import investment as investment_control
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
-from autotqft.realization.lattice_task import artifact_name, binding, inherited_context, json_text, STANDING_CONTEXT, TASK_SETTINGS
+from autotqft.realization.lattice_task import artifact_name, binding, comparison_materials, inherited_context, json_text, STANDING_CONTEXT, TASK_SETTINGS
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -847,8 +847,7 @@ class Host:
             'turning unavailable computation into a scientific rejection.')
         if numerical['status'] != 'delivered':
             return {**numerical, 'episode': str(root)}
-        target = [raw.path for kind, raw in current.values()
-                  if kind in {'category', 'physical_interpretation', 'topological_qualification'}]
+        target = [raw.path for raw in comparison_materials(current).values()]
         comparison = self._files_role(root, 'comparison',
             [*numerical_inputs, root / 'numerical', *target],
             'Compare the original numerical observations and assessment with the separately supplied '

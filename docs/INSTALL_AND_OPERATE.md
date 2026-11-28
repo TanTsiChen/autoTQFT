@@ -4490,24 +4490,26 @@ process/account recovery; a queued message does not establish live receiving.
 Qualification is specific to the installed native host and must be repeated if
 its supported queue semantics change.
 
-For the documented native command form ending in
-`queue --thread <original-thread-id> --message`, the external receiving adapter
-also uses that command prefix's `app-server --stdio` metadata interface to
-inspect and delete obsolete notices in the same thread. It does not start or
-resume a thread. The confined Program helper identifies only exact automatic
-notices for known, acknowledged or superseded returns; the original notice
-wording is recognized during adoption. Unknown, edited, annotated and unrelated
-messages remain queued. All queue pages are inspected. A metadata failure is
-reported as `queue_cleanup_error` while ordinary new-return notification
-continues. Other receiver commands keep their existing opaque-command behavior.
+The external receiving adapter only sends through the selected notification
+command; it does not inspect, delete or rewrite queued messages. In the qualified
+native host, editing a queued message preserves its ID, while deletion accepts
+only that ID. A separate content check cannot make automatic deletion safe
+against a concurrent edit. The adapter therefore leaves queued inputs intact.
 
-This closes the ordinary case where the owner receives a result during an
-active turn before its queued notice is presented. A notice already consumed
-by the native host cannot be withdrawn: first read current pending returns,
-and end a stale notice's receiving action without another evidence audit,
-acknowledgement or repeated disposition. Any separately outstanding investment
-decision remains with the owner; acknowledgement is not that decision. No
-research work, allocation or account configuration changes during queue cleanup.
+Each new notice directs the owner to first read current pending returns. If its
+request has no pending return, end the notice's receiving action without another
+evidence audit, acknowledgement or repeated disposition. If a current return
+supersedes the notice, receive that current return instead. Any separately
+outstanding investment decision remains with the owner; acknowledgement is not
+that decision. This does not change research work, allocations or accounts.
+
+A notice queued before acknowledgement can still start another native turn.
+This correction supplies a short stale-notice path; it does not establish zero
+extra turns or a measured reduction in real-agent review time. Earlier queued
+notice text is not rewritten. Safely cancelling obsolete queued inputs would
+require a supported native operation that checks the current input and removes
+it atomically. The adapter does not modify the external package or its internal
+database to supply that missing operation.
 
 The pending view exposes the original return and its token. Read the referenced
 scientific or operational originals, then acknowledge that exact current token.

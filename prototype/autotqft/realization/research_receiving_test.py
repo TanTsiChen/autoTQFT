@@ -519,51 +519,20 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(reopened.inspect(self.request)['status'], 'accepted')
         self.assertEqual(len(self.fixture.calls), 1)  # Receiving is no successor.
 
-    def test_queued_notice_becomes_obsolete_after_receiving_without_disposition(self):
+    def test_notice_checks_pending_returns_before_evidence_and_preserves_decision(self):
         self.program.dispatch(self.request, self.host, notify_owner=True)
         row, = self.program.pending_returns()
         message, = self.notices()
-        old_message = message.replace(research_receiving.NOTICE_RECEIVING_CHECK, '', 1)
-        messages = {'current': message, 'prior-wording': old_message}
-        self.assertEqual(research_receiving.obsolete_notices(self.program, messages), [])
-        self.program.receive_return(self.request, row['token'])
-        before = self.retained_state()
-        self.assertEqual(research_receiving.obsolete_notices(self.program, messages), list(messages))
-        self.assertEqual(self.retained_state(), before)
-        self.assertEqual(self.program.inspect(self.request)['status'], 'accepted')
-        self.assertIn('no pending return', message)
+        self.assertLess(message.index('Check the current pending returns first'),
+                        message.index('For a current unreceived return'))
+        self.assertIn('without rereading evidence', message)
         self.assertIn('separately outstanding investment decision', message)
-
-    def test_only_exact_known_notices_of_this_owner_can_be_retired(self):
-        self.program.dispatch(self.request, self.host, notify_owner=True)
-        row, = self.program.pending_returns()
-        message, = self.notices()
         self.program.receive_return(self.request, row['token'])
-        messages = {'user': 'Review this result again.', 'edited': message+' A new user instruction.',
-            'unknown': message.replace(row['token'], 'f'*64),
-            'other-program': message.replace(str(self.program.root), str(self.fixture.root/'other')),
-            'other-owner': message.replace('consumption owner consumption owner.', 'consumption owner another owner.'),
-            'exact': message}
-        self.assertEqual(research_receiving.obsolete_notices(self.program, messages), ['exact'])
-
-    def test_superseded_notice_is_retired_but_new_unreceived_return_remains(self):
-        self.program.returned(self.request, {'status': 'stage_incomplete'}, notify=True)
-        self.program.dispatch(self.request, self.host, notify_owner=True)
-        old, new = self.notices()
-        self.assertEqual(research_receiving.obsolete_notices(self.program, {'old': old, 'new': new}), ['old'])
-        self.assertEqual(len(self.program.pending_returns()), 1)
+        self.program.notify_returns()
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(self.notices(), [message])
+        self.assertEqual(self.program.inspect(self.request)['status'], 'accepted')
         self.assertEqual(len(self.fixture.calls), 1)
-
-    def test_uncertain_notice_is_not_retired_until_received(self):
-        self.program.dispatch(self.request, self.host)
-        row, = self.program.pending_returns()
-        message = research_receiving.attention(self.program, row)
-        with patch.object(subprocess, 'run', side_effect=KeyboardInterrupt('Unknown send outcome')):
-            with self.assertRaises(KeyboardInterrupt):
-                self.program.notify_returns()
-        self.assertEqual(research_receiving.obsolete_notices(self.program, {'queued': message}), [])
-        self.program.receive_return(self.request, row['token'])
-        self.assertEqual(research_receiving.obsolete_notices(self.program, {'queued': message}), ['queued'])
 
     def test_explicit_human_receiving_and_withdrawal_preserve_original(self):
         self.program.configure_receiving()

@@ -16,12 +16,10 @@ import tempfile
 import threading
 import time
 import unittest
-import uuid
 from unittest.mock import patch
 
 from integrations.codex.native_wait_test import control, FINAL, response_item
-from integrations.codex.inference_wait import (NativeReceivingQueue, receive_owner_returns,
-                                               receiving_selection)
+from integrations.codex.inference_wait import receive_owner_returns, receiving_selection
 from autotqft.execution import investment
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
@@ -66,7 +64,13 @@ class NativeReceivingTest(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline, 'Native queue did not reach the expected state.')
             time.sleep(.05)
 
-    def test_busy_owner_receiving_retires_notice_then_new_result_still_wakes_owner(self):
+    def test_busy_owner_acknowledgement_preserves_queue_and_new_result_receiving(self):
+        self.busy_owner_receiving(edit=False)
+
+    def test_edit_after_acknowledgement_reaches_the_same_native_owner(self):
+        self.busy_owner_receiving(edit=True)
+
+    def busy_owner_receiving(self, *, edit):
         f = self.fixture()
         entered, release = threading.Event(), threading.Event()
 
@@ -84,46 +88,46 @@ class NativeReceivingTest(unittest.TestCase):
                     'input': [{'type': 'text', 'text': 'Active isolated owner control.'}]})
                 self.assertTrue(entered.wait(10))
                 f.program.dispatch(f.request, f.host)
-                self.wait_queue(native, 1)
+                queued, = self.wait_queue(native, 1)
                 original = self.notified_return(f)
-                legacy = research_receiving.attention(f.program, original).replace(
-                    research_receiving.NOTICE_RECEIVING_CHECK, '', 1)
-                native.call('thread/queue/add', {'threadId': native.thread,
-                    'clientUserMessageId': str(uuid.uuid4()),
-                    'input': [{'type': 'text', 'text': legacy}]})
-                self.wait_queue(native, 2)
+                message = queued['input'][0]['text']
+                self.assertIn(research_receiving.NOTICE_RECEIVING_CHECK, message)
                 f.program.receive_return(f.request, original['token'])
-                f.program.dispose(f.work, 'answered', reason='Received during the active turn.')
-                self.wait_queue(native, 0)
+                if edit:
+                    message = 'A new operator question: preserve this edited instruction.'
+                    native.call('thread/queue/update', {'threadId': native.thread,
+                        'queuedSubmissionId': queued['id'],
+                        'input': [{'type': 'text', 'text': message}]})
+                # The receiver remains live over multiple polls after the
+                # acknowledgement/edit. It must not delete or replace input.
+                time.sleep(.3)
+                retained, = self.wait_queue(native, 1)
+                self.assertEqual(retained['id'], queued['id'])
+                self.assertEqual(retained['input'][0]['text'], message)
                 self.assertEqual(len(calls), 1)
             finally:
                 release.set()
             native.until(lambda e: e.get('method') == 'turn/completed')
-            time.sleep(2.5)
-            self.assertEqual(len(calls), 1)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            self.assertEqual(len(calls), 2)  # A stale notice can still start a turn.
             self.assertEqual(f.program.pending_returns(), [])
+            self.assertEqual(f.program.inspect(f.request)['status'], 'accepted')
+            self.assertEqual(len(f.fixture.calls), 1)
+            self.wait_queue(native, 0)
+            observed = [item for event in native.events
+                        if event.get('method') == 'item/started'
+                        for item in [event['params']['item']]
+                        if item.get('type') == 'userMessage']
+            self.assertTrue(any(text.get('text') == message
+                                for item in observed for text in item.get('content', [])), observed)
             other = f.fixture.request('A distinct next inquiry.'); f.fixture.accept(other)
             f.program.dispatch(other, f.host)
             native.until(lambda e: e.get('method') == 'turn/completed')
             row = self.notified_return(f)
             self.assertEqual(row['request'], other)
-            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(calls), 3)
             self.assertEqual(len(f.fixture.calls), 2)
-            self.assertTrue(any(e.get('status') == 'owner_receiving_available' and
-                                e.get('queue_cleanup_error') is None for e in events))
-
-    def test_native_cleanup_failure_preserves_normal_new_return_notification(self):
-        f = self.fixture()
-        with patch.object(NativeReceivingQueue, 'messages', side_effect=RuntimeError('Metadata unavailable')):
-            with self.attached_owner(f, [(200, FINAL)]) as (native, calls, events):
-                self.initial(native)
-                f.program.dispatch(f.request, f.host)
-                native.until(lambda e: e.get('method') == 'turn/completed')
-                row = self.notified_return(f)
-                self.assertIsNone(row['received_at'])
-                self.assertEqual(len(calls), 2)
-                self.assertEqual(len(f.fixture.calls), 1)
-                self.assertTrue(any(e.get('queue_cleanup_error') == 'RuntimeError' for e in events))
+            self.assertTrue(any(e.get('status') == 'owner_receiving_available' for e in events))
 
     @contextmanager
     def owner(self, f, replies, **options):
@@ -428,7 +432,7 @@ class NativeReceivingTest(unittest.TestCase):
     def test_explicit_retry_notifies_the_same_owner_again_for_identical_failure(self):
         self.retry_notices(self.owner)
 
-    def test_native_queue_cleanup_preserves_identical_explicit_retries(self):
+    def test_direct_queue_attachment_preserves_identical_explicit_retries(self):
         self.retry_notices(self.attached_owner)
 
     def retry_notices(self, owner):

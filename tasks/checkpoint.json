@@ -381,14 +381,14 @@
     "fullchain_stale_receiving_721": {
       "task": "F-STALE-OWNER-NOTICES-721-20261128",
       "issue": "https://github.com/TanTsiChen/autoTQFT/issues/721",
-      "outcome": "Remove redundant owner turns and repeated evidence review after in-turn original receiving.",
+      "outcome": "Preserve queued operator inputs and avoid repeated evidence review after in-turn receiving; elimination of extra native turns remains open.",
       "reason": "Two production owners spent about 31 additional owner-turn minutes consuming already-received notices; a native control reproduces the queue gap.",
-      "boundary": "Existing Program receipts decide notice obsolescence inside the confined helper; the external native adapter controls only its selected owner queue. No numerical policy, scientific prompt, new scheduler, allocation or account change.",
-      "ending_condition": "Focused receipt/retry tests, native busy/ended-owner controls, common/full-chain checks and source review pass; qualify safe attachment adoption separately.",
-      "validation": "101 affected tests, eight installed-native controls and the common/full-chain gate (227 overlapping Python checks) pass. Busy-owner control removes current and legacy stale notices without another provider request; a genuinely new result and explicit retries still notify. Cleanup failure preserves ordinary delivery. Source review completed; live adoption and independent PR review remain separate.",
-      "next_decision": "Receive independent review of PR #722 before main merge. Observe future new-result receiving separately; retain scientific sources and original work.",
+      "boundary": "Remove native queue cleanup and its classification protocol. Keep original Program receipts, confined notification, acknowledgement and investment responsibilities; new notice text checks pending returns first. No research, allocation or account change.",
+      "ending_condition": "Affected receiving/native tests, common/full-chain gate and source review pass; safely replace only existing external receivers. Keep #721 open for extra-turn and actual behavioral qualification.",
+      "validation": "127 focused tests, all 19 installed-native receiving controls and common/full-chain gates (224 overlapping Python checks) pass. Edited text reaches the original owner and later new returns still notify. Stale entries can still start an extra turn. Source review passes; independent revised-head review is pending.",
+      "next_decision": "Validate and publish the repaired #722 head, replace the three external attachments, and receive review. Do not close #721 or claim zero extra turns.",
       "pull_request": "https://github.com/TanTsiChen/autoTQFT/pull/722",
-      "adoption": "Three original-owner external attachments adopted frozen implementation 329352a1a. One queue changed from nine obsolete notices to zero; original owner identities, auth configuration, return rows, decisions and work states remained unchanged. All three attachments report available with no cleanup error."
+      "adoption": "Initial 329352a1a attachment adoption is historical and has the reviewed concurrent-edit defect; corrected adoption is pending. Original scientific owners and work remain in place."
     }
   }
 }

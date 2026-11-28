@@ -377,6 +377,18 @@
       "ending_condition": "Selected-input and original-delivery receiving, affected tests, gates and review pass; qualify a future actual preparation separately from scientific research.",
       "validation": "168 direct tests and 223 overlapping gate tests pass. Five original F3 target files and 27 numerical files remain unchanged and are readable through separate fixture file owners; numerical target access is denied. No SSH/inference/solve.",
       "next_decision": "Merged through #719; isolated actual SSH preparation and cold reads are qualified. Record adoption in the next useful scientific inquiry; preserve completed F3 limitations and do not restart D1."
+    },
+    "fullchain_stale_receiving_721": {
+      "task": "F-STALE-OWNER-NOTICES-721-20261128",
+      "issue": "https://github.com/TanTsiChen/autoTQFT/issues/721",
+      "outcome": "Preserve queued operator inputs and avoid repeated evidence review after in-turn receiving; elimination of extra native turns remains open.",
+      "reason": "Two production owners spent about 31 additional owner-turn minutes consuming already-received notices; a native control reproduces the queue gap.",
+      "boundary": "Remove native queue cleanup and its classification protocol. Keep original Program receipts, confined notification, acknowledgement and investment responsibilities; new notice text checks pending returns first. No research, allocation or account change.",
+      "ending_condition": "Affected receiving/native tests, common/full-chain gate and source review pass; safely replace only existing external receivers. Keep #721 open for extra-turn and actual behavioral qualification.",
+      "validation": "127 focused tests, all 19 installed-native receiving controls and common/full-chain gates (224 overlapping Python checks) pass. Edited text reaches the original owner and later new returns still notify. Stale entries can still start an extra turn. Source review passes; independent revised-head review is pending.",
+      "next_decision": "Publish and receive independent review of the repaired #722 head. All three external attachments now use the tested correction; observe future genuine receiving without synthetic scientific nudges. Keep #721 open; no zero-extra-turn claim.",
+      "pull_request": "https://github.com/TanTsiChen/autoTQFT/pull/722",
+      "adoption": "Three external receiving attachments now run frozen correction 4529cb1be. Old receivers exited; new receivers are available. Original owner identities, account configuration, returns, decisions and work statuses remain unchanged; all three queues remain empty. Scientific work and source snapshots were not restarted."
     }
   }
 }

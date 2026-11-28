@@ -19,6 +19,11 @@ from autotqft.realization import research_invocation
 
 QUIET = {'research_pending', 'host_active', 'investment_pending'}
 UNSPECIFIED = object()
+NOTICE_RECEIVING_CHECK = (
+    'Check the current pending returns first. If this request has no pending return, '
+    'this notice is stale: end its receiving action without rereading evidence, '
+    'acknowledging again or repeating a disposition. Preserve any separately '
+    'outstanding investment decision; acknowledgement alone does not answer it. ')
 
 
 def encoded(value):
@@ -231,8 +236,10 @@ def attention(program, row):
         f'An original inquiry has returned to consumption owner {program.owner}. '
         f'Request {row["request"]}; return {row["token"]}; '
         f'status {row["outcome"]["status"]}. '
-        'Receive its original scientific/operational evidence in this SAME owner context. '
         f'Read: python -m autotqft.realization.research_investment --root {root} returns. '
+        f'{NOTICE_RECEIVING_CHECK}'
+        'For a current unreceived return, receive its original scientific/operational '
+        'evidence in this SAME owner context. '
         'After reading the referenced originals, acknowledge this exact return with '
         f'python -m autotqft.realization.research_investment --root {root} received '
         f'{request} --token {token}. '

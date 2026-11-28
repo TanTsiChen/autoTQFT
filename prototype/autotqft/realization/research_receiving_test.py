@@ -519,6 +519,21 @@ class ReceivingTest(unittest.TestCase):
         self.assertEqual(reopened.inspect(self.request)['status'], 'accepted')
         self.assertEqual(len(self.fixture.calls), 1)  # Receiving is no successor.
 
+    def test_notice_checks_pending_returns_before_evidence_and_preserves_decision(self):
+        self.program.dispatch(self.request, self.host, notify_owner=True)
+        row, = self.program.pending_returns()
+        message, = self.notices()
+        self.assertLess(message.index('Check the current pending returns first'),
+                        message.index('For a current unreceived return'))
+        self.assertIn('without rereading evidence', message)
+        self.assertIn('separately outstanding investment decision', message)
+        self.program.receive_return(self.request, row['token'])
+        self.program.notify_returns()
+        self.assertEqual(self.program.pending_returns(), [])
+        self.assertEqual(self.notices(), [message])
+        self.assertEqual(self.program.inspect(self.request)['status'], 'accepted')
+        self.assertEqual(len(self.fixture.calls), 1)
+
     def test_explicit_human_receiving_and_withdrawal_preserve_original(self):
         self.program.configure_receiving()
         self.program.dispatch(self.request, self.host, notify_owner=False)

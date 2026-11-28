@@ -4490,6 +4490,27 @@ process/account recovery; a queued message does not establish live receiving.
 Qualification is specific to the installed native host and must be repeated if
 its supported queue semantics change.
 
+The external receiving adapter only sends through the selected notification
+command; it does not inspect, delete or rewrite queued messages. In the qualified
+native host, editing a queued message preserves its ID, while deletion accepts
+only that ID. A separate content check cannot make automatic deletion safe
+against a concurrent edit. The adapter therefore leaves queued inputs intact.
+
+Each new notice directs the owner to first read current pending returns. If its
+request has no pending return, end the notice's receiving action without another
+evidence audit, acknowledgement or repeated disposition. If a current return
+supersedes the notice, receive that current return instead. Any separately
+outstanding investment decision remains with the owner; acknowledgement is not
+that decision. This does not change research work, allocations or accounts.
+
+A notice queued before acknowledgement can still start another native turn.
+This correction supplies a short stale-notice path; it does not establish zero
+extra turns or a measured reduction in real-agent review time. Earlier queued
+notice text is not rewritten. Safely cancelling obsolete queued inputs would
+require a supported native operation that checks the current input and removes
+it atomically. The adapter does not modify the external package or its internal
+database to supply that missing operation.
+
 The pending view exposes the original return and its token. Read the referenced
 scientific or operational originals, then acknowledge that exact current token.
 An alias associated with the same original does not create a second obligation.

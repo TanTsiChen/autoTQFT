@@ -1,0 +1,89 @@
+Original-return notices after in-turn receiving - issue #721
+
+Observed problem
+
+An original owner can receive and decide an inquiry during an active native
+turn, before its queued notification is presented. Program suppresses another
+send, but the existing queue item survives. The old attention text asks for
+another evidence read, acknowledgement and disposition.
+
+The November 28 audit found eight such notices on one research owner and five
+on another, totalling about 31 minutes of additional owner-turn time. Each token
+was notified once. This total is not campaign delay or cluster idle time, and
+no duplicate scientific launch was established.
+
+Review finding and root cause
+
+The initial PR #722 implementation removed known acknowledged or superseded
+notices from the native queue. Three reviews of 31b749ad6472834f42cf74d4439cdb3e74fd77ca
+reproduced the same P2 defect: an operator can edit a queued notice after the
+content check, retaining its queue ID, before the adapter deletes that ID.
+The replacement instruction then disappears without reaching its owner.
+
+The installed codex-cli 0.170.0 protocol exposes thread/queue/update, which keeps
+the ID, and thread/queue/delete, which accepts only the thread and queue IDs.
+It has no conditional deletion based on the previously checked content. A
+second read, a content hash or an adapter-only lock does not make the two native
+operations atomic. Existing tests covered edits before classification, leaving
+this ordinary concurrent edit uncovered.
+
+Current repair and boundary
+
+Remove the queue metadata client, helper classification and cleanup handshake.
+The receiving adapter returns to its existing selected-command notification
+path. It neither inspects nor deletes or rewrites queued inputs. Program access
+remains in the existing confined child; original receiving, explicit retry,
+uncertain-send and investment semantics are unchanged.
+
+New attention text asks the owner to inspect current pending returns before
+reading scientific evidence. If this request has no pending return, end this
+notice's receiving action without rereading evidence, acknowledging again or
+repeating a disposition. A separately outstanding investment decision remains
+with its owner. If another current return supersedes this notice, receive that
+current return instead.
+
+This removes the data-loss path. It does not prevent an already queued notice
+from starting an extra model turn, and older queued text is not rewritten.
+Reducing real-agent repeated review through the new instruction remains a
+behavioral qualification. Safe automatic cancellation would require a supported
+native operation checking content and removing it atomically; the project does
+not modify the external host or write its private database to supply it.
+Issue #721 remains open for the unresolved receiving-efficiency objective.
+
+Validation
+
+The base is 619d80f44d11fa9e29b44f2521fc4225226010f7. Both inference_wait.py and its
+unit tests return exactly to this base; the shared attention change is retained.
+The repaired tests exercise the actual Program, confined helper and unchanged
+installed native host with fresh isolated state and scripted provider/Worker
+responses. They do not use production accounts or perform physics calculations.
+
+- 127 focused Program, receiving, Search and adapter tests pass.
+- All 19 installed-native receiving controls pass in 339 seconds.
+- The common/full-chain gate passes, including 224 overlapping Python checks,
+  privacy self-test/delta scan, lifecycle and repository reference checks.
+- Source review confirms that the receiver contains no queue mutation path;
+  the existing inference adapter and its unit tests match the main base exactly.
+  Independent review of the revised PR remains separate.
+- The busy-owner controls retain an acknowledged queue entry, including an edit
+  made after acknowledgement, and verify delivery of its exact text to the same
+  native owner. A distinct subsequent return still wakes that ended owner.
+- An acknowledged stale notice still produces a second provider request after
+  the first busy turn. This expected limitation is retained in the test rather
+  than relabelled as zero extra turns. Acknowledgement leaves investment accepted.
+- Original explicit-retry, uncertain-send, publication and confinement checks
+  remain part of affected-path qualification.
+
+Adoption history
+
+At 16:47 UTC on November 28, three original-owner external attachments adopted
+initial implementation 329352a1a. One queue fell from nine obsolete notices to
+zero; original owners, accounts, Program records and scientific work remained
+unchanged during that adoption. The review finding above invalidates that
+implementation's concurrent-edit preservation claim. At 19:41 UTC, all three external
+attachments switched to frozen correction 4529cb1beeb2d69f243d11d3d5b297f83440a269.
+All corrected receivers are live and report available; their old receiving
+processes have exited. Original owner identities, account configuration, return
+rows, decisions and work states match the pre-switch snapshot. All three queues
+remain empty. Scientific sources, conversations and jobs are retained. This
+qualifies attachment replacement, not future real-agent receiving efficiency.

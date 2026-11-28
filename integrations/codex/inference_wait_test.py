@@ -16,7 +16,30 @@ import time
 import unittest
 from unittest.mock import patch
 
-from integrations.codex.inference_wait import InferenceWait, retry_after, main
+from integrations.codex.inference_wait import InferenceWait, NativeReceivingQueue, retry_after, main
+
+
+class NativeQueueTest(unittest.TestCase):
+    def test_explicit_native_command_and_complete_queue_pages(self):
+        self.assertIsNone(NativeReceivingQueue.selected(['custom-receiver', 'send']))
+        native = NativeReceivingQueue.selected(['operator-wrapper', '-c', 'profile="test"',
+                                               'queue', '--thread', 'original', '--message'])
+        self.assertEqual(native.command, ['operator-wrapper', '-c', 'profile="test"'])
+        def item(identifier, inputs):
+            return {'id': identifier, 'input': inputs}
+        pages = [{'data': [item('one', [{'type': 'text', 'text': 'first'}]),
+                            item('mixed', [{'type': 'text', 'text': 'same'}, {'type': 'image', 'url': 'fixture'}])],
+                  'nextCursor': 'next'},
+                 {'data': [item('two', [{'type': 'text', 'text': 'second', 'text_elements': []}]),
+                            item('annotated', [{'type': 'text', 'text': 'third', 'text_elements': ['fixture']}])],
+                  'nextCursor': None}]
+        with patch.object(native, 'call', side_effect=pages) as call:
+            self.assertEqual(native.messages(), {'one': 'first', 'two': 'second'})
+            self.assertEqual(call.call_args_list[1].args[1], {'threadId': 'original', 'cursor': 'next'})
+        with patch.object(native, 'call', return_value={'deleted': False}) as call:
+            native.discard(['one'])
+            call.assert_called_once_with('thread/queue/delete',
+                {'threadId': 'original', 'queuedSubmissionId': 'one'})
 
 
 @contextmanager

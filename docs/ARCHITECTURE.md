@@ -1239,8 +1239,16 @@ operator-selected command fixed outside the research workspace. The optional
 native entry drains only its selected Program while the existing host lives.
 It uses the shared `execution.files.FileGrants` namespace builder for database
 access, independently of execution-pool configuration and the DSH adapter's
-import path. A persistent confined child reads and updates that Program; the external adapter only executes its
-fixed notification command and returns the result. This also confines SQLite
+import path. A persistent confined child reads and updates that Program; the
+external adapter executes its fixed notification command and returns the result.
+For the selected native queue command, a metadata-only client also lists that
+owner's queued inputs and removes exact automatic notices which the confined
+helper identifies as already received or superseded. Program records remain the
+authority; the adapter never starts a thread or makes a scientific decision.
+Unknown or edited messages are retained, and cleanup failure leaves normal
+new-return notification available. A notice already consumed during a race has
+a short stale-notice path instead of demanding repeated review.
+This also confines SQLite
 sidecars and receipt/error updates when paths change during a notification.
 No Program database is opened by the external adapter. The selected root and
 regular, singly linked database identities are retained; replacement makes

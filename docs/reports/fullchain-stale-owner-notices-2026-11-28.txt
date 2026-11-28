@@ -1,0 +1,63 @@
+Original-return notices after in-turn receiving — issue #721
+
+Problem and consequence
+
+An original owner can receive and decide an inquiry during an active native
+turn, before its queued notification is presented. Program correctly suppresses
+another send, but the existing queue item survives. The old attention text then
+asks for another evidence read, acknowledgement and disposition.
+
+The November 28 audit found eight such notices on one research owner and five
+on another, totalling about 31 minutes of additional owner-turn time. Each token
+was notified once. This total is not campaign delay or cluster idle time, and
+no duplicate scientific launch was established. A third owner had nine stale
+notices queued: eight acknowledged and one superseded by an acknowledged result.
+
+Repair and boundary
+
+The existing confined Program helper identifies exact automatic notices for
+known acknowledged or superseded returns. Both current text and the original
+queued wording are recognized. Unknown, edited, annotated and unrelated inputs
+remain with the native owner. Acknowledgement is separate from investment
+closure; cleanup does not dispose, renew or start scientific work.
+
+The external adapter recognizes the documented command form ending in
+queue --thread <original-thread-id> --message. A metadata-only client using that
+operator-selected command prefix lists the same owner's queue and deletes only
+identified obsolete notices through the native API. It opens no Program database,
+starts no thread, and performs no inference. The confined child gains no native
+session-storage access. Other notification commands remain opaque.
+
+Cleanup failure is visible as queue_cleanup_error and does not prevent ordinary
+new-return notifications. A notice already consumed by the native host has an
+explicit short stale-notice instruction. This is not a universal guarantee of
+zero extra turns across delivery races or arbitrary external hosts.
+
+Validation
+
+Starting main: 619d80f44d11fa9e29b44f2521fc4225226010f7.
+
+- 101 affected Program, receiving and adapter tests pass.
+- Five existing installed-native controls pass: active owner; ended owner;
+  explicit identical retries; original database selection; confined-owner
+  database substitution and restoration.
+- Three new installed-native controls pass: acknowledge while busy and remove
+  both current/legacy queued notices without an extra provider request, then
+  wake the ended owner for a different result; cleanup metadata failure while
+  notification still succeeds; identical explicit retries through the new
+  cleanup attachment.
+- Common/full-chain gates pass, including 227 overlapping Python checks and
+  repository integrity/privacy checks.
+
+The native controls use codex-cli 0.170.0, isolated session storage, a local
+scripted provider and scripted scientific roles. They qualify receiving and
+queue behavior, not autonomous physics research or improved scientific yield.
+The current busy-owner control makes one provider request before and after
+receiving the obsolete notice, rather than the two in the pre-repair control.
+A genuinely new result still produces its separate receiving turn.
+
+Review checks the whole return/publication/acknowledgement/native-queue path,
+including supersession, unknown messages, pagination and uncertain sends.
+Scientific frozen sources, conversations, numerical policies, allocation and
+auth choices are outside this change. Live attachment adoption and independent
+PR review are recorded separately from these deterministic controls.

@@ -19,6 +19,11 @@ from autotqft.realization import research_invocation
 
 QUIET = {'research_pending', 'host_active', 'investment_pending'}
 UNSPECIFIED = object()
+NOTICE_RECEIVING_CHECK = (
+    'Check the current pending returns first. If this request has no pending return, '
+    'this notice is stale: end its receiving action without rereading evidence, '
+    'acknowledging again or repeating a disposition. Preserve any separately '
+    'outstanding investment decision; acknowledgement alone does not answer it. ')
 
 
 def encoded(value):
@@ -233,6 +238,7 @@ def attention(program, row):
         f'status {row["outcome"]["status"]}. '
         'Receive its original scientific/operational evidence in this SAME owner context. '
         f'Read: python -m autotqft.realization.research_investment --root {root} returns. '
+        f'{NOTICE_RECEIVING_CHECK}'
         'After reading the referenced originals, acknowledge this exact return with '
         f'python -m autotqft.realization.research_investment --root {root} received '
         f'{request} --token {token}. '
@@ -241,6 +247,37 @@ def attention(program, row):
         'change an allocation, or declare a scientific result. Preserve jobs and context. '
         'If this return was superseded, receive the current one instead. '
         'No other-owner progress scan is needed.')
+
+
+def obsolete_notices(program, messages):
+    """Identify exact queued notices already received or superseded here.
+
+    This is a read of the selected Program, not acknowledgement or disposition.
+    Unknown/edited messages remain with the native owner. Accept the original
+    notice wording too: those messages can already be queued during adoption.
+    """
+    obsolete = []
+    if not configured(program):
+        return obsolete
+    with investment.transaction(program.database) as db:
+        for identifier, message in messages.items():
+            match = re.match(
+                r'An original inquiry has returned to consumption owner .*?\. '
+                r'Request ([0-9a-f]{64}); return ([0-9a-f]{64}); status ', message)
+            if match is None:
+                continue
+            row = db.execute('SELECT * FROM investment_return WHERE request=? AND token=?',
+                             match.groups()).fetchone()
+            if row is None:
+                continue
+            expected = attention(program, {**dict(row), 'outcome': json.loads(row['outcome'])})
+            if message not in (expected, expected.replace(NOTICE_RECEIVING_CHECK, '', 1)):
+                continue
+            latest = db.execute('SELECT MAX(ordinal) FROM investment_return WHERE request=?',
+                                (row['request'],)).fetchone()[0]
+            if row['received_at'] is not None or row['ordinal'] < latest:
+                obsolete.append(identifier)
+    return obsolete
 
 
 def notify(program, *, retry=False, expected_command=None, deliver=None):

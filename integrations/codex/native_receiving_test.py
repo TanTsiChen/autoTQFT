@@ -16,13 +16,16 @@ import tempfile
 import threading
 import time
 import unittest
+import uuid
 from unittest.mock import patch
 
 from integrations.codex.native_wait_test import control, FINAL, response_item
+from integrations.codex.inference_wait import (NativeReceivingQueue, receive_owner_returns,
+                                               receiving_selection)
 from autotqft.execution import investment
 from autotqft.realization import research_receiving_test as receiving
 from autotqft.realization import research_host_test as episodes
-from autotqft.realization import research_search, research_invocation
+from autotqft.realization import research_search, research_invocation, research_receiving
 
 
 @unittest.skipUnless(os.environ.get('AUTOTQFT_NATIVE_CONTROL') == '1' and shutil.which('codex'),
@@ -31,6 +34,96 @@ class NativeReceivingTest(unittest.TestCase):
     def fixture(self):
         f = receiving.ReceivingTest(); f.setUp(); self.addCleanup(f.doCleanups)
         return f
+
+    @contextmanager
+    def attached_owner(self, f, replies):
+        """Production-shaped attachment to an existing isolated native owner."""
+        with tempfile.TemporaryDirectory(prefix='autotqft-owner-queue-') as tmp:
+            root = Path(tmp)
+            (root/'home').mkdir(); (root/'state').mkdir()
+            with patch.dict(os.environ, {'CODEX_HOME': str(root/'home'),
+                                         'CODEX_SQLITE_HOME': str(root/'state')}):
+                with control(replies, environment=dict(os.environ)) as (native, calls, _):
+                    command = [shutil.which('codex'), 'queue', '--thread', native.thread, '--message']
+                    f.program.configure_receiving(command=command)
+                    stopping, events = threading.Event(), []
+                    receiving_thread = threading.Thread(target=receive_owner_returns,
+                        args=(receiving_selection(f.program.root), command, stopping, events.append),
+                        kwargs={'interval': .05}, daemon=True)
+                    receiving_thread.start()
+                    try:
+                        yield native, calls, events
+                    finally:
+                        stopping.set(); receiving_thread.join(15)
+                        self.assertFalse(receiving_thread.is_alive(), 'Receiver must stop with its owner.')
+
+    def wait_queue(self, native, count):
+        deadline = time.monotonic()+10
+        while True:
+            queued = native.call('thread/queue/list', {'threadId': native.thread})['data']
+            if len(queued) == count:
+                return queued
+            self.assertLess(time.monotonic(), deadline, 'Native queue did not reach the expected state.')
+            time.sleep(.05)
+
+    def test_busy_owner_receiving_retires_notice_then_new_result_still_wakes_owner(self):
+        f = self.fixture()
+        entered, release = threading.Event(), threading.Event()
+
+        class SlowFirst(list):
+            def __getitem__(self, index):
+                if index == 0:
+                    entered.set()
+                    if not release.wait(20):
+                        raise TimeoutError('Bounded control not released.')
+                return super().__getitem__(index)
+
+        with self.attached_owner(f, SlowFirst([(200, FINAL)])) as (native, calls, events):
+            try:
+                native.call('turn/start', {'threadId': native.thread,
+                    'input': [{'type': 'text', 'text': 'Active isolated owner control.'}]})
+                self.assertTrue(entered.wait(10))
+                f.program.dispatch(f.request, f.host)
+                self.wait_queue(native, 1)
+                original = self.notified_return(f)
+                legacy = research_receiving.attention(f.program, original).replace(
+                    research_receiving.NOTICE_RECEIVING_CHECK, '', 1)
+                native.call('thread/queue/add', {'threadId': native.thread,
+                    'clientUserMessageId': str(uuid.uuid4()),
+                    'input': [{'type': 'text', 'text': legacy}]})
+                self.wait_queue(native, 2)
+                f.program.receive_return(f.request, original['token'])
+                f.program.dispose(f.work, 'answered', reason='Received during the active turn.')
+                self.wait_queue(native, 0)
+                self.assertEqual(len(calls), 1)
+            finally:
+                release.set()
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            time.sleep(2.5)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(f.program.pending_returns(), [])
+            other = f.fixture.request('A distinct next inquiry.'); f.fixture.accept(other)
+            f.program.dispatch(other, f.host)
+            native.until(lambda e: e.get('method') == 'turn/completed')
+            row = self.notified_return(f)
+            self.assertEqual(row['request'], other)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(f.fixture.calls), 2)
+            self.assertTrue(any(e.get('status') == 'owner_receiving_available' and
+                                e.get('queue_cleanup_error') is None for e in events))
+
+    def test_native_cleanup_failure_preserves_normal_new_return_notification(self):
+        f = self.fixture()
+        with patch.object(NativeReceivingQueue, 'messages', side_effect=RuntimeError('Metadata unavailable')):
+            with self.attached_owner(f, [(200, FINAL)]) as (native, calls, events):
+                self.initial(native)
+                f.program.dispatch(f.request, f.host)
+                native.until(lambda e: e.get('method') == 'turn/completed')
+                row = self.notified_return(f)
+                self.assertIsNone(row['received_at'])
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(len(f.fixture.calls), 1)
+                self.assertTrue(any(e.get('queue_cleanup_error') == 'RuntimeError' for e in events))
 
     @contextmanager
     def owner(self, f, replies, **options):
@@ -333,12 +426,18 @@ class NativeReceivingTest(unittest.TestCase):
             self.assertEqual(f.fixture.calls, [])
 
     def test_explicit_retry_notifies_the_same_owner_again_for_identical_failure(self):
+        self.retry_notices(self.owner)
+
+    def test_native_queue_cleanup_preserves_identical_explicit_retries(self):
+        self.retry_notices(self.attached_owner)
+
+    def retry_notices(self, owner):
         f = self.fixture()
         search = research_search.Search.create(f.program)
         search.decide(revision=0, reason='Select the original inquiry.', requests=[f.request])
         failure = {'status': 'stage_incomplete', 'error_type': 'OSError',
                    'error_message': 'Repeated isolated observation failure.'}
-        with self.owner(f, [(200, FINAL)]) as (native, calls, _):
+        with owner(f, [(200, FINAL)]) as (native, calls, _):
             self.initial(native)
             for attempt in range(3):
                 if attempt:

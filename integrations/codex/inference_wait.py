@@ -303,6 +303,89 @@ def receiving_selection(root):
     return {'root': str(root), 'identities': identities}
 
 
+class NativeReceivingQueue:
+    """Metadata-only client for the operator-selected native owner's queue.
+
+    Never start/resume a thread or run inference. The documented native queue
+    argv selects this capability; arbitrary notification commands stay opaque.
+    """
+    @classmethod
+    def selected(cls, command):
+        if len(command) >= 5 and command[-4:-2] == ['queue', '--thread'] and command[-1] == '--message':
+            return cls(command[:-4], command[-2])
+        return None
+
+    def __init__(self, command, thread):
+        self.command, self.thread = command, thread
+        self.process = None
+        self.counter = 0
+        self.buffer = b''
+
+    def close(self):
+        process, self.process = self.process, None
+        self.buffer = b''
+        if process is None:
+            return
+        process.stdin.close()
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill(); process.wait()
+        process.stdout.close()
+
+    def call(self, method, params):
+        try:
+            if self.process is None:
+                self.process = subprocess.Popen([*self.command, 'app-server', '--stdio'],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+                self._call('initialize', {'clientInfo': {'name': 'autotqft_owner_receiving', 'version': '1'},
+                                         'capabilities': {'experimentalApi': True}})
+                self.process.stdin.write(b'{"method":"initialized"}\n')
+            return self._call(method, params)
+        except Exception:
+            self.close()
+            raise
+
+    def _call(self, method, params):
+        self.counter += 1
+        identifier = self.counter
+        self.process.stdin.write((json.dumps({'id': identifier, 'method': method, 'params': params})+'\n').encode())
+        deadline = time.monotonic()+10  # Local metadata I/O, never a research deadline.
+        while True:
+            while b'\n' in self.buffer:
+                line, self.buffer = self.buffer.split(b'\n', 1)
+                event = json.loads(line)
+                if event.get('id') == identifier:
+                    if 'error' in event:
+                        raise RuntimeError('Native queue operation failed: '+str(event['error']))
+                    return event['result']
+            remaining = deadline-time.monotonic()
+            if remaining <= 0 or not select.select([self.process.stdout], [], [], remaining)[0]:
+                raise TimeoutError('Native queue metadata operation timed out.')
+            chunk = os.read(self.process.stdout.fileno(), 65536)
+            if not chunk:
+                raise EOFError('Native queue metadata client exited.')
+            self.buffer += chunk
+
+    def messages(self):
+        messages, cursor = {}, None
+        while True:
+            page = self.call('thread/queue/list', {'threadId': self.thread, 'cursor': cursor})
+            for item in page['data']:
+                inputs = item['input']
+                if len(inputs) == 1 and inputs[0]['type'] == 'text' and not inputs[0].get('text_elements'):
+                    messages[item['id']] = inputs[0]['text']
+            cursor = page.get('nextCursor')
+            if cursor is None:
+                return messages
+
+    def discard(self, identifiers):
+        for identifier in identifiers:
+            # A false result means the native owner already consumed it. The
+            # stale-notice instruction handles that race without another audit.
+            self.call('thread/queue/delete', {'threadId': self.thread, 'queuedSubmissionId': identifier})
+
+
 def receiving_helper():
     """Database access runs inside the existing Files namespace, never outside it.
 
@@ -312,6 +395,7 @@ def receiving_helper():
     same write grant even if a path changes after an identity check.
     """
     from autotqft.realization.research_investment import Program
+    from autotqft.realization.research_receiving import obsolete_notices
     config = json.loads(sys.stdin.readline())
     root = Path(config['root'])
     replies = queue.Queue()
@@ -340,6 +424,11 @@ def receiving_helper():
             if receiving_selection(root) != config['selection']:
                 raise ValueError('The selected Program or database was replaced.')
             program = Program(root)
+            if config.get('native_queue'):
+                print(json.dumps({'queued_notices': True}), flush=True)
+                messages = json.loads(replies.get())['messages']
+                print(json.dumps({'obsolete_notices': obsolete_notices(program, messages)}), flush=True)
+                replies.get()  # Cleanup failure cannot suppress original notification.
             program.notify_returns(expected_command=config['command'], deliver=deliver)
             status = None
         except EOFError:
@@ -354,7 +443,7 @@ def receiving_helper():
 
 
 @contextmanager
-def receiving_process(selection, command, interval):
+def receiving_process(selection, command, interval, *, native_queue=False):
     """Reuse host file confinement for one long-lived, non-inference receiver."""
     from autotqft.execution.files import FileGrants, operator_path
     root = Path(selection['root'])
@@ -371,7 +460,8 @@ def receiving_process(selection, command, interval):
     launch = [*files.command(source, environment), '--owner-receiving-helper']
     child = subprocess.Popen(launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         env=environment, cwd=root, bufsize=0)
-    config = {'root': str(root), 'selection': selection, 'command': command, 'interval': interval}
+    config = {'root': str(root), 'selection': selection, 'command': command, 'interval': interval,
+              'native_queue': native_queue}
     try:
         child.stdin.write((json.dumps(config)+'\n').encode())
         yield child
@@ -396,33 +486,65 @@ def receive_owner_returns(selection, command, stopping, observe, interval=1):
     ends with that host and neither dispatches nor recovers scientific work.
     """
     from autotqft.realization.research_receiving import send_notice
-    previous = None
-    while not stopping.is_set():
-        try:
-            with receiving_process(selection, command, interval) as child:
-                buffered = b''
-                while not stopping.is_set():
-                    if not select.select([child.stdout], [], [], .1)[0]:
-                        continue
-                    chunk = os.read(child.stdout.fileno(), 65536)
-                    if not chunk:
-                        raise RuntimeError('Confined receiving process exited.')
-                    buffered += chunk
-                    while b'\n' in buffered:
-                        line, buffered = buffered.split(b'\n', 1)
-                        event = json.loads(line)
-                        if 'notice' in event:
-                            error = send_notice(command, event['notice'])
-                            child.stdin.write((json.dumps({'error': error})+'\n').encode())
-                        elif event != previous:
-                            observe(event)
-                            previous = event
-        except Exception as exc:
-            event = {'status': 'owner_receiving_unavailable', 'error': type(exc).__name__}
-            if event != previous:
-                observe(event)
-                previous = event
-        stopping.wait(interval)
+    previous, queue_error = None, None
+    helper_status = {'status': 'owner_receiving_starting'}
+    native_queue = NativeReceivingQueue.selected(command)
+
+    def report():
+        nonlocal previous
+        event = {**helper_status}
+        if native_queue is not None:
+            event['queue_cleanup_error'] = queue_error
+        if event != previous:
+            observe(event)
+            previous = event
+
+    try:
+        while not stopping.is_set():
+            try:
+                with receiving_process(selection, command, interval, native_queue=native_queue is not None) as child:
+                    buffered = b''
+                    offered = set()
+                    while not stopping.is_set():
+                        if not select.select([child.stdout], [], [], .1)[0]:
+                            continue
+                        chunk = os.read(child.stdout.fileno(), 65536)
+                        if not chunk:
+                            raise RuntimeError('Confined receiving process exited.')
+                        buffered += chunk
+                        while b'\n' in buffered:
+                            line, buffered = buffered.split(b'\n', 1)
+                            event = json.loads(line)
+                            if 'notice' in event:
+                                error = send_notice(command, event['notice'])
+                                child.stdin.write((json.dumps({'error': error})+'\n').encode())
+                            elif 'queued_notices' in event and native_queue is not None:
+                                messages = {}
+                                try:
+                                    messages = native_queue.messages()
+                                    queue_error = None
+                                except Exception as exc:
+                                    queue_error = type(exc).__name__
+                                offered = set(messages)
+                                child.stdin.write((json.dumps({'messages': messages})+'\n').encode())
+                                report()
+                            elif 'obsolete_notices' in event and native_queue is not None:
+                                try:
+                                    native_queue.discard(i for i in event['obsolete_notices'] if i in offered)
+                                except Exception as exc:
+                                    queue_error = type(exc).__name__
+                                child.stdin.write(b'{}\n')
+                                report()
+                            else:
+                                helper_status = event
+                                report()
+            except Exception as exc:
+                helper_status = {'status': 'owner_receiving_unavailable', 'error': type(exc).__name__}
+                report()
+            stopping.wait(interval)
+    finally:
+        if native_queue is not None:
+            native_queue.close()
 
 
 if __name__ == '__main__':

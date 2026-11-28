@@ -61,3 +61,18 @@ including supersession, unknown messages, pagination and uncertain sends.
 Scientific frozen sources, conversations, numerical policies, allocation and
 auth choices are outside this change. Live attachment adoption and independent
 PR review are recorded separately from these deterministic controls.
+
+Production attachment adoption
+
+At 16:47 UTC on November 28, three existing owners adopted a frozen external
+receiver from implementation commit 329352a1a. One queue fell from nine obsolete
+notices to zero; the other two remained empty. The original owner PIDs and
+thread identities, account configuration, return rows, disposition counts and
+work states were unchanged across the switch. All three attachments reported
+available with no queue-cleanup error. No research prompt or scientific source
+was replaced and no scientific restart was issued.
+
+This is actual removal of already-handled queued notices. Future new-result
+receiving on those live owners remains to be observed separately; the native
+controls above establish that path without claiming an autonomous research gain.
+PR #722 retains the repair for independent review before main adoption.

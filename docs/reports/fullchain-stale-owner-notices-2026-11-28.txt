@@ -80,6 +80,10 @@ At 16:47 UTC on November 28, three original-owner external attachments adopted
 initial implementation 329352a1a. One queue fell from nine obsolete notices to
 zero; original owners, accounts, Program records and scientific work remained
 unchanged during that adoption. The review finding above invalidates that
-implementation's concurrent-edit preservation claim. Corrected attachment
-adoption is recorded separately after validation; scientific sources,
-conversations and jobs are retained.
+implementation's concurrent-edit preservation claim. At 19:41 UTC, all three external
+attachments switched to frozen correction 4529cb1beeb2d69f243d11d3d5b297f83440a269.
+All corrected receivers are live and report available; their old receiving
+processes have exited. Original owner identities, account configuration, return
+rows, decisions and work states match the pre-switch snapshot. All three queues
+remain empty. Scientific sources, conversations and jobs are retained. This
+qualifies attachment replacement, not future real-agent receiving efficiency.

@@ -290,6 +290,13 @@ without waiting for category classification or external comparison to finish.
 A parameter point is a valid initial question; stability over a region is a
 separate stronger proposition.
 
+Full-chain automation aims to advance these studies to scientifically valuable
+points for human assessment and guidance, including promising candidates,
+scoped adverse findings and consequential choices. The
+[lattice research design](design/lattice-proposer.md#scientific-progress-and-expert-intervention)
+separates recognizing a useful lead from confirming a phase. A closed search
+loop or zero human intervention is not an independent scientific objective.
+
 The relation is many-to-many: one target can have several physical realizations,
 one Hamiltonian family can support different phase hypotheses in different
 regions, and several mechanisms can explain aspects of the same model. A model

@@ -507,8 +507,10 @@ pointed interpretation without reopening numerical implementation. The
 
 ## Parallel category-to-lattice development
 
-Full-chain development prioritizes useful general interacting-lattice search
-through the existing construction/check/study/comparison/decision loop. Known
+Full-chain development prioritizes useful general interacting-lattice research
+that automatically reaches and presents scientifically informative points for
+human assessment or guidance. The existing construction/check/study/comparison/
+decision loop supports that objective. Known
 verified categories and qualified execution routes are sufficient to start new
 inquiries while independent numerical and theory capability work continues.
 The [publication baseline](reports/fullchain-publication-baseline-2026-09-16.md),
@@ -534,6 +536,25 @@ evidence, uncertainty, expected information and alternatives; elapsed investment
 or historical inclusion alone does not select more computation. Reuse matching
 Hamiltonian/condition evidence across histories while keeping distinct physical
 mechanisms and research questions available.
+
+Qualify the [scientific-progress objective](design/lattice-proposer.md#scientific-progress-and-expert-intervention)
+from actual trajectories and delivered evidence. Evaluate the value and timeliness
+of positive leads, scoped adverse findings and consequential research choices,
+together with elapsed research time, computational cost, reuse and the substance
+of human input. Activity, automatic continuation, completed inquiries and fewer
+interventions alone do not demonstrate better research performance.
+
+In particular, inspect whether credible positive evidence was recognized,
+communicated and given a justified next disposition. Missing or suppressing such
+a lead through an unnecessarily strong phase-confirmation threshold is a
+capability failure even if receiving and search control work correctly. Establish
+that diagnosis from evidence available at the decision, not hindsight resemblance
+to a successful model. A useful adverse result or justified pause can qualify its
+own research function; it does not demonstrate positive-lead recognition or
+discharge a required positive benchmark. Use existing records rather than a new
+per-turn score or checklist. General instruction improvements require observed
+research behavior and transfer; prompt exposure and software tests alone do not
+qualify them. The agreed first-release scientific obligations remain unchanged.
 
 At work-unit checkpoints and before choosing or launching a numerical inquiry,
 apply the [incremental receiving boundary](FULLCHAIN_PARALLEL_WORK.md#incremental-numerical-receiving-and-adoption).
@@ -585,10 +606,11 @@ The earlier finite #462/#464/#326/#327/#495 and one-method #298 obligations rema
 closed at their accepted scopes. The [current #336 reconciliation](https://github.com/TanTsiChen/autoTQFT/issues/336#issuecomment-6386818719)
 distinguishes qualified finite reuse from unqualified broad autonomous selection.
 
-The current deliverable is an executable research loop: LLM-guided
-symmetry/structured category proposal, necessary completion and strict
-verification, lattice proposal, staged numerical assessment and feedback.
-The scientific objective is finite-size evidence supporting the intended
+The executable chain connects LLM-guided symmetry/structured category proposal,
+necessary completion and strict verification, lattice proposal, staged numerical
+assessment and feedback. Qualify its scientific usefulness under the objective
+above, rather than treating loop closure as the final deliverable.
+Its scientific evidence can support the intended
 low-energy TQFT, another legitimate TQFT or a different physical explanation,
 with counterevidence and unresolved outcomes preserved. Known verified
 categories suffice; neither a novel category nor a favorable phase is required

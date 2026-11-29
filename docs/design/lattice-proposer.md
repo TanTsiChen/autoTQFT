@@ -19,6 +19,60 @@ General interacting lattice models are the mainline. Toric code and Z3 quantum
 double calibrate the chain; extending their constructor catalogue is not the
 primary scientific output.
 
+## Scientific progress and expert intervention
+
+Full-chain automation should advance research toward scientifically informative
+points where human assessment or guidance can materially improve the next
+decision. Reliable execution and a continuing search loop support this purpose;
+uninterrupted activity or eliminating human participation is not the objective.
+Expert selection, interpretation and redirection are legitimate contributions.
+The [roadmap](../ROADMAP.md#parallel-category-to-lattice-development) owns
+qualification of this capability, separately from realization and release claims.
+
+Useful points for intervention include:
+
+- **Positive leads:** a credible low-energy structure, topological signature or
+  mechanism finding worth developing, with its evidence and uncertainty visible.
+  Incomplete identification, modular data or microscopic explanation can leave
+  substantial scientific value.
+- **Adverse findings:** evidence supporting a decision to stop or revise a tested
+  point, interaction or direction, with the conclusion's actual scope and useful
+  remaining possibilities stated. A resource failure or an unmeasured observable
+  is not adverse physical evidence.
+- **Consequential choices:** competing interpretations or research options for
+  which expert judgment can change the construction or investment. Explain the
+  material uncertainty and the available choices using existing research records.
+
+Use analytical understanding and numerical investigation of the full
+Hamiltonian's low-energy behavior together to develop constructions. Interpret
+spectra, correlations and applicable topological observations jointly. A local
+explanation or an unfavorable diagnostic may change the assessment; neither
+automatically cancels independent positive evidence. Assess what each actually
+implies at the tested parameters, geometry and state quality.
+
+The threshold for recognizing and presenting a promising candidate is distinct
+from the evidence needed to claim a realized phase, target identity or mechanism.
+Do not withhold a credible lead until every competing explanation is excluded,
+S/T is complete or a thermodynamic claim is established. Conversely, surfacing a
+lead does not establish any of those claims. Preserve adverse evidence alongside
+the positive observations; novelty and target correspondence retain their own
+assessment. An inconclusive overall verdict must not hide useful partial support.
+
+The owner makes the scientific significance and relevant original evidence
+accessible, and chooses useful follow-through within its delegated scope.
+This does not require waiting for an expert after every return or announcing
+mandatory expert checkpoints in every research prompt. Where a human choice is
+needed, request that choice; otherwise justified research can continue. Retain
+the instruction actually received when an intervention changes a task's course.
+Stopping a tested point, pausing broader research and completing the realization
+objective remain distinct decisions.
+
+Use existing reports, decisions and receiving paths. This purpose adds no new
+status taxonomy, scalar confidence score, mandatory diagnostic bundle, parameter
+scan, size ladder or computation count. Changes to shared instructions or
+continuation behavior need actual research qualification; documenting the goal
+does not establish an improvement or change a frozen experiment's inputs.
+
 ## One research loop and three soft preferences
 
 The lattice proposer retains candidates, derivations and experimental methods

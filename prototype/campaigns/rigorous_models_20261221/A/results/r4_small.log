@@ -1,0 +1,7 @@
+stem inverse (3, 3, 3, 1) bound 80566 beta 376/849
+stem inverse (3, 3, 2, 1) bound 69335 beta 133/197
+stem inverse (4, 4, 1, 1) bound 61364 beta 214/303
+stem inverse (4, 3, Fraction(3, 2), 1) bound 57724 beta 455/753
+72 representatives of triangle occupations passed
+all pulled-back columns including unguarded illegal Counter({'all': 4096, 'elements': 1836, 'invalid nonzero': 1221, 'legal': 322})
+contact counts Counter({('density', 2): 62, ('forward', 2): 30, ('forward', 3): 26, ('density', 1): 19, ('ends', 1): 19, ('test', 2): 9, ('ends', 2): 9, ('blocked_hop', 2): 8, ('scalar', 0): 4, ('blocked_hop', 1): 3, ('transfer', 2): 1, ('test', 3): 1})

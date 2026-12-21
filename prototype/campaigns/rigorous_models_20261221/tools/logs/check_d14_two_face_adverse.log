@@ -1,0 +1,10 @@
+word (0, 0, 4, 2, 3, 3, 4, 0): face 0 X_1 leaves the admissible space
+word (2, 0, 2, 5, 3, 0, 3, 0): face 0 X_1 leaves the admissible space
+word (2, 3, 5, 1, 5, 0, 2, 4): face 0 X_1 leaves the admissible space
+word (5, 5, 0, 1, 1, 3, 4, 2): face 0 X_1 leaves the admissible space
+word (5, 5, 5, 0, 4, 2, 4, 1): face 0 X_1 leaves the admissible space
+word (0, 0, 5, 5, 1, 2, 1, 0): face 0 X_1 leaves the admissible space
+word (5, 4, 0, 1, 3, 5, 5, 1): face 0 X_1 leaves the admissible space
+word (3, 0, 1, 1, 2, 2, 4, 2): face 0 X_1 leaves the admissible space
+word (2, 5, 3, 4, 4, 2, 5, 0): face 0 X_1 leaves the admissible space
+done ADVERSE: tested 9 words (0 configurations), skipped 6 above 40000, empty 0; view mismatches 0; {'herm': 0.0, 'idem': 0.0, 'comm': 1.0, 'commX': 0.0}; 17s

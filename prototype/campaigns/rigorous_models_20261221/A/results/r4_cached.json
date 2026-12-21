@@ -1,0 +1,336 @@
+{
+  "clck.xml": {
+    "query": "all:\"plaquette\" AND all:\"clock\" AND all:\"quantum double\"",
+    "hits": []
+  },
+  "clks.xml": {
+    "query": "all:\"clock\" AND all:\"Kitaev\" AND all:\"2-local\" AND all:\"Hamiltonian\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/2309.11051v3",
+        "Synthesis of Energy-Conserving Quantum Circuits with XY interaction"
+      ]
+    ]
+  },
+  "clock.xml": {
+    "query": "all:\"clock\" AND all:\"nonperturbative\" AND all:\"gadget\"",
+    "hits": []
+  },
+  "clock2.xml": {
+    "query": "all:\"frustration-free\" AND all:\"quantum 2-SAT\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1508.06340v2",
+        "Linear time algorithm for quantum 2SAT"
+      ],
+      [
+        "http://arxiv.org/abs/2401.02368v1",
+        "Quantum 2-SAT on low dimensional systems is $\\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation"
+      ]
+    ]
+  },
+  "clocks2.xml": {
+    "query": "all:\"clock\" AND all:\"space-time\" AND all:\"frustration-free\" AND all:\"quantum\"",
+    "hits": []
+  },
+  "clocksgap.xml": {
+    "query": "all:\"clock\" AND all:\"Hamiltonian\" AND all:\"string-net\"",
+    "hits": []
+  },
+  "comp.xml": {
+    "query": "all:\"frustration-free\" AND all:\"two-local\" AND all:\"qudits\"",
+    "hits": []
+  },
+  "exact2.xml": {
+    "query": "all:\"non-perturbative\" AND all:\"Hamiltonian gadgets\"",
+    "hits": []
+  },
+  "exactG.xml": {
+    "query": "all:\"non-perturbative gadget\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1107.2697v3",
+        "Non-perturbative gadget for topological quantum codes"
+      ],
+      [
+        "http://arxiv.org/abs/2506.05323v3",
+        "Non-Perturbative Topological Gadgets for Many-Body Coupling"
+      ]
+    ]
+  },
+  "exactgaps.xml": {
+    "query": "all:\"commuting projectors\" AND all:\"two-body\" AND all:\"topological\"",
+    "hits": []
+  },
+  "exactq.xml": {
+    "query": "all:\"2-local\" AND all:\"quantum double\" AND all:\"Hamiltonian\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/0901.1333v2",
+        "Simplifying quantum double Hamiltonians using perturbative gadgets"
+      ],
+      [
+        "http://arxiv.org/abs/2410.04909v5",
+        "Gibbs state preparation for commuting Hamiltonian: Mapping to classical Gibbs sampling"
+      ]
+    ]
+  },
+  "fbparent.xml": {
+    "query": "all:\"Fibonacci\" AND all:\"two-body\" AND all:\"string\" AND all:\"Hamiltonians\"",
+    "hits": []
+  },
+  "feynclock.xml": {
+    "query": "all:\"clock\" AND all:\"Hamiltonian\" AND all:\"frustration-free\" AND all:\"qudit\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/2401.02368v1",
+        "Quantum 2-SAT on low dimensional systems is $\\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation"
+      ]
+    ]
+  },
+  "fid.xml": {
+    "query": "ti:\"string nets\" AND au:Fidkowski",
+    "hits": [
+      [
+        "http://arxiv.org/abs/cond-mat/0610583v1",
+        "From String Nets to Nonabelions"
+      ],
+      [
+        "http://arxiv.org/abs/1606.07816v3",
+        "Symmetry enriched string-nets: Exactly solvable models for SET phases"
+      ]
+    ]
+  },
+  "follow.xml": {
+    "query": "all:\"two-body\" AND all:\"quantum double\" AND all:\"exactly\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1011.1942v4",
+        "Toric codes and quantum doubles from two-body Hamiltonians"
+      ],
+      [
+        "http://arxiv.org/abs/2511.04414v1",
+        "Quantum doubles in symmetric blockade structures"
+      ],
+      [
+        "http://arxiv.org/abs/1107.2697v3",
+        "Non-perturbative gadget for topological quantum codes"
+      ]
+    ]
+  },
+  "frust.xml": {
+    "query": "all:\"frustration-free\" AND all:\"2-local\" AND all:\"qudit\"",
+    "hits": []
+  },
+  "frustration.xml": {
+    "query": "all:\"two-body\" AND all:\"string-net\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/0811.0911v2",
+        "Interacting Anyonic Fermions in a Two-Body Color Code Model"
+      ],
+      [
+        "http://arxiv.org/abs/0907.0948v1",
+        "Quantum 2-Body Hamiltonian for Topological Color Codes"
+      ],
+      [
+        "http://arxiv.org/abs/0906.4127v2",
+        "Topological Color Codes and Two-Body Quantum Lattice Hamiltonians"
+      ],
+      [
+        "http://arxiv.org/abs/2112.11394v4",
+        "Pauli stabilizer models of twisted quantum doubles"
+      ]
+    ]
+  },
+  "gadget.xml": {
+    "query": "all:\"nonperturbative\" AND all:\"quantum double\" AND all:\"gadget\"",
+    "hits": []
+  },
+  "gapff.xml": {
+    "query": "all:\"2-local\" AND all:\"frustration-free\" AND all:\"QMA\"",
+    "hits": []
+  },
+  "gapmodel.xml": {
+    "query": "all:\"two-body\" AND all:\"topological order\" AND all:\"exactly solvable\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1107.2697v3",
+        "Non-perturbative gadget for topological quantum codes"
+      ],
+      [
+        "http://arxiv.org/abs/2511.04414v1",
+        "Quantum doubles in symmetric blockade structures"
+      ]
+    ]
+  },
+  "higher.xml": {
+    "query": "all:\"topological order\" AND all:\"higher genus\" AND all:\"integral\"",
+    "hits": []
+  },
+  "hist.xml": {
+    "query": "all:\"history states\" AND all:\"commuting\" AND all:\"Hamiltonians\"",
+    "hits": []
+  },
+  "history2.xml": {
+    "query": "all:\"history state\" AND all:\"topological order\"",
+    "hits": []
+  },
+  "holonomic.xml": {
+    "query": "all:\"circuit-to-Hamiltonian\" AND all:\"topological\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/2606.24264v3",
+        "Discovery of connectivity-trainability trade-off of IQP circuits for Hamiltonian optimization"
+      ],
+      [
+        "http://arxiv.org/abs/2405.05076v3",
+        "Subsystem Information Capacity in Random Circuits and Hamiltonian Dynamics"
+      ],
+      [
+        "http://arxiv.org/abs/1404.5327v1",
+        "A Non-Commuting Stabilizer Formalism"
+      ],
+      [
+        "http://arxiv.org/abs/2210.06796v1",
+        "Circuit depth versus energy in topologically ordered systems"
+      ]
+    ]
+  },
+  "localhist.xml": {
+    "query": "all:\"space-time\" AND all:\"circuit Hamiltonian\" AND all:\"gap\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1311.6101v3",
+        "Space-Time Circuit-to-Hamiltonian Construction and Its Applications"
+      ]
+    ]
+  },
+  "m3.xml": {
+    "query": "all:\"two-body\" AND all:\"Fibonacci anyons\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/2204.09684v4",
+        "Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons"
+      ],
+      [
+        "http://arxiv.org/abs/1502.05391v4",
+        "Non-Abelian phases in two-component $\u03bd=2/3$ fractional quantum Hall states: Emergence of Fibonacci anyons"
+      ],
+      [
+        "http://arxiv.org/abs/1307.3485v1",
+        "3- and 4-body Interactions from 2-body interactions in Spin Models: A Route to Abelian and Non-Abelian Fractional Chern Insulators"
+      ]
+    ]
+  },
+  "newgadget.xml": {
+    "query": "all:\"2-local\" AND all:\"frustration-free\" AND all:\"gadgets\"",
+    "hits": []
+  },
+  "noff.xml": {
+    "query": "all:\"commuting\" AND all:\"two-body\" AND all:\"topological order\"",
+    "hits": []
+  },
+  "nonint.xml": {
+    "query": "all:\"no-go\" AND all:\"Fibonacci\" AND all:\"topological order\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1607.06457v1",
+        "No-Go Theorem for Boson Condensation in Topologically Ordered Quantum Liquids"
+      ],
+      [
+        "http://arxiv.org/abs/2610.10679v1",
+        "SC$^\\sharp$: superconductivity intertwined with topological order"
+      ],
+      [
+        "http://arxiv.org/abs/2406.12820v2",
+        "Realizing string-net condensation: Fibonacci anyon braiding for universal gates and sampling chromatic polynomials"
+      ]
+    ]
+  },
+  "qh.xml": {
+    "query": "all:\"two-body\" AND all:\"history state\" AND all:\"topological\"",
+    "hits": []
+  },
+  "r0.xml": {
+    "query": "all:\"exactly solvable\" AND all:\"two-body\" AND all:\"topological order\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1107.2697v3",
+        "Non-perturbative gadget for topological quantum codes"
+      ],
+      [
+        "http://arxiv.org/abs/2511.04414v1",
+        "Quantum doubles in symmetric blockade structures"
+      ]
+    ]
+  },
+  "stringgadget.xml": {
+    "query": "all:\"string-net\" AND all:\"gadgets\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1407.4829v2",
+        "Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States"
+      ]
+    ]
+  },
+  "tl.xml": {
+    "query": "all:\"temperley-lieb\" AND all:\"topological order\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1910.07369v2",
+        "FQHE and $tt^{*}$ geometry"
+      ]
+    ]
+  },
+  "trapped.xml": {
+    "query": "all:\"exact\" AND all:\"history state\" AND all:\"frustration free\" AND all:\"constant gap\"",
+    "hits": []
+  },
+  "two.xml": {
+    "query": "all:\"two-body\" AND all:\"quantum double\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/1011.1942v4",
+        "Toric codes and quantum doubles from two-body Hamiltonians"
+      ],
+      [
+        "http://arxiv.org/abs/2511.04414v1",
+        "Quantum doubles in symmetric blockade structures"
+      ],
+      [
+        "http://arxiv.org/abs/2112.11394v4",
+        "Pauli stabilizer models of twisted quantum doubles"
+      ],
+      [
+        "http://arxiv.org/abs/1107.2697v3",
+        "Non-perturbative gadget for topological quantum codes"
+      ],
+      [
+        "http://arxiv.org/abs/2609.39475v1",
+        "Excitation gap of a blockade structure with $\\mathbb{Z}_2$ topological order"
+      ]
+    ]
+  },
+  "wires.xml": {
+    "query": "all:\"two-body\" AND all:\"string-net\" AND all:\"Hamiltonian\"",
+    "hits": [
+      [
+        "http://arxiv.org/abs/0811.0911v2",
+        "Interacting Anyonic Fermions in a Two-Body Color Code Model"
+      ],
+      [
+        "http://arxiv.org/abs/0906.4127v2",
+        "Topological Color Codes and Two-Body Quantum Lattice Hamiltonians"
+      ],
+      [
+        "http://arxiv.org/abs/0907.0948v1",
+        "Quantum 2-Body Hamiltonian for Topological Color Codes"
+      ],
+      [
+        "http://arxiv.org/abs/2112.11394v4",
+        "Pauli stabilizer models of twisted quantum doubles"
+      ]
+    ]
+  }
+}

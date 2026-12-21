@@ -1,0 +1,4 @@
+72 representatives of triangle occupations passed
+fib22 Counter({'density': 205, 'forward': 70, 'ends': 35, 'transfer': 18, 'blocked_hop': 11, 'test': 9, 'scalar': 4}) distinct pairs 239
+fib22_sparse Counter({'density': 78, 'forward': 70, 'ends': 35, 'transfer': 18, 'blocked_hop': 11, 'test': 9, 'scalar': 4}) distinct pairs 118
+tetra17 Counter({'density': 106, 'forward': 34, 'ends': 17, 'transfer': 12, 'blocked_hop': 11, 'single': 6, 'scalar': 4, 'test': 2, 'return': 1}) distinct pairs 113

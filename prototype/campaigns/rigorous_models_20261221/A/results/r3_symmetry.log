@@ -1,0 +1,16 @@
+exterior (0, 0, 0, 0, 0, 0) ring rows [(0, 0, 0, 0, 0, 0), (1, 1, 1, 1, 1, 1)] scaled rank-one vector ['1', 'x^2 + 1']
+exterior (1, 1, 0, 0, 0, 0) ring rows [(0, 1, 1, 1, 1, 1), (1, 0, 0, 0, 0, 0), (1, 1, 1, 1, 1, 1)] scaled rank-one vector ['1', '1', 'x^3 + x']
+pentagon 0 1 0 1 -u*(u - v**2)
+pentagon 0 1 1 0 u - v**2
+pentagon 0 1 1 1 -v*(u**2 + u - 1)
+pentagon 1 0 0 1 u - v**2
+pentagon 1 0 1 0 -u + v**2
+pentagon 1 0 1 1 0
+pentagon 1 1 0 1 -v*(u**2 + u - 1)
+pentagon 1 1 1 0 0
+pentagon 1 1 1 1 u**3 + u**2 - v**2
+rational chart example 4 7/16
+rational chart example 8 31/64
+rational chart example 16 31841/65536
+rational chart example 32 2086788337/4294967296
+rational chart example 64 8962687662630405579/18446744073709551616

@@ -1,0 +1,5 @@
+vacuum ranks per exterior word: [0, 1, 2, 3, 5] total 89
+A23 as written: {'herm': '5.55e-17', 'fusion': '3.33e-16', 'proj': '5.55e-17', 'id4': '1.39e-16', 'comm': '0.00e+00'}
+adverse F (t*1.01, both sides): {'herm': '5.55e-17', 'fusion': '1.02e-01', 'proj': '2.04e-02', 'id4': '2.54e-02', 'comm': '0.00e+00'}
+adverse dropped step 5 of list 0: {'herm': '5.55e-17', 'fusion': '3.33e-16', 'proj': '5.55e-17', 'id4': '5.69e-01', 'comm': '0.00e+00'}
+PASS

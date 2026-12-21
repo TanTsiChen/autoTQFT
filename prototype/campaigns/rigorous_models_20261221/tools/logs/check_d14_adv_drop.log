@@ -1,0 +1,6 @@
+contacts: 286 controlled transitions, tests at [5, 25, 450] (19), issues: none
+ADVERSE: dropped the controlled transition at t=318 (gate index 200)
+first corner: max |K U25^† M U25 K - K(1-Q0)| = 0.00e+00
+frames: 9 controls not diagonal in the inferred frame; max dropped round-off 5.7e-15; represented-gate nonzeros 4012
+[20/20] worst |Pi R Pi - P_net| = 3.10e-02; P_net projector 2.50e-16; rank != Hom: 0; ranks {36: 13, 37: 7}; 62s; rss 1.50 GB
+done 62s

@@ -1,0 +1,11 @@
+stage 1 64 exact V*(kB-A) V PSD, with A excluding B, k = 1
+stage 2 64 exact V*(kB-A) V PSD, with A excluding B, k = 3
+improved comparison 16 416 1252
+M 63 weights 1/6561 rho 878/6561 delta 3050/6561 gap denominator 119672694
+M 63 weights 1/729 rho 50/243 delta 706/729 gap denominator 64724066
+M 57 weights 1/6561 rho 872/6561 delta 3008/6561 gap denominator 12500940987
+M 57 weights 1/729 rho 16/81 delta 664/729 gap denominator 6198584664
+M 60 weights 1/6561 rho 875/6561 delta 3029/6561 gap denominator 13373595027
+M 60 weights 1/729 rho 49/243 delta 685/729 gap denominator 6930616014
+M 63 weights 1/6561 rho 878/6561 delta 3050/6561 gap denominator 14269544007
+M 63 weights 1/729 rho 50/243 delta 706/729 gap denominator 7717574344

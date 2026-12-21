@@ -1,0 +1,24 @@
+LOOKUP arxiv all:"Hamiltonian simulation" AND (all:"exact" OR all:"perfect") AND (all:"gadgets" OR all:"low-energy subspace")
+# 0 records
+LOOKUP arxiv all:"circuit-to-Hamiltonian" AND (all:"topological" OR all:"two-local" OR all:"2-local")
+# 4 records
+arXiv:2606.24264v3 | 2026 | Discovery of connectivity-trainability trade-off of IQP circuits for Hamiltonian optimization
+arXiv:2405.05076v3 | 2024 | Subsystem Information Capacity in Random Circuits and Hamiltonian Dynamics
+arXiv:1404.5327v1 | 2014 | A Non-Commuting Stabilizer Formalism
+arXiv:2210.06796v1 | 2022 | Circuit depth versus energy in topologically ordered systems
+LOOKUP arxiv (all:"string-net" OR all:"topological code") AND (all:"gadget" OR all:"history state" OR all:"two-local" OR all:"two-body")
+# 9 records
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:2508.04794v1 | 2025 | Automorphism gadgets in homological product codes
+arXiv:0907.0948v1 | 2009 | Quantum 2-Body Hamiltonian for Topological Color Codes
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+arXiv:0906.4127v2 | 2009 | Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+arXiv:2309.10033v4 | 2023 | Fault-tolerant hyperbolic Floquet quantum error correcting codes
+arXiv:1410.8562v1 | 2014 | Leakage Suppression in the Toric Code
+arXiv:1609.08062v3 | 2016 | Fault-tolerant interface between quantum memories and quantum processors
+LOOKUP arxiv (all:"E6" OR all:"half E6" OR all:"near-group") AND (all:"string-net" OR all:"Levin-Wen" OR all:"two-body Hamiltonian")
+# 0 records
+{"job": ["../tools/lit.py", "arxiv", "(all:\"E6\" OR all:\"half E6\" OR all:\"near-group\") AND (all:\"string-net\" OR all:\"Levin-Wen\" OR all:\"two-body Hamiltonian\")", "--max", "100"], "seconds": 15.710370292013977, "max_rss": 37257216, "platform": "darwin"}
+       15.74 real         0.06 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

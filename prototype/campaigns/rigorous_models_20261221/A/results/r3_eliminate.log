@@ -1,0 +1,5 @@
+eq True pass 1 ranks [(3, 2), (4, 3), (5, 21), (6, 38)] allowed illegal {0: {(0, 0, 1)}, 2: {(1, 0, 0), (0, 0, 1), (0, 1, 0)}, 4: {(1, 0, 0), (0, 0, 1), (0, 1, 0)}} largest coefficient row bound 6
+eq True pass 2 ranks [(3, 1), (5, 6), (6, 15), (7, 37), (8, 5)] allowed illegal {0: {(0, 0, 1)}, 2: set(), 4: {(1, 0, 0)}} largest coefficient row bound 6
+eq True pass 3 ranks [(3, 1), (5, 6), (6, 15), (7, 36), (8, 6)] allowed illegal {0: set(), 2: set(), 4: set()} largest coefficient row bound 6
+eq False pass 1 ranks [(10, 2), (11, 15), (12, 39), (13, 7), (14, 1)] allowed illegal {0: {(1, 0, 0), (0, 0, 1), (0, 1, 0)}, 2: {(1, 0, 0), (0, 0, 1), (0, 1, 0)}, 4: {(1, 0, 0), (0, 0, 1), (0, 1, 0)}} largest coefficient row bound 17
+Alternate without equality, closure at None

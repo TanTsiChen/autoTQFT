@@ -1,0 +1,7 @@
+exterior batches 192 multiplicity {243}
+distinct merges CacheInfo(hits=1752, misses=12, maxsize=None, currsize=12) closures CacheInfo(hits=816, misses=36, maxsize=None, currsize=36)
+{'two-sided entries': 15498, 'digon entries': 1431, 'oriented words': 46656, 'columns': 4626234, 'matrix entries covered': 2079080298}
+rank : exterior words [(0, 12150), (1, 18468), (3, 7290), (4, 3645), (11, 4374), (36, 486), (37, 243)]
+{"job": ["scripts/exterior.py"], "seconds": 2.389730666996911, "max_rss": 19218432, "platform": "darwin"}
+        2.43 real         2.35 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

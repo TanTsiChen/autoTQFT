@@ -1,0 +1,14 @@
+corner: 216, accepted 63 rejected 153
+move0 clean columns 7776 good 783 F entries 1431
+move1 clean columns 7776 good 783 F entries 1431
+move2 clean columns 7776 good 783 F entries 1431
+move3 clean columns 7776 good 783 F entries 1431
+inverse digon 0 clean, nonzero 6
+inverse digon 1 clean, nonzero 6
+inverse digon 2 clean, nonzero 6
+inverse digon 3 clean, nonzero 15
+inverse digon 4 clean, nonzero 15
+inverse digon 5 clean, nonzero 15
+{"job": ["scripts/check.py"], "seconds": 0.4099425420281477, "max_rss": 18038784, "platform": "darwin"}
+        0.43 real         0.37 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

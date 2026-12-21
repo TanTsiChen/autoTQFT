@@ -1,0 +1,18 @@
+verified links, 79 cards and 3892 handoff characters
+query coverage {'arxiv': Counter({'429': 16, 'ok': 16, 'timeout': 7}), 'alex': Counter({'ok': 9, '429': 6})}
+A64 edge cut bound 64155915 raw 3316/6561
+A70 edge cut bound 127649184 raw 3316/6561
+A74 edge cut bound 70866371 raw 889/1152
+independent edge-cut sums passed for 17 gap estimates
+fib22 70 signed matrices and all readouts match the unphased program after undoing A44
+fib22 19 clock sites, 239 distinct pairs, body order 2 all prefix counts checked
+fib22_sparse 70 signed matrices and all readouts match the unphased program after undoing A44
+fib22_sparse 19 clock sites, 118 distinct pairs, body order 2 all prefix counts checked
+fib14 11 clock sites, 90 distinct pairs, body order 3 all prefix counts checked
+tetra17 34 signed matrices and all readouts match the unphased program after undoing A44
+tetra17 13 clock sites, 113 distinct pairs, body order 2 all prefix counts checked
+tetra17_fast 34 signed matrices and all readouts match the unphased program after undoing A44
+tetra17_fast 13 clock sites, 113 distinct pairs, body order 2 all prefix counts checked
+A74 independent decoder, phase pairs and nine joint sectors passed
+previous measured jobs 32 max RSS sum 76120064 longest seconds 209.98867874999996 workspace bytes 133725942
+PASS

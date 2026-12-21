@@ -1,0 +1,10 @@
+sweep 15 projections, 18 triangle completions, 33 edges, triad footprint 24
+geometry (0, 0) xypppp qzr000
+geometry (1, -1) qqzxqq 00ryp0
+geometry (0, -1) rrrryz q000px
+011110 via 001011 and 010101 dividing by wQ*wR gives uQ2 = 1/wR
+101101 via 001011 and 100110 dividing by wP*wR gives uP1 = 1/wR
+110011 via 010101 and 100110 dividing by wP*wQ gives uP0 = uQ3
+111000 via 001011 011110 and 001011 101101 dividing by wP*wQ*wR gives uP1*uQ2 = uP1*uQ3
+111011 via 001011 011111 and 001011 101111 dividing by wP*wQ*wR gives vP0*vP1*vQ2 = uQ3*vP1
+All path identities in independent symbols passed

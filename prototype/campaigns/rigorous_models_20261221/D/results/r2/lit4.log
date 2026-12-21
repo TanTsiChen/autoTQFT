@@ -1,0 +1,185 @@
+LOOKUP cites 1701.05182
+# Semantic Scholar: 100 citing records
+# INSPIRE recid 2794632: 144 citing records, 71 not in S2
+arXiv:2612.23226 | 2026 | Forecasting Local Quantum Dynamics with Quantum Simulators
+arXiv:2610.24196 | 2026 | Nonlocality as a benchmarking tool for quantum processors
+arXiv:2609.37199 | 2026 | Encoding universal quantum computation into quantized Berry phases: Hardness results and classical algorithms
+arXiv:2608.30771 | 2026 | PauLie: Fast Classification of Pauli Dynamical Lie Algebras
+arXiv:2607.03278 | 2026 | Complexity of Normalized Persistence Problems for Topological Data Analysis and Local Hamiltonians
+arXiv:2607.01227 | 2026 | Polynomial equivalence of the global transverse-field Ising model and the gate model of quantum computation
+arXiv:2605.21045 | 2026 | Towards transistor-based quantum computing
+arXiv:2603.28527 | 2026 | The Power of Power-of-SWAP: Postselected Quantum Computation with the Exchange Interaction
+arXiv:2602.15931 | 2026 | Entanglement-assisted Hamiltonian dynamics learning
+arXiv:2602.03099 | 2026 | Resource-efficient quantum simulation of transport phenomena via Hamiltonian embedding
+10.1038/s41567-025-03110-5 | 2026 | Quantum computing isn’t just about scaling
+arXiv:2601.05434 | 2026 | Multiband topological heterojunctions on the surface nanoscale axial photonics platform
+arXiv:2601.03461 | 2026 | Many-body Quantum Score: a scalable benchmark for digital and analog quantum processors and first test on a commercial neutral atom device
+10.1137/24m1710243 | 2026 | Gapped Clique Homology on Weighted Graphs Is \({\text{QMA}_1}\)-Hard and Contained in QMA
+arXiv:2510.07995 | 2025 | Quantum Max-Cut is NP hard to approximate
+arXiv:2510.07818 | 2025 | Optimal and Robust In-situ Quantum Hamiltonian Learning through Parallelization
+arXiv:2510.06796 | 2025 | On the complexity of estimating ground state entanglement and free energy
+arXiv:2509.12717 | 2025 | Ancilla-train quantum algorithm for simulating non-Markovian open quantum systems
+arXiv:2509.13423 | 2025 | Computational complexity of Berry phase estimation in topological phases of matter
+arXiv:2507.22140 | 2025 | Evaluation of Noise and Crosstalk in Neutral Atom Quantum Computers
+10.1103/physrevlett.134.170602 | 2025 | Simulating Sparse Hamiltonians on 2D Lattices.
+arXiv:2502.20591 | 2025 | Encodings of Observable Subalgebras
+arXiv:2502.06463 | 2025 | Improved Accreditation of Analogue Quantum Simulation and Establishing Quantum Advantage
+arXiv:2502.05506 | 2025 | Exponential separation criteria for quantum iterative power algorithms
+arXiv:2412.07764 | 2024 | Robust analog quantum simulators by quantum error-detecting codes
+arXiv:2411.03980 | 2024 | Neural Network Ground State from the Neural Tangent Kernel Perspective: The Sign Bias
+arXiv:2411.03230 | 2024 | Fermionic Independent Set and Laplacian of an independence complex are QMA-hard
+10.1109/FOCS61266.2024.00039 | 2024 | Gapped Clique Homology on Weighted Graphs is QMA1-Hard and Contained in QMA
+arXiv:2407.13428 | 2024 | The structure of emulations in classical spin models: Modularity and universality
+arXiv:2406.16607 | 2024 | An Invitation to Universality in Physics, Computer Science, and Beyond
+arXiv:2405.03754 | 2024 | Early Fault-Tolerant Quantum Algorithms in Practice: Application to Ground-State Energy Estimation
+arXiv:2403.08195 | 2024 | Efficiently verifiable quantum advantage on near-term analog quantum simulators
+arXiv:2401.09058 | 2024 | Security of quantum position-verification limits Hamiltonian simulation via holography
+arXiv:2401.08550 | 2024 | Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding
+arXiv:2401.06725 | 2024 | Complexity Classification of Product State Problems for Local Hamiltonians
+arXiv:2401.02368 | 2024 | Quantum 2-SAT on low dimensional systems is QMA1-complete: Direct embeddings and black-box simulation
+10.1103/prxquantum.4.040345 | 2023 | Reconstructing Complex States of a 
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" display="inline" overflow="scroll"><mml:mn>20</mml:mn></mml:math>
+-Qubit Quantum Simulator
+arXiv:2311.09508 | 2023 | Atoms as words: A novel approach to deciphering material properties using NLP-inspired machine learning on crystallographic information files (CIFs)
+arXiv:2310.18010 | 2023 | Guest Column: The 7 faces of quantum NP
+arXiv:2310.07054 | 2023 | Simplifying the simulation of local Hamiltonian dynamics
+arXiv:2309.16596 | 2023 | Local Minima in Quantum Systems
+arXiv:2308.13277 | 2023 | Simulating LDPC code Hamiltonians on 2D lattices
+arXiv:2308.02642 | 2023 | Optimization of algorithmic errors in analog quantum simulations
+arXiv:2307.15661 | 2023 | Relaxations and Exact Solutions to Quantum Max Cut via the Algebraic Structure of Swap Operators
+arXiv:2307.00966 | 2023 | Digital-analog quantum computation with arbitrary two-body Hamiltonians
+10.2172/2430035 | 2023 | Report for the ASCR Workshop on Basic Research Needs in Quantum Computing and Networking
+arXiv:2307.06851 | 2023 | A Framework for Universality in Physics, Computer Science, and Beyond
+arXiv:2306.13739 | 2023 | Going beyond gadgets: the importance of scalability for analogue quantum simulators
+arXiv:2306.03060 | 2023 | Accreditation of analogue quantum simulators
+arXiv:2305.12444 | 2023 | On the Impossibility of General Parallel Fast-forwarding of Hamiltonian Simulation
+arXiv:2303.03715 | 2023 | Universal resources for quantum computing
+arXiv:2303.01471 | 2023 | Quantum Hamiltonian Descent
+arXiv:2302.11578 | 2023 | Guidable Local Hamiltonian Problems with Implications to Heuristic Ansätze State Preparation and the Quantum PCP Conjecture
+arXiv:2212.12220 | 2022 | Quantum Computing for Molecular Biology **
+arXiv:2212.04924 | 2022 | Quantum advantage and stability to errors in analogue quantum simulators
+arXiv:2210.04965 | 2022 | State Preparation in the Heisenberg Model through Adiabatic Spiraling
+arXiv:2210.03099 | 2022 | Perturbative gadgets for gate-based quantum computing: Nonrecursive constructions without subspace restrictions
+arXiv:2209.02795 | 2022 | Quantum Simulation on Noisy Superconducting Quantum Computers
+arXiv:2209.01230 | 2022 | Efficient adiabatic preparation of tensor network states
+arXiv:2209.00139 | 2022 | Variational Quantum Circuits for Multi-Qubit Gate Automata
+arXiv:2208.11941 | 2022 | A Mathematical Framework for Quantum Hamiltonian Simulation and Duality
+arXiv:2208.04862 | 2022 | Reconstructing complex states of a 20-qubit quantum simulator
+arXiv:2207.10250 | 2022 | Improved Hardness Results for the Guided Local Hamiltonian Problem
+arXiv:2207.09438 | 2022 | Simulating Heisenberg interactions in the Ising model with strong drive fields
+10.1038/s41586-022-04940-6 | 2022 | Practical quantum advantage in quantum simulation
+arXiv:2206.09775 | 2022 | Finite-group gauge theories on lattices as Hamiltonian systems with constraints
+arXiv:2206.07646 | 2022 | Steered quantum annealing: improving time efficiency with partial information
+arXiv:2203.10017 | 2022 | Quantum Algorithms for Testing Hamiltonian Symmetry.
+arXiv:2112.01105 | 2021 | How to Engineer a Quantum Wavefunction
+10.1103/physreva.104.053703 | 2021 | Waveguide-QED platform for synthetic quantum matter
+arXiv:2110.15466 | 2021 | Quantum Hamiltonian complexity in thermal equilibrium
+arXiv:2108.07909 | 2021 | A comparative study of universal quantum computing models: towards a physical unification
+arXiv:2108.00022 | 2021 | Error bounds for variational quantum time evolution
+arXiv:2106.08606 | 2021 | Quantum spin compass models in two-dimensional electronic topological metasurfaces
+arXiv:2105.12067 | 2021 | Holographic duality between local Hamiltonians from random tensor networks
+arXiv:2105.04649 | 2021 | Symmetry Protected Quantum Computation
+arXiv:2102.02991 | 2021 | Universal Hamiltonian simulators in one and two dimensions
+arXiv:2101.12319 | 2021 | General Conditions for Universality of Quantum Hamiltonians
+10.1103/PHYSREVA.103.012604 | 2021 | Pinned quantum Merlin-Arthur: The power of fixing a few qubits in proofs
+arXiv:2012.12717 | 2020 | The Complexity of Translationally Invariant Problems beyond Ground State Energies
+arXiv:2011.08572 | 2020 | Stoquastic ground states are classical thermal distributions
+arXiv:2011.03031 | 2020 | Quantum simulation and computing with Rydberg-interacting qubits# 171 records
+
+38558c40805c2c0bdac8a0a0bdb95ebeff26b6d2 | 2020 | Quantum simulation and computing with Rydberg qubits
+arXiv:2011.01109 | 2020 | Stoquasticity in circuit QED
+arXiv:2007.11582 | 2020 | The importance of the spectral gap in estimating ground-state energies
+arXiv:2006.03529 | 2020 | Classical spin Hamiltonians are context-sensitive languages
+arXiv:2006.14103 | 2020 | Simulation Methodology for Electron Transfer in CMOS Quantum Dots
+arXiv:2004.00704 | 2020 | Quantum computing using continuous-time evolution
+arXiv:2003.13753 | 2020 | Translationally Invariant Universal Quantum Hamiltonians in 1D
+arXiv:2003.07125 | 2020 | Mitigating Errors in Local Fermionic Encodings
+arXiv:2003.06939 | 2020 | Compact fermion to qubit mappings
+arXiv:2002.02232 | 2020 | Classical Simulation of High Temperature Quantum Ising Models
+arXiv:2001.08050 | 2020 | Universal Translationally-Invariant Hamiltonians
+arXiv:2001.03636 | 2020 | Pinned QMA: The power of fixing a few qubits in proofs
+arXiv:1912.06608 | 2019 | Quantum advantage from energy measurements of many-body quantum systems
+arXiv:1912.00464 | 2019 | Effective Hamiltonians for interacting superconducting qubits: local basis reduction and the Schrieffer–Wolff transformation
+10.1007/s00023-019-00871-7 | 2019 | Perturbation Gadgets: Arbitrary Energy Scales from a Single Strong Interaction
+arXiv:1911.10494 | 2019 | Noisy Toric code and random-bond Ising model: The error threshold in a dual picture
+arXiv:1910.01631 | 2019 | Uncomputability of phase diagrams
+arXiv:1909.05981 | 2019 | Oracle complexity classes and local measurements on physical Hamiltonians
+arXiv:1807.01715 | 2019 | Translationally invariant universal classical Hamiltonians
+arXiv:1710.02625 | 2017 | Universal Hamiltonians for Exponentially Long Simulation
+arXiv:1806.05405 | 2019 | Two-local qubit Hamiltonians: when are they stoquastic?
+inspire:3175618 | 2018 | Quantum Annealing : Quantum Statistical Physics applied to Classical Computational Hardness
+arXiv:1802.08227 | 2018 | Quantum linear systems algorithms: a primer
+inspire:2917701 | 2025 | Simulating Sparse Hamiltonians on 2D Lattices
+arXiv:1702.06142 | 2017 | Locality from the Spectrum
+arXiv:1712.07395 | 2018 | The Feynman-Kitaev computer's clock: bias, gaps, idling and pulse tuning
+arXiv:2401.12968 | 2024 | The classical limit of Quantum Max-Cut
+arXiv:2505.18254 | 2025 | Time Independence Does Not Limit Information Flow. II. The Case with Ancillas
+arXiv:2311.17234 | 2023 | Gapped Clique Homology on weighted graphs is $\text{QMA}_1$-hard and contained in $\text{QMA}$
+arXiv:1804.11084 | 2018 | Hamiltonian sparsification and gap-simulation
+arXiv:1802.07130 | 2018 | Universal Qudit Hamiltonians
+arXiv:1910.03769 | 2019 | Bifluxon: Fluxon-Parity-Protected Superconducting Qubit
+arXiv:1810.00865 | 2019 | Perturbation Gadgets: Arbitrary Energy Scales from a Single Strong Interaction
+arXiv:2509.10239 | 2025 | Certifying and learning quantum Ising Hamiltonians
+arXiv:2609.15302 | 2026 | Universality from Quadratic Angular-Momentum Operations: Exact Dynamical Lie Algebras and the Role of the Casimir Obstruction
+arXiv:2603.23936 | 2026 | Quantum Computing and Error Mitigation with Deep Learning for Frenkel Excitons
+arXiv:2509.25829 | 2025 | The Guided Local Hamiltonian Problem for Stoquastic Hamiltonians
+arXiv:1712.05809 | 2017 | Analogue Quantum Simulation: A Philosophical Prospectus
+inspire:2733616 | 2018 | Simulating the vibrational quantum dynamics of molecules using photonics
+arXiv:2411.05120 | 2024 | On the Computational Complexity of Schrödinger Operators
+arXiv:1812.02144 | 2021 | Rapid mixing of path integral Monte Carlo for 1D stoquastic Hamiltonians
+arXiv:1606.05626 | 2019 | The complexity of simulating local measurements on quantum systems
+arXiv:1708.09355 | 2017 | Quantum simulation from the bottom up: the case of rebits
+inspire:2769098 | 2024 | gTPS: A machine learning and quantum computer-based algorithm for Transition Path Sampling
+arXiv:2609.25929 | 2026 | On the Computational Complexity of Guided Berry Phase Estimation
+arXiv:1810.08992 | 2018 | Toy Models of Holographic Duality between local Hamiltonians
+arXiv:1803.07119 | 2018 | Supervised learning of time-independent Hamiltonians for gate design
+arXiv:1903.01359 | 2019 | Realizing Quantum Boltzmann Machines Through Eigenstate Thermalization
+arXiv:1906.02309 | 2019 | Easing the Monte Carlo sign problem
+arXiv:1706.06430 | 2017 | Computational complexity of the landscape II—Cosmological considerations
+arXiv:2408.13865 | 2024 | Programmable All-Optical Spin Simulator with Artificial Gauge Fields
+arXiv:2609.36006 | 2026 | Fast Hamiltonian engineering from cut polytope geometry
+arXiv:2603.29809 | 2026 | Certifying and learning local quantum Hamiltonians
+arXiv:2605.11285 | 2026 | Analogue quantum simulation with polylogarithmic interaction strengths by extrapolating within phases of matter
+arXiv:1902.06100 | 2019 | Phase transition in a noisy Kitaev toric code model
+arXiv:2610.03295 | 2026 | Hamiltonian Eigenvalue Transformation by Tridiagonal Gadgets
+arXiv:2412.09221 | 2024 | A Quantum Approximate Optimization Algorithm for Local Hamiltonian Problems
+arXiv:2505.03642 | 2025 | Impact and mitigation of Hamiltonian characterization errors in digital-analog quantum computation
+arXiv:1902.07725 | 2019 | Continuous groups of transversal gates for quantum error correcting codes from finite clock reference frames
+inspire:2721671 | 2023 | Rigorous Analysis of Markov Processes with Applications to Quantum Information
+arXiv:2504.14841 | 2025 | (Sub)Exponential Quantum Speedup for Optimization
+arXiv:2303.00814 | 2023 | Analogue Quantum Simulation: A New Instrument for Scientific Understanding
+arXiv:2509.25815 | 2025 | Physically motivated guiding states for local Hamiltonians
+arXiv:1712.02020 | 2021 | Waveguide QED toolboxes for universal quantum matter
+inspire:2683472 | 2023 | Practical Quantum Simulation on Noisy Superconducting Quantum Computers
+arXiv:2112.04892 | 2021 | On Lagrangian Formalism of Quantum Computation
+inspire:2967968 | 2025 | Quantum Complexity of Physically Inspired Problems and Computational Resources
+arXiv:2411.02881 | 2024 | Distributed Quantum Simulation
+inspire:1965960 | 2021 | Waveguide-QED platform for synthetic quantum matter
+arXiv:2309.12124 | 2023 | Individually tunable tunnelling coefficients in optical lattices using local periodic driving
+inspire:2133691 | 2022 | Practical quantum advantage in quantum simulation
+inspire:1982312 | 2019 | Complexity and Simulation of Many-Body Quantum Systems
+arXiv:2305.14560 | 2023 | A Menagerie of Symmetry Testing Quantum Algorithms
+inspire:3229708 | 2026 | Quantum Proof Systems: Perfect Completeness and Unentanglement
+inspire:3111240 | 2026 | Empowering quantum computation with: measurements, catalysts, and guiding states
+arXiv:2608.11911 | 2026 | Hamilton-Zero: A Neural Tensor-Network Foundation Model for Ground States of Arbitrary Quadratic Qubit Hamiltonians
+arXiv:2301.11917 | 2023 | Everything is a quantum Ising model
+inspire:2857585 | 2024 | Universal quantum computing models: a perspective of resource theory
+inspire:1955653 | 2021 | Devices for satellite-assisted quantum networks
+inspire:2962689 | 2025 | Limitations of noisy quantum computers and analog quantum simulators
+inspire:2951492 | 2024 | Preparation and Simulation of Quantum Variational States in Many-Body Physics
+inspire:3087342 | 2025 | Quantum versus classical resources in computational complexity
+inspire:2937799 | 2024 | Programming and learning quantum processors
+inspire:3066331 | 2024 | Programming and learning quantum processors
+inspire:2918852 | 2025 | Locally Tuneable Quantum Hamiltonians with Neutral Atoms in Optical Lattices
+inspire:2899620 | 2023 | Quantum Simulation of Quantum Field Theories
+arXiv:2610.32595 | 2026 | The Compendium of Super-Quadratic Computational Quantum Advantages
+arXiv:2012.07905 | 2020 | Assessing, testing, and challenging the computational power of quantum devices
+arXiv:2609.28825 | 2026 | Fundamental Physics at the Frontier of Noisy Quantum Computation
+LOOKUP arxiv all:"Hamiltonian" AND (all:"exact gadgets" OR all:"perfect simulation" OR all:"nonperturbative gadgets" OR all:"non-perturbative gadgets")
+# 3 records
+arXiv:2212.12140v1 | 2022 | Design of Hamiltonian Monte Carlo for perfect simulation of general continuous distributions
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+arXiv:2506.05323v3 | 2025 | Non-Perturbative Topological Gadgets for Many-Body Coupling
+{"job": ["../tools/lit.py", "arxiv", "all:\"Hamiltonian\" AND (all:\"exact gadgets\" OR all:\"perfect simulation\" OR all:\"nonperturbative gadgets\" OR all:\"non-perturbative gadgets\")", "--max", "100"], "seconds": 5.797917167015839, "max_rss": 40435712, "platform": "darwin"}
+        5.82 real         0.05 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

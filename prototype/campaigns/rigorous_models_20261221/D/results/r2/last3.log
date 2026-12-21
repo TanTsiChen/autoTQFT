@@ -1,0 +1,15 @@
+LOOKUP arxiv all:"half E6" OR all:"E6 subfactor"
+# 0 records
+LOOKUP arxiv all:"Levin-Wen" AND (all:"multiplicities" OR all:"fusion multiplicity" OR all:"Hong")
+# 6 records
+arXiv:0907.2204v1 | 2009 | On symmetrization of 6j-symbols and Levin-Wen Hamiltonian
+arXiv:2608.21109v1 | 2026 | Axiomatization of the Levin--Wen Wave Function
+arXiv:2201.04072v2 | 2022 | Extend The Levin-Wen Model To Two-dimensional Topological Orders With Gapped Boundary Junctions
+arXiv:2004.07045v1 | 2020 | Generalized string-nets for unitary fusion categories without tetrahedral symmetry
+arXiv:2407.21761v2 | 2024 | Minimal Quantum Circuits for Simulating Fibonacci Anyons
+arXiv:1104.1701v1 | 2011 | Condensation of achiral simple currents in topological lattice models: a Hamiltonian study of topological symmetry breaking
+LOOKUP arxiv all:"Hamiltonian" AND all:"ternary" AND (all:"propagation" OR all:"clock" OR all:"history state") AND all:"quantum"
+# 0 records
+{"job": ["../tools/lit.py", "arxiv", "all:\"Hamiltonian\" AND all:\"ternary\" AND (all:\"propagation\" OR all:\"clock\" OR all:\"history state\") AND all:\"quantum\"", "--max", "50"], "seconds": 7.862457540992182, "max_rss": 37093376, "platform": "darwin"}
+        7.90 real         0.09 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,288 @@
+# Thread A laboratory cards
+
+Each verdict applies only to its stated guess. ALIVE means the cited test passed. It does not imply that the decorated model meets the physical bar. KNOWN points to a published construction. Dihedral subscripts give group order.
+
+## First draw
+
+| ID | Guess and smallest instance | One exact test and verdict |
+|---|---|---|
+| A01 | Gauge a finite symmetry of an invertible band. Try to cross into L2 already with one parity gauging and one quotient group. | **ALIVE as an obstruction.** Dimension four from parity is multiplied by the square of the quotient order. The induction, including local modules, is in [BARRIER.md §A](BARRIER.md). |
+| A02 | Put three Majorana flavors in one static sign field on a spin–orbital lattice. Hope the three flavors give a tripled channel at total index three. | **DEAD.** Gauging the single common parity gives \(\sigma^2=1+\psi\). The bound states can also carry a separate symmetry degeneracy. See [BARRIER.md §A](BARRIER.md) and Yao–Lee, arXiv:1010.3724. |
+| A03 | Gauge the pure exchange of two abelian Kitaev layers, each in its toric-code limit, with split extension and trivial cocycle. Target L1 with multiplicity. | **DEAD for multiplicity.** The gauge group is \((C_2\times C_2)\rtimes C_2=D_8\), the square's symmetry group. Every one of 736 nonzero ordered double coefficients is one. See [the character test](results/dihedral.log). |
+| A04 | Use an untwisted \(S_3\) field with trivial matter. Try the nonabelian fluxes as the source of multiplicity. | **DEAD.** \(S_3=D_6\). All 116 nonzero ordered coefficients are one by the [same exact test](results/dihedral.json). This does not test twists or nontrivial matter. |
+| A05 | Replace layer swap with order-three cycling of the nonzero Klein-four labels. Gauge the split action on the two toric-code group registers. | **ALIVE.** The affine group is \(A_4\). The inner product \((27-3)/12=2\) picks out the electric \(T T\to T\) multiplicity. [MODEL.md §3](MODEL.md) fixes the associator choice and gives a lattice realization through A11. |
+| A06 | Use the nonperturbative vertex clock of Ocko–Yoshida for this same double. Test a single flat triangle. | **KNOWN.** arXiv:1107.2697 Apps. C–D. Two independent group variables give a triangle dimension \(12^2=144\), even eliminating the flux variable. This implementation misses the site bar. The test does not rely on the nonabelian shielding formula. |
+| A07 | Encode one trivalent multiplication constraint of the tetrahedral double in a symmetric blockade cluster. | **KNOWN.** Büchler et al., arXiv:2511.04414 §I. There are \(12^2\) site spins for the table, in addition to link spins. The original paper treats the gap question separately. Fell et al., arXiv:2609.39475 §VII and App. G, sketch the nonabelian extension of their gap proof. It is a weak-field route with a large cell. |
+| A08 | Couple literal Baxter–Fendley free clock modes to static labels and retain a Hermitian L2 Hamiltonian. Start with one independently occupiable mode. | **DEAD.** For nonzero \(\epsilon\), the points \(E_0+\epsilon e^{2\pi i j/q}\) cannot all be real for \(q>2\). See arXiv:1310.6049 and [BARRIER.md §B](BARRIER.md) for the separate zero-mode count. Real parts of a spectrum are not generally eigenvalues of the Hermitian part. |
+| A09 | Put the unitary Fibonacci fusion rules directly on independent sites by a tensor fiber functor at a root of unity. Start with two copies of the generating site. | **DEAD.** A strong tensor functor to finite vector spaces would require an integer \(n>0\) with \(n^2=1+n\). The stronger bounded-support version appears in [OBSTRUCTION.md](OBSTRUCTION.md). |
+| A10 | Let readable local conserved labels freeze the plane into bounded independent interacting cells. Target \(Z(\mathrm{Fib})\) from their zero modes. | **DEAD under the hypotheses below.** A local projector already distinguishes two different retained labels. With labels fixed, any cell degeneracy is locally detectable. See the proof below. |
+| A11 | Replace the large triangle site by coordinate transformations on individual digits, with shared exclusion. Target \(D(A_4)\). Test one binary controlled transformation. | **ALIVE.** The two conditional trees coincide by swapping two pairs of clock positions. The net transport is a controlled square, proved in [MODEL.md §§1–3](MODEL.md) and checked in [results/local.log](results/local.log). 65 sites per cell. |
+| A12 | Walk through Fibonacci recouplings, then test the remaining loop. Start with one honeycomb hexagon and its six external legs. | **ALIVE.** [All 4,096 columns](results/plaquette.json) match direct loop insertion including the null action on invalid inputs. [MODEL.md §4](MODEL.md) gives the gap and center. 232 sites per cell. |
+
+## Follow-up draw
+
+| ID | Guess and smallest instance | One exact test and verdict |
+|---|---|---|
+| A13 | Look for a finite obstruction to local Hermitian Temperley–Lieb bonds at \(\delta=\varphi\). Take five projections, one separated from the first three. | **ALIVE as a no-go.** The root recursion forces \(1-3r+r^2=0\) for a rational projection trace. [OBSTRUCTION.md](OBSTRUCTION.md) proves this at general principal roots and derives an independent single-projection support bound. |
+| A14 | Carry a faithful tetrahedral or permutation connection on one edge using commuting Majorana bilinears, with independently acting orthogonal endpoint gauges. | **DEAD.** For \(M\) and its left transform \(AM\), commutation forces \(A MM^t=MM^t A^t\), hence only signs on the active representation. [BARRIER.md §E](BARRIER.md) gives the exact hypothesis and proof. |
+| A15 | Replace a bond by a pair of slave genons to obtain a free \(\mathbb Z_3\) matter reduction and a parafermionic L2 phase. Start with two adjacent Wilson bonds. | **KNOWN partial reduction.** Barkeshli–Jiang–Thomale–Qi, arXiv:1405.1780 Eq. (4). Adjacent operators obey \(W_1W_2=\omega W_2W_1\), so the static links do not turn these into mutually commuting independent bonds. This does not exclude another integrability mechanism. |
+
+### Supporting arguments
+
+For A03 and A05, adjoining an automorphism link \(h\) to a link \(g\) composes paths by \((g,h)(g',h')=(g\,h(g'),hh')\). With the untwisted gauge projection this is the ordinary split-group double. More general fractionalization and symmetry-protected layers are outside those cards. For A03–04, [scripts/dihedral.py](scripts/dihedral.py) forms the equivariant character of each simple by transport from its centralizer, convolves the two fibers over all ordered products \(uv=w\), and pairs with the output using the normalized group average. The variables summed over are \(u,v,h\) with \(h\) centralizing both \(u,v\). Its result agrees with Li, arXiv:2306.05560, Theorem 3.2 and the dihedral series analysis. [results/double.log](results/double.log) does the stronger intertwiner test for A05.
+
+For A10 assume a uniformly finite-depth local unitary, a tensor product of locally measurable classical registers and bounded-diameter cells, and the *entire* ground space a direct sum over retained label strings of the unrestricted tensor products of cell ground spaces. Let \(P\) be its projector. Two differing strings produce a local indicator with two eigenvalues on \(P\), violating \(POP=c_OP\) even in the thermodynamic limit. Fixing one string leaves the same issue for two ground states of a cell. If no degeneracy remains the state has a bounded-depth preparation from a product and cannot be the intrinsic double. The reasoning uses local readability and absence of a further global fusion constraint. For a different reduction in which finite handles are sewn by global charges, [BARRIER.md §C](BARRIER.md) gives a counting theorem. [results/trace.log](results/trace.log) compares a direct flat-connection count for \(A_4\) with the categorical genus formula.
+
+## Literature checks and limits
+
+* **A01.** Targeted full-text checks of ENO arXiv:0909.3140, DMNO arXiv:1009.2117 and Cui et al. arXiv:1510.03475, with title searches for weak integrality, gauging, condensation and genus counts. The categorical closure is standard. The two counting lemmas are included as explicit sufficient conditions. I did not establish their priority. The property-F route of Asher et al. arXiv:2611.12836 is a separate sufficient condition, unused here.
+* **A05.** Checked symmetry gauging, layer exchange, finite group doubles and tetrahedral keywords, including OpenAlex. The split extension and its electric multiplicity are standard group theory. Novelty was sought only in a small-site Hamiltonian. See A11.
+* **A11 and A12.** Detailed comparison and search scope are in [MODEL.md §5](MODEL.md). Relevant full-text checks included exact and perturbative clocks, symmetric blockade, circuit Hamiltonians, string-net recoupling and the PEPS route. No priority claim.
+* **A13.** Full-text comparison with Bytsko, Rowell–Wang and Iohara–Lehrer–Zhang, with theorem numbers in [OBSTRUCTION.md §4](OBSTRUCTION.md). The homogeneous obstruction has prior art. I did not find the precise single-separated-generator formulation in that sample.
+* **Kitaev relatives.** Yao–Kivelson arXiv:0708.0040 has decorated-honeycomb Chern-±1 vortices. Yao–Lee arXiv:1010.3724 distinguishes local sign gauge symmetry from global spin rotations and identifies SO(3)₁ in the chiral regime. Yao–Zhang–Kivelson arXiv:0810.5347, Wu–Arovas–Hung arXiv:0811.1380 and Chua–Yao–Fiete arXiv:1010.1035 use Clifford/spin representations with static signs. Chulliparambil et al. arXiv:2005.13683 treat the sixteenfold family explicitly. Checked abstracts and relevant transformations. These papers include gapless regimes and are not being assigned one common gapped category. Lu–Wang–Vishwanath arXiv:2608.05294 builds an exact translation duality for the \(S_3\) double, which cannot change A04's fusion count.
+* **Other exits.** Feiguin et al. cond-mat/0612341 concerns a chain on constrained paths, and Mong et al. arXiv:1307.4403 a coupled-chain mechanism. Fidkowski et al. cond-mat/0610583 and Fendley arXiv:0804.0625 motivate the net approach. Liu arXiv:2604.27363 includes noninvertible layered gauging, not covered by ordinary finite symmetry gauging. None is used as a gap theorem for A12.
+
+Successful searches and their queries are retained under `refs/` and `results/`. Some later arXiv Atom calls returned HTTP 429. Those queries are **unresolved**, not evidence of absence. Crossref, OpenAlex and direct article checks supplement them. The search was targeted and incomplete.
+
+## A16. A way to get multiplicity using only Ising inputs
+
+**ALIVE at category level, oversized in the direct bond realization.** Guess a simultaneous sign restriction on a stack, with the ordinary Higgs algebra. Test the smallest even stack in which two proper even flux supports can have nonempty intersection and full union, namely six.
+
+Let \(\mathcal I\) be a fixed chiral Ising category from one gapped Kitaev layer. In \(\mathcal I^{\boxtimes6}\) put \(b=\psi^{\boxtimes6}\), \(A=1\oplus b\). The order-two line has trivial self-exchange and twist since six is even. It generates a Tannakian subcategory. Condense its regular algebra. The target is exactly \((\mathcal I^{\boxtimes6})_A^0\), with global dimension \(4^6/4=1024\). This specifies a category conditional on the stated Higgs operation. Its full matrices were not computed.
+
+Write \(s_S\) for \(\sigma\) on \(S\) and the vacuum elsewhere. Choose
+\[
+ X=s_{1234},\quad Y=s_{1256},\quad Z=s_{3456}.
+\]
+All have even support, hence trivial monodromy with \(b\). No support is full, so none is fixed by tensoring with \(b\). Their inductions \(F(W)=W\otimes A\) are simple local modules, by adjunction. Now
+\[
+ XY=(1+\psi_1)(1+\psi_2)Z,\qquad bZ=\psi_1\psi_2 Z.
+\]
+Exact test by Frobenius reciprocity gives
+\[
+ \dim\operatorname{Hom}_A(FZ,FX\otimes_A FY)
+ =\dim\operatorname{Hom}(Z,XY\otimes A)=2.
+\]
+An independent orbit check is in [results/identities.log](results/identities.log). The two outputs are \(2FZ+2F(\psi_1 Z)\). Their dimensions add to \(2\cdot4+2\cdot4=16\), as required. This does not depend on a choice of basis in the two-dimensional channel.
+
+**Microscopic cost test.** On a common trivalent Kitaev lattice use four Majoranas per layer per vertex, with parton parity \(D_{ia}\). Instead of six constraints impose the five commuting \(D_{ia}D_{i6}=1\) for \(a=1,\ldots,5\). These generate the even sign subgroup. With \(u_{ij,a}=i b^\alpha_{ia}b^\alpha_{ja}\) on an oriented \(\alpha\)-edge and \(\Gamma^\alpha_{ia}=i b^\alpha_{ia}c_{ia}\), the direct bond ansatz is
+\[
+ -\sum_{ij,a}J_{ij}\Gamma^\alpha_{ia}\Gamma^\alpha_{ja}
+ -K\sum_{ij}\prod_{a=1}^6 u_{ij,a}.
+\]
+The even sign Gauss laws make the last term physical. Its two endpoint factors are even Majorana monomials. The \(u\)'s commute in the extension, and in each background the first sum is quadratic. The product constraint selects parallel transport in the kernel of the all-signs character. This is the candidate lattice interpretation of the condensate. A proof of deconfined defect completeness for a chosen band and a uniform flux gap is not supplied here.
+
+There are \(2^{12-5}=128\) physical states per vertex. One cannot just relabel this as a small-site two-body ansatz. Indeed, if each \(\Gamma^\alpha_{ia}\) lies on one microscopic factor at \(i\), all three for a fixed layer share that factor by anticommutation. Mutually commuting copies of the Pauli algebra for \(t\) different layers generate a copy of \(M_{2^t}\), so a ququart fits at most two layers. The endpoint product of the six \(b^\alpha\)'s anticommutes with each corresponding \(\Gamma^\alpha\), so its support hits at least three factors per end. In that encoding the density constraint would be at least six-body. This bound applies only to the direct factorization.
+
+**Novelty check.** OpenAlex keyword search terms included six Ising layers, code categories, fermion condensation, and stacked Kitaev liquids (first ten hits per query, [log](results/ising_search.log)). Used the general condensation formalism of DMNO and screened titles on bilayer condensation including Phys. Rev. B **109**, 134412 (2024). The six-factor calculation is a short application of standard simple-current theory. I did not establish priority. No small-spin realization or verified full six-layer table is claimed.
+
+The starting references Mäurer–Thiel–Vercleyen arXiv:2601.20012 (explicit center data) and Riesen arXiv:2610.13933 (a VOA announcement) were checked at abstract and introduction level. Neither of those mathematical inputs on its own supplies the required small-site bulk Hamiltonian. No L4 calculation was run.
+
+## Round 2
+
+The clock counts below use a vacuum plus up to three locations per site. A grouped positive term can have a two-body expansion even when its summands have no simultaneous minimum. All sizes include the clock.
+
+| ID | Guess and smallest instance | One exact test and verdict |
+|---|---|---|
+| A17 | Compress a controlled reflection on two spins to a single ququart transition for A11 and A12. | **ALIVE.** For reflections on distinct sites, \((A+iB)/\sqrt2\) is unitary. Its two values at \(A=\pm1\) have ratio \(iB\), so single-spin frames suffice. Two hops fit in a ququart. |
+| A18 | Do the same for a single ternary SUM in A11. | **DEAD for a unitary additive hop.** The three shifts are independent, giving operator Schmidt rank three across the two sites. A sum of one-site operators has rank at most two, invariant under local frames. |
+| A19 | Use one four-state flag for the two exceptional branches of an A12 flip. Read the four legs once, with a conditional involution for each. | **DEAD for this flag.** On the 12 allowed leg words no such classifier exists, even with one extra query. Six suffice. [Search](results/r2_flags.log) and [edge variant](results/r2_encoding.log). |
+| A20 | Replace each ternary-controlled cycle in A11 by three controlled reversals. | **ALIVE.** On three letters use \(s_k(j)=k-j\). For \(r\ne0\) apply \(s_0\), then \(s_1\) or \(s_2\) selected by \(r\). The result is addition of \(r\). The 28 old gates take 37 A17 hops. |
+| A21 | Read one Klein translation and one translated flux bit in an A4 star and its northeast square. | **ALIVE.** The order-three generator cycles the nonzero translations and the three nonzero dual characters. Their joint kernel with the trit flatness test is the full star-flat projector. |
+| A22 | Route an A12 flip through the spare bit of the central edge, using two opposite-leg pairs. | **ALIVE.** Four controls give two ordinary bits and two temporary copies. Switching the central bit into a second two-state space unless the first pair is 11 lets one select X and F by the second pair. Eight hops per move. |
+| A23 | Skip the fifth flip by a direct vacuum test on the last two edges. Check the six-leg Fibonacci plaquette. | **ALIVE with vertex guards.** The two possible normalized vectors are proportional to \((1,0,0,\varphi)\) and \((0,1,1,\sqrt\varphi)\). All 1,836 nonzero matrix elements agree. [Local checks](results/r2_local.log). |
+| A24 | Drop the remaining vertex guard, keeping the same local projector on every input. | **DEAD.** The pulled-back digon test has 1,221 nonzero columns on inadmissible words. This refutes the local equality. It does not classify the unguarded phase. [Counts](results/r2_cells.json). |
+| A25 | Lower the body count of B05, allowing even its full middle-preserving symmetric vertex span and arbitrary extensions on forbidden triples. | **DEAD with legality preserved.** A distance-three transition and three spectator differences give four nonzero triangular pivots. See [both sublattices](results/r2_bonds.log). |
+| A26 | Make the centered B05 vertex terms frustration-free while keeping the dimer subspace exactly occupied. | **DEAD for this decomposition.** Each exchange has zero compression. If one legal dimer state achieved the global lower bound of a positive shift, the full legal dimer manifold would have that energy. |
+| A27 | Keep the B05 dimer encoding and change the interaction. Decode a boundary dimer by two controlled swaps inside a face walk. | **ALIVE.** Both unequal Schmidt coefficients now multiply states with the same right endpoint. The remaining rotation is on one site. See [singlet check](results/r2_bonds.log). The walk uses 34 sites. |
+| A28 | Seek a cost obstruction for all three clock reductions, using the connected support of just one local test. | **ALIVE with a compiler hypothesis.** The vacuum-to-ring matrix element and the six-leg diagonal force connectivity for Fib. The affine star wavefunction and flatness do so for A4. See the lower bound in [MODEL.md §7](MODEL.md). |
+| A29 | Compare the full exclusion walk to the zero-fugacity clock by transporting its vacuum. Test an inhomogeneous graph of six choices. | **ALIVE.** The Poisson commutator is form-bounded by \(38t H(t)\). This gives volume-independent factors for every ordered level of the original and shortened walks. [Proof](CLOCK.md) and [exact identities](results/r2_clock.log). |
+| A30 | Change the chemical potential of the clocks so a missing check is the first excitation. | **ALIVE with a small scale.** For \(0<\mu<g\), the gap is exactly \(J\mu\). For A11, A12, A20 and A21 the entire spectrum below \(gJ\) is an integer ladder with explicit projector-trace multiplicities. See [CLOCK.md §6](CLOCK.md). This does not meet the natural-coupling criterion. |
+| A31 | Quantify A13 for approximate relations of five exact Hermitian projections. | **ALIVE.** With the last projection still disjoint, the maximum relation error is at least \(1/47996\) if the first projection has support dimension at most 16. [Proof](THEOREMS.md) and [arithmetic](results/r2_tl.log). |
+| A32 | Make every contact positive by replacing a controlled-unitary transition by two linear constraints on three occupied levels. | **ALIVE.** Eliminating the middle component gives the prescribed control. The positive form lies between one third and three times the reference unitary tree form. [MODEL.md §8](MODEL.md). |
+| A33 | Force one wall by pairwise penalties on three ququarts per gate. Test the otherwise undetected empty word. | **ALIVE.** The vacant gap couples to a doubly flagged state. The forbidden block is bounded below by 1/3. This yields genuinely termwise two-site frustration freeness, 92 sites for A4 and 127 for Fib. [Checks](results/r2_wall.log) and [proof](MODEL.md). |
+| A34 | Cancel the amplitude leaving bare dimers by combining B05 pair and total projectors. | **DEAD.** Its squared norm includes a strictly positive residual \(\beta\alpha(2-3\alpha)q_v^2\) after completing all three squares. See [MODEL.md §9](MODEL.md) and [exact contractions](results/r2_bonds.log). |
+| A35 | Merge the facing A33 markers for two consecutive gates, retaining the two flagged copies. | **DEAD for this history.** Every pair of the unwanted empty word \(LFR00\) occurs in an isolated slice of the history, so every pair annihilator kills the empty word. See [ten witnesses](results/r2_wall.log). |
+| A36 | Share all markers, replacing flags by a diagonal blockade of one local word. | **ALIVE.** Each \(LR0\) penalty rules out a missed gate. The comparison clock is a tree with \(5+4n\) positions. All terms have a common zero, with three-body blockades. [Counts and gap](results/r2_blockade.json) and [proof in §8](MODEL.md). |
+| A37 | Use the preceding marker to activate a single final gate site in A33. | **ALIVE.** The marker reads \(L\) exactly when the terminal site is active. This saves two sites and five positions, leaving positive pair terms throughout. [Counts and gap](results/r2_terminal.json) and [proof in §8](MODEL.md). |
+
+### Round 2 literature coverage
+
+[MODEL.md §10](MODEL.md) gives the targeted comparison for all round-two ALIVE constructions and [THEOREMS.md](THEOREMS.md) covers A31. Searches included arXiv, OpenAlex, the earlier source cache, and selected full-text passages. Five additional arXiv queries were rate-limited or timed out. No priority claim is made.
+
+## Round 3
+
+A24 concerned equality of a *single* operator. A40–A42 concern intersections. The new checks use the same six vertices in cyclic order in every translate.
+
+| ID | Guess and smallest instance | Exact test and verdict |
+|---|---|---|
+| A38 | Square the comparison clock that connects every position directly to its root. Test two incompatible choices. | **ALIVE.** Their sole cross term comes from the common lower configuration. Charging it by the opposite activities gives a uniform gap by a quadratic inequality. See [FLAGSHIP_A23.md](FLAGSHIP_A23.md). |
+| A39 | Read a failure on a seven-clock block by routing every configuration to the designated test. | **ALIVE.** The block normalization times a path length bounds the congestion uniformly, including data vectors. This gives a second gap proof independent of heat-bath mixing. See [FLAGSHIP_A23.md](FLAGSHIP_A23.md). |
+| A40 | Infer all even-vertex rules from one digon and the three odd rules on that face. | **DEAD.** Row elimination leaves the illegal triple 001 at vertex 0, and all three kinds at 2 and 4. [Exact ranks](results/r3_eliminate.log). |
+| A41 | Feed the two missing patterns at vertex 0 back through adjacent faces. | **ALIVE.** On the second pass the illegal set at vertex 2 is empty. Every vertex of that sublattice occurs there once. The row bounds give an operator comparison. [Exact proof calculation](scripts/r3_eliminate.py). |
+| A42 | Also omit the equality of the two exterior labels at the digon. | **DEAD for the same elimination.** All three illegal patterns at every even vertex survive the first pass, so this inference cannot start. [Log](results/r3_eliminate.log). |
+| A43 | Drop the last uncopy into the spare of edge 4. | **ALIVE.** The final test ignores that spare. The omitted copy commutes through every later operation and the revised readout. Together with A41 this gives 35 gates plus three reservations on 19 clock sites, 23 sites in all. See [FLAGSHIP_A23.md](FLAGSHIP_A23.md). |
+| A44 | Rephase a tree with binary controlled steps. Start with a single hop. | **ALIVE.** The factor \((1+i)/\sqrt2\) turns the two coefficients into \((1+i)/2,(-1+i)/2\). All subsequent frame conjugations cancel square roots of two. [Contacts](results/r3_a23.log). |
+| A45 | Bound each vertex implication by a small multiple of the supplied violations on the eight-column image. | **ALIVE.** Exact congruence gives \(k=1,3\), reducing the total comparison factor to 1252. [Certificate](scripts/r3_sharp.py). |
+| A46 | Raise the last reservation ratio to one. Test the largest closed neighborhood. | **ALIVE.** Its weight stays below one even for 63 locations. [Four bounds plus the reset variants](results/r3_sharp.json). |
+| A47 | Penalize each unmatched owner only at root and each missing owner only just after the transition. | **ALIVE.** Retreat to the last missing owner or to root gives energy at least \(1/M^2\) in the wrong sector. [§7](FLAGSHIP_A23.md). |
+| A48 | Replace the number square by density pairs inside triples and a clique of marked sites. Start with two triples. | **ALIVE.** A positive rational supersolution certifies at least \(1/20\) for two single particles. 44 density pairs replace 171, at chemical coefficient \(1/48\). [Vectors](results/r3_charge.json) and [argument](FLAGSHIP_A23.md). |
+| A49 | Do the ordinary microscopic symmetries fix the Fibonacci angle? Test a one-parameter reflection. | **DEAD.** The number, ownership and translation symmetries allow the entire rational chart of [§7](FLAGSHIP_A23.md). |
+| A50 | Impose covariance under fusion-tree changes. Test one four-\(\tau\) pentagon entry in a positive real gauge. | **KNOWN.** \(u=v^2\) and orthogonality fix \(F\). [Polynomial check](results/r3_symmetry.log). See Feiguin et al. cond-mat/0612341 and Eck–Fendley 2408.04006 App. E for the matrix. |
+| A51 | Keep the exact root slice of the doubled-Fibonacci vacuum with a Gaussian-rational Hermitian Hamiltonian, allowing nonzero ground energy. | **DEAD in this basis.** A two-face ratio is \(\sqrt d\), not totally real. The spectral projectors are defined over a totally real field adjoined with \(i\). [Proof](FLAGSHIP_A23.md) and [ratio](results/r3_symmetry.log). |
+| A52 | Replace that exact-slice condition by a gapped phase condition. Check a conditional clock disk. | **ALIVE.** The boundary influence contracts with row sum \(\delta-\rho<1\). A locally gapped comparison controls spectral flow even when the physical model uses neighboring guards. All sufficiently fine rational choices stay in phase. [Proof](WALK_STABILITY.md). |
+| A53 | Drop A21's rotation-flux loop by using the neighboring star. Test all four translations at the northwest corner. | **ALIVE.** On each wrong trit flux exactly two translations trigger the measured bit. The resulting exact Gaussian-rational model uses 18 sites. [Proof](FLAGSHIP_A21.md), [all 20,736 inputs](results/r3_a21.log). |
+| A54 | Reset the target frame just after selected \(F\)'s. Test one inverse rotation. | **ALIVE.** It cancels a frame without undoing the controlled flip. Two resets give 13 irrational contact occurrences on 24 sites. Four give 10 on 25. [Independent reconstruction](results/r3_a23.log) and [conventions](FLAGSHIP_A23.md). |
+
+### Round 3 literature coverage
+
+[The A23 comparison](FLAGSHIP_A23.md) covers A38–A52 and A54, and [the A21 comparison](FLAGSHIP_A21.md) covers A53. The source logs include searches that were inconclusive. No claim of priority follows.
+
+
+## Round 4
+
+All A55 onward point to the numbered sections of [FLAGSHIP_A23.md](FLAGSHIP_A23.md) unless a different file is named. See [NOVELTY_A23.md](NOVELTY_A23.md) for scope and literature.
+
+| ID | Guess and smallest instance | Exact test and verdict |
+|---|---|---|
+| A55 | Assign signed scores to forbidden triples on one A43 hexagon. | **ALIVE.** The three rotations sum to one in each column. All 64 Schur tests hold with denominator 18. [Certificate](results/r4_data.log), §10. |
+| A56 | Freeze the center and study only the ring of six neighbors. | **ALIVE.** The conditional influence column sum is at most twice the nonroot fraction and deleting one blocker per incident triangle proves the availability bound, §10. |
+| A57 | Use a single conditional path for the digon then project onto the global clock vacuum. | **ALIVE.** The two-path cost at the anchor and tip takes their maximum by orthogonality. Equation (9) gives [these full gaps](results/r4_gap.json). |
+| A58 | Realize the same compact microscopic vacuum using individually frustration-free pairs. | **DEAD.** Erase a single clock, comparing its positions 2 and 3. Every pair annihilator still kills that nonzero wrong-sector vector, §10. |
+| A59 | Eliminate triangle sites using the local clock prefixes. Test one triangle including excess particles. | **ALIVE.** The affine blocking coefficient plus a quadratic penalty is positive for every prefix count. The 22-site two-body walk has the identical legal sector. [Tables](results/r4_lock.log), §11. |
+| A60 | Replace a pair of copy steps by a blockade-conditioned route and use assisted transfers. Test the full 33-position circuit. | **ALIVE with three-body contacts.** The inverse route cancels the joint phase. The independent vertex test is now a single branch. [All columns](results/r4_small.log), §11. |
+| A61 | Can a permutation circuit with three single-leg-controlled involutions before and three after a single controlled F handle the legal flip? | **DEAD for this ansatz.** The two sets of intermediate rows do not intersect with the required spectator condition. [Finite check](scripts/r4_route.py), [log](results/r4_route.log), §11. |
+| A62 | Allow independent positive angles for the recoupling and digon. Require a zero with an empty three-hexagon patch. | **ALIVE as rigidity.** Two paths to 111011 enforce the golden ratio, independently of postulating the pentagon. [Symbolic rows](results/r4_patch.log), §12. |
+| A63 | Can a nearby exact zero evade the empty-patch test? Use one buffered square. | **DEAD locally in parameter space.** Compression and compactness force empty support. The frustration energy density is quadratic in distance from the two-parameter exact point, §12. |
+| A64 | Use the unguarded circuit in the strictly positive pair wall. Test a single fork and its two flags. | **ALIVE.** Identical fork transports allow removal of redundant flag edges. [281-position tree](results/r4_wall.json), 110 sites, §13. |
+| A65 | Test one nonflat tetrahedral plaquette and two stars, avoiding extensive counting. | **ALIVE.** A three-dimensional minor test and the projected bit average give data gap at least 3/16. [A21 §6](FLAGSHIP_A21.md), [independent check](results/r4_affine.log). |
+| A66 | Remove A53 triangle spins and raise both last stem ratios. | **ALIVE.** The influence sum is 151/200. The 17-site Gaussian-rational walk retains rank 14. [Explicit terms](results/r4_tetra17_fast.json), [bound](results/r4_tetra_gap.json). |
+| A67 | Deform only the two paths meeting a logical edge, suppressing the flux tips. | **ALIVE as an upper bound.** Resistance profiles cost at most \(2J/R\) even with truncations. [Exact values](results/r4_resist.log), §14. |
+| A68 | Remove triangle kets from the perturbation comparison. Test a triangle with one incorrect number and two colliding holders. | **ALIVE.** Its third role still pays at least one. The lowered Hamiltonian preserves the collision indicators and all three raw influence sums are below one. [Stability proof §4](WALK_STABILITY.md). |
+| A69 | Use one puncture on a torus to confine the trial failure to a single face. | **ALIVE.** Five theta labels versus four vacua give one direction per face. Equation (12) bounds at least one excited level per face, with multiplicity, by \(J/R\). [Exact counts](results/r4_resist.log). |
+| A70 | Normalize each strict pair constraint to one projector. Start with a single fork. | **ALIVE.** Each factor gives a scaled orthogonal projector with scale 1, 10/9 or 2. [All 364 real terms](results/r4_fib110.json), [clock and support checks](results/r4_pairs.log), §13 and [stability §5](WALK_STABILITY.md). |
+| A71 | Extend the signed score to a dirty boundary. | **ALIVE.** The score is zero on legal rows and at most one on illegal rows. The three incidences per vertex turn the score estimate into the extensive factor 54, §10. |
+| A72 | Let the single-leg routing of A61 use arbitrary permutations on the four levels of a single target. | **DEAD at seven steps.** Each other leg must occur before and after the conditional \(F\). The two sets of 112 intermediate words are disjoint in all four cases. [Enumeration and eight-step witness](results/r4_perm.log), §15. |
+| A73 | Combine the \(X\) and \(F\) actions of a packed flip into a single positive gate. Test the nine joint control and target sectors. | **ALIVE.** Two rows of length three fix both arms as unitary transports. One target phase is removed in the next step. [Rows](scripts/r4_planes.py), (13). |
+| A74 | Insert four of these gates in the strictly pairwise positive wall. | **ALIVE.** The [98-site file](results/r4_fib98.json) has 324 equal-strength projector terms. [Clock graph and readouts](results/r4_switch.log) verify all 249 positions and the six-bit boundary blocks. The [independent decoder](results/r4_decode.log) recovers all 31 gates, including the four phase cancellations. See §15. |
+| A75 | Give the two arms of a fork different kinetic coefficients. Test the two-error form. | **ALIVE.** Positivity by a two-by-two congruence gives [three full-gap bounds](results/r4_weighted.json), including \(J/70866371\) for A74. See §15. |
+| A76 | Allow four different recoupling reflections on one A43 face and independent digon amplitudes. Do the vertex implications remain valid throughout the positive orthant? | **ALIVE.** The 172 symbolic pivots are nonzero everywhere in the open domain. [Certificate](results/r4_rigid_explore.log) and §16. |
+| A77 | Force a nonzero empty triad by projecting only the two last-edge directions on each new face of a \(4\times4\) rectangle. | **ALIVE.** Each digon gives a positive lower bound on the required projection. Fifteen tree edges force the other eighteen by branching. [Geometry](results/r4_sweep.log), §16. |
+| A78 | Let even neighboring faces have unrelated coefficients. Compare two growth paths to each of five local nets. | **ALIVE.** The independent products force four shared angles and one loop weight at once. Translation of the argument fixes every face. [Ratios](scripts/r4_sweep.py), (14). |
+| A79 | Do local violations of A78 necessarily cost energy when distributed over the lattice? Test the buffered rectangle with a data residual. | **ALIVE.** The sweep gives a norm bound even with residuals. Its finite overlap and the microscopic comparison give the two-sided quadratic estimate (15) on compact positive parameter sets. |
+
+## Round 5 · Braided three-dimensional parents
+
+**A80 · DEAD.** Try to use the A59 scalar vacuum directly as product clocks for a 3D Walker–Wang parent. In the smallest conflicting pair each fully advanced event has positive weight but their intersection has weight zero by [A59](FLAGSHIP_A23.md#11-smaller-cells). Thus the amplitudes in the position registers do not factor. The old gapped path to product does not itself prove exact circuit preparation. This test rules out only the direct factorization.
+
+**A81 · KNOWN.** Choose the cubic resolution with arms joining \((+i,-(i+1))\) cyclically and insert a vacuum loop. Walking one square in [Walker–Wang §4.1.2](refs/r5_1104.2632.pdf) gives a decagon. The two exchange factors have opposite senses. The stored coefficients use the mirror projection of the [display on p. 10](refs/r5_overlines-10.png). [Port trace](results/r5_geometry.log) and [exact convention comparison](results/r5_plaquette.log).
+
+**A82 · DEAD.** Try planar loop weights at every corner of A81, retaining the 3D graph. Already a two-edge overlap with common traversal direction gives a nonzero local commutator tensor, with a residue \(-t\) in the all-exits test. [Exact negative control](scripts/r5_geometry.py). This rejects local interchange, with no universal obstruction intended.
+
+**A83 · ALIVE.** Replace each Fibonacci exchange on an allowed triple by a power of \(u=e^{3\pi i/5}\), namely \(R^{ab}_c=u^{a+b-c}\). The simultaneous two-loop test then needs only the two ends of the shared chain for the phase difference. All 22 neighboring incidences reduce to lengths 1, 2 or 5 and [pass](results/r5_geometry.log), including reversed orientations. The braiding rule itself is known.
+
+**A84 · DEAD.** Give a conflict pair one binary selector switched by a single affine hopping amplitude depending on whether each endpoint has read it. An accepted or rejected branch freezes the bit, so the desired amplitudes on read flags 00,01,10,11 are 1,0,0,0. They violate the rectangular identity for a sum of one-flag controls. A diagonal energy cannot correct the off-diagonal matrix element.
+
+**A85 · ALIVE.** Split that selector into a star. On the smallest star with leaves L and R and center 0, the edge 0–L affects only the left predicate and 0–R only the right. The control of either hop now reads just one clock. On a cubic vertex use six center locations connected by ordinary transfers and two leaves per center, all in the single-particle sector. This gives twelve mutually exclusive corner grants on six ququarts.
+
+**A86 · DEAD.** Allow clocks to stop at the first denial with no compensating branch, starting the selectors in equal amplitudes. Summing out one clock with root and one unit-weight success multiplies the selected probability by two before normalization. Thus the proposed equal selector marginal fails even for one query.
+
+**A87 · ALIVE.** Replace a denied suffix by a single leaf with the same squared mass. If the next query has total weight two, a pass at ratio \(1/\sqrt3\) followed by a transfer at one weighs \((1+2)/3=1\) in total, exactly the mass of a unit-ratio denial. Conditional normalization is independent of all the selectors. This makes the scalar vacuum exactly preparable at bounded depth.
+
+**A88 · ALIVE.** Compile the signed exchanges by four controlled single-site reflections per crossing. On the two bits incident at the inward leg their product is \(u^{\pm(l-r)}\) when that leg is 1. The omitted factor is constant on the exterior word and cancels. [Gate file](results/r5_ww.json), [independent decoding](results/r5_check.log), [local phase test](results/r5_plaquette.log).
+
+**A89 · DEAD.** Set the vertex constraints to identity when identifying one decagon. With exterior all zero and only bit 7 occupied, the rescaled unguarded test has diagonal 1 instead of 0. [Exhibited column](results/r5_plaquette.log).
+
+**A90 · ALIVE.** Guard the clean decagon by its ten triples. The digon measurement conjugated through eight flips and two braids gives the exact vacuum loop, with zero extension. All 1,024 exterior blocks pass, 15,127 admissible inputs and 229,325 nonzero entries. [Checker](scripts/r5_plaquette.py).
+
+**A91 · ALIVE.** Use just three extra three-gate arms at positions 0,1,3. Together with the last vertex forced by the digon, their translates on horizontal faces alone test every resolved vertex, including both boundaries. [Incidence and all physical readouts checked independently](scripts/r5_check.py). This is the 153-site construction, with the selector and balanced queries A85/A87.
+
+**A92 · ALIVE.** Condition on the vertex selectors first. The 16 one-face laws have equal partition mass, and changing a grant changes just one law. Redistribute a missing suffix to the query site and charge the squared mean difference by subtree resistances. [Exact constants](results/r5_bias.json), [proof](FLAGSHIP_WW.md#7-uniform-gap).
+
+**A93 · KNOWN.** Cut the boundary of the thickened graph at every attaching circle. The normalized Kirby loop selects the vacuum label independently in the modular-functor gluing sum. Each cube leaves one sphere, and each smooth torus contributes two states. Rank four on the slab. [Checks](results/r5_surface.log), [Walker–Wang §§4.2–4.4](refs/r5_1104.2632.pdf), [Dittrich §VI D](refs/r5_1701.02037.pdf).
+
+**A94 · ALIVE.** Add nine three-state separators per face and rebalance the last twelve positions. A single separator switch conserves both adjoining window charges. The active mass changes by \(9-12(1-1/4)=0\). [Window checks](scripts/r5_gap.py) give 180 sites and 1,074 distinct pairs per bulk cell. Uses the separator idea of [D14 §1](../D/FLAGSHIP_D.md).
+
+**A95 · ALIVE.** Force the exchange phase by varying one common power in the two twists. On two intersecting squares the commutator has a nonzero prefactor times \(1+t^2u+u^2\). Hence just the two conjugate Fibonacci choices pass in this ansatz. [Exact witness](results/r5_phase.log).
+
+**A96 · ALIVE.** A dual square around one vertical bond carries a closed four-face non-vacuum pattern. Four sphere factors each have two marked points of the same color. This gives an exact trial space, with the minimum of four resistance profiles suppressing all offending readouts. [Upper bounds](results/r5_bias.json).
+
+**A97 · ALIVE.** Give each selector grant and each denial amplitude ratio two. A success ratio \(\sqrt{2/3}\) and program entry ratio \(\sqrt{5/128}\) preserve conditional normalization. The compact gap is at least \(J/95,917,324,515\). [Rational certificate](scripts/r5_bias.py).
+
+**A98 · ALIVE.** Use the outward legs as conserved puncture registers. A single top \(\tau\) sector has two lowest states and a pair has six, at energies \(J\) and \(2J\). Sewing gives the spaces and ribbon transport on them, with [torus dimensions](results/r5_surface.log) and [braiding checks](results/r5_category.log). These energies refer to sector minima.
+
+## Round 6 · A fermionic disk and its clock
+
+**A99 · KNOWN.** Use the fermionic quotient of the even part of SU(2) at level 6. Tensoring with the fermion exchanges 0 with 6 and 2 with 4. The smallest nontrivial product in the quotient is therefore \(x^2=1+(1|1)x\). The odd channel comes from \(2\otimes 2\to4\). [Aasen–Lake–Walker](refs/r6_1709.01941.pdf), §§6.3–6.4 (ALW), already compute the tubes and spin tori.
+
+**A100 · DEAD.** Use the old spin-clock transition with a lone Majorana label. On one occupied step \(Z_F(|b\rangle\langle a|\gamma) Z_F=-|b\rangle\langle a|\gamma\). The adjoint has the same defect. This cannot be a parity-conserving contact.
+
+**A101 · ALIVE.** Give the middle position of a pair of hops opposite parity. In local clock-first convention the data labels \(\gamma_i,\cos t\,\gamma_i-\sin t\,\gamma_j\) give \(\exp(t\gamma_i\gamma_j)\) by the CAR for distinct Majoranas. Each hop can be split into clock–single-mode even contacts. A clock sign and the comparisons for concurrent faces are essential.
+
+**A102 · KNOWN.** Lift the two edge labels by a parity bit and match the usual integer-spin Racah symbols. On a single tetrahedron the change of trivalent signs in [the exact solve](results/r6_lift.log) leaves just the crossing of the first shift with the right child. The 224 entries and both hexagons agree. Compare Usher [§5](refs/r6_1606.03466.pdf), with the shift on the other side, and Zhou–Wang–Gu [App. B6](refs/r6_2112.06124.pdf), who already give the quotient matrices.
+
+**A103 · DEAD.** Ignore the Koszul sign in the associator coherence test. Four x's with total vacuum give −1 versus +1 through the channels in [the log](results/r6_pentagon.log). Exactly 14 failures. The signed version passes all 320 comparisons.
+
+**A104 · DEAD.** Close the auxiliary channel without spin transport. On exterior 000001, all sides x and just the last vertex odd, the unnormalised vacuum weight becomes \(-1-t^2\) instead of zero. [Cut test](results/r6_disk.log).
+
+**A105 · ALIVE.** Collapse a spin hexagon by successive child-first recouplings with a two-channel parity register. On 64 exterior words the direct fermionic trace and inverse tree calculation agree on all 1,584 admissible columns, including every off-diagonal entry. [Disk](scripts/r6_disk.py).
+
+**A106 · DEAD.** Use the same pitchfork frame on every incidence. Insert x into two adjacent empty faces. With both shared vertices odd on output, the two overlap coefficients are \(-t\) and \(+t\). The spectator transitions have unit weights. [Strip witness](results/r6_overlap.log) and [full two-loop calculation](results/r6_geometry.log).
+
+**A107 · ALIVE.** Lift the rotations continuously, contributing \((-1)^{\lfloor j/2\rfloor}\) on the odd digit. Keeping separate external cut parities and the CAR sign, [two adjacent strips](scripts/r6_overlap.py) commute in 1,920 tests with 4,176 nonzero coefficients.
+
+**A108 · DEAD.** Put two odd hops on one four-level two-orbital site with even vacancy, even entrance and even exit. This needs three orthogonal even states. Two orbitals have just two. The same count rules out an odd background with odd endpoints.
+
+**A109 · ALIVE.** Use two sites with an odd transfer between them. At the first vertex use its spare bit to define \(A=X_m X_s\), \(B=Z_m Z_s A\), and at the next vertex use \(C=X_m\). For \(s=0\), \((B+C)(A+C)/2\) sends \((i,0;j)\) to \((0,i;i\oplus j)\). The minus from \(-AC\) on odd input cancels the CAR sign. This extracts the internal channel into an even register while leaving total parity on the next vertex.
+
+**A110 · ALIVE.** Use two fermionic separators per extraction. Choose R,u even and v,L odd. Each transfer vR to Lu preserves each site's parity separately. Each data hop u to v flips the clock once and the data once. The clock has zero parity at every test and [the audit](results/r6_clock.log) checks all transitions through the 223 legal words.
+
+**A111 · ALIVE.** Route the four external labels through one workspace ququart. In the all-x case a symmetric three-level reflection and a sign implement the even recoupling, a two-level reflection implements the odd one. All four instances return the spare bits on all 512 clean inputs and agree on 80 legal columns. [Independent decoding](results/r6_check.log).
+
+**A112 · ALIVE.** Replace the fifth recoupling by an overlap test on the digon after extracting its first digit. All 64 columns satisfy the one-sided identity, including 40 forbidden by corner 5. That guard comes free. A single four-step check and reset at corner 0 suffices for the other sublattice. [Physical checker](scripts/r6_check.py).
+
+**A113 · ALIVE.** Use all three roles of a triangular lock, the doubled odd separators, and the two disjoint vertex failures. On a primitive cell [the physical file](results/r6_cell.json) has 91 sites and 427 pairs. [The §10 constants](results/r6_gap.json) give a full inverse gap at most 2,676,813 in units of inverse J. See [the construction](FLAGSHIP_FERMION.md).
+
+**A114 · KNOWN.** Close up the quotient tubes. ALW Thm. 4.3.1 and (219)–(220) give 4|0 for BB, BN and NB, 2|2 for NN. A direct [three-face sewing](scripts/r6_torus.py) with repeated exterior labels checks all four results from the local tensors without tube data.
+
+**A115 · ALIVE.** Vary the boundary bit at a shared edge. Its probability of label 0 in a vacuum is exactly \(1/(1+d^2)\) since the cut edge is the free tadpole. The centered edge projection gives a trial data vector with at most two failed fluxes. The resistance profile [bounds the physical gap above](results/r6_clock.log) by \(23019228J/6618945437471\).
+
+**A116 · ALIVE.** Replace every remaining spin by binary even Fock sectors or graded separators. A Gray cycle implements the longest four-literal sign with 14 controlled toggles. [Exact substitutions and cost](results/r6_binary.log) give 725 separators, one owner and ten data sites. The two odd owner roles balance, and the 724 odd waiting levels in the root give an even vacuum. [All-fermion rules](FLAGSHIP_FERMION.md#9-a116--option-with-fermions-on-every-site), [physical file](results/r6_fock.json), [independent check of 139 products](results/r6_fock_check.log).
+
+**A117 · KNOWN.** Take the free module Z on spin pair (1,1) in the relative product of the two integer-spin categories. Collect (1,1) and (2,2) in its square. They give two independent even outputs to Z. The two opposite pairs give two outputs to the parity partner, with exchange eigenvalues i and −i. Thus the order meets L3. [Exact calculation](results/r6_particles.log), [ALW §6.3](refs/r6_1709.01941.pdf) and [Chen et al. §§3,7](refs/r6_2609.12750.pdf) for the parent category and quotient. No claim of new category data.
+
+All Round 6 ALIVE cards are covered by the targeted comparisons in [NOVELTY_FERMION.md](NOVELTY_FERMION.md).
+
+## Round 7 · Coupled layers and immobile permutation defects
+
+For all ALIVE cards see the [comparison with previous work](NOVELTY_FRACTON.md). Their common target is an irrational restricted sector in three space dimensions. The [standalone specification](FLAGSHIP_FRACTON.md) gives all A129 and A130 contacts and the hypotheses on periods.
+
+**A118 · DEAD.** Try assigning a nontrivial group degree to the bare Fibonacci string and condensing its parity cages. One trivalent fusion already forces \(g_\tau^2=g_0=g_\tau\). This kills every simple-label group grading of this input. It leaves extensions and other condensations open.
+
+**A119 · DEAD.** Put two Fibonacci sheets per plane beside an uncoupled X-cube and ask for a mandatory genon at an odd cube. The four corners of an elementary \(u_z\) flip leave the product of sheet vacua unchanged. A compulsory defect needs an actual coupling.
+
+**A120 · KNOWN.** Use the permutation symmetry of two copies to generate a branch defect. Two branch points in a disk lift to an annulus with a conjugate pair of outputs. Williamson–Cheng, [2004.07251](https://arxiv.org/abs/2004.07251), §III B, give this proposal and the Fibonacci example. The doubled input gives \(1+\varphi^2\).
+
+**A121 · ALIVE.** Seek an exchange flux fixed to a cube. On one cube the curl of \((\delta_z u_x+\delta_x u_z,\delta_z u_y)\) is exactly its twelve-bit sum. One cross family acts trivially on that connection and the other by a gradient. [Equations (1)–(2)](FLAGSHIP_FRACTON.md), [binary check](scripts/r7_count.py).
+
+**A122 · DEAD.** Project onto positive sheet parity independently on every layer. At two heights the nontrivial stabilizer action flips both, so two antisymmetric torus vectors already survive. In general the image consists exactly of even flips, [§6](FLAGSHIP_FRACTON.md).
+
+**A123 · ALIVE.** Keep the global character and count the flat orbits. For the eight-cube algebra test direct enumeration gives 128 orbits per allowed holonomy pair and dimension 23,552. [Proof for arbitrary physical periods](FLAGSHIP_FRACTON.md), [eight checks](results/r7_count.log).
+
+**A124 · ALIVE.** Count vacuum channels by cutting the double cover along pairs. Four corners give a handle with four channels. Eight corners give 197 after projection, from a 225-dimensional space with deck trace 169. [Sewing](results/r7_fusion.log) and [§7](FLAGSHIP_FRACTON.md) prove growth per corner \(1+\varphi^2\).
+
+**A125 · DEAD.** Close a separate six-edge loop on each sheet at an odd square. Walking around it returns on the opposite sheet. The [rotation-system check](scripts/r7_fusion.py) finds a single length-twelve face there. The Hamiltonian rejects that square.
+
+**A126 · ALIVE.** Measure both crosses on one four-level control. Two \(z\) flips cancel when both signs are selected, so the xor control plus six swaps suffices in twelve gates. [All controls and characters](results/r7_stop_check.log).
+
+**A127 · ALIVE.** Certify the entire disk while recoupling by testing four retired triples backwards after the digon. The smallest test is the three-bit sum-one rejection. All 3,774 invalid input columns per lift vanish, with exact agreement on the other 322. [Independent decoder](scripts/r7_check.py).
+
+**A128 · ALIVE.** Transfer an ordered product of projection successes to the clock gap. The error row of a single path has squared norm at most one by telescoping \(I-PP^\dagger\), and each gradient coefficient is a difference of two contractions. [§5](FLAGSHIP_FRACTON.md) gives the full inequality for the 30-neighbor conflict graph.
+
+**A129 · ALIVE.** Compile one coupled cube on a 275-position exclusion path. Zero affine charges have exactly 275 local words. The physical [125-site cell](results/r7_cell.json) has 555 addressed pairs and [full gap at least \(J/74156075\)](results/r7_gap.log).
+
+**A130 · ALIVE.** Add positive complementary hopping at the two possible failure points. The two-by-two failed block becomes \(2I\) before the test potential. This isolates **exact microscopic excited subspaces** with positions fixed and all protected fusion channels degenerate. [127-site cell](results/r7_stop.json), [check](results/r7_stop_check.log), [gap](results/r7_stop_gap.log), [equations (15)–(16)](FLAGSHIP_FRACTON.md).
+
+**A131 · ALIVE.** Verify the optional bare-core selection by tracing a product of local tensors. The sum of squared idempotence residuals vanishes over \(8^{12}\) entries. The [cap calculation](results/r7_caps.log) also checks ranks individually for 4,096 exterior words. No cap interaction is added.
+
+**A132 · ALIVE.** Take the sum of the four positive diagonal objects of the equivariantized neutral bilayer. Its \(n\)-th power should reproduce the physical coplanar \(2n\)-corner vacuum count. The [independent fusion check](results/r7_pair.log) agrees through 50 powers and [§8](FLAGSHIP_FRACTON.md) proves the comparison by gluing. For the known ring see [1804.01657](https://arxiv.org/abs/1804.01657), Theorem 5.3.

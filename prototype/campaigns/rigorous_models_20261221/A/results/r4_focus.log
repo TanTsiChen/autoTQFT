@@ -1,0 +1,15 @@
+focus_fork https://export.arxiv.org/api/query?search_query=all:%22two-local%22+AND+all:%22clock%22+AND+all:%22quantum+satisfiability%22&max_results=50
+total 0 retrieved 0
+focus_phase https://export.arxiv.org/api/query?search_query=all:%22two-local%22+AND+all:%22controlled+unitary%22+AND+all:clock&max_results=50
+total 0 retrieved 0
+focus_guard https://export.arxiv.org/api/query?search_query=all:%22Fibonacci%22+AND+all:%22F-move%22+AND+all:%22circuit%22&max_results=50
+total 1 retrieved 1
+http://arxiv.org/abs/2601.13530v1 Onset of thermalization of q-deformed SU(2) Yang-Mills theory on a trapped-ion quantum computer
+focus_rigidity https://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:rigidity+AND+all:pentagon&max_results=50
+total 0 retrieved 0
+focus_gates https://export.arxiv.org/api/query?search_query=all:%22quantum+clock%22+AND+all:resistance+AND+all:%22spectral+gap%22&max_results=50
+total 0 retrieved 0
+focus_angles https://export.arxiv.org/api/query?search_query=all:%22doubled+Fibonacci%22+AND+all:deformation&max_results=50
+total 2 retrieved 2
+http://arxiv.org/abs/1510.01278v1 A Mathematical Model for the Genetic Code(s) Based on Fibonacci Numbers and their q-Analogues
+http://arxiv.org/abs/2601.20945v3 Self-dual Higgs transitions: Toric code and beyond

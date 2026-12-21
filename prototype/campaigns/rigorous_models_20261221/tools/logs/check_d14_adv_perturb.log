@@ -1,0 +1,6 @@
+contacts: 286 controlled transitions, tests at [5, 25, 450] (19), issues: none
+ADVERSE: rotated the target matrix at t=224 (gate index 140) by 0.05 rad
+first corner: max |K U25^† M U25 K - K(1-Q0)| = 0.00e+00
+frames: 22 controls not diagonal in the inferred frame; max dropped round-off 5.7e-15; represented-gate nonzeros 5176
+[20/20] worst |Pi R Pi - P_net| = 1.48e-03; P_net projector 2.50e-16; rank != Hom: 0; ranks {36: 13, 37: 7}; 136s; rss 1.85 GB
+done 136s

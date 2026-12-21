@@ -1,0 +1,19 @@
+LOOKUP arxiv all:"frustration-free" AND (all:"two-local" OR all:"2-local" OR all:"two-body") AND (all:"topological" OR all:"string-net")
+arXiv:1306.3268v2 | 2013 | Repulsive Interactions in Quantum Hall Systems as a Pairing Problem
+arXiv:2204.09684v4 | 2022 | Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+# 2 records
+LOOKUP arxiv all:"quantum 2-SAT" AND (all:"clock" OR all:"qudit")
+arXiv:2401.02368v1 | 2024 | Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+arXiv:quant-ph/0612113v1 | 2006 | A new construction for a QMA complete 3-local Hamiltonian
+# 2 records
+LOOKUP abs 1712.07395
+arXiv:1712.07395v2 | 2017 | The Feynman-Kitaev computer's clock: bias, gaps, idling and pulse tuning
+    We present a collection of results about the clock in Feynman's computer construction and Kitaev's Local Hamiltonian problem. First, by analyzing the spectra of quantum walks on a line with varying endpoint terms, we find a better lower bound on the gap of the Feynman Hamiltonian, which translates into a less strict promise gap requirement for the QMA-complete Local Hamiltonian problem. We also translate this result into the language of adiabatic quantum computation. Second, introducing an idling clock construction with a large state space but fast Cesaro mixing, we provide a way for achieving an arbitrarily high success probability of computation with Feynman's computer with only a logarithmic increase in the number of clock qubits. Finally, we tune and thus improve the costs (locality, gap scaling) of implementing a (pulse) clock with a single excitation.
+# 1 records
+LOOKUP abs 2210.06796
+arXiv:2210.06796v1 | 2022 | Circuit depth versus energy in topologically ordered systems
+    We prove a nontrivial circuit-depth lower bound for preparing a low-energy state of a locally interacting quantum many-body system in two dimensions, assuming the circuit is geometrically local. For preparing any state which has an energy density of at most $ε$ with respect to Kitaev's toric code Hamiltonian on a two dimensional lattice $Λ$, we prove a lower bound of $Ω\left(\min\left(1/ε^{\frac{1-α}{2}}, \sqrt{|Λ|}\right)\right)$ for any $α>0$. We discuss two implications. First, our bound implies that the lowest energy density obtainable from a large class of existing variational circuits (e.g., Hamiltonian variational ansatz) cannot, in general, decay exponentially with the circuit depth. Second, if long-range entanglement is present in the ground state, this can lead to a nontrivial circuit-depth lower bound even at nonzero energy density. Unlike previous approaches to prove circuit-depth lower bounds for preparing low energy states, our proof technique does not rely on the ground state to be degenerate.
+# 1 records
+{"job": ["scripts/search.py", "9"], "seconds": 11.658185082953423, "max_rss": 36847616, "platform": "darwin"}
+       11.73 real         0.06 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

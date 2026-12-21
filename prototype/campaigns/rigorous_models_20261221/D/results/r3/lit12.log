@@ -1,0 +1,15 @@
+QUERY 1 0 (all:"near-group" OR all:"Izumi-Xu" OR all:"2221" OR all:"4442") AND (all:"Hamiltonian" OR all:"string-net" OR all:"Levin-Wen")
+ERROR HTTP Error 429: Unknown Error
+QUERY 1 1 (all:"string net" OR all:"topological order") AND (all:"two body" OR all:"two-local" OR all:"2-local" OR all:"history state")
+ERROR HTTP Error 429: Unknown Error
+QUERY 1 2 (all:recoupling OR all:"F-symbols" OR all:"F-moves") AND (all:"quantum circuit" OR all:"quantum gates" OR all:"near-group")
+ERROR HTTP Error 429: Unknown Error
+QUERY 2 0 (all:"clock" OR all:"history state") AND (all:"spectral gap" OR all:"upper bound") AND (all:"circuit-to-Hamiltonian" OR all:"Feynman-Kitaev")
+ERROR HTTP Error 429: Unknown Error
+QUERY 2 1 all:"history states" AND (all:"clock graph" OR all:"gapless" OR all:"spacetime" OR all:"spectral gap")
+ERROR HTTP Error 429: Unknown Error
+QUERY 2 2 all:"string-net" AND (all:"two-body" OR all:"two-local" OR all:"gadget" OR all:"circuit-to-Hamiltonian")
+ERROR HTTP Error 429: Unknown Error
+{"job": ["scripts/lit_r3.py", "1", "2"], "seconds": 22.100851583003532, "max_rss": 35536896, "platform": "darwin"}
+       22.12 real         0.08 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

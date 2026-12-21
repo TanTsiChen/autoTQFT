@@ -1,0 +1,60 @@
+chen https://arxiv.org/pdf/1004.3787
+No-go Theorem for One-way Quantum Computing on Naturally Occurring Two-level Systems
+bco https://arxiv.org/pdf/1605.01718
+The Complexity of Translationally-Invariant
+cln https://arxiv.org/pdf/1712.07395
+The Feynman-Kitaev computer’s clock: bias, gaps, idling and pulse tuning
+nielsen https://arxiv.org/pdf/quant-ph/0504097
+Vol. XX (XXXX)                        [ PROC. XXXII SMP STYLE ]                          No. X
+fib https://arxiv.org/pdf/2609.28120
+Frustration-Free Models for Topological Holography:
+spin https://arxiv.org/pdf/2108.00623
+An exactly solvable model for anyons with non-Abelian flux
+unitary https://arxiv.org/pdf/quant-ph/0611185
+Europhysics Letters                                                                          PREPRINT
+gap https://arxiv.org/pdf/1306.2987
+Coarse graining of spin net models: dynamics of intertwiners
+models https://arxiv.org/pdf/cond-mat/0404617
+String-net condensation: A physical mechanism for topological phases
+net https://arxiv.org/pdf/cond-mat/0610583
+From String Nets to Nonabelions
+kk https://arxiv.org/pdf/quant-ph/0406180
+The Complexity of the Local Hamiltonian Problem
+sn2 https://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:%22two-body%22&max_results=50
+total 4 retrieved 4
+http://arxiv.org/abs/0811.0911v2 Interacting Anyonic Fermions in a Two-Body Color Code Model
+http://arxiv.org/abs/0907.0948v1 Quantum 2-Body Hamiltonian for Topological Color Codes
+http://arxiv.org/abs/0906.4127v2 Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+http://arxiv.org/abs/2112.11394v4 Pauli stabilizer models of twisted quantum doubles
+topo https://export.arxiv.org/api/query?search_query=all:%22topological+order%22+AND+all:%22two-body%22+AND+all:%22frustration-free%22&max_results=50
+unresolved curl: (28) Operation timed out after 20001 milliseconds with 0 bytes received
+ds https://export.arxiv.org/api/query?search_query=all:%22doubled+Fibonacci%22+AND+all:%22Hamiltonian%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+dd https://export.arxiv.org/api/query?search_query=all:%22quantum+double%22+AND+all:%22two-body%22&max_results=50
+unresolved curl: (28) Operation timed out after 20001 milliseconds with 0 bytes received
+nets2 https://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:%22parent+Hamiltonian%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+hqc https://export.arxiv.org/api/query?search_query=ti:%22Hamiltonian+quantum%22+AND+all:%22spectral+gap%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+compact https://api.openalex.org/works?search=%22non-Abelian%22+%22two-body+Hamiltonian%22+quantum+double+gadget&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 8 retrieved 8
+2011 Toric codes and quantum doubles from two-body Hamiltonians https://doi.org/10.1088/1367-2630/13/5/053039
+2011 Nonperturbative Gadget for Topological Quantum Codes https://doi.org/10.1103/physrevlett.107.250502
+2015 Perturbative gadgets without strong interactions https://doi.org/10.26421/qic15.13-14-7
+2015 Parafermions in a Kagome Lattice of Qubits for Topological Quantum Computation https://doi.org/10.1103/physrevx.5.041040
+2017 Anyons are not energy eigenspaces of quantum double Hamiltonians https://doi.org/10.1103/physrevb.96.195150
+2016 Renormalization group constructions of topological quantum liquids and beyond https://doi.org/10.1103/physrevb.93.045127
+2015 Quantum Computation with Topological Codes: From Qubit to Topological Fault-Tolerance https://doi.org/10.1007/978-981-287-996-7
+2017 Measurement-Based Quantum Computation and Symmetry-Protected Topological Order None
+exactff https://api.openalex.org/works?search=%22frustration-free%22+%22string-net%22+parent+Hamiltonian+%22two-body%22&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429
+ffgap https://api.openalex.org/works?search=history+state+Hamiltonian+quantum+computing+circuit+clocks+spectral+gap+frustration+free+2-local&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429
+tetra https://api.openalex.org/works?search=%22A4%22+%22quantum+double%22+finite+group+tetrahedral+lattice+nonabelian+spin+quantum+liquids&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429
+relation https://api.openalex.org/works?search=Fibonacci+fusion+category+F+matrix+rigidity+Galois+symmetry+microscopic+Hamiltonian&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429
+clockcomp https://api.openalex.org/works?search=hard+core+model+Glauber+dynamics+spectral+gap+block+dynamics+canonical+paths&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429
+prior https://api.openalex.org/works?search=two-local+topological+order+quantum+simulation+two-body+interactions+qudits+non-perturbative&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+unresolved curl: (22) The requested URL returned error: 429

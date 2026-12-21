@@ -1,0 +1,11 @@
+LOOKUP inspire find abstract "frustration-free" and abstract "simulation"
+# 0 records
+LOOKUP inspire find abstract "two-body" and abstract "gadget"
+# 0 records
+LOOKUP inspire find abstract "string-net" and abstract "multiplicity"
+# 0 records
+LOOKUP inspire find title "string-net" and abstract "Hamiltonian"
+# 0 records
+{"job": ["../tools/lit.py", "inspire", "find title \"string-net\" and abstract \"Hamiltonian\"", "--max", "50"], "seconds": 4.9652735000126995, "max_rss": 36175872, "platform": "darwin"}
+        5.00 real         0.09 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,6 @@
+Once-punctured torus, theta labels [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0), (1, 1, 1)] and quadrilateral fusion count 5
+A43+A46 resistance 39456 two faces 1/19728 one face 1/39456 lower 1/2971184 ratio 185699/2466
+A60 resistance 9486 two faces 1/4743 one face 1/9486 lower 1/69335 ratio 69335/9486
+stability A43+A46 normalized column 520/873 raw influence 520/729
+stability (3, 3, 2, 1) normalized column 133/197 raw influence 133/162
+stability A53_fast normalized column 151/200 raw influence 151/162

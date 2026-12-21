@@ -1,0 +1,21 @@
+LOOKUP abs 0704.0208
+# 1 records
+arXiv:0704.0208v2 | 2007 | Some non-braided fusion categories of rank 3
+    We classify all fusion categories for a given set of fusion rules with three simple object types. If a conjecture of Ostrik is true, our classification completes the classification of fusion categories with three simple object types. To facilitate the discussion we describe a convenient, concrete and useful variation of graphical calculus for fusion categories, discuss pivotality and sphericity in this framework, and give a short and elementary re-proof of the fact that the quadruple dual functor is naturally isomorphic to the identity.
+LOOKUP abs 0907.2204
+# 1 records
+arXiv:0907.2204v1 | 2009 | On symmetrization of 6j-symbols and Levin-Wen Hamiltonian
+    It is known that every ribbon category with unimodality allows symmetrized $6j$-symbols with full tetrahedral symmetries while a spherical category does not in general. We give an explicit counterexample for this, namely the category $\mathcal{E}$. We define the mirror conjugate symmetry of $6j$-symbols instead and show that $6j$-symbols of any unitary spherical category can be normalized to have this property. As an application, we discuss an exactly soluble model on a honeycomb lattice. We prove that the Levin-Wen Hamiltonian is exactly soluble and hermitian on a unitary spherical category.
+LOOKUP abs 0907.2203
+# 1 records
+arXiv:0907.2203v1 | 2009 | Optimal investment on finite horizon with random discrete order flow in illiquid markets
+    We study the problem of optimal portfolio selection in an illiquid market with discrete order flow. In this market, bids and offers are not available at any time but trading occurs more frequently near a terminal horizon. The investor can observe and trade the risky asset only at exogenous random times corresponding to the order flow given by an inhomogenous Poisson process. By using a direct dynamic programming approach, we first derive and solve the fixed point dynamic programming equation satisfied by the value function, and then perform a verification argument which provides the existence and characterization of optimal trading strategies. We prove the convergence of the optimal performance, when the deterministic intensity of the order flow approaches infinity at any time, to the optimal expected utility for an investor trading continuously in a perfectly liquid market model with no-short sale constraints.
+LOOKUP arxiv all:"fusion categories" AND au:Hong AND (au:Hagge OR au:Rowell)
+# 4 records
+arXiv:0704.0208v2 | 2007 | Some non-braided fusion categories of rank 3
+arXiv:1105.5048v1 | 2011 | Generalized and quasi-localizations of braid group representations
+arXiv:1303.4748v1 | 2013 | Classification of integral modular categories of Frobenius-Perron dimension pq^4 and p^2q^2
+arXiv:0710.5761v3 | 2007 | On exotic modular tensor categories
+{"job": ["../tools/lit.py", "arxiv", "all:\"fusion categories\" AND au:Hong AND (au:Hagge OR au:Rowell)", "--max", "100"], "seconds": 12.67030270799296, "max_rss": 36913152, "platform": "darwin"}
+       12.69 real         0.05 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

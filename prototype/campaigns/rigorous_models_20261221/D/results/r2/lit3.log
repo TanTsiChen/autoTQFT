@@ -1,0 +1,90 @@
+LOOKUP cites 2401.02368
+# Semantic Scholar: 7 citing records
+# INSPIRE recid 2743337: 9 citing records, 3 not in S2
+# 10 records
+arXiv:2612.20269 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:2609.15926 | 2026 | Achieving perfect completeness for one- and two-message quantum proof systems
+arXiv:2608.29333 | 2026 | Zero-Energy Problems for Supersymmetric Hamiltonians on a Chain Are $\mathrm{QMA}_1$-Complete
+arXiv:2510.06522 | 2025 | On the Pure Quantum Polynomial Hierarchy and Quantified Hamiltonian Complexity
+arXiv:2506.15551 | 2025 | ${\sf QMA}={\sf QMA}_1$ with an infinite counter
+arXiv:2412.19623 | 2024 | An unholy trinity: TFNP, polynomial systems, and the quantum satisfiability problem
+arXiv:2411.02681 | 2024 | Towards a universal gateset for QMA1
+arXiv:2612.00956 | 2026 | The Fermionic Cohomology Problem Is $\mathrm{QMA}_1$-Complete on a Line
+inspire:2967968 | 2025 | Quantum Complexity of Physically Inspired Problems and Computational Resources
+inspire:3229708 | 2026 | Quantum Proof Systems: Perfect Completeness and Unentanglement
+LOOKUP cites 1712.07395
+# Semantic Scholar: 36 citing records
+# INSPIRE recid 3042779: 40 citing records, 14 not in S2
+# 50 records
+arXiv:2611.09563 | 2026 | BQP-Complete Susceptibilities Observable at Ballistic Times in Local Quantum Dynamics
+arXiv:2610.15199 | 2026 | The R\'enyi area law conjecture is false below $\alpha=1$ in high dimensions
+arXiv:2610.14081 | 2026 | Prelocality No-Go Theorems and Exactly Solvable Relational History Hamiltonians
+arXiv:2607.16857 | 2026 | Universal Parent Hamiltonians for Adiabatic Warm Starts
+10.1145/3769108 | 2025 | Hamiltonian Complexity in the Thermodynamic Limit
+arXiv:2509.01633 | 2025 | Sampling Continuous Quantum Dynamics from a Single Static State
+arXiv:2411.02681 | 2024 | Towards a universal gateset for QMA1
+arXiv:2310.18010 | 2023 | Guest Column: The 7 faces of quantum NP
+arXiv:2309.15194 | 2023 | Discrete-time quantum walks on Cayley graphs of Dihedral groups using generalized Grover coins
+arXiv:2309.09331 | 2023 | Efficiency of Feynman's quantum computer
+arXiv:2206.09241 | 2022 | An empirical study of quantum dynamics as a ground state problem with neural quantum states
+arXiv:2204.05625 | 2022 | Limit theorems and localization of three-state quantum walks on a line defined by generalized Grover coins
+arXiv:2204.03454 | 2022 | Variational dynamics as a ground-state problem on a quantum computer
+arXiv:2105.13350 | 2021 | The Complexity of Approximating Critical Points of Quantum Phase Transitions
+arXiv:2105.02304 | 2021 | Noncausal Page-Wootters circuits
+arXiv:2011.02044 | 2020 | Circuit lower bounds for low-energy states of quantum code Hamiltonians
+71b99daa40fc5734d0abaa1cfde1482f834e851b | 2020 | Circuit lower bounds for quantum code Hamiltonians and an almost linear NLTS theorem
+arXiv:2007.11582 | 2020 | The importance of the spectral gap in estimating ground-state energies
+arXiv:2001.06305 | 2020 | How fast do quantum walks mix?
+arXiv:1912.06608 | 2019 | Quantum advantage from energy measurements of many-body quantum systems
+10.1007/s00023-019-00871-7 | 2019 | Perturbation Gadgets: Arbitrary Energy Scales from a Single Strong Interaction
+arXiv:1910.01631 | 2019 | Uncomputability of phase diagrams
+arXiv:1910.01481 | 2019 | Detailed Analysis of Circuit-to-Hamiltonian Mappings
+arXiv:1909.04929 | 2019 | Parallel in time dynamics with quantum annealers
+arXiv:1906.05233 | 2019 | Simulating quantum circuits by adiabatic computation: Improved spectral gap bounds
+arXiv:1812.00454 | 2018 | Hamiltonian quantum computing with superconducting qubits
+arXiv:1811.00277 | 2018 | Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:1810.00865 | 2018 | Perturbation Gadgets: Arbitrary Energy Scales from a Single Strong Interaction
+arXiv:1807.00804 | 2018 | Classifying Data with Local Hamiltonians
+arXiv:1802.07419 | 2018 | Approximate Low-Weight Check Codes and Circuit Lower Bounds for Noisy Ground States
+arXiv:1709.00735 | 2017 | Quantum path computing: computing architecture with propagation paths in multiple plane diffraction of classical sources of fermion and boson particles
+arXiv:1609.08571 | 2016 | Analysis and limitations of modified circuit-to-Hamiltonian constructions
+arXiv:1606.05626 | 2016 | The Complexity of Simulating Local Measurements on Quantum Systems
+10.48550/arXiv.1606.05626 | 2016 | The complexity of estimating local physical quantities
+9e755be15d3693d70940553775312ad4dcb235de | 2022 | Lower bounds on the complexity of quantum proofs
+53fa54d57305ce7f1e5e7b224e574825fd9aaab5 | 2021 | Page-Wootters formulation of indefinite causal order
+arXiv:2610.31775 | 2026 | The Entire Quantum Computer on a Classical Leash
+arXiv:2107.06201 | 2021 | Hamiltonian Complexity in the Thermodynamic Limit
+arXiv:2608.05748 | 2026 | Finite Quantum Histories: Holonomy Spectra, Minimal Clocks, and Exact Clock-Change Covariance
+inspire:2175808 | 2021 | Agents in superposition
+inspire:2874028 | 2024 | Pragmatic Obfuscation of Factoring in Hamiltonian Simulation and Ground State Estimation
+inspire:2832283 | 2022 | Lower bounds on the complexity of quantum proofs
+inspire:2968524 | 2022 | Symbiosis between quantum physics and machine learning: Applications in data science, many-body physics and quantum computation
+inspire:3099738 | 2025 | Circuit Lower Bounds for Low-Energy States of Quantum Code Hamiltonians
+arXiv:2607.06752 | 2026 | Feynman's clock and hierarchy-informed sampling for quantum error mitigation
+inspire:2768080 | 2022 | Symbiosis between quantum physics and machine learning: Applications in data science, many-body physics and quantum computation
+arXiv:2409.06479 | 2024 | Relational dynamics with periodic clocks
+arXiv:2612.25138 | 2026 | Classical Verification of Quantum Computation without Structure
+inspire:2640800 | 2022 | Hamiltonian Complexity in Many-Body Quantum Physics.
+inspire:3229708 | 2026 | Quantum Proof Systems: Perfect Completeness and Unentanglement
+LOOKUP cites 0901.1333
+# Semantic Scholar: 12 citing records
+# INSPIRE recid 2701858: 8 citing records, 3 not in S2
+# 15 records
+62dcf0a5f6673596fbf6ac221e7c14fe6cbf1e5b | 2018 | Quantum simulation with periodically driven superconducting circuits
+arXiv:1608.04565 | 2016 | Superconducting quantum simulator for topological order and the toric code
+arXiv:1408.5881 | 2014 | Perturbative gadgets without strong interactions
+2af9d0602304c00447064bf2ca0566334f42f242 | 2014 | Many-body models for topological quantum information
+arXiv:1407.8203 | 2014 | Renormalization group constructions of topological quantum liquids and beyond
+arXiv:1105.0675 | 2011 | Schrieffer-Wolff transformation for quantum many-body systems
+arXiv:1011.3529 | 2010 | Logical-operator tradeoff for local quantum codes
+arXiv:1011.1942 | 2010 | Toric codes and quantum doubles from two-body Hamiltonians
+arXiv:1001.0344 | 2010 | Topological quantum order: Stability under local perturbations
+10.17169/REFUBIUM-27277 | 2020 | A tensor network approach to non-chiral topological order
+635988a1e7918a0b2df2382ab93477dfbea02163 | 2016 | Combinatorial algorithms for perturbation theory and application on quantum computing
+7a022a3bcf140043739c0584aa1c2a68aebb5ab6 | None | Institute for Quantum Information Quantum Algorithms and Quantum Complexity
+arXiv:0909.5200 | 2009 | Tradeoffs for Reliable Quantum Information Storage in 2D Systems
+arXiv:0902.0168 | 2009 | Ashkin-Teller universality in a quantum double model of Ising anyons
+inspire:2174150 | 2018 | Quantum simulation with periodically driven superconducting circuits
+{"job": ["../tools/lit.py", "cites", "0901.1333", "--max", "100"], "seconds": 10.028605207975488, "max_rss": 39682048, "platform": "darwin"}
+       10.05 real         0.07 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

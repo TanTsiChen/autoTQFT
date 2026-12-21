@@ -1,0 +1,4 @@
+admissible two-face configurations: 7985
+A23 eq. (3): {'X1 herm': '5.55e-17', 'X2 herm': '5.55e-17', 'X1^2-1-X1': '3.33e-16', 'X2^2-1-X2': '3.33e-16', '[X1,X2]': '1.11e-16'}
+adverse F(theta=0.7): {'X1 herm': '4.13e-01', 'X2 herm': '4.13e-01', 'X1^2-1-X1': '5.13e-01', 'X2^2-1-X2': '5.13e-01', '[X1,X2]': '4.72e-01'}
+PASS

@@ -1,0 +1,6 @@
+read and checked all 324 projectors, including nine correct readouts
+all 253 wall projectors match the specification, six irrational projectors on five pairs
+31 independent 32-column eliminations, 992 invertible pivots, 62 unitary arms
+all 31 decoded gates agree including each matched phase pair
+error forms checked for 27 ordinary forks and four identical special forks
+determinants after subtracting the two rates {'11/64': 1, '3/640': 2, '3/16': 2, '13/640': 4}

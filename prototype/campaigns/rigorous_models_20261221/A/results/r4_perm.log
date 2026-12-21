@@ -1,0 +1,6 @@
+F leg 0 two lists of 112 spectator rows, disjoint
+F leg 1 two lists of 112 spectator rows, disjoint
+F leg 2 two lists of 112 spectator rows, disjoint
+F leg 3 two lists of 112 spectator rows, disjoint
+8-step witness ((2, (1, 2, 0, 3)), (1, (0, 3, 2, 1)), (3, (0, 3, 1, 2))) F on leg 0 ((2, (0, 2, 1, 3)), (0, (3, 1, 2, 0)), (1, (2, 0, 3, 1)), (3, (0, 2, 3, 1)))
+11 scalar cases and the untouched all-one F sector passed

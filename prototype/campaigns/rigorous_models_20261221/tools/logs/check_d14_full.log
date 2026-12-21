@@ -1,0 +1,47 @@
+contacts: 286 controlled transitions, tests at [5, 25, 450] (19), issues: none
+first corner: max |K U25^† M U25 K - K(1-Q0)| = 0.00e+00
+frames: 0 controls not diagonal in the inferred frame; max dropped round-off 5.7e-15; represented-gate nonzeros 3676
+[1/1] worst |Pi R Pi - P_net| = 1.51e-15; P_net projector 2.43e-16; rank != Hom: 0; ranks {37: 1}; 1s; rss 0.53 GB
+  full-clean chunk 1/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 2/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 3/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 4/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 5/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 6/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 7/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 8/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 9/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 10/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 11/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 12/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 13/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 14/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 15/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 16/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 17/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 18/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 19/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 20/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 21/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 22/23: leak 0.0e+00 q5 0.0e+00
+  full-clean chunk 23/23: leak 0.0e+00 q5 0.0e+00
+full clean (nonInv [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]): dirty leakage of R K 0.00e+00; Q5 violation 0.00e+00; support 1637928
+done 38s
+       37.73 real        30.66 user         6.92 sys
+           838238208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               53193  page reclaims
+                  22  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                9767  involuntary context switches
+        513202838557  instructions retired
+        149619936022  cycles elapsed
+           165463144  peak memory footprint

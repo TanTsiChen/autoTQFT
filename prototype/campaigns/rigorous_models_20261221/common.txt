@@ -1,0 +1,115 @@
+PROGRAM. "Kitaev-grade models for complicated anyon theories", started 2026-12-21. Three threads (A, B, C) run independently; a main workflow re-checks every claim you make with independent code.
+
+GOAL. Find physical microscopic models that are as rigorous as Kitaev's honeycomb model but realize MORE COMPLICATED anyon theories. A Kitaev-grade model meets all three bars below.
+
+(P) PHYSICAL
+- Tensor-product Hilbert space with local dimension at most 4 per site: spin-1/2, spin-1, spin-3/2, a qutrit/ququart, or fermions with at most 2 orbitals.
+- Translation invariant with a small unit cell.
+- Two-body interactions. Three-body terms are allowed only if they are natural, like Kitaev's field-induced term or a blockade/Hund projector.
+- A few O(1) coupling constants. Irrational coefficients are not fine-tuned unless a symmetry forces them.
+- Preferably a named platform: Kitaev materials, Rydberg blockade arrays, trapped-ion qudits, superconducting circuits, or cold-atom spin–orbital systems.
+- Generic perturbative gadgets with unphysical scale hierarchies do not count. Elegance matters: low perturbative order, few scales, and a natural constraint.
+
+(R) RIGOROUS. The model must reach one of these levels:
+- R0: an exact solution, as in Kitaev's case. Extensive conserved quantities reduce the model to a solvable problem, and the anyon theory is derived exactly.
+- R1: controlled perturbation theory in a rigorous framework.
+  - Use degenerate perturbation theory or Schrieffer–Wolff to a finite order K.
+  - Compute the effective Hamiltonian EXACTLY (symbolically) on the smallest relevant clusters.
+  - Obtain stability of the topological order from a stated theorem, with every hypothesis checked or listed. Candidate theorems: Bravyi–Hastings–Michalakis 2010; Michalakis–Zwolak 2013 (frustration-free); Bravyi–DiVincenzo–Loss 2011 (local Schrieffer–Wolff); Kitaev 2006, Appendix.
+- R2: controlled, except for ONE explicitly identified unproved step.
+- Heuristics do not count.
+- NO NUMERICS: do not run ED, DMRG, Monte Carlo or variational numerics. The user does not want numerical evidence from this program. Exact checks are encouraged: symbolic or exact-arithmetic algebra on finite clusters, and exact verification of the emergent category data.
+
+(C) COMPLICATED CATEGORY: beyond the abelian theories and Kitaev's sixteenfold way.
+- L1: non-abelian and weakly integral. Examples: D(G) for nonabelian G, twisted doubles, Tambara–Yamagami doubles, metaplectic SO(N)_2, permutation-genon theories C^{⊠n}/S_n, and theories with fusion multiplicity > 1.
+- L2: NOT weakly integral, i.e. FPdim not an integer. Examples: Fibonacci, SU(2)_k with k ≥ 3, SO(3)_k, Z_k parafermion/Read–Rezayi, (G2)_1, (F4)_1, and the Fibonacci string-net Z(Fib).
+- L3: L2 plus fusion multiplicity or rank ≥ 10. Examples: SU(3)_k, larger near-group centers.
+- L4: exotic, beyond groups and quantum groups. Examples: the Haagerup H3 string-net and its center Z(H3), Izumi near-groups.
+- Already known: Kitaev covers L0 (toric code, Ising, the sixteenfold way). L1 is partly known: Brell–Flammia–Bartlett–Doherty 2011 build two-body quantum doubles D(G) perturbatively. The PRIZE is L2 or higher at R0 or R1 with (P).
+
+STRUCTURAL HYPOTHESIS: the "integrality barrier". Sharpen, prove or break it; do not assume it.
+- Kitaev-type exact solvability (free fermions or Majoranas in a static Z2 or finite-group gauge field) produces SO(ν)_1 ⊠ pointed data.
+- Exact gauging of finite groups, anyon condensation (local modules), Deligne products and subcategories all preserve weak integrality (Etingof–Nikshych–Ostrik).
+- So "free particles + static gauge + exact gauging" constructions probably cannot reach L2.
+- Escapes need either a solvability mechanism that is not free-particle, or perturbation theory whose effective amplitudes are irrational for structural reasons. Candidate structures: interacting integrability; Temperley–Lieb/Hecke/BMW algebra structure; quantum-group symmetry at roots of unity; constrained Hilbert spaces. For the last, note that a Rydberg-blockade chain has the Fibonacci-anyon fusion space: blockade configurations grow like φ^L, and the golden chain lives there.
+
+TOOLBOX. These are examples, not a menu:
+- degenerate perturbation theory from a constrained manifold (Kitaev's toric-code limit, ring exchange, dimer/ice, blockade);
+- on-site Hund-type constraints that enforce branching/fusion rules energetically;
+- parton/Majorana/parafermion representations with static gauge fields;
+- Γ-matrix and spin–orbital SU(4)/SO(N) models;
+- exact lattice dualities and gauging: Kramers–Wannier, non-invertible gauging, layered gauging (arXiv:2604.27363);
+- coupled layers with interlayer condensation;
+- quantum-group-symmetric chains (Pasquier–Saleur U_q(sl2) XXZ at roots of unity) arranged in 2D;
+- Temperley–Lieb / Jones–Wenzl projector Hamiltonians;
+- frustration-free parent Hamiltonians.
+
+PACKAGE. The autoTQFT package is a frozen, read-only checkout at
+  <frozen read-only checkout of main at 07aa35e2a>
+Never modify it. Run every computation from your own directory with:
+  . ../theory.env && "$AUTOTQFT_PYTHON" -B scripts/your_script.py
+That interpreter has sympy 1.14 and python-flint 0.9.
+
+Tools worth using:
+- Exact verifier for complete N/F/R data:
+    from autotqft.verification import category; r = category.verify(raw_json_bytes, braided=True or False)
+  The result has r.outcome (PROVED / DISPROVED / UNRESOLVED / INPUT_INVALID) and r.checks. For the input format, read docs/design/category-proposal-input.md and prototype/fixtures/mult_control_a4.spec.json in the checkout. That fixture, Rep(A4) with multiplicity 2, is PROVED in about 35 s at 1.6 GB.
+- autotqft.backends.operator_algebra: finite tensor-operator expansion, exact relation checks and exact linear solving, without building the many-body matrix. Useful for exact perturbative effective Hamiltonians.
+- Drinfeld centre (verification/centre.py), category properties such as unitarity and ribbon structure (verification/properties.py), and braid capability (verification/braid_capability.py).
+Use these when an emergent category must be identified exactly, for example to verify the F/R data you claim emerges.
+
+RESOURCES. These are hard rules: the machine is the user's 24 GB desktop, and it must stay responsive.
+- Run one heavy computation at a time.
+- Each job may use at most 1.5 GB RAM and 15 minutes of wall time. Measure with /usr/bin/time -l.
+- Thread counts are capped at 2 in theory.env; never raise them, and never use more than 2 cores.
+- No background daemons, no downloads over 200 MB, and keep your directory under 2 GB.
+- If a job would exceed these limits, shrink the problem or record the step as resource-unresolved.
+- A guard may pause (SIGSTOP) a job when memory is low. Treat a stalled job as resource-unresolved, not as a mathematical result.
+
+METHOD: card drawing.
+- Each card is a GUESS (model + mechanism + target category), then the smallest instance, then ONE exact test, then a verdict.
+- The exact test can be a symbolic effective Hamiltonian on the smallest cluster, an algebra relation check, exact verification of emergent data, or a proof.
+- Verdicts: DEAD (give the reason), KNOWN (give a citation), or ALIVE.
+- Draw at least 12 cards. Then deepen the 1–2 best ALIVE cards into a full model with a derivation or proof.
+
+LITERATURE.
+- Every ALIVE card needs a novelty check, and you must state how thorough it was. You have network access; the arXiv API works:
+    curl -s 'http://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:two-body&max_results=50'
+- Starting references:
+  - Kitaev 2006 (Annals 321, 2)
+  - Brell–Flammia–Bartlett–Doherty, NJP 13, 053039 (2011)
+  - Bravyi–Hastings–Michalakis 2010
+  - Bravyi–DiVincenzo–Loss 2011
+  - Levin–Wen 2005
+  - Fidkowski–Freedman–Nayak–Walker–Wang 2006, "From string nets to nonabelions"
+  - Fendley 2008, "Topological order from quantum loops and nets"
+  - Barkeshli–Jiang–Thomale–Qi, slave genons (arXiv:1405.1780)
+  - Yao–Kivelson 2007; Yao–Lee 2011; Yao–Zhang–Kivelson 2009; Wu–Arovas–Hung 2009; Chua–Yao–Fiete 2011
+  - Mong et al. 2014 (Fibonacci from Z3 parafermions)
+  - Feiguin et al. 2007 (golden chain)
+  - Lu–Wang–Vishwanath arXiv:2608.05294 (self-dual S3 lattice model)
+  - Liu arXiv:2604.27363 (layered gauging)
+  - Mäurer–Thiel–Vercleyen arXiv:2601.20012 (complete Z(H3) F/R data)
+  - Riesen arXiv:2610.13933 (Haagerup VOA at c=8 inside V_{E6⊕A2})
+
+DELIVERABLES. Write these in your directory, and update final_message.md early and often so an interruption loses nothing.
+- CARDS.md: every card with its verdict and a pointer to the exact data or derivation.
+- MODEL.md (or MODEL.tex): the best 1–2 models. For each give:
+  - the Hamiltonian, Hilbert space and platform;
+  - the mechanism;
+  - the derivation: exact effective Hamiltonian, perturbative order, energy scales;
+  - the rigor level, with every hypothesis;
+  - the emergent category and how it was identified exactly;
+  - what is proved and what is assumed;
+  - the novelty check;
+  - the smallest open step;
+  - non-claims.
+- scripts/ and results/.
+- final_message.md, under 4,000 characters: one line per card, then the best model, its rigor level and category level, and its weakest step.
+
+HONESTY.
+- A failed construction is unresolved, not a no-go, unless you prove a no-go theorem with explicit hypotheses.
+- Keep fusion-ring-level, modular-data-level and category-level identifications distinct.
+- A perturbative "it should work" is R2 at best.
+- Never call something new without a literature check.
+- If nothing reaches the bar, say so plainly; that is an acceptable result.

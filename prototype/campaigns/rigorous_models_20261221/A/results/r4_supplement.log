@@ -1,0 +1,19 @@
+ml https://arxiv.org/pdf/1410.5487
+Quantum error suppression with commuting Hamiltonians: Two-local is too local
+sup_ffpair https://export.arxiv.org/api/query?search_query=all:%22two-local%22+AND+all:%22frustration-free%22+AND+all:clock&max_results=50
+total 0 retrieved 0
+sup_ffnet https://export.arxiv.org/api/query?search_query=all:%22Fibonacci%22+AND+all:%22parent+Hamiltonian%22+AND+all:%22spin+liquid%22&max_results=50
+total 2 retrieved 2
+http://arxiv.org/abs/2604.11074v2 Parent Hamiltonian construction of generalized Calogero-Sutherland models
+http://arxiv.org/abs/2501.09567v3 Bridging conformal field theory and parton approaches to SU(n)_k chiral spin liquids
+sup_parent https://export.arxiv.org/api/query?search_query=all:%22string+nets%22+AND+all:%22parent+Hamiltonians%22&max_results=50
+total 2 retrieved 2
+http://arxiv.org/abs/1407.4829v2 Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+http://arxiv.org/abs/1902.11241v1 Galois conjugated tensor fusion categories and non-unitary CFT
+sup_quditgap https://export.arxiv.org/api/query?search_query=all:%22quantum+double%22+AND+all:%22two-body%22+AND+all:%22spectral+gap%22&max_results=50
+total 1 retrieved 1
+http://arxiv.org/abs/2609.39475v1 Excitation gap of a blockade structure with $\mathbb{Z}_2$ topological order
+sup_real https://export.arxiv.org/api/query?search_query=all:%22doubled+Fibonacci%22+AND+all:%22frustration+free%22&max_results=50
+total 0 retrieved 0
+sup_wallgate https://export.arxiv.org/api/query?search_query=all:%22domain+wall+clock%22+AND+all:%22quantum+computation%22&max_results=50
+total 0 retrieved 0

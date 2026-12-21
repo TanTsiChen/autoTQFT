@@ -1,0 +1,33 @@
+QUERY title "string-net" and (title fluxon or title excitations or title degeneracies or title spectrum)
+total 3
+2309.00343 Topological and nontopological degeneracies in generalized string-net models
+2305.14068 Enriched string-net models and their excitations
+1410.4051 Russian doll spectrum in a non-Abelian string-net ladder
+QUERY abstract "near-group" and (abstract "lattice" or abstract "quantum group" or abstract "Hamiltonian")
+total 0
+QUERY abstract "two-body" and (abstract "string-net" or abstract "Levin-Wen" or abstract "topological order")
+total 0
+QUERY title "history state" or title "Feynman-Kitaev" or title "circuit-to-Hamiltonian"
+total 12
+2309.16475 Circuit-to-Hamiltonian from Tensor Networks and Fault Tolerance
+1609.08571 Analysis and limitations of modified circuit-to-Hamiltonian constructions
+1910.01481 Detailed Analysis of Circuit-to-Hamiltonian Mappings
+1311.6101 Space-Time Circuit-to-Hamiltonian Construction and Its Applications
+2602.14379 Fine-Grained Complexity for Quantum Problems from Size-Preserving Circuit-To-Hamiltonian Constructions
+1409.7745 Universal adiabatic quantum computation via the space-time circuit-to-Hamiltonian construction
+1806.01472 History state formalism for Dirac’s theory
+1712.07395 The Feynman-Kitaev computer's clock: bias, gaps, idling and pulse tuning
+1810.06528 History-state Hamiltonians are critical
+1910.04004 History state formalism for scalar particles
+2611.23784 Subsystem evolution in the history state formalism
+2603.12132 History state formalism for time series with application to finance
+QUERY abstract "string-net" and (abstract multiplicity or abstract qudit or abstract "two-local" or abstract gadgets)
+total 0
+QUERY title "near-group" or title "near group" or abstract "Izumi-Xu"
+total 3
+1208.1500 Near-group fusion categories and their doubles
+2508.14970 Spurion Analysis for Non-Invertible Selection Rules from Near-Group Fusions
+10.1016/j.nuclphysb.2024.116525 Detecting algebra objects from NIM-reps in pointed, near-group and quantum group-like fusion categories
+{"job": ["scripts/inspire_r3.py", "0", "1", "2", "3", "4", "5"], "seconds": 11.480899583024438, "max_rss": 34766848, "platform": "darwin"}
+       11.50 real         0.05 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

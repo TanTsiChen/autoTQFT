@@ -1,0 +1,21 @@
+[25] {'herm': np.float64(6.938893903907228e-18), 'idem': np.float64(6.938893903907228e-17), 'comm': np.float64(3.469446951953614e-18), 'commX': np.float64(1.942890293094024e-16)} configs 138357 skipped 4 empty 0 view mismatches 0; 471s
+[50] {'herm': np.float64(6.938893903907228e-18), 'idem': np.float64(2.636779683484747e-16), 'comm': np.float64(3.469446951953614e-18), 'commX': np.float64(1.942890293094024e-16)} configs 265482 skipped 8 empty 0 view mismatches 0; 1051s
+done: tested 71 words (398655 configurations), skipped 29 above 40000, empty 0; view mismatches 0; {'herm': np.float64(6.938893903907228e-18), 'idem': np.float64(2.636779683484747e-16), 'comm': np.float64(3.469446951953614e-18), 'commX': np.float64(1.942890293094024e-16)}; 1623s
+     1623.60 real      1470.24 user       142.33 sys
+          9198157824  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            85397686  page reclaims
+                  13  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+              737414  involuntary context switches
+      28981013514331  instructions retired
+       6424987035617  cycles elapsed
+          8216617504  peak memory footprint

@@ -1,0 +1,7 @@
+unitary and complete: 1431 four-frame covariance: 115911
+open slides (pentagon, including zero extensions): 46494
+one-sided loop closure with tail: 216
+adjacent arbitrary strings: inputs 28188 output comparisons 1605015
+{"job": ["scripts/identity.py"], "seconds": 37.592213416006416, "max_rss": 27295744, "platform": "darwin"}
+       37.66 real        36.88 user         0.35 sys
+time: sysctl kern.clockrate: Operation not permitted

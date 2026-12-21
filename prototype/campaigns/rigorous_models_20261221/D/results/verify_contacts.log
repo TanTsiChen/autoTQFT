@@ -1,0 +1,4 @@
+undressed all contacts: {'failure': 19, 'control': 286, 'target': 286, 'outside Gaussian rationals': 99} distinct matrices 229
+{"job": ["scripts/verify_contacts.py"], "seconds": 3.9991658329963684, "max_rss": 82984960, "platform": "darwin"}
+        4.28 real         4.16 user         0.04 sys
+time: sysctl kern.clockrate: Operation not permitted

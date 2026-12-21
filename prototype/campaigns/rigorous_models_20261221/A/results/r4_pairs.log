@@ -1,0 +1,4 @@
+A70 positive squared norms Counter({'2': 208, '1': 152, '10/9': 4}) nonrational factors [['s5', 'b0'], ['s13', 'b1'], ['s21', 'b2'], ['s29', 'b3'], ['s35', 'b5'], ['s35', 'b5']]
+real positive factors 364 distinct supports 221
+A64 all 281 legal positions, 280 comparison edges, 68 redundant flag edges and eight boundary masks passed
+legal columns, legal entries, invalid nonzero columns 322 1836 1221

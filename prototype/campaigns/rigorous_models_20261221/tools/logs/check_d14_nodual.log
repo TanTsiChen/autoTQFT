@@ -1,0 +1,23 @@
+contacts: 286 controlled transitions, tests at [5, 25, 450] (19), issues: none
+first corner: max |K U25^† M U25 K - K(1-Q0)| = 1.00e+00
+frames: 0 controls not diagonal in the inferred frame; max dropped round-off 5.7e-15; represented-gate nonzeros 3676
+[40/40] worst |Pi R Pi - P_net| = 9.25e-02; P_net projector 2.50e-16; rank != Hom: 0; ranks {36: 27, 37: 13}; 44s; rss 0.85 GB
+done 44s
+       44.22 real        37.09 user         7.25 sys
+           929562624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               83481  page reclaims
+                  10  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               15390  involuntary context switches
+        729975278876  instructions retired
+        176198584990  cycles elapsed
+           160515224  peak memory footprint

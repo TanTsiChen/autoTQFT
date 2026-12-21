@@ -1,0 +1,13 @@
+LOOKUP arxiv all:"topological order" AND (all:"non-perturbative gadget" OR all:"two-local Hamiltonian" OR all:"2-local Hamiltonian")
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+# 1 records
+LOOKUP arxiv all:"string-net" AND (all:"parent Hamiltonian" OR all:"perturbative gadget")
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+arXiv:2511.13821v2 | 2025 | Skeleton of isometric Tensor Network States for Abelian String-Net Models
+arXiv:1902.11241v1 | 2019 | Galois conjugated tensor fusion categories and non-unitary CFT
+# 3 records
+LOOKUP arxiv all:"clock Hamiltonian" AND (all:"pulse" OR all:"domain wall")
+# 0 records
+{"job": ["scripts/search.py", "8"], "seconds": 7.98592737497529, "max_rss": 36093952, "platform": "darwin"}
+        8.04 real         0.10 user         0.04 sys
+time: sysctl kern.clockrate: Operation not permitted

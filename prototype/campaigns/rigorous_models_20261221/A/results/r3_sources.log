@@ -1,0 +1,63 @@
+lto stability quantum spin systems lattice models local topological order gap perturbations
+2010 Topological quantum order: Stability under local perturbations https://doi.org/10.1063/1.3490195
+2021 Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States https://doi.org/10.1007/s00023-021-01086-5
+2005 Z 2 Topological Order and the Quantum Spin Hall Effect https://doi.org/10.1103/physrevlett.95.146802
+2011 A Short Proof of Stability of Topological Order under Local Perturbations https://doi.org/10.1007/s00220-011-1346-2
+2024 Stability of the bulk gap for frustration-free topologically ordered quantum lattice systems https://doi.org/10.1007/s11005-023-01767-8
+2026 Local Topological Quantum Order and Spectral Gap Stability for the AKLT Models on the Hexagonal and Lieb Lattices https://doi.org/10.1007/s00220-026-05752-9
+2013 Exotic topological order in fractal spin liquids https://doi.org/10.1103/physrevb.88.125122
+penalty Hamiltonian constraints one hot encoding domain wall sparsity penalty interactions
+2019 Domain wall encoding of discrete variables for quantum annealing and QAOA https://doi.org/10.1088/2058-9565/ab33c2
+2026 A Constraint Algebra for Physics: Second-Order Derivation Through a Generalized Hamiltonian https://doi.org/10.5281/zenodo.19614787
+2026 Imposing Constraints on Driver Hamiltonians and Mixing Operators: From Theory to Practical Implementation https://doi.org/10.1145/3821414
+2026 Sparse QUBO Formulation for Efficient Embedding via Network-Based Decomposition of Equality and Inequality Constraints https://doi.org/10.48550/arxiv.2601.18108
+2024 Quantum optimization with linear Ising penalty functions for customer data science https://doi.org/10.1103/physrevresearch.6.043241
+2026 Qubit-efficient and gate-efficient encodings of graph partitioning problems for quantum optimization https://doi.org/10.48550/arxiv.2604.21123
+2023 Encoding-independent optimization problem formulation for quantum computing https://doi.org/10.3389/frqst.2023.1229471
+charge Hamiltonian clock single excitation penalty Feynman Kitaev nearest neighbor hopping history state
+2019 Hamiltonian quantum computing with superconducting qubits https://doi.org/10.1088/2058-9565/ab18dd
+2026 Representing Control in the World: Retained History, Physical Sources and Renewal in Q-RAIF https://doi.org/10.5281/zenodo.18528934
+2018 Adiabatic quantum computation https://doi.org/10.1103/revmodphys.90.015002
+2021 Quantum advantage from energy measurements of many-body quantum systems https://doi.org/10.22331/q-2021-06-02-465
+2012 Quantum memory https://doi.org/10.5282/edoc.14703
+2026 The Rényi area law conjecture is false below $α=1$ in high dimensions https://doi.org/10.48550/arxiv.2610.15199
+2008 Entanglement Theory and the Quantum Simulation of Many-Body Physics https://doi.org/10.48550/arxiv.0810.0026
+number quantum Hamiltonian totally real number field rational ground state wave function Galois
+2012 Galois conjugates of topological phases https://doi.org/10.1103/physrevb.85.045414
+2026 From Spectral Curves to Variational Equations: Geometry and Differential Galois Theory of KdV Cnoidal Waves https://doi.org/10.48550/arxiv.2608.25227
+2001 K-theory in quantum field theory https://doi.org/10.4310/cdm.2001.v2001.n1.a2
+2020 Fractional Quantum Hall Effects: New Developments https://doi.org/10.1142/11751
+2014 Quantum channels and memory effects https://doi.org/10.1103/revmodphys.86.1203
+2022 Quantum Gravitation & Topological Quantum Computation None
+2018 Mathematics of topological quantum computing https://doi.org/10.1090/bull/1605
+flip Fibonacci string net plaquette F move qudit digon recoupling quantum circuit
+mix spectral gap hardcore model Glauber dynamics independent sets small activity mixing
+2024 Rapid Mixing of Glauber Dynamics via Spectral Independence for All Degrees https://doi.org/10.1137/22m1474734
+2026 Subexponential and Parameterized Mixing Times of Glauber Dynamics on Independent Sets https://doi.org/10.1007/978-981-95-7127-7_19
+2014 Phase Transition for Glauber Dynamics for Independent Sets on Regular Trees https://doi.org/10.1137/120885498
+2023 Optimal Mixing of Glauber Dynamics: Entropy Factorization via High-Dimensional Expansion https://doi.org/10.1137/21m1443340
+2026 Rapid Mixing of Glauber Dynamics for Monotone Systems via Entropic Independence https://doi.org/10.1137/1.9781611978971.177
+2026 Glauber Dynamics for Sampling Colorings: Rapid Mixing above $(1+1/\mathrm{e})Δ$ via Hidden Hard-Core Models https://doi.org/10.48550/arxiv.2611.04699
+2026 Sampling Sphere Packings with Continuum Glauber Dynamics https://doi.org/10.48550/arxiv.2601.18748
+tetra non Abelian quantum double gauge magnets two body Kitaev A4 finite group
+2012 Optical Abelian lattice gauge theories https://doi.org/10.1016/j.aop.2012.11.009
+2012 Fractionalizing Majorana Fermions: Non-Abelian Statistics on the Edges of Abelian Quantum Hall States https://doi.org/10.1103/physrevx.2.041002
+2017 Field theories for gauged symmetry-protected topological phases: Non-Abelian anyons with Abelian gauge group Z2⊗3 https://doi.org/10.1103/physrevb.95.035131
+2021 Phases and quantum phase transitions in the anisotropic antiferromagnetic Kitaev-Heisenberg- Γ magnet https://doi.org/10.1103/physrevb.104.195115
+2024 Anomaly inflow, dualities, and quantum simulation of Abelian lattice gauge theories induced by measurements https://doi.org/10.1103/physrevresearch.6.043018
+2026 Quantum many-body scars and zero modes in the spin-1 Kitaev chain https://doi.org/10.48550/arxiv.2611.25051
+2016 Classification of gapless Z2 spin liquids in three-dimensional Kitaev models https://doi.org/10.1103/physrevb.93.085101
+stab local gap topological quantum order stability spectral gap local indistinguishability
+2026 Local Topological Quantum Order and Spectral Gap Stability for the AKLT Models on the Hexagonal and Lieb Lattices https://doi.org/10.1007/s00220-026-05752-9
+2025 Low-Density Parity-Check Stabilizer Codes as Gapped Quantum Phases: Stability under Graph-Local Perturbations https://doi.org/10.1103/7x71-8j7k
+2024 Stability of the bulk gap for frustration-free topologically ordered quantum lattice systems https://doi.org/10.1007/s11005-023-01767-8
+2023 Stability of the Spectral Gap and Ground State Indistinguishability for a Decorated AKLT Model https://doi.org/10.1007/s00023-023-01398-8
+2013 Local Topological Order Inhibits Thermal Stability in 2D https://doi.org/10.1103/physrevlett.110.090502
+2026 Spectral gap, stability, and $\mathbb{Z}_2$ topological order for isotropic and anisotropic triangular-lattice quantum dimer models https://doi.org/10.48550/arxiv.2612.02204
+2026 The Ladder of Stability F; Experimental Prediction of Discrete Locking of the Spectral Gap in Topological Quantum Platforms https://doi.org/10.5281/zenodo.20250524
+balsam 1012.0560 360255
+kirillov 1106.6033 334157
+dgno 0906.0620 1223374
+kitaev quant-ph/9707021 330438
+galois 1106.3267 836997
+gas 2612.12097 2229214

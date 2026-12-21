@@ -1,0 +1,21 @@
+fibh https://export.arxiv.org/api/query?search_query=all:Fibonacci+AND+all:%22two-body%22+AND+all:anyons&max_results=50
+unresolved curl: (28) Operation timed out after 20001 milliseconds with 0 bytes received
+ffh https://export.arxiv.org/api/query?search_query=all:%22topological+order%22+AND+all:%22two-body%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+nng https://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:%22Hamiltonian%22+AND+all:%22frustration-free%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+gad https://export.arxiv.org/api/query?search_query=all:%22quantum+double%22+AND+all:gadget&max_results=50
+total 3 retrieved 3
+http://arxiv.org/abs/0901.1333v2 Simplifying quantum double Hamiltonians using perturbative gadgets
+http://arxiv.org/abs/1011.1942v4 Toric codes and quantum doubles from two-body Hamiltonians
+http://arxiv.org/abs/1107.2697v3 Non-perturbative gadget for topological quantum codes
+hist https://export.arxiv.org/api/query?search_query=all:%22history+state%22+AND+all:%22spectral+gap%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+dyn https://export.arxiv.org/api/query?search_query=all:%22density-dependent%22+AND+all:%22topological+order%22+AND+all:hopping&max_results=50
+unresolved curl: (28) Operation timed out after 20003 milliseconds with 0 bytes received
+prec https://export.arxiv.org/api/query?search_query=all:%22Fibonacci%22+AND+all:%22recoupling%22+AND+all:rigidity&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+hard https://export.arxiv.org/api/query?search_query=all:%22hard-core%22+AND+all:%22Hamiltonian%22+AND+all:%22Glauber%22&max_results=50
+unresolved curl: (28) Operation timed out after 20001 milliseconds with 0 bytes received
+hold https://export.arxiv.org/api/query?search_query=all:%22two-local%22+AND+all:%22frustration-free%22+AND+all:qudits&max_results=50
+unresolved curl: (22) The requested URL returned error: 429

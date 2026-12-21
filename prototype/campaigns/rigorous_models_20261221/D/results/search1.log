@@ -1,0 +1,20 @@
+LOOKUP arxiv all:Haagerup AND (all:Hamiltonian OR all:"string-net" OR all:"topological order")
+# 6 records
+arXiv:2410.16356v1 | 2024 | Integrable and critical Haagerup spin chains
+arXiv:2611.26257v1 | 2026 | Fast extraction of universal data from temporal spectrum: Applications to Haagerup CFT and monopole scattering
+arXiv:2506.06674v1 | 2025 | An extension of Haagerup's reduction theorem with applications to subdiagonal subalgebras of general von Neumann algebras
+arXiv:2506.05324v2 | 2025 | A 2D-CFT Factory: Critical Lattice Models from Competing Anyon Condensation Processes in SymTO/SymTFT
+arXiv:2112.09091v4 | 2021 | Dualities in one-dimensional quantum lattice models: symmetric Hamiltonians and matrix product operator intertwiners
+arXiv:2510.19902v3 | 2025 | Temperley-Lieb integrable models and fusion categories
+LOOKUP arxiv all:"string-net" AND all:"two-body"
+# 4 records
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:0907.0948v1 | 2009 | Quantum 2-Body Hamiltonian for Topological Color Codes
+arXiv:0906.4127v2 | 2009 | Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+LOOKUP arxiv all:"string-net" AND (all:"circuit-to-Hamiltonian" OR all:"history state" OR all:gadget)
+# 1 records
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+{"job": ["scripts/search.py", "1"], "seconds": 7.762020958005451, "max_rss": 36896768, "platform": "darwin"}
+        7.80 real         0.08 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

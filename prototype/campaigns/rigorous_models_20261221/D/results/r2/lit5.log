@@ -1,0 +1,32 @@
+LOOKUP arxiv all:"spectral gap" AND (all:"history states" OR all:"circuit-to-Hamiltonian" OR all:"history state")
+# 5 records
+arXiv:1810.06528v1 | 2018 | History-state Hamiltonians are critical
+arXiv:1609.08571v3 | 2016 | Analysis and limitations of modified circuit-to-Hamiltonian constructions
+arXiv:2510.04059v3 | 2025 | Quadratically Shallow Quantum Circuits for Hamiltonian Functions
+arXiv:1811.00277v1 | 2018 | Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:2404.03644v2 | 2024 | Hamiltonian simulation for low-energy states with optimal time dependence
+LOOKUP arxiv all:"Hamiltonian" AND (all:"frustration-free" OR all:"frustration free") AND (all:"locality reduction" OR all:"locality-reduction" OR all:"locality reducing")
+# 1 records
+arXiv:1110.6583v4 | 2011 | From Ground States to Local Hamiltonians
+LOOKUP arxiv (all:"two-body" OR all:"two-local" OR all:"2-local") AND (all:"topological order" OR all:"topological codes" OR all:"string-nets") AND (all:"exact" OR all:"gap")
+# 17 records
+arXiv:2609.39475v1 | 2026 | Excitation gap of a blockade structure with $\mathbb{Z}_2$ topological order
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:1502.01690v2 | 2015 | Boundary-bulk relation for topological orders as the functor mapping higher categories to their centers
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+arXiv:0907.0948v1 | 2009 | Quantum 2-Body Hamiltonian for Topological Color Codes
+arXiv:2103.16625v1 | 2021 | Z2 topological order and first-order quantum phase transitions in systems with combinatorial gauge symmetry
+arXiv:2212.03880v2 | 2022 | Abelian combinatorial gauge symmetry
+arXiv:0906.4127v2 | 2009 | Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+arXiv:1207.6065v1 | 2012 | Particle Entanglement Spectra for Quantum Hall states on Lattices
+arXiv:1309.4106v2 | 2013 | Non-Abelian Fractional Chern Insulators from Long-Range Interactions
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+arXiv:2611.25633v1 | 2026 | Interaction-driven phase transition between bosonic Moore-Read and Laughlin states in a multiple flat-band model
+arXiv:1305.0409v3 | 2013 | Detecting Topological Entanglement Entropy in a Lattice of Quantum Harmonic Oscillators
+arXiv:1512.00756v3 | 2015 | Full characterization of a spin liquid phase: from topological entropy to robustness and braid statistics
+arXiv:2509.10438v3 | 2025 | Gradient-based inverse design of quantum phases
+arXiv:2401.17813v3 | 2024 | Phase diagram of the interacting Haldane model with spin-dependent sublattice potentials
+arXiv:2609.09125v2 | 2026 | Few-body bound states in the anyon-Hubbard model
+{"job": ["../tools/lit.py", "arxiv", "(all:\"two-body\" OR all:\"two-local\" OR all:\"2-local\") AND (all:\"topological order\" OR all:\"topological codes\" OR all:\"string-nets\") AND (all:\"exact\" OR all:\"gap\")", "--max", "100"], "seconds": 8.69204112503212, "max_rss": 37437440, "platform": "darwin"}
+        8.71 real         0.05 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

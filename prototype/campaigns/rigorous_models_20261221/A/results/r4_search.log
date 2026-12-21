@@ -1,0 +1,177 @@
+nets https://export.arxiv.org/api/query?search_query=all:%22string-net%22+AND+all:two-body&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+ff https://export.arxiv.org/api/query?search_query=all:%22frustration-free%22+AND+%28all:%22topological+order%22+OR+all:%22topological+codes%22%29+AND+%28all:%22two-body%22+OR+all:%222-local%22%29&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+doubled https://export.arxiv.org/api/query?search_query=all:%22doubled+Fibonacci%22+AND+%28all:Hamiltonian+OR+all:interaction%29&max_results=50
+unresolved curl: (28) Operation timed out after 20001 milliseconds with 0 bytes received
+gadget https://export.arxiv.org/api/query?search_query=all:%22topological%22+AND+%28all:%22nonperturbative%22+OR+all:%22non-perturbative%22%29+AND+all:gadget&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+clock https://export.arxiv.org/api/query?search_query=all:%22history+state%22+AND+%28all:%22constant+gap%22+OR+all:%22spectral+gap%22%29&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+nonabel https://export.arxiv.org/api/query?search_query=%28all:%22non-Abelian%22+OR+all:%22nonabelian%22%29+AND+all:%22two-body%22+AND+%28all:%22quantum+double%22+OR+all:%22topological+order%22%29&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+pep https://export.arxiv.org/api/query?search_query=%28all:PEPS+OR+all:%22string+nets%22%29+AND+%28all:%222-body%22+OR+all:%22two-local%22%29&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+a4 https://export.arxiv.org/api/query?search_query=%28all:%22tetrahedral+group%22+OR+all:%22A4%22%29+AND+all:%22quantum+double%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+lattice https://export.arxiv.org/api/query?search_query=all:%22Levin-Wen%22+AND+%28all:%22two-body%22+OR+all:%22two-local%22+OR+all:%222-local%22%29&max_results=50
+unresolved curl: (28) Operation timed out after 20003 milliseconds with 0 bytes received
+history https://export.arxiv.org/api/query?search_query=%28all:%22Hamiltonian+quantum+computing%22+OR+all:%22circuit-to-Hamiltonian%22%29+AND+all:%22two-local%22&max_results=50
+total 0 retrieved 0
+pent https://export.arxiv.org/api/query?search_query=all:%22Fibonacci%22+AND+all:%22frustration-free%22+AND+all:%22string-net%22&max_results=50
+total 0 retrieved 0
+gate https://export.arxiv.org/api/query?search_query=all:%22clock%22+AND+all:%22two-local%22+AND+all:%22frustration-free%22&max_results=50
+unresolved curl: (22) The requested URL returned error: 429
+first https://arxiv.org/pdf/1403.2402
+Graph states as ground states of two-body frustration-free Hamiltonians
+second https://arxiv.org/pdf/1509.04719
+Spectral properties for a family of two-dimensional quantum antiferromagnets
+agik https://arxiv.org/pdf/0705.4077
+The power of quantum systems on a line
+nagaj https://arxiv.org/pdf/1002.0420
+Universal 2-local Hamiltonian Quantum Computing
+bc https://arxiv.org/pdf/1609.08571
+Analysis and limitations of modified
+critical https://arxiv.org/pdf/1810.06528
+History-state Hamiltonians are critical
+adk https://arxiv.org/pdf/quant-ph/0405098
+Adiabatic Quantum Computation is Equivalent to Standard
+gtv https://arxiv.org/pdf/1409.7745
+Universal Adiabatic Quantum Computation via the Space-Time
+chen https://arxiv.org/pdf/1004.3787
+unresolved curl: (35) TLS connect error: error:00000000:lib(0):func(0):reason(0)
+bra https://arxiv.org/pdf/quant-ph/0308021
+Quantum Information and Computation, Vol. 0, No. 0 (2003) 000–000
+feyn https://arxiv.org/pdf/quant-ph/0007074
+SOLID STATE QUANTUM COMPUTING USING SPECTRAL HOLES
+pa https://api.openalex.org/works?search=%22two-body%22+%22string-net%22+Hamiltonian+topological+order&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 197 retrieved 20
+2010 Topological color codes and two-body quantum lattice Hamiltonians https://doi.org/10.1088/1367-2630/12/2/025018
+2009 Interacting anyonic fermions in a two-body color code model https://doi.org/10.1103/physrevb.80.075111
+2013 Fibonacci topological order from quantum nets https://doi.org/10.1103/physrevlett.110.260408
+2009 Quantum 2‐body Hamiltonian for topological color codes https://doi.org/10.1002/prop.200900084
+2012 Quantum computational tensor network on string-net condensate https://doi.org/10.1103/physreva.85.062328
+2011 Toric codes and quantum doubles from two-body Hamiltonians https://doi.org/10.1088/1367-2630/13/5/053039
+2025 Noisy Approach to Intrinsically Mixed-State Topological Order https://doi.org/10.1103/prxquantum.6.010313
+2022 Pauli Stabilizer Models of Twisted Quantum Doubles https://doi.org/10.1103/prxquantum.3.010353
+2025 Toward a Classification of Mixed-State Topological Orders in Two Dimensions https://doi.org/10.1103/prxquantum.6.010315
+2013 Exotic topological order in fractal spin liquids https://doi.org/10.1103/physrevb.88.125122
+2025 Topological Order in Symmetric Blockade Structures https://doi.org/10.1103/dtlf-2q82
+2010 Topological order in an exactly solvable 3D spin model https://doi.org/10.1016/j.aop.2010.11.002
+2011 Nonperturbative Gadget for Topological Quantum Codes https://doi.org/10.1103/physrevlett.107.250502
+2022 Three-Dimensional Quantum Cellular Automata from Chiral Semion Surface Topological Order and beyond https://doi.org/10.1103/prxquantum.3.030326
+2014 Perturbative 2-body parent Hamiltonians for projected entangled pair states https://doi.org/10.1088/1367-2630/16/12/123056
+2009 Mapping Kitaev’s quantum double lattice models to Levin and Wen’s string-net models https://doi.org/10.1103/physrevb.80.155136
+2017 Z3 topological order in the quantum dimer-pentamer model https://doi.org/10.1103/physrevb.96.174434
+2023 Entanglement Renormalization Circuits for Chiral Topological Order https://doi.org/10.48550/arxiv.2304.13748
+2012 Implementation of single-qubit and CNOT gates by anyonic excitations of two-body topological color code https://doi.org/10.1016/j.physleta.2012.10.023
+2017 Anyons are not energy eigenspaces of quantum double Hamiltonians https://doi.org/10.1103/physrevb.96.195150
+pb https://api.openalex.org/works?search=%22two-local%22+Hamiltonian+topological+order+frustration+free+non-Abelian+spin&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 118 retrieved 20
+2017 Frustration-free Hamiltonians supporting Majorana zero edge modes https://doi.org/10.1088/1367-2630/aa88da
+2021 Topologically Frustrated Quantum Spin Chains None
+2026 Invertible subalgebras for chiral semion topological order https://doi.org/10.48550/arxiv.2610.18953
+2011 Topological liquids and valence cluster states in two-dimensional SU (N) magnets https://doi.org/10.1103/physrevb.84.174441
+2013 Effective theory of fractional topological insulators in two spatial dimensions https://doi.org/10.1103/physrevb.87.245120
+2026 Exhaustive Construction of Generalized Parent Hamiltonians for Matrix Product States https://doi.org/10.48550/arxiv.2611.00203
+2016 Preparing topologically ordered states by Hamiltonian interpolation https://doi.org/10.1088/1367-2630/18/9/093027
+2026 Exactly solving one-dimensional models for the fractional quantum Hall effect https://doi.org/10.7936/1pce-pn84
+2014 Geometric entanglement in topologically ordered states https://doi.org/10.1088/1367-2630/16/1/013015
+2026 Expanding the class of free fermions via twin-collapse methods https://doi.org/10.1103/svfv-vdh5
+2025 The nature of low-temperature spin-freezing in frustrated Kitaev magnets https://doi.org/10.1038/s43246-025-00765-8
+1994 Geometric aspects of quantum spin states https://doi.org/10.1007/bf02108805
+2026 From Locality to Topology: Spectral and Transport Phenomena in Lattice Quantum Systems None
+2013 Topology by dissipation https://doi.org/10.1088/1367-2630/15/8/085001
+2015 Degenerate quantum gases with spin–orbit coupling: a review https://doi.org/10.1088/0034-4885/78/2/026001
+2015 Boundary-bulk relation for topological orders as the functor mapping higher categories to their centers https://doi.org/10.48550/arxiv.1502.01690
+2019 Seeing topological entanglement through the information convex https://doi.org/10.1103/physrevresearch.1.033048
+2024 Nonequilibrium symmetry-protected topological order: Emergence of semilocal Gibbs ensembles https://doi.org/10.1103/physrevb.109.115117
+2019 Phase transitions and phase frustration in multicomponent superconductors None
+2019 Choreographed entanglement dances: Topological states of quantum matter https://doi.org/10.1126/science.aal3099
+pc https://api.openalex.org/works?search=%22doubled+Fibonacci%22+two-body+interactions+Hamiltonian+string+net+parent+ground+state&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 11 retrieved 11
+2012 Galois conjugates of topological phases https://doi.org/10.1103/physrevb.85.045414
+2020 Determining non-Abelian topological order from infinite projected entangled pair states https://doi.org/10.1103/physrevb.102.235112
+2019 Simulating topological tensor networks with Majorana qubits https://doi.org/10.1103/physrevb.99.115117
+2026 Landau-Ginzburg paradigm of topological phases https://doi.org/10.21468/scipostphys.21.6.158
+2017 Anyons and matrix product operator algebras https://doi.org/10.1016/j.aop.2017.01.004
+2017 Tensor Network Representation of Many-Body Quantum States and Unitary Operators https://doi.org/10.7907/z9df6pdb
+None Określanie porządku topologicznego za pomocą sieci tensorowej None
+2023 Hierarchy of Topological Order From Finite-Depth Unitaries, Measurement, and Feedforward https://doi.org/10.1103/prxquantum.4.020339
+2025 Decoherence and Wave-Function Deformation of D 4 Non-Abelian Topological Order https://doi.org/10.1103/5ywn-6d3q
+2026 Statistical Mechanics and Symmetries of Non-Abelian Anyon Proliferation: From Deformation to Decoherence https://doi.org/10.48550/arxiv.2606.12527
+2016 The entanglement structure of topological quantum phases None
+pd https://api.openalex.org/works?search=%22non-perturbative%22+Hamiltonian+gadget+many+body+ancilla+nonabelian+topological+model&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 1 retrieved 1
+2017 Efficient optimization of perturbative gadgets https://doi.org/10.26421/qic17.9-10
+pe https://api.openalex.org/works?search=%22frustration-free%22+two+body+non+abelian+topological+order+quantum+spin+liquid&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 232 retrieved 20
+2016 Quantum spin liquids: a review https://doi.org/10.1088/0034-4885/80/1/016502
+2025 Decoherence and Wave-Function Deformation of D 4 Non-Abelian Topological Order https://doi.org/10.1103/5ywn-6d3q
+2013 Exotic topological order in fractal spin liquids https://doi.org/10.1103/physrevb.88.125122
+2022 Dynamical Anyon Generation in Kitaev Honeycomb Non-Abelian Spin Liquids https://doi.org/10.1103/physrevlett.129.037201
+2025 Stabilizing Non-Abelian Topological Order Against Heralded Noise via Local Lindbladian Dynamics https://doi.org/10.1103/zf7y-hxtq
+2026 Digital Dissipative State Preparation for Frustration-Free Gapless Quantum Systems https://doi.org/10.1103/bpc2-zlx5
+2026 Quantum doubles in symmetric blockade structures https://doi.org/10.1103/99sy-kggw
+2024 Efficient preparation of non-Abelian topological orders in the doubled Hilbert space https://doi.org/10.1103/physrevb.109.245109
+2011 Digital quantum simulation with Rydberg atoms https://doi.org/10.1007/s11128-011-0303-5
+2016 Wire constructions of Abelian topological phases in three or more dimensions https://doi.org/10.1103/physrevb.93.195136
+2015 Interplay between Symmetry and Topological Order in Quantum Spin Systems None
+2022 Measurement as a Shortcut to Long-Range Entangled Quantum Matter https://doi.org/10.1103/prxquantum.3.040337
+2022 Quantum Many-Body Scars: A Quasiparticle Perspective https://doi.org/10.1146/annurev-conmatphys-031620-101617
+2016 Model Fractional Chern Insulators https://doi.org/10.1103/physrevlett.116.216802
+2026 Non-Abelian fractional Chern insulators from an exactly solvable two-body model https://doi.org/10.48550/arxiv.2603.14722
+2026 Exactly solving one-dimensional models for the fractional quantum Hall effect https://doi.org/10.7936/1pce-pn84
+2017 Entanglement and correlation functions of the quantum Motzkin spin-chain https://doi.org/10.1063/1.4977829
+2017 Frustration-free Hamiltonians supporting Majorana zero edge modes https://doi.org/10.1088/1367-2630/aa88da
+2025 Topological Order in Symmetric Blockade Structures https://doi.org/10.1103/dtlf-2q82
+2018 Weak ergodicity breaking from quantum many-body scars https://doi.org/10.1038/s41567-018-0137-5
+pf https://api.openalex.org/works?search=circuit+to+Hamiltonian+%22history+states%22+constant+spectral+gap+Hamiltonian+quantum+computing+local+clocks&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 63 retrieved 20
+2018 Analysis and limitations of modified circuit-to-Hamiltonian constructions https://doi.org/10.22331/q-2018-09-19-94
+2008 Local Hamiltonians in Quantum Computation https://doi.org/10.48550/arxiv.0808.2117
+2018 History-state Hamiltonians are critical https://doi.org/10.48550/arxiv.1810.06528
+2018 Clocks in Feynman's computer and Kitaev's local Hamiltonian: Bias, gaps, idling, and pulse tuning https://doi.org/10.1103/physreva.97.062306
+2026 Cryptographic Hardness of Phase Recognition for Constant-Local Hamiltonians https://doi.org/10.5281/zenodo.24693184
+2019 Good approximate quantum LDPC codes from spacetime circuit Hamiltonians https://doi.org/10.1145/3313276.3316384
+2023 Guidable Local Hamiltonian Problems with Implications to Heuristic Ansatz State Preparation and the Quantum PCP Conjecture https://doi.org/10.4230/lipics.tqc.2024.10
+2026 Universal Parent Hamiltonians for Adiabatic Warm Starts https://doi.org/10.48550/arxiv.2607.16857
+2022 Importance of the Spectral gap in Estimating Ground-State Energies https://doi.org/10.1103/prxquantum.3.040327
+2026 On the complexity of the succinct state local Hamiltonian problem https://doi.org/10.1038/s41534-026-01375-z
+2021 Translationally Invariant Universal Quantum Hamiltonians in 1D https://doi.org/10.1007/s00023-021-01111-7
+2026 Universal Hamiltonian simulators in one and two dimensions https://doi.org/10.1038/s41467-026-71686-4
+2026 Physically motivated guiding states for local Hamiltonians https://doi.org/10.1103/clj1-v2zz
+2012 The Complexity of the Separable Hamiltonian Problem https://doi.org/10.1109/ccc.2012.42
+2019 The complexity of simulating local measurements on quantum systems https://doi.org/10.22331/q-2019-09-30-189
+2016 Adiabatic Quantum Computation https://doi.org/10.48550/arxiv.1610.04708
+2026 Complexity of geometrically local stoquastic Hamiltonians https://doi.org/10.22331/q-2026-02-11-2004
+2019 Oracle Complexity Classes and Local Measurements on Physical Hamiltonians https://doi.org/10.4230/lipics.stacs.2020.20
+2018 The Complexity of Simulating Local Measurements on Quantum Systems https://doi.org/10.4230/lipics.tqc.2017.2
+2026 The Undecidability of the Spectral Gap: An Expository Account of a Fundamental Limitation in Quantum Many-Body Physics https://doi.org/10.13140/rg.2.2.20273.13927
+pg https://api.openalex.org/works?search=%22quantum+double%22+two+body+finite+group+topological+Hamiltonian+A4&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 152 retrieved 20
+2025 Classifying one-dimensional Floquet phases through two-dimensional topological order https://doi.org/10.48550/arxiv.2512.15868
+2026 Quantum doubles in symmetric blockade structures https://doi.org/10.1103/99sy-kggw
+2026 Higher-Group Statistics on Lattices https://doi.org/10.48550/arxiv.2611.16962
+2021 Dynamical generalization of Yetter’s model based on a crossed module of discrete groups https://doi.org/10.1007/jhep03(2021)282
+2017 Anyons are not energy eigenspaces of quantum double Hamiltonians https://doi.org/10.1103/physrevb.96.195150
+2023 Hierarchy of Topological Order From Finite-Depth Unitaries, Measurement, and Feedforward https://doi.org/10.1103/prxquantum.4.020339
+2008 Entanglement Renormalization and Topological Order https://doi.org/10.1103/physrevlett.100.070404
+2026 Excitation gap of a blockade structure with $\mathbb{Z}_2$ topological order https://doi.org/10.48550/arxiv.2609.39475
+2023 Symmetry-enriched topological order from partially gauging symmetry-protected topologically ordered states assisted by measurements https://doi.org/10.1103/physrevb.108.115144
+2012 Galois conjugates of topological phases https://doi.org/10.1103/physrevb.85.045414
+2015 Topological invariants for gauge theories and symmetry-protected topological phases https://doi.org/10.1103/physrevb.91.165119
+2024 Lifting Topological Codes: Three-Dimensional Subsystem Codes from Two-Dimensional Anyon Models https://doi.org/10.1103/prxquantum.5.020310
+2021 From trivial to topological paramagnets: The case of Z2 and Z23 symmetries in two dimensions https://doi.org/10.1103/physrevb.103.144437
+2023 Symmetry as a shadow of topological order and a derivation of topological holographic principle https://doi.org/10.1103/physrevb.107.155136
+2012 Perturbative analysis of topological entanglement entropy from conditional independence https://doi.org/10.1103/physrevb.86.245116
+2021 Z3 Quantum Double in a Superconducting Wire Array https://doi.org/10.1103/prxquantum.2.030327
+2022 Pauli Stabilizer Models of Twisted Quantum Doubles https://doi.org/10.1103/prxquantum.3.010353
+2022 Topological disorder parameter: A many-body invariant to characterize gapped quantum phases https://doi.org/10.1103/physrevb.106.094415
+2025 Stability and Loop Models from Decohering Non-Abelian Topological Order https://doi.org/10.1103/fy9r-hpcw
+2026 Topological Stabilizer Models on Continuous Variables https://doi.org/10.1103/spsy-3k8q
+ph https://api.openalex.org/works?search=Fibonacci+plaquette+projector+deformation+recoupling+pentagon+rigidity+quantum+net&per_page=20&select=id%2Cdoi%2Ctitle%2Cpublication_year
+total 3 retrieved 3
+2026 Non-Hermitian Statistical Geometry https://doi.org/10.48550/arxiv.2610.18175
+2026 Associator Defects in Non-Unitary String-Nets https://doi.org/10.48550/arxiv.2601.06821
+2026 Algebraic Tensor Network Renormalization and Holographic duality https://doi.org/10.48550/arxiv.2610.08787

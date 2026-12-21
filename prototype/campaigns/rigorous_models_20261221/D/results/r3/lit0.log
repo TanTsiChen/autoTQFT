@@ -1,0 +1,9 @@
+QUERY 0 0 ti:"near-group" OR ti:"near group" OR all:"Izumi-Xu"
+ERROR HTTP Error 429: Unknown Error
+QUERY 0 1 all:"near-group" AND (all:"quantum group" OR all:"double" OR all:"modular")
+ERROR HTTP Error 429: Unknown Error
+QUERY 0 2 all:"4442" AND (all:subfactor OR all:fusion)
+ERROR HTTP Error 429: Unknown Error
+{"job": ["scripts/lit_r3.py", "0"], "seconds": 11.212848708033562, "max_rss": 34258944, "platform": "darwin"}
+       11.23 real         0.04 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

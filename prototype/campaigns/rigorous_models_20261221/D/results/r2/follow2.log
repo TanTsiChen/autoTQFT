@@ -1,0 +1,67 @@
+LOOKUP cites 1804.11084
+# backoff 10s on api.semanticscholar.org
+# Semantic Scholar: 15 citing records
+# INSPIRE recid 2833500: 14 citing records, 7 not in S2
+# 22 records
+arXiv:2606.09728 | 2026 | Quantum Cut Sparsifiers
+arXiv:2502.06311 | 2025 | Analog classical simulation of closed quantum systems
+arXiv:2401.09058 | 2024 | Security of quantum position-verification limits Hamiltonian simulation via holography
+arXiv:2401.02368 | 2024 | Quantum 2-SAT on low dimensional systems is QMA1-complete: Direct embeddings and black-box simulation
+arXiv:2308.13277 | 2023 | Simulating LDPC code Hamiltonians on 2D lattices
+arXiv:2206.00213 | 2022 | The Quantum and Classical Streaming Complexity of Quantum and Classical Max-Cut
+arXiv:2107.06201 | 2021 | Hamiltonian complexity in the thermodynamic limit
+arXiv:2012.12717 | 2020 | The Complexity of Translationally Invariant Problems beyond Ground State Energies
+arXiv:2003.13753 | 2020 | Translationally Invariant Universal Quantum Hamiltonians in 1D
+arXiv:1911.07306 | 2019 | Quantum Speedup for Graph Sparsification, Cut Approximation and Laplacian Solving
+arXiv:1910.02861 | 2019 | Spectral sparsification of matrix inputs as a preprocessing step for quantum algorithms
+arXiv:1909.05981 | 2019 | Oracle complexity classes and local measurements on physical Hamiltonians
+arXiv:1905.05765 | 2019 | Quantum complexity of time evolution with chaotic Hamiltonians
+arXiv:1810.08992 | 2018 | Toy models of holographic duality between local Hamiltonians
+arXiv:1606.05626 | 2016 | The Complexity of Simulating Local Measurements on Quantum Systems
+inspire:2690012 | 2022 | Hamiltonian complexity in the thermodynamic limit
+arXiv:2208.11941 | 2022 | A Mathematical Framework for Quantum Hamiltonian Simulation and Duality
+arXiv:1811.00277 | 2018 | Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:2610.01878 | 2026 | Floquet-Universal Hamiltonian Simulation
+arXiv:2605.02211 | 2026 | Many Hamiltonians Are Sparsifiable
+arXiv:2102.02991 | 2021 | Universal Hamiltonian simulators in one and two dimensions
+arXiv:2306.13739 | 2023 | Going beyond gadgets: the importance of scalability for analogue quantum simulators
+LOOKUP cites 0907.2204
+# Semantic Scholar: 17 citing records
+# INSPIRE recid 1236491: 17 citing records, 7 not in S2
+# 24 records
+arXiv:2609.01267 | 2026 | A nonabelian anyon violates Haag duality
+arXiv:2512.20608 | 2025 | Rényi-like entanglement probe of the chiral central charge
+arXiv:2408.04592 | 2024 | Physical proof of the topological entanglement entropy inequality
+arXiv:2307.12552 | 2023 | Local topological order and boundary algebras
+arXiv:2305.14068 | 2023 | Enriched string-net models and their excitations
+arXiv:2303.04711 | 2023 | A lattice model for condensation in Levin-Wen systems
+arXiv:2106.16186 | 2021 | Tetrahedral symmetry of 6j-symbols in fusion categories
+arXiv:2004.07045 | 2020 | Generalized string-nets for unitary fusion categories without tetrahedral symmetry
+arXiv:1508.02595 | 2015 | Quantum Information Meets Quantum Matter
+arXiv:1502.02882 | 2015 | Fusion categories via string diagrams
+arXiv:1412.6589 | 2014 | On enriching the Levin–Wen model with symmetry
+arXiv:1210.1281 | 2012 | Topological Order: From Long-Range Entangled Quantum Matter to a Unified Origin of Light and Electrons
+arXiv:1004.1737 | 2010 | Counterexamples in Levin-Wen string-net models, group categories, and Turaev unimodality
+10.17169/REFUBIUM-27277 | 2020 | A tensor network approach to non-chiral topological order
+10.1007/978-1-4939-9084-9_6 | 2019 | Introduction to Topological Order
+10.1007/978-1-4939-9084-9_11 | 2019 | A Unification of Information and Matter
+ef1b133bb91f881e246f3b738ecdd611a5609108 | 2013 | Topological Order : From Long-Range Entangled Quantum Matter to a Unified Origin of Light and Electrons
+inspire:1847445 | 2015 | Fusion categories via string diagrams
+arXiv:2506.19969 | 2025 | Holography for bulk-boundary local topological order
+arXiv:2101.04154 | 2020 | Microscopic Models for Fusion Categories
+arXiv:2403.04446 | 2024 | Weak Hopf symmetry and tube algebra of the generalized multifusion string-net model
+inspire:2859604 | 2023 | Topological Phases, Fixed-Point Models, Extended TQFT, and Fault-Tolerant Quantum Computation - Tensors in Spacetime
+inspire:1725074 | 2018 | The String-Net Surface Code: Quantum Circuits for Doubled Topological Phases
+inspire:2101137 | 2020 | Ein Tensornetzwerk-Zugang zu nicht-chiraler topologischer Ordnung
+LOOKUP cites 2506.05323
+# Semantic Scholar: 4 citing records
+# INSPIRE recid 2930113: 5 citing records, 1 not in S2
+# 5 records
+arXiv:2611.04840 | 2026 | Mitigating small gaps in quantum annealing through recursive $XX-$catalyst construction
+arXiv:2610.13845 | 2026 | Enhanced analogue quantum computation with a logically-encoded XX gadget
+arXiv:2604.13032 | 2026 | Zeno Blockade Enabling Photonic Quantum Optimization
+arXiv:2602.09149 | 2026 | Quantum annealing and condensed matter physics
+arXiv:2611.20902 | 2026 | Efficient $XX$ Placement Strategies for Energy-Gap Enhancement in Quantum Annealing
+{"job": ["../tools/lit.py", "cites", "2506.05323", "--max", "100"], "seconds": 19.21003604202997, "max_rss": 38092800, "platform": "darwin"}
+       19.23 real         0.08 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

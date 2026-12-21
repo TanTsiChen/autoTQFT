@@ -1,0 +1,61 @@
+LOOKUP inspire find abstract "two-body" and abstract "topological order"
+# 0 records
+LOOKUP inspire find abstract "Haagerup" and (abstract "lattice" or abstract "topological")
+# 0 records
+LOOKUP crossref quantum circuit Hamiltonian two-local frustration-free string-net parent PEPS
+# 50 records
+doi:10.1103/t7py-glgv | 2026 | Sequential Generation of Two-Dimensional Super-Area-Law States with Local Parent Hamiltonian
+doi:10.1063/1.1524567 | 2002 | Two-Dimensional Quantum Gravity as String Bit Hamiltonian Models
+doi:10.1787/711637074876 | None | Figure 3.9. Ratio of two-parent to single-parent net income over the child life cycle, 2003
+doi:10.1142/9789812704917_0034 | 2003 | EQUIVALENCE POSTULATE AND THE QUANTUM POTENTIAL OF TWO FREE PARTICLES
+doi:10.1007/jhep09(2023)126 | 2023 | String-net formulation of Hamiltonian lattice Yang-Mills theories and quantum many-body scars in a nonabelian gauge theory
+doi:10.1016/s0550-3213(01)00628-9 | 2002 | A string bit Hamiltonian approach to two-dimensional quantum gravity
+doi:10.1088/1402-4896/ada58d/v2/review1 | 2024 | Review for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.1088/1402-4896/ada58d/v1/review2 | 2024 | Review for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.1088/1402-4896/ada58d/v1/review1 | 2024 | Review for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.26421/qic16.7-8-5 | 2016 | General fixed points of quasi-local frustration-free quantum semigroups: from invariance to stabilization
+doi:10.32614/cran.package.glue | 2017 | glue: Interpreted String Literals
+doi:10.22331/q-2018-09-19-94 | 2018 | Analysis and limitations of modified circuit-to-Hamiltonian constructions
+doi:10.1142/s0219749916500271 | 2017 | Optimization of quantum Hamiltonian evolution: From two projection operators to local Hamiltonians
+doi:10.70675/f00d1315z363fz45c1zb638z80469285a584 | None | Quantum proofs, the local Hamiltonian problem and applications
+doi:10.70675/a1b97240zc0c8z466bzae55z6e426d2aba83 | None | Topological order at finite temperature in string-net and quantum double models
+doi:10.22331/q-2023-08-16-1084 | 2023 | Nearly-frustration-free ground state preparation
+doi:10.1088/1402-4896/ada58d/v1/decision1 | 2024 | Decision letter for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.1088/1402-4896/ada58d/v2/decision1 | 2025 | Decision letter for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.22331/q-2020-09-12-322 | 2020 | Circuit optimization of Hamiltonian simulation by simultaneous diagonalization of Pauli clusters
+doi:10.1088/1402-4896/ada58d/v2/response1 | 2024 | Author response for "Quantum Neural Network-Inspired Variational Quantum Circuit for Simulating Diamond14NV Center Hamiltonian with a Proximal13C Isotope"
+doi:10.1093/oso/9780198886723.003.0033 | 2023 | Levin–Wen String-Net
+doi:10.3390/quantum8040139 | 2026 | Pauli Frustration, Rotational Singlet Selection, and Two-Qubit Entanglement
+doi:10.1109/qccl65142.2025.11158935 | 2025 | Quantum Circuit Learning for Sparse Identification of Quantum Hamiltonian Dynamics
+doi:10.22331/q-2019-07-08-159 | 2019 | Determining a local Hamiltonian from a single eigenstate
+doi:10.26434/chemrxiv-2025-m7wxn-v3 | 2025 | The Gated Quantum Resonator: A Bayesian Circuit–Hamiltonian Framework for Catalysis, Enzymology, and Materials Science
+doi:10.20935/acadquant7399 | 2024 | Circuit quantization in Hamiltonian framework: a constraint analysis approach
+doi:10.1016/0370-2693(86)90265-0 | 1986 | Hamiltonian treatment of free string field theory
+doi:10.1103/physreva.90.012321 | 2014 | Effective quantum-memory Hamiltonian from local two-body interactions
+doi:10.31224/4671 | 2026 | CycleExpander to construct Directed Hamiltonian Circuit HexCycleSpanner to tighten Directed Hamiltonian Circuit
+doi:10.1021/acs.inorgchem.2c01831.s001 | None | Coexistence of Two Spin Frustration Pathways in the Quantum Spin Liquid Ca10Cr7O28
+doi:10.26434/chemrxiv-2025-m7wxn/v7 | 2026 | The Gated Quantum Resonator: A Bayesian Circuit–Hamiltonian Framework for Catalysis, Enzymology, Materials Science and UPE.
+doi:10.23860/diss-4328 | None | Quantum integrability and nonintegrability of Hamiltonian systems with two degrees of freedom
+doi:10.2139/ssrn.4515499 | 2023 | Quantum Generalized Calogero-Moser Systems from Free Hamiltonian Reduction
+doi:10.1021/acs.jctc.4c01681.s001 | None | Parallelization of Two-Electron Integrals in Spin-Free Infinite-Order Two-Component Hamiltonian
+doi:10.1017/9781316672631.005 | 2017 | Free Bosonic Quantum Field Theory
+doi:10.1017/9781316672631.010 | 2017 | Free Fermionic Quantum Field Theory
+doi:10.1007/978-3-7643-8795-2_4 | 2009 | Fourier Transform and Free Hamiltonian
+doi:10.1007/978-1-4615-1819-8_21 | 1995 | Hamiltonian Reduction of BRST Complex and N=2 Susy
+doi:10.1007/s11128-018-2099-z | 2018 | A generalized circuit for the Hamiltonian dynamics through the truncated series
+doi:10.1103/physreva.85.062328 | 2012 | Quantum computational tensor network on string-net condensate
+doi:10.1016/j.tcs.2026.116059 | 2026 | A general quantum circuit for string matching: Unleashing quantum path parallelism
+doi:10.22331/q-2021-07-26-509 | 2021 | Resource-Optimized Fermionic Local-Hamiltonian Simulation on a Quantum Computer for Quantum Chemistry
+doi:10.1103/physrevlett.105.215303 | 2010 | Exact Parent Hamiltonian for the Quantum Hall States in a Lattice
+doi:10.1103/physrevd.31.2304 | 1985 | Quantum relativistic oscillator. Modifying the Hamiltonian formalism of the relativistic string
+doi:10.1088/0256-307x/26/5/054101 | 2009 | Identification of the Amplification Mechanism in the First Free-Electron Laser as Net Stimulated Free-Electron Two-Quantum Stark Emission
+doi:10.1103/physreva.68.062311 | 2003 | Quantum-circuit model of Hamiltonian search algorithms
+doi:10.1063/5.0139298 | 2023 | On renormalization and the local gap method for proving frustration-free local spin chains are gapped
+doi:10.1142/9789814447072_0008 | 1994 | Two-Dimensional Black Hole and Nonperturbative String Theory
+doi:10.1017/9781316847978.030 | 2017 | The ppWave Correspondence: String Hamiltonian fromN = 4 SYM
+doi:10.1007/978-3-031-83270-3 | 2025 | Controlling the Effective Hamiltonian of a Driven Quantum Superconducting Circuit
+LOOKUP inspire find title "string-net" and abstract "circuit"
+# 0 records
+{"job": ["scripts/search.py", "2"], "seconds": 4.433694750012364, "max_rss": 37388288, "platform": "darwin"}
+        4.47 real         0.09 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

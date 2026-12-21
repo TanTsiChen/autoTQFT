@@ -1,0 +1,19 @@
+LOOKUP arxiv all:"string net" AND (all:"history state" OR all:"two-local" OR all:"2-local" OR all:"two body")
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:0906.4127v2 | 2009 | Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+arXiv:0907.0948v1 | 2009 | Quantum 2-Body Hamiltonian for Topological Color Codes
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+# 4 records
+LOOKUP arxiv all:"circuit-to-Hamiltonian" AND (all:"topological order" OR all:"topological phase")
+arXiv:2210.06796v1 | 2022 | Circuit depth versus energy in topologically ordered systems
+# 1 records
+LOOKUP arxiv all:"pulse clock" AND (all:"domain wall" OR all:"Hamiltonian")
+arXiv:1712.07395v2 | 2017 | The Feynman-Kitaev computer's clock: bias, gaps, idling and pulse tuning
+# 1 records
+LOOKUP arxiv all:"Haagerup" AND (all:"Levin-Wen" OR all:"string net" OR all:"two-body")
+arXiv:2101.04154v1 | 2021 | Microscopic Models for Fusion Categories
+arXiv:2506.05324v2 | 2025 | A 2D-CFT Factory: Critical Lattice Models from Competing Anyon Condensation Processes in SymTO/SymTFT
+# 2 records
+{"job": ["scripts/search.py", "5"], "seconds": 11.717929249978624, "max_rss": 37683200, "platform": "darwin"}
+       11.76 real         0.12 user         0.06 sys
+time: sysctl kern.clockrate: Operation not permitted

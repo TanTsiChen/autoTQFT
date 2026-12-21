@@ -1,0 +1,10 @@
+LOOKUP arxiv all:"frustration-free" AND all:"gadgets"
+# 1 records
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+LOOKUP arxiv all:"Hamiltonian" AND (all:"exact locality reduction" OR all:"locality-reducing gadgets" OR all:"perfect gadgets" OR all:"frustration-free gadgets")
+# 0 records
+LOOKUP arxiv all:"Hamiltonian" AND (all:"ground space" OR all:"groundspace") AND (all:"gap-simulation" OR all:"gap-simulations" OR all:"locality reduction")
+# 0 records
+{"job": ["../tools/lit.py", "arxiv", "all:\"Hamiltonian\" AND (all:\"ground space\" OR all:\"groundspace\") AND (all:\"gap-simulation\" OR all:\"gap-simulations\" OR all:\"locality reduction\")", "--max", "50"], "seconds": 7.7979704580502585, "max_rss": 37011456, "platform": "darwin"}
+        7.84 real         0.08 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

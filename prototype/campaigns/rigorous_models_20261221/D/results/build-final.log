@@ -1,0 +1,27 @@
+{
+  "gates": 286,
+  "by_block": {
+    "corner": 17,
+    "move0": 70,
+    "move1": 62,
+    "move2": 63,
+    "move3": 62,
+    "digon": 12
+  },
+  "clock_sites": 162,
+  "positions": 451,
+  "total_sites": 169,
+  "tests": 19,
+  "transfers": 161,
+  "pairs": 918,
+  "pair_types": {
+    "ap": 68,
+    "bp": 370,
+    "op": 3,
+    "pp": 477
+  }
+}
+tests: [['test', 5, 'b0c', '012'], ['test', 5, 'b0f', '01'], ['test', 5, 'b1c', '012'], ['test', 5, 'b1f', '01'], ['test', 5, 'b2c', '012'], ['test', 5, 'b2f', '01'], ['test', 5, 'b3c', '012'], ['test', 5, 'b3f', '01'], ['test', 5, 'b4c', '012'], ['test', 5, 'b4f', '01'], ['test', 5, 'b5c', '012'], ['test', 5, 'b5f', '01'], ['test', 25, 'b0f', '02'], ['test', 450, 'b3c', '0'], ['test', 450, 'b3f', '0'], ['test', 450, 'b4c', '0'], ['test', 450, 'b4f', '0'], ['test', 450, 'b5c', 'uniform'], ['test', 450, 'b5f', 'dim']]
+{"job": ["scripts/build.py"], "seconds": 0.00301033299183473, "max_rss": 14778368, "platform": "darwin"}
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted

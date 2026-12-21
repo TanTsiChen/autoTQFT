@@ -1,0 +1,22 @@
+dimensions Counter({4: 168, 3: 1})
+zero pulse words 451 path {'reserve': 3, 'transfer': 161, 'block': 7, 'test': 19, 'controlled': 286, 'frame': 48} readouts {5: 12, 25: 1, 450: 6}
+site pairs 918 Counter({'pp': 477, 'bp': 370, 'ap': 68, 'op': 3})
+rho 422/2187
+tails [Fraction(422, 2187), Fraction(152, 2187), Fraction(446, 6561)]
+beta 4336/7827
+c 24345449/243
+h 170468002639/94143178827
+G 63517276441/282771
+B 63517276441/428895
+cost [Fraction(122741, 1), Fraction(261861, 1), Fraction(3407286, 1)]
+a0 1
+W 2
+D0 3669147
+X 69496906719875437/10460353203
+Y 19391779733509693652368/13459179561002055
+root 3093921
+inv 681160234724873785656622148/46985995847458174005
+uniform full gap >= J / 14497091
+{"job": ["scripts/clock.py"], "seconds": 0.06166770897107199, "max_rss": 16859136, "platform": "darwin"}
+        0.09 real         0.07 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

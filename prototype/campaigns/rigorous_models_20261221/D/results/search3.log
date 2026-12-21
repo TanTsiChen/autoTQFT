@@ -1,0 +1,41 @@
+LOOKUP cites 1107.2697
+# Semantic Scholar: 19 citing records
+# INSPIRE recid 3002261: 18 citing records, 3 not in S2
+# 22 records
+arXiv:2405.20436 | 2024 | Three-flavor Collective Neutrino Oscillations on D-Wave's {\tt Advantage} Quantum Annealer
+arXiv:2212.03880 | 2022 | Abelian combinatorial gauge symmetry
+arXiv:2210.03099 | 2022 | Perturbative gadgets for gate-based quantum computing: Nonrecursive constructions without subspace restrictions
+arXiv:2209.14333 | 2022 | Constructing non-Abelian quantum spin liquids using combinatorial gauge symmetry
+arXiv:1908.04791 | 2019 | How to emulate quantum spin liquids and build topological qubits with available quantum hardware
+arXiv:1904.01458 | 2019 | Quantum storage in quantum ferromagnets
+arXiv:1901.04405 | 2019 | Quadratization in discrete optimization and quantum mechanics
+arXiv:1708.02559 | 2017 | The upside of noise: engineered dissipation as a resource in superconducting circuits
+arXiv:1709.02705 | 2017 | Efficient optimization of perturbative gadgets
+arXiv:1512.04528 | 2015 | Exponential lifetime improvement in topological quantum memories
+arXiv:1408.5881 | 2014 | Perturbative gadgets without strong interactions
+arXiv:1408.0959 | 2014 | Passive correction of quantum logical errors in a driven, dissipative system: A blueprint for an analog quantum code fabric
+arXiv:1407.8203 | 2014 | Renormalization group constructions of topological quantum liquids and beyond
+arXiv:1402.6847 | 2014 | Induced Self-Stabilization in Fractional Quantum Hall States of Light
+arXiv:1302.6248 | 2013 | Exotic topological order in fractal spin liquids
+arXiv:1302.3247 | 2013 | Permutation-invariant quantum codes
+arXiv:1205.0496 | 2012 | Optical Abelian Lattice Gauge Theories
+arXiv:1111.3275 | 2011 | Information storage capacity of discrete spin systems
+635988a1e7918a0b2df2382ab93477dfbea02163 | 2016 | Combinatorial algorithms for perturbation theory and application on quantum computing
+arXiv:2411.03584 | 2024 | Non-Abelian combinatorial gauge theory
+arXiv:1501.04112 | 2015 | Can long-range interactions stabilize quantum memory at nonzero temperature?
+inspire:2092060 | 2014 | Quantum gauge theory simulation with ultracold atoms
+LOOKUP cites 1407.4829
+# backoff 10s on api.semanticscholar.org
+# Semantic Scholar: 6 citing records
+# INSPIRE recid 3015057: 4 citing records, 1 not in S2
+# 7 records
+arXiv:1901.04405 | 2019 | Quadratization in discrete optimization and quantum mechanics
+arXiv:1808.04529 | 2018 | Simulating topological tensor networks with Majorana qubits
+arXiv:1411.3334 | 2014 | Sparse Quantum Codes From Quantum Circuits
+arXiv:1408.6237 | 2014 | Generalized cluster states based on finite groups
+2af9d0602304c00447064bf2ca0566334f42f242 | 2014 | Many-body models for topological quantum information
+10.17169/REFUBIUM-27277 | 2020 | A tensor network approach to non-chiral topological order
+inspire:2101137 | 2020 | Ein Tensornetzwerk-Zugang zu nicht-chiraler topologischer Ordnung
+{"job": ["scripts/search.py", "3"], "seconds": 16.04173679096857, "max_rss": 38649856, "platform": "darwin"}
+       16.06 real         0.13 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

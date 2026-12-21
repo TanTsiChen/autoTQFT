@@ -1,0 +1,4 @@
+matrices 591
+{"job": ["scripts/contacts.py"], "seconds": 1.2931283329962753, "max_rss": 68386816, "platform": "darwin"}
+        1.41 real         1.36 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,22 @@
+gates 246 ternary substitutions 40 tests after Counter({0: 12, 246: 6, 11: 1})
+sites 746 distinct pairs 1496
+diagonal words ['LL0', 'LR0', 'LRa', 'LRx', 'LRb', 'LU0', 'RR0', 'UR0', 'FFa', 'FFx', 'FFb'] two-triple legal blocks 18
+M 1969
+rho 9344/59049
+T [Fraction(9344, 59049), Fraction(2054, 59049), Fraction(1964, 59049)]
+beta 26724/68393
+c 6347890991/6561
+h 312587774928793/205891132094649
+dests [5, 93, 1968]
+costs [Fraction(1108425, 1), Fraction(3948801, 1), Fraction(66342683, 1)]
+D0 70291484
+G 434151308547463/273390309
+B 434151308547463/326114505
+X 21972258580002854298812/205891132094649
+Y 185289948416259635345043906688/22381361542312023927915
+k 29723587
+bound 328337686034467096796355545434837174/310869651368866575017430045
+uniform gap >= J / 1056190866
+{"job": ["scripts/projectors.py"], "seconds": 0.02639941603410989, "max_rss": 16007168, "platform": "darwin"}
+        0.08 real         0.03 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

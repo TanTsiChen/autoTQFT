@@ -1,0 +1,5 @@
+same maps, mixers and tests; gates 246
+spanning tree vertices 1969 edges 1968
+{"job": ["scripts/verify_projectors.py"], "seconds": 0.020575542002916336, "max_rss": 18563072, "platform": "darwin"}
+        0.04 real         0.03 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted

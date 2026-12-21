@@ -1,0 +1,6 @@
+9 joint sectors, unitary arms and lower bound diag(1/32,1/10) passed
+31 physical gate pairs of equations, including 4 joint gates and 4 phase cancellations
+249 wall positions, 248 tree edges, 60 redundant flag hops and 8 exterior masks passed
+legal columns, legal entries, invalid nonzero columns 322 1836 1221
+nonrational projector factors [['s31', 'b5'], ['s4', 'b0'], ['s11', 'b1'], ['s18', 'b2'], ['s25', 'b3'], ['s31', 'b5']]
+strengths Counter({'2': 185, '1': 136, '17/16': 2, '10/9': 1}) pairs 196

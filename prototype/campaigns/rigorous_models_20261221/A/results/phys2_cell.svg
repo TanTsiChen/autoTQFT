@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="428" viewBox="0 0 1230 428">
+<title>A252 physical packing, exchange routing and the difference between a flip and a gauge transformation</title>
+<rect width="100%" height="100%" fill="white"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="23" font-weight="700" fill="#152e46" x="28" y="42">1   Six ions per cell</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="23" font-weight="700" fill="#152e46" x="430" y="42">2   Routing at order two</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="23" font-weight="700" fill="#152e46" x="842" y="42">3   Four links at a vertex</text>
+<path d="M405,18L405,405" stroke="#d6dfe8" stroke-width="2" fill="none" />
+<path d="M817,18L817,405" stroke="#d6dfe8" stroke-width="2" fill="none" />
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="17" font-weight="400" fill="#51657b" x="28" y="72">Filled symbols belong to one cell.</text>
+<path d="M78,106L78,326" stroke="#51657b" stroke-width="2" fill="none" />
+<path d="M308,106L308,326" stroke="#51657b" stroke-width="2" fill="none" />
+<path d="M78,106L308,106" stroke="#51657b" stroke-width="2" fill="none" />
+<path d="M78,326L308,326" stroke="#51657b" stroke-width="2" fill="none" />
+<path d="M193,216L193,106" stroke="#077560" stroke-width="1.8" fill="none" stroke-dasharray="5,4"/>
+<circle cx="193" cy="106" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<path d="M193,216L193,326" stroke="#077560" stroke-width="1.8" fill="none" stroke-dasharray="5,4"/>
+<rect x="183" y="316" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<path d="M193,216L78,216" stroke="#077560" stroke-width="1.8" fill="none" stroke-dasharray="5,4"/>
+<rect x="68" y="206" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<path d="M193,216L308,216" stroke="#077560" stroke-width="1.8" fill="none" stroke-dasharray="5,4"/>
+<circle cx="308" cy="216" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<circle cx="78" cy="106" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<circle cx="308" cy="106" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<circle cx="308" cy="326" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<circle cx="65" cy="326" r="13" fill="#bb492c" stroke="white" stroke-width="2"/>
+<circle cx="91" cy="326" r="13" fill="#176cad" stroke="white" stroke-width="2"/>
+<circle cx="179" cy="216" r="13" fill="#152e46" stroke="white" stroke-width="2"/>
+<circle cx="207" cy="216" r="13" fill="#152e46" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="16" font-weight="400" fill="#152e46" x="252" y="194">2 face ions</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#152e46" x="124" y="374">2 matter ions</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#077560" x="256" y="290">2 link ions</text>
+<path d="M71,341L99,356" stroke="#51657b" stroke-width="1" fill="none" />
+<path d="M193,304L193,315" stroke="#077560" stroke-width="1" fill="none" />
+<path d="M178,286L83,229" stroke="#077560" stroke-width="1" fill="none" />
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="17" font-weight="400" fill="#51657b" x="430" y="72">The switch chooses the other endpoint.</text>
+<path d="M496,111L725,111" stroke="#176cad" stroke-width="4" fill="none" />
+<path d="M496,173L725,173" stroke="#bb492c" stroke-width="4" fill="none" />
+<circle cx="496" cy="111" r="12" fill="#176cad" stroke="white" stroke-width="2"/>
+<circle cx="725" cy="111" r="12" fill="#176cad" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#176cad" x="466" y="117">0</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#176cad" x="755" y="117">0</text>
+<circle cx="496" cy="173" r="12" fill="#bb492c" stroke="white" stroke-width="2"/>
+<circle cx="725" cy="173" r="12" fill="#bb492c" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#bb492c" x="466" y="179">1</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#bb492c" x="755" y="179">1</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#152e46" x="610" y="204">Z = +1     straight</text>
+<path d="M496,242L725,304" stroke="#176cad" stroke-width="4" fill="none" />
+<path d="M496,304L725,242" stroke="#bb492c" stroke-width="4" fill="none" />
+<circle cx="496" cy="242" r="12" fill="#176cad" stroke="white" stroke-width="2"/>
+<circle cx="725" cy="242" r="12" fill="#176cad" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#176cad" x="466" y="248">0</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#176cad" x="755" y="248">0</text>
+<circle cx="496" cy="304" r="12" fill="#bb492c" stroke="white" stroke-width="2"/>
+<circle cx="725" cy="304" r="12" fill="#bb492c" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#bb492c" x="466" y="310">1</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#bb492c" x="755" y="310">1</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#152e46" x="610" y="335">Z = −1     crossed</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="16" font-weight="400" fill="#51657b" x="610" y="382">A single virtual link excitation</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="16" font-weight="400" fill="#51657b" x="610" y="403">transmits the difference of the two axes.</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="start" font-size="17" font-weight="400" fill="#51657b" x="842" y="72">Two opposite-link moves return to flat flux.</text>
+<path d="M1024,195L1134,195" stroke="#51657b" stroke-width="2" fill="none" />
+<circle cx="1134" cy="195" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<rect x="1072" y="185" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="15" font-weight="700" fill="#077560" x="1101" y="187">X</text>
+<path d="M1024,195L1024,301" stroke="#51657b" stroke-width="2" fill="none" />
+<circle cx="1024" cy="301" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<rect x="1014" y="239" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="15" font-weight="700" fill="#077560" x="1043" y="241">X</text>
+<path d="M1024,195L914,195" stroke="#51657b" stroke-width="2" fill="none" />
+<circle cx="914" cy="195" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<rect x="956" y="185" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="15" font-weight="700" fill="#077560" x="985" y="187">X</text>
+<path d="M1024,195L1024,89" stroke="#51657b" stroke-width="2" fill="none" />
+<circle cx="1024" cy="89" r="10" fill="#d6dfe8" stroke="white" stroke-width="2"/>
+<rect x="1014" y="131" width="20" height="20" rx="4" fill="#077560" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="15" font-weight="700" fill="#077560" x="1043" y="133">X</text>
+<circle cx="1010" cy="195" r="13" fill="#bb492c" stroke="white" stroke-width="2"/>
+<circle cx="1038" cy="195" r="13" fill="#176cad" stroke="white" stroke-width="2"/>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#077560" x="1024" y="345">Generated term flips all four links.</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#152e46" x="1024" y="379">A gauge change also exchanges</text>
+<text font-family="Helvetica Neue,Helvetica,sans-serif" text-anchor="middle" font-size="17" font-weight="600" fill="#152e46" x="1024" y="402">the two matter ions at the vertex.</text>
+</svg>

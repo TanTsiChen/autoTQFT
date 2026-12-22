@@ -1,0 +1,24 @@
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 5/8 ppm [19725, 49894]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 3/4 ppm [20470, 52102]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 7/8 ppm [20862, 52881]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 1 ppm [20833, 52262]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 9/8 ppm [20219, 50211]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 5/4 ppm [18782, 46623]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 11/8 ppm [16359, 41493]
+price floor ppm 5 39451
+interval ppm 5 33201
+price floor ppm 6 40941
+interval ppm 6 35732
+price floor ppm 7 41724
+interval ppm 7 37203
+price floor ppm 8 41667
+interval ppm 8 35975
+price floor ppm 9 40439
+interval ppm 9 32355
+price floor ppm 10 37564
+interval ppm 10 26469
+price floor ppm 11 32719
+width below 1/2000 for L >= 52, q 11/16
+width below 1/1000000000 for L >= 52, q 1/2
+Full quadratic interpolation gives 7/250 per weight, gap > 111/2000. Unit mass gives gap > 1/12.
+PASS scripts/check_d11_prices.py

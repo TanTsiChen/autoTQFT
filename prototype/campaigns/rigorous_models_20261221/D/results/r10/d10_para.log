@@ -1,0 +1,7 @@
+order 1 coefficient (1,omega) {} unfolded returns {}
+order 2 coefficient (1,omega) {'0': ('-1', '0'), '1': ('-1', '0'), '2': ('-1', '0'), '3': ('-1', '0')} unfolded returns {'0': 2, '1': 2, '2': 2, '3': 2}
+order 3 coefficient (1,omega) {'0': ('-1/2', '0'), '1': ('-1/2', '0'), '2': ('-1/2', '0'), '3': ('-1/2', '0')} unfolded returns {'0': 2, '1': 2, '2': 2, '3': 2}
+order 4 coefficient (1,omega) {'0': ('1/4', '0'), '01': ('-2/3', '0'), '02': ('0', '0'), '03': ('7/12', '0'), '1': ('1/4', '0'), '12': ('7/12', '0'), '13': ('0', '0'), '2': ('1/4', '0'), '23': ('-2/3', '0'), '3': ('1/4', '0'), 'W': ('0', '-1'), 'W*': ('1', '1')} unfolded returns {'0': 2, '01': 16, 'W': 24, '02': 16, '03': 16, 'W*': 24, '1': 2, '12': 16, '13': 16, '2': 2, '23': 16, '3': 2}
+fourth scalar per bulk dimer ['-1', '0']
+charge loop: commuting value -5/2, phase patterns 729 distinct amplitudes 41 zeros 0
+PASS scripts/d10_para.py

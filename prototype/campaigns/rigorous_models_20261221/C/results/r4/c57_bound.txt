@@ -1,0 +1,5 @@
+U_j recurrence and coefficients through 109, semicircle orthonormal through 12
+order 84 half-leading tail criterion and Bessel norm > 2^- 200
+seam energy gain > 2^-206
+binomial Fourier polynomials, second moments through k=44
+L>=2^260, tails smaller than 2^-212 per defect + 2^-212 common

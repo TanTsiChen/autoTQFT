@@ -1,0 +1,5 @@
+physical rows 46 on 8x8 2944 C4 and Gauss invariant, face group 8
+64 simultaneous port assignments on two directions, routing and all local subtractions OK
+flat two-pair transitions 64 stars, plus returns 128
+integer recurrence degree 65 recovered return coefficient, sign True
+integer recurrence degree 65 recovered star coefficient, sign True

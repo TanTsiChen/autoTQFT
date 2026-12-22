@@ -1,0 +1,9 @@
+single star, swap +,- multiplicities 10,6 and XI x XI coefficient 1/4
+A263 upper transition kills the low doublet, A264 ordered overlaps +i,-i
+46 rows, 38 pairs, all 1656 translated terms agree on the 6x6 test
+microscopic Gauss invariance by scale. In particular it survives the change of the two drive rows
+64 signed routing tests through degree two
+one 72 moves 72 syndromes, multiplicities {1}
+opposite 72 moves 36 syndromes, multiplicities {2}
+NE 36 moves 36 syndromes, multiplicities {1}
+matching flips just the horizontal drive sign. A259 vertical gradient rank 30

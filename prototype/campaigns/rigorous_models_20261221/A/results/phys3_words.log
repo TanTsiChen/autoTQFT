@@ -1,0 +1,7 @@
+1 links, noncommuting letters, vacuum word counts [0, 0, 2, 0, 4]
+2 links, noncommuting letters, vacuum word counts [0, 0, 3, 0, 14]
+3 links, noncommuting letters, vacuum word counts [0, 0, 4, 0, 30]
+128 single face histories, including all choices of starting label and return
+65-coordinate solve, (80-sum Y) times solution = unit column
+return/sqrt5 = 3574622420062653642211057414114270704956997534671/107580001800024085493934129555737865777170500390625 ; two turns/sqrt5 = 456505795079988822070630738108308662070794529525278/1011789916929226524070450488471714627634288556173828125
+1/1000 < kappa < 1/900

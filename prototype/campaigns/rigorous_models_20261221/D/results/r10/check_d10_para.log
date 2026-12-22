@@ -1,0 +1,8 @@
+neutral operators 27 radical [(0, 0, 0, 0), (1, 2, 1, 2), (2, 1, 2, 1)] corner pairing one
+balanced charge paths by order,winding {(2, 0): 8, (4, 0): 168, (4, 1): 24, (4, -1): 24} 40 mod 3 = 1
+81 columns: full square through order four, scalar 5/6 at fourth order, bulk -1 per dimer
+straight-through pair at either axis -2/3
+commuting ternary plaquettes rank 34 torus degeneracy 9
+theta (0, 2) normalization (5, 5) p_222=phi/5 negative conjugate
+theta (0, 1, 2, 3) normalization (20, 20) p_222=phi/20 negative conjugate
+PASS scripts/check_d10_para.py

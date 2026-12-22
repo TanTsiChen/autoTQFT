@@ -1,0 +1,5 @@
+read error < 3/250 direct gain > 49/50 single gain covers 1/32, paired coordinates cover 1/128 after attenuation
+D165 literal terms 6, independent parity constraints on 2 sheets, probes 3 direct arms 4 links 7
+32 cells, X and Z ranks 31+31, commute. Every X enters two opposite components.
+D168 literal terms 9, independent parity constraints on 2 sheets, probes 8 direct arms 16 links 24
+PASS scripts/check_d10_contacts.py

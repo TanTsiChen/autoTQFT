@@ -1,0 +1,5 @@
+q 3 ions 4 Pauli rows with U 25 marked vectors 8 pass 27 of 64 FPdim 64
+q 4 ions 5 Pauli rows with U 35 marked vectors 16 pass 81 of 256 FPdim 256
+q 5 ions 6 Pauli rows with U 46 marked vectors 32 pass 243 of 1024 FPdim 1024
+symbolic plaquette pullback pass 8 by 8 both cuts, seams and copies
+symbolic plaquette pullback pass 12 by 12 both cuts, seams and copies

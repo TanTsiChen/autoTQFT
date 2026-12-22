@@ -1,0 +1,4 @@
+mode resolvents, tails, all cosine faces, direct > 49/50, ordinary > 1/80, compensated > 1/320
+compensated True J/E 1/4194304 parity probes 27 shunts 6 arms 84 weak links 117
+compensated False J/E 1/32768 parity probes 27 shunts 0 arms 225 weak links 252
+PASS scripts/check_d11_device.py

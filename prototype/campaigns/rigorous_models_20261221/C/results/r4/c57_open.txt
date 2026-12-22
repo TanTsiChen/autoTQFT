@@ -1,0 +1,3 @@
+128 physical columns, all ancilla and star sectors, E*E=I, distinct expanded rows 7168
+U unitary, square = physical simultaneous swap, exchange of both endpoint charges
+exact open row-sign Wilson operator equals U (physical Z link) U*, order two

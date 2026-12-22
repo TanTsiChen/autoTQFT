@@ -1,0 +1,20 @@
+prior screen 50 rows 45 unique IDs
+queries 27 complete 23 rows 65 unique IDs 58 unresolved [23, 24, 25, 26]
+3 PDFs 8472178 bytes
+model wall seconds 0.1622892499435693 sum of RSS maxima 72237056
+words wall seconds 0.05088858294766396 sum of RSS maxima 27639808
+check wall seconds 0.19543737499043345 sum of RSS maxima 72089600
+disk wall seconds 0.43764995806850493 sum of RSS maxima 77611008
+half wall seconds 0.22393391700461507 sum of RSS maxima 69713920
+coverhalf wall seconds 1.2201382080093026 sum of RSS maxima 29949952
+cover wall seconds 2.0942809169646353 sum of RSS maxima 71286784
+symmetry wall seconds 0.3010526659199968 sum of RSS maxima 70680576
+data wall seconds 0.16315508307889104 sum of RSS maxima 78577664
+verify wall seconds 122.24717362504452 sum of RSS maxima 1189642240
+search wall seconds 64.93178066599648 sum of RSS maxima 35831808
+more wall seconds 56.20680837507825 sum of RSS maxima 35618816
+retry wall seconds 16.84118020895403 sum of RSS maxima 34881536
+late wall seconds 16.532716792076826 sum of RSS maxima 35323904
+fetch wall seconds 13.543475958984345 sum of RSS maxima 49561600
+verifier rc 0 peak aggregate sample bytes 1178828800 child peak native 1035862016
+validated 13 artifact hashes

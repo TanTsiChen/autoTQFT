@@ -1,0 +1,2 @@
+all nonempty masks 262143 largest isolated and nonempty losses 42120929/180000000 42120929/90000000
+guard margin 3/50 subset gap 451/10000 allowed interval error 1/1000 remaining gap 91/10000

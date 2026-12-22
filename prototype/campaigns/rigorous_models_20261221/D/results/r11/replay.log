@@ -1,0 +1,98 @@
+arity Counter({4: 47, 2: 35, 1: 2}) pickup ports {'A': ['12', '13', '14', '15', '16', '23', '24', '25', '26', '45', '46'], 'B': ['12', '13', '16', '23', '26', '34', '35', '36'], 'O': ['21', '41', '54'], 'I': ['21', '32', '41', '54', '65']} bridges 27
+PASS scripts/d11_cell.py
+{"job": ["scripts/d11_cell.py"], "seconds": 0.0014866250567138195, "max_rss": 14483456, "platform": "darwin"}
+        0.03 real         0.01 user         0.00 sys
+84 distinct contacts, 2 fields, 35 pairs, 47 individual four-parity rings in units J/4.
+Clifford quotient, both W matrices, mirrored spin pairs, full interchange, field and both routing signs verified.
+G^2=1. Every star and midpoint commutes with all translated energy groups on 4x4 by translation.
+adverse control fails x bare flips
+adverse control fails x no identity
+adverse control fails x partial swap
+adverse control fails x wrong port orientation
+adverse control fails x single half flip
+rank of the 15x15 traceless exchange tensor = 15
+PASS scripts/check_d11_cell.py
+{"job": ["scripts/check_d11_cell.py"], "seconds": 0.033048000070266426, "max_rss": 15384576, "platform": "darwin"}
+        0.05 real         0.04 user         0.00 sys
+mass 5/8 ppm lower price per site per channel i, -1, twice i [19725, 49894, 39451]
+mass 3/4 ppm lower price per site per channel i, -1, twice i [20470, 52102, 40941]
+mass 7/8 ppm lower price per site per channel i, -1, twice i [20862, 52881, 41724]
+mass 1 ppm lower price per site per channel i, -1, twice i [20833, 52262, 41667]
+mass 9/8 ppm lower price per site per channel i, -1, twice i [20219, 50211, 40439]
+mass 5/4 ppm lower price per site per channel i, -1, twice i [18782, 46623, 37564]
+mass 11/8 ppm lower price per site per channel i, -1, twice i [16359, 41493, 32719]
+PASS scripts/d11_prices.py
+{"job": ["scripts/d11_prices.py"], "seconds": 3.602994708926417, "max_rss": 21741568, "platform": "darwin"}
+        3.62 real         3.57 user         0.03 sys
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 5/8 ppm [19725, 49894]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 3/4 ppm [20470, 52102]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 7/8 ppm [20862, 52881]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 1 ppm [20833, 52262]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 9/8 ppm [20219, 50211]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 5/4 ppm [18782, 46623]
+verified flat, all 16 quarter-turn and 8 half-turn roots, mass 11/8 ppm [16359, 41493]
+price floor ppm 5 39451
+interval ppm 5 33201
+price floor ppm 6 40941
+interval ppm 6 35732
+price floor ppm 7 41724
+interval ppm 7 37203
+price floor ppm 8 41667
+interval ppm 8 35975
+price floor ppm 9 40439
+interval ppm 9 32355
+price floor ppm 10 37564
+interval ppm 10 26469
+price floor ppm 11 32719
+width below 1/2000 for L >= 52, q 11/16
+width below 1/1000000000 for L >= 52, q 1/2
+Full quadratic interpolation gives 7/250 per weight, gap > 111/2000. Unit mass gives gap > 1/12.
+PASS scripts/check_d11_prices.py
+{"job": ["scripts/check_d11_prices.py"], "seconds": 20.149279000004753, "max_rss": 20512768, "platform": "darwin"}
+       20.17 real        19.64 user         0.23 sys
+16 exact determinant inequalities on 8x8 signed connections with both cuts; 16 strict.
+All 32 choices of seed disseminated. Both seam holonomies trivial. Marked price copied in the mean.
+PASS scripts/check_d11_seams.py
+{"job": ["scripts/check_d11_seams.py"], "seconds": 1.338886791956611, "max_rss": 49741824, "platform": "darwin"}
+        1.36 real         1.31 user         0.03 sys
+two half flips, rank 47 of 48 on 64 endpoint bits, one global stabilizer
+4096 seam words, both central gauges. A sole defect can only be -I.
+simultaneous conjugacy classes [((0, 0), 10), ((0, 1), 4), ((1, 0), 4), ((1, 1), 4)]
+passing physical vacua by exchange [((0, 0), 6), ((0, 1), 3), ((1, 0), 3), ((1, 1), 3)] by determinant [((0, 0), 9), ((0, 1), 2), ((1, 0), 2), ((1, 1), 2)]
+signed permutations, Pfaffian signs at 5/8,1,11/8,3, deck shift and absence of real momentum checked.
+PASS scripts/check_d11_sectors.py
+{"job": ["scripts/check_d11_sectors.py"], "seconds": 1.148066750029102, "max_rss": 15269888, "platform": "darwin"}
+        1.17 real         1.14 user         0.01 sys
+J fixes among the four largest simples []
+K fixes among the four largest simples ['D', 'E']
+L fixes among the four largest simples ['P', 'Q']
+rank 15 twists in units 1/64 {'I': 0, 'J': 0, 'K': 0, 'L': 0, 'Y1': 2, 'Y2': 8, 'Y3': 18, 'Y4': 32, 'Y5': 50, 'Y6': 8, 'Y7': 34, 'D': 4, 'E': 36, 'P': 4, 'Q': 36} FP dimension 64, Gauss sum 8*z^8, S^2=I
+fusion subcategories by rank [(1, 1), (2, 3), (4, 1), (5, 1), (7, 1), (9, 2), (11, 1), (15, 1)] modular only 1,15
+K-odd squared dimensions and spin exponents [(4, 2), (4, 18), (4, 34), (4, 50), (8, 4), (8, 36)]
+PASS scripts/check_d11_order.py
+{"job": ["scripts/check_d11_order.py"], "seconds": 0.1141839160118252, "max_rss": 70549504, "platform": "darwin"}
+        0.19 real         0.16 user         0.02 sys
+mode resolvents, tails, all cosine faces, direct > 49/50, ordinary > 1/80, compensated > 1/320
+compensated True J/E 1/4194304 parity probes 27 shunts 6 arms 84 weak links 117
+compensated False J/E 1/32768 parity probes 27 shunts 0 arms 225 weak links 252
+PASS scripts/check_d11_device.py
+{"job": ["scripts/check_d11_device.py"], "seconds": 0.007682874915190041, "max_rss": 16007168, "platform": "darwin"}
+        0.03 real         0.02 user         0.00 sys
+Example taps {'family': 'x', 'k': -1, 'ports': [['A', 0, 0, '15'], ['B', 1, 0, '34'], ['O', 0, 0, '21'], ['I', 1, 0, '21']]} {'family': 'star', 'k': -1, 'ports': [['B', 0, 0, '15'], ['A', 0, 0, '24'], ['O', 0, 0, '41'], ['I', 0, 0, '41']]}
+PASS scripts/d11_layout.py
+{"job": ["scripts/d11_layout.py"], "seconds": 0.11083970800973475, "max_rss": 16351232, "platform": "darwin"}
+        0.13 real         0.07 user         0.03 sys
+mode resolvents, tails, all cosine faces, direct > 49/50, ordinary > 1/80, compensated > 1/320
+compensated True J/E 1/4194304 parity probes 27 shunts 6 arms 84 weak links 117
+compensated False J/E 1/32768 parity probes 27 shunts 0 arms 225 weak links 252
+PASS scripts/check_d11_device.py
+{"job": ["scripts/check_d11_device.py"], "seconds": 0.006574250059202313, "max_rss": 15056896, "platform": "darwin"}
+        0.02 real         0.01 user         0.00 sys
+compensated saved arms recovered 84 contact polynomials, no lower products
+balanced saved arms recovered 84 contact polynomials, no lower products
+metadata files 18 PDFs 3
+frozen NFR 4283216ec29dd280b4898b1b7ce5f30204381cc6f26b6f150de1e75e3e0e6026 peak sampled bytes 1168244736
+links to existing files 113 cards 14, handoff characters 2629
+PASS scripts/check_d11_release.py
+{"job": ["scripts/check_d11_release.py"], "seconds": 0.013525041984394193, "max_rss": 20742144, "platform": "darwin"}
+        0.03 real         0.02 user         0.00 sys

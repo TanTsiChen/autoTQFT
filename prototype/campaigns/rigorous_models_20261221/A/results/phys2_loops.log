@@ -1,0 +1,8 @@
+physical reflections preserve all doubled turns
+L 4 physical Pauli terms 1184 checks 21312 independent face and total ranks 15 17
+L 8 physical Pauli terms 4736 checks 312576 independent face and total ranks 63 65
+switch (0, 0) determinant counts 00 01 10 11 [3, 1, 1, 1]
+switch (0, 1) determinant counts 00 01 10 11 [2, 1, 0, 0]
+switch (1, 0) determinant counts 00 01 10 11 [2, 0, 1, 0]
+switch (1, 1) determinant counts 00 01 10 11 [2, 0, 0, 1]
+dressed Wilson multiplicities 9 2 2 2 and K=2 loop cost > Jr/110 per negative face

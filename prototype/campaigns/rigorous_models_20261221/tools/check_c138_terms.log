@@ -1,0 +1,26 @@
+count        dims [3, 4] rank   7 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+edge_inner   dims [3, 4, 3] rank   8 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+edge_outer   dims [3, 4, 3] rank   8 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+equal00      dims [3, 3, 3] rank   8 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+branch000    dims [3, 3, 3] rank   3 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner000    dims [3, 3, 3] rank   3 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+branch001    dims [3, 3, 4] rank   4 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner001    dims [3, 3, 4] rank   5 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+equal01      dims [3, 4, 3] rank  12 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+branch010    dims [3, 4, 3] rank   4 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner010    dims [3, 4, 3] rank   5 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+branch011    dims [3, 4, 4] rank   5 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner011    dims [3, 4, 4] rank   8 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+equal10      dims [4, 3, 3] rank  12 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+branch100    dims [4, 3, 3] rank   4 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner100    dims [4, 3, 3] rank   5 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+branch101    dims [4, 3, 4] rank   5 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner101    dims [4, 3, 4] rank   8 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+equal11      dims [4, 4, 3] rank   9 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+branch110    dims [4, 4, 3] rank   5 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner110    dims [4, 4, 3] rank   8 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+branch111    dims [4, 4, 4] rank   6 |P-P^T| 0.0e+00 |P^2-P| 0.0e+00 exact True
+corner111    dims [4, 4, 4] rank  13 |P-P^T| 0.0e+00 |P^2-P| 1.1e-16 exact True
+templates 23 penalty templates ['count', 'equal', 'branch'] ratio 3
+PASS
+        0.81 real         0.24 user         0.08 sys

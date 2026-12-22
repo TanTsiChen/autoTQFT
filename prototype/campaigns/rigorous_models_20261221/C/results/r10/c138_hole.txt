@@ -1,0 +1,18 @@
+all Hermitian projection matrices, full columns 23 917
+star codes, compatible, full vertex words 125 89 1728
+edge paths 34 complete physical edge check next
+full edge words 432
+mixed patch leg 0 legal columns 610 all four pairs
+mixed patch leg 1 legal columns 610 all four pairs
+mixed patch leg 2 legal columns 610 all four pairs
+C147 flip in basis 1,u,u^2,u^3 (0, 3, 0, -2)
+all comparisons passed
+arc identities on all nonzero five-label tiles 10
+exterior nonunits, resolutions, dim, tr X, rank B 12 1 322 233 89
+exterior nonunits, resolutions, dim, tr X, rank B 13 12 521 377 144
+exterior nonunits, resolutions, dim, tr X, rank B 14 60 843 610 233
+exterior nonunits, resolutions, dim, tr X, rank B 15 160 1364 987 377
+exterior nonunits, resolutions, dim, tr X, rank B 16 240 2207 1597 610
+exterior nonunits, resolutions, dim, tr X, rank B 17 192 3571 2584 987
+exterior nonunits, resolutions, dim, tr X, rank B 18 64 5778 4181 1597
+64 external words, 729 spectator resolutions, squared loop residuals vanish

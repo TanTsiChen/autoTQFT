@@ -1,0 +1,12 @@
+results/phys_model.json: OK
+results/phys_lattice.svg: OK
+results/phys_moments.json: OK
+results/phys_plus.spec.json: OK
+results/phys_minus.spec.json: OK
+results/phys_terms.log: OK
+results/phys_moments.log: OK
+results/phys_category.log: OK
+results/phys_local.log: OK
+results/phys_laurent.log: OK
+results/phys_geometry.log: OK
+results/phys_data.log: OK

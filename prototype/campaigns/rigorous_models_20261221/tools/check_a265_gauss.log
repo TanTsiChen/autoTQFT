@@ -1,0 +1,6 @@
+O = M diag(rho) M/4 is a signed permutation for all 8 even words: PASS
+physical filter: sites per cell ['q0', 'q1', 'h', 'v', 'f0', 'f1'] (dimension 4 each); 46 rows (38 pair, 8 single); max arity 2; magnitudes ['1D', '1j', '1t', '2j']
+A265 on 4x4 torus: groups ['D', 'j', 't'] with 1184 Pauli monomials; (vertex, group) pairs not invariant under G_v: 0 -> PASS
+adverse control: G_v without face unitaries -> 16 failures (fails as required)
+adverse control: G_v without sheet swap -> 16 failures (fails as required)
+PASS

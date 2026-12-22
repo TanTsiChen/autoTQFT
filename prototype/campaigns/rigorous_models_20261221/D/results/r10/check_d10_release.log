@@ -1,0 +1,4 @@
+cards 17 handoff characters 2409 local references 88
+status and interval recorded
+jobs 14 longest proof job 6.591596667072736 peak self RSS bytes 116178944 digests 22
+PASS scripts/check_d10_release.py

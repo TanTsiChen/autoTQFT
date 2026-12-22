@@ -1,0 +1,8 @@
+all six printed physical pairs and squared commutator invariants pass
+JW +D quartet, four printed involutions, staggered antiunitary, proper quarter-turn, both two-site signs and dimer rotation pass
+reflections, oriented square trace, symbol, gap identity and pole degrees pass
+two two-seam cylinders, six degree-16 determinant polynomials by complementary minors pass
+sheet 4 4 mass -1 PP PA AP AA [-1, 1, 1, 1]
+sheet 4 4 mass 1 PP PA AP AA [-1, 1, 1, 1]
+sheet 8 4 mass -1 PP PA AP AA [-1, 1, 1, 1]
+sheet 8 4 mass 1 PP PA AP AA [-1, 1, 1, 1]

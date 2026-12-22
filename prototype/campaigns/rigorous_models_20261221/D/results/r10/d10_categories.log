@@ -1,0 +1,6 @@
+ising2 6953401cb572917f511a55496c33760b534e4f87a154a4912c80f821fbe05a49 [100, 1296, 100]
+NFR PROVED [{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}, {'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}]
+toric e2e97080e60f630cfbda02da50b4bea49c5f7100ac89f2cf90c67054ff8c90f2 [16, 64, 16]
+NFR PROVED [{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}, {'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}]
+Both transparent subcategories trivial. D168 by Deligne product, no rank-36 verifier run.
+PASS scripts/d10_categories.py

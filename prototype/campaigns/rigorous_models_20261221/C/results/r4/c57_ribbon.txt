@@ -1,0 +1,6 @@
+two-face disk: 8 gradients, all 32 flux tests and all root paths
+all 256 isometry columns, four gauge actions and odd electric endpoints
+all 64 link matrix units reduced by a gradient
+P square ['I', 'L', 'Y2', 'Y4', 'Y6'] odd summands generated ['P', 'Q', 'Y1', 'Y3', 'Y5', 'Y7'] 81 adjunction counts
+Q square ['I', 'L', 'Y2', 'Y4', 'Y6'] odd summands generated ['P', 'Q', 'Y1', 'Y3', 'Y5', 'Y7'] 81 adjunction counts
+all 225 pairs respect the electric grading

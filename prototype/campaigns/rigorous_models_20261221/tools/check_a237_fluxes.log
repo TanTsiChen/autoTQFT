@@ -1,0 +1,11 @@
+on-site algebra (involutions, Q anticommutes, Gamma reproduce P, Clifford): PASS
+physical filter: sites per primitive cell = 2 [4, 2]; pair lines = 6, all two-site; Pauli coefficient magnitudes (units J/4) = ['1', '2', '4']
+  coupling scales: compass J (both directions), spoke g = J/4 -> 2 distinct couplings
+A237 on 8x8 torus: 384 terms, 64 loops; loop/term failures=0, centre/term failures=0, loop/loop anticommuting pairs=0, loops nontrivial=True -> PASS
+A236 on 8x8 torus: 384 terms, 64 loops; loop/term failures=0, centre/term failures=0, loop/loop anticommuting pairs=0, loops nontrivial=True -> PASS
+A240 on 8x8 torus: 384 terms, 64 loops; loop/term failures=0, centre/term failures=0, loop/loop anticommuting pairs=0, loops nontrivial=True -> PASS
+compass line a: Schmidt rank 1, factors are scaled involutions anticommuting with Q -> PASS
+compass line b: Schmidt rank 1, factors are scaled involutions anticommuting with Q -> PASS
+adverse control: flipped sign in b-bond -> Schmidt rank 2, factor test fails as required (loop conservation still holds: 0 failures, as expected for a support-only property)
+adverse control: wrong port at r+a -> 128 loop failures (fails as required)
+PASS

@@ -1,0 +1,77 @@
+D 165 terms 6 probes 3 direct paths 4
+D 168 terms 9 probes 8 direct paths 16
+PASS scripts/d10_sites.py
+{"job": ["scripts/d10_sites.py"], "seconds": 0.0007234999211505055, "max_rss": 14598144, "platform": "darwin"}
+        0.02 real         0.01 user         0.00 sys
+read error < 3/250 direct gain > 49/50 single gain covers 1/32, paired coordinates cover 1/128 after attenuation
+D165 literal terms 6, independent parity constraints on 2 sheets, probes 3 direct arms 4 links 7
+32 cells, X and Z ranks 31+31, commute. Every X enters two opposite components.
+D168 literal terms 9, independent parity constraints on 2 sheets, probes 8 direct arms 16 links 24
+PASS scripts/check_d10_contacts.py
+{"job": ["scripts/check_d10_contacts.py"], "seconds": 0.26404041703790426, "max_rss": 67305472, "platform": "darwin"}
+        0.31 real         0.16 user         0.05 sys
+m 5/8 lower integer millionths 49894 flat tail upper millionths 373
+m 3/4 lower integer millionths 52102 flat tail upper millionths 209
+m 7/8 lower integer millionths 52881 flat tail upper millionths 145
+m 1 lower integer millionths 52262 flat tail upper millionths 190
+m 9/8 lower integer millionths 50211 flat tail upper millionths 450
+m 5/4 lower integer millionths 46623 flat tail upper millionths 1108
+m 11/8 lower integer millionths 41493 flat tail upper millionths 2312
+PASS scripts/d10_window.py
+{"job": ["scripts/d10_window.py"], "seconds": 0.8814301249803975, "max_rss": 19169280, "platform": "darwin"}
+        0.90 real         0.88 user         0.01 sys
+root traces checked at 5/8 certified millionths 49894
+root traces checked at 3/4 certified millionths 52102
+root traces checked at 7/8 certified millionths 52881
+root traces checked at 1 certified millionths 52262
+root traces checked at 9/8 certified millionths 50211
+root traces checked at 5/4 certified millionths 46623
+root traces checked at 11/8 certified millionths 41493
+Actual componentwise walk radii through degree 48 checked in both backgrounds.
+L >= 52 width < 1/2000 gap > 149/2000
+L >= 52 width < 1/1000000000 gap > 99/1000
+All rational curvature, interpolation, chord error and finite-size bounds pass.
+PASS scripts/check_d10_window.py
+{"job": ["scripts/check_d10_window.py"], "seconds": 6.591596667072736, "max_rss": 19611648, "platform": "darwin"}
+        6.61 real         6.47 user         0.08 sys
+8 by 8. Both seam signs and both normal directions, exact determinant comparisons 64 strict 48 with marked reward 32
+PASS scripts/check_d10_seams.py
+{"job": ["scripts/check_d10_seams.py"], "seconds": 1.0348957920214161, "max_rss": 32325632, "platform": "darwin"}
+        1.06 real         1.01 user         0.02 sys
+ising2 6953401cb572917f511a55496c33760b534e4f87a154a4912c80f821fbe05a49 [100, 1296, 100]
+NFR PROVED [{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}, {'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}]
+toric e2e97080e60f630cfbda02da50b4bea49c5f7100ac89f2cf90c67054ff8c90f2 [16, 64, 16]
+NFR PROVED [{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}, {'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}]
+Both transparent subcategories trivial. D168 by Deligne product, no rank-36 verifier run.
+PASS scripts/d10_categories.py
+{"job": ["scripts/d10_categories.py"], "seconds": 1.3605065000010654, "max_rss": 116178944, "platform": "darwin"}
+        1.46 real         1.31 user         0.08 sys
+order 1 coefficient (1,omega) {} unfolded returns {}
+order 2 coefficient (1,omega) {'0': ('-1', '0'), '1': ('-1', '0'), '2': ('-1', '0'), '3': ('-1', '0')} unfolded returns {'0': 2, '1': 2, '2': 2, '3': 2}
+order 3 coefficient (1,omega) {'0': ('-1/2', '0'), '1': ('-1/2', '0'), '2': ('-1/2', '0'), '3': ('-1/2', '0')} unfolded returns {'0': 2, '1': 2, '2': 2, '3': 2}
+order 4 coefficient (1,omega) {'0': ('1/4', '0'), '01': ('-2/3', '0'), '02': ('0', '0'), '03': ('7/12', '0'), '1': ('1/4', '0'), '12': ('7/12', '0'), '13': ('0', '0'), '2': ('1/4', '0'), '23': ('-2/3', '0'), '3': ('1/4', '0'), 'W': ('0', '-1'), 'W*': ('1', '1')} unfolded returns {'0': 2, '01': 16, 'W': 24, '02': 16, '03': 16, 'W*': 24, '1': 2, '12': 16, '13': 16, '2': 2, '23': 16, '3': 2}
+fourth scalar per bulk dimer ['-1', '0']
+charge loop: commuting value -5/2, phase patterns 729 distinct amplitudes 41 zeros 0
+PASS scripts/d10_para.py
+{"job": ["scripts/d10_para.py"], "seconds": 0.11231354193296283, "max_rss": 14680064, "platform": "darwin"}
+        0.13 real         0.12 user         0.01 sys
+neutral operators 27 radical [(0, 0, 0, 0), (1, 2, 1, 2), (2, 1, 2, 1)] corner pairing one
+balanced charge paths by order,winding {(2, 0): 8, (4, 0): 168, (4, 1): 24, (4, -1): 24} 40 mod 3 = 1
+81 columns: full square through order four, scalar 5/6 at fourth order, bulk -1 per dimer
+straight-through pair at either axis -2/3
+commuting ternary plaquettes rank 34 torus degeneracy 9
+theta (0, 2) normalization (5, 5) p_222=phi/5 negative conjugate
+theta (0, 1, 2, 3) normalization (20, 20) p_222=phi/20 negative conjugate
+PASS scripts/check_d10_para.py
+{"job": ["scripts/check_d10_para.py"], "seconds": 0.19959141698200256, "max_rss": 15466496, "platform": "darwin"}
+        0.22 real         0.21 user         0.01 sys
+The 2 pair displacements and all 12 ring taps agree with d168.json.
+PASS scripts/d10_layout.py
+{"job": ["scripts/d10_layout.py"], "seconds": 0.10609516699332744, "max_rss": 16187392, "platform": "darwin"}
+        0.13 real         0.07 user         0.02 sys
+cards 17 handoff characters 2409 local references 84
+status and interval recorded
+jobs 14 longest proof job 6.591596667072736 peak self RSS bytes 116178944 digests 22
+PASS scripts/check_d10_release.py
+{"job": ["scripts/check_d10_release.py"], "seconds": 0.019173959037289023, "max_rss": 20365312, "platform": "darwin"}
+        0.04 real         0.02 user         0.01 sys

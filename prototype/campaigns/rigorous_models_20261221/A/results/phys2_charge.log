@@ -1,0 +1,5 @@
+physical antiunitaries on all axes, two seam matchings and global swap insertion OK
+numbers of lifted negative faces created by the 16 Pauli channels [(0, 2), (4, 12), (8, 2)]
+reference gap > Jr/1000, 61 kappa/2 < 1/25, uniform K=2 charge cost >= 61 kappa j0 / 240
+formal gauge bits and both handles, all seams L=4,8, copied normal holonomy trivial
+64 exact link regroupings on the entire path [(-4, 4), (-2, 16), (0, 24), (2, 16), (4, 4)] residual at |l|=4 > D/16

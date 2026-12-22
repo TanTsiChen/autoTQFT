@@ -1,0 +1,10 @@
+results/phys_plus.spec.json rank 9 NFR 100 1296 100
+NFR PROVED {'backend': 'python', 'python': '3.11.14', 'sympy': '1.14.0'}
+{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}
+{'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}
+{'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}
+results/phys_minus.spec.json rank 9 NFR 100 1296 100
+NFR PROVED {'backend': 'python', 'python': '3.11.14', 'sympy': '1.14.0'}
+{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}
+{'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}
+{'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}

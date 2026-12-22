@@ -1,0 +1,30 @@
+N F R sha256 25 161 18 bad9a5cd2c67cf36221ffe39479ad55077fbff45b7c45e83aa25deeddb82930e
+{
+  "scope": "NFR",
+  "outcome": "PROVED",
+  "checks": [
+    {
+      "stage": "intake",
+      "outcome": "PROVED",
+      "detail": "complete exact coordinates, bases and embeddings supplied"
+    },
+    {
+      "stage": "fusion",
+      "outcome": "PROVED",
+      "detail": "all pentagon equations hold"
+    },
+    {
+      "stage": "braiding",
+      "outcome": "PROVED",
+      "detail": "both hexagon equations hold"
+    }
+  ],
+  "runtime": {
+    "Hecke": "0.39.21",
+    "JSON": "1.6.1",
+    "Nemo": "0.56.1",
+    "backend": "julia",
+    "equation_thread_capacity": 1,
+    "julia": "1.12.6"
+  }
+}

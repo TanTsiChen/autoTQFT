@@ -1,0 +1,2 @@
+frequency 3/2 two-seam determinant, overlap, strictness, remainder passed
+frequency 7 two-seam determinant, overlap, strictness, remainder passed

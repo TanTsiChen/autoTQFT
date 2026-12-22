@@ -1,3 +1,149 @@
+# Round 13 · Four superconducting quartets for the S₃ double
+
+[D222 derivation](FLAGSHIP_PHYS6.md) · [Literal contact list](results/r13/cell.json) · [Independent test](results/r13/check.log) · [Prior art](NOVELTY_PHYS.md#round-13--non-pauli-superconducting-circuits)
+
+**D222, R1 at K = 4, prime integral L1.** One cell has two transmon-like matter quartets A,B and two four-level switch circuits O,I on a square lattice. There are seven pairs and three Josephson rings per cell. Every ring uses two balanced sign reads and two transition currents. At equal x and y coupling there are three signed coefficients. The intrinsic order is the untwisted \(S_3\) quantum double, rank 8, global FP dimension 36. No L2 was established. By the Round 13 physical redirect the earlier D204 and its D208 symmetry are closed on P.
+
+![Matter levels, sign pairs and change of lattice](results/r13/cell.png)
+
+### Physical terms and mechanism
+
+Write \(E_{ab}=|a\rangle\langle b|\), \(P_a=E_{aa}\), \(P_{01}=P_0+P_1\), \(L=E_{01}+E_{10}\), \(R=(-1)^n\). For \(d_x=1,d_y=e^{2\pi i/3}\), \(\eta_x=1,\eta_y=-1\), set
+\[
+ C_\mu=P_0-P_1+\sqrt2(d_\mu E_{20}+\bar d_\mu E_{02}),\qquad
+ S_\mu=i\eta_\mu(\sqrt2 d_\mu E_{21}-E_{01})+\mathrm{h.c.}
+\]
+The matter axes use the oscillator's 12 and two-photon 02 matrix elements. Level 3 completes the balanced parity R. On O and I write \(n=2b_x+b_y\). A sign \(Z_\mu=(-1)^{b_\mu}\) is read by a longitudinal port, \(F_\mu\) flips that bit, and \(F=F_x F_y\). For the edge \(e:v\to w=v+\hat\mu\) put
+\[
+\begin{aligned}
+ P_v&=P_{2,A_v}P_{2,B_v}+(P_{01,A_v}P_{01,B_v}+L_{A_v}L_{B_v})/2,\\
+ G_v&=R_{A_v}R_{B_v}F_{O_v}F_{I_v},\qquad
+ M_e=F_{O_v,\mu}F_{I_w,\mu},\qquad z_e=Z_{O_v,\mu} Z_{I_w,\mu},\\
+ H&=U Q-\sum_e(t_\mu/2)(C_{\mu,A_v} C_{\mu,B_w}+z_e S_{\mu,A_v} S_{\mu,B_w}),\\
+ Q&=\sum_v(1-P_v+1-G_v)+\sum_e(1-M_e).
+\end{aligned}
+\]
+Use resolved density pairs and a 01 quadrature product for P, modulated level exchange for M, an even current with DC and two-photon sidebands for C, and balanced four-current mixers for G and the odd exchange. [Section 2](FLAGSHIP_PHYS6.md#2-how-to-drive-the-contacts) gives the Josephson current interpolation and [two](results/r13/gains.json) [calibrations](results/r13/balanced.json). The resonant simulator requires 50 real AC entries on 36 frequencies at leading order. This count distinguishes calibrated row strengths from raw electronics.
+
+G and M are exact symmetries. A clock change of basis aligns three states on each dimer. The two signs on an edge determine whether the target ternary shift is inverted. Four shifts can close on a square only if \(B_p=\prod z_e=+1\). Choose signs \(g_i\) there with \(z_{ij}=g_i g_j\) and order corners from southwest counterclockwise. For ternary \(ZX=\omega XZ\) and \(Y=\omega^2 X^{-1}Z^{-1}\) set \(W_p=Z_0^{-g_0}Y_1^{g_1}Z_2^{g_2}Y_3^{-g_3}\). Define \(L_p=W_p+W_p^\dagger\) on a closing square and zero otherwise. At \(t_x=t_y=t\), the complete compression through fourth order in the electric vacuum on one open square is
+\[
+ -4t^2/U-2t^3/U^2+(t^4/U^3)(5/6-L_p).
+\]
+In the bulk the scalar per cell is \(-2t^2/U-t^3/U^2-t^4/U^3\), with the same loop coefficient. [Equations (3)–(4)](FLAGSHIP_PHYS6.md#3-the-square-calculation) include the anisotropic case. An exact microscopic version of the unoriented loop commutes with the Hamiltonian, leaving interacting sectors.
+
+### Stability and identification
+
+Take \(t_x=\lambda U,\ t_y=\rho t_x,\ 1/2\le\rho\le2\). For sufficiently small fixed positive λ and all sufficiently large even square tori the eight-state band has superpolynomially small width and gap greater than \(t_x^2t_y^2/U^3\). This holds with static errors of local exponential strength at most \(U\lambda^5\) after reducing the threshold. The [proof](FLAGSHIP_PHYS6.md#5-stability-on-the-full-tensor-product) uses local SW, commuting-projector stability and a separate fast-sector comparison. All guards commute, the reference has gap at least two in its units and the local-to-global disk conditions follow by a bounded-depth change of coordinates. The higher rotations only bound the remainder.
+
+On the oriented graph of odd square centers write the medial signs as products of spokes. For a ternary edge label a and the two spoke signs r,h the new link is \((ra,rh)\in\mathbb Z_3\rtimes\mathbb Z_2\). One check acts only on a spare bit, two others become endpoint multiplication by a reflection and a rotation. The two even face tests impose group flatness. [All local actions and holonomies](results/r13/map.log) and the [frozen C225 braided data](results/r13/verify.log) pass. The identification uses an entire ground-space isometry and a gapped path. It does not rely on matching torus rank.
+
+The open device question is simultaneous current and tone calibration at the small fourth-order scale. No moderate lower operating ratio, indefinitely driven ground state or full R0 solution is claimed. Earlier Josephson S₃ hardware, charge-conjugation gauging, the ternary compass expansion and C225 all have priority in their own scopes. [D216](FLAGSHIP_PHYS6.md#the-arithmetic-limit) records a degree corollary of [A301](../A/BARRIER.md#f-exact-charge-measurements-and-the-coefficient-field-a301-round-17) for exact selectors. The proposed general Pauli statement does not follow from stabilizer classification.
+
+# Round 12 · Twisted band and ordinary full-spectrum solution
+
+[Hamiltonians and proofs](FLAGSHIP_PHYS5.md) · [Orientation diagram](results/r12/radial.png) · [Prior art](NOVELTY_PHYS.md#round-12--twisting-exchange-and-reducing-contacts) · [Contact and algebra checks](results/r12/)
+
+The **primary result D204 is partial**. It realizes A278's twisted rank-15 L1 band exactly at the Kitaev and SPT-gauging standard. The unresolved calculation concerns an extensive density of defects. The **full R0/L1 result D202** gives ordinary exchange on four hexons with 23 rings and 68 or 72 weak links. Both use the same matter magnet. For \(4\mid L,\ L\ge52,\ 5/8\le m\le11/8\), the band width in either model is at most \(32JL^2(11/16)^L\), with a gap greater than \(111J/2000\). At \(m=1\) the gap exceeds \(J/12\).
+
+### Two sheets
+
+Use floating nanowire islands of fixed total parity with six end modes, hence dimension four each. There are two matter hexons A,B and two gauge hexons O,I per square vertex. Put \(p_{jk}=i\gamma_j\gamma_k\). On either matter site use
+\[
+ Q=p_{56},\quad (P_1,P_2,P_3,P_4)=(p_{15},p_{26},(p_{35}-p_{36})/\sqrt2,(p_{45}+p_{46})/\sqrt2).
+\]
+On a directed x or y edge use \((r,k)=(1,2)\) or \((3,4)\). With a binary connection z the common magnet is
+\[
+ H_M=Jm\sum_{v,s}Q_{vs}-J\sum_{e=(v,w),s}P_{vr,s}P_{wk,s+z_e}.
+\]
+The sum over spin indices on an edge splits into pairs and four-box parity rings at signed strength \(J/2\). The lifted matter problem is D187's quadratic kernel after a local change of axes. The signed curvature and component parity estimates, including the deck sign, transfer unchanged. Write \(S_v=(1+\sum_{j<k}p_{jk,A_v}p_{jk,B_v})/4\) for the complete interchange. There is no virtual electric energy in either model.
+
+### D204 · Exact twisted band
+
+On even vertices store the faces adjoining the east edge on O and the west edge on I, on odd vertices north and south respectively. Each box stores its black incidence bit first and its white one second. This alternating ownership gives a unique owner for each side and places both reads required for a face on four boxes. The primitive cell consequently needs **eight** sites. The ordinary edges transport through their black square, \(z_e=r_{vB}+r_{wB}\). Let \(z_e^F=r_{vF}+r_{wF}\) for either adjacent face. At the owner use \(t_e=r_{oB}+r_{oW}\). Write \(a_v,b_v\) for the sums of the vertex's black and white bits respectively. With X flipping all four bits of the indicated node, take
+\[
+ H_{204}=H_M-4J\sum_v S_v X_v(-1)^{a_v b_v}
+              -4J\sum_F X_F(-1)^{\sum_{e\subset\partial F}z_e^F t_e}.
+\]
+On flat incidence configurations \(r_{vF}=f_v+h_F\) locally. Triangulate each quadrilateral by the line between its two centers. The change of \(\sum_{\triangle} f_v h_B h_W\) gives exactly the two displayed phases. This is the cone for \((-1)^{abc}\). The global stabilizer sign is the self-intersection of the flat mod-two class and vanishes in the exponent. Positive deck projection gives \(6+3+3+3\) states. The twisted theory has FP dimension 64 and \(c_-=1\). On two of its four dimension-\(\sqrt8\) lines the squared spins reverse relative to D202. [Verified braided data](results/r12/d12_nfr.log) and [independent grading test](results/r12/check_d12_order.log).
+
+Each wrong quadrilateral, \(d_e=z_e^B+z_e^W=1\), gives an anticommuting triple of electric moves at its two centers and its nonowner. A matching of the k bad edges gives an electric loss at least \(4J(2-\sqrt2)\lceil k/4\rceil\). Combined with the D187 matter bound this proves the uniform gap. There is an exact solution for every fixed excitation window and an explicit [two-defect spectrum](results/r12/check_d12_defects.log). At nonzero density the remaining sign algebra can have an extensive binary rank. An all-sector reduction is open. The flux-guarded comparison is used solely to identify the gauged order. Its guard exceeds four sites.
+
+**D208, local symmetry.** For each defective triangle, multiply each participating flip by the open sign between the other two nodes. The [dressed flips](FLAGSHIP_PHYS5.md#d208--an-exact-local-symmetry) commute with every energy family and have the original binary commutation matrix among themselves. Every eigenspace at k defects has multiplicity divisible by \(2^{\lceil k/32\rceil}\). This nonabelian action has central commutators. Only a binary permutation acts on the sheets. D209 proves [a restriction on repairing the model](FLAGSHIP_PHYS5.md#d209--classification-with-the-same-four-box-flips). For the same masks and supports, even allowing complex unit phases, flat-commuting involutions are equivalent to ordinary flips or (3) up to individual box phases and constant signs.
+
+The programmed Majorana signs and Walsh expansion cost **264 rings, 24 pairs, four fields and 412 weak links** per two-vertex tile. [Physical table](results/r12/d204.json). The signs use the box Clifford algebra and selected windings. There is no claim of a passive statistical sign from permuting even islands alone.
+
+### D202–203 · Ordinary exchange at R0
+
+Use one outgoing and one incoming half per edge, with the x,y slots on O and I. For \(o=(O_v,\mu),i=(I_w,\mu)\), put \((-1)^{z_e}=Z_o Z_i\). Then
+\[
+ H_{202}=H_M-2J\sum_v S_v(XX)_{O_v}(XX)_{I_v}-D\sum_e X_oX_i,\qquad J/8\le D\le J .
+\]
+The local rotation of axes and doubling of the electric coefficient preserve D187's full sector solution. In the midpoint coordinates \(z=o+i,t=o\) the extra electric sign is the product of the two outgoing midpoint characters at the vertex. All are included. The gap survives restoring the D187 coefficient. The ordinary prime category already has substantial precedents including A252.
+
+The [four-site list](results/r12/d202.json) has 23 rings, 11 pairs and two fields with signed strengths \(\pm J/2,mJ,-D\). A direct parity-sensitive path gives a field with fixed bias or a pair with one pickup. On x and on the star use two compensated gauge pickups in a three-flux sine. On y the anticommuting matter pickups give a rotated sine and scalar cosine. Ordinary cosine junctions produce the pairs and a direct gauge parity reads both matter sums for each ring. A single path per ring requires accurate cancellation of the residual gauge pair across the four choices of sheet ends, giving **68 weak links**. A differential two-arm y bridge cancels within each ring at **72**. [Arm arithmetic](results/r12/check_d12_device.log). At zero loading the sufficient ratios \(J/E_b\) are \(2^{-24}\) here and \(2^{-30}\) for D204. These are device scales. Actual path loading, isolation and the accuracy of passive trims are unproved. The one-type statement concerns individual physical products and uses the user-authorized collected axes. A uniform tensor for the whole sum on each island set remains excluded.
+
+# Round 11 · D187, exact interchange on four Majorana boxes
+
+[Hamiltonian and all-sector proof](FLAGSHIP_PHYS4.md) · [Contact drawing](results/r11/cell.png) · [Terms](results/r11/d187.json) · [Prior art](NOVELTY_PHYS.md#round-11--chiral-layer-exchange-on-majorana-islands)
+
+**R0/L1 at the Kitaev and ordinary permutation-gauging standard.** Group the two D165 sublattice sites into A and B at each vertex. Add outgoing and incoming hexons O and I, each carrying two half-link bits. Each of the four sites is a fixed-charge, four-state nanowire island. On the two matter boxes use D165's ports, with a proper \(45^\circ\) rotation of \(b_1,b_2\) on both and the native spin interchange W on B. Write \(P^\pm=P_A\pm P_B\) in those port frames. For \(e=(v,w)\) use the corresponding x or y slot at \(o\in O_v,\ i\in I_w\). Denote the X product of both slots of one hexon by XX. With the two internal spin triples ordered as in D168, \(XX=-i\gamma_1\gamma_4\), a single parity. Put
+\[
+ \begin{split}
+ G_v&=(XX)_{O_v}(XX)_{I_v}\,W_{A_v}W_{B_v}\Pi_{A_v B_v},\quad T_e=X_oX_i,\\
+ H&=Jm\sum_{v,a}Q_{v,a}
+ -\tfrac J2\sum_e(P^+_{vr}P^+_{wk}+Z_oZ_i P^-_{vr}P^-_{wk})
+ -J\sum_vG_v-D\sum_eT_e .
+ \end{split}
+\]
+Here \((r,k)=(1,2),(3,4)\) on x,y and \(\Pi\) is the exchange of the **full** four-state boxes. An internal W alone does not exchange the sheets. The mirrored permutation is \(\tfrac14(1+\sum_{j<k} p_{jk,A}(Wp_{jk}W)_B)\) with \(p_{jk}=i\gamma_j\gamma_k\). The scalar contributes only a pair. Every non-pair contact beyond fields has one selected end pair on each of four different boxes. The entire [physical table](results/r11/check_d11_cell.log) contains two fields, 35 pairs and 47 identical-form rings at signed strengths \(mJ,-D,\pm J/4\). This counts microscopic parity contacts. D189 in §2 proves an obstruction if “one type” instead applies to the sum on each fixed island support. The star sum has single-site tensor rank 15 and transport has rank one. The obstruction extends to separate switches diagonal in local island bases.
+
+**Mechanism and gap.** The \(G_v,T_e\) are mutually commuting exact conserved charges. Replacing each edge's two bits by their sum modulo two and the first bit gives a switch and an independently charged midpoint. For fixed switches the spin transport is D165 on the corresponding two-fold cover. The link dimer signs give signed permutation matrices in the eight-element dihedral group. Projection imposes matter parity per component and the physical simultaneous exchange. The [projection test](results/r11/check_d11_sectors.log) gives \(6+3+3+3\) passing flat lines. The [reflection proof](FLAGSHIP_PHYS4.md#4-a-quantitative-price-for-all-signed-permutations) reflects a single marked square through the entire lattice and then treats its two eigenchannels. The [exact walk comparison](results/r11/check_d11_prices.log) includes the \(i,-i\) holonomies. For \(4\mid L,\ L\ge52\) on \(L\times L\) doubled cells and \(J/8\le D\le J\), the 15-state width is at most \(32JL^2(11/16)^L\), and the gap above it exceeds \(111J/2000\) on \(5/8\le m\le11/8\). At \(m=1\) the gap exceeds \(J/12\). No Schrieffer–Wolff step is used.
+
+The positive midpoint sector decodes locally to the ordinary permutation average of two positive index-one parity-gauged layers, with literal defect sewing. The order is prime of rank 15, FP dimension 64 and \(c_-=1\). The [frozen N/F/R verifier](results/r11/d11_nfr.log) and [independent subcategory audit](results/r11/check_d11_order.log) use the common C57/A252 file. The spectral proof does not rely on those inputs. C44, C57 and A252 supply the signed cover and its topology, and A265/A266 already reach this order perturbatively. This model uses the exact gauged reference directly after decoding. No L2 or first-realization claim follows.
+
+**D188 and device limits.** An on-island electron path gives a static field, one inductive pickup gives a pair, and three pickup fluxes at a direct parity source supply a ring by calibrated interference. The [ideal port calculation](results/r11/check_d11_device.log) gives 117 weak links with compensated gauge pickups at \(J/E_b=2^{-22}\), or 252 with balanced paths at \(2^{-15}\). Probe modes, participation settings, offsets and path isolation are substantial overhead. The theorem is for the autonomous four-level model. Finite-loading errors and an attainable absolute circuit gap remain open.
+
+
+# Round 10 · A chiral pair model and an induced toric code
+
+**D165 and D168 reach R0/L1 by products at Kitaev's parity-gauging standard.** [Full Hamiltonians and derivation](FLAGSHIP_PHYS3.md) · [Contact diagram](results/r10/layout.png) · [Card tests](CARDS.md#round-10--one-ring-operator) · [Prior art](NOVELTY_PHYS.md#round-10--operator-types-and-charged-boxes).
+
+Each site is a floating fixed-charge hexon, local dimension four. On the first island C use Majoranas \(b_1,b_2,b_3,b_4,c,d\), with total parity \(i b_1 b_2 b_3 b_4 c d=1\). Set \(Q=icd\), \(P_1=i b_1 c,\ P_2=i b_2 d,\ P_3=i b_3(c-d)/\sqrt2,\ P_4=i b_4(c+d)/\sqrt2\). The expanded pair terms have rational coefficients. In primitive directions e,f take
+\[
+ H=-J\sum_p(P_{1,p}P_{2,p+2e}+P_{3,p}P_{4,p+f})+J\sum_p m_p Q_p .
+\]
+
+* [D165](results/r10/d165.json) has \(m_p=\rho\). One island per cell, two compass pairs, one field, seven weak links. Translation interchanges the two chiral components. Each has its own parity gauge. The order is \(\mathrm{Ising}^{\boxtimes2}\), rank nine, FP dimension 16.
+* [D168](results/r10/d168.json) adds one island T storing spins L,R. Set \(A_p=(X_LX_R)_p X_{L,p+e}X_{R,p+f}\), \(B_p=(Z_LZ_R)_p Z_{L,p-f}Z_{R,p-e}\) and \(m_p=\rho(1+A_p+B_p+A_{p+e})/4\). Here \(g=\rho J/4\). Three rings of **one operator type** each have four distinct islands, one pair parity on each. This uses the fixed-charge identities for XX and ZZ. There is no bare energy for the toric checks. One star affects both sheets. A gapped path gives \(\mathrm{Ising}^{\boxtimes2}\boxtimes D(\mathbb Z_2)\), rank 36, FP dimension 64. This circuit uses 24 weak links.
+
+**Window.** For \(2L\times L\) primitive cells with \(4\mid L,\ L\ge52\), the gap above the full band exceeds \(149J/2000\) throughout \(5/8\le\rho\le11/8\), and \(99J/1000\) at \(\rho=1\). The proof solves every mass and sign configuration, compares them by reflection, then imposes both projections. A wrong T syndrome makes at least two masses nonsaturated. For homogeneous mass the marked-flux trace comparison uses integer walks at seven rational masses and a curvature bound between them. The two flat components each retain three holonomies. The physical input identifying the anyons is the deconfined parity gauging of an index-one invertible band as in Kitaev 2006. The [N/F/R checks](results/r10/d10_categories.log) prove the two component tables independently. The rank-36 result uses the product theorem. The angular dependence and interleaved-sheet method are already in [A234/A237](../A/FLAGSHIP_PHYS.md).
+
+**Device and limitations.** D169 uses intra-island electron paths with static flux pickups. A signed sine pair of pickups supplies two characters, and a four-arm interference identity generates the sole ring product. The [literal audit](results/r10/check_d10_contacts.log) counts 3 probes and 4 direct paths for D165, 8 and 16 for D168. At the proved local calibrations \(J/E_b=1/64\) and \(1/4096\), respectively. Neither the absolute operating gap nor a finite loading tolerance for a fabricated circuit has been certified. These are products with an anyon of dimension two. No intrinsic permutation gauging or D4 under the new contact restriction is claimed.
+
+**Ternary boxes.** [Section 7](FLAGSHIP_PHYS3.md#7-parafermion-boxes) distinguishes charged transfer from neutral exchange on the \(\nu=2/3\) trench platform. For a cyclic one-path square the first ring coefficient cannot vanish by reordering cube roots because its integer weight is 40. For the two-qutrit honeycomb, the [fourth-order expansion](results/r10/d10_para.log) and [independent 81-column test](results/r10/check_d10_para.log) give \(-t^4(\omega W+\mathrm{h.c.})/U^3\) per square. Both routes give commuting ternary plaquettes. The local arithmetic tests for Fibonacci and SU(2)₃ have additional explicit hypotheses. The interacting coupled-chain regime remains open. No L2 result.
+
+# Round 9 · D156 with D158 static parity contacts
+
+**Round 10 correction.** [REF5](../REF5/REFEREE_D156.md) supports the gap and category of the spin model. The two different ring tensors fail the one-operator restriction. The description below is historical.
+
+The [complete model and proof](FLAGSHIP_PHYS2.md) and [prior-art comparison](NOVELTY_PHYS.md#round-9--static-circuits) cover the current physical target. The earlier models below remain as records of the preceding rounds.
+
+**R0/L1 for the finite-level Hamiltonian.** On a honeycomb with two sites per primitive cell, put a floating island hosting six Majoranas at each vertex. Fixing the charge gives one four-state system, with Pauli triples \(\sigma_0,\sigma_1\) from two triples of modes. Add a four-Majorana island on each edge and one pin island per cell, all charge-fixed doublets. The six state-carrying islands are coupled by a static field, compass exchange and two patterns of four-current ring. Let \(S=(\sigma_0+\sigma_1)/2,\ D=(\sigma_0-\sigma_1)/2,\ W=(I+\sigma_0\cdot\sigma_1)/2\). Denote the pin read by \(F_i\), edge reads by \(Z_e\) and their conjugate parity by \(X_e\). For edges from \(A_i\) to B at \(i,i+x,i+y\), respectively \(z,x,y\), use \(J_z=U,\ J_x=J_y=g\) and
+\[
+ H={U\over2}\sum_i(1-F_i)+U\sum_u\left(1-W_u\prod_{e\ni u}X_e\right)
+       -2\sum_{e=(A_i,v)_\alpha}J_\alpha
+       \left(S_{A_i}^\alpha S_v^\alpha+D_{A_i}^\alpha D_v^\alpha Z_e F_i\right).
+\]
+The four signed strengths are \(-U/2,-U,-2U,-2g\). [Cell](results/r9/cell.json) · [D158 wiring](results/r9/bridges.json) · [Diagram](results/r9/layout.png).
+
+On each bond \(Z_e F_i\) chooses straight or exchanged spin indices. The local spin swap and the incident edge flips generate a conserved gauge action. The remaining bond signs and exchanges form signed permutations of two sheets. In the aligned strong-bond space with positive pins and Gauss constraints the scalar per lifted dimer through order four is \(-U-g^2/(2U)-g^4/(32U^3)\). Each square adds \(-g^4/(16U^3)\) times the trace of its signed transport. [Direct histories](results/r9/check_d9_static.log) and [closed walks](results/r9/check_d9_gap.log) agree. Degenerate perturbation theory fixes this coefficient. A separate exact Majorana reduction and determinant reflection prove the gap for every background.
+
+On tilted periods \((L,L),(L,-L)\), even \(L\ge32,\ 0<\lambda=g/U\le3/8\), the first 22 states have width at most \(4UL(2\lambda)^{2L}/(1-4\lambda^2)\) and gap to the rest at least \(g^4/(2000U^3)\). The proof adds a conserved curvature cost, takes the zero-weak-bond limit and decodes the two toric sheets in local frames. Transported binary gradients and swap labels multiply by the untwisted semidirect law \(\mathbb F_2^2\rtimes\mathbb Z_2=D_4\). This gives the **braided centre** \(Z(\mathrm{Vec}_{D_4})\). The [frozen centre verification](results/r9/centre.json) independently binds all F and R blocks of the supplied data. There is no L2 result. C04 and C44 supply direct precedents for the exact cover solution, and Sagi et al. for the box algebra.
+
+**Hardware scope.** D158 gives one of the four terminals directly by the parity dependence of a tunnelling amplitude. It uses 23 local parity probes, 21 direct parity paths and six ordinary junctions, before bias and wiring overhead. No drive is needed. At the proved calibration \(U=2^{-20}E\) where E is the strong branch energy. D156 with only balanced cosine products uses 25 probes and 47 cosine arms and has a lower guaranteed read amplitude. [Sections 2 and 7](FLAGSHIP_PHYS2.md#2-islands-and-contacts) specify the parity bridge, the simultaneous calibration and the weak-loading assumptions. The outstanding device question is achieving independent pickups and cancellation on a common pair of Majorana ends at useful absolute energy. There is no numerical loading tolerance for a fabricated circuit.
+
+**D157, quantitative update to D144.** For the Round 8 spin Hamiltonian on \(L\times L\) axial tori, \(3\mid L,\ L\ge96,\ 0<g/U\le10^{-100}\), [§8](FLAGSHIP_PHYS2.md#8-a-numerical-stability-certificate-for-d144) proves a gap at least \(3g^3/(2U^2)\) above the 22-state band. The cubic term is the previously derived signed flip. This R1/L1 certificate is too small to establish practical operation. The [checks](results/r9/check_d9_d144.log) also recover the 12 frequencies and 24 uses. There are 78 cosine arms, 18 static and 60 driven. With two junctions per driven arm and ten on the five split qubits the direct count is 148. The result concerns the autonomous target of the driven protocol.
+
 # D14 · A static two-body Haagerup model
 
 On the periodic honeycomb, for $L_x,L_y\ge 10$, one decorated primitive
@@ -689,3 +835,361 @@ retains D14's large bulk, many addressed bonds and unprotected
 irrational coefficients. The immediate design problem for D55 is
 a short coherent mixed recoupling implementation that keeps all
 multiplicity phases.
+
+## Round 5 · Exact Haagerup chains on small spins
+
+The preferred model is [D81](FLAGSHIP_D5.md#d81). It is a periodic
+two-leg ladder with **one ququart per leg**, only three distinct
+pair couplings per rung, and a rung interaction that selects all
+three phases. [D72](FLAGSHIP_D5.md) reduces one leg to qutrits at
+the cost of two crossed bonds and a weaker sector guarantee. Both
+have the same explicit Haagerup MPOs after the change of local
+code. D80 is a period-three choice of exchange giving the full
+spectrum of either model. See the [complete terms](results/r5/spins.json)
+and [derivations and conventions](FLAGSHIP_D5.md).
+
+### D81 Hamiltonian
+
+For \(L\ge3\) rungs let \(f_i,q_i=0,1,2,3\), indices periodic.
+The type \(t\) on a rung is 0 for \(f<2,q>0\) (R), 1 for
+\(f<2,q=0\) (B), and 2 for \((2,0)\) or \(f=3,q>0\) (C).
+For target \(h=0,1,2\), let the rung energy in units of \(J>0\)
+be \(A_h(f,q)=3|t-h|\), with value 6 on the four remaining
+pairs. Put
+\[
+ H_h/J=\sum_i\left(A_h(f_i,q_i)+X(f_i,f_{i+1})
+              +Z(q_i,q_{i+1})+K_{i,i+1}\right),
+\quad
+ X=\begin{pmatrix}0&6&1&6\\6&0&1&0\\1&1&0&6\\6&0&6&0\end{pmatrix}.
+\]
+Here \(X\) is a table of diagonal energies, \(Z\) is zero
+on equal colours, 1 for exactly one zero colour, 3 for two
+different nonzero colours. On that same colour pair \(K\) is
+the orthogonal projector on the span of
+\((|jk\rangle-|kj\rangle)/\sqrt2\), \(1\le j<k\le3\).
+The model is frustration free term by term. It requires only
+level-dependent pair energies and exchange on one leg. A
+programmable trapped-ion qudit ladder is a possible platform,
+without a claimed engineering implementation.
+
+| Target | Dual of the module | Ground rank | First energy | First rank |
+|---|---|---:|---:|---:|
+| R, regular | H3 | 6 | \(5J\) | \(6L\) |
+| B, pointed | H2 | 2 | \(5J\) | \(11L\) |
+| C, four objects | H1 | 4 | \(5J\) | \(5L\) |
+
+The entire table holds on the unrestricted tensor product.
+Below \(6J\) no word can have two wrong rungs, a type two steps
+from the target, an unused code or a flag transition of cost 6.
+With no wrong rung, a nonconstant allowed colour sequence on a
+circle costs at least 6. With one, the other rungs must be
+constant and each junction costs 1. Thus the only low words are
+the constant target vacua and isolated neighbouring boundary
+types in these vacua. The number of allowed insertions per
+position is \(6,\ 4+7,\ 2+1+1+1\), respectively. The positive
+exchange annihilates all these words. The orthogonal complement
+stays at or above \(6J\). Illegal eigenstates at equality show the
+limit of the guarantee. Reducing the nonzero colour cost from
+3 to 1 at R gives a second exact gap \(2J\) and a mobile band
+\(J(3-\cos p)\) with the regular Haagerup action, still below the
+illegal threshold.
+The [coupling inequalities](FLAGSHIP_D5.md#d81) also give an open
+region within this symmetric family with the default two low
+multiplets separated from all other states.
+
+The three supports are optimal for this low spectrum in two
+registers with basis words [by §6.2](FLAGSHIP_D5.md).
+Already the six constant R vacua force both leg couplings.
+At B the seven possible single-rung replacements of \(b_1\)
+at the gap force a coupling between legs. The bound concerns the
+union of translated pair supports across targets.
+
+### From the strip to the symmetry
+
+This is the width-one diagrammatic reduction of the
+\(Z(\mathcal H_3)\) sandwich. A regular D54 symmetry rim faces
+physical segments of types R, B and C. The first two are the
+regular and pointed D54 ends. To obtain C, split right modules
+over \(1+\rho\) on the **H2** side of the D4 link. Induction and
+forgetting between B and the two outer ends, and character shifts
+within R, give the 46 allowed ordered pairs of height labels.
+The legal cyclic walks span a reducing sector. A nonzero exchange
+there simply swaps two R colours with identical allowed neighbours.
+The boundary type at each site is conserved. The junctions have
+static positions, with nontrivial mixing of labels by the lines.
+This derives the action from the strip without retaining or
+truncating a bulk propagation clock.
+
+Use [lines.json](results/r5/lines.json) and the explicit
+[six MPOs](results/r5/mpo.json) in [§§2–4](FLAGSHIP_D5.md).
+Their zero extensions commute on all spins. The tensor unit is
+the walk projector \(P\), so the unital action is **emergent**.
+On that sector fusion is \(Y_sY_t=\sum_a N_{st}^aY_a\).
+Open fusion vertices are overlaps of two isometric decompositions.
+The mixed pentagon transports them including multiplicities.
+Three-line recoupling is the fixed H3 associator, and on constant
+words the open endpoints retain the full module associators.
+[Grossman–Snyder, Theorem 3.25](https://arxiv.org/abs/1102.2631)
+then supplies exhaustiveness in the requested module sense.
+This is **L4 for a 1+1D categorical symmetry**.
+
+[§5](FLAGSHIP_D5.md) gives the partial periodic MPO intertwiners.
+In the two central-to-outer maps the sequence of constant runs
+rotates while the lengths stay fixed. Their first-excitation
+images together exhaust the first excited space at B in D81.
+The outer-to-outer map passes through the common unit channel in
+the free-module bases. The uniform matrices have ranks \(2,2,4\).
+Unequal ground ranks exclude a full periodic unitary equivalence.
+The maps have kernels even in the symmetry sector.
+
+### D72 and the full-spectrum choice
+
+D72 packs all twelve heights into a qutrit and a ququart.
+Two crossed diagonal tests compensate a colour cost at a
+junction. [Equation (3)](FLAGSHIP_D5.md) lists all coefficients
+including the required rung subtraction. The full gap is \(2J\)
+for every target. Illegal states already occur at that energy.
+D76, an intermediate example in (5), instead pays for a third
+spin and realizes the **entire** sector as the common kernel of
+pair guards. [§6.1](FLAGSHIP_D5.md) rules this out with two
+ququarts in the specified word codes, even with off-diagonal
+positive pair tests. This leaves D81's spectral guarantee intact.
+
+The kernels, gaps and lines are exact without perturbation theory.
+For **R0 including all energies** use D80. Keep \(K\) only on
+bonds starting at \(i=0\bmod3\), leaving the diagonal costs of
+every bond intact. The six-spin period of D81 then has nine
+pair supports. Separator colours, flags and unordered active
+pairs are conserved. Each nontrivial correction is independent
+and its doubled traceless part squares to
+\((1+\delta^2)I\), where \(\delta\) is the change in the energy
+of the two exterior bonds under exchange. The explicit signed
+sum and projectors in §1.4 include all illegal sectors. Turning
+back on every exchange gives a symmetric path at fixed gap.
+The full uniform-exchange spectrum remains open.
+
+[Replay](scripts/replay_d5.zsh) binds all six inputs and runs
+checks independent of the generators. [§9](FLAGSHIP_D5.md)
+describes the arithmetic and the evidence. [Round-five priority
+review](NOVELTY.md) identifies Jia's tensor-product ladder,
+Bottini–Schäfer-Nameki's three phases and earlier Haagerup MPO
+dualities. The specific small-spin construction and cost bounds
+are candidates for novelty. The immediate design question is
+whether the protected D81 window can be kept at D72's smaller
+register size. There is no claimed full-spin unital action,
+stability under arbitrary small per-site perturbations or
+two-dimensional intrinsic order of these chains.
+
+## Round 6 · D89/D93–98 and D88/D99, refinements D100–102
+
+[FLAGSHIP_D6](FLAGSHIP_D6.md) specifies the full Hamiltonians and
+proofs. The [Round 6 audit](NOVELTY.md) separates the published
+category and extension results from the proposed physical realization
+and defect calculation.
+
+The principal model uses the rank-eight de-equivariantization
+\(\mathcal{AH}_4\) of the \(\mathbb Z_4\times\mathbb Z_2\)
+generalized Haagerup solution. Put a colour ququart and X flag qubit
+on every honeycomb edge, a multiplicity qubit at each vertex, and
+a scratch ququart, clock sites and one three-role owner ququart per
+face. The primitive [AH cell](results/r6/AH.bulk.json) has 2,538
+sites. The [D102 counter](results/r6/AH.bulk.sparse.json) reduces
+its addressed pairs from 209,633 to **63,377** by retaining
+occupation penalties on compatible data boxes. The other input is
+\(3^{V_4}\), with [1,290 sites](results/r6/K.bulk.json) and
+[15,882 pairs](results/r6/K.bulk.sparse.json) after the same
+reduction from 27,374.
+It has no vertex digit. These are abstract programmable-qudit models.
+The cells and the nonsymmetry-protected calibrated amplitudes fail P.
+
+For either file use
+\[
+ H=J\sum_i(H_{\rm charge}+H_{\rm stem}+H_{\rm anchor}
+                  +\sum_{w\ {\rm window}}H_w+H_{\rm end})_i,\quad J>0 .
+\]
+The squares in §6 and ordered contact lists give every coefficient.
+For the recommended AH build apply the two substitutions in §8,
+using the [quartic table](results/r6/AHq.spec.json) and D102.
+The [term iterator](scripts/d6_terms.py) gives this combination
+as `terms('AHq','bulk',True)` and likewise for the crossing profiles.
+A mode is selected by separate pair penalties against the data digits.
+Its channel is reset, scattered by a block of the actual F, and
+restored in the new basis. This realizes five recouplings of a disk.
+A final product test for the vacuum tail and dimension vector gives
+the exact disk projector on legal root columns. No perturbative
+order, energy hierarchy, Schrieffer–Wolff remainder or thermodynamic
+extrapolation occurs. Integer conservation laws isolate the admissible
+clock words. Conditional on neighbours, the passing amplitudes are
+unique up to their root data. Section 7 gives a finite-depth
+identification of the kernel, a strictly positive size-independent
+gap \(Jg\lambda^2/16\) and a gapped local path to the commuting
+string-net. Here g is a fixed finite conditional bound and
+\(\lambda>1/4\) is the exclusion heat-bath estimate. The proof
+uses the positive spherical structures, disjoint control preimages,
+diagonal exterior reads, finite-range overlap, and periods at least
+ten, as verified or established in §§1–7. The exact solution is
+R0 for the kernel and gap, with no full-spectrum solution.
+
+The published Cuntz solutions are converted to splitting isometries
+and strict-unit F coordinates in §1. The frozen verifier returned
+PROVED for [AHq](results/r6/packageAHq.log) and
+[K](results/r6/packageK4.log). D100 reduces the AH gauge to
+\(\mathbb Q(\mathrm i\sqrt d)\), after two direct degree-16
+attempts timed out. Unitarity, the cubic equations, the gauge
+change, both sets of pentagons, all channel columns and the
+tadpole are checked independently. D101 labels every twist species
+using rotation moments, pointed characters and the remaining
+two signs in the odd corner. See [serial replay](results/r6/audit3.log).
+The string-net theorem gives the full centre category. The rank-22
+AH centre is L4. The chosen GIS lift of an AH BrPic involution is a
+two-body domain wall implemented by decoding the two crossing profiles
+of §4. It interchanges two pairs of \(\Phi\)'s, has 18 twist species
+and gives a rank-74 double upon gauging (§3). The rank-40 K centre
+admits a triality cut and the known rank-48 gauging, conservatively
+L3 given the conformal-inclusion connection. These counts pertain
+to the specified coherent graded extensions. No physical Hamiltonian
+for moving branch points, all-centre F,R tables, or result on the
+other two AH involutions is asserted.
+
+The main open physical step is to replace the large branching clocks
+and their dense occupation penalties by a sparse, small primitive
+cell with interaction ratios forced by a microscopic algebra.
+The proof gives no useful device-scale lower bound or noise tolerance.
+The interacting disk calculation falls outside the free-particle
+hypothesis and does not refute closure of weak integrality under
+finite-group gauging.
+
+## Round 7 · D118 and D120–121, a shorter exact H3 disk and a limit on pulse designs
+
+[FLAGSHIP_D7.md](FLAGSHIP_D7.md) contains the complete construction,
+its off-code proof and the alternative lower bounds. [Every matrix
+entry](results/r7/terms.json) is specified in the physical basis.
+The two-dimensional translation cell on the dual honeycomb contains
+six shared data ququarts and 114 private clock ququarts. It has 425
+pair supports, maximum degree 67 and 148 distinct pair matrices.
+The 1,411 nonzero pair-entry values are fixed by a common unit J
+and the explicit algebraic formulas in §6. The 12-dimensional
+torus kernel and full gap satisfy
+\[
+ \ker H=\mathcal U(|\Omega\rangle\otimes
+               \operatorname{enc}\mathcal G_{\mathcal H_3}),\qquad
+ J/1\,771\,516\le\Delta\le J/619\,458.
+\]
+The solution uses extensive conserved window charges, three
+owner-free exclusion steps, D25 clock branches, and 147 binary
+controlled steps. A signed residual permits hiding deterministic
+zero colours during additions. Even though the intermediate
+representation spills on illegal inputs, a backward calculation
+from the terminal projector proves the needed vertex inequality.
+A relative chemical potential and endpoint pins replace the window
+cliques. This is an exact, nonperturbative grouped-frustration-free
+Hamiltonian on the full product. A bounded-depth dressing and a
+uniformly gapped comparison to the positive spherical H3 net
+identify the full bulk category as \(Z(\mathcal H_3)\), L4.
+R0 describes the ground space and gap. The excited spectrum is
+unsolved. The many programmed ratios, 1/1024 number offset and
+wiring would be demanding even in a programmable trapped-ion or
+superconducting ququart array. Both quantitative targets are missed.
+
+For four separately exact recouplings with read-only exterior
+digits and a product digon measurement, the one-pulse lower bounds
+are 12, 42 and 51 sites for Fib, H3 and AH4. Invariant product
+words with independent-set exclusion and a fixed environment
+during activation raise these floors to 13, 43 and 52. Coherent
+scratch on the four outer labels still requires 41 for H3 under
+the same extra conditions. A weaker theorem for a fused disk uses
+only the support on admissible inputs. The associated inverse gap
+bound counts entangling transitions along every shortest path.
+See [hypotheses and proofs](FLAGSHIP_D7.md#1-architectures-and-results).
+D118 itself uses shifted registers and nonunitary individual
+blocks in its ternary forks. No phase-wide lower bound is known
+here. The open step is a different compact disk measurement
+which also avoids the explicit slow mode. [Targeted comparison](NOVELTY.md#round-7--economy-of-an-exact-exotic-disk)
+covers the prior pulse, number-tuning and gate-count work.
+
+**Smallest layout, D120.** Use [the matrices here](results/r7/v116/terms.json)
+including the \(2J\) constant per cell. Six data and 110 clock
+ququarts give **116** sites, 405 pairs and degree 64. There are
+138 ordered pair matrices, 1,411 nonzero pair-entry values and
+1,124 different signed real or imaginary parts. The gap satisfies
+\(J/1\,730\,575\le\Delta\le J/609\,854\).
+
+**Fewer coefficients, D121.** The [120-site variant](results/r7/vm/terms.json)
+uses eight frame corrections, 414 pairs, maximum degree 64,
+129 ordered matrices, 591 entry values and 210 signed parts.
+Its gap satisfies \(J/1\,855\,208\le\Delta\le J/638\,666\).
+Both packings extend the counting windows and use \(J/16\,384\)
+as relative chemical potential. Both have the same exact
+ground-space and phase proof. The largest combined pair has
+norm \(J(13+\sqrt{137})/2\) in all three layouts. See
+[§11](FLAGSHIP_D7.md#11-smaller-layout-simplified-coefficients-and-replay)
+for all changes and independent checks.
+
+D122 shows that even arbitrary clock reweightings in this family
+miss the gap target if opening one test still produces a
+positionwise orthogonal zero with active mass at most \(1/3\),
+the same height constraints, and each changing hopping block
+has norm at most \(J\). The proof gives \(J/\Delta>147\,465\)
+even for the shortest of these three programs. It leaves open
+other disk algorithms and graphs.
+
+**Optional D123 counter.** In [§11, equation (17)](FLAGSHIP_D7.md#d123-trading-extra-pairs-for-a-larger-chemical-potential)
+mark the centre of each consecutive three-site block of a window.
+Charge marked pairs and both variable endpoints. This raises the
+chemical potential to \(J/49\) with [690 pairs for D120](results/r7/m116/terms.json)
+or [736 for D121](results/r7/m120/terms.json) and 140 or 131
+ordered matrices respectively. Degree stays at 64. The same
+ground space and gap bounds follow from a missing-site argument
+within each block and 105 exact inequalities on pairs of blocks.
+The many couplings and high degree still miss the physical goal.
+[Serial verification](results/r7/replay3.log) includes both choices.
+
+## Round 7 stop record, 2026-12-22 at 15:50
+
+Work stopped at D124. The smallest completed candidate D120 used 116 ququarts, 405 pairs and maximum degree 64 for the exact ground space of \(Z(\mathcal H_3)\), with \(J/1{,}730{,}575\leq\Delta\leq J/609{,}854\). D121 reduced the number of pair matrices to 129 on 120 sites. Neither met the size or gap target. D124 gave a 43-site lower bound only for the specified read-only pulse construction with exclusions and invariance. The [archived study](FLAGSHIP_D7.md) and [last report](results/r8/prior.txt) are background. This direction is closed under the physical filter.
+
+## Round 8 · a superconducting array for the order-eight dihedral double
+
+D144 and D143 have an **R1, L1 result for their autonomous spin Hamiltonians** at sufficiently small fixed positive \(g/U\). The ratio does not scale with volume. The proof gives no certified moderate value. The physical counts are for retained qudits and signed exchange strengths, with passive wiring and pump costs specified separately. Under a requirement of a demonstrated order-unity numerical operating ratio or only four independent raw drive settings, the primary physical target remains unresolved. A precise all-ratio exclusion for the simpler pair array is given below. The full treatment is in [FLAGSHIP_PHYS.md](FLAGSHIP_PHYS.md).
+
+### D144 · five doublets
+
+On the triangular lattice with neighbour vectors \(d_j=(1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1)\) in order, use five doublets \(A,B,C,D,F\) per cell. A letter means its Pauli \(Z\), at \(v+d_j\) if subscripted by \(j\), otherwise at the summation site \(v\). Write \(X(P)\) for its transverse Pauli. Define
+\[
+ \begin{split}
+ Q'_v&=(4-F-A C_3-A B F D_5-B F C_1 D_1)/2,\\
+ L(R,S)&=(1+RF+SF-RS)/2,\\
+ H&=\sum_v U Q'_v-g\sum_v\big[
+ X(D_0)X(A_1)L(B,C)+X(C_2)X(B_3)L(A,B_4)\\
+ &\hspace{47mm}+X(C_4)X(D_4)X(A_5)X(B_5)\big].
+ \end{split}
+\]
+This uses the four signed coefficients \(-U/2,-g,-g/2,+g/2\), one field, three pair products and nine four-terminal current products. The fifth spin is pinned by the field with its full two-state space present. See [all contacts](results/r8/doublets.json) and the [circuit diagram](results/r8/doublets.png).
+
+Use the two lowest opposite-parity levels of a split, inductively shunted superconducting circuit. A transverse flux coordinate and an even loop coordinate project to \(X,Z\) after offset adjustment. [Section 10](FLAGSHIP_PHYS.md#10-five-doublets-with-twelve-shared-drive-frequencies) gives the two-mode potential and the open conditions for nonzero matrix elements. Signed pickups in a balanced Josephson mixer give a product of two or four sines. Static settings give the longitudinal terms. Pumping all signed sums of the transverse transition frequencies supplies the transverse products. The circuit uses twelve distinct AC frequencies, with 24 uses and up to 78 passive cosine branches per cell. This is a proposed, demanding implementation. Higher modes must be well separated, drives dispersive relative to leakage and unwanted sidebands, and residual static and rotating-frame errors small on the topological gap scale. The spin proof does not establish lab-frame stability for arbitrarily long drives.
+
+### D143 · two ququarts per triangular position
+
+A second implementation uses two four-level biased flux circuits per position with six distinct spectra in a three-position cell. Write \(Z_{s,i}\) for the three parities of an even word on triangle \(s=0,1\) with corners \(v+d_{s+2i}\), \(i=0,1,2\), and \(\bar Z_{s,i}\) for the same edge read from the other triangle. \(T_t\) flips the two bits incident at \(v\) on each of the two triangles centred at \(v+d_{2t},v+d_{2t+1}\) containing that corner. Take
+\[
+ H=U\sum_e(1-Z_e\bar Z_e)/2-g\sum_{v,t}T_t M_t,
+\quad M_2=1,
+\]
+where \(2M_t=1+Z_{0,i+1}\bar Z_{0,i+2}+Z_{1,j+1}\bar Z_{1,j+2}-Z_{0,i}Z_{1,j}\) for \((i,j)=(t,2-t)\), \(t=0,1\), with the last single-colour read at \(t=1\) changed from \(Z_{1,2}\bar Z_{1,0}\) to \(Z_{1,0}\bar Z_{1,2}\). Each of the six axes per ququart is a sum or difference of two physical transitions in the level frame in §2. There are three pair supports and five distinct four-port supports per upward triangle. A proposed passive SQUID sums six flux coordinates with parametric selection of quadratic and quartic products. Its price is 816 real frequency lines per triangle, with all required transitions resolved and higher-mode admixtures small. See [wiring](results/r8/mixer.svg), [mixer table](results/r8/mixer.json), [checker](results/r8/check_d8_triangle.log) and [§8](FLAGSHIP_PHYS.md#8-compact-circuit-on-one-upward-triangle).
+
+### Why the sign changes the order
+
+Matching gives three flat binary layers. D144 realizes their triangle words as \((A,AB,B)\) and \((CD,C,D)\) on the \(F=+1\) space. Each vertex owns three alternating radial mismatches. The three moves change different pairs of them, so no one-step return exists. Two steps give a scalar and the first nontrivial return takes all three moves. The signed amplitude is a product of two binary controlled signs. With locally lifted vertex bits \(s\), and \(D_v\) their full vertex flip, the projected answer through third order is
+\[
+ -3Ng^2/(2U) - \frac{3g^3}{2U^2}
+ \sum_v D_v (-1)^{\sum_{j=0}^5 s_{v+d_j}s_{v+d_{j+1}}}.
+\]
+All six orders have denominators \((-2U)^2\). The [independent doublet audit](results/r8/check_d8_doublets.log) and the ququart audit check all 64 neighbouring words, using the actual contacts.
+
+The sign is the derivative of the three-colour CCZ wavefunction. Gauging gives \(Z(\mathrm{Vec}_{\mathbb F_2^3}^{\omega})\) with \(\omega(g,h,k)=(-1)^{g_0h_1k_2}\). The last-bit subgroup algebra has pointed bimodule dual with multiplication \((a,b,c)(a',b',c')=(a+a',b+b',c+c'+ab')\) and trivial associator. Thus the braided category is \(Z(\mathrm{Vec}_{D_4})\), with 22 torus states and fourteen dimension-two species. See [Morita and holonomy checks](results/r8/check_d8_category.log) and [two frozen NF proofs](results/r8/check_d8_nf.log). The identification uses a local flat-field change of lattice and Morita equivalence. It does not infer a category from rank alone.
+
+[Section 5](FLAGSHIP_PHYS.md#5-uniform-stability-at-small-fixed-ratio) proves a gap above the 22-state band of at least \(3g^3/(2U^2)\) on sufficiently large compatible tori with bounded aspect ratio. The proof uses local integer-spectrum Schrieffer–Wolff rotation, a finite-range commuting reference with guarded stars, local compression on contractible disks, and the Bravyi–Hastings spectral-flow estimate. Terms of lower order outside matching are bounded relative to the seam penalty. A norm estimate on the whole nonconserving remainder permits restoring it even in the presence of the fast defect dynamics. This is not an exact microscopic commuting solution.
+
+**Alternative sharp exclusion.** With the exact D143 matching geometry, remove all ring controls and use only the three bare transverse exchanges \(g_t>0\) and matching \(U>0\). For all such fixed ratios the local algebra reduces to signed single-vertex tetrahedra, with a connected cube in the dual basis. Positivity fixes both central signs and a bounded-depth local rotation leaves three toric codes. See [D142](FLAGSHIP_PHYS.md#7-a-precise-all-ratio-exclusion-with-the-rings-removed). [D141](FLAGSHIP_PHYS.md#6-six-rings-suffice-and-five-cannot-give-this-cubic-star) separately proves six ring products necessary for the specified real cubic sign construction.
+
+**Scope and priority.** [NOVELTY_PHYS.md](NOVELTY_PHYS.md) covers existing Josephson dihedral arrays, gauged SPT parents, superconducting processor protocols and the symmetric pair limit. The candidate contribution is the specific small-cell signed resonance. No L2 phase or claim of a working device. The next theory question is a certified moderate coupling interval. The next circuit question is tolerable imbalance and leakage at a usable gap.

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="680" viewBox="0 0 1320 680">
+<title>Two sheets of C islands and all three ring supports of D168</title>
+<rect x="0" y="0" width="1320" height="680" rx="0" fill="#f6f8fa"/>
+<text x="38" y="45" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:27px;font-weight:700">D165 and D168     /     Majorana islands</text>
+<text x="39" y="77" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:19px;font-weight:400">Each C or T is one charge-fixed hexon. Positions show cell indices, with e to the right and f upward.</text>
+<rect x="28" y="106" width="572" height="548" rx="12" fill="#ffffff"/>
+<text x="54" y="147" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:23px;font-weight:700">C    Two independent parity projections</text>
+<text x="54" y="178" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:400">Pairs run two cells across and one up.</text>
+<path d="M90,257 L90,497" stroke="#007468" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M90,257 Q178,197 266,257" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M90,377 Q178,317 266,377" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M90,497 Q178,437 266,497" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M178,257 L178,497" stroke="#af4616" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M178,257 Q266,317 354,257" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M178,377 Q266,437 354,377" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M178,497 Q266,557 354,497" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M266,257 L266,497" stroke="#007468" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M266,257 Q354,197 442,257" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M266,377 Q354,317 442,377" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M266,497 Q354,437 442,497" fill="none" stroke="#007468" stroke-width="4"/>
+<path d="M354,257 L354,497" stroke="#af4616" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M354,257 Q442,317 530,257" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M354,377 Q442,437 530,377" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M354,497 Q442,557 530,497" fill="none" stroke="#af4616" stroke-width="4"/>
+<path d="M442,257 L442,497" stroke="#007468" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M530,257 L530,497" stroke="#af4616" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="90" cy="257" r="19" fill="#ffffff"/>
+<circle cx="90" cy="257" r="16" fill="#007468"/>
+<text x="90" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="90" cy="377" r="19" fill="#ffffff"/>
+<circle cx="90" cy="377" r="16" fill="#007468"/>
+<text x="90" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="90" cy="497" r="19" fill="#ffffff"/>
+<circle cx="90" cy="497" r="16" fill="#007468"/>
+<text x="90" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="178" cy="257" r="19" fill="#ffffff"/>
+<circle cx="178" cy="257" r="16" fill="#af4616"/>
+<text x="178" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="178" cy="377" r="19" fill="#ffffff"/>
+<circle cx="178" cy="377" r="16" fill="#af4616"/>
+<text x="178" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="178" cy="497" r="19" fill="#ffffff"/>
+<circle cx="178" cy="497" r="16" fill="#af4616"/>
+<text x="178" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="266" cy="257" r="19" fill="#ffffff"/>
+<circle cx="266" cy="257" r="16" fill="#007468"/>
+<text x="266" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="266" cy="377" r="19" fill="#ffffff"/>
+<circle cx="266" cy="377" r="16" fill="#007468"/>
+<text x="266" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="266" cy="497" r="19" fill="#ffffff"/>
+<circle cx="266" cy="497" r="16" fill="#007468"/>
+<text x="266" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="354" cy="257" r="19" fill="#ffffff"/>
+<circle cx="354" cy="257" r="16" fill="#af4616"/>
+<text x="354" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="354" cy="377" r="19" fill="#ffffff"/>
+<circle cx="354" cy="377" r="16" fill="#af4616"/>
+<text x="354" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="354" cy="497" r="19" fill="#ffffff"/>
+<circle cx="354" cy="497" r="16" fill="#af4616"/>
+<text x="354" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="442" cy="257" r="19" fill="#ffffff"/>
+<circle cx="442" cy="257" r="16" fill="#007468"/>
+<text x="442" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="442" cy="377" r="19" fill="#ffffff"/>
+<circle cx="442" cy="377" r="16" fill="#007468"/>
+<text x="442" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="442" cy="497" r="19" fill="#ffffff"/>
+<circle cx="442" cy="497" r="16" fill="#007468"/>
+<text x="442" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="530" cy="257" r="19" fill="#ffffff"/>
+<circle cx="530" cy="257" r="16" fill="#af4616"/>
+<text x="530" y="263" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="530" cy="377" r="19" fill="#ffffff"/>
+<circle cx="530" cy="377" r="16" fill="#af4616"/>
+<text x="530" y="383" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="530" cy="497" r="19" fill="#ffffff"/>
+<circle cx="530" cy="497" r="16" fill="#af4616"/>
+<text x="530" y="503" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:700">C</text>
+<circle cx="68" cy="569" r="8" fill="#007468"/>
+<text x="87" y="575" fill="#007468" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:700">Even columns</text>
+<circle cx="307" cy="569" r="8" fill="#af4616"/>
+<text x="326" y="575" fill="#af4616" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:700">Odd columns</text>
+<text x="55" y="618" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:17px;font-weight:400">Translation by e exchanges the two sheets.</text>
+<rect x="618" y="106" width="674" height="548" rx="12" fill="#ffffff"/>
+<text x="646" y="147" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:23px;font-weight:700">D168    Four parities per ring</text>
+<text x="646" y="178" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:400">A single Q on C meets three T islands in each row.</text>
+<path d="M804,254 L935,254" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="763" y="232" width="82" height="44" rx="10" fill="#007468"/>
+<text x="804" y="261" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">Q</text>
+<text x="804" y="302" fill="#007468" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">C(p)</text>
+<path d="M935,254 L1066,254" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="894" y="232" width="82" height="44" rx="10" fill="#563486"/>
+<text x="935" y="261" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XX</text>
+<text x="935" y="302" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p)</text>
+<path d="M1066,254 L1197,254" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="1025" y="232" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1066" y="261" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XL</text>
+<text x="1066" y="302" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p+e)</text>
+<rect x="1156" y="232" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1197" y="261" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XR</text>
+<text x="1197" y="302" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p+f)</text>
+<text x="644" y="260" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:700">Star p</text>
+<path d="M644,320 L1266,320" stroke="#e2e8ee" fill="none" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M804,384 L935,384" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="763" y="362" width="82" height="44" rx="10" fill="#007468"/>
+<text x="804" y="391" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">Q</text>
+<text x="804" y="432" fill="#007468" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">C(p)</text>
+<path d="M935,384 L1066,384" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="894" y="362" width="82" height="44" rx="10" fill="#563486"/>
+<text x="935" y="391" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">ZZ</text>
+<text x="935" y="432" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p)</text>
+<path d="M1066,384 L1197,384" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="1025" y="362" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1066" y="391" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">ZL</text>
+<text x="1066" y="432" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p−f)</text>
+<rect x="1156" y="362" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1197" y="391" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">ZR</text>
+<text x="1197" y="432" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p−e)</text>
+<text x="644" y="390" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:700">Face p</text>
+<path d="M644,450 L1266,450" stroke="#e2e8ee" fill="none" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M804,514 L935,514" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="763" y="492" width="82" height="44" rx="10" fill="#007468"/>
+<text x="804" y="521" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">Q</text>
+<text x="804" y="562" fill="#007468" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">C(p)</text>
+<path d="M935,514 L1066,514" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="894" y="492" width="82" height="44" rx="10" fill="#563486"/>
+<text x="935" y="521" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XX</text>
+<text x="935" y="562" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p+e)</text>
+<path d="M1066,514 L1197,514" stroke="#aabac7" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="1025" y="492" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1066" y="521" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XL</text>
+<text x="1066" y="562" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p+2e)</text>
+<rect x="1156" y="492" width="82" height="44" rx="10" fill="#563486"/>
+<text x="1197" y="521" fill="#ffffff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:21px;font-weight:700">XR</text>
+<text x="1197" y="562" fill="#563486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" style="font-size:16px;font-weight:400">T(p+e+f)</text>
+<text x="644" y="520" fill="#132c3e" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:18px;font-weight:700">Star p+e</text>
+<text x="647" y="590" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:17px;font-weight:400">XX and ZZ each use one on-island Majorana bilinear.</text>
+<text x="647" y="620" fill="#3f5868" text-anchor="start" font-family="Helvetica,Arial,sans-serif" style="font-size:17px;font-weight:400">The star at p shifts the masses at p and p−e.</text>
+</svg>

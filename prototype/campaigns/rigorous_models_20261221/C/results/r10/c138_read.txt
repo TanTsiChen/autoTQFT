@@ -1,0 +1,9 @@
+all Hermitian projection matrices, full columns 23 917
+star codes, compatible, full vertex words 125 89 1728
+edge paths 34 complete physical edge check next
+full edge words 432
+mixed patch leg 0 legal columns 610 all four pairs
+mixed patch leg 1 legal columns 610 all four pairs
+mixed patch leg 2 legal columns 610 all four pairs
+C147 flip in basis 1,u,u^2,u^3 (0, 3, 0, -2)
+all comparisons passed

@@ -1,0 +1,2 @@
+8 by 8. Both seam signs and both normal directions, exact determinant comparisons 64 strict 48 with marked reward 32
+PASS scripts/check_d10_seams.py

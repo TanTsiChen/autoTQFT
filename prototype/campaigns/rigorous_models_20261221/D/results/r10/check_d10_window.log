@@ -1,0 +1,12 @@
+root traces checked at 5/8 certified millionths 49894
+root traces checked at 3/4 certified millionths 52102
+root traces checked at 7/8 certified millionths 52881
+root traces checked at 1 certified millionths 52262
+root traces checked at 9/8 certified millionths 50211
+root traces checked at 5/4 certified millionths 46623
+root traces checked at 11/8 certified millionths 41493
+Actual componentwise walk radii through degree 48 checked in both backgrounds.
+L >= 52 width < 1/2000 gap > 149/2000
+L >= 52 width < 1/1000000000 gap > 99/1000
+All rational curvature, interpolation, chord error and finite-size bounds pass.
+PASS scripts/check_d10_window.py

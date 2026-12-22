@@ -1,0 +1,84 @@
+{"script": ["scripts/phys2_terms.py"], "wall_seconds": 0.0004642909625545144, "self_peak_rss_bytes": 14450688, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.05 real         0.01 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+A252 46 axes or pairs, 38 pair rows
+{"script": ["scripts/phys2_picture.py"], "wall_seconds": 0.10350987501442432, "self_peak_rss_bytes": 16220160, "child_peak_rss_bytes": 27525120, "platform": "darwin"}
+        0.13 real         0.06 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted
+results/phys2_cell.svg
+{"script": ["scripts/phys2_primary.py"], "wall_seconds": 0.34278491605073214, "self_peak_rss_bytes": 73236480, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.39 real         0.23 user         0.06 sys
+time: sysctl kern.clockrate: Operation not permitted
+7 spokes S4 scalar/pair/four 133 68 24
+centre encoding, frequency kernel, charge-conserving doubling, two reflection axes OK
+G2 stabilizer rank 14 projector entries Counter({0: 378, -1/3: 22, 2/3: 21, 1/3: 20}) disjoint off-diagonals 42 example ((0, 1), (2, 5), 1/3)
+coordinate subalgebra dimensions [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 15, 21]
+central charges and seven-sheet index OK
+{"script": ["scripts/phys2_flux.py"], "wall_seconds": 0.045961541938595474, "self_peak_rss_bytes": 15712256, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.07 real         0.05 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+q 3 ions 4 Pauli rows with U 25 marked vectors 8 pass 27 of 64 FPdim 64
+q 4 ions 5 Pauli rows with U 35 marked vectors 16 pass 81 of 256 FPdim 256
+q 5 ions 6 Pauli rows with U 46 marked vectors 32 pass 243 of 1024 FPdim 1024
+symbolic plaquette pullback pass 8 by 8 both cuts, seams and copies
+symbolic plaquette pullback pass 12 by 12 both cuts, seams and copies
+{"script": ["scripts/phys_laurent.py"], "wall_seconds": 0.10158224997576326, "self_peak_rss_bytes": 24559616, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.13 real         0.11 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+flat all 33 integer traces match
+cell 2 4 degree 16 Laurent terms of det(I-t 2A) 65
+marked all 33 integer traces match
+exact periodic comparison 37266466877271289712559749815805958826230264101175575/922459783721025939500233697188058622414705449414688768 > 40399/1000000
+both size thresholds and the curvature margin pass
+{"script": ["scripts/phys2_gauge.py"], "wall_seconds": 0.1778706250479445, "self_peak_rss_bytes": 72122368, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.22 real         0.17 user         0.04 sys
+time: sysctl kern.clockrate: Operation not permitted
+coordinates in [1,sqrt5,sqrt17,sqrt85] -3 4 -1 0
+return between 742991131 and 742991132 in 1e-10 units
+coordinates in [1,sqrt5,sqrt17,sqrt85] 0 3574622420062653642211057414114270704956997534671/107580001800024085493934129555737865777170500390625 0 0
+star between 10088833 and 10088834 in 1e-10 units
+coordinates in [1,sqrt5,sqrt17,sqrt85] 0 456505795079988822070630738108308662070794529525278/1011789916929226524070450488471714627634288556173828125 0 0
+{"script": ["scripts/phys2_check.py"], "wall_seconds": 0.19422420801129192, "self_peak_rss_bytes": 72531968, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.24 real         0.20 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+physical rows 46 on 8x8 2944 C4 and Gauss invariant, face group 8
+64 simultaneous port assignments on two directions, routing and all local subtractions OK
+flat two-pair transitions 64 stars, plus returns 128
+integer recurrence degree 65 recovered return coefficient, sign True
+integer recurrence degree 65 recovered star coefficient, sign True
+{"script": ["scripts/phys2_cover.py"], "wall_seconds": 2.1279444589745253, "self_peak_rss_bytes": 70369280, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        2.17 real         2.09 user         0.05 sys
+time: sysctl kern.clockrate: Operation not permitted
+cut plaquettes 4096 all frame choices and both boundary lines
+18 exact signed determinant tests and six graph-complement identities
+parities and magnetic translations on 16 connected-component twist classes incl shear
+uniform band margin, connected deck, and rank 15
+{"script": ["scripts/phys2_symmetry.py"], "wall_seconds": 0.2989109579939395, "self_peak_rss_bytes": 68517888, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.34 real         0.30 user         0.04 sys
+time: sysctl kern.clockrate: Operation not permitted
+eight signed permutations, 512 two-end transports and h/l character exchange
+all 12 Majorana axes, parity and graded permutation signs, 64 products, both compass lines
+{"script": ["scripts/phys2_data.py"], "wall_seconds": 0.16650133300572634, "self_peak_rss_bytes": 80199680, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.23 real         0.21 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted
+K odd squared dimensions and twist exponents [(4, 2), (4, 18), (4, 34), (4, 50), (8, 4), (8, 36)]
+fusion subcategories 11 by rank [(1, 1), (2, 3), (4, 1), (5, 1), (7, 1), (9, 2), (11, 1), (15, 1)] no proper nontrivial modular factor
+J fixed dimension sqrt8 []
+K fixed dimension sqrt8 ['D', 'E']
+L fixed dimension sqrt8 ['P', 'Q']
+{"script": ["scripts/phys2_verify.py"], "wall_seconds": 121.48495395900682, "self_peak_rss_bytes": 155140096, "child_peak_rss_bytes": 995639296, "platform": "darwin"}
+      121.57 real       118.81 user         1.53 sys
+time: sysctl kern.clockrate: Operation not permitted
+    "backend": "julia",
+    "equation_thread_capacity": 1,
+    "julia": "1.12.6"
+  }
+}
+{"script": ["scripts/phys2_audit.py"], "wall_seconds": 0.027144958032295108, "self_peak_rss_bytes": 19709952, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.05 real         0.01 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+retry elapsed seconds 4.964421208016574 sum of self and child RSS maxima 34570240
+fetch elapsed seconds 49.919367959024385 sum of self and child RSS maxima 62111744
+theorems elapsed seconds 37.535617000074126 sum of self and child RSS maxima 39059456
+verifier rc 0 peak aggregate sample bytes 1080426496 child peak native 995639296
+15 retained files identical

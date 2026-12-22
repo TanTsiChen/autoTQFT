@@ -1,0 +1,16 @@
+{"script": ["scripts/phys2_loops.py"], "wall_seconds": 0.24516287504229695, "self_peak_rss_bytes": 66060288, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.29 real         0.25 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+switch (0, 0) determinant counts 00 01 10 11 [3, 1, 1, 1]
+switch (0, 1) determinant counts 00 01 10 11 [2, 1, 0, 0]
+switch (1, 0) determinant counts 00 01 10 11 [2, 0, 1, 0]
+switch (1, 1) determinant counts 00 01 10 11 [2, 0, 0, 1]
+dressed Wilson multiplicities 9 2 2 2 and K=2 loop cost > Jr/110 per negative face
+{"script": ["scripts/phys2_audit.py"], "wall_seconds": 0.029359875014051795, "self_peak_rss_bytes": 22446080, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.05 real         0.01 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+retry elapsed seconds 4.964421208016574 sum of self and child RSS maxima 34570240
+fetch elapsed seconds 49.919367959024385 sum of self and child RSS maxima 62111744
+theorems elapsed seconds 37.535617000074126 sum of self and child RSS maxima 39059456
+verifier rc 0 peak aggregate sample bytes 1080426496 child peak native 995639296
+17 retained files identical

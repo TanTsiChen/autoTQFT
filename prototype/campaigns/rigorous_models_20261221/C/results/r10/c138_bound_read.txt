@@ -1,0 +1,5 @@
+open lengths 18 sum of word counts 13834
+disk rational enclosure 137879071 137879091 / 10000000
+annular upper 137398970 / 10000000 checked rotations 2704 states 48620
+orbit targets, distinct columns, mass 80 2880 81600971472926280 / 200000000000000000
+verified gap 451000 / 10000000 guards leave at least J/2

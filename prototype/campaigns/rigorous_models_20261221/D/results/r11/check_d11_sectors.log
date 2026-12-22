@@ -1,0 +1,6 @@
+two half flips, rank 47 of 48 on 64 endpoint bits, one global stabilizer
+4096 seam words, both central gauges. A sole defect can only be -I.
+simultaneous conjugacy classes [((0, 0), 10), ((0, 1), 4), ((1, 0), 4), ((1, 1), 4)]
+passing physical vacua by exchange [((0, 0), 6), ((0, 1), 3), ((1, 0), 3), ((1, 1), 3)] by determinant [((0, 0), 9), ((0, 1), 2), ((1, 0), 2), ((1, 1), 2)]
+signed permutations, Pfaffian signs at 5/8,1,11/8,3, deck shift and absence of real momentum checked.
+PASS scripts/check_d11_sectors.py

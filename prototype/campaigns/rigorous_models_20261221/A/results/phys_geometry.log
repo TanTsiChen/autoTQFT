@@ -1,0 +1,5 @@
+four tiling offsets on four grid shapes, reflected rewards, lost defects and full seam coverage pass
+displacements (1, 0) (0, 1) sheets 1 space action order 1 low ranks by seam count {3: 1}
+displacements (1, 1) (-1, 1) sheets 2 space action order 2 low ranks by seam count {3: 1, 9: 1}
+displacements (2, 0) (0, 2) sheets 4 space action order 8 low ranks by seam count {3: 6, 9: 11, 27: 6, 81: 1}
+4x4 center spins, counts near saturation {0: 2, 1: 0, 2: 0, 3: 0, 4: 32}

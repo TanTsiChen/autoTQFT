@@ -1,0 +1,7 @@
+J fixes among the four largest simples []
+K fixes among the four largest simples ['D', 'E']
+L fixes among the four largest simples ['P', 'Q']
+rank 15 twists in units 1/64 {'I': 0, 'J': 0, 'K': 0, 'L': 0, 'Y1': 2, 'Y2': 8, 'Y3': 18, 'Y4': 32, 'Y5': 50, 'Y6': 8, 'Y7': 34, 'D': 4, 'E': 36, 'P': 4, 'Q': 36} FP dimension 64, Gauss sum 8*z^8, S^2=I
+fusion subcategories by rank [(1, 1), (2, 3), (4, 1), (5, 1), (7, 1), (9, 2), (11, 1), (15, 1)] modular only 1,15
+K-odd squared dimensions and spin exponents [(4, 2), (4, 18), (4, 34), (4, 50), (8, 4), (8, 36)]
+PASS scripts/check_d11_order.py

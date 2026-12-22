@@ -1,5 +1,170 @@
 # Thread C models
 
+## Round 15 · C230–C243, native symmetry and a real exchange variant
+
+[Theorems, Hamiltonians and derivations](FLAGSHIP_PHYS5.md) · [Prior work](NOVELTY.md#round-15--native-exchange-small-cells-and-the-role-of-color-symmetry) · [Independent check](results/r15/direct.txt) · [Magnetic bound](results/r15/fast.txt) · [Charge and category](results/r15/charge.txt)
+
+**Native target.** I obtained an obstruction with explicit encoding hypotheses. A fully native realization remains open. In a square Mott array of \(^{87}\mathrm{Sr}\) nuclear fundamentals with color-independent swaps and real three-site cycles, give each cell two regular group links. They can be encoded jointly on up to six atoms. If an isolated ground band or its perturbative limit is the ordinary or twisted flat fixed point, the reduced states on any two cells are a product of maximally mixed states on the two images. Every global infinitesimal color rotation has zero variance on the band, forcing the complete cell image into the singlet sector. There are at most five singlets and at least 36 states needed. For an ordinary fluctuating gauge singlet the same exclusion holds under the three-cell support condition (3). Separate left and common right actions force at least nine color singlets even for groups with tensor-product multiplicities. The [group calculation](results/r15/native.txt) checks the three named examples. A third test bounds the distance to the proposed local marginals at fixed gap over strength. None applies automatically to delocalized encodings. The smallest escape for separate links with common-axis fields is an equal-color repulsion on pairs. Even then same-sign swap and ring perturbations leak out of the ordinary flat orbit sum by degree two. See §§1–2 for the scope.
+
+C243 extends the fixed-point obstruction to a uniform field of arbitrary strength. Choose a highest-weight ground vector for the ordering of levels by this field. The product marginals force each cell image into a single highest-weight multiplicity space. The maximum size is 16, even allowing jointly encoded outgoing links.
+
+**Positive result, R1 at microscopic \(K=4\), prime L1.** Use the C225 positions, levels and \(A,B\) operators below. With \({\cal X}(T)=T+T^\dagger\) the new six-site model is
+\[
+ H_{\rm X}=DQ-t\sum_v(A_x^\dagger A_y+{\rm h.c.})
+ -t\rho\sum_v\left[{\cal X}(B_X){\cal X}(B_Y)+
+ {\cal X}(A_x){\cal X}(B_Y)+{\cal X}(A_y){\cal X}(B_X)\right].
+\]
+At \(U=D\) the entire nonscalar microscopic fourth order in units \(D\lambda^4\rho^3\), \(\lambda=t/D\), is
+\[
+ M-\rho\left(3\sum_e X_e+\frac5{12}\sum_{\rm mixed}Y_m+
+ \frac56\sum_v Y_{v,XY}\right).
+\]
+Both weak channels now operate on each weak bond. Eight orders of the face loop survive, and only complementary mixed pairs can make the transposition star at second order inside this coefficient. The strong hopping preserves the total vacancy count separately at each matched position. Treating it exactly in the fast Hamiltonian gives a two-cell inverse and bounds the number of changed cells in any premature return. This yields a common interval for this model and C225,
+\[
+ 0<\lambda\le1/4,\quad 1/2\le U/D\le2,\quad 0<\rho\le 2^{-10^{18}}.
+\]
+The weak bound is only a very conservative sufficient one. For large square tori the width of the eight-state band is superpolynomially small and \(E_9-E_8>D\lambda^4\rho^5/10\). At \(U=D\) the ratio of the gap to \(D\lambda^4\rho^5\) tends to \(25/96\) for the new model and \(3/16\) for C225 as both ratios go to zero and the torus grows. §§4–6 give all scalars, the general repulsion dependence, local rotations, disk hypotheses, the matching one-charge upper bound and the gapped path to the ordinary \(D(S_3)\) model. The [braided input](results/r14/ds3.spec.json) again passes the frozen verifier.
+
+**Physical scope.** On \(^{171}\mathrm{Yb}^+\), use the ground hyperfine singlet and triplet. Detuning, dispersive density forces, two phase quadratures on the position bonds and a single real force quadrature on all weak contacts replace Rydberg dressing at the spin-Hamiltonian level. Color resolution, simultaneously programmable forces and compensation of residual terms remain assumptions. The implementation uses several explicit anisotropies. The nearest open steps are an analog force derivation with a tolerable error budget, a substantially larger weak interval, and an encoding outside the native obstruction. There is no L2 claim.
+
+[Cell and contact diagram](results/r15/geometry.png) · [Replay](scripts/r15_replay.sh) · [Audit](results/r15/audit.txt). The sequential replay used less than 120 MB per job and under four seconds per scientific check. The archived searches used under 26 seconds per batch. The last part of §6 treats static neighboring-cell errors at a small fixed fraction of the charge scale.
+
+## Round 14 · C225, a static six-atom S₃ double
+
+[Hamiltonian and gap proof](FLAGSHIP_PHYS4.md) · [Cell](results/r14/cell.svg) · [Fourth order](results/r14/words.txt) · [Independent calculation](results/r14/independent.txt) · [Braided input](results/r14/ds3.spec.json) · [Frozen result](results/r14/ds3.txt) · [Prior art](NOVELTY.md#round-14--local-s₃-and-static-exchange)
+
+**R1 at microscopic K=4, prime integral L1.** The target reached is ordinary \(D(S_3)\) in a time-independent anisotropic exchange magnet. On a square torus put three four-level atoms on each positive link. Each has three colors and an internal vacancy. The penalty \(Q\) counts vacancies and equal nonzero color pairs within each triple. The six ground words per link are permutations \(g\) from positions to colors. Change the frame at a vertex by permuting positions on outgoing triples and relabeling colors on incoming triples. These transformations commute across vertices, give the full non-Abelian group at each vertex and preserve the microscopic Hamiltonian.
+
+Write \(d^c=|0\rangle\langle c|\), \(A_{e i}=\sum_c d^c_{e i}\), \(B_{e i}=\sum_k d^i_{e k}\). At each vertex denote outgoing links by \(x,y\), incoming by \(X,Y\). Products below sum over the common index \(i\). Use
+\[
+ H=DQ-t\sum_v\left[A_x^\dagger A_y+
+ \rho\big(B_X^\dagger B_Y + A_x B_Y + A_y B_X\big)+\mathrm{h.c.}\right].
+\]
+On Rydberg-dressed atoms the detuning and equal-color blockade give the first term. Resonant pair-state dressing supplies flip-flop and double-flip channels, respectively embedded \(XX+YY\) and \(XX-YY\). The four-level addressing, coherent bright directions and simultaneous graph are implementation assumptions. There are three strengths and six physical sites. SU(4) generator exchange is anisotropic. A common-frame SU(4)-invariant swap and ring Hamiltonian remains open.
+
+For \(\lambda=t/D\) and \(\delta=\lambda^4\rho^3/2\), the first nonscalar effective Hamiltonian divided by \(D\delta\) is
+\[
+ M-\rho\left(\frac73\sum_e X_e+\frac12\sum_m Y_m\right),\qquad
+ M=\sum_p(3-\#\mathrm{Fix}(\mathrm{hol}_p)).
+\]
+Here \(X_e\) sums transpositions on one link and \(Y_m\) sums simultaneous transpositions on both links of a mixed corner. The four-link return identifies the missing color at the missing position. The position-hop backtracks are scalar. A color-hop backtrack gives a single transposition. Repeating a mixed pair process four times gives the adjacent simultaneous action. Each partial move breaks two faces at cost four. On a flat field complementary pairs give \(-\rho^2\sum_{v,s}G_v(s)/8\) up to scalars, with \(s\) running over transpositions. The second expansion establishes a phase of the fourth-order coefficient at fixed small \(\rho\).
+
+For sufficiently small fixed \(\rho>0\), then sufficiently small fixed \(\lambda>0\), the eight-state band on sufficiently large tori is superpolynomially narrow with \(E_9-E_8>D\lambda^4\rho^5/16\). The comparison uses the full 64-dimensional link, integer local rotations at \(Q,M\), disk consistency, relative form bounds and local spectral flow as detailed in [§5](FLAGSHIP_PHYS4.md#5-stability-on-the-full-tensor-product). It connects to Kitaev's original untwisted double. The eight labels have dimensions \(1,1,2,3,3,2,2,2\), squared total 36. The frozen verifier proved all N/F/R equations. The order and the general perturbative goal have precedents. The unresolved engineering step is implementing the selective exchanges with errors small enough at fixed ratios. There is no moderate-ratio guarantee.
+
+The [repulsion interval](FLAGSHIP_PHYS4.md#independent-repulsion-strength) allows an independent fourth strength \(U\) for equal-color pairs, \(D/2\le U\le2D\). Only scalars and the one-link coefficient change. [C226](FLAGSHIP_PHYS4.md#1-the-chiral-test-first) explains a limitation of the encoding. Adding global SU(4) invariance to its exact local action would factor all two- and three-site terms into disconnected blocks.
+
+The chiral target is separate. The tested two-contact links fail or three full sheets raise the triple-link count to nine. [§7](FLAGSHIP_PHYS4.md#7-separate-rank-49-verification) combines frozen checks on the C113 construction inputs with a rerun on every braided coordinate by the independent module reader. A direct frozen rank-49 JSON load exceeds the memory cap.
+
+## Round 13 · Atomic exchange and dynamical sheet permutations
+
+[Hamiltonian and proof](FLAGSHIP_PHYS3.md) · [Cell](results/r13/cell.svg) · [Contact file](results/r13/contacts.json) · [Independent coefficients](results/r13/independent.txt) · [Prior art](NOVELTY.md#round-13--native-exchange-as-a-local-symmetry)
+
+**C203 and C209.** The result is **R1, K=4, prime L1 in programmed exchange**. Ordinary gauging of the interchange of two same-handed Ising layers gives rank 15, global dimension 64 and \(c_-=1\). The reference and charged-sector comparison are based on [A265](../A/FLAGSHIP_PHYS3.md). The new implementation replaces the fast face constraint by an electric interaction on two atoms. There are 38 physical pair supports per cell.
+
+### Choice of atomic Hamiltonian
+
+Use one \(^{87}\mathrm{Sr}\) atom with four nuclear levels per site of an eight-site square cell. Two atoms carry the matter sheets, each positive edge uses two atoms \(a,b\) for a switch with an interatomic swap, and two further atoms distinguish the two directions of virtual electric excitation. A full exchange \(P_{ab}\) is native. In the same link pair one end acts by \(P_{ab}\), the other by \(T_aP_{ab}T_a\), \(T=\operatorname{diag}(1,1,-1,-1)\). The product of the four appropriate end exchanges and the matter swap \(S_v\) is the exact commuting gauge generator \(G_v\).
+
+Use the 48 pair rows of [§§1–2, (3)–(4)](FLAGSHIP_PHYS3.md#2-hamiltonian-and-physical-couplings). The recommended setting is
+\[
+ H_{209}=D H_f+t\sum_e V_e+4t\sum_v V_v+(1+\alpha)\frac{t^2}{D} W.
+\]
+In \(H_f\) a full swap and color densities select \(00,(01-10)/\sqrt2\) on a link. Two polarized drive atoms have a mixing \( -X^{12}\otimes X^{12}\). \(V_e\) couples the differences of the two sheet ports to distinct transition axes on the link pair. \(V_v\) couples the link color densities to one of four drive transitions. W adds the even sheet channel, rung compensation and quartet polarization through a contact with a drive atom. The [atomic list](results/r13/contacts.json) represents the baseline (4). Set every t/8 row to t/2 and every j/4 row to \((1+\alpha)j/4\), \(j=t^2/D\), leaving the D/4 and t/2 rows unchanged. This gives only three primitive exchange weights. Start with \(\alpha=0\).
+
+These are full swaps in specified relative nuclear frames. SU(4) forces equal generator coefficients in each swap. The assignment of frames, repetitions and inter-bond ratios requires control. A four-sign average realizes a matching of two color bases, with a positive decomposition of every displayed contact. [Exact reader](results/r13/reader.txt). The direct pulse expansion uses 952 exchange applications per cell per product-formula step. This is a substantial control cost. The result concerns the time-independent sum, with no finite-period error guarantee, common-frame SU(4) solution or moderate operating ratio proved.
+
+[C210–C211](FLAGSHIP_PHYS3.md#how-far-does-the-common-frame-obstruction-extend) explain why a direct change to bare site permutations fails for disjoint square-link registers with this product code. Some direction must have at most three sites per link. Its two commuting nonidentity endpoint permutations then coincide, leaving a separate conserved electric operator for every link in that direction under the stated two-body assumptions. Even invariant rings cannot isolate a two-plane on at most four common-frame fundamental quartets. Other encodings remain open.
+
+### Perturbation and identification
+
+With a drive multiplier \(\gamma\) in place of 4, \(1\le\gamma\le4\), a virtual rail excitation costs \(4D\), an individual drive excitation \(6D\). On the good doublets the quadratic coefficient in j units is
+\[
+ K+\alpha[W]-(4+2\gamma^2/3)L^2,\qquad
+ K=\sum_{v,a} Q_{va}-\sum_{e,a}P_{r,va}P_{k,w\,a\oplus(1-Z_e)/2}.
+\]
+The switch Z has off-diagonal entry \((1-i)/\sqrt2\) in the displayed doublet. Its flip X is the full physical transposition there. At cubic order there is no return. The double-drive inverse has off-diagonal element \(1/(15D)\). Sixteen orders give the quartic term
+\[
+ -\frac{4\gamma^4}{135}\frac{t^4}{D^3}\sum_v S_vG_v
+\]
+on that space. The [full local formula](FLAGSHIP_PHYS3.md#3-exact-expansion-on-the-returning-clusters) includes all other fourth-degree terms. Each changes at most two switch labels. A nonempty such change produces curvature. Its initially filtered squared probe is diagonal in the switches, giving a form bound independent of the number of negative charges. A single-site swap compresses on equal vacua to the local purity \(\ge1/4\). The full-space bound, nested tests and two spectral flows in §§4–5 use that positive charge energy even in the presence of excited states outside the link doublets.
+
+For sufficiently small fixed \(t/D>0\), sufficiently small \(|\alpha|\) independent of size and this ratio, and sufficiently large \(4\mid L\), the width is superpolynomially small and the gap exceeds \(\gamma^4 t^4/(270D^3)\). The [gain proof](FLAGSHIP_PHYS3.md#c209-a-three-strength-version-and-a-calibration-interval) uses a preliminary switch-preserving flow for the uncharged vacuum space. The identification uses the odd-index Kitaev band and ordinary finite gauging with explicit permutation sewing. The frozen [NFR verification](results/r13/nfr.txt) and [subcategory computation](results/r13/category.txt) check the established target separately. The main proof to review is the fixed-change-set estimate in §5. The practical open step is removing channel-dependent rotations or obtaining useful error margins.
+
+### Three sheets
+
+[C206–C208, (15)–(16)](FLAGSHIP_PHYS3.md#7-three-sheets) have a seven-atom magnet with the literal matter triangle cycle, a matter reflection and commuting left and right S3 actions on a pair per edge. A six-dimensional pin realizes the regular bimodule. The [two-contact test](results/r13/three.txt) misses a necessary standard-to-standard block for permutation transport. This is an exact nonabelian local symmetry with a scoped obstruction. The rank-49 S3 orbifold and a charge gap remain open under the physical filter.
+
+## Round 12 · A chiral product on four-level atoms
+
+[Complete Hamiltonians and proofs](FLAGSHIP_PHYS2.md) · [Geometry](results/r12/geometry.svg) · [Physical cards](CARDS.md#round-12--physical-clusters-and-the-diagonal-perturbation) · [Comparison with prior work](NOVELTY.md#round-12--exchange-between-small-sun-clusters)
+
+**C190–C192 give R1, L1 as a Deligne product.** The phase is two Ising systems of equal chirality, with four dimension-one particles, four of dimension \(\sqrt2\) and one of dimension two. Its rank is nine and its squared total dimension is 16. That dimension-two particle excludes a single sixteenfold theory times a pointed factor. Both ingredients are standard sixteenfold theories. There is no indecomposable L1 or L2 result.
+
+### Microscopic model
+
+Place one four-level atom at each site, for example four selected nuclear states of \(^{87}\mathrm{Sr}\). The levels carry two commuting spin halves \(\mathbf s,\mathbf t\). A cell r has two inequivalent tetrahedra \(A_r,B_r\) with sites numbered 0 to 3. This uses the eight-site exception because four spins are necessary to have two SU(2) singlets in each factor, and the two honeycomb sublattices have different contacts. Both factors share each atom.
+
+For \(\mathbf u=\mathbf s,\mathbf t\), write \(Q_u=\frac12\sum_i(\sum_a\mathbf u_{ia})^2\). In the following expression use exactly the integer masks W and R in [§7, (17)–(18)](FLAGSHIP_PHYS2.md#7-c182-and-c186-the-chiral-model), with \(d_y,d_x,d_z,d_o=0,e,f,-e\). Define
+\[
+ H[\mathbf u]=JQ_u+g\sum_{r,d,a,b} W^d_{ab}\,\mathbf u_{A_r,a}\cdot\mathbf u_{B_{r+d},b}
+   +g\sum_{i\to k}\sum_{l,a<b} R_{l,ab}
+        (\mathbf u_{ia}\times\mathbf u_{ib})\cdot\mathbf u_{kl}.
+\]
+The arrows join \(A_r\) to \(A_{r-f}\) and \(B_r\) to \(B_{r+f}\). The best Hamiltonian is
+\[
+ H_{190}=H[\mathbf s]+H[\mathbf t]+g\sum_i\mathbf s_{i0}\cdot\mathbf t_{i0}.
+\]
+Its symmetry includes diagonal SU(2) and interchange of the two factors. Four equal pulses of SU(4) superexchange conjugated by single-atom Pauli operations on one factor isolate exchange in the other, by (34). A difference of two partial-swap conjugations gives the scalar chirality. A selective shift of the on-site singlet implements the last term. Each integer specifies repetitions of a shared pulse. The count \(J,g,2g,3g\) assumes shared amplitudes for all operator types. Separate calibrations counted as separate families would exceed four. This is a programmable spin model with a dense set of finite-range contacts. Bare SU(4) exchange does not produce it, and there is no static Hubbard derivation or bound on control errors.
+
+### Calculation, gap and category
+
+Each block has a four-dimensional low space, one singlet qubit per spin factor. All interblock terms create two triplets. On a repeated contact the quadratic and cubic coefficients are \(-pv^2p/2,pv^3p/4\) in powers of \(\lambda=g/J\) with J factored out. The imaginary-axis coupling in a real Heisenberg return is \(3\det C/16\), with C the three nonuniform Hadamard rows and columns of the contact matrix. The second-order fields telescope or cancel by incidence. The only additional cubic terms are the six orderings of each triangle \((A_r,B_r,A_{r-f})\) or \((B_r,A_r,B_{r+f})\). The vertical contacts form a matching with no triangles. Contacting just site 0 gives scalar returns, whereas all four contacts would split the singlets at second order.
+
+Through degree three the per-cell scalar in units J is \(-417\lambda^2/16-1419\lambda^3/64\). The remaining term is \(J\lambda^3(K_c^s+K_c^t)\), where the superscript indicates the singlet qubits used and
+\[
+ K_c=-\sum_r\left(\tfrac34Y_{A_r}Y_{B_r}+
+      \tfrac9{16}X_{A_r}X_{B_{r+e}}+\tfrac9{16}Z_{A_r}Z_{B_{r+f}}\right)
+     +\tfrac94\sum_{(i,j,k)}Y_iX_jZ_k .
+\]
+The first mixed four-qubit return includes \(-5J\lambda^4 X_{As}X_{Bs}X_{At}X_{Bt}/96\) on one cell. This tests coupling between factors at the next order. The phase mechanism uses K = 3. [Direct spin words](results/r12/triangle.txt) · [independent tensor derivation](results/r12/tensor.txt) · [on-site pulse and fourth-order loop](results/r12/orbital.txt).
+
+On sufficiently large even tori and for sufficiently small fixed positive \(\lambda\) the rank-nine band has superpolynomially small width and a gap at least \(c g^3/J^2\), uniformly in size. The argument uses bounded local dimension and degree, integer on-block cost, analytic local rotations, the fully projected reference gap and a local form estimate. Sections 7–8 prove the flux price by reflection at cuts perpendicular to e, the matter gap and Chern number, and the loss of exactly one of four flat vacua to fermion parity **in each factor**. Section 9 charges defective backgrounds by their flux even when they have zero modes. The key step is bounding every local spin probe on an empty disk by comparison with a flat Gaussian vacuum. Section 10 verifies this bound for joint probes and §5 transports the band by spectral flow, treating the fast block excitations separately. The high power in the leakage estimate is a remainder bound, with no physical coupling generated at that order. No general commuting-projector stability theorem is applied to the chiral system.
+
+Use [Kitaev, §§8–9](https://arxiv.org/abs/cond-mat/0506438) for each gauged band with \(|\nu|=1\) and independent parity, then take the braided product. The [complete N,F,R coordinates](results/r12/pair.json) [pass exact verification](results/r12/pair.txt). These are consistency checks of the known target. The category assignment relies on the gauged-band identification and the gapped path. [Wang](https://arxiv.org/abs/1001.0266) already uses four-spin singlets for Kitaev exchange, and [Hwang](https://arxiv.org/abs/2301.05721) and [Joy–Rosch](https://arxiv.org/abs/2403.14284) treat coupled Kitaev layers. The particular rational contacts and uniform estimates are candidates for further independent review. The most sensitive analytic step is (28) for moving fluxes. The immediate open physical question is a quantitative working interval for \(g/J\) and mask errors. The asymptotic result alone gives no comparable-strength operating point.
+
+The [sensitivity bounds](FLAGSHIP_PHYS2.md#sensitivity-to-programming-errors) allow a common gain between one half and two on the chiralities for sufficiently small fixed \(g/J\). For independent errors in the weak vector contacts a sufficient relative tolerance scales as a small constant times \(g/J\). The proof does not quantify that constant.
+
+### Related conclusions
+
+* **C186–C188** use \(H[\mathbf s]\) alone on spin-half atoms. The three-state chiral phase is R1, L0. **C180–C181** need only the three antiferromagnetic strengths \(J,g,2g\) of (1)–(2) and a different last displacement. Their cubic ratio \(1:1:12\), all-sign walk estimate and local polar rotation give R1 toric-code order. [§§1–5](FLAGSHIP_PHYS2.md).
+* **C183–C185** add the antiferromagnetic swap \(J\alpha(P_{ad}-1)\) across each unused C165 diagonal. For fixed \(\alpha<1\) the full gap stays \(\Theta_\alpha(J/(L^2\log L))\). At 1 two momentum lines give \(2L-1\) one-flip zero states per color, with first positive energy in this sector \(\Theta(J/L^4)\). Independent columns supply exponentially many exact vacua in L. There is no gapped liquid through this threshold. The full endpoint exponent and the phase above it are open. [§6](FLAGSHIP_PHYS2.md) · [symbolic checks](results/r12/diagonal.txt).
+
+## Round 11 · Physical magnets with fundamental SU(N) spins
+
+[Hamiltonians, platform and proofs](FLAGSHIP_PHYS.md) · [Independent spin checks](results/r11/c165_local.txt) · [Rational gap checks](results/r11/c165_strip.txt) · [Literature](NOVELTY.md#round-11--physical-sun-exchange-and-multipolar-magnets)
+
+**Outcome.** No R0/R1 L1+ phase in this round. C165 has an exact interacting gapless threshold and a finite-size gap theorem. C164 and C169 exclude purely topological frustration-free ground spaces under explicit microscopic hypotheses. No new N/F/R data are asserted.
+
+### C165–C167 · Four-site square cell
+
+On the even square torus place one \(N=2,3,4\) level spin per site. Each square is cut along the diagonal joining its two odd-parity sites. In each triangle put the even site first, then the odd-x site, then the odd-y site. With \(C=P_{ab}P_{bc}\) use
+\[
+ H=J\sum_{(a,b,c)}[2-P_{ab}-P_{ac}+ig(C-C^{-1})],\qquad J>0 .
+\]
+The exchange strength on a square edge is \(-2J\) and the ring amplitude is \(igJ\). At \(g=1\) one term is \(2J\,U(1-P_{ab})U^\dagger\), \(U=\exp(i\pi P_{bc}/4)\). This provides a three-pulse implementation of a local evolution on a programmable exchange array, for example trapped-ion qudits. The critical interaction ratio is rational and requires calibration. Ordinary Hubbard superexchange does not supply the critical signs and magnitudes, as the [third-order check](results/r11/c165_origin.txt) illustrates. The exact spin model itself uses no perturbation theory.
+
+For \(n=L^2\) sites and \(|g|<1\) the vacuum is the symmetric multiplet and \(\Delta\asymp J\min(1-|g|,1/n)\). In particular \(\Delta/J=12-4\sqrt{1+8g^2}\) for \(0<1-|g|\le 2^{-18}/n\). At \(|g|=1\) one copy of the \((n-1,1)\) spin multiplet joins the vacuum. Two adjacent triangles force symmetry within each position class. The first positive one-flip energy scales as \(J/n\) while the **full gap is \(\Theta(J/(n\log L))\)**. A pair of nonuniform waves can avoid collisions with a logarithmic relative-coordinate profile. The matching lower bound uses the interchange-process gap and conditional transport of one exchange difference after applying another.
+
+For all sufficiently large even L, the critical first positive level is one \((n-2,2)\) spin multiplet. Every eigenstate of positive energy \(O(\Delta_L)\) has bounded \(r=n-\lambda_1\) in each contributing representation. In the representation by r marked positions, such a vector in a single Specht module approaches the product of the nonuniform one-flip wave. Contracting all but two positions against that wave retains at most \(2/r\) of the energy up to lower-order errors. This puts the next distinct positive level at least \(3/2-o(1)\) times the gap. [Independent algebra](results/r11/c167_reduction.txt). For fixed \(|g|>1\) a product trial state has strictly lower energy density than the polarized state. The leading critical gap coefficient and the phase beyond the instability are open. There is no all-energy solution or anyon theory assigned to this magnet.
+
+### C164, C168 and C169 · Which local minima can coexist?
+
+On a triangular lattice with one fundamental per cell, directional swaps and a uniform oriented complex ring, triangle frustration-freeness holds exactly when the symmetric triple is a local minimum, including ties. Two modular calculations [over 1,000,003](results/r11/order.txt) and [over 1,009](results/r11/c164_independent.txt) prove a 19-site disk obstruction for \(N\le4\). At four colors, removing one corner leaves exactly 16 states. On a closed triangular torus with isotropic exchange, exclusion of even one cyclic mixed channel at a symmetric minimum leaves just the symmetric multiplet. [Fan check](results/r11/c168_fan.txt).
+
+On kagome the same criterion holds for the three-site-cell family with a nonzero imaginary ring term. If S is excluded, enlarge each allowed space to the alternating sector plus a nonreal mixed line. On a path of r corner-sharing triangles this space is isomorphic to \(\bigwedge^{r+1}\mathbb C^N\otimes(\mathbb C^N)^{\otimes r}\), hence impossible at \(r=N\). [Intertwiner and direct path tests](results/r11/c169_wedge.txt). Section 3 treats the distinct case of edge-sharing triangles ordered by three site classes. The polarized state in every compatible family gives a local order parameter. The hypotheses do not cover general frustrated Hamiltonians, all possible six-site cells, or real mixed-only kagome parents.
+
+REF4's correction is marked in [C138 §3](FLAGSHIP_C13x.md#3-why-there-are-independent-interacting-faces). Each corner cost in the cross-face commutation proof is the sum over the eight selections in (4). The Hamiltonian and estimates are unchanged.
+
 ## Round 10 · C138, an equal-strength singlet magnet
 
 [Complete specification and proof](FLAGSHIP_C13x.md) · [Spin contacts](results/r10/c138_terms.json) · [Independent spin check](results/r10/c138_read.txt) · [Independent gap check](results/r10/c138_bound_read.txt)

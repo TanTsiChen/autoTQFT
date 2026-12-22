@@ -1,0 +1,6 @@
+A266 magnitudes Counter({'D': 22, 'j': 14, 't': 8, 'f': 2})
+Bloch Laurent square, both cuts, corner squares [25/4, 1/4, 1/4, 9/4] Chern degree 1
+vacuum spread < 2^-27 at L >= 512
+4 cells per direction, third-order drive returns 0, minimum nonzero kernel weight 4
+8 cells per direction, third-order drive returns 0, minimum nonzero kernel weight 8
+charge floor kappa*gamma^2/2 in j units before errors

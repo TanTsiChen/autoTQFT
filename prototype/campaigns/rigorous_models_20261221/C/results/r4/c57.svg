@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="455" viewBox="0 0 960 455" role="img" aria-labelledby="title desc">
+<title id="title">C57 spin and link registers, and the two boundary paths</title>
+<desc id="desc">A and B triangles are coupled through a middle spin. Each corner has a link register with two bits. A first and a second neighbor walk along the cut differ at the middle triangle.</desc>
+<defs>
+ <style>
+ text{font-family:system-ui,Helvetica,sans-serif;fill:#18334b;font-size:14px}
+ .hd{font-size:16px;font-weight:700}.sm{font-size:12px}.c{font-size:14px;fill:white;text-anchor:middle;font-weight:600}
+ .tr{fill:#e5f2f3;stroke:#007676;stroke-width:3;stroke-linejoin:round}
+ .e{fill:none;stroke:#263e58;stroke-width:2.5;stroke-linecap:round}
+ .cut{stroke:#b53e22;stroke-dasharray:6 5;stroke-width:2}
+ .node{fill:#006666;stroke:white;stroke-width:2}
+ .aux{fill:#864523;stroke:white;stroke-width:2}
+ .col{fill:#915322;font-weight:650}
+ </style>
+ <g id="P">
+   <rect x="-18" y="-11" rx="3" width="36" height="22" fill="#fff0d2" stroke="#996038"/>
+   <path d="M0 -11V11" stroke="#996038"/>
+   <text class="sm" x="-13" y="4">0</text><text class="sm" x="5" y="4">1</text>
+ </g>
+ <g id="corner"><circle r="15" class="node"/></g>
+</defs>
+<rect x="1" y="1" width="958" height="453" rx="14" fill="#fcfdff" stroke="#d5dfe5"/>
+<text class="hd" x="30" y="33">One cell and its external bonds</text>
+<text class="sm" x="30" y="56">Each corner and each middle site carries two spins. Each adjacent P register carries two bits.</text>
+<path d="M37 76L150 115M37 233L150 194 M495 115L601 76 M495 194L601 233" class="e"/>
+<path d="M150 115L150 194L244 155Z M495 115L495 194L401 155Z" class="tr"/>
+<path d="M244 155H401" class="e"/>
+<g>
+ <use href="#corner" x="150" y="115"/><use href="#corner" x="150" y="194"/><use href="#corner" x="244" y="155"/>
+ <use href="#corner" x="495" y="115"/><use href="#corner" x="495" y="194"/><use href="#corner" x="401" y="155"/>
+ <text class="c" x="150" y="120">1</text><text class="c" x="150" y="199">2</text><text class="c" x="244" y="160">0</text>
+ <text class="c" x="495" y="120">2</text><text class="c" x="495" y="199">1</text><text class="c" x="401" y="160">0</text>
+ <text class="hd" x="178" y="160">A</text><text class="hd" x="456" y="160">B</text>
+</g>
+<g>
+ <circle class="aux" cx="322" cy="155" r="16"/><text class="c" x="322" y="160">T₀</text>
+ <circle class="aux" cx="78" cy="90" r="16"/><text class="c" x="78" y="95">T₁</text>
+ <circle class="aux" cx="78" cy="219" r="16"/><text class="c" x="78" y="224">T₂</text>
+ <text x="270" y="143" class="sm">ZZ</text><text x="354" y="143" class="sm">ZZ</text>
+ <text x="517" y="144" class="sm">T in adjacent</text><text x="517" y="161" class="sm">cells</text>
+</g>
+<use href="#P" x="150" y="81"/><use href="#P" x="150" y="228"/><use href="#P" x="244" y="117"/>
+<use href="#P" x="495" y="81"/><use href="#P" x="495" y="228"/><use href="#P" x="401" y="192"/>
+<path d="M632 72V239" stroke="#cedae0"/>
+<text class="hd" x="655" y="92">Register at corner j</text>
+<use href="#P" x="676" y="120"/>
+<text x="708" y="125" class="sm">two link controls</text>
+<text x="655" y="151">0  ·  X at j to Y at j + 1</text>
+<text x="655" y="175">1  ·  Z to the adjacent T site</text>
+<text x="655" y="202" class="col">6 corners + 3 T + 6 P</text>
+<text x="655" y="224">15 ququarts per cell</text>
+<path d="M30 257H930" stroke="#cedae0"/>
+<text class="hd" x="30" y="287">Resolvent paths at a cut</text>
+<text x="30" y="315">The five letters label successive</text><text x="30" y="336">triangle signs. Two short arcs share c.</text>
+<text x="30" y="367" class="sm">Short arcs  ·  a + b + c  and  c + d + e</text>
+<text x="30" y="389" class="sm">Long arc  ·  a + b − c + d + e</text>
+<text x="30" y="417" class="col">The difference isolates 3c.</text>
+<path d="M340 411H922" class="cut"/>
+<text x="865" y="434" class="sm">seam</text>
+<path d="M390 411V361L510 308L630 361L750 308L870 361V411M630 361V411" class="e"/>
+<path d="M390 399V361L510 308L630 361L750 308L870 361V399" fill="none" stroke="#007676" stroke-width="5"/>
+<g>
+<use href="#corner" x="390" y="361"/><use href="#corner" x="510" y="308"/><use href="#corner" x="630" y="361"/><use href="#corner" x="750" y="308"/><use href="#corner" x="870" y="361"/>
+<text class="c" x="390" y="366">a</text><text class="c" x="510" y="313">b</text><text class="c" x="630" y="366">c</text><text class="c" x="750" y="313">d</text><text class="c" x="870" y="366">e</text>
+</g>
+<text x="463" y="391" class="sm">first arc</text><text x="724" y="391" class="sm">second arc</text>
+</svg>
+

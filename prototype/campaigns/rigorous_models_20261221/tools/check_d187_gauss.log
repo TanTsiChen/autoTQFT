@@ -1,0 +1,7 @@
+W^2 = 1, G_v^2 = 1: PASS; C_v equals +-p41,O p41,I: True
+physical filter: boxes per doubled cell ['A', 'B', 'I', 'O'] (four-state hexons each); rows by family/arity {('field', 1): 2, ('x', 2): 16, ('x', 4): 16, ('midpoint', 2): 2, ('y', 2): 16, ('y', 4): 16, ('star', 2): 1, ('star', 4): 15} ; coefficients ['-1', '-D', '1', 'mJ']
+literal star rows of a vertex sum to -J G_v (eq. (1)): PASS
+D187 on 4x4 doubled cells: 16 G_v, 32 T_e; non-commuting (generator, family) pairs {'field': 0, 'x': 0, 'midpoint': 0, 'y': 0, 'star': 0}; mutual failures 0 -> PASS
+adverse control: S_v without W conjugation on B -> 48 failures (fails as required)
+adverse control: G_v without C_v -> 32 failures (fails as required)
+PASS

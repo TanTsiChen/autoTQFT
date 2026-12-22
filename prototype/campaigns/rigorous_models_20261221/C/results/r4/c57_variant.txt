@@ -1,0 +1,8 @@
+Testing other H^3 choice, same neutral subtheory
+unitary blocks including units [(1, 5848), (2, 2568), (3, 40), (4, 97), (5, 16)] hexagons 36864
+pentagon path pairs 1079296 S S*=64 I, Verlinde and Gauss sum 8 exp(2 pi i/8)
+centralizer of K ['D', 'E', 'I', 'J', 'K', 'L', 'Y2', 'Y4', 'Y6']
+J fixed large objects none twist squares modulo 64 [] H3 alternative []
+K fixed large objects DE twist squares modulo 64 [8, 8] H3 alternative [8, 8]
+L fixed large objects PQ twist squares modulo 64 [40, 40] H3 alternative [8, 8]
+base bytes match category.verify 4283216ec29dd280b4898b1b7ce5f30204381cc6f26b6f150de1e75e3e0e6026

@@ -1,0 +1,8 @@
+N F R 400 17276 371 zeros 408
+ribbon trace, balancing, S^2=1, Gauss phase z^8, c=1 mod 8
+7413 unitary nonunit F blocks
+K odd squared dimensions and twist exponents [(4, 2), (4, 18), (4, 34), (4, 50), (8, 4), (8, 36)]
+fusion subcategories 11 by rank [(1, 1), (2, 3), (4, 1), (5, 1), (7, 1), (9, 2), (11, 1), (15, 1)] no proper nontrivial modular factor
+J fixed dimension sqrt8 []
+K fixed dimension sqrt8 ['D', 'E']
+L fixed dimension sqrt8 ['P', 'Q']

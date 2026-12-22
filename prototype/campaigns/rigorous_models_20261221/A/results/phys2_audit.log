@@ -1,0 +1,27 @@
+cumulative through 13 rows 143 distinct 140
+cumulative through 25 rows 216 distinct 200
+cumulative through 30 rows 228 distinct 210
+cumulative through 36 rows 275 distinct 248
+18 new PDFs, bytes 22332091
+terms elapsed seconds 0.0005475829821079969 sum of self and child RSS maxima 14745600
+picture elapsed seconds 0.09659995802212507 sum of self and child RSS maxima 43057152
+primary elapsed seconds 0.33550854201894253 sum of self and child RSS maxima 73662464
+flux elapsed seconds 0.046675999998115 sum of self and child RSS maxima 15450112
+old_laurent elapsed seconds 0.1035006659803912 sum of self and child RSS maxima 26116096
+gauge elapsed seconds 0.1846672500250861 sum of self and child RSS maxima 72695808
+check elapsed seconds 0.19866195891518146 sum of self and child RSS maxima 74285056
+cover elapsed seconds 2.1670949169201776 sum of self and child RSS maxima 72368128
+charge elapsed seconds 0.28664195898454636 sum of self and child RSS maxima 74301440
+loops elapsed seconds 0.23137125000357628 sum of self and child RSS maxima 65355776
+symmetry elapsed seconds 0.3097984999185428 sum of self and child RSS maxima 71073792
+data elapsed seconds 0.16940020793117583 sum of self and child RSS maxima 80101376
+verify elapsed seconds 121.48495395900682 sum of self and child RSS maxima 1150779392
+search elapsed seconds 70.8428210830316 sum of self and child RSS maxima 39436288
+more elapsed seconds 62.12107387499418 sum of self and child RSS maxima 37519360
+stab elapsed seconds 24.656743749976158 sum of self and child RSS maxima 34455552
+near elapsed seconds 30.506567167001776 sum of self and child RSS maxima 36454400
+retry elapsed seconds 4.964421208016574 sum of self and child RSS maxima 34570240
+fetch elapsed seconds 49.919367959024385 sum of self and child RSS maxima 62111744
+theorems elapsed seconds 37.535617000074126 sum of self and child RSS maxima 39059456
+verifier rc 0 peak aggregate sample bytes 1080426496 child peak native 995639296
+17 retained files identical

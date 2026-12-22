@@ -1,0 +1,8 @@
+incidence and every star/triangle overlap on 4x4: 192 link selectors, 144 stars, 32 triangles
+both lifted axes and both endpoints exact, slots with spectator; dropping link flip fails for 160 cases
+all triangle matchings: ordered internal product = -W, including odd lifts
+four-Majorana constraint, corner chirality, both T port representations
+ordinary swap on even sheets, rotation normalizer in Fock space and all 512 link transformations
+copying and sign projections, distinct closed characters. Flat pair orbit counts {(1, 1): 6, (1, -1): 3, (-1, 1): 3, (-1, -1): 3}
+two Wilson traces in order 1,h,l,hl Matrix([[15, 3, 3, 7], [3, 3, -1, -1], [3, -1, 3, -1], [7, -1, -1, 7]])
+simultaneous meridional grades [((-1, -1), 4), ((-1, 1), 2), ((1, -1), 2), ((1, 1), 7)]

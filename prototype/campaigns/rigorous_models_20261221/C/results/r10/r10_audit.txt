@@ -1,0 +1,33 @@
+query free 25 arxiv 'all:"free parafermions" OR (au:Alcaraz AND all:parafermions)' --max 50
+query graph 31 arxiv 'all:"frustration graph" OR all:"fermions in disguise" OR (au:Chapman AND all:"free fermions")' --max 65
+query chiral 29 arxiv '(all:"exactly solvable" OR all:"exactly soluble") AND (all:"chiral spin liquid" OR all:"chiral topological" OR all:"chiral non-Abelian")' --max 65
+query nets 14 arxiv '(all:"Fibonacci" OR all:"string-net" OR all:"string net") AND (all:"two-body" OR all:"three-body" OR all:"few-body" OR all:"two-local" OR all:"gadget")' --max 50
+query tl 19 arxiv '(all:"Jones-Wenzl" OR all:"Temperley-Lieb" OR all:"fusion surface") AND (all:"topological order" OR all:"Fibonacci" OR all:"spin liquid" OR all:"quantum double")' --max 55
+query bethe 2 arxiv '(all:"Bethe ansatz" OR all:"Bethe Ansatz") AND (all:"static gauge" OR all:"Kitaev" OR all:"topological order") AND (all:"honeycomb" OR all:"gauge" OR all:"spin liquid")' --max 40
+query sos 45 arxiv '(all:"sum of squares" OR all:"low-degree" OR all:"trace inequalities") AND (all:"Hamiltonian" OR all:"quantum") AND (all:"lower bounds" OR all:"density of states" OR all:"local Hamiltonian")' --max 45
+running #requests, #records, #IDs 7 165 163
+query rings 44 arxiv '(all:"Fibonacci" OR all:"golden chain" OR all:"anyonic chains") AND (all:"honeycomb" OR all:"plaquette" OR all:"ladder" OR all:"two-dimensional" OR all:"affine Temperley-Lieb") AND (all:"anyon" OR all:"anyons" OR all:"string-net" OR all:"spin liquid")' --max 50
+query glue 10 arxiv '(all:"string-net" OR all:"string nets" OR all:"quantum nets" OR all:"Levin-Wen") AND (all:"anyon chain" OR all:"Temperley" OR all:"fusion surface" OR all:"singlet" OR all:"boundary algebra" OR all:"Jones-Wenzl")' --max 50
+query integrable 12 arxiv '(all:"integrable" OR all:"Bethe ansatz") AND (all:"Kitaev" OR all:"spin liquid" OR all:"gauge fields") AND (all:"two-dimensional" OR all:"2D") AND (all:"honeycomb" OR all:"spin model" OR all:"interacting fermions")' --max 40
+query nonab 55 arxiv '(all:"exact parent" OR all:"exactly solvable" OR all:"exact parent Hamiltonian") AND (all:"chiral" OR all:"spin liquid" OR all:"Fibonacci") AND (all:"non-Abelian" OR all:"Fibonacci" OR all:"parafermion")' --max 55
+query mom 30 arxiv '(all:"moment problem" OR all:"moment bounds" OR all:"moments") AND (all:"density of states" OR all:"trace estimation" OR all:"spectral density") AND (all:"Hamiltonian" OR all:"quantum spin" OR all:"Krylov")' --max 30
+running #requests, #records, #IDs 12 316 292
+query genus 38 arxiv '(all:"Verlinde" OR all:"higher genus" OR all:"ground state degeneracies") AND (all:"weakly integral" OR all:"pointed modular" OR all:"quantum dimensions" OR all:"fusion rings")' --max 40
+query quad 30 arxiv '(all:"Chebyshev-type quadrature" OR all:"equal-weight quadrature" OR all:"equal weights") AND (all:"moments" OR all:"prescribed" OR all:"existence")' --max 30
+query joint 55 arxiv '(all:"Temperley-Lieb" OR all:"fusion surface" OR all:"golden chain" OR all:"anyonic chains" OR all:"interacting anyons") AND (all:"lattice model" OR all:"exactly solvable" OR all:"coupled chains" OR all:"plaquettes" OR all:"two-dimensional") AND (all:"topological" OR all:"algebra" OR all:"spin models")' --max 55
+query protect 40 arxiv '(all:"Fibonacci" OR all:"anyon chain" OR all:"anyonic chain") AND (all:"non-invertible symmetry" OR all:"topological symmetry" OR all:"commutant algebra" OR all:"fusion surface" OR all:"intertwiner")' --max 40
+running #requests, #records, #IDs 16 479 440
+c138_terms 0.04 seconds, RSS bytes (sum bound for NFR) 17170432
+c138_read 0.18 seconds, RSS bytes (sum bound for NFR) 18202624
+c138_hole 0.21 seconds, RSS bytes (sum bound for NFR) 19005440
+c138_symmetry 3.12 seconds, RSS bytes (sum bound for NFR) 26198016
+c138_gap 3.97 seconds, RSS bytes (sum bound for NFR) 78020608
+c138_open 1.30 seconds, RSS bytes (sum bound for NFR) 26296320
+c138_bound_read 4.37 seconds, RSS bytes (sum bound for NFR) 98320384
+c152_stability 0.61 seconds, RSS bytes (sum bound for NFR) 18759680
+c150_witness 0.43 seconds, RSS bytes (sum bound for NFR) 25182208
+c138_figure 0.02 seconds, RSS bytes (sum bound for NFR) 13975552
+c138_nfr 32.37 seconds, RSS bytes (sum bound for NFR) 1055670272
+peak bound, longest job (rational seconds) 1055670272 3237/100
+cards, verdicts, handoff chars 15 {'ALIVE': 6, 'DEAD': 7, 'KNOWN': 2} 2821
+local files resolve, manifest {'c138_terms.json': 'd31ae1752ce9366df7fe2a8a7657043868b7d9d21b87844fccf3c1fe1a621b16', 'c138_gap.json': '7b32d73b2ef8d80f1ca91a8be53763906bfb6afc5518e695892ed38a33af19dd', 'c138_open.json': 'f8aed04e696934bcf23a12da5d9bbd17331f73c2cdc52b230c6bf152a8564d02', 'c138_double.json': 'bad9a5cd2c67cf36221ffe39479ad55077fbff45b7c45e83aa25deeddb82930e', 'c138_edge.svg': '03e5ae7b7409f99b0f27385edd147b0c082a7679d0463c749fcc78a9192dc841', 'c138_edge.png': 'fed264e980cb6f161c3bd94dc512adcfe6d6ec382ca133835fedb2a11842fcbf'}

@@ -1,0 +1,159 @@
+{
+ "sites": {
+  "q": {
+   "dimension": 4,
+   "offset_halves": [
+    0,
+    0
+   ],
+   "Paulis": "spin then orbital"
+  },
+  "s": {
+   "dimension": 2,
+   "offset_halves": [
+    1,
+    1
+   ],
+   "Paulis": "center spin"
+  }
+ },
+ "units": "J/4 with J positive",
+ "primitive_steps": [
+  [
+   1,
+   0
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "compass_steps": {
+  "A236": [
+   [
+    1,
+    0
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "A237": [
+   [
+    1,
+    1
+   ],
+   [
+    -1,
+    1
+   ]
+  ],
+  "A240": [
+   [
+    2,
+    0
+   ],
+   [
+    0,
+    2
+   ]
+  ]
+ },
+ "convention": "Sum each line once per cell from its q site to the target in the shifted cell. a,b are the two compass steps. Pauli entries are [integer coefficient,source,target].",
+ "pairs": [
+  {
+   "target": "q",
+   "shift": "a",
+   "entries": [
+    [
+     4,
+     "XI",
+     "XZ"
+    ]
+   ]
+  },
+  {
+   "target": "q",
+   "shift": "b",
+   "entries": [
+    [
+     -2,
+     "ZX",
+     "ZY"
+    ],
+    [
+     2,
+     "ZX",
+     "IX"
+    ],
+    [
+     2,
+     "IY",
+     "ZY"
+    ],
+    [
+     -2,
+     "IY",
+     "IX"
+    ]
+   ]
+  },
+  {
+   "target": "s",
+   "shift": [
+    0,
+    0
+   ],
+   "entries": [
+    [
+     -1,
+     "ZZ",
+     "Z"
+    ]
+   ]
+  },
+  {
+   "target": "s",
+   "shift": [
+    0,
+    -1
+   ],
+   "entries": [
+    [
+     -1,
+     "ZZ",
+     "Z"
+    ]
+   ]
+  },
+  {
+   "target": "s",
+   "shift": [
+    -1,
+    0
+   ],
+   "entries": [
+    [
+     -1,
+     "ZZ",
+     "Z"
+    ]
+   ]
+  },
+  {
+   "target": "s",
+   "shift": [
+    -1,
+    -1
+   ],
+   "entries": [
+    [
+     -1,
+     "ZZ",
+     "Z"
+    ]
+   ]
+  }
+ ]
+}

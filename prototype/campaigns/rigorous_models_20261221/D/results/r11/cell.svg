@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="652"><rect width="100%" height="100%" fill="#f4f8fa"/>
+<text x="36" y="49" fill="#142c40" font-family="Helvetica, Arial, sans-serif" font-size="32" text-anchor="start" font-weight="700">D187    /    Four hexons per square cell</text>
+<text x="1350" y="46" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="end" font-weight="500">A, B  matter   ·   O, I  outgoing and incoming bits</text>
+<rect x="26" y="77" width="761" height="507" rx="16" fill="white" stroke="#dce7ee" stroke-width="1.5"/>
+<rect x="807" y="77" width="557" height="507" rx="16" fill="white" stroke="#dce7ee" stroke-width="1.5"/>
+<text x="54" y="119" fill="#142c40" font-family="Helvetica, Arial, sans-serif" font-size="25" text-anchor="start" font-weight="700">One horizontal link</text>
+<text x="54" y="150" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="start" font-weight="400">The two slot signs multiply to choose the matching.</text>
+<text x="835" y="119" fill="#142c40" font-family="Helvetica, Arial, sans-serif" font-size="25" text-anchor="start" font-weight="700">One vertex</text>
+<text x="835" y="150" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="start" font-weight="400">Both electric flips on each box use tap 41.</text>
+<rect x="65" y="176" width="242" height="278" rx="13" fill="#f8fbfd" stroke="#cfdee5" stroke-width="1.5"/>
+<text x="186" y="205" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="middle" font-weight="600">v</text>
+<rect x="507" y="176" width="242" height="278" rx="13" fill="#f8fbfd" stroke="#cfdee5" stroke-width="1.5"/>
+<text x="628" y="205" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="middle" font-weight="600">w = v + x</text>
+<path d="M127 255 H687 M127 388 H687" stroke="#176897" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9"/>
+<path d="M127 255 L687 388 M127 388 L687 255" stroke="#a6441e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="127" cy="255" r="32" fill="#176897" stroke="white" stroke-width="3"/>
+<text x="127" y="264" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">A</text>
+<circle cx="127" cy="388" r="32" fill="#a6441e" stroke="white" stroke-width="3"/>
+<text x="127" y="397" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">B</text>
+<circle cx="687" cy="255" r="32" fill="#176897" stroke="white" stroke-width="3"/>
+<text x="687" y="264" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">A′</text>
+<circle cx="687" cy="388" r="32" fill="#a6441e" stroke="white" stroke-width="3"/>
+<text x="687" y="397" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">B′</text>
+<path d="M250 323 V434 H560 V323" stroke="#067162" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="208" y="296" width="84" height="55" rx="12" fill="#e6f6f3" stroke="#067162" stroke-width="1.5"/>
+<text x="250" y="330" fill="#067162" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="700">O  L</text>
+<rect x="518" y="296" width="84" height="55" rx="12" fill="#e6f6f3" stroke="#067162" stroke-width="1.5"/>
+<text x="560" y="330" fill="#067162" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="700">I′  L</text>
+<rect x="323" y="416" width="164" height="37" rx="12" fill="white" stroke="#067162" stroke-width="1.5"/>
+<text x="405" y="441" fill="#067162" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="700">X  ·  X    pair</text>
+<text x="405" y="243" fill="#176897" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="700">straight     +1</text>
+<text x="405" y="381" fill="#a6441e" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="700">crossed     −1</text>
+<text x="404" y="494" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="500">One of 16 rings along x</text>
+<text x="404" y="538" fill="#142c40" font-family="Helvetica, Arial, sans-serif" font-size="21" text-anchor="middle" font-weight="600">− J/4   A(15)  ·  B′(34)  ·  O(21)  ·  I′(21)</text>
+<path d="M957 233 H1214 V390 H957 Z" stroke="#6c4092" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M957 390 H1214" stroke="#067162" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 11"/>
+<circle cx="957" cy="233" r="32" fill="#176897" stroke="white" stroke-width="3"/>
+<text x="957" y="242" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">A</text>
+<circle cx="1214" cy="233" r="32" fill="#a6441e" stroke="white" stroke-width="3"/>
+<text x="1214" y="242" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">B</text>
+<circle cx="1214" cy="390" r="32" fill="#067162" stroke="white" stroke-width="3"/>
+<text x="1214" y="399" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">I</text>
+<circle cx="957" cy="390" r="32" fill="#067162" stroke="white" stroke-width="3"/>
+<text x="957" y="399" fill="white" font-family="Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">O</text>
+<text x="1085" y="293" fill="#6c4092" font-family="Helvetica, Arial, sans-serif" font-size="22" text-anchor="middle" font-weight="700">15 choices</text>
+<text x="1085" y="323" fill="#6c4092" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="middle" font-weight="500">of paired taps</text>
+<text x="1085" y="451" fill="#067162" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="500">The scalar adds a pair on O and I.</text>
+<text x="1085" y="494" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="500">One of 15 rings at v</text>
+<text x="1085" y="538" fill="#142c40" font-family="Helvetica, Arial, sans-serif" font-size="21" text-anchor="middle" font-weight="600">− J/4   B(15)  ·  A(24)  ·  O(41)  ·  I(41)</text>
+<text x="36" y="627" fill="#496377" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="start" font-weight="500">Each ring uses one end pair on each of four islands. A prime marks the neighboring cell. The crossing and midpoint carry no site.</text>
+</svg>

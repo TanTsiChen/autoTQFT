@@ -1,0 +1,6 @@
+cell 1 1 degree 2 Laurent terms of det(I-t 2A) 10
+flat all 33 integer traces match
+cell 2 4 degree 16 Laurent terms of det(I-t 2A) 65
+marked all 33 integer traces match
+exact periodic comparison 37266466877271289712559749815805958826230264101175575/922459783721025939500233697188058622414705449414688768 > 40399/1000000
+both size thresholds and the curvature margin pass

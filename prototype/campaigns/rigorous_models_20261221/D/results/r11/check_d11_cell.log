@@ -1,0 +1,10 @@
+84 distinct contacts, 2 fields, 35 pairs, 47 individual four-parity rings in units J/4.
+Clifford quotient, both W matrices, mirrored spin pairs, full interchange, field and both routing signs verified.
+G^2=1. Every star and midpoint commutes with all translated energy groups on 4x4 by translation.
+adverse control fails x bare flips
+adverse control fails x no identity
+adverse control fails x partial swap
+adverse control fails x wrong port orientation
+adverse control fails x single half flip
+rank of the 15x15 traceless exchange tensor = 15
+PASS scripts/check_d11_cell.py

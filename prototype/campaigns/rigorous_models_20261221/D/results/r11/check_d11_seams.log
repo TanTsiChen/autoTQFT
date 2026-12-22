@@ -1,0 +1,3 @@
+16 exact determinant inequalities on 8x8 signed connections with both cuts; 16 strict.
+All 32 choices of seed disseminated. Both seam holonomies trivial. Marked price copied in the mean.
+PASS scripts/check_d11_seams.py

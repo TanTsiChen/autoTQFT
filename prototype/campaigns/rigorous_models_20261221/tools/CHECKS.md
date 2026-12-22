@@ -62,3 +62,45 @@ Not yet re-checked by the main workflow: the D28 contact-file identity (multipli
 | When | Target | Check | Result |
 |---|---|---|---|
 | 2026-12-21 20:14 | C69 emergent theory (C/results/r5/c69_nfr.json, 286 MB; FLAGSHIP_C69) | tools/check_c69_modular.py: N and R sections only (F not loaded, 0.33 GB): PF dims, θ from multiplicity traces of R^{aa}_c, S, modular relations, Verlinde diagonalization of all 56 fusion matrices, (d,h) vs D(Z2)⊠D(A4) from group theory | pass: rank 56, D²=576, c=0 mod 8, S symmetric unitary, S²=C, (ST)³=pS², Verlinde ≤ 1.0e-14; (d,h) multiset = D(Z2)⊠D(A4); max N = 2 (368 triples), the three dimension-3 electric bosons have N_aa^a = 2. Modular-data level only; the Majorana solution, the 14-state invariant block and the gap 2^-30 J λ^4 were not re-derived |
+
+## C84 (thread C round 6, chiral triangles with a dynamical C3 gauge field) — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-21 21:05 | C84 emergent theory (C/results/r6/c84_nr.json; FLAGSHIP_C8x) | tools/check_c84_modular.py: N and R only (field Φ48, root e^{iπ/24} by the stated lex index; unit diagonal R entries defaulted to 1): PF dims, θ from multiplicity traces, S, modular relations, Verlinde for all 168 fusion matrices, (d,h) vs SO(3)_1⊠D(C2)⊠D(A4) built from scratch, N(X,X;V) | pass: rank 168, D²=2304, c = 3/2 mod 8, S symmetric unitary, S²=C, (ST)³=pS² (≤ 2.4e-14), Verlinde 1.5e-13; (d,h) multiset equal; max N = 2, 3,680 repeated triples (as claimed); three dimension-3 electric bosons with N_VV^V=2; N(X,X;V)=2 for X of d=3√2, θ=e^{3πi/8}. 1.9 s, 0.24 GB. Spurious numpy-Accelerate matmul RuntimeWarnings (also on random input) ignored. F and the gap/spectral claims NOT re-checked |
+
+## D53/D54/D61 (thread D round 4, Haagerup walls) — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-21 21:08 | FLAGSHIP_D4 eq. (13) and annulus formula (1), from D/results/r4/channels.json | tools/check_d53_tunnelling.py (sympy, exact in Q(√13)): forgetful Z(H3)→H3 dimensions with Σ d_a² = (dim H3)²; shared_row W = R R^t (R = to_pointed) = [[1,1],[1,1]]⊕2I_4⊕0_6, rank 5, W² = 2W; W B = 2B and B^t W^k B = 2^k[[6,2],[2,6]] for k ≤ 6 | pass, 0.4 s, 0.05 GB. Multiplicity arithmetic only: inequivalence of M±, the products M±M± = M+⊕M-, the row Hamiltonian and its gap NOT re-checked |
+
+## C98 (thread C round 7, prime chiral cyclic-gauged Ising sheets) — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-22 12:30 | C98 emergent theory (C/results/r7/c98_modules.json; FLAGSHIP_C9x §7) | tools/check_c98_modular.py: N, R and field table only (ζ = e^{2πi/144}); PF dims vs dim2; θ recomputed from R traces vs the stated twists; S, modular relations, Verlinde; (d,h) vs the Z3 permutation orbifold of Ising^3 built from Ising data and the standard orbifold formulas; all fusion subcategories enumerated and tested for modularity | pass: rank 35, D² = 576, c = 3/2, θ(R) = stated twists to 6e-15, S symmetric unitary, S² = C, (ST)³ = pS² ≤ 1.1e-14, Verlinde 5e-14; (d,h) multiset equal; subcategory ranks {1,2,3,4,6,8,10,11,17,22,35}, none proper nontrivial modular → PRIME; max N = 2 with 264 repeated triples. 0.3 s, 0.06 GB. F (2,036,504 entries) and the gap/size theorem NOT re-checked |
+
+## A146 (thread A round 8, doubled Fibonacci on qubits) — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-22 12:36 | A146 pair file (A/results/r8_pairs.json; FLAGSHIP_DIM §11 format) | tools/check_a146_structure.py: decodes [type,x,y,c] rows independently; every operator one- or two-qubit; only in-cell T hops are off-diagonal in the clocks (cell numbers conserved); distinct pairs per translate and degrees | pass: 3,350 rows, 348 clock qubits + 3 shared data bonds per cell (351 qubits), 2,705 distinct pairs per translate, max degree 641 (data), 151 (clock), constant 3073/1024 — all as claimed. Structural only: the local identity, rank-4 zero space and the J/97,147 gap are NOT re-derived (A's r8_check.py / r8_gap.py) |
+| 2026-12-22 12:31 | Referee REF3 on A146 | REF3/REFEREE_A146.md | SOUND: grouped positivity on the full tensor product (the sparse number term is negative alone; grouped with (6),(7) it gives the J/1024 wrong-number floor), four torus vacua, J/97,147 ≤ Δ ≤ J/25,325, diamond cancellation checked on all 16 local positions, A147/A152 hold as stated. Caveat: the gapped path to Z(Fib) passes through higher-body interactions |
+| 2026-12-22 12:31 | Referee REF3 on C98 | REF3/REFEREE_C98.md | SOUND for the full-space spectral theorem (L ≥ 12, gap > J/240, band width) and fixed-disk indistinguishability; wording fix: the free reduction needs one excitation per clock AND per port. Orbifold identification SOUND conditional on the two imported inputs of §6 (complete Ising seed with anomaly; topological amplitudes on permutation covers); an UNCONDITIONAL microscopic R0 identification has a SERIOUS GAP. Static-gauge theorem SOUND under its hypotheses |
+
+## C113 (thread C round 8, S3 permutation gauge) and B141 (thread B round 8, rational universality) — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-22 13:12 | C113 emergent theory (C/results/r8/c113_modules.json; FLAGSHIP_C11x) | tools/check_c113_modular.py (C98 checker with ζ = e^{2πi/288} and the S3 permutation-orbifold target built from Ising data: untwisted orbits with stabilizer irreps, transposition sector d = 6 d_a d_b, h = h_a/2 + 1/32 + ε/2 + h_b, 3-cycle sector d = 8 d_a, h = h_a/3 + 1/18 + k/3) | pass: rank 49, D² = 2304, c = 3/2, θ(R) = stated twists to 4e-14, modular relations ≤ 7e-14, Verlinde 7e-13; (d,h) multiset equals the S3 orbifold; 17 fusion subcategories, none proper nontrivial modular → PRIME; max N = 2 on 840 triples (as claimed). 0.7 s, 0.19 GB. F (22.5M entries) and the gap theorem NOT re-checked |
+| 2026-12-22 13:16 | B136/B137 direct Hamiltonians (B/results/r8/{fib,E}_bonds.json; FLAGSHIP_ROW3 'Direct Hamiltonian') | tools/check_b141_bonds.py: stated record format decoded with exact Fractions | pass: B136 27 ququarts, 171 distinct pair supports; B137 275 ququarts + 13 qutrits, 3,467 pairs; every support ≤ 2 sites, every coefficient in Q(i), only scales Δ and J, every collected operator Hermitian. Structural only: the R1 band, generated algebraic ratios and gaps NOT re-derived |
+| 2026-12-22 13:25 | A164 pair file (A/results/r9_pairs.json; FLAGSHIP_DIM2 §§2–3, wires (a0..a5,b0..b5)) | tools/check_a146_structure.py r9 (decoder extended to integer wire numbers and t-power coefficients) | pass: 1,209 rows, 124 clock + 3 shared data qubits per cell (127 qubits), 1,050 distinct pairs per translate, max degree 92 (clock), data degree max 39, constant 385/128 — all as claimed. Structural only; kernel and the J/89,962 gap NOT re-derived |
+
+## Round of 2026-12-22 13:10–14:05 — main-workflow checks
+
+| When | Target | Check | Result |
+|---|---|---|---|
+| 2026-12-22 14:15 | D Z(Asaeda–Haagerup) data (D/results/r6/AH.center.json, AHq.spec.json; FLAGSHIP_D6) | tools/check_d_ah_center.py: AH4 PF dims from N (d = 4+√17, dim AH4 = 267.94); centre S,T in ζ68 coordinates: symmetric, unitary, S² a permutation, (ST)³ = pS², Verlinde integral and ≥ 0; forget·d = S_0a/S_00 and Σ d_Z² = dim(AH4)²; 18 twisted species Σ d² = dim(AH4)²; gauged rank-74 dims Σ d² = 4 dim(AH4)² | pass: rank 22, c = 0, modular relations ≤ 3e-15, Verlinde integrality 2e-13, max fusion multiplicity 5; all dimension identities hold. 0.3 s, 0.09 GB. Consistency only: the exact AH F (package PROVED by D), the centre identification and the two-body model NOT re-derived |
+| 2026-12-22 14:20 | B161 U(1) lattice gas (B/results/r9/gas_endpoint.json; FLAGSHIP_GAS §3) | tools/check_b161_gas.py: row types and supports decoded | pass: only N (n_x), V (n_x n_y) and T (hard-core hop) rows → number-conserving, ≤ two-site; 909 sites per cell, 10,366 distinct pair supports, max degree 651, all hops inside a cell. Coefficients symbolic, not evaluated; kernel and the J/218,210,426,880 gap NOT re-derived |
+| 2026-12-22 15:15 | C138 term templates (C/results/r10/c138_terms.json; FLAGSHIP_C13x eq. (4)) | tools/check_c138_terms.py: 23 templates decoded independently; float and EXACT (sympy, reduction mod t⁴+t²−1) tests of P = Pᵀ and P² = P | pass: every template is an exact real orthogonal projector on ≤ 3 sites of dimension ≤ 4 (ranks 3–13), penalty ratio 3. 0.8 s. The face identity, four-state vacuum, gap ≥ 451J/10000 and Z(Fib) identification NOT re-derived (REF4 commissioned) |

@@ -1,0 +1,14 @@
+arXiv:0912.0300v1 | 2009 | Generalized Twisted Quantum Doubles and the McKay Correspondence
+arXiv:2001.11516v4 | 2020 | Non-Pauli topological stabilizer codes from twisted quantum doubles
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+arXiv:1804.11145v1 | 2018 | Reconstruction and Local Extensions for Twisted Group Doubles, and Permutation Orbifolds
+arXiv:1703.06489v1 | 2017 | Generalized Twisted Quantum Doubles of a Finite Group and Rational Orbifolds
+arXiv:2610.36029v1 | 2026 | AlgebrasTQD: Computing Algebras and Interfaces in Twisted Quantum Doubles
+arXiv:math/0403322v4 | 2004 | Conformal Orbifold Theories and Braided Crossed G-Categories
+arXiv:1603.09294v3 | 2016 | Fermionic Modular Categories and the 16-fold Way
+arXiv:1609.02574v1 | 2016 | Fermionic topological quantum states as tensor networks
+arXiv:hep-th/9412109v1 | 1994 | On the operator content of nilpotent orbifold models
+arXiv:2306.08027v3 | 2023 | Floquet codes with a twist
+arXiv:0807.3546v1 | 2008 | Remarks on the McKay Conjecture
+arXiv:2508.19245v4 | 2025 | Composite-Dimensional Topological Codes with Boundaries and Defects
+arXiv:2308.09670v2 | 2023 | Classification of modular data up to rank 12

@@ -1,0 +1,11 @@
+# 8 records
+# 6 records
+# 14 records
+# 50 records
+# 9 records
+# 6 records
+# 1 records
+# 22 records
+{"script": ["scripts/r8_markov.py"], "wall_seconds": 25.750260874978267, "self_peak_rss_bytes": 36847616, "child_peak_rss_bytes": 0, "platform": "darwin"}
+       25.79 real         0.20 user         0.08 sys
+time: sysctl kern.clockrate: Operation not permitted

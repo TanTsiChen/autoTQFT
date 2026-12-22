@@ -1,0 +1,1423 @@
+{
+ "queries": {
+  "orb": {
+   "kind": "arxiv",
+   "query": "(all:\"tetrahedral\" OR all:\"binary tetrahedral\" OR all:\"A4\") AND (all:\"orbifold\" OR all:\"orbifolds\") AND (all:\"Ising\" OR all:\"SU(2)\" OR all:\"spin\" OR all:\"Majorana\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "hep-th/9404059"
+   ]
+  },
+  "cyc": {
+   "kind": "arxiv",
+   "query": "(all:\"permutation gauging\" OR all:\"permutation orbifolds\" OR all:\"cyclic orbifold\") AND (all:\"F-symbols\" OR all:\"braiding\" OR all:\"associators\" OR all:\"Ising\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1812.11910",
+    "2005.08398",
+    "2606.16582",
+    "2105.04191",
+    "2408.17195",
+    "2103.08085",
+    "1804.11145",
+    "1107.2709",
+    "2003.12927",
+    "math/0403322",
+    "math/0309366",
+    "1804.08343",
+    "2301.02124",
+    "2310.00579",
+    "2611.09016",
+    "2304.05414",
+    "0905.1632",
+    "2209.06214",
+    "1506.02786",
+    "2210.11936",
+    "2401.15466",
+    "2209.13341",
+    "hep-th/0703044",
+    "2203.14992",
+    "2010.00849",
+    "1612.01878",
+    "math/0308068",
+    "2202.05496"
+   ]
+  },
+  "double": {
+   "kind": "arxiv",
+   "query": "(all:\"twisted quantum double\" OR all:\"twisted Drinfeld double\") AND (all:\"fermion\" OR all:\"condensation\" OR all:\"orbifold\" OR all:\"tetrahedral\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "0912.0300",
+    "2001.11516",
+    "2112.11394",
+    "1804.11145",
+    "1703.06489",
+    "2610.36029",
+    "math/0403322",
+    "1603.09294",
+    "1609.02574",
+    "hep-th/9412109",
+    "2306.08027",
+    "0807.3546",
+    "2508.19245",
+    "2308.09670"
+   ]
+  },
+  "flux": {
+   "kind": "arxiv",
+   "query": "(all:\"flux gap\" OR all:\"vortex gap\" OR all:\"reflection positivity\") AND (all:\"Kitaev\" OR all:\"honeycomb\" OR all:\"Majorana\")",
+   "options": [
+    "--max",
+    "55"
+   ],
+   "ok": true,
+   "ids": [
+    "1305.1792",
+    "1706.08455",
+    "1506.04197",
+    "2205.06829",
+    "0809.1553",
+    "1012.5601",
+    "2004.06257",
+    "1502.03063",
+    "2205.07914",
+    "1803.01011",
+    "2210.17198",
+    "2211.13178",
+    "1601.01994",
+    "1305.6270",
+    "2009.04467",
+    "2402.15389",
+    "1706.05057",
+    "1908.05280",
+    "2510.06226",
+    "hep-lat/0108024",
+    "1412.1578",
+    "1706.03756",
+    "1910.08610"
+   ]
+  },
+  "clock": {
+   "kind": "arxiv",
+   "query": "(all:\"Kitaev\" OR all:\"spin liquids\" OR all:\"topological order\") AND (all:\"permutation gauging\" OR all:\"cyclic gauging\" OR all:\"gauge gadgets\" OR all:\"clock gadgets\" OR all:\"gauging layer\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": []
+  },
+  "escape": {
+   "kind": "arxiv",
+   "query": "(all:\"Fibonacci\" OR all:\"Read-Rezayi\" OR all:\"SU(2)_3\") AND (all:\"coupled wires\" OR all:\"coupled chains\" OR all:\"parafermion lattice\" OR all:\"coupled parafermion\")",
+   "options": [
+    "--max",
+    "65"
+   ],
+   "ok": true,
+   "ids": [
+    "1501.05305",
+    "1804.02177",
+    "2008.04438",
+    "1307.4403",
+    "1611.07968",
+    "1508.04160",
+    "1111.2617",
+    "2507.14280",
+    "1901.09043",
+    "1403.3383",
+    "1708.06476",
+    "1507.00344",
+    "2212.14559"
+   ]
+  },
+  "stability": {
+   "kind": "arxiv",
+   "query": "(all:\"spectral gap\" OR all:\"exactly solvable\") AND (all:\"Fibonacci anyons\" OR all:\"Fibonacci phase\" OR all:\"Read-Rezayi\" OR all:\"parafermion arrays\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "2610.18854",
+    "1212.4109",
+    "0802.0675",
+    "1511.00896",
+    "2212.14559",
+    "1811.02593",
+    "2212.14432",
+    "2103.14044"
+   ]
+  },
+  "int": {
+   "kind": "arxiv",
+   "query": "(all:\"weakly integral\" OR all:\"weakly group-theoretical\" OR all:\"minimal modular extensions\") AND (all:\"gauging\" OR all:\"fermionic\" OR all:\"condensation\" OR all:\"sixteen\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1908.07487",
+    "1712.07097",
+    "1603.09294",
+    "1808.00698",
+    "2408.17195",
+    "2408.00866",
+    "1601.05460",
+    "2003.08898",
+    "1704.02041",
+    "1801.01210",
+    "2001.00365",
+    "2602.10183",
+    "2512.13230"
+   ]
+  },
+  "major": {
+   "kind": "arxiv",
+   "query": "(all:\"Majorana\" OR all:\"Kitaev honeycomb\") AND (all:\"permutation\" OR all:\"genon\" OR all:\"trilayer\") AND (all:\"gauging\" OR all:\"gauge field\" OR all:\"exactly solvable\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1405.1780",
+    "1504.01724",
+    "1910.00601",
+    "1906.07199",
+    "1603.04427",
+    "hep-ph/9908436",
+    "hep-ph/9808301",
+    "2610.29278",
+    "2611.17724",
+    "2611.16962"
+   ]
+  },
+  "seed": {
+   "kind": "abs",
+   "query": "1307.4403,1501.05305,1111.2617,2008.04438,1010.3724,2610.29278,1804.11145,1410.4540,1703.06489",
+   "options": [],
+   "ok": true,
+   "ids": [
+    "2008.04438",
+    "1410.4540",
+    "1111.2617",
+    "1501.05305",
+    "1307.4403",
+    "1703.06489",
+    "1010.3724",
+    "1804.11145",
+    "2610.29278"
+   ]
+  },
+  "su2": {
+   "kind": "arxiv",
+   "query": "(all:\"SU(2)\" OR all:\"affine\" OR all:\"polyhedral\") AND (all:\"A4-orbifold\" OR all:\"tetrahedral orbifold\" OR all:\"binary tetrahedral group\" OR all:\"tetrahedral group\") AND (all:\"orbifold\" OR all:\"vertex operator algebra\" OR all:\"modular\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1602.06003",
+    "1102.0322"
+   ]
+  },
+  "twisted": {
+   "kind": "arxiv",
+   "query": "(all:\"supercohomology\" OR all:\"fermionic SPT\" OR all:\"fermionic symmetry protected\") AND (all:\"gauging fermion parity\" OR all:\"shadow\" OR all:\"fermion condensation\" OR all:\"twisted quantum double\")",
+   "options": [
+    "--max",
+    "40"
+   ],
+   "ok": true,
+   "ids": [
+    "1701.08264",
+    "1605.01640",
+    "2109.11039"
+   ]
+  },
+  "spin": {
+   "kind": "arxiv",
+   "query": "(all:\"chiral spin liquid\" OR all:\"Kitaev model\") AND (all:\"star lattice\" OR all:\"triangle-honeycomb\" OR all:\"decorated honeycomb\" OR all:\"decorated Kitaev\")",
+   "options": [
+    "--max",
+    "55"
+   ],
+   "ok": true,
+   "ids": [
+    "1510.04459",
+    "0911.5623",
+    "0708.0040",
+    "1107.0981",
+    "0911.4722",
+    "1506.05678",
+    "1003.0992",
+    "1506.01514",
+    "0804.4775",
+    "1202.4163",
+    "2610.29278",
+    "0911.2702",
+    "1907.02268",
+    "2102.10980",
+    "1608.08605",
+    "2010.05921",
+    "2410.21389"
+   ]
+  },
+  "tri": {
+   "kind": "arxiv",
+   "query": "(all:\"trilayer\" OR all:\"three layers\" OR all:\"multilayer\") AND (all:\"chiral spin liquid\" OR all:\"Kitaev spin liquid\" OR all:\"genons\" OR all:\"twist liquid\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "2301.05721",
+    "2403.14284",
+    "2410.14338",
+    "1405.2950",
+    "2509.18247",
+    "1602.08112"
+   ]
+  },
+  "hop": {
+   "kind": "arxiv",
+   "query": "(all:\"clock Hamiltonian\" OR all:\"clock construction\" OR all:\"perturbative gadget\" OR all:\"Hamiltonian gadgets\") AND (all:\"lattice gauge\" OR all:\"toric code\" OR all:\"quantum double\" OR all:\"quantum doubles\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1011.1942",
+    "0901.1333",
+    "1107.2697"
+   ]
+  },
+  "wire": {
+   "kind": "arxiv",
+   "query": "(all:\"non-Abelian chiral spin liquid\" OR all:\"Fibonacci topological\" OR all:\"Fibonacci spin liquid\") AND (all:\"chains\" OR all:\"spin chains\" OR all:\"coupled wires\" OR all:\"integrable\" OR all:\"exactly solvable\")",
+   "options": [
+    "--max",
+    "55"
+   ],
+   "ok": true,
+   "ids": [
+    "1908.05280",
+    "2007.13327",
+    "1503.05051",
+    "2205.13971",
+    "2211.04824",
+    "2108.10329",
+    "1212.4109"
+   ]
+  },
+  "clock2": {
+   "kind": "arxiv",
+   "query": "(all:\"Z3\" OR all:\"parafermion\") AND (all:\"chiral clock\" OR all:\"Fibonacci anyons\" OR all:\"Fibonacci phase\") AND (all:\"coupled\" OR all:\"two-dimensional\" OR all:\"Kitaev model\")",
+   "options": [
+    "--max",
+    "40"
+   ],
+   "ok": true,
+   "ids": [
+    "1501.05305",
+    "2404.01779",
+    "1307.8069",
+    "2109.11230",
+    "1904.04719",
+    "1405.1721",
+    "2210.16614"
+   ]
+  },
+  "gab": {
+   "kind": "arxiv",
+   "query": "(all:\"free fermions\" OR all:\"free Majoranas\") AND (all:\"weakly integral\" OR all:\"sixteenfold\" OR all:\"sixteen-fold\" OR all:\"fermionic topological orders\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "2005.03655",
+    "2606.25048",
+    "2104.14567",
+    "1305.5851"
+   ]
+  },
+  "any": {
+   "kind": "arxiv",
+   "query": "(all:\"integrable\" OR all:\"anisotropic limit\" OR all:\"coupled chains\") AND (all:\"fusion surface\" OR all:\"golden chain\" OR all:\"Fibonacci string-net\" OR all:\"Fibonacci honeycomb\")",
+   "options": [
+    "--max",
+    "50"
+   ],
+   "ok": true,
+   "ids": [
+    "2410.16356",
+    "1110.0719",
+    "2408.04006",
+    "2603.25789",
+    "2309.07472"
+   ]
+  },
+  "chen": {
+   "kind": "arxiv",
+   "query": "(au:Ellison OR au:Cheng OR au:Ye) AND all:\"chiral spin liquid\" AND all:\"Kitaev\"",
+   "options": [
+    "--max",
+    "25"
+   ],
+   "ok": true,
+   "ids": [
+    "2302.05060",
+    "2408.02046",
+    "2502.20142",
+    "1805.10532"
+   ]
+  },
+  "para": {
+   "kind": "arxiv",
+   "query": "(all:\"Z3 Kitaev\" OR all:\"Z_3 Kitaev\" OR all:\"qutrit honeycomb\" OR all:\"chiral parafermion\") AND (all:\"Kitaev\" OR all:\"spin liquid\")",
+   "options": [
+    "--max",
+    "50"
+   ],
+   "ok": true,
+   "ids": [
+    "1503.05957",
+    "1405.1780",
+    "2610.07156",
+    "2408.04006"
+   ]
+  },
+  "genus": {
+   "kind": "arxiv",
+   "query": "(all:\"higher genus\" OR all:\"genus two\" OR all:\"genus-two\") AND (all:\"Kitaev honeycomb\" OR all:\"Fibonacci topological\" OR all:\"ground-state degeneracy\" OR all:\"spin liquid\")",
+   "options": [
+    "--max",
+    "50"
+   ],
+   "ok": true,
+   "ids": [
+    "2210.09180",
+    "1504.08244",
+    "1702.05115",
+    "2611.31375",
+    "1903.04876",
+    "0807.2789",
+    "1901.05119"
+   ]
+  },
+  "anomal": {
+   "kind": "arxiv",
+   "query": "(all:\"anomalous\" OR all:\"anomaly\") AND (all:\"Kitaev honeycomb\" OR all:\"one-form symmetry\" OR all:\"1-form symmetry\") AND (all:\"Pauli\" OR all:\"subsystem code\" OR all:\"honeycomb model\")",
+   "options": [
+    "--max",
+    "50"
+   ],
+   "ok": true,
+   "ids": [
+    "2408.04006",
+    "2305.11221",
+    "2304.13378",
+    "2610.38704",
+    "2503.12792",
+    "2510.23701",
+    "2307.13758",
+    "2511.17144",
+    "2611.31366",
+    "2211.11764",
+    "2403.13879"
+   ]
+  },
+  "ising": {
+   "kind": "arxiv",
+   "query": "(all:\"permutation orbifold\" OR all:\"permutation gauging\" OR all:\"orbifold fusion\") AND (all:\"cyclic\" OR all:\"Ising\" OR all:\"Virasoro\")",
+   "options": [
+    "--max",
+    "55"
+   ],
+   "ok": true,
+   "ids": [
+    "1005.1767",
+    "1812.11910",
+    "1107.2709",
+    "hep-th/0208087",
+    "2005.08398",
+    "1404.1974",
+    "1412.2759",
+    "2611.06201",
+    "2606.16582",
+    "2209.13341",
+    "2611.09016",
+    "math/0511662",
+    "0705.2062",
+    "hep-th/0005187",
+    "1501.00063",
+    "hep-th/9908187",
+    "2112.10487",
+    "2009.02612",
+    "1804.01036",
+    "hep-th/0703044",
+    "1008.2576",
+    "2306.11856"
+   ]
+  },
+  "poly": {
+   "kind": "arxiv",
+   "query": "(all:\"binary polyhedral groups\" OR all:\"binary tetrahedral\") AND (all:\"orbifold\" OR all:\"twisted quantum\" OR all:\"VOA\" OR all:\"modular categories\")",
+   "options": [
+    "--max",
+    "40"
+   ],
+   "ok": true,
+   "ids": [
+    "hep-th/0010281",
+    "2203.05500",
+    "0910.5551",
+    "2407.21313"
+   ]
+  },
+  "strip": {
+   "kind": "arxiv",
+   "query": "(all:\"flux phase\" OR all:\"reflection positivity\" OR all:\"spectral gap\") AND (all:\"Kitaev honeycomb\" OR all:\"star lattice\" OR all:\"decorated honeycomb\") AND (all:\"vortex\" OR all:\"Majorana fermions\" OR all:\"Lieb\")",
+   "options": [
+    "--max",
+    "45"
+   ],
+   "ok": true,
+   "ids": [
+    "1905.01275",
+    "1806.01852"
+   ]
+  },
+  "second": {
+   "kind": "abs",
+   "query": "2408.04006,1605.01640,2109.11039,2211.04824,2403.14284,0708.0040,0911.5623,1908.07487,1712.07097,hep-th/9910079,1009.2117,1804.08343",
+   "options": [],
+   "ok": true,
+   "ids": [
+    "2109.11039",
+    "1908.07487",
+    "1804.08343",
+    "1605.01640",
+    "0708.0040",
+    "1009.2117",
+    "2408.04006",
+    "hep-th/9910079",
+    "2403.14284",
+    "1712.07097"
+   ]
+  },
+  "galois": {
+   "kind": "arxiv",
+   "query": "(all:\"central charge\" OR all:\"anomaly\" OR all:\"Witt group\") AND (all:\"weakly integral modular\" OR all:\"weakly group-theoretical braided\" OR all:\"weakly integral\" OR all:\"Galois symmetry\") AND all:\"modular categories\"",
+   "options": [
+    "--max",
+    "55"
+   ],
+   "ok": true,
+   "ids": [
+    "1201.6644"
+   ]
+  },
+  "gal2": {
+   "kind": "arxiv",
+   "query": "au:Ng AND (all:\"anomaly\" OR all:\"central charges\" OR all:\"Galois symmetry\") AND all:\"modular\"",
+   "options": [
+    "--max",
+    "40"
+   ],
+   "ok": true,
+   "ids": [
+    "2002.03570",
+    "1812.11234",
+    "1201.6644",
+    "1810.11053",
+    "1609.02165",
+    "1509.00391"
+   ]
+  },
+  "rank2": {
+   "kind": "arxiv",
+   "query": "(all:\"rank 2\" OR all:\"rank two\") AND (all:\"fusion categories\" OR all:\"modular tensor categories\") AND (all:\"Ostrik\" OR all:\"Fibonacci\" OR all:\"classification\")",
+   "options": [
+    "--max",
+    "30"
+   ],
+   "ok": true,
+   "ids": [
+    "1512.02309",
+    "1603.03125",
+    "math/0203255",
+    "1706.02265",
+    "2208.02757",
+    "2610.15792"
+   ]
+  },
+  "categorical": {
+   "kind": "abs",
+   "query": "2302.05060,2210.09180,0807.2789,2203.05500,2408.02046,hep-th/9708120,0910.3106,1201.6593",
+   "options": [],
+   "ok": true,
+   "ids": [
+    "2203.05500",
+    "hep-th/9708120",
+    "2302.05060",
+    "0807.2789",
+    "2408.02046",
+    "0910.3106",
+    "2210.09180",
+    "1201.6593"
+   ]
+  },
+  "prior": {
+   "kind": "abs",
+   "query": "2212.07678,1905.05771,1905.06309,1412.5604,2611.14658,2209.13341,2506.05323,1909.03003,1208.4834",
+   "options": [],
+   "ok": true,
+   "ids": [
+    "1909.03003",
+    "1905.06309",
+    "1905.05771",
+    "1412.5604",
+    "2212.07678",
+    "2506.05323",
+    "2209.13341",
+    "2611.14658",
+    "1208.4834"
+   ]
+  },
+  "follow": {
+   "kind": "arxiv",
+   "query": "(all:\"cyclic orbifolds\" OR all:\"cyclic orbifold\") AND (all:\"fusion rules\" OR all:\"conformal blocks\" OR all:\"braid\" OR all:\"Virasoro\")",
+   "options": [
+    "--max",
+    "40"
+   ],
+   "ok": true,
+   "ids": [
+    "2212.07678",
+    "math/0309366",
+    "2611.09016",
+    "1605.05561",
+    "2412.00192",
+    "2212.14137",
+    "2202.05496",
+    "2210.04678",
+    "2304.05414",
+    "2112.08725"
+   ]
+  },
+  "close": {
+   "kind": "arxiv",
+   "query": "(all:\"flux phase\" OR all:\"reflection positivity\" OR all:\"vortex gap\") AND (all:\"topological order\" OR all:\"chiral spin liquids\" OR all:\"Chern insulators\")",
+   "options": [
+    "--max",
+    "35"
+   ],
+   "ok": true,
+   "ids": [
+    "1310.5370",
+    "2605.10693",
+    "2510.20662",
+    "1908.05280",
+    "2303.16007",
+    "2611.14658",
+    "2508.21502",
+    "1110.5440",
+    "cond-mat/0012216",
+    "2110.14570",
+    "1901.00500"
+   ]
+  }
+ },
+ "lookup": {
+  "hep-th/9404059": [
+   "orb"
+  ],
+  "1812.11910": [
+   "cyc",
+   "ising"
+  ],
+  "2005.08398": [
+   "cyc",
+   "ising"
+  ],
+  "2606.16582": [
+   "cyc",
+   "ising"
+  ],
+  "2105.04191": [
+   "cyc"
+  ],
+  "2408.17195": [
+   "cyc",
+   "int"
+  ],
+  "2103.08085": [
+   "cyc"
+  ],
+  "1804.11145": [
+   "cyc",
+   "double",
+   "seed"
+  ],
+  "1107.2709": [
+   "cyc",
+   "ising"
+  ],
+  "2003.12927": [
+   "cyc"
+  ],
+  "math/0403322": [
+   "cyc",
+   "double"
+  ],
+  "math/0309366": [
+   "cyc",
+   "follow"
+  ],
+  "1804.08343": [
+   "cyc",
+   "second"
+  ],
+  "2301.02124": [
+   "cyc"
+  ],
+  "2310.00579": [
+   "cyc"
+  ],
+  "2611.09016": [
+   "cyc",
+   "ising",
+   "follow"
+  ],
+  "2304.05414": [
+   "cyc",
+   "follow"
+  ],
+  "0905.1632": [
+   "cyc"
+  ],
+  "2209.06214": [
+   "cyc"
+  ],
+  "1506.02786": [
+   "cyc"
+  ],
+  "2210.11936": [
+   "cyc"
+  ],
+  "2401.15466": [
+   "cyc"
+  ],
+  "2209.13341": [
+   "cyc",
+   "ising",
+   "prior"
+  ],
+  "hep-th/0703044": [
+   "cyc",
+   "ising"
+  ],
+  "2203.14992": [
+   "cyc"
+  ],
+  "2010.00849": [
+   "cyc"
+  ],
+  "1612.01878": [
+   "cyc"
+  ],
+  "math/0308068": [
+   "cyc"
+  ],
+  "2202.05496": [
+   "cyc",
+   "follow"
+  ],
+  "0912.0300": [
+   "double"
+  ],
+  "2001.11516": [
+   "double"
+  ],
+  "2112.11394": [
+   "double"
+  ],
+  "1703.06489": [
+   "double",
+   "seed"
+  ],
+  "2610.36029": [
+   "double"
+  ],
+  "1603.09294": [
+   "double",
+   "int"
+  ],
+  "1609.02574": [
+   "double"
+  ],
+  "hep-th/9412109": [
+   "double"
+  ],
+  "2306.08027": [
+   "double"
+  ],
+  "0807.3546": [
+   "double"
+  ],
+  "2508.19245": [
+   "double"
+  ],
+  "2308.09670": [
+   "double"
+  ],
+  "1305.1792": [
+   "flux"
+  ],
+  "1706.08455": [
+   "flux"
+  ],
+  "1506.04197": [
+   "flux"
+  ],
+  "2205.06829": [
+   "flux"
+  ],
+  "0809.1553": [
+   "flux"
+  ],
+  "1012.5601": [
+   "flux"
+  ],
+  "2004.06257": [
+   "flux"
+  ],
+  "1502.03063": [
+   "flux"
+  ],
+  "2205.07914": [
+   "flux"
+  ],
+  "1803.01011": [
+   "flux"
+  ],
+  "2210.17198": [
+   "flux"
+  ],
+  "2211.13178": [
+   "flux"
+  ],
+  "1601.01994": [
+   "flux"
+  ],
+  "1305.6270": [
+   "flux"
+  ],
+  "2009.04467": [
+   "flux"
+  ],
+  "2402.15389": [
+   "flux"
+  ],
+  "1706.05057": [
+   "flux"
+  ],
+  "1908.05280": [
+   "flux",
+   "wire",
+   "close"
+  ],
+  "2510.06226": [
+   "flux"
+  ],
+  "hep-lat/0108024": [
+   "flux"
+  ],
+  "1412.1578": [
+   "flux"
+  ],
+  "1706.03756": [
+   "flux"
+  ],
+  "1910.08610": [
+   "flux"
+  ],
+  "1501.05305": [
+   "escape",
+   "seed",
+   "clock2"
+  ],
+  "1804.02177": [
+   "escape"
+  ],
+  "2008.04438": [
+   "escape",
+   "seed"
+  ],
+  "1307.4403": [
+   "escape",
+   "seed"
+  ],
+  "1611.07968": [
+   "escape"
+  ],
+  "1508.04160": [
+   "escape"
+  ],
+  "1111.2617": [
+   "escape",
+   "seed"
+  ],
+  "2507.14280": [
+   "escape"
+  ],
+  "1901.09043": [
+   "escape"
+  ],
+  "1403.3383": [
+   "escape"
+  ],
+  "1708.06476": [
+   "escape"
+  ],
+  "1507.00344": [
+   "escape"
+  ],
+  "2212.14559": [
+   "escape",
+   "stability"
+  ],
+  "2610.18854": [
+   "stability"
+  ],
+  "1212.4109": [
+   "stability",
+   "wire"
+  ],
+  "0802.0675": [
+   "stability"
+  ],
+  "1511.00896": [
+   "stability"
+  ],
+  "1811.02593": [
+   "stability"
+  ],
+  "2212.14432": [
+   "stability"
+  ],
+  "2103.14044": [
+   "stability"
+  ],
+  "1908.07487": [
+   "int",
+   "second"
+  ],
+  "1712.07097": [
+   "int",
+   "second"
+  ],
+  "1808.00698": [
+   "int"
+  ],
+  "2408.00866": [
+   "int"
+  ],
+  "1601.05460": [
+   "int"
+  ],
+  "2003.08898": [
+   "int"
+  ],
+  "1704.02041": [
+   "int"
+  ],
+  "1801.01210": [
+   "int"
+  ],
+  "2001.00365": [
+   "int"
+  ],
+  "2602.10183": [
+   "int"
+  ],
+  "2512.13230": [
+   "int"
+  ],
+  "1405.1780": [
+   "major",
+   "para"
+  ],
+  "1504.01724": [
+   "major"
+  ],
+  "1910.00601": [
+   "major"
+  ],
+  "1906.07199": [
+   "major"
+  ],
+  "1603.04427": [
+   "major"
+  ],
+  "hep-ph/9908436": [
+   "major"
+  ],
+  "hep-ph/9808301": [
+   "major"
+  ],
+  "2610.29278": [
+   "major",
+   "seed",
+   "spin"
+  ],
+  "2611.17724": [
+   "major"
+  ],
+  "2611.16962": [
+   "major"
+  ],
+  "1410.4540": [
+   "seed"
+  ],
+  "1010.3724": [
+   "seed"
+  ],
+  "1602.06003": [
+   "su2"
+  ],
+  "1102.0322": [
+   "su2"
+  ],
+  "1701.08264": [
+   "twisted"
+  ],
+  "1605.01640": [
+   "twisted",
+   "second"
+  ],
+  "2109.11039": [
+   "twisted",
+   "second"
+  ],
+  "1510.04459": [
+   "spin"
+  ],
+  "0911.5623": [
+   "spin"
+  ],
+  "0708.0040": [
+   "spin",
+   "second"
+  ],
+  "1107.0981": [
+   "spin"
+  ],
+  "0911.4722": [
+   "spin"
+  ],
+  "1506.05678": [
+   "spin"
+  ],
+  "1003.0992": [
+   "spin"
+  ],
+  "1506.01514": [
+   "spin"
+  ],
+  "0804.4775": [
+   "spin"
+  ],
+  "1202.4163": [
+   "spin"
+  ],
+  "0911.2702": [
+   "spin"
+  ],
+  "1907.02268": [
+   "spin"
+  ],
+  "2102.10980": [
+   "spin"
+  ],
+  "1608.08605": [
+   "spin"
+  ],
+  "2010.05921": [
+   "spin"
+  ],
+  "2410.21389": [
+   "spin"
+  ],
+  "2301.05721": [
+   "tri"
+  ],
+  "2403.14284": [
+   "tri",
+   "second"
+  ],
+  "2410.14338": [
+   "tri"
+  ],
+  "1405.2950": [
+   "tri"
+  ],
+  "2509.18247": [
+   "tri"
+  ],
+  "1602.08112": [
+   "tri"
+  ],
+  "1011.1942": [
+   "hop"
+  ],
+  "0901.1333": [
+   "hop"
+  ],
+  "1107.2697": [
+   "hop"
+  ],
+  "2007.13327": [
+   "wire"
+  ],
+  "1503.05051": [
+   "wire"
+  ],
+  "2205.13971": [
+   "wire"
+  ],
+  "2211.04824": [
+   "wire"
+  ],
+  "2108.10329": [
+   "wire"
+  ],
+  "2404.01779": [
+   "clock2"
+  ],
+  "1307.8069": [
+   "clock2"
+  ],
+  "2109.11230": [
+   "clock2"
+  ],
+  "1904.04719": [
+   "clock2"
+  ],
+  "1405.1721": [
+   "clock2"
+  ],
+  "2210.16614": [
+   "clock2"
+  ],
+  "2005.03655": [
+   "gab"
+  ],
+  "2606.25048": [
+   "gab"
+  ],
+  "2104.14567": [
+   "gab"
+  ],
+  "1305.5851": [
+   "gab"
+  ],
+  "2410.16356": [
+   "any"
+  ],
+  "1110.0719": [
+   "any"
+  ],
+  "2408.04006": [
+   "any",
+   "para",
+   "anomal",
+   "second"
+  ],
+  "2603.25789": [
+   "any"
+  ],
+  "2309.07472": [
+   "any"
+  ],
+  "2302.05060": [
+   "chen",
+   "categorical"
+  ],
+  "2408.02046": [
+   "chen",
+   "categorical"
+  ],
+  "2502.20142": [
+   "chen"
+  ],
+  "1805.10532": [
+   "chen"
+  ],
+  "1503.05957": [
+   "para"
+  ],
+  "2610.07156": [
+   "para"
+  ],
+  "2210.09180": [
+   "genus",
+   "categorical"
+  ],
+  "1504.08244": [
+   "genus"
+  ],
+  "1702.05115": [
+   "genus"
+  ],
+  "2611.31375": [
+   "genus"
+  ],
+  "1903.04876": [
+   "genus"
+  ],
+  "0807.2789": [
+   "genus",
+   "categorical"
+  ],
+  "1901.05119": [
+   "genus"
+  ],
+  "2305.11221": [
+   "anomal"
+  ],
+  "2304.13378": [
+   "anomal"
+  ],
+  "2610.38704": [
+   "anomal"
+  ],
+  "2503.12792": [
+   "anomal"
+  ],
+  "2510.23701": [
+   "anomal"
+  ],
+  "2307.13758": [
+   "anomal"
+  ],
+  "2511.17144": [
+   "anomal"
+  ],
+  "2611.31366": [
+   "anomal"
+  ],
+  "2211.11764": [
+   "anomal"
+  ],
+  "2403.13879": [
+   "anomal"
+  ],
+  "1005.1767": [
+   "ising"
+  ],
+  "hep-th/0208087": [
+   "ising"
+  ],
+  "1404.1974": [
+   "ising"
+  ],
+  "1412.2759": [
+   "ising"
+  ],
+  "2611.06201": [
+   "ising"
+  ],
+  "math/0511662": [
+   "ising"
+  ],
+  "0705.2062": [
+   "ising"
+  ],
+  "hep-th/0005187": [
+   "ising"
+  ],
+  "1501.00063": [
+   "ising"
+  ],
+  "hep-th/9908187": [
+   "ising"
+  ],
+  "2112.10487": [
+   "ising"
+  ],
+  "2009.02612": [
+   "ising"
+  ],
+  "1804.01036": [
+   "ising"
+  ],
+  "1008.2576": [
+   "ising"
+  ],
+  "2306.11856": [
+   "ising"
+  ],
+  "hep-th/0010281": [
+   "poly"
+  ],
+  "2203.05500": [
+   "poly",
+   "categorical"
+  ],
+  "0910.5551": [
+   "poly"
+  ],
+  "2407.21313": [
+   "poly"
+  ],
+  "1905.01275": [
+   "strip"
+  ],
+  "1806.01852": [
+   "strip"
+  ],
+  "1009.2117": [
+   "second"
+  ],
+  "hep-th/9910079": [
+   "second"
+  ],
+  "1201.6644": [
+   "galois",
+   "gal2"
+  ],
+  "2002.03570": [
+   "gal2"
+  ],
+  "1812.11234": [
+   "gal2"
+  ],
+  "1810.11053": [
+   "gal2"
+  ],
+  "1609.02165": [
+   "gal2"
+  ],
+  "1509.00391": [
+   "gal2"
+  ],
+  "1512.02309": [
+   "rank2"
+  ],
+  "1603.03125": [
+   "rank2"
+  ],
+  "math/0203255": [
+   "rank2"
+  ],
+  "1706.02265": [
+   "rank2"
+  ],
+  "2208.02757": [
+   "rank2"
+  ],
+  "2610.15792": [
+   "rank2"
+  ],
+  "hep-th/9708120": [
+   "categorical"
+  ],
+  "0910.3106": [
+   "categorical"
+  ],
+  "1201.6593": [
+   "categorical"
+  ],
+  "1909.03003": [
+   "prior"
+  ],
+  "1905.06309": [
+   "prior"
+  ],
+  "1905.05771": [
+   "prior"
+  ],
+  "1412.5604": [
+   "prior"
+  ],
+  "2212.07678": [
+   "prior",
+   "follow"
+  ],
+  "2506.05323": [
+   "prior"
+  ],
+  "2611.14658": [
+   "prior",
+   "close"
+  ],
+  "1208.4834": [
+   "prior"
+  ],
+  "1605.05561": [
+   "follow"
+  ],
+  "2412.00192": [
+   "follow"
+  ],
+  "2212.14137": [
+   "follow"
+  ],
+  "2210.04678": [
+   "follow"
+  ],
+  "2112.08725": [
+   "follow"
+  ],
+  "1310.5370": [
+   "close"
+  ],
+  "2605.10693": [
+   "close"
+  ],
+  "2510.20662": [
+   "close"
+  ],
+  "2303.16007": [
+   "close"
+  ],
+  "2508.21502": [
+   "close"
+  ],
+  "1110.5440": [
+   "close"
+  ],
+  "cond-mat/0012216": [
+   "close"
+  ],
+  "2110.14570": [
+   "close"
+  ],
+  "1901.00500": [
+   "close"
+  ]
+ }
+}

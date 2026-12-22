@@ -1,0 +1,39 @@
+orb arxiv 1
+cyc arxiv 28
+double arxiv 14
+flux arxiv 23
+clock arxiv 0
+escape arxiv 13
+stability arxiv 8
+int arxiv 13
+major arxiv 10
+seed abs 9
+su2 arxiv 2
+twisted arxiv 3
+spin arxiv 17
+tri arxiv 6
+hop arxiv 3
+wire arxiv 7
+clock2 arxiv 7
+gab arxiv 4
+any arxiv 5
+chen arxiv 4
+para arxiv 4
+genus arxiv 7
+anomal arxiv 11
+ising arxiv 22
+poly arxiv 4
+strip arxiv 2
+second abs 10
+galois arxiv 1
+gal2 arxiv 6
+rank2 arxiv 6
+categorical abs 8
+prior abs 9
+follow arxiv 10
+close arxiv 11
+abs 4 successful 4 records 36
+arxiv 30 successful 30 records 252
+failed []
+total records 288 dedup by arxiv base ID 240
+truncated possible []

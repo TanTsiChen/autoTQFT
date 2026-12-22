@@ -1,0 +1,5 @@
+basis mask 1=sqrt(13), 2=1/sqrt(d), 4=sqrt(6*(1+sqrt(13))), positive
+F entries 1431 orthogonality equations 1431 completed control blocks Counter({0: 702, 1: 513, 3: 54, 4: 27})
+pentagon columns and rows compared 46494
+36 digon norms and channel supports, quantum dimension squared sum (9*x^2 + 33, 0)
+H3 input passed. The centre F/R tables are outside this calculation.

@@ -1,0 +1,9 @@
+port states by count Counter({2: 21, 3: 18, 1: 8, 0: 1}) max field degree Counter({2: 5, 1: 3, 0: 0, 3: 0}) max absolute sign sum {0: 0, 1: 3, 2: 4, 3: 5}
+clock count 0 max degree 0 minimum guaranteed repair saving 5
+clock count 1 max degree 2 minimum guaranteed repair saving 6
+clock count 2 max degree 4 minimum guaranteed repair saving 1
+clock count 3 max degree 6 minimum guaranteed repair saving 36
+clock count 4 max degree 8 minimum guaranteed repair saving 103
+all controls and support bounds, +/+ errors 216
+one cell Pauli rank, commutator rank histogram Counter({(44, 40): 8, (42, 36): 1})
+flat before and after physical projection 56 35 Counter({(1, 1): 11, (3, 3): 3, (3, 2): 3, (1, 2): 3, (1, 3): 3, (2, 1): 3, (2, 3): 3, (2, 2): 3, (3, 1): 3})

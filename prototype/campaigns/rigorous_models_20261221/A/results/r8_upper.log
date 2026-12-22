@@ -1,0 +1,9 @@
+prefix 0 inverse bound floor infinite
+prefix 1 inverse bound floor 14187941
+prefix 2 inverse bound floor 3769712
+prefix 3 inverse bound floor 1165896
+prefix 4 inverse bound floor 374182
+prefix 5 inverse bound floor 121434
+prefix 6 inverse bound floor 25325
+effective diagonal bound 35/208 resistance 191197263509/16777216 largest quotient 30214947499990662198067200/765195425763157109564278539839
+A149 gap <= J / 25325

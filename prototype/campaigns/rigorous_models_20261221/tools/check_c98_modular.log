@@ -1,0 +1,28 @@
+rank 35 D^2 576.0 c mod 8 1.5 max N 2 triples with N=2: 264 PF dims match dim2: True diagonal R entries absent: 0
+|theta - stated twist|: 6.44e-15
+S-S^T: 1.96e-16
+SS^dag-1: 7.33e-15
+S^2-C: 9.33e-15
+(ST)^3-pS^2: 1.14e-14
+Verlinde: 5.24e-14
+(d, h) multiset equals the Z3 orbifold of Ising^3: True
+fusion subcategories: [1, 2, 3, 4, 6, 8, 10, 11, 17, 22, 35] ; proper nontrivial modular ones: []
+PASS
+        0.28 real         0.12 user         0.02 sys
+            58949632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3495  page reclaims
+                 619  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 510  voluntary context switches
+                 211  involuntary context switches
+          2726234004  instructions retired
+           666757985  cycles elapsed
+            42631960  peak memory footprint

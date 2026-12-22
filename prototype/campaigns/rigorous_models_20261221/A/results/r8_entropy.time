@@ -1,0 +1,5 @@
+Syntax Warning: Mismatch between font type and embedded font file
+Syntax Warning: Mismatch between font type and embedded font file
+{"script": ["scripts/r8_entropy.py"], "wall_seconds": 33.07725983305136, "self_peak_rss_bytes": 22446080, "child_peak_rss_bytes": 12550144, "platform": "darwin"}
+       33.10 real         0.76 user         0.43 sys
+time: sysctl kern.clockrate: Operation not permitted

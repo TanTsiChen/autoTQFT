@@ -1,0 +1,6 @@
+arXiv:2002.03570v3 | 2020 | Higher central charges and Witt groups
+arXiv:1812.11234v2 | 2018 | Higher Gauss sums of modular categories
+arXiv:1201.6644v7 | 2012 | Congruence Property In Conformal Field Theory
+arXiv:1810.11053v2 | 2018 | Thermal Correlation Functions of KdV Charges in 2D CFT
+arXiv:1609.02165v2 | 2016 | A conformal block Farey tail
+arXiv:1509.00391v2 | 2015 | Non-Abelian Chiral Spin Liquid on the Kagome Lattice

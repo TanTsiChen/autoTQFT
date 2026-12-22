@@ -1,0 +1,7 @@
+ratio 4/7 nonzero two-row minors 153 and 18 individual blockers against the entire suffix
+ratio 9/14 nonzero two-row minors 153 and 18 individual blockers against the entire suffix
+row length 2 trace 193
+row length 3 trace 2665
+row length 10 trace 262629073393
+tree boundary sums, path lengths 1 through 5, all four two-edge weights nonzero
+13 independent clock letters per cell times eight data letters gives 104 per cell

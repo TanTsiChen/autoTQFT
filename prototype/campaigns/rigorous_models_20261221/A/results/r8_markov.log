@@ -1,0 +1,124 @@
+0 all:"weak monotonicity" AND (all:"entropy" OR all:"marginal")
+arXiv:2211.13372v3 | 2022 | A new operator extension of strong subadditivity of quantum entropy
+arXiv:1302.5453v2 | 2013 | The Quantum Entropy Cone of Stabiliser States
+arXiv:2609.12573v1 | 2026 | Quantum entropy and the Bannai--Ito multiplicity conjecture
+arXiv:2501.16025v1 | 2025 | Quantum Entropy Prover
+arXiv:2612.03820v1 | 2026 | Which Classical Entropy Inequalities Hold for Quantum States? A Five-Party Counterexample and the Pure Gaussian Cone
+arXiv:2301.11016v1 | 2023 | On the Thermodynamics of Particles Obeying Monotone Statistics
+arXiv:2510.10568v1 | 2025 | On the Capacity of Distributed Quantum Storage
+arXiv:2601.05653v2 | 2026 | EvoQRE: Modeling Bounded Rationality in Safety-Critical Traffic Simulation via Evolutionary Quantal Response Equilibrium
+1 all:"conditional entropy" AND (all:"frustration-free" OR all:"two-body" OR all:"ground states" OR all:"topological order")
+arXiv:1307.1325v1 | 2013 | Distribution of quantum discord in Heisenberg Antiferromagnets
+arXiv:2411.07092v5 | 2024 | Improved entanglement entropy estimates from filtered bitstring probabilities
+arXiv:1401.7176v1 | 2014 | Do dipole correlations exist in two-dimensional spin ice?
+arXiv:1210.8313v1 | 2012 | Quantum discord for multipartite coherent states interpolating between Werner and Greenberger-Horne-Zeilinger states
+arXiv:1712.09670v1 | 2017 | Quantum Discord and entropic measures of quantum correlations: Optimization and behavior in finite $XY$ spin chains
+arXiv:2612.03753v2 | 2026 | Population and phase contributions to history-dependent electronic entanglement in model diatomic molecules
+2 all:"quantum Markov" AND (all:"topological order" OR all:"commuting Hamiltonians" OR all:"ground states")
+arXiv:1206.0755v1 | 2012 | Quantum Markov Networks and Commuting Hamiltonians
+arXiv:2512.18642v1 | 2025 | A Hidden Quantum Markov model framework for Entanglement and Topological Order in the AKLT Chain
+arXiv:2605.09605v2 | 2026 | Cocycle Actions on Hidden Quantum Markov Models: Symmetry Protection and Topological Order
+arXiv:1309.7068v5 | 2013 | Investigation of commuting Hamiltonian in quantum Markov network
+arXiv:2505.08991v1 | 2025 | Spectral Gap Bounds for Quantum Markov Semigroups via Correlation Decay
+arXiv:2412.10020v1 | 2024 | Gaussian quantum Markov semigroups on finitely many modes admitting a normal invariant state
+arXiv:2605.24431v2 | 2026 | AKLT State is Indeed the Observation Process of a causal Hidden quantum Markov Model
+arXiv:2106.15819v2 | 2021 | Quantum concentration inequalities
+arXiv:2609.09019v1 | 2026 | Modular commutator as a robust topological invariant and approximate Markovianity
+arXiv:2407.05835v3 | 2024 | Clustering of conditional mutual information and quantum Markov structure at arbitrary temperatures
+arXiv:2410.23544v3 | 2024 | Learning State Preparation Circuits for Quantum Phases of Matter
+arXiv:0803.1463v3 | 2008 | Preparation of Entangled States by Quantum Markov Processes
+arXiv:1609.08579v1 | 2016 | Markovian Marignals
+arXiv:2611.37750v2 | 2026 | Relax, Take Your Time, and Mind the Exponent: Algebraic Tails in Quantum Relaxation
+3 all:"strong subadditivity" AND (all:"equality" OR all:"saturating")
+arXiv:quant-ph/0311193v1 | 2003 | On Mutual Information in Multipartite Quantum States and Equality in Strong Subadditivity of Entropy
+arXiv:quant-ph/0304007v2 | 2003 | Structure of states which satisfy strong subadditivity of quantum entropy with equality
+arXiv:1211.0049v1 | 2012 | Remarks on on Kim's Strong Subadditivity Matrix Inequality: Extensions and Equality Conditions
+arXiv:1611.07455v2 | 2016 | Reexamination of strong subadditivity: A quantum-correlation approach
+arXiv:1802.09300v1 | 2018 | Strong Subadditivity Lower Bound and Quantum Channels
+arXiv:2402.15920v2 | 2024 | On an inequality of Lin, Kim and Hsieh and Strong Subadditivity
+arXiv:1405.4684v2 | 2014 | Strong Subadditivity and Emergent Surface
+arXiv:2611.15431v1 | 2026 | Subadditivity and the failure of strong subadditivity in the Nichols--Wootters family of entropies
+arXiv:1804.05457v2 | 2018 | Locality of Edge States and Entanglement Spectrum from Strong Subadditivity
+arXiv:math-ph/0602035v1 | 2006 | Notes on the equality in SSA of entropy on CAR algebra
+arXiv:2612.11014v1 | 2026 | Entropy Inequalities and Saturations
+arXiv:quant-ph/0205064v2 | 2002 | Inequalities for Quantum Entropy: A Review with Conditions for Equality
+arXiv:0903.2895v4 | 2009 | A Unified Treatment of Convexity of Relative Entropy and Related Trace Functions, with Conditions for Equality
+arXiv:1209.5545v2 | 2012 | The Saturation of Several Universal Inequalities in Information-Processing
+arXiv:1008.0982v1 | 2010 | The structure of strongly additive states and Markov triplets on the CAR algebra
+arXiv:2611.25019v2 | 2026 | Entanglement Geometry Beyond Polygons: Graph-Theoretic Entanglement Inequalities
+arXiv:2611.30220v1 | 2026 | Quantum Subentropy: Subadditivity and Sharp Bounds on Discrimination Error
+arXiv:1203.4719v2 | 2012 | Bounds for Entanglement via an Extension of Strong Subadditivity of Entropy
+arXiv:quant-ph/0312221v1 | 2003 | Structure of sufficient quantum coarse-grainings
+arXiv:math-ph/0412093v1 | 2004 | Sufficiency in quantum statistical inference
+arXiv:1010.1750v5 | 2010 | Faithful Squashed Entanglement
+arXiv:1508.05441v2 | 2015 | Non-linear Holographic Entanglement Entropy Inequalities for Single Boundary 2D CFT
+arXiv:0801.2863v2 | 2008 | New inequality for Wilson loops from AdS/CFT
+arXiv:1409.0475v1 | 2014 | New Minkowski type inequalities and entropic inequalities for quantum states of qudits
+arXiv:1312.6717v1 | 2013 | General properties of holographic entanglement entropy
+arXiv:1703.06149v2 | 2017 | From log-determinant inequalities to Gaussian entanglement via recoverability theory
+arXiv:2611.38513v1 | 2026 | Smith's slope problem and finite variations of analytic capacity
+arXiv:1803.03997v1 | 2018 | Bulk Matter and the Boundary Quantum Null Energy Condition
+arXiv:2002.11950v3 | 2020 | On de Sitter future-past extremal surfaces and the "entanglement wedge"
+arXiv:quant-ph/0410091v2 | 2004 | On the quantum, classical and total amount of correlations in a quantum state
+arXiv:2005.02109v2 | 2020 | Tightening the tripartite quantum memory assisted entropic uncertainty relation
+arXiv:1603.05009v2 | 2016 | Reduced quantum dynamics with initial system-environment correlations characterized by pure Markov states
+arXiv:2103.15847v2 | 2021 | Mutual information superadditivity and unitarity bounds
+arXiv:1812.04057v1 | 2018 | Nonarchimedean Holographic Entropy from Networks of Perfect Tensors
+arXiv:1110.6321v2 | 2011 | Entropy, Stochastic Matrices, and Quantum Operations
+arXiv:2603.14650v2 | 2026 | Exact characterizations for quantum conditional mutual information and some other entropies
+arXiv:1405.1471v1 | 2014 | Certain General Constraints on the Many-Body Localization Transition
+arXiv:2107.11064v1 | 2021 | Linear growth of the entanglement entropy for quadratic Hamiltonians and arbitrary initial states
+arXiv:1501.05636v4 | 2015 | Quantum Markov chains, sufficiency of quantum channels, and Renyi information measures
+arXiv:2106.03118v2 | 2021 | Aspects of Pseudo Entropy in Field Theories
+arXiv:1806.09622v2 | 2018 | Modular Flow as a Disentangler
+arXiv:1412.0333v3 | 2014 | Multipartite quantum correlations and local recoverability
+arXiv:2611.24396v3 | 2026 | The Entropic $c$-Theorem from Modular Theory: Connes--Radon--Nikodym Cocycles, Null Energy and the Central Charge at Fixed Points in $d=2$
+arXiv:2307.07492v2 | 2023 | Probing multipartite entanglement through persistent homology
+arXiv:0909.5075v1 | 2009 | Entropy and Information Causality in General Probabilistic Theories
+arXiv:2406.04092v3 | 2024 | Towards bit threads in general gravitational spacetimes
+arXiv:1308.6702v4 | 2013 | Adversarial hypothesis testing and a quantum Stein's Lemma for restricted measurements
+arXiv:1802.04278v3 | 2018 | All the entropies on the light-cone
+arXiv:1802.01585v2 | 2018 | Positive gravitational subsystem energies from CFT cone relative entropies
+arXiv:2211.11858v2 | 2022 | On the relation between the subadditivity cone and the quantum entropy cone
+4 (all:"two-body" OR all:"2-local" OR all:"two-local") AND (all:"low rank" OR all:"marginals") AND (all:"ground states" OR all:"frustration-free")
+arXiv:2103.08360v2 | 2021 | Quantum marginals, faces, and coatoms
+arXiv:2612.10427v2 | 2026 | Operator Content of the Quantum Wasserstein Distance Between Neighbouring Many-Body Ground States
+arXiv:1810.08419v1 | 2018 | Tensor-decomposition techniques for ab initio nuclear structure calculations. From chiral nuclear potentials to ground-state energies
+arXiv:2610.20737v2 | 2026 | A constructive solution to the $n$-representability problem
+arXiv:2607.17314v1 | 2026 | Interpolative Separable Density-Fitting for Transcorrelated Hamiltonians
+arXiv:2611.05529v1 | 2026 | Resonantly interacting $2e/3$ anyons: a controlled microscopic theory of anyon superconductivity
+arXiv:2610.22365v2 | 2026 | $^6$He structure from semiclassical 3D models based on $\textit{ab initio}$ spatial correlations
+arXiv:2512.18849v2 | 2025 | Multi-neutron correlations in light nuclei via ab-initio lattice simulations
+arXiv:1606.04764v1 | 2016 | Resonant spectra of quadrupolar anions
+5 all:"quantum marginal" AND (all:"entropy inequalities" OR all:"graph" OR all:"frustration")
+arXiv:2412.18018v3 | 2024 | Correlation hypergraph: a new representation of a quantum marginal independence pattern
+arXiv:2103.08360v2 | 2021 | Quantum marginals, faces, and coatoms
+arXiv:2611.18503v1 | 2026 | Solution of the Qubit Marginal Problem from Fermionic Representability
+arXiv:1802.00783v2 | 2018 | Some Ulam's reconstruction problems for quantum states
+arXiv:2611.00626v1 | 2026 | Lorentzian entropy, subgaussian matrix concentration, and sharp functional inequalities for all matroids
+arXiv:2605.19453v3 | 2026 | The Markov Marginal Problem for Density Operators
+6 all:"nonperturbative" AND (all:"Hamiltonian gadget" OR all:"qubit gadgets" OR all:"mediator qubits" OR all:"two-local Hamiltonian")
+arXiv:1601.02922v1 | 2016 | Simulating highly nonlocal Hamiltonians with less nonlocal Hamiltonians
+7 all:"Fibonacci" AND (all:"spin-1/2" OR all:"qubits" OR all:"two-body") AND (all:"exact" OR all:"Hamiltonian")
+arXiv:1802.01011v1 | 2018 | Realizing an exact entangling gate using Fibonacci anyons
+arXiv:2506.21643v1 | 2025 | Consistent Simulation of Fibonacci Anyon Braiding within a Qubit Quasicrystal Inflation Code
+arXiv:1405.1721v2 | 2014 | $Z_3$ generalization of the Kitaev's spin-1/2 model
+arXiv:2204.09684v4 | 2022 | Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+arXiv:2605.25913v1 | 2026 | Native topological readout on qubit hardware: a Fibonacci-chain benchmark of measurement-compilation trade-offs
+arXiv:2605.18622v1 | 2026 | Fibonacci many-body scars in a decorated Rule-54 quantum cellular automaton
+arXiv:1502.05391v4 | 2015 | Non-Abelian phases in two-component $ν=2/3$ fractional quantum Hall states: Emergence of Fibonacci anyons
+arXiv:2408.07132v1 | 2024 | Topological quantum compilation of two-qubit gates
+arXiv:1504.04350v1 | 2015 | A framework for exact synthesis
+arXiv:2211.03855v3 | 2022 | The ZX-calculus as a Language for Topological Quantum Computation
+arXiv:0803.2155v1 | 2008 | Non-universal behavior for aperiodic interactions within a mean-field approximation
+arXiv:2603.14722v1 | 2026 | Non-Abelian fractional Chern insulators from an exactly solvable two-body model
+arXiv:1508.04160v1 | 2015 | Effective models of doped quantum ladders of non-Abelian anyons
+arXiv:1203.2221v3 | 2012 | Properties of 1D classical and quantum Ising quasicrystals: rigorous results
+arXiv:0901.4685v2 | 2009 | A Temperley-Lieb quantum chain with two- and three-site interactions
+arXiv:2102.02824v1 | 2021 | Multifractality and self-averaging at the many-body localization transition
+arXiv:2005.13569v1 | 2020 | Engineering Quantum Hall Phases in Synthetic Bilayer Graphene System
+arXiv:1810.07833v1 | 2018 | Steady states of a quasiperiodically driven integrable system
+arXiv:2609.13371v1 | 2026 | Moment-Selective Quantum Designs in Aperiodic Temporal Ensembles
+arXiv:2206.02251v2 | 2022 | Defect bulk-boundary correspondence of topological skyrmion phases of matter
+arXiv:2510.00649v1 | 2025 | Provably Optimal Quantum Circuits with Mixed-Integer Programming
+arXiv:2612.11998v1 | 2026 | Critical States with Chiral Entanglement Spectra from Local Constraints

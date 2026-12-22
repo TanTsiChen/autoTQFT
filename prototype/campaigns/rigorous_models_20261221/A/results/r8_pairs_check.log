@@ -1,0 +1,4 @@
+distinct sparse pairs 2705 dense 62807 max degree 641 data degrees [392, 449, 641]
+all 3350 operator coefficients and constant reconstituted, no spare supports
+squared column norms per main position ['97215860432/4846248225', '21745263104/969249645', '21745263104/969249645', '21745263104/969249645', '99450875456/4846248225', '48212/4563']
+sparse sector estimate passed, gap in incorrect number sectors >= J/1024

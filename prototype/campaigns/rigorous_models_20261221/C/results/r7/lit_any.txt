@@ -1,0 +1,5 @@
+arXiv:2410.16356v1 | 2024 | Integrable and critical Haagerup spin chains
+arXiv:1110.0719v2 | 2011 | Integrability in anyonic quantum spin chains via a composite height model
+arXiv:2408.04006v1 | 2024 | Generalizations of Kitaev's honeycomb model from braided fusion categories
+arXiv:2603.25789v2 | 2026 | Typical entanglement in anyon chains: Page curves beyond Lie group symmetries
+arXiv:2309.07472v3 | 2023 | On correlation functions in models related to the Temperley-Lieb algebra

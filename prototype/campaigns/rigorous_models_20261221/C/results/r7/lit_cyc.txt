@@ -1,0 +1,28 @@
+arXiv:1812.11910v1 | 2018 | A remark about the anomalies of cyclic holomorphic permutation orbifolds
+arXiv:2005.08398v2 | 2020 | Permutation orbifolds of Virasoro vertex algebras and $W$-algebras
+arXiv:2606.16582v1 | 2026 | Permutation orbifolds and simple current extensions
+arXiv:2105.04191v1 | 2021 | Automorphism groups of cyclic orbifold vertex operator algebras associated with the Leech lattice and some non-prime isometries
+arXiv:2408.17195v2 | 2024 | On $\mathbb{Z}/2\mathbb{Z}$ permutation gauging
+arXiv:2103.08085v2 | 2021 | Extra automorphisms of cyclic orbifolds of lattice vertex operator algebras
+arXiv:1804.11145v1 | 2018 | Reconstruction and Local Extensions for Twisted Group Doubles, and Permutation Orbifolds
+arXiv:1107.2709v3 | 2011 | $C_2$-cofiniteness of 2-cyclic permutation orbifold models
+arXiv:2003.12927v1 | 2020 | Permutation orbifolds and associative algebras
+arXiv:math/0403322v4 | 2004 | Conformal Orbifold Theories and Braided Crossed G-Categories
+arXiv:math/0309366v3 | 2003 | Topological Sectors and a Dichotomy in Conformal Field Theory
+arXiv:1804.08343v2 | 2018 | Vanishing of categorical obstructions for permutation orbifolds
+arXiv:2301.02124v2 | 2023 | Rényi entropies for one-dimensional quantum systems with mixed boundary conditions
+arXiv:2310.00579v1 | 2023 | Permutation orbifolds of vertex operator superalgebra and associative algebras
+arXiv:2611.09016v1 | 2026 | Twisted Verlinde Formula for Finite Cyclic Orbifolds of Vertex Operator Algebras
+arXiv:2304.05414v3 | 2023 | Line Operators in $U(1|1)$ Chern-Simons Theory
+arXiv:0905.1632v1 | 2009 | Fixed Point Resolution in Extensions of Permutation Orbifolds
+arXiv:2209.06214v2 | 2022 | Unifying the 6D $\mathcal{N}=(1,1)$ String Landscape
+arXiv:1506.02786v2 | 2015 | Sasakian quiver gauge theories and instantons on cones over lens 5-spaces
+arXiv:2210.11936v1 | 2022 | Orbifolds of Lattice Vertex Algebras
+arXiv:2401.15466v1 | 2024 | Classification of Hamiltonian $S^1$-actions on compact symplectic orbifolds with isolated cyclic singular points in dimension four
+arXiv:2209.13341v1 | 2022 | $S_3$-Permutation Orbifolds of Virasoro Vertex Algebras
+arXiv:hep-th/0703044v1 | 2007 | The Orbifolds of Permutation-Type as Physical String Systems at Multiples of c=26. I.Extended Actions and New Twisted World-Sheet Gravities
+arXiv:2203.14992v1 | 2022 | Operator fusion from wavefunction overlaps: Universal finite-size corrections and application to Haagerup model
+arXiv:2010.00849v3 | 2020 | Systematic Orbifold Constructions of Schellekens' Vertex Operator Algebras from Niemeier Lattices
+arXiv:1612.01878v2 | 2016 | Fluxes, bundle gerbes and 2-Hilbert spaces
+arXiv:math/0308068v1 | 2003 | Discrete torsion for the supersingular orbifold sigma genus
+arXiv:2202.05496v2 | 2022 | Ribbon tensor structure on the full representation categories of the singlet vertex algebras

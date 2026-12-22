@@ -1,0 +1,5 @@
+Fib 5 fusion entries 5 F 2 R
+({'outcome': 'PROVED', 'profile': 'FusionCategoryProfile@v1-draft', 'checker': 'prototype-pentagon-checker@v0', 'predicate': None, 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'outcome': 'PROVED', 'profile': 'BraidedFusionCategoryProfile@v1-draft', 'checker': 'prototype-hexagon-checker@v0', 'predicate': None, 'detail': 'both hexagon equations hold in the given field'})
+ZFib 25 fusion entries 161 F 18 R
+({'outcome': 'PROVED', 'profile': 'FusionCategoryProfile@v1-draft', 'checker': 'prototype-pentagon-checker@v0', 'predicate': None, 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}, {'outcome': 'PROVED', 'profile': 'BraidedFusionCategoryProfile@v1-draft', 'checker': 'prototype-hexagon-checker@v0', 'predicate': None, 'detail': 'both hexagon equations hold in the given field'})
+4 self-dual simples. Global dimension 5 phi^2.

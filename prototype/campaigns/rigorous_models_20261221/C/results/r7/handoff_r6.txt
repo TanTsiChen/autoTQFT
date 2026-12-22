@@ -1,0 +1,25 @@
+C83 ALIVE partial. Three fixed-sign ququart triangle sheets with dynamical C₃ exchange. The cyclic Ising cube has 35 sectors and 264 repeated fusion triples.
+C84 ALIVE. One vertex clock measures chiral triangle sign times cyclic gauge charge.
+C85 DEAD. Two swaps and three serial port transfers exceed a four-step frame.
+C86 ALIVE. One excitation in three registers of dimensions 4,4,3 gives eight positions.
+C87 DEAD. A plain C₃ seam leaves opposite chiralities degenerate.
+C88 KNOWN. The shared-parity triplet gives index-three Ising, without multiplicity.
+C89 DEAD. The 35-sector datum has no proper nontrivial nondegenerate fusion subcategory.
+C90 ALIVE consequence. Binding tetrahedral V to a chiral spinor gives two V and two pV outputs in its square.
+C91 DEAD. Keeping 17 neutral sectors leaves transparent electric charges.
+C92 DEAD. Taking only the invariant torus cube retains 11 states and loses 24.
+C93 DEAD. Opposite Ising twists preclude unitary orientation-preserving exchange.
+C94 DEAD. Equal endpoint shifts violate ternary transport.
+C95 ALIVE. Local inverse columns bound low modes by 294 per wrong triangle at zero face defects.
+C96 ALIVE. The solution extends to all 14 single-occupancy words per port.
+C97 DEAD. A cyclic junction cocycle cannot remove the repeated neutral channel.
+
+Best C84 in FLAGSHIP_C8x.md. 37 sites per cell, local dimension at most four, at most three-site interactions. For even L≥2²³ with periods (L,L),(L,−L), the physical rank-168 band is exponentially narrow with full-space gap ≥2⁻⁵⁴ J. A shared clock couples the charge and sign energetically. The intrinsic category factors as SO(3)₁ ⊠ D(C₂) ⊠ D(A₄), L1, dimension 2304, c=3/2. It uses the standard Kitaev sixteenfold identification and the C69 decoder. X=sV has twist exp(3πi/8) and N(X,X;V)=2.
+
+R0 in an invariant block at every connection, including all energies below E₁+2J. Multiple marks or invalid clock occupations remain unsolved in general. The gap proof needs no assumption on those spectra. Engineered correlated hopping, the cell size and the conservative bounds are costs.
+
+The three frozen braided NFR proofs are bound by hashes, with the unchanged Round 5 A₄ certificate reused. results/r6/c84_stream.txt checks 147,396,096 F entries including units, 90,225 nonunit R entries, all balancing blocks and the Gauss sum, with 3,680 repeated triples. Data in c84_nr.json, c84_f.json, c84_f.u8.gz in results/r6. No single rank-168 package verdict.
+
+C83 has the permutation acting directly on the chiral sheets. Its full-space gap is ≥2⁻¹⁷² J at the same tilted sizes. Ordinary cover sewing gives c=3/2 and multiplicity two. Complete F/R remain open. The exact modular data and fusion-closure check exclude the Deligne shortcut. Both models are weakly integral.
+
+The novelty search used 22 keyword queries and three ID batches via ../tools/lit.py. Four failed. The other queries returned 207 distinct base IDs. The gauging, chiral factors, product multiplicity and clock principle have precedents. Priority of the particular spin implementations and gap proof remains unestablished. Round 5 handoff preserved in results/r6/handoff_r5.txt.

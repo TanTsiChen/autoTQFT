@@ -1,0 +1,4 @@
+Schur and Gram identities for all 32 control words. Squared leaf norms: {'vertex': '5416/3675', 'equal': '284/225', 'move4': '10872631552/969249645', 'move2': '1061312/114075'}
+geometry, 324 intermediate positions and tests verified
+64 exteriors. D RQ = D QR = Q(I+dX)Q. Both orders and squared projector checked. {'nonzero invalid before guard': 1221, 'valid': 322, 'nonzero guarded entries': 1836, 'invalid': 3774} ranks {1: 36, 0: 6, 2: 15, 3: 6, 5: 1}
+512 strip comparisons passed with 82 entries

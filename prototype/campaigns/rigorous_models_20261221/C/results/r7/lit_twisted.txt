@@ -1,0 +1,3 @@
+arXiv:1701.08264v1 | 2017 | Fermionic SPT phases in higher dimensions and bosonization
+arXiv:1605.01640v2 | 2016 | State sum constructions of spin-TFTs and string net constructions of fermionic phases of matter
+arXiv:2109.11039v5 | 2021 | Classification of (2+1)D invertible fermionic topological phases with symmetry

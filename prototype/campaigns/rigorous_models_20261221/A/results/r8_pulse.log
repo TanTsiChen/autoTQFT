@@ -1,0 +1,43 @@
+0 2 (all:"single excitation" OR all:"one excitation" OR all:"single particle" OR all:"one particle") AND (all:"frustration-free" OR all:"frustration free") AND (all:"two-body" OR all:"2-local" OR all:"two-local" OR all:"quantum code")
+arXiv:1004.3787v1 No-go Theorem for One-way Quantum Computing on Naturally Occurring Two-level Systems
+arXiv:2603.14722v1 Non-Abelian fractional Chern insulators from an exactly solvable two-body model
+1 4 (all:"pulse clock" OR all:"pulse clocks" OR all:"one-hot clock" OR all:"unary clock") AND (all:"quantum" OR all:"Hamiltonian")
+arXiv:2602.14379v2 Fine-Grained Complexity for Quantum Problems from Size-Preserving Circuit-to-Hamiltonian Constructions
+arXiv:1906.01903v1 Real-time inteferometric quantum random number generation on chip
+arXiv:1707.08154v1 Satellite-to-ground quantum communication using a 50-kg-class micro-satellite
+arXiv:1712.07395v2 The Feynman-Kitaev computer's clock: bias, gaps, idling and pulse tuning
+2 9 (all:"W state" OR all:"W states" OR all:"single excitation") AND (all:"parent Hamiltonian" OR all:"frustration-free" OR all:"two-body marginals")
+arXiv:2510.24713v3 Distinct Types of Parent Hamiltonians for Quantum States: Insights from the $W$ State as a Quantum Many-Body Scar
+arXiv:2603.04499v1 Quantum State Certification via Effective Parent Hamiltonians from Local Measurement Data
+arXiv:2310.10716v2 $W$ state is not the unique ground state of any local Hamiltonian
+arXiv:1611.09612v1 Dissipative Preparation of Entangled Many-Body States with Rydberg Atoms
+arXiv:2501.17109v1 MPS Stability and the Intersection Property
+arXiv:2412.19635v2 A non-semisimple non-invertible symmetry
+arXiv:2605.26219v1 Entanglement Pattern Transition of Quantum States from Directed Percolation
+arXiv:1608.04449v2 The complete set of infinite volume ground states for Kitaev's abelian quantum double models
+arXiv:2601.14206v1 Locality forces equal energy spacing of quantum many-body scar towers
+3 22 (all:"constant excitation" OR all:"constant weight" OR all:"one-hot" OR all:"single excitation") AND (all:"quantum codes" OR all:"quantum error correction")
+arXiv:1809.09801v4 Permutation-invariant constant-excitation quantum codes for amplitude damping
+arXiv:2507.23618v1 SOME: Symmetric One-Hot Matching Elector -- A Lightweight Microsecond Decoder for Quantum Error Correction
+arXiv:2509.20545v3 Quantum error correction beyond $SU(2)$: spin, bosonic, and permutation-invariant codes from convex geometry
+arXiv:1704.08564v2 Local density matrices of many-body states in the constant weight subspaces
+arXiv:2507.10395v2 Fault-Tolerant Quantum Error Correction for Constant-Excitation Stabilizer Codes under Coherent Noise
+arXiv:2212.06985v3 Local Probabilistic Decoding of a Quantum Code
+arXiv:2610.24025v1 New lower bounds for binary constant-weight codes from prescribed-automorphism search, and two quantum codes meeting their upper bounds
+arXiv:1411.3334v5 Sparse Quantum Codes from Quantum Circuits
+arXiv:2508.04769v2 Power and Limitations of Linear Programming Decoder for Quantum LDPC Codes
+arXiv:2502.14654v2 Packaged Quantum States for Quantum Simulation of Lattice Gauge Theories
+arXiv:2409.02193v5 Effective Distance of Higher Dimensional HGPs and Weight-Reduced Quantum LDPC Codes
+arXiv:2306.12470v2 Single-shot decoding of good quantum LDPC codes
+arXiv:2411.03646v1 Quantum LDPC Codes of Almost Linear Distance via Homological Products
+arXiv:2408.11101v2 Stabilizer codes for Heisenberg-limited many-body Hamiltonian estimation
+arXiv:1811.00277v1 Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:2609.27801v1 Improved Transversal Non-Clifford Gates from Cup Products
+arXiv:2609.21418v1 Ultimate Information Rate for Quantum Sensing under Multilevel Relaxation
+arXiv:2604.15666v3 Explainable quantum regression algorithm with encoded data structure
+arXiv:2501.05021v1 Enhanced Min-Sum Decoding of Quantum Codes Using Previous Iteration Dynamics
+arXiv:2011.08213v2 Fault-tolerant qubit from a constant number of components
+arXiv:2503.05249v5 Quantum dual extended Hamming code immune to collective coherent errors
+arXiv:2611.41831v1 Symmetry, circulant structure, and local unitary equivalence of chiral $W$ states
+4 1 (all:"clock" OR all:"controlled gate" OR all:"controlled phase") AND (all:"2-QSAT" OR all:"quantum satisfiability" OR all:"two-local frustration-free" OR all:"qutrit gadgets")
+arXiv:2401.02368v1 Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation

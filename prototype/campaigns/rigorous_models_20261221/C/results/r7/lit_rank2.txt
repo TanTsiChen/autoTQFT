@@ -1,0 +1,6 @@
+arXiv:1512.02309v2 | 2015 | Computations in symmetric fusion categories in characteristic p
+arXiv:1603.03125v2 | 2016 | Non-trivially graded self-dual fusion categories of rank $4$
+arXiv:math/0203255v1 | 2002 | Fusion categories of rank 2
+arXiv:1706.02265v1 | 2017 | Level bounds for exceptional quantum subgroups in rank two
+arXiv:2208.02757v4 | 2022 | Topological Defect Lines in Two Dimensional Fermionic CFTs
+arXiv:2610.15792v1 | 2026 | A Multiplicative Horn Obstruction to the Unitary Categorification of a Rank-Twelve Modular Datum

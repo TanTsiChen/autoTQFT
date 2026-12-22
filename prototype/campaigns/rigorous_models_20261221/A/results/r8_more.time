@@ -1,0 +1,17 @@
+# backoff 10s on export.arxiv.org
+# backoff 30s on export.arxiv.org
+# 7 records
+# 8 records
+# 2 records
+# 4 records
+# 3 records
+# 5 records
+# 12 records
+# 27 records
+# 61 records
+# 34 records
+# 23 records
+# 4 records
+{"script": ["scripts/r8_more.py"], "wall_seconds": 181.55955866596196, "self_peak_rss_bytes": 37666816, "child_peak_rss_bytes": 0, "platform": "darwin"}
+      181.60 real         0.32 user         0.12 sys
+time: sysctl kern.clockrate: Operation not permitted

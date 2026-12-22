@@ -1,0 +1,11 @@
+arXiv:2408.04006v1 | 2024 | Generalizations of Kitaev's honeycomb model from braided fusion categories
+arXiv:2305.11221v1 | 2023 | Assembling Kitaev honeycomb spin liquids from arrays of 1D symmetry protected topological phases
+arXiv:2304.13378v3 | 2023 | Quantum liquids of the S=3/2 Kitaev honeycomb and related Kugel-Khomskii models
+arXiv:2610.38704v2 | 2026 | Gravitational anomaly spectroscopy of a Kitaev spin liquid
+arXiv:2503.12792v1 | 2025 | Higher-form anomaly and long-range entanglement of mixed states
+arXiv:2510.23701v1 | 2025 | Onsiteability of Higher-Form Symmetries
+arXiv:2307.13758v3 | 2023 | Intrinsic Mixed-state Topological Order
+arXiv:2511.17144v3 | 2025 | Anyon Quasilocalization in a Quasicrystalline Toric Code
+arXiv:2611.31366v1 | 2026 | Locality from Nonlocality: Symmetry Relocalization and Gauging of Lattice Dirac Fermions
+arXiv:2211.11764v3 | 2022 | Higher-group symmetry in finite gauge theory and stabilizer codes
+arXiv:2403.13879v3 | 2024 | A Noisy Approach to Intrinsically Mixed-State Topological Order

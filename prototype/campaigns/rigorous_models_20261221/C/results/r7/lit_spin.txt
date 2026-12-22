@@ -1,0 +1,17 @@
+arXiv:1510.04459v1 | 2015 | Spin correlation and Majorana spectrum in chiral spin liquids in a decorated-honeycomb Kitaev model
+arXiv:0911.5623v2 | 2009 | Exact results for the star lattice chiral spin liquid
+arXiv:0708.0040v3 | 2007 | An exact chiral spin liquid with non-Abelian anyons
+arXiv:1107.0981v2 | 2011 | Exactly Solvable Topological Chiral Spin Liquid with Random Exchange
+arXiv:0911.4722v3 | 2009 | Topological Insulators on the Decorated Honeycomb Lattice
+arXiv:1506.05678v1 | 2015 | Phase Diagram of the Kitaev-type Model on a Decorated Honeycomb Lattice in the Isolated Dimer Limit
+arXiv:1003.0992v1 | 2010 | Quantum spin metal state on a decorated honeycomb lattice
+arXiv:1506.01514v1 | 2015 | Thermodynamics of Chiral Spin Liquids with Abelian and Non-Abelian Anyons
+arXiv:0804.4775v2 | 2008 | Perturbative study of the Kitaev model with spontaneous time-reversal symmetry breaking
+arXiv:1202.4163v1 | 2012 | Edge states and topological orders in the spin liquid phases of star lattice
+arXiv:2610.29278v1 | 2026 | Chirality, Klein duality, and the stability of Kitaev spin liquids on the star lattice
+arXiv:0911.2702v1 | 2009 | Competing quantum paramagnetic ground states of the Heisenberg antiferromagnet on the star lattice
+arXiv:1907.02268v2 | 2019 | Abelian and non-Abelian chiral spin liquids in a compact tensor network representation
+arXiv:2102.10980v2 | 2021 | Detecting transition between Abelian and non-Abelian topological orders through symmetric tensor networks
+arXiv:1608.08605v6 | 2016 | Magnon Hall Effect without Dzyaloshinskii-Moriya Interaction
+arXiv:2010.05921v1 | 2020 | Generic Field-Driven Phenomena in Kitaev Spin Liquids: Canted Magnetism and Proximate Spin Liquid Physics
+arXiv:2410.21389v1 | 2024 | Microscopic Roadmap to a Yao-Lee Spin-Orbital Liquid

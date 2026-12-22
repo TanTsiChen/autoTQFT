@@ -1,0 +1,378 @@
+0 all:"quantum 2-SAT" OR all:"quantum 2-SATisfiability" OR all:"2-QSAT"
+arXiv:1508.07338v1 | 2015 | A linear time algorithm for quantum 2-SAT
+arXiv:1603.06985v1 | 2016 | A Quantum Version of Schöning's Algorithm Applied to Quantum 2-SAT
+arXiv:1102.4925v2 | 2011 | Worst-Case Upper Bound for (1, 2)-QSAT
+arXiv:2009.02600v2 | 2020 | Quantum algorithm of a set of quantum 2-sat problem
+arXiv:1508.06340v2 | 2015 | Linear time algorithm for quantum 2SAT
+arXiv:quant-ph/0602108v1 | 2006 | Efficient algorithm for a quantum analogue of 2-SAT
+arXiv:1302.0290v1 | 2013 | Quantum 3-SAT is QMA1-complete
+arXiv:1403.1588v2 | 2014 | Difficult instances of the counting problem for 2-quantum-SAT are very atypical
+arXiv:2401.02368v1 | 2024 | Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+arXiv:quant-ph/0612113v1 | 2006 | A new construction for a QMA complete 3-local Hamiltonian
+arXiv:1401.3916v4 | 2014 | Quantum Hamiltonian Complexity
+arXiv:1502.04700v2 | 2015 | Classical-Quantum Mixing in the Random 2-Satisfiability Problem
+arXiv:1310.5372v1 | 2013 | An Almost Sudden Jump in Quantum Complexity
+1 (all:"qutrit" OR all:"qutrits" OR all:"qudits") AND (all:"quantum satisfiability" OR all:"quantum SAT" OR all:"frustration-free")
+arXiv:2612.20269v1 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:1905.11337v1 | 2019 | Entanglement subvolume law for 2D frustration-free spin systems
+arXiv:2506.07244v1 | 2025 | Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+arXiv:1805.07168v1 | 2018 | The pair-flip model: a very entangled translationally invariant spin chain
+arXiv:2401.02368v1 | 2024 | Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+arXiv:0908.4219v3 | 2009 | Fast Universal Quantum Computation with Railroad-switch Local Hamiltonians
+arXiv:1804.07055v5 | 2018 | Quantum Lovász Local Lemma: Shearer's Bound is Tight
+arXiv:1505.01001v2 | 2015 | Homological codes and abelian anyons
+arXiv:2012.05259v1 | 2020 | Improved spectral gaps for random quantum circuits: large local dimensions and all-to-all interactions
+arXiv:2310.19355v1 | 2023 | Local random quantum circuits form approximate designs on arbitrary architectures
+arXiv:2306.01035v2 | 2023 | Unitary k-designs from random number-conserving quantum circuits
+2 (all:"topological order" OR all:"toric code" OR all:"string-net") AND (all:"two-body" OR all:"two-local" OR all:"2-local")
+arXiv:1011.1942v4 | 2010 | Toric codes and quantum doubles from two-body Hamiltonians
+arXiv:2411.07117v1 | 2024 | Analytically Exact Quantum Simulation of N-Body Interactions via Untunable Decentralized Hamiltonians for Implementing the Toric Code and Its Modifications
+arXiv:1102.0770v2 | 2011 | On the complexity of Commuting Local Hamiltonians, and tight conditions for Topological Order in such systems
+arXiv:2607.00134v3 | 2026 | Gibbs-state phases beyond microscopic symmetry breaking: A phase invariant for the 3D toric code
+arXiv:2410.04909v5 | 2024 | Gibbs state preparation for commuting Hamiltonian: Mapping to classical Gibbs sampling
+arXiv:0806.1688v3 | 2008 | Anyons from fermions with conventional two-body interactions
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:2602.12685v2 | 2026 | Floquet implementation of a 3d fermionic toric code with full logical code space
+arXiv:2609.39475v1 | 2026 | Excitation gap of a blockade structure with $\mathbb{Z}_2$ topological order
+arXiv:1502.01690v2 | 2015 | Boundary-bulk relation for topological orders as the functor mapping higher categories to their centers
+arXiv:2007.08870v5 | 2020 | Abelian topological order of $ν=2/5$ and $3/7$ fractional quantum Hall states in lattice models
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+arXiv:1302.3998v2 | 2013 | Dynamic Generation of Topologically Protected Self-Correcting Quantum Memory
+arXiv:2503.17123v2 | 2025 | Topological order in symmetric blockade structures
+arXiv:0907.0948v1 | 2009 | Quantum 2-Body Hamiltonian for Topological Color Codes
+arXiv:0906.4127v2 | 2009 | Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+arXiv:2612.17294v1 | 2026 | Provably stable quantum thermal phases of matter
+arXiv:2308.06835v2 | 2023 | Generalized Kitaev Spin Liquid model and Emergent Twist Defect
+arXiv:cond-mat/0108473v4 | 2001 | Quantum Spin Nematic States in Bose-Einstein Condensates
+arXiv:2212.03880v2 | 2022 | Abelian combinatorial gauge symmetry
+arXiv:2103.16625v1 | 2021 | Z2 topological order and first-order quantum phase transitions in systems with combinatorial gauge symmetry
+arXiv:2511.04414v1 | 2025 | Quantum doubles in symmetric blockade structures
+arXiv:1907.12572v2 | 2019 | Effective Abelian theory from a non-Abelian topological order in $ν=2/5$ fractional quantum Hall effect
+arXiv:2611.36879v1 | 2026 | Robust Quantum Memory in Thermal Equilibrium
+arXiv:1201.3387v3 | 2012 | Trivial Low Energy States for Commuting Hamiltonians, and the Quantum PCP Conjecture
+arXiv:1207.6065v1 | 2012 | Particle Entanglement Spectra for Quantum Hall states on Lattices
+arXiv:1305.0409v3 | 2013 | Detecting Topological Entanglement Entropy in a Lattice of Quantum Harmonic Oscillators
+arXiv:1309.4106v2 | 2013 | Non-Abelian Fractional Chern Insulators from Long-Range Interactions
+arXiv:2611.25633v1 | 2026 | Interaction-driven phase transition between bosonic Moore-Read and Laughlin states in a multiple flat-band model
+arXiv:2606.13521v1 | 2026 | Quantum Logic Codes: Complete Transversal Logical Clifford Instruction Sets for High-Rate Stabilizer Quantum Error Correcting Codes
+arXiv:1907.07596v2 | 2019 | Non-Hermitian fractional quantum Hall states
+arXiv:1812.01625v2 | 2018 | Nontrivial Quantum Cellular Automata in Higher Dimensions
+arXiv:1512.00756v3 | 2015 | Full characterization of a spin liquid phase: from topological entropy to robustness and braid statistics
+arXiv:2602.14184v1 | 2026 | Composite Boson Theory of Fractional Chern Insulators
+arXiv:2509.10438v3 | 2025 | Gradient-based inverse design of quantum phases
+arXiv:2609.09125v2 | 2026 | Few-body bound states in the anyon-Hubbard model
+arXiv:2401.17813v3 | 2024 | Phase diagram of the interacting Haldane model with spin-dependent sublattice potentials
+3 (all:"two-body" OR all:"two-local" OR all:"2-local") AND (all:"frustration-free" OR all:"frustration free")
+arXiv:1403.2402v2 | 2014 | Graph states as ground states of two-body frustration-free Hamiltonians
+arXiv:1010.2480v1 | 2010 | Complete Characterization of the Ground Space Structure of Two-Body Frustration-Free Hamiltonians for Qubits
+arXiv:1112.0762v1 | 2011 | Ground-State Spaces of Frustration-Free Hamiltonians
+arXiv:1007.0951v2 | 2010 | Gapped Two-Body Hamiltonian for continuous-variable quantum computation
+arXiv:1004.3787v1 | 2010 | No-go Theorem for One-way Quantum Computing on Naturally Occurring Two-level Systems
+arXiv:2103.08360v2 | 2021 | Quantum marginals, faces, and coatoms
+arXiv:2603.14722v1 | 2026 | Non-Abelian fractional Chern insulators from an exactly solvable two-body model
+arXiv:1509.04719v2 | 2015 | Spectral properties for a family of two-dimensional quantum antiferromagnets
+arXiv:0908.4219v3 | 2009 | Fast Universal Quantum Computation with Railroad-switch Local Hamiltonians
+arXiv:1508.06340v2 | 2015 | Linear time algorithm for quantum 2SAT
+arXiv:1403.1588v2 | 2014 | Difficult instances of the counting problem for 2-quantum-SAT are very atypical
+arXiv:1306.3268v2 | 2013 | Repulsive Interactions in Quantum Hall Systems as a Pairing Problem
+arXiv:2204.09684v4 | 2022 | Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+4 (all:"gadget" OR all:"gadgets") AND (all:"topological order" OR all:"quantum double" OR all:"toric code" OR all:"string-net")
+arXiv:0901.1333v2 | 2009 | Simplifying quantum double Hamiltonians using perturbative gadgets
+arXiv:1011.1942v4 | 2010 | Toric codes and quantum doubles from two-body Hamiltonians
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+arXiv:1410.8562v1 | 2014 | Leakage Suppression in the Toric Code
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+arXiv:2609.02999v1 | 2026 | Computing with qLDPC Codes by Climbing the Chain Map Hierarchy
+arXiv:2601.00972v3 | 2026 | Improved decoding algorithms for surface codes under independent bit-flip and phase-flip errors
+arXiv:2609.39965v3 | 2026 | Single-shot state preparation thresholds in quantum LDPC codes: soundness, confinement, and statistical mechanics
+5 (all:"qutrit" OR all:"qudit") AND (all:"gadget" OR all:"gadgets" OR all:"history state" OR all:"clock Hamiltonian")
+arXiv:2204.13681v2 | 2022 | Building Qutrit Diagonal Gates from Phase Gadgets
+arXiv:2504.12710v1 | 2025 | Quantum circuit synthesis with qudit phase gadget method
+arXiv:2611.29430v1 | 2026 | No-Go Theorems for Transversal and Automorphism Clifford Gates on Prime-Dimensional Qudit Stabilizer Codes
+arXiv:2511.17960v4 | 2025 | The Harrow-Hassidim-Lloyd algorithm with qutrits
+arXiv:1810.06528v1 | 2018 | History-state Hamiltonians are critical
+arXiv:2411.03632v2 | 2024 | Quantum fault tolerance with constant-space and logarithmic-time overheads
+arXiv:2612.20269v1 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:2603.17988v1 | 2026 | Adaptive Loss-tolerant Syndrome Measurements
+6 (all:"two-body" OR all:"two-local" OR all:"2-local") AND (all:"history state" OR all:"clock Hamiltonian" OR all:"Feynman clock")
+7 all:"frustration-free" AND (all:"Motzkin" OR all:"Fredkin" OR au:Gosset OR au:Laumann)
+arXiv:1906.09515v1 | 2019 | Dynamics and correlations in Motzkin and Fredkin spin chains
+arXiv:1805.00532v3 | 2018 | Deforming the Fredkin spin chain away from its frustration-free point
+arXiv:1811.11974v1 | 2018 | Holographic rainbow networks for colorful Motzkin and Fredkin spin chains
+arXiv:2611.41818v1 | 2026 | Quantum Circuits for Exact Preparation of Colored Motzkin and Fredkin States
+arXiv:2507.14656v4 | 2025 | Exact critical exponents of the Motzkin and Fredkin Chains
+arXiv:2210.03038v3 | 2022 | Coupled Fredkin and Motzkin chains from quantum six- and nineteen-vertex models
+arXiv:2510.24845v1 | 2025 | Frustration-Free Control and Absorbing-State Transport in Entangled State Preparation
+arXiv:1701.05878v3 | 2017 | Haldane Topological Orders in Motzkin Spin Chains
+arXiv:1702.03581v2 | 2017 | Entropy, gap and a multi-parameter deformation of the Fredkin spin chain
+arXiv:2607.22522v1 | 2026 | Exact Neural-Network Representations of the Motzkin States
+arXiv:1710.10426v3 | 2017 | Area Law Violations and Quantum Phase Transitions in Modified Motzkin Walk Spin Chains
+arXiv:1512.00088v1 | 2015 | Local gap threshold for frustration-free spin systems
+arXiv:2309.04527v1 | 2023 | Deformed Fredkin model for the $ν{=}5/2$ Moore-Read state on thin cylinders
+arXiv:1701.00346v3 | 2017 | Finite-size Gap, Magnetization, and Entanglement of Deformed Fredkin Spin Chain
+arXiv:1509.06360v3 | 2015 | Correlation Length versus Gap in Frustration-Free Systems
+arXiv:1606.07795v1 | 2016 | Quantum phase transition from bounded to extensive entanglement entropy in a frustration-free spin chain
+arXiv:2107.13612v3 | 2021 | Anomalous hydrodynamics in a class of scarred frustration-free Hamiltonians
+arXiv:2103.02492v3 | 2021 | An area law for 2D frustration-free spin systems
+arXiv:2603.10119v2 | 2026 | Digital dissipative state preparation for frustration-free gapless quantum systems
+arXiv:1509.07766v2 | 2015 | When a local Hamiltonian must be frustration-free
+arXiv:1611.04983v1 | 2016 | Deformed Fredkin Spin Chain with Extensive Entanglement
+arXiv:1905.11337v1 | 2019 | Entanglement subvolume law for 2D frustration-free spin systems
+arXiv:2609.09545v1 | 2026 | Sub-extensive non-stabilizerness in the Dyck-Fredkin spin chain
+arXiv:1503.04035v3 | 2015 | Gapped and gapless phases of frustration-free spin-1/2 chains
+arXiv:1602.07761v2 | 2016 | Entanglement and correlation functions of the quantum Motzkin spin-chain
+arXiv:2610.32037v1 | 2026 | Asymptotic scars arising from the remnants of quantum phase transitions
+arXiv:2202.07647v2 | 2022 | Can a spin chain relate combinatorics to number theory?
+arXiv:2608.17548v1 | 2026 | Absence of nontrivial local conserved quantities in a class of $U(1)$-symmetric spin-1 chains
+arXiv:2506.03778v2 | 2025 | Notes on exact solvability for rotating and pulsating strings in nonrelativistic Lifshitz background
+arXiv:2210.01098v3 | 2022 | Quantum lozenge tiling and entanglement phase transition
+arXiv:2008.09736v2 | 2020 | Tunable quantum spin chain with three-body interactions
+arXiv:1408.1657v3 | 2014 | Power law violation of the area law in quantum spin chains
+arXiv:2306.01035v2 | 2023 | Unitary k-designs from random number-conserving quantum circuits
+arXiv:0905.4755v2 | 2009 | QMA-complete problems for stoquastic Hamiltonians and Markov matrices
+8 all:"Fibonacci" AND (all:"two-body" OR all:"two-local" OR all:"2-local" OR all:"qutrit" OR all:"spin-1" OR all:"string-net")
+arXiv:2406.12820v2 | 2024 | Realizing string-net condensation: Fibonacci anyon braiding for universal gates and sampling chromatic polynomials
+arXiv:2408.02664v3 | 2024 | Noninvertible Gauge Symmetry in (2+1)d Topological Orders: A String-Net Model Realization
+arXiv:1909.06284v3 | 2019 | Tensor-network approach to phase transitions in string-net models
+arXiv:1212.4109v3 | 2012 | Topological Phase Transitions in the Golden String-Net Model
+arXiv:0911.1132v1 | 2009 | String-nets, single and double-stranded quantum loop gases for non-Abelian anyons
+arXiv:1410.4051v2 | 2014 | Russian doll spectrum in a non-Abelian string-net ladder
+arXiv:2103.08639v1 | 2021 | Quantum Coin Flipping, Qubit Measurement and Generalized Fibonacci Numbers
+arXiv:2012.04610v2 | 2020 | Quantum error correction thresholds for the universal Fibonacci Turaev-Viro code
+arXiv:2407.21761v2 | 2024 | Minimal Quantum Circuits for Simulating Fibonacci Anyons
+arXiv:1210.5527v2 | 2012 | Fibonacci topological order from quantum nets
+arXiv:2404.00091v1 | 2024 | Non-Abelian braiding of Fibonacci anyons with a superconducting processor
+arXiv:2612.27921v1 | 2026 | Chiral three-state Potts topological order in a honeycomb qutrit model
+arXiv:1607.05296v1 | 2016 | Condensation-Driven Phase Transitions in Perturbed String Nets
+arXiv:1311.5861v3 | 2013 | Analytical and numerical studies of disordered spin-1 Heisenberg chains with aperiodic couplings
+arXiv:1809.00746v2 | 2018 | DMRG investigation of constrained models: from quantum dimer and quantum loop ladders to hard-boson and Fibonacci anyon chains
+arXiv:1502.05391v4 | 2015 | Non-Abelian phases in two-component $ν=2/3$ fractional quantum Hall states: Emergence of Fibonacci anyons
+arXiv:1905.03128v2 | 2019 | Diffusive transport in a quasiperiodic Fibonacci chain: absence of many-body localization at small interactions
+arXiv:2204.09684v4 | 2022 | Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+arXiv:1405.1721v2 | 2014 | $Z_3$ generalization of the Kitaev's spin-1/2 model
+arXiv:2302.13126v4 | 2023 | Goldstone modes and the golden spiral in the ferromagnetic spin-1 biquadratic model
+arXiv:1801.05959v1 | 2018 | Mapping topological to conformal field theories through strange correlators
+arXiv:2401.13838v1 | 2024 | Levin-Wen is a gauge theory: entanglement from topology
+arXiv:1608.06932v2 | 2016 | Experimental Identification of Non-Abelian Topological Orders on a Quantum Simulator
+arXiv:2107.04549v2 | 2021 | Characterization of topological phase transitions from a non-Abelian topological state and its Galois conjugate through condensation and confinement order parameters
+arXiv:2301.01508v2 | 2023 | Functional completeness of planar Rydberg blockade structures
+arXiv:1603.01777v3 | 2016 | On Quantum Entanglement in Topological Phases on a Torus
+arXiv:1806.07794v3 | 2018 | Correspondence between bulk entanglement and boundary excitation spectra in 2d gapped topological phases
+arXiv:1307.3485v1 | 2013 | 3- and 4-body Interactions from 2-body interactions in Spin Models: A Route to Abelian and Non-Abelian Fractional Chern Insulators
+arXiv:1401.7096v2 | 2014 | Universal quantum computation with weakly integral anyons
+arXiv:1902.11241v1 | 2019 | Galois conjugated tensor fusion categories and non-unitary CFT
+arXiv:1906.12103v2 | 2019 | Sturmian ground states in classical lattice-gas models
+arXiv:2404.12701v2 | 2024 | Exploiting New Properties of String Net Frequency for Efficient Computation
+arXiv:cond-mat/0701573v1 | 2007 | A new equivalence between fused RSOS and loop models
+arXiv:2605.22424v2 | 2026 | Long-range nonstabilizerness of topologically encoded states from mutual information
+arXiv:2611.39620v2 | 2026 | Inequivalent Hilbert space fragmentations from locally similar Hamiltonians
+arXiv:0803.2155v1 | 2008 | Non-universal behavior for aperiodic interactions within a mean-field approximation
+arXiv:1508.04160v1 | 2015 | Effective models of doped quantum ladders of non-Abelian anyons
+arXiv:2008.06391v2 | 2020 | Determining non-Abelian topological order from infinite projected entangled pair states
+arXiv:2603.14722v1 | 2026 | Non-Abelian fractional Chern insulators from an exactly solvable two-body model
+arXiv:1203.2221v3 | 2012 | Properties of 1D classical and quantum Ising quasicrystals: rigorous results
+arXiv:2005.13569v1 | 2020 | Engineering Quantum Hall Phases in Synthetic Bilayer Graphene System
+arXiv:2107.05265v1 | 2021 | Variational methods for characterizing matrix product operator symmetries
+arXiv:2408.04006v1 | 2024 | Generalizations of Kitaev's honeycomb model from braided fusion categories
+arXiv:1810.07833v1 | 2018 | Steady states of a quasiperiodically driven integrable system
+arXiv:1403.3101v1 | 2014 | Topological Insulating Phases of Non-Abelian Anyonic Chains
+arXiv:0901.4685v2 | 2009 | A Temperley-Lieb quantum chain with two- and three-site interactions
+arXiv:2102.02824v1 | 2021 | Multifractality and self-averaging at the many-body localization transition
+arXiv:1910.10285v3 | 2019 | Characterizing scalable measures of quantum resources
+arXiv:2108.10329v2 | 2021 | The case of SU$(3)$ criticality in spin-2 chains
+arXiv:2212.14223v1 | 2022 | Global quantum phase diagram and non-Abelian chiral spin liquid in a spin-3/2 square lattice antiferromagnet
+arXiv:2612.11998v1 | 2026 | Critical States with Chiral Entanglement Spectra from Local Constraints
+arXiv:2607.15326v2 | 2026 | Quantum error-correcting codes from aperiodic monotiles: the Hat and the Spectre
+9 all:"frustration-free" AND (all:"topological order" OR all:"quantum error" OR all:"topologically ordered")
+arXiv:2510.20662v4 | 2025 | Topological Orders from Reflection Positive Frustration-free Hamiltonians
+arXiv:2012.04929v2 | 2020 | Frustration-free Hamiltonian with Topological Order on Graphs
+arXiv:1209.5750v1 | 2012 | Local topological order inhibits thermal stability in 2D
+arXiv:1701.05878v3 | 2017 | Haldane Topological Orders in Motzkin Spin Chains
+arXiv:2102.07209v3 | 2021 | Stability of the bulk gap for frustration-free topologically ordered quantum lattice systems
+arXiv:2406.09505v2 | 2024 | A Novel Perspective on Ideal Chern Bands with Strong Short-Range Repulsion: Applications to Correlated Metals, Superconductivity, and Topological Order
+arXiv:1407.4829v2 | 2014 | Perturbative 2-body Parent Hamiltonians for Projected Entangled Pair States
+arXiv:2112.12161v2 | 2021 | Classical vertex model dualities in a family of 2D frustrated quantum antiferromagnets
+arXiv:1808.06947v3 | 2018 | Exact ground states for interacting Kitaev chains
+arXiv:2409.10612v2 | 2024 | Duality-preserving deformation of 3+1d lattice $\mathbb Z_2$ gauge theory with exact gapped ground states
+arXiv:2611.07337v1 | 2026 | Frustration-freeness is decidable but unprovable
+arXiv:2512.04174v1 | 2025 | Deformed LDPC codes with spontaneously broken non-invertible duality symmetries
+arXiv:1307.7763v1 | 2013 | Twisted Injectivity in PEPS and the Classification of Quantum Phases
+arXiv:1712.06662v2 | 2017 | Lattice supersymmetry and order-disorder coexistence in the tricritical Ising model
+arXiv:2209.11242v2 | 2022 | Prethermalization and the local robustness of gapped systems
+arXiv:1512.04553v3 | 2015 | Model Fractional Chern Insulators
+arXiv:1908.02767v3 | 2019 | The "not-A", RSPT and Potts phases in an $S_3$-invariant chain
+arXiv:2111.00605v1 | 2021 | Effects of the symmetries and related orders to the thermalization of many-body localized system
+arXiv:1407.1025v2 | 2014 | Gauging quantum states: from global to local symmetries in many-body systems
+arXiv:1208.0692v4 | 2012 | Local random quantum circuits are approximate polynomial-designs
+arXiv:2506.16518v1 | 2025 | Operator-space fragmentation and integrability in Pauli-Lindblad models
+arXiv:1811.00277v1 | 2018 | Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:2411.02384v3 | 2024 | LDPC stabilizer codes as gapped quantum phases: stability under graph-local perturbations
+10 (all:"qubit" OR all:"spin-1/2") AND (all:"two-body" OR all:"two-local" OR all:"2-local") AND (all:"toric code" OR all:"exact ground" OR all:"topological")
+arXiv:1101.0611v2 | 2011 | Implementation of Single-qubit and CNOT Gates by Anyonic Excitations of Two-body Topological Color Code
+arXiv:2108.02099v2 | 2021 | 2QAN: A quantum compiler for 2-local qubit Hamiltonian simulation algorithms
+arXiv:1405.3047v1 | 2014 | Symmetry fractionalization: Symmetry-protected topological phases of the bond-alternating spin-$1/2$ Heisenberg chain
+arXiv:2410.04909v5 | 2024 | Gibbs state preparation for commuting Hamiltonian: Mapping to classical Gibbs sampling
+arXiv:2602.12685v2 | 2026 | Floquet implementation of a 3d fermionic toric code with full logical code space
+arXiv:0811.0911v2 | 2008 | Interacting Anyonic Fermions in a Two-Body Color Code Model
+arXiv:1403.2402v2 | 2014 | Graph states as ground states of two-body frustration-free Hamiltonians
+arXiv:1102.0770v2 | 2011 | On the complexity of Commuting Local Hamiltonians, and tight conditions for Topological Order in such systems
+arXiv:1204.5162v4 | 2012 | Symmetry Protected Topological Phases in Spin Ladders with Two-body Interactions
+arXiv:1204.1838v2 | 2012 | Optimal error correction in topological subsystem codes
+arXiv:1302.3998v2 | 2013 | Dynamic Generation of Topologically Protected Self-Correcting Quantum Memory
+arXiv:1911.01269v3 | 2019 | Floquet engineering topological many-body localized systems
+arXiv:2007.01774v2 | 2020 | Qubit-efficient encoding schemes for binary optimisation problems
+arXiv:2506.05323v3 | 2025 | Non-Perturbative Topological Gadgets for Many-Body Coupling
+arXiv:2601.16776v1 | 2026 | Z2 Lattice Gauge Theory on Non-trivial Topology and Its Quantum Simulation
+arXiv:2405.14587v1 | 2024 | Effects of Topological Boundary Conditions on Bell Nonlocality
+arXiv:1712.00740v1 | 2017 | Competing phases and topological excitations of spin-one pyrochlore antiferromagnets
+arXiv:2512.02809v2 | 2025 | Effect of slowly decaying long-range interactions on topological qubits
+arXiv:2112.11394v4 | 2021 | Pauli stabilizer models of twisted quantum doubles
+arXiv:2507.09867v1 | 2025 | Error-mitigated inference of quantum network topology
+arXiv:2611.36879v1 | 2026 | Robust Quantum Memory in Thermal Equilibrium
+arXiv:1307.3485v1 | 2013 | 3- and 4-body Interactions from 2-body interactions in Spin Models: A Route to Abelian and Non-Abelian Fractional Chern Insulators
+arXiv:1407.0869v1 | 2014 | Design local spin models for Gutzwiller-projected parton wave functions
+arXiv:2309.10033v4 | 2023 | Fault-tolerant hyperbolic Floquet quantum error correcting codes
+arXiv:2606.13521v1 | 2026 | Quantum Logic Codes: Complete Transversal Logical Clifford Instruction Sets for High-Rate Stabilizer Quantum Error Correcting Codes
+arXiv:2311.15408v4 | 2023 | Techniques for learning sparse Pauli-Lindblad noise models
+arXiv:2102.00961v2 | 2021 | Weak decays of bottom-charm baryons: $\mathcal{B}_{bc}\to\mathcal{B}_bP$
+arXiv:1908.04791v4 | 2019 | Constructing Quantum Spin Liquids Using Combinatorial Gauge Symmetry
+arXiv:2207.08900v2 | 2022 | A Quantum Simulator Based on Locally Controlled Logical Systems
+arXiv:1204.5423v2 | 2012 | Non-Abelian spin singlet states of two-component Bose gases in artificial gauge fields
+arXiv:2106.11268v1 | 2021 | Dipole blockade without dipole-dipole interaction
+arXiv:2511.09322v1 | 2025 | Efficient and Noise-Resilient Molecular Quantum Simulation with the Generalized Superfast Encoding
+arXiv:2101.10794v3 | 2021 | Excitations in a superconducting Coulombic energy gap
+arXiv:1705.03002v1 | 2017 | Spin-dependent coupling between quantum dots and topological quantum wires
+arXiv:2205.01725v1 | 2022 | Many-Fermion Simulation from the Contracted Quantum Eigensolver without Fermionic Encoding of the Wave Function
+arXiv:1503.00128v1 | 2015 | Symmetry protected skyrmions in 3D spin-orbit coupled Bose gases
+arXiv:2612.26784v1 | 2026 | Geometric phases controlled by spatial indistinguishability
+arXiv:1505.06409v2 | 2015 | Creating and manipulating non-Abelian anyons in cold atom systems using auxiliary bosons
+arXiv:2408.05730v2 | 2024 | Optimal Overlapping Tomography
+arXiv:0704.3014v2 | 2007 | Adiabatic pumping through a quantum dot in the Kondo regime: Exact results at the Toulouse limit
+arXiv:2408.00518v4 | 2024 | Transmission of quantum information through quantum fields in curved spacetimes
+arXiv:1812.01625v2 | 2018 | Nontrivial Quantum Cellular Automata in Higher Dimensions
+arXiv:1505.06078v2 | 2015 | Probing Atomic Structure and Majorana Wavefunctions in Mono-Atomic Fe-chains on Superconducting Pb-Surface
+arXiv:2610.00480v1 | 2026 | Mixed-state phases induced by power-law quantum channels
+arXiv:1310.4153v1 | 2013 | Hamiltonian quantum simulation with bounded-strength controls
+11 (all:"nonperturbative" OR all:"non-perturbative" OR all:"exact") AND (all:"two-local" OR all:"two-body" OR all:"2-local") AND (all:"gadgets" OR all:"gadget")
+arXiv:2506.05323v3 | 2025 | Non-Perturbative Topological Gadgets for Many-Body Coupling
+arXiv:2610.13845v1 | 2026 | Enhanced analogue quantum computation with a logically-encoded XX gadget
+arXiv:1107.2697v3 | 2011 | Non-perturbative gadget for topological quantum codes
+arXiv:1601.02922v1 | 2016 | Simulating highly nonlocal Hamiltonians with less nonlocal Hamiltonians
+arXiv:quant-ph/0612186v1 | 2006 | Graph states as ground states of many-body spin-1/2 Hamiltonians
+arXiv:1901.04405v2 | 2019 | Quadratization in discrete optimization and quantum mechanics
+12 au:Haselgrove AND au:Osborne
+arXiv:quant-ph/0303070v1 | 2003 | On the practicality of time-optimal two-qubit Hamiltonian simulation
+arXiv:quant-ph/0308083v1 | 2003 | Entanglement, correlations, and the energy gap in many-body quantum systems
+arXiv:quant-ph/0303022v1 | 2003 | Quantum states far from the energy eigenstates of any local Hamiltonian
+arXiv:quant-ph/0408129v1 | 2004 | Quantum computing and polynomial equations over the finite field Z_2
+13 all:"quantum satisfiability" OR all:"quantum k-SAT"
+arXiv:2506.17066v1 | 2025 | Quantum k-SAT Related Hypergraph Problems
+arXiv:2607.23847v1 | 2026 | A Slice-Rank Drift Bound for Random Quantum \(k\)-SAT
+arXiv:1712.09617v3 | 2017 | On efficiently solvable cases of Quantum k-SAT
+arXiv:0910.2058v2 | 2009 | On product, generic and random generic quantum satisfiability
+arXiv:0903.1904v1 | 2009 | Phase transitions and random quantum satisfiability
+arXiv:2612.20269v1 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:2603.20038v1 | 2026 | Search-Driven Clause Learning for Product-State Quantum $k$-SAT (PRODSAT-QSAT)
+arXiv:2301.10699v3 | 2023 | Testing quantum satisfiability
+arXiv:0907.1297v3 | 2009 | Bounds on the quantum satisfiability threshold
+arXiv:1302.0290v1 | 2013 | Quantum 3-SAT is QMA1-complete
+arXiv:quant-ph/0602108v1 | 2006 | Efficient algorithm for a quantum analogue of 2-SAT
+arXiv:1203.6161v1 | 2012 | Classical and quantum satisfiability
+arXiv:1310.7766v1 | 2013 | A Constructive Quantum Lovász Local Lemma for Commuting Projectors
+arXiv:2404.18447v2 | 2024 | The PRODSAT phase of random quantum satisfiability
+arXiv:quant-ph/0612113v1 | 2006 | A new construction for a QMA complete 3-local Hamiltonian
+arXiv:1911.11171v1 | 2019 | Classical vs. quantum satisfiability in linear constraint systems modulo an integer
+arXiv:2409.03917v1 | 2024 | qSAT: Design of an Efficient Quantum Satisfiability Solver for Hardware Equivalence Checking
+arXiv:2412.19623v2 | 2024 | An unholy trinity: TFNP, polynomial systems, and the quantum satisfiability problem
+arXiv:1004.1696v2 | 2010 | Computational Complexity of Quantum Satisfiability
+arXiv:2608.29333v4 | 2026 | Zero-Energy Problems for Supersymmetric Hamiltonians on a Chain Are $\mathrm{QMA}_1$-Complete
+arXiv:1607.05870v5 | 2016 | Quantum logic is undecidable
+arXiv:1502.04700v2 | 2015 | Classical-Quantum Mixing in the Random 2-Satisfiability Problem
+arXiv:1310.3794v2 | 2013 | Binary Constraint System Games and Locally Commutative Reductions
+arXiv:2511.23445v2 | 2025 | Quantum Polymorphisms and the Complexity of Quantum Constraint Satisfaction
+arXiv:2512.10134v1 | 2025 | Approximate Counting in Local Lemma Regimes
+arXiv:1704.00238v1 | 2017 | Clustering in Hilbert space of a quantum optimization problem
+arXiv:2509.24390v1 | 2025 | Two bases suffice for QMA1-completeness
+arXiv:1310.5372v1 | 2013 | An Almost Sudden Jump in Quantum Complexity
+arXiv:2310.07901v2 | 2023 | Satisfiability problems and algebras of boolean constraint system games
+arXiv:2608.03873v1 | 2026 | High-level quantum structured programs as quantum registers compositions
+arXiv:1808.08674v1 | 2018 | Many-body systems with random spatially local interactions
+arXiv:0808.2117v1 | 2008 | Local Hamiltonians in Quantum Computation
+arXiv:1611.08571v1 | 2016 | On preparing ground states of gapped Hamiltonians: An efficient Quantum Lovász Local Lemma
+arXiv:1112.1413v2 | 2011 | A constructive commutative quantum Lovasz Local Lemma, and beyond
+arXiv:2609.36464v1 | 2026 | Degree Balance as a Fine-Grained Complexity Boundary for Quantum SAT
+arXiv:1509.07766v2 | 2015 | When a local Hamiltonian must be frustration-free
+arXiv:1508.04644v3 | 2015 | Quantum Max-flow/Min-cut
+arXiv:1304.2837v2 | 2013 | Approximating random quantum optimization problems
+arXiv:1804.07055v5 | 2018 | Quantum Lovász Local Lemma: Shearer's Bound is Tight
+arXiv:1508.07338v1 | 2015 | A linear time algorithm for quantum 2-SAT
+arXiv:1009.1635v1 | 2010 | Statistical mechanics of classical and quantum computational complexity
+arXiv:2506.07244v1 | 2025 | Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+arXiv:2401.02368v1 | 2024 | Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+arXiv:1310.0967v3 | 2013 | The SAT-UNSAT transition in the adversarial SAT problem
+arXiv:1403.1588v2 | 2014 | Difficult instances of the counting problem for 2-quantum-SAT are very atypical
+arXiv:2402.12446v2 | 2024 | Theories with no superluminal signaling have greater information-processing power than theories with no superluminal causation
+14 all:"qutrit" AND (all:"toric code" OR all:"string-net" OR all:"topological order" OR all:"quantum double")
+arXiv:2411.04185v1 | 2024 | Qutrit Toric Code and Parafermions in Trapped Ions
+arXiv:2612.27921v1 | 2026 | Chiral three-state Potts topological order in a honeycomb qutrit model
+arXiv:2512.00146v1 | 2025 | Tailoring Bell inequalities to the qudit toric code and self testing
+arXiv:1102.0770v2 | 2011 | On the complexity of Commuting Local Hamiltonians, and tight conditions for Topological Order in such systems
+arXiv:1112.1017v2 | 2011 | Generalized Toric Codes Coupled to Thermal Baths
+arXiv:2505.18265v1 | 2025 | Non-Clifford gates between stabilizer codes via non-Abelian topological order
+arXiv:2608.31011v2 | 2026 | Protected Logical Qudits in Kitaev Quantum Double Models via Stable Representations
+arXiv:2303.12111v2 | 2023 | Dissipative preparation and stabilization of many-body quantum states in a superconducting qutrit array
+arXiv:2411.09697v3 | 2024 | A Universal Circuit Set Using the $S_3$ Quantum Double
+arXiv:2601.20956v2 | 2026 | Universal Gates from Braiding and Fusing Anyons on Quantum Hardware
+arXiv:1401.7096v2 | 2014 | Universal quantum computation with weakly integral anyons
+arXiv:1707.05490v2 | 2017 | Universal Quantum Computation with Gapped Boundaries
+arXiv:2612.07095v1 | 2026 | Exact non-Clifford gates from non-Abelian topological order
+arXiv:2611.12236v2 | 2026 | Compatible Check Measurements for Fault-Tolerant Quantum Code Surgery
+arXiv:2309.10037v4 | 2023 | A stabilizer code model with non-invertible symmetries: Strange fractons, confinement, and non-commutative and non-Abelian fusion rules
+arXiv:2602.06963v2 | 2026 | Charge-$4e$ superconductor with parafermionic vortices: A path to universal topological quantum computation
+arXiv:2608.04103v1 | 2026 | Reconstructing non-Abelian braiding and fusion without anyon transport
+arXiv:2408.05017v2 | 2024 | Learning symmetry-protected topological order from trapped-ion experiments
+arXiv:2309.04910v1 | 2023 | Commuting Local Hamiltonian Problem on 2D beyond qubits
+arXiv:2510.20890v3 | 2025 | Hybrid Lattice Surgery: Non-Clifford Gates via Non-Abelian Surface Codes
+15 (all:"two-body" OR all:"two-local" OR all:"2-local") AND (all:"quantum error correcting" OR all:"subsystem code" OR all:"degenerate ground")
+arXiv:2309.10033v4 | 2023 | Fault-tolerant hyperbolic Floquet quantum error correcting codes
+arXiv:2411.18450v2 | 2024 | Towards quantum error correction with two-body gates for quantum registers based on nitrogen-vacancy centers in diamond
+arXiv:1204.1838v2 | 2012 | Optimal error correction in topological subsystem codes
+arXiv:2606.13521v1 | 2026 | Quantum Logic Codes: Complete Transversal Logical Clifford Instruction Sets for High-Rate Stabilizer Quantum Error Correcting Codes
+arXiv:1606.03795v2 | 2016 | Error suppression for Hamiltonian-based quantum computation using subsystem codes
+arXiv:2512.00843v2 | 2025 | Multiqubit Rydberg Gates for Quantum Error Correction
+arXiv:2603.02106v3 | 2026 | Obstacles to Continuous Quantum Error Correction via Parity Measurements
+arXiv:1511.01997v3 | 2015 | Non-commuting two-local Hamiltonians for quantum error suppression
+arXiv:1207.0479v1 | 2012 | Topological Subsystem Codes From Graphs and Hypergraphs
+arXiv:1307.6970v1 | 2013 | Implementation of standard quantum error correction codes for solid-state qubits
+arXiv:2607.15326v2 | 2026 | Quantum error-correcting codes from aperiodic monotiles: the Hat and the Spectre
+arXiv:1911.01354v1 | 2019 | Robust universal Hamiltonian quantum computing using two-body interactions
+arXiv:2603.11568v2 | 2026 | Hybrid Quantum Error Correction and Mitigation by Purification
+arXiv:1011.1942v4 | 2010 | Toric codes and quantum doubles from two-body Hamiltonians
+arXiv:0908.4246v2 | 2009 | Topological Subsystem Codes
+arXiv:0803.1478v3 | 2008 | Measurement-based quantum computer in the gapped ground state of a two-body Hamiltonian
+arXiv:quant-ph/0703142v2 | 2007 | Correlated errors can lead to better performance of quantum codes
+arXiv:2412.06744v3 | 2024 | Families of $d=2$ 2D subsystem stabilizer codes for universal Hamiltonian quantum computation with two-body interactions
+arXiv:2408.08265v7 | 2024 | On the Constant Depth Implementation of Pauli Exponentials
+arXiv:quant-ph/0004064v2 | 2000 | Theory of Decoherence-Free Fault-Tolerant Universal Quantum Computation
+arXiv:2110.05348v2 | 2021 | Planar Floquet Codes
+arXiv:quant-ph/0012018v2 | 2000 | Coherence-Preserving Quantum Bits
+arXiv:2410.02022v2 | 2024 | Simple Construction of Qudit Floquet Codes on a Family of Lattices
+arXiv:2311.10600v3 | 2023 | Universal quantum processors in spin systems via robust local pulse sequences
+arXiv:cond-mat/0505703v2 | 2005 | A uniqueness theorem in a density-matrix functional theory
+arXiv:quant-ph/0612186v1 | 2006 | Graph states as ground states of many-body spin-1/2 Hamiltonians
+arXiv:1304.2975v2 | 2013 | Fidelity of the surface code in the presence of a bosonic bath
+arXiv:1004.3787v1 | 2010 | No-go Theorem for One-way Quantum Computing on Naturally Occurring Two-level Systems
+arXiv:2005.08532v2 | 2020 | Spin squeezing in a spin-orbit coupled Bose-Einstein condensate
+arXiv:1106.1373v2 | 2011 | Correlations in excited states of local Hamiltonians
+arXiv:1006.4581v2 | 2010 | Analytical solution of thermal magnetization on memory stabilizer structures
+arXiv:1812.03637v2 | 2018 | Digital-Analog Quantum Computation
+arXiv:2010.15292v1 | 2020 | Multimode photon blockade
+arXiv:2202.10486v1 | 2022 | Towards Quantum Gates with Wide Operating Margins
+arXiv:2602.12685v2 | 2026 | Floquet implementation of a 3d fermionic toric code with full logical code space
+arXiv:2609.10666v1 | 2026 | Walking Floquet code circuits for zero-overhead leakage reduction
+arXiv:1609.08062v3 | 2016 | Fault-tolerant interface between quantum memories and quantum processors
+arXiv:2608.08130v1 | 2026 | Preserving Heisenberg-Limited Metrological Information during Storage via Correlated-Noise Correction
+arXiv:2610.06697v2 | 2026 | Measurement-free Preparation of Surface-Code States with Digital-Analog Counterdiabatic Drivings
+arXiv:0803.1889v5 | 2008 | Atom-Pair Tunneling and Quantum Phase Transition in Strong Interaction Regime
+arXiv:2604.12203v1 | 2026 | Spherical-tensor description of the Jahn--Teller--Hubbard molecule and local electron--phonon entanglement

@@ -1,0 +1,107 @@
+37 all:"quantum satisfiability" AND (all:"generic" OR all:"product state" OR all:"geometrization" OR all:"matching" OR all:"Lovasz")
+arXiv:0910.2058v2 | 2009 | On product, generic and random generic quantum satisfiability
+arXiv:1112.1413v2 | 2011 | A constructive commutative quantum Lovasz Local Lemma, and beyond
+arXiv:0903.1904v1 | 2009 | Phase transitions and random quantum satisfiability
+arXiv:2612.20269v1 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:2301.10699v3 | 2023 | Testing quantum satisfiability
+arXiv:2607.23847v1 | 2026 | A Slice-Rank Drift Bound for Random Quantum \(k\)-SAT
+arXiv:2404.18447v2 | 2024 | The PRODSAT phase of random quantum satisfiability
+arXiv:0907.1297v3 | 2009 | Bounds on the quantum satisfiability threshold
+arXiv:1310.7766v1 | 2013 | A Constructive Quantum Lovász Local Lemma for Commuting Projectors
+arXiv:2412.19623v2 | 2024 | An unholy trinity: TFNP, polynomial systems, and the quantum satisfiability problem
+arXiv:0808.2117v1 | 2008 | Local Hamiltonians in Quantum Computation
+arXiv:1911.11171v1 | 2019 | Classical vs. quantum satisfiability in linear constraint systems modulo an integer
+arXiv:2409.03917v1 | 2024 | qSAT: Design of an Efficient Quantum Satisfiability Solver for Hardware Equivalence Checking
+arXiv:1302.0290v1 | 2013 | Quantum 3-SAT is QMA1-complete
+arXiv:1004.1696v2 | 2010 | Computational Complexity of Quantum Satisfiability
+arXiv:1304.2837v2 | 2013 | Approximating random quantum optimization problems
+arXiv:2512.10134v1 | 2025 | Approximate Counting in Local Lemma Regimes
+arXiv:1808.08674v1 | 2018 | Many-body systems with random spatially local interactions
+arXiv:1310.5372v1 | 2013 | An Almost Sudden Jump in Quantum Complexity
+arXiv:1611.08571v1 | 2016 | On preparing ground states of gapped Hamiltonians: An efficient Quantum Lovász Local Lemma
+arXiv:2609.36464v1 | 2026 | Degree Balance as a Fine-Grained Complexity Boundary for Quantum SAT
+arXiv:1508.04644v3 | 2015 | Quantum Max-flow/Min-cut
+arXiv:1509.07766v2 | 2015 | When a local Hamiltonian must be frustration-free
+arXiv:1804.07055v5 | 2018 | Quantum Lovász Local Lemma: Shearer's Bound is Tight
+arXiv:2506.07244v1 | 2025 | Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+arXiv:1310.0967v3 | 2013 | The SAT-UNSAT transition in the adversarial SAT problem
+arXiv:2402.12446v2 | 2024 | Theories with no superluminal signaling have greater information-processing power than theories with no superluminal causation
+38 all:"quantum satisfiability" AND (all:"rank" OR all:"qudits" OR all:"lattice")
+arXiv:2612.20269v1 | 2026 | Lie Algebra Cohomology and the Quantum Satisfiability Problem
+arXiv:0907.1297v3 | 2009 | Bounds on the quantum satisfiability threshold
+arXiv:2607.23847v1 | 2026 | A Slice-Rank Drift Bound for Random Quantum \(k\)-SAT
+arXiv:1804.07055v5 | 2018 | Quantum Lovász Local Lemma: Shearer's Bound is Tight
+arXiv:2404.18447v2 | 2024 | The PRODSAT phase of random quantum satisfiability
+arXiv:2401.02368v1 | 2024 | Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+arXiv:1310.5372v1 | 2013 | An Almost Sudden Jump in Quantum Complexity
+arXiv:2506.07244v1 | 2025 | Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+arXiv:0808.2117v1 | 2008 | Local Hamiltonians in Quantum Computation
+arXiv:1508.04644v3 | 2015 | Quantum Max-flow/Min-cut
+arXiv:1509.07766v2 | 2015 | When a local Hamiltonian must be frustration-free
+arXiv:1403.1588v2 | 2014 | Difficult instances of the counting problem for 2-quantum-SAT are very atypical
+39 (all:"QSAT" OR all:"quantum satisfiability") AND (all:"product solutions" OR all:"product satisfiability" OR all:"dimer" OR all:"PRODSAT")
+arXiv:2404.18447v2 | 2024 | The PRODSAT phase of random quantum satisfiability
+arXiv:2603.20038v1 | 2026 | Search-Driven Clause Learning for Product-State Quantum $k$-SAT (PRODSAT-QSAT)
+arXiv:0910.2058v2 | 2009 | On product, generic and random generic quantum satisfiability
+arXiv:1704.00238v1 | 2017 | Clustering in Hilbert space of a quantum optimization problem
+arXiv:1712.09617v3 | 2017 | On efficiently solvable cases of Quantum k-SAT
+40 (all:"quantum satisfiability" OR all:"quantum Lovasz local lemma") AND (all:"honeycomb" OR all:"hexagonal" OR all:"Shearer" OR all:"hard-core")
+arXiv:1804.07055v5 | 2018 | Quantum Lovász Local Lemma: Shearer's Bound is Tight
+arXiv:2607.23847v1 | 2026 | A Slice-Rank Drift Bound for Random Quantum \(k\)-SAT
+arXiv:1509.07766v2 | 2015 | When a local Hamiltonian must be frustration-free
+arXiv:1611.08571v1 | 2016 | On preparing ground states of gapped Hamiltonians: An efficient Quantum Lovász Local Lemma
+41 (all:"frustration-free" OR all:"frustration free") AND (all:"generic" OR all:"random") AND (all:"qudits" OR all:"rank" OR all:"qutrits" OR all:"dimension")
+arXiv:2406.06414v2 | 2024 | Quadratic dispersion relations in gapless frustration-free systems
+arXiv:1506.07756v2 | 2015 | General fixed points of quasi-local frustration-free quantum semigroups: from invariance to stabilization
+arXiv:1403.2402v2 | 2014 | Graph states as ground states of two-body frustration-free Hamiltonians
+arXiv:1705.09491v2 | 2017 | Divide and conquer method for proving gaps of frustration free Hamiltonians
+arXiv:2509.12864v2 | 2025 | Higher Abelian Quantum Double Models
+arXiv:2603.10119v2 | 2026 | Digital dissipative state preparation for frustration-free gapless quantum systems
+arXiv:1503.04035v3 | 2015 | Gapped and gapless phases of frustration-free spin-1/2 chains
+arXiv:2611.13094v2 | 2026 | Frustration-free control for quantum-state preparation: an exact first-passage theory
+arXiv:2012.05259v1 | 2020 | Improved spectral gaps for random quantum circuits: large local dimensions and all-to-all interactions
+arXiv:2607.23847v1 | 2026 | A Slice-Rank Drift Bound for Random Quantum \(k\)-SAT
+arXiv:2111.06433v2 | 2021 | Random translation-invariant Hamiltonians and their spectral gaps
+arXiv:1903.00108v2 | 2019 | Gaplessness is not generic for translation-invariant spin chains
+arXiv:1711.11142v1 | 2017 | Generic pure quantum states as steady states of quasi-local dissipative dynamics
+arXiv:2306.01035v2 | 2023 | Unitary k-designs from random number-conserving quantum circuits
+arXiv:2406.12357v4 | 2024 | Cluster-projected matrix product state: framework for engineering exact quantum many-body ground states in one and two dimensions
+arXiv:2310.16881v2 | 2023 | Spontaneous breaking of U(1) symmetry at zero temperature in one dimension
+arXiv:2310.19355v1 | 2023 | Local random quantum circuits form approximate designs on arbitrary architectures
+arXiv:2111.09988v2 | 2021 | Inner workings of fractional quantum Hall parent Hamiltonians: A matrix product state point of view
+arXiv:2209.11242v2 | 2022 | Prethermalization and the local robustness of gapped systems
+arXiv:2505.02914v2 | 2025 | Sequential Generation of Two-dimensional Super-area-law States with Local Parent Hamiltonian
+arXiv:1505.01001v2 | 2015 | Homological codes and abelian anyons
+arXiv:2310.19028v2 | 2023 | Area laws and tensor networks for maximally mixed ground states
+arXiv:2610.33221v1 | 2026 | Ground-state spaces of generalized stabilizer codes
+arXiv:2605.03020v2 | 2026 | Exact Quantum Many-Body Scars by a generalized Matrix-Product Ansatz
+arXiv:1902.07141v1 | 2019 | Finite-size criteria for spectral gaps in $D$-dimensional quantum spin systems
+arXiv:2210.01098v3 | 2022 | Quantum lozenge tiling and entanglement phase transition
+arXiv:2609.01605v1 | 2026 | Depth-1 expanders on the unitary group and applications
+arXiv:2306.05464v2 | 2023 | Bicolor loop models and their long range entanglement
+arXiv:2507.14656v4 | 2025 | Exact critical exponents of the Motzkin and Fredkin Chains
+arXiv:2301.04170v3 | 2023 | Entanglement blossom in a simplex matryoshka
+arXiv:1403.1588v2 | 2014 | Difficult instances of the counting problem for 2-quantum-SAT are very atypical
+arXiv:cond-mat/9501123v1 | 1995 | Ground states of the infinite q-deformed Heisenberg ferromagnet
+arXiv:2612.30571v1 | 2026 | Jastrow States on Graphs: Entanglement, Parent Hamiltonians, and Criticality
+arXiv:0904.1213v2 | 2009 | Separability and ground state factorization in quantum spin systems
+arXiv:2403.15270v2 | 2024 | Bipartite Sachdev-Ye Models with Read-Saleur Symmetries
+arXiv:2009.11863v2 | 2020 | Spectral statistics in constrained many-body quantum chaotic systems
+arXiv:2304.13624v3 | 2023 | Quantum many-body scars in spin models with multibody interactions
+arXiv:2506.07244v1 | 2025 | Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+arXiv:2608.30272v1 | 2026 | Modular-Annihilator Parent Hamiltonians for Purified Gibbs States: Spectral Design and Controlled Approximation
+arXiv:2210.03038v3 | 2022 | Coupled Fredkin and Motzkin chains from quantum six- and nineteen-vertex models
+arXiv:2611.19790v1 | 2026 | Compact Projected Pfaffian States for Rydberg-Blockaded Quantum Spin Systems
+arXiv:2009.11817v2 | 2020 | The modified logarithmic Sobolev inequality for quantum spin systems: classical and commuting nearest neighbour interactions
+arXiv:1408.1657v3 | 2014 | Power law violation of the area law in quantum spin chains
+arXiv:2302.03028v2 | 2023 | Numerical Methods for Detecting Symmetries and Commutant Algebras
+arXiv:1811.00277v1 | 2018 | Good approximate quantum LDPC codes from spacetime circuit Hamiltonians
+arXiv:2607.12925v1 | 2026 | Microscopic Spin-1 Parent Hamiltonians for Emergent Valence-Bond Loop Manifolds
+arXiv:2604.14143v2 | 2026 | Quantum matter is weakly entangled at low energies
+arXiv:2204.09684v4 | 2022 | Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+42 all:"quantum satisfiability" AND (all:"algebraic geometry" OR all:"product states" OR all:"multihomogeneous")
+arXiv:2412.19623v2 | 2024 | An unholy trinity: TFNP, polynomial systems, and the quantum satisfiability problem
+arXiv:2301.10699v3 | 2023 | Testing quantum satisfiability
+arXiv:2404.18447v2 | 2024 | The PRODSAT phase of random quantum satisfiability
+arXiv:1304.2837v2 | 2013 | Approximating random quantum optimization problems
+arXiv:0808.2117v1 | 2008 | Local Hamiltonians in Quantum Computation

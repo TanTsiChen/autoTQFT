@@ -1,0 +1,2 @@
+final permutations {'A': [1, 2, 0], 'B': [1, 2, 0]} {'A1': 1, 'A2': 1, 'B1': 1, 'B2': 1}
+generated 4 triangle words, 8 port addresses, 12 clock positions

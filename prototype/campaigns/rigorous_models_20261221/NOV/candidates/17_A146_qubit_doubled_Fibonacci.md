@@ -1,0 +1,10 @@
+# Candidate 17 — A144/A146: exact grouped-frustration-free doubled Fibonacci on QUBITS (pair interactions only)
+Source: ../A/FLAGSHIP_DIM.md (authoritative), ../A/NOVELTY_DIM.md, ../A/CARDS.md A133–A152, ../A/results/r8_pairs.json, r8_cell.json, r8_pairs_check.log.
+CLAIM: F1 every site a spin-1/2: 348 private clock qubits + 3 shared data qubits per triangular cell, 2,705 distinct pairs, one- and two-qubit terms (XX+YY hops, n n, n X, n Z), single J, rational/quadratic coefficients;
+ F2 grouped frustration-free: positive groups with common zeros on the full tensor product; individual pair terms signed;
+ F3 zero space exactly four-dimensional on the torus (Lx,Ly ≥ 10), Z(Fib) via a gapped path, L2;
+ F4 full gap J/97,147 <= Delta <= J/25,325; no perturbative expansion or penalty limit;
+ F5 side results: A147 low-entropy branching condition forces a product basis (termwise two-body); A152 any termwise pair parent containing the code has rank >= 4·2^(LxLy); corrected background: product-of-dimers spanning fails for W states (A133), bare Fibonacci marginals are biased (A145).
+What would kill it: an earlier exact (non-perturbative) two-qubit-interaction Hamiltonian with an exactly known topologically ordered ground space and proved gap (abelian or non-abelian); or a known theorem forbidding it (check Ji–Wei–Zeng 1010.2480 and Chen et al. 1004.3787 scope: termwise FF only).
+Questions: (i) any exact 2-local QUBIT Hamiltonian (not perturbative gadget) with toric-code or Fibonacci ground space known? (Feynman–Kitaev 2-local qubit constructions: Kempe–Kitaev–Regev 2-local QMA, Oliveira–Terhal; Bravyi–Hastings? "exact 2-local parent"?) (ii) are A147/A152 known (Bravyi quantum 2-SAT, Laumann et al., Ji–Wei–Zeng)? (iii) is grouped FF on qubits with topological order discussed (e.g. 'frustration-free decomposition into 2-local terms')?
+SEED PRECEDENTS: 1004.3787; 1010.2480; quant-ph/0602108 (Bravyi 2-SAT); 0903.1904 (Laumann et al.); quant-ph/0406180 (Kempe–Kitaev–Regev); quant-ph/0504050 (Oliveira–Terhal); 1011.1942 (Brell et al.); 2408.04006 (Eck–Fendley); Haselgrove–Nielsen–Osborne quant-ph/0303022.

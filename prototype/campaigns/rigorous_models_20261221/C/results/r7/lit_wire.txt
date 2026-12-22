@@ -1,0 +1,7 @@
+arXiv:1908.05280v2 | 2019 | Non-Abelian chiral spin liquid on a simple non-Archimedean lattice
+arXiv:2007.13327v2 | 2020 | Fibonacci topological phase in arrays of anyonic chains
+arXiv:1503.05051v2 | 2015 | Coupled wire construction of chiral spin liquids
+arXiv:2205.13971v2 | 2022 | Chiral fixed point in a junction of critical spin-1 chains
+arXiv:2211.04824v2 | 2022 | Network construction of non-Abelian chiral spin liquids
+arXiv:2108.10329v2 | 2021 | The case of SU$(3)$ criticality in spin-2 chains
+arXiv:1212.4109v3 | 2012 | Topological Phase Transitions in the Golden String-Net Model

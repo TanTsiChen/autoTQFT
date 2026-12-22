@@ -1,0 +1,4 @@
+Syntax Warning: Mismatch between font type and embedded font file
+{"script": ["scripts/r8_related.py"], "wall_seconds": 41.68574475002242, "self_peak_rss_bytes": 26755072, "child_peak_rss_bytes": 18415616, "platform": "darwin"}
+       41.70 real         1.10 user         0.57 sys
+time: sysctl kern.clockrate: Operation not permitted

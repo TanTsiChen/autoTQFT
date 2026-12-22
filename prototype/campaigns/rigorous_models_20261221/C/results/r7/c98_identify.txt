@@ -1,0 +1,9 @@
+isomorphism preserving N, unit, twist and hence normalized S ['D0I0', 'D0I1', 'D0I2', 'OIpp', 'D0p0', 'D0p1', 'D0p2', 'OIIp', 'D0s0', 'D0s1', 'D0s2', 'OIss', 'Opss', 'OIps', 'OIsp', 'OIIs', 'Opps', 'D1p0', 'D1p1', 'D1p2', 'D1I2', 'D1I0', 'D1I1', 'D1s1', 'D1s2', 'D1s0', 'D2p0', 'D2p1', 'D2p2', 'D2I1', 'D2I2', 'D2I0', 'D2s2', 'D2s0', 'D2s1']
+OIIs {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 1, 'OIss': 2}
+OIpp {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIpp': 2}
+OIss {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 2, 'OIpp': 1, 'OIss': 2, 'Opss': 2}
+OIIp {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIpp': 2}
+Opps {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 1, 'OIss': 2}
+charge centralizer and C3-fixed objects [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] [3, 7, 11, 12, 13, 14, 15, 16]
+dimension-4 cubed spins [24, 96]
+transported closure and center ranks [(1, 1), (2, 2), (3, 3), (4, 4), (6, 6), (8, 8), (10, 6), (11, 4), (17, 3), (22, 2), (35, 1)]

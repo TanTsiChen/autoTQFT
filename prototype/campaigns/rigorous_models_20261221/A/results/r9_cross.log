@@ -1,0 +1,3 @@
+29 masses aggregated, three resistance sums and both influence bounds passed
+117649 occupancy words, 29601 compatible, all prefix sums verified. Maximizer (6, 6, 6, 6, 6, 6)
+A177 upper bound verified over all 4096 tuples of outward cutoffs

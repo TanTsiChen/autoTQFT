@@ -1,0 +1,8 @@
+arXiv:2610.18854v2 | 2026 | A Hierarchy of Exact Lower Bounds on the Laughlin Spectral Gap
+arXiv:1212.4109v3 | 2012 | Topological Phase Transitions in the Golden String-Net Model
+arXiv:0802.0675v1 | 2008 | Degeneracy of non-abelian quantum Hall states on the torus: domain walls and conformal field theory
+arXiv:1511.00896v2 | 2015 | Universal properties of the FQH state from the topological entanglement entropy and disorder effects
+arXiv:2212.14559v2 | 2022 | Partial fillings of the bosonic $E_8$ quantum Hall state
+arXiv:1811.02593v1 | 2018 | Interacting Majorana Fermions
+arXiv:2212.14432v3 | 2022 | Emergent generalized symmetry and maximal symmetry-topological-order
+arXiv:2103.14044v2 | 2021 | Reaction-diffusion dynamics in a Fibonacci chain: Interplay between classical and quantum behavior

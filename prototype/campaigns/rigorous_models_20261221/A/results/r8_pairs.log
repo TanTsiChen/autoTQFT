@@ -1,0 +1,2 @@
+constant 3073/1024 nonconstant operators 3350 coefficient entries 185
+Counter({'NZ': 1482, 'T': 620, 'N': 348, 'NN': 276, 'NX': 273, 'E2': 189, 'E1': 111, 'E0': 51})

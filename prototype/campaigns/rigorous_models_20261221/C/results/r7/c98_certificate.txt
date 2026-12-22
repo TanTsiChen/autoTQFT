@@ -1,0 +1,24 @@
+2B/A <= 1/4; 4 b²/A <= 1; N/P <= 1/4 and 1/(1+w²)
+interval 0 1 /40  lower 418 /1000
+interval 1 2 /40  lower 350 /1000
+interval 2 3 /40  lower 292 /1000
+interval 3 4 /40  lower 242 /1000
+interval 4 5 /40  lower 200 /1000
+interval 5 6 /40  lower 165 /1000
+interval 6 7 /40  lower 136 /1000
+interval 7 8 /40  lower 111 /1000
+interval 8 9 /40  lower 91 /1000
+interval 9 10 /40  lower 74 /1000
+interval 10 11 /40  lower 61 /1000
+interval 11 12 /40  lower 50 /1000
+total integral before pi 17471/1250000 after pi >= 122297/27500000
+L 12 flat error <= 3/262144
+L 13 flat error <= 13/4194304
+L 14 flat error <= 7/8388608
+L 15 flat error <= 15/67108864
+L 16 flat error <= 1/16777216
+L 17 flat error <= 17/1073741824
+L 18 flat error <= 9/2147483648
+L 19 flat error <= 19/17179869184
+L 20 flat error <= 5/17179869184
+L>=12, doubled flat error bound 3/131072 per vacuum, seam gain >1/230, band gap >1/240

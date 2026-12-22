@@ -1,0 +1,203 @@
+c98_cell
+final permutations {'A': [1, 2, 0], 'B': [1, 2, 0]} {'A1': 1, 'A2': 1, 'B1': 1, 'B2': 1}
+generated 4 triangle words, 8 port addresses, 12 clock positions
+getrusage peak RSS (bytes): 13582336
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_diagram
+12 clock positions from c98_cell.json, primitive cell and comparison strip in c98.svg
+getrusage peak RSS (bytes): 13942784
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_local_reader
+port states by count Counter({2: 21, 3: 18, 1: 8, 0: 1}) max field degree Counter({2: 5, 1: 3, 0: 0, 3: 0}) max absolute sign sum {0: 0, 1: 3, 2: 4, 3: 5}
+clock count 0 max degree 0 minimum guaranteed repair saving 5
+clock count 1 max degree 2 minimum guaranteed repair saving 6
+clock count 2 max degree 4 minimum guaranteed repair saving 1
+clock count 3 max degree 6 minimum guaranteed repair saving 36
+clock count 4 max degree 8 minimum guaranteed repair saving 103
+all controls and support bounds, +/+ errors 216
+one cell Pauli rank, commutator rank histogram Counter({(44, 40): 8, (42, 36): 1})
+flat before and after physical projection 56 35 Counter({(1, 1): 11, (3, 3): 3, (3, 2): 3, (1, 2): 3, (1, 3): 3, (2, 1): 3, (2, 3): 3, (2, 2): 3, (3, 1): 3})
+getrusage peak RSS (bytes): 14811136
+        0.04 real         0.03 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_strip
+flat det: a**4*k**2 + a**4*w**2 + 4*a**3*t**2*w + 2*a**2*b**2*k**2 + 2*a**2*b**2*w**2 + 2*a**2*k**2*t**2 + 4*a**2*t**4 + 2*a**2*t**2*w**2 + 4*a*b**2*t**2*w + 4*a*t**4*w + b**4*k**2 + b**4*w**2 + 2*b**2*t**4 + k**2*t**4 + t**4*w**2 + x*(-a**2*b*k*t**2 - b**3*k*t**2 - b**2*k**2*t**2/y + b**2*t**4/y - b**2*t**2*w**2/y + b*k*t**4) + y*(-a**2*b*k*t**2 - b**3*k*t**2 + b*k*t**4) + (-a**2*b*k*t**2 - b**3*k*t**2 + b*k*t**4)/y + (-a**2*b*k*t**2 - b**3*k*t**2 - b**2*k**2*t**2*y + b**2*t**4*y - b**2*t**2*w**2*y + b*k*t**4)/x
+strip
+0 0 a**4*w + 2*a**3*t**2 + 2*a**2*b**2*w + 2*a**2*t**2*w + 2*a*b**2*t**2 + 2*a*t**4 + b**4*w + t**4*w + z*(-b**2*t**3 - b**2*t**2*w) + (b**2*t**3 - b**2*t**2*w)/z
+0 3 -a**2*b*t**2 - b**3*t**2 + b*t**4 + z*(-a**2*b*t**2 - b**3*t**2 + b*t**4)
+3 0 a**2*b*t**2 + b**3*t**2 - b*t**4 + (a**2*b*t**2 + b**3*t**2 - b*t**4)/z
+3 3 a**4*w + 2*a**3*t**2 + 2*a**2*b**2*w + 2*a**2*t**2*w + 2*a*b**2*t**2 + 2*a*t**4 + b**4*w + t**4*w + z*(b**2*t**3 - b**2*t**2*w) + (-b**2*t**3 - b**2*t**2*w)/z
+den a**4*w**2 + 4*a**3*t**2*w + 2*a**2*b**2*w**2 + 4*a**2*t**4 + 2*a**2*t**2*w**2 + 4*a*b**2*t**2*w + 4*a*t**4*w + b**4*w**2 + 2*b**2*t**4 + t**4*w**2 + z*(b**2*t**4 - b**2*t**2*w**2) + (b**2*t**4 - b**2*t**2*w**2)/z
+getrusage peak RSS (bytes): 68583424
+        0.31 real         0.26 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_bounds
+E w**2*(w**2 + 1)*(w**2 + 3)/(w**4 + 3*w**2 + 1)
+global [4, 0, 94, 0, 809, 0, 3385, 0, 7687, 0, 10033, 0, 7910, 0, 3886, 0, 1195, 0, 223, 0, 23, 0, 1]
+global [32, 0, 962, 0, 7958, 0, 30790, 0, 65502, 0, 82290, 0, 63726, 0, 31108, 0, 9556, 0, 1784, 0, 184, 0, 8]
+global [0, 0, 3, 0, 13, 0, 16, 0, 7, 0, 1]
+strip min poly (w**14 + 2*w**13 + 17*w**12 + 28*w**11 + 110*w**10 + 148*w**9 + 342*w**8 + 368*w**7 + 529*w**6 + 434*w**5 + 377*w**4 + 212*w**3 + 96*w**2 + 24*w + 4)/(w**4 + 3*w**2 + 1)**2
+0 1/10 1/6 True
+1/10 1/5 1/14 True
+1/5 3/10 1/32 True
+getrusage peak RSS (bytes): 84312064
+        4.15 real         4.04 user         0.10 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_certificate
+2B/A <= 1/4; 4 b²/A <= 1; N/P <= 1/4 and 1/(1+w²)
+interval 0 1 /40  lower 418 /1000
+interval 1 2 /40  lower 350 /1000
+interval 2 3 /40  lower 292 /1000
+interval 3 4 /40  lower 242 /1000
+interval 4 5 /40  lower 200 /1000
+interval 5 6 /40  lower 165 /1000
+interval 6 7 /40  lower 136 /1000
+interval 7 8 /40  lower 111 /1000
+interval 8 9 /40  lower 91 /1000
+interval 9 10 /40  lower 74 /1000
+interval 10 11 /40  lower 61 /1000
+interval 11 12 /40  lower 50 /1000
+total integral before pi 17471/1250000 after pi >= 122297/27500000
+L 12 flat error <= 3/262144
+L 13 flat error <= 13/4194304
+L 14 flat error <= 7/8388608
+L 15 flat error <= 15/67108864
+L 16 flat error <= 1/16777216
+L 17 flat error <= 17/1073741824
+L 18 flat error <= 9/2147483648
+L 19 flat error <= 19/17179869184
+L 20 flat error <= 5/17179869184
+L>=12, doubled flat error bound 3/131072 per vacuum, seam gain >1/230, band gap >1/240
+getrusage peak RSS (bytes): 25821184
+        1.26 real         1.23 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_spectral_reader
+Schur, direct 6-node Chern polynomial and inverse bound checked
+exact flat and loaded strip determinants, skew diagonal and both cross cofactors
+Bernstein tests, gain > 122297/27500000 flat per-vacuum error <= 3/131072 gap > 1/240
+all reflected seams checked at L 12
+all reflected seams checked at L 13
+getrusage peak RSS (bytes): 72761344
+        0.97 real         0.93 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_cocycle
+modulus 2 solutions 0 first []
+modulus 4 solutions 32 first [(1, 0, 1, 0, 3, 1, 3, 3, 0), (1, 0, 1, 1, 3, 1, 2, 3, 0), (1, 0, 1, 2, 3, 1, 1, 3, 0), (1, 0, 1, 3, 3, 1, 0, 3, 0), (1, 1, 2, 0, 2, 1, 3, 3, 3)]
+getrusage peak RSS (bytes): 13336576
+        0.26 real         0.26 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_recouple
+simple roots by flux, Ising label, d², twist [((0, 0), 1, 0), ((0, 0), 1, 0), ((0, 0), 1, 0), ((0, 0), 9, 0), ((0, 1), 1, 72), ((0, 1), 1, 72), ((0, 1), 1, 72), ((0, 1), 9, 72), ((0, 2), 8, 27), ((0, 2), 8, 27), ((0, 2), 8, 27), ((1, 0), 36, 18), ((1, 0), 36, 90), ((1, 2), 18, 81), ((1, 2), 18, 81), ((1, 2), 18, 9), ((1, 2), 18, 9), ((4, 0), 16, 32), ((4, 0), 16, 80), ((4, 0), 16, 128), ((4, 1), 16, 104), ((4, 1), 16, 8), ((4, 1), 16, 56), ((4, 2), 32, 59), ((4, 2), 32, 107), ((4, 2), 32, 11), ((8, 0), 16, 32), ((8, 0), 16, 128), ((8, 0), 16, 80), ((8, 1), 16, 104), ((8, 1), 16, 56), ((8, 1), 16, 8), ((8, 2), 32, 59), ((8, 2), 32, 11), ((8, 2), 32, 107)]
+all 24 x 24 twisted actions checked
+N 3708 Counter({1: 3444, 2: 264}) ordered maps 3972 sparsity 150624
+R 4500
+results/r7/c98_modules.json 2107751
+through 0 entries 4500 alphabet 2 field cache 7674
+through 5 entries 56860 alphabet 51 field cache 8876
+through 10 entries 184328 alphabet 339 field cache 14780
+through 15 entries 624328 alphabet 906 field cache 39869
+through 20 entries 914168 alphabet 1322 field cache 59603
+through 25 entries 1361936 alphabet 1631 field cache 73179
+through 30 entries 1645436 alphabet 1916 field cache 82491
+blocks with/without units 198019 186999 entries all,nonunit,zero,alphabet 2036504 2023108 370080 2048
+results/r7/c98_f.json 66639
+getrusage peak RSS (bytes): 345227264
+       35.54 real        35.38 user         0.14 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_reader
+binary tetrahedral law, normalized 3-cocycle, central fermion and order two
+local modules, right shifts and twists, all Hom traces and exhaustion at 576
+all 3972 binary inclusions balanced, right-linear, equivariant, orthogonal and complete
+all 4500 R coefficients by equality of maps
+checked first label through 0 consumed 4500 distinct field elements 9411
+checked first label through 10 consumed 184328 distinct field elements 9576
+checked first label through 20 consumed 914168 distinct field elements 13492
+checked first label through 30 consumed 1645436 distinct field elements 14293
+PROVED by independent module reader. F blocks, full F, nonunit F, alphabet 198019 2036504 2023108 2048
+getrusage peak RSS (bytes): 128221184
+       26.44 real        26.36 user         0.07 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_identify
+isomorphism preserving N, unit, twist and hence normalized S ['D0I0', 'D0I1', 'D0I2', 'OIpp', 'D0p0', 'D0p1', 'D0p2', 'OIIp', 'D0s0', 'D0s1', 'D0s2', 'OIss', 'Opss', 'OIps', 'OIsp', 'OIIs', 'Opps', 'D1p0', 'D1p1', 'D1p2', 'D1I2', 'D1I0', 'D1I1', 'D1s1', 'D1s2', 'D1s0', 'D2p0', 'D2p1', 'D2p2', 'D2I1', 'D2I2', 'D2I0', 'D2s2', 'D2s0', 'D2s1']
+OIIs {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 1, 'OIss': 2}
+OIpp {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIpp': 2}
+OIss {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 2, 'OIpp': 1, 'OIss': 2, 'Opss': 2}
+OIIp {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIpp': 2}
+Opps {'D0I0': 1, 'D0I1': 1, 'D0I2': 1, 'OIIp': 1, 'OIss': 2}
+charge centralizer and C3-fixed objects [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] [3, 7, 11, 12, 13, 14, 15, 16]
+dimension-4 cubed spins [24, 96]
+transported closure and center ranks [(1, 1), (2, 2), (3, 3), (4, 4), (6, 6), (8, 8), (10, 6), (11, 4), (17, 3), (22, 2), (35, 1)]
+getrusage peak RSS (bytes): 44613632
+        0.08 real         0.06 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+c98_ribbon
+All N/R balancing blocks and quantum traces. All 1225 normalized S entries and Gauss sum 24 zeta^27 match.
+V=3, outputs {0: 1, 1: 1, 2: 1, 3: 2} V-output braid [['0', '1'], ['1', '0']]
+getrusage peak RSS (bytes): 56262656
+        0.14 real         0.12 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+c108_handles
+surface g,L,V,E,face degrees, commutator rank, level divisor 1 3 18 27 Counter({6: 9}) 2 3
+surface g,L,V,E,face degrees, commutator rank, level divisor 2 4 64 96 Counter({6: 28, 12: 2}) 4 9
+surface g,L,V,E,face degrees, commutator rank, level divisor 2 6 144 216 Counter({6: 68, 12: 2}) 4 9
+residual genus two for rank-two multiplicity m is 4 + m^2
+allowed c mod 8 in fifths [4, 16, 24, 36]
+getrusage peak RSS (bytes): 69976064
+        5.88 real         5.83 user         0.04 sys
+time: sysctl kern.clockrate: Operation not permitted
+r7_lit_audit
+orb arxiv 1
+cyc arxiv 28
+double arxiv 14
+flux arxiv 23
+clock arxiv 0
+escape arxiv 13
+stability arxiv 8
+int arxiv 13
+major arxiv 10
+seed abs 9
+su2 arxiv 2
+twisted arxiv 3
+spin arxiv 17
+tri arxiv 6
+hop arxiv 3
+wire arxiv 7
+clock2 arxiv 7
+gab arxiv 4
+any arxiv 5
+chen arxiv 4
+para arxiv 4
+genus arxiv 7
+anomal arxiv 11
+ising arxiv 22
+poly arxiv 4
+strip arxiv 2
+second abs 10
+galois arxiv 1
+gal2 arxiv 6
+rank2 arxiv 6
+categorical abs 8
+prior abs 9
+follow arxiv 10
+close arxiv 11
+abs 4 successful 4 records 36
+arxiv 30 successful 30 records 252
+failed []
+total records 288 dedup by arxiv base ID 240
+truncated possible []
+getrusage peak RSS (bytes): 13828096
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+r7_audit
+C01 through C112, all 15 Round 7 verdicts consistent, handoff chars 2681
+all local links 372 and diagram checked
+five independent readers, no construction imports
+index-three seed bound to package verdict, labels, f stream and counts checked
+jobs 14 peak RSS bytes ('c98_recouple', 345227264, Decimal('35.54')) longest s ('c98_recouple', 345227264, Decimal('35.54'))
+lit queries, records and base IDs 34 288 240
+inventory length 44
+getrusage peak RSS (bytes): 49987584
+        0.10 real         0.08 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted

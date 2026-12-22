@@ -1,0 +1,5 @@
+ranks 4 1 1 four-site dimension 16 two-column constraint rank 256 of 256
+ranks 3 2 1 four-site dimension 18 two-column constraint rank 324 of 324
+ranks 2 2 2 four-site dimension 31 two-column constraint rank 895 of 961
+three-column terminal rank 2046
+Three patches have zero common kernel. Full ranks lift to characteristic zero.

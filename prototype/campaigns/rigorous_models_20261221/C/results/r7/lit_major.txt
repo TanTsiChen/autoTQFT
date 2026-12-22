@@ -1,0 +1,10 @@
+arXiv:1405.1780v1 | 2014 | Generalized Kitaev Models and Slave Genons
+arXiv:1504.01724v3 | 2015 | Majorana Fermion Surface Code for Universal Quantum Computation
+arXiv:1910.00601v1 | 2019 | Toward Kitaev's sixteenfold way in a honeycomb lattice model
+arXiv:1906.07199v2 | 2019 | Notes on 8 Majorana Fermions
+arXiv:1603.04427v1 | 2016 | Fermion Parity Flips and Majorana Bound States at twist defects in Superconducting Fractional Topological Phases
+arXiv:hep-ph/9908436v1 | 1999 | SO(3) Gauge model for neutrino masses and oscillations
+arXiv:hep-ph/9808301v2 | 1998 | Gauge Model for Maximal Neutrino Mixing
+arXiv:2610.29278v1 | 2026 | Chirality, Klein duality, and the stability of Kitaev spin liquids on the star lattice
+arXiv:2611.17724v2 | 2026 | Anyon Proliferation at Self-Triality: From a Lattice Model to Adjoint QCD$_3$
+arXiv:2611.16962v1 | 2026 | Higher-Group Statistics on Lattices

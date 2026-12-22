@@ -1,0 +1,10 @@
+flat inverse offsets [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1), (1, -1), (1, 0), (1, 1)] Frobenius squared sum 9 row/column l1 11/2 11/2
+Chern crossing rank 4 at Gamma, derivative determinant +1/6; exact five-edge Schur sign +
+external length 1 shortest boundary walk and count 5 1
+external length 5 shortest boundary walk and count 17 1
+n,Chebyshev degree,energy gain > 2^(-k) 5 19 53
+n,Chebyshev degree,energy gain > 2^(-k) 17 65 170
+L >= 2^ 23 inverse <= 19 200 V q^R < 2^-218
+L >= 2^ 23 inverse <= 7 200 V q^R < 2^-218
+tilted size inequalities and absorption of 294 modes per wrong triangle hold
+axis-aligned 2^230 size, collars and neutral winding bound checked

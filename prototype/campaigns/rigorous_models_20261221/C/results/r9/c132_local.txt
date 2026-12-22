@@ -1,0 +1,4 @@
+matching triangle basis phases by even word {0: 1, 6: -1, 3: -1, 5: 1}
+local parity, endpoint covariance, sign-free empty match, signed annihilator
+crossing determinant +1/6
+Nambu reference, missing row solution, bulk threshold, AP cylinder coefficient -pi/6

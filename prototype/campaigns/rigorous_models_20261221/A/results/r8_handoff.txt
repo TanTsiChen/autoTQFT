@@ -1,0 +1,26 @@
+A133 DEAD W space refutes product spanning.
+A134 KNOWN one product of singles and dimers obstructs a distance-three qubit code.
+A135 DEAD two scalar ratio constraints on one qutrit with idle cannot implement CZ.
+A136 DEAD distributed pulse has a termwise empty-state problem.
+A137 DEAD a bare qubit-pair transfer cannot act on a spectator.
+A138 ALIVE reciprocal kernels from conditional diagonal fields.
+A139 ALIVE four sign choices make the squared history norm scalar.
+A140 DEAD unsigned hopping leaks across exact exclusion.
+A141 ALIVE signed diamond with four neighbor settings.
+A142 ALIVE four reflection recouplings and one digon.
+A143 ALIVE direct branching checks by scalar interpolation.
+A144 ALIVE grouped doubled Fibonacci entirely on qubits.
+A145 DEAD bare Fibonacci is biased, a full-rank product witness replaces maximal mixing.
+A146 ALIVE sparse charging reduces 62,807 pairs to 2,705.
+A147 ALIVE a low-entropy condition on a branching graph forces a product basis.
+A148 ALIVE single failed test and exact six-neighbor estimate, gap ≥ J/97147.
+A149 ALIVE one unfilled flux per trial gives an extensive level count below J/25325.
+A150 ALIVE qutrit pair implements a local controlled sign in a selected sector.
+A151 ALIVE termwise pairs with one excitation among ≥3 sites of unique vacancy force local distinguishability.
+A152 ALIVE any termwise pair parent containing this code has rank ≥ 4·2^(Lx Ly) at zero.
+
+Best A146, 351 qubits per cell (348 clock, three data), 2,705 distinct pairs, grouped frustration free. For both periods ≥ 10 the full periodic tensor product has torus rank four, category Z(Fib) at L2, J/97147 ≤ full gap ≤ J/25325, exact phase path. This reaches minimum site dimension and answers grouped qubits positively. No perturbative expansion. The full interacting spectrum is open, so no literal full-spectrum R0 label. Weak points for P are size, degree 641 and calibrated coefficients. Termwise qutrits remain open. A150 still needs a clock that can enter and leave the active sector.
+
+FLAGSHIP_DIM.md specifies A146 with results/r8_pairs.json. A144 uses results/r8_cell.json. Independent r8_check.py confirms both orders of the local identity over all 64 exterior words and 4,096 columns, 1,836 nonzero entries, 512 overlap comparisons. r8_gap.py and r8_sharp.py check the rational comparison and §10 constants. r8_cross.py independently verifies all 117,649 ring cutoffs and the 10×10 physical supports. The first run caught a wrong digon normalization in the generator, now corrected and rechecked.
+
+Offline replay with zsh scripts/r8_run.zsh passed, including byte-for-byte checks of seven outputs. Darwin denied the timer's clockrate query. Python exit codes, elapsed time and peak RSS are recorded independently. NOVELTY_DIM.md covers 41 targeted searches and primary comparisons. The product-of-dimers spanning claim fails for W, and the Fibonacci edge distribution is biased. Both background obstructions survive in corrected form. No priority claim. Previous handoff preserved in results/r7_handoff.txt.

@@ -1,0 +1,6 @@
+successful measured jobs 22 peak bytes 223559680 longest seconds 17.660382625006605
+identical SHA-256 hashes for all five coefficient and bound files
+physical coefficients, gap interval, H3 coherence, spin and qutrit witnesses passed
+handoff length 3684 characters. Verdicts agree {'DEAD': 5, 'ALIVE': 21, 'KNOWN': 1}
+local link targets checked 187
+Round 9 offline checks passed

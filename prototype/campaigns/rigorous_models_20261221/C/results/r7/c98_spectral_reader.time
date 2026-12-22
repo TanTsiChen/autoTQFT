@@ -1,0 +1,3 @@
+getrusage peak RSS (bytes): 72761344
+        0.97 real         0.93 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

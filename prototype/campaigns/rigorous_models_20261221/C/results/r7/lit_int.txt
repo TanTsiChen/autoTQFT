@@ -1,0 +1,13 @@
+arXiv:1908.07487v1 | 2019 | Minimal modular extensions for super-Tannakian categories
+arXiv:1712.07097v3 | 2017 | Categorical Fermionic Actions and Minimal Modular Extensions
+arXiv:1603.09294v3 | 2016 | Fermionic Modular Categories and the 16-fold Way
+arXiv:1808.00698v3 | 2018 | Metaplectic Categories, Gauging and Property F
+arXiv:2408.17195v2 | 2024 | On $\mathbb{Z}/2\mathbb{Z}$ permutation gauging
+arXiv:2408.00866v1 | 2024 | On the Classification of Bosonic and Fermionic One-Form Symmetries in $2+1$d and 't Hooft Anomaly Matching
+arXiv:1601.05460v1 | 2016 | Classification of Metaplectic Modular Categories
+arXiv:2003.08898v3 | 2020 | Classification of topological phases with finite internal symmetries in all dimensions
+arXiv:1704.02041v2 | 2017 | Congruence Subgroups and Super-Modular Categories
+arXiv:1801.01210v1 | 2018 | A Classification of (2+1)D Topological Phases with Symmetries
+arXiv:2001.00365v1 | 2020 | Vertex operator superalgebras and 16-fold way
+arXiv:2602.10183v1 | 2026 | Generalized Kramers-Wannier Self-Duality in Hopf-Ising Models
+arXiv:2512.13230v2 | 2025 | Mechanical Heterogeneity and the Nuclear Mechanome: Towards an Omics-Level Understanding of Nuclear Function

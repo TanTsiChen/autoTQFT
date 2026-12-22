@@ -1,0 +1,5 @@
+complex gate, four control settings and both columns verified in Gaussian integers
+two controls and three erased targets, 32 input columns, common vector and norm passed
+Fib_uniform sites 1386 denominator 26686327 coarse 15515228035
+A4_multiplicity sites 349679 denominator 1395254139 coarse 3294679639690
+H3 sites 2172912 denominator 1160376969 coarse 3702268873467

@@ -1,0 +1,4 @@
+arXiv:2005.03655v3 | 2020 | Parity of Chern numbers in the Kitaev honeycomb model and the sixteenfold way
+arXiv:2606.25048v2 | 2026 | Majorana-Pauli stabilizer codes and duality webs of fermionic topological phases
+arXiv:2104.14567v2 | 2021 | Anomalies in (2+1)D fermionic topological phases and (3+1)D path integral state sums for fermionic SPTs
+arXiv:1305.5851v4 | 2013 | Non-Abelian Topological Order on the Surface of a 3D Topological Superconductor from an Exactly Solved Model

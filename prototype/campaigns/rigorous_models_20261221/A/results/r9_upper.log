@@ -1,0 +1,4 @@
+inward hold ratio lower bound 81/196 diagonal upper bound 35/234
+four stage costs, three private masses, 64 sectors checked
+inverse ratio floors ['infinite', 1810604, 591707, 227169, 72603, 27420, 9269]
+A177 gap <= J / 9269

@@ -1,0 +1,1 @@
+12 clock positions from c98_cell.json, primitive cell and comparison strip in c98.svg

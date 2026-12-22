@@ -1,0 +1,2 @@
+sites 127 gates [(12, 25), (12, 22), (12, 22), (12, 22), (7, 16)]
+1209 operator entries 58 coefficients Counter({'T': 340, 'NN': 276, 'E2': 189, 'N': 124, 'E1': 111, 'NZ': 97, 'E0': 51, 'NX': 21})

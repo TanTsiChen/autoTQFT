@@ -1,0 +1,7 @@
+arXiv:2210.09180v1 | 2022 | The Kitaev honeycomb model on surfaces of genus $g \geq 2$
+arXiv:1504.08244v3 | 2015 | Topological Entanglement Entropy, Ground State Degeneracy and Holography
+arXiv:1702.05115v4 | 2017 | Exotic Non-Abelian Topological Defects in Lattice Fractional Quantum Hall States
+arXiv:2611.31375v1 | 2026 | Spinal reflected entropy reveals logical magic
+arXiv:1903.04876v2 | 2019 | Pretopological fractional excitations in the two-leg flux ladder
+arXiv:0807.2789v2 | 2008 | Structure of Quasiparticles and Their Fusion Algebra in Fractional Quantum Hall States
+arXiv:1901.05119v4 | 2019 | Fractional quantum Hall states with gapped boundaries in an extreme lattice limit

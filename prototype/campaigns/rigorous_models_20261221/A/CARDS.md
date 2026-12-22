@@ -286,3 +286,213 @@ For all ALIVE cards see the [comparison with previous work](NOVELTY_FRACTON.md).
 **A131 · ALIVE.** Verify the optional bare-core selection by tracing a product of local tensors. The sum of squared idempotence residuals vanishes over \(8^{12}\) entries. The [cap calculation](results/r7_caps.log) also checks ranks individually for 4,096 exterior words. No cap interaction is added.
 
 **A132 · ALIVE.** Take the sum of the four positive diagonal objects of the equivariantized neutral bilayer. Its \(n\)-th power should reproduce the physical coplanar \(2n\)-corner vacuum count. The [independent fusion check](results/r7_pair.log) agrees through 50 powers and [§8](FLAGSHIP_FRACTON.md) proves the comparison by gluing. For the known ring see [1804.01657](https://arxiv.org/abs/1804.01657), Theorem 5.3.
+
+## Round 8 · dimension (A133 onward)
+
+**A133 · DEAD.** Try to rule out qubit termwise parents by a spanning theorem for products of singles and dimers. On three qubits forbid the singlet and 11 on each pair. Exchange symmetry and weight at most one give exactly the span of 000 and W. A nonzero W coefficient gives Schmidt rank two across *every* one-versus-two cut. Only the first line is a product of singles and dimers. Chen et al. [1004.3787](https://arxiv.org/abs/1004.3787), (4) and Theorem 2, give existence, Ji–Wei–Zeng [1010.2480](https://arxiv.org/abs/1010.2480) give tree tensor networks.
+
+**A134 · KNOWN.** Use existence against a code detecting all errors on at most two qubits. For a pure factor on one or two qubits in one ground vector, the complementary projector has zero expectation in every ground vector by local indistinguishability. Applying this to all factors leaves dimension one. Chen et al. Theorem 2 suffices.
+
+**A135 · DEAD.** Directly use the A64 fork with two independent equations on one qutrit and an idle label. On the two remaining levels a nontrivial row on the control fixes the output/input ratio for at least one control sector. A nontrivial row on the target does the same for a target sector. In the four sectors, free input and a unique output require at least one such row for every pair. Therefore every row or every column of the sign table is constant, impossible for controlled Z even up to local phases.
+
+**A136 · DEAD.** Distribute the two quadratures and a linear adder over three or more occupied-site alternatives in a one-particle pulse. In isolation each pair sees the double vacancy in a slice with the particle elsewhere. For the repeated history including matching transfers the same deletion argument as [A58](FLAGSHIP_A23.md) supplies an extra vacuum. This tests the proposed termwise encoding only.
+
+**A137 · DEAD.** Encode the active and idle levels on two clock qubits as 10, 01 and 00, keeping a variable data operation on the transfer. The 01,10 matrix element of a sum of pair terms is scalar on every spectator. A different encoding of the *gate* is needed.
+
+**A138 · ALIVE.** Replace direct data hopping by a diagonal response. For binary words \(s,z\) use \(1/(d(s,z)^2-1)\) with \(d=3/2+2\operatorname{dist}\). The two-control kernel has Walsh eigenvalues given by the sums of \(4/5,4/45,4/45,4/117\) with character signs, all positive. Opposite target detunings give the required vector part. See [the construction](scripts/r8_build.py).
+
+**A139 · ALIVE.** Give both hopping signs and both field directions their own qubit, with correlated positive weights. The four leaf equations at a word have solution \(D_\theta^{-1}(u+\sigma v)\). Summing over the hopping sign kills the cross term of the norm, summing the field directions makes the remaining norm scalar. This test allows conditional rotations for the gap. See [§5](FLAGSHIP_DIM.md).
+
+**A140 · DEAD.** Try a collision node in an otherwise ordinary nonpositive hopping path with strictly positive unblocked prefix. The equation on the first forbidden basis word has a strictly negative contribution and no positive one. Diagonal penalties alone cannot fix this exact history.
+
+**A141 · ALIVE.** Use a signed diamond at each exclusion step. A blocked entrance has two equal intermediates and the exit receives zero. The open pair in ratio 17 to 7 has the same squared norm as the blocked pair in ratio 13 to 13. Changing a neighbor in the middle of its own entry requires *two extra diagonal settings*. See the joint comparison in [the gap script](scripts/r8_gap.py).
+
+**A142 · ALIVE.** Extend each Fibonacci flip as a traceless reflection in every sector. Four ones require \(F\), a forced change needs \(X\), a forced fixed bit allows its signed \(Z\) and an impossible control word is free. The digon needs just one further reflection as \(F(1,td)^t=(d,0)^t\). [Decoder](scripts/r8_check.py).
+
+**A143 · ALIVE.** Check branching by reciprocal scalar potentials at the entry. On the binary cube the scalar kernel \(1/(1+2\operatorname{dist})\) has positive Walsh eigenvalues by integrating products of \(1\pm u^2\) on \([0,1]\). Inverting on the indicator of weight one, shifting the coefficients positive and completing squares gives the check with scalar leaf norm even on bad input. See [§5](FLAGSHIP_DIM.md).
+
+**A144 · ALIVE.** Join the checks and five changes of basis with six exclusions. The [block generator](scripts/r8_build.py) gives 348 clock spins and three shared edge spins per primitive cell. The proof uses a comparison after a rotation of the intermediate positions, not conservation of collision-free words in the physical model. [Specification and proof](FLAGSHIP_DIM.md).
+
+**A145 · DEAD.** Rule out the *bare* Fibonacci realization by taking its one-edge state to be maximally mixed. The tree disk rule gives \(\operatorname{diag}(1,d^2)/(1+d^2)\), already a counterexample. [The background check](NOVELTY_DIM.md) gives the corrected full-rank product witness on pairs, with its geometry assumptions.
+
+**A146 · ALIVE.** Replace all-pairs number charging by one chemical coefficient and repulsion only among the first 24 clock spins. In the smallest offending sector \(m=2\), a state avoiding all main pairs cannot make the intermediate annihilator rows small. Applying the one-particle inequality to all annihilated vectors gives \(m\le2209 N_A(N_A-1)+768G_i\) for all \(m\ge2\). [§11](FLAGSHIP_DIM.md), [2,705 pairs](results/r8_pairs.json), [independent check](results/r8_pairs_check.log).
+
+**A147 · ALIVE.** Use zero conditional entropy along a connected graph to rule out a protected ground space. A four-site star already supplies a separable edge by equality in strong subadditivity. [§12](FLAGSHIP_DIM.md) proves propagation and a product basis, in particular for maximally mixed qutrit singles and pair kernels of dimension at most three on a branching spanning graph. This is a sufficient condition only.
+
+**A148 · ALIVE.** Use the commuting failures in the lower operator to charge only one failed center. The six neighbors form a ring. A transfer matrix with two hold states gives the free probability for [all 117,649 exterior truncations](results/r8_sharp.log). The same physical A144 and A146 now have full gap at least \(J/97\,147\) by [§13](FLAGSHIP_DIM.md).
+
+**A149 · ALIVE.** Spread a single failed flux line over the full spine. For a moving clock's exit, the partner's two intermediate positions have equal physical weights. Their average diagonal cost is at most \(35/208\). [Seven prefix quotients](results/r8_upper.json) and the [one-puncture proof](FLAGSHIP_DIM.md) give at least one excited level per translate below \(J/25\,325\), counted with multiplicity.
+
+**A150 · ALIVE.** Allow simultaneous occupation of two qutrits. In each activated sign sector a single row on their pair makes the 01 amplitude equal to a controlled sign times the 00 amplitude. [All eight sector ranks](results/r8_termwise.log) give the specified lines in [§15](FLAGSHIP_DIM.md). Only a local identity survives. The selector can stay idle and a direct selector hop fails.
+
+**A151 · ALIVE.** Ask whether entangled exterior labels can rescue one excitation over three or more qutrits in a termwise code. Either a common exterior slice gives an extra vacuum, or pair terms must annihilate every position separately. [§15](FLAGSHIP_DIM.md) proves single-site distinguishability for arbitrary occupied dimension. [Exact support tests](scripts/r8_termwise.py) include three nonorthogonal exterior lines.
+
+**A152 · ALIVE.** Count how many extra states any termwise parent containing (14) must have. Every two of the first three physical slice rows span the root, so any subset of cells can be emptied. [§15](FLAGSHIP_DIM.md) gives a dimension lower bound \(4\cdot2^{L_xL_y}\).
+
+For all Round 8 ALIVE cards see [NOVELTY_DIM.md](NOVELTY_DIM.md).
+
+## Round 9 · A153–A179
+
+The termwise cards test a protected torus kernel, already for the toric code. The qubit cards use grouped positivity for doubled Fibonacci and then a general center. Section numbers below refer to [FLAGSHIP_DIM2.md](FLAGSHIP_DIM2.md). [The Round 9 review](NOVELTY_DIM.md) covers each surviving claim.
+
+**A153 · DEAD.** Retry the [A150 selector](FLAGSHIP_DIM.md) with a fresh clock qubit. Keep the two qutrits as spectators of the connecting hop. In a single active sign sector the hop equates the 01 amplitude to zero, although its modulus must equal the nonzero input. This repeats the §15 obstruction of Round 8. See §1.
+
+**A154 · DEAD.** Give the selector an intermediate wall with two flags. On [five qutrits](scripts/r9_probe.py) at identity transfer, enforce every two-site diagonal exclusion consistent with the thirteen proposed words. [Nine extra words](results/r9_probe.log) remain in closed components under the transport rows. Their constant amplitudes give unintended zeros.
+
+**A155 · ALIVE.** Try pushing a single-site action into each leaf of a star. On four sites with injective evaluations, one generic central covector works on all three supports. The third operator allows comparison of the first two on every central slice. Each pair term misses an implementation, giving a distinguishable zero by §1.
+
+**A156 · DEAD.** Infer the injectivity in A155 from full qutrit marginals. The seven-word star in §1 has [three singular determinants](results/r9_termwise.log), positive conditional entropies in both directions on each spoke and full one-site ranks. The assumption misses this case.
+
+**A157 · ALIVE.** Resolve the alternating possibility of a singular three-dimensional pair support. On one alternating pair and one more constrained leaf, every contraction preserving the skew space by left multiplication is scalar. Thus the triple factors out and the fourth site violates (1). See §1.
+
+**A158 · ALIVE.** Exclude exact protection with a rank-three center and just three leaves of ranks at most three whose pair ranks do not exceed their own. On the remaining singular four-site configuration, the same central plane and exterior coefficient occur in all three excited branches. Lowering any one gives a common nonscalar action. [§1](FLAGSHIP_DIM2.md) includes the arbitrary exterior proof and the [six-site Motzkin comparison](results/r9_termwise.log).
+
+**A159 · DEAD.** Sort the two signs of a target on a connected three-position graph using nonpositive hopping and finite diagonal potentials. In either sector the desired nonnegative zero profile vanishes on one branch. The equation there forces all neighbors to vanish, and then the input too. See §3.
+
+**A160 · ALIVE.** Permit a positive cross hop. For one input and two private outputs the scalar square and two conditional fields in (6) uniquely give the two weighted projections. The full construction and [decoder](scripts/r9_check.py) use this identity.
+
+**A161 · ALIVE.** Prune the four-control Fibonacci recoupling tree and balance its branches. On one target and 16 control words, eleven splits and one scalar row give precisely the reflection table and a scalar private Gram matrix \(73I/16\). See §§3–4 and [the exact comparisons](results/r9_check.log).
+
+**A162 · ALIVE.** Reuse query branches for corner 0 and digon equality and recover the remaining vertex guards across translates. On one hexagon the unguarded success survives 1,161 invalid words but is below the corner-5 success. [Both guarded products](results/r9_check.log) agree with loop insertion on all 4,096 columns. See §5.
+
+**A163 · ALIVE.** Charge extra particles using only the first 24 positions. The first offending sector is number two. Applying [the local inequality](scripts/r9_check.py) twice on annihilated vectors gives \(N\le49N_A(N_A-1)+128G\) for every number at least two. This pays the chemical term using 276 density pairs. See §4.
+
+**A164 · ALIVE.** Assemble the signed splitters and six exclusions into a periodic qubit parent of \(Z(\mathrm{Fib})\). The [flat Hamiltonian](results/r9_pairs.json) on the minimum \(10\times10\) torus gives 12,700 sites, 105,000 pairs and maximum degree 92. [Independent verification](results/r9_check.log) covers 1,209 coefficients per translate and 512 strip tests. §§2–6 give the exact dressed kernel.
+
+**A165 · ALIVE.** Charge a terminal failure one step earlier. At the last two endpoints square completion gives rate \(56/263\) while retaining \(1/32\) for propagation. The six-neighbor ring [over all \(7^6\) cutoffs](results/r9_gap.json) gives \(\Delta\ge J/89\,962\) on the entire tensor product. See §§5–6.
+
+**A166 · ALIVE.** Store each word in the clock and erase the mutable data into common plus states. Already for one mutable bit, keeping both signs makes the intermediate norm independent of the input. Equation (17) gives the general mass. [Thirty-two exact input columns](results/r9_general.log) test two controls and three targets.
+
+**A167 · ALIVE.** Match two copies of the erased branches by scalar rows carrying a unitary. A [complex monomial gate](scripts/r9_general.py) checks the phase convention. Equations (18)–(19) prove the ideal residual and a positive rate for arbitrary complex matrices of the specified unitary or projector types.
+
+**A168 · ALIVE.** Apply the paired trees to a general spherical unitary fusion category. On a hexagon, six changes of vertex basis and four recouplings reduce loop insertion to the normalized line (20). The 27 trees give the size and gap (16). [Arithmetic](results/r9_general.json) includes a multiplicity-two parameter set. §§7–8 credit D18–D24 for the categorical conventions.
+
+**A169 · ALIVE.** Instantiate A168 with [the supplied H3 table](../B/results/r2/h3.json). A single digon has 36 control pairs. [Independent field arithmetic](results/r9_h3.log) checks every norm and 46,494 pentagon comparisons. §9 gives \(Z(\mathcal H_3)\) at formula level with 2,172,912 qubits per translate and gap at least \(J/1\,160\,376\,969\).
+
+**A170 · ALIVE.** Let a spin-one pair with its quintet forbidden interact with three more such pairs. On eight sites, stacking any single forbidden spin channel per link gives [column rank 256](results/r9_dimer.log) in the reduced basis. This includes three singlet prohibitions. See §10.
+
+**A171 · ALIVE.** Replace the central pair by a three-site AKLT segment to allow odd covers. On nine sites the four Cartesian segment tensors again yield full column rank for each attachment. [Pauli products modulo 101](results/r9_cartesian.log) independently certify all 216 pair and 729 triple assignments. See §10.
+
+**A172 · ALIVE.** Exclude fixed nontrivial torus rank on a periodic spin-one graph with proper spin-channel kernels and a covering by quintet exclusions. The eight- and nine-site obstructions force degree at most two after blocking. The orbit index on an \(L\times L\) torus then forces rank one or at least \(2^L\). §10 includes twisted bond frames and the separate site-transitive ferromagnetic alternative.
+
+**A173 · ALIVE.** Specialize forbidden qutrit rows of rank at least five to contain the quintet on a cover. With two independent periods in one component, [§§10–11](FLAGSHIP_DIM2.md) force a nonvanishing minor on at most nine sites. It persists generically with tied translations, excluding all common zeros.
+
+**A174 · DEAD.** Lower the cover rank to four using one fixed five-dimensional allowed space and singlet links. Neither the [eight-site star](results/r9_generic.log) nor the [ten-site path](results/r9_path.log) gives the desired full-rank witness modulo 101. This is a failed certificate only. See §11.
+
+**A175 · KNOWN.** Seek product zeros on the two-site honeycomb cell for total forbidden rank at most four. Four hyperplanes still meet the Segre variety. Even with untied coefficients the row types have a weighted system of distinct representatives. See §11 and [Aldi–Gharibian–Rudolph, Theorem 1](refs/r9_2412.19623.pdf).
+
+**A176 · ALIVE.** With all three directional ranks positive and total at least six, try ruling out generic common zeros including entangled ones. One list of [six binary rows](scripts/r9_hex.py) split three ways gives terminal full column ranks on eight or twelve sites. [The independent physical basis check](results/r9_hex_check.log) certifies the integer minors of §11. Sum five stays open.
+
+**A177 · ALIVE.** Distribute a puncture trial over the six exclusions and four groups in each flip. Conditioning on just the neighbor with first step pointing inward improves the quotient. [Seven exact ratios](results/r9_upper.json) give \(\lambda_{4+L_xL_y}\le J/9\,269\) for A164. See §12.
+
+**A178 · ALIVE.** Try to isolate each early physical position of A164, A168 and A146 in a termwise parent. One neighbor at 18 separates all [153 pairs of early slices](results/r9_prefix.log) when its direction is chosen at the earlier threshold. The resulting 13 independent letters per cell give a kernel factor \(13^{L_xL_y}\) per retained input. See §13.
+
+**A179 · ALIVE.** Ask whether retaining even one Fibonacci input leaves all the data free in these additional zeros. The all-root slice and one occupied bit test the bare data supports. [Every path of length through five](scripts/r9_prefix.py) gives full pair support by the disk rule. §13 forces at least \(104^{L_xL_y}\) zeros on large tori, including after on-site embedding into qutrits.
+
+## Round 10 · Eliminating propagation time
+
+Target the toric code unless a harder input is named. [Search and comparisons](NOVELTY_GAP.md) cover all surviving cards. The tests below are local proofs. The two detailed spin models are in [FLAGSHIP_GAP.md](FLAGSHIP_GAP.md).
+
+**A180 · DEAD.** Amplify the A164 positive groups after kernel projection with the star dilation of Somma–Boixo (12). Even a single failed projection gives the two-state restriction with eigenvalues +1 and −1. More generally the off-diagonal column C satisfies C†C = sum of tests. Each positive singular value gives both signs. Zero is not a minimum.
+
+**A181 · DEAD.** Use the penalized reflection form of the amplifier instead, retaining the uniform selector. At one principal angle with sine s nonzero, Eq. (4) with scale L and penalty δ has determinant −L(L+δ)s². No finite positive penalty fixes this. This only rules out the direct use of those amplifiers as positive ground-state Hamiltonians.
+
+**A182 · DEAD.** Encode all four torus PEPS closures with a fully injective blocked tensor and the usual injective parent. Already on the first sufficiently large periodic blocking with the intersection property, the ground dimension is one by Pérez-García et al. 0707.2260, Thm 3. This test allows virtual symmetry as an escape.
+
+**A183 · DEAD.** Use a ququart per trivalent site for the toric-code loop tensor, storing the even three-bit words, and take the termwise pair parent. On a shared edge the reduced support contains every matched classical pair individually. The exterior fixes the other four half-edges and parity fixes the shared bit. Every compatible boundary assignment extends since the complementary graph is connected and has even total boundary parity. Thus even a single contractible loop product configuration passes every such pair. Nonneighbors have all six stubs and full support. The diagonal mixture of all loops also rules out selecting just the four equal-weight superpositions by a signed sum in this encoding. See A191 for the escape.
+
+**A184 · KNOWN.** Shrink sites while keeping the shielded rotating toric gadget. On one triangular face imposing parity leaves four states and the one-particle circuit has twelve positions per star. This is Ocko–Yoshida 1107.2697, App. D, with the clock intact.
+
+**A185 · DEAD.** Replace the rotating particle by six independent corner bits and cancel each incidence sign by additive diagonal fields on those bits. On two consecutive bits the four signs are +,−,−,+. Their mixed difference is four, whereas a sum of two one-bit fields gives zero. This kills the proposed additive shield with all configurations present.
+
+**A186 · DEAD.** Split the ordinary one-flavor honeycomb Majoranas into disconnected elementary hexagons to select all toric fluxes. A disjoint hexagon uses six vertices. At F faces there are only 2F vertices, so there are at most F/3 such flux measurements. Equivalently, deleting the connecting bonds leaves a tensor product of finite spin systems. Flux conditioning as in Wang–Chen 2609.29004 uses longer spin strings.
+
+**A187 · DEAD.** Keep the SO(3) Yao–Lee exchange and relabel matter axes at the ends of an edge to send exactly two modes along that bond. The hopping block has rank three for nonzero exchange. Independent orthogonal basis changes preserve that rank. A rank-two interaction must be supplied.
+
+**A188 · KNOWN.** Use both off-diagonal flavors on a γ edge with common orbital factor τ_i^γ τ_j^γ. Following the off-diagonal flavor through a corner advances around a hexagon. The pure Γ point is in Chulliparambil et al. 2010.14511, (17), (32), §V B 3 and the flat-band limit on p. 13. We take no priority for this Hamiltonian.
+
+**A189 · DEAD.** Interchange the two alternating channels at only one sublattice in the binary loop convention. On a type-i edge the X part now flips indices i and i+1 at both ends. It anticommutes with the two type-(i+1) Z checks, one at each end. Alternating along types i and i+1 continues down a zigzag chain. The anticommutation graph has winding components instead of bounded faces. This kills this particular finite-face reduction.
+
+**A190 · DEAD.** Realize the same ring algebra with one qutrit per vertex and factorized Hermitian involutions. Adjacent different bonds meet once, forcing the corresponding local factors to anticommute. Taking determinants of UV=−VU in odd dimension gives a contradiction. In dimension two the two independent sign flips required by the three commuting Z factors already force an orbit of size four. This is a representation restriction.
+
+**A191 · ALIVE.** Solve the pure Γ limit entirely on physical spins, with a different local basis for each sublattice. On a single face the three Z checks and three X moves have binary commutation rank two across the two triples. The sector with both products positive has the sum equal to four times the sum of two rank-one projectors minus twice the identity, with overlap 1/2. Its largest eigenvalue is four. The extension to all sectors, including the physical multiplicity and exact bulk gap, is given in the flagship. The local loop state now fluctuates outside the matched-edge support of A183.
+
+**A192 · DEAD.** Add the same product of the two bond checks on every edge and retain the independent six-cycle solution. The product anticommutes with two generators in each of the adjacent face algebras. Its commutator links them, and all such links connect the entire dual lattice. This rejects the independent-block proof for this ansatz. A204 and A205 give a different argument for the uniform interaction.
+
+**A193 · ALIVE.** Put the product only on edges crossing a perfect matching of dual faces. One shared edge gives a correlated two-ququart interaction, since the two factors commute on the bond and anticommute at each endpoint. Its square is one. In the positive sector of two hexagons its expectation in the unperturbed product vacuum is 4/9, with nonzero connected action into the two excited factors. A matched pair is closed under all the resulting commutators. See the flagship for the full-strength solution.
+
+**A194 · DEAD.** Replace the binary label by an S3 variable on all half-edges at a trivalent vertex and impose ordered product one. Even one vertex leaves 6²=36 independent words. An exact on-site encoding retaining all the diagonal word projectors needs at least 36 levels. This rules out only the direct substitution.
+
+**A195 · ALIVE.** Ask which extra pairs preserve both face symmetries of A191. At one vertex the 16 Pauli labels have 16 distinct pairs of even syndromes on the incident three faces. A nonidentity cancellation on two sites needs two common faces. The three choices per edge are exactly the two original channels and their product. [Proof, §7](FLAGSHIP_GAP.md) and [check](results/r10_cross.log).
+
+**A196 · ALIVE.** Test an arbitrary interacting local Hamiltonian whose entire ground space has fixed values of the face centers. Swap one four-state matrix factor per face to fresh ancillas. The fixed sector becomes toric code times unrestricted ancillas. Compression forces a separate toric factor, excluding a pure doubled Fibonacci or S3 double. [Proof, §7](FLAGSHIP_GAP.md).
+
+**A197 · ALIVE.** Test whether two exactly anticommuting string involutions can both have small leakage from a four-dimensional doubled-Fibonacci cylinder code. In the two charge bases a balanced single-bit sign has overlap eigenvalue −1/√5 for the squared modular matrix. All sign types force worst squared leakage at least 1/(1+√5). [Proof, §8](FLAGSHIP_GAP.md) and [256 sign tests](results/r10_cross.log).
+
+**A198 · ALIVE.** Test sharpness on the four labels and one extra qubit. The two rotated label reflections have anticommutator −2I/√5. Adding equal ancillary X components cancels it and saturates the leakage inequality. The sharpness is for the compression problem. [Dilation and exact identities](scripts/r10_cross.py).
+
+**A199 · ALIVE.** Bound a doubled-Fibonacci gap by cell commutators with crossing product strings. On one row and one column the A195 strings anticommute just at black while preserving all allowed bonds. Even a qutrit crossing suffices in general under the local scalar condition. [Conditional inverse-gap bound, §8](FLAGSHIP_GAP.md).
+
+**A200 · ALIVE.** Put a vertex and plaquette charge on the two faces of one matched cell. With distant compensating partners held fixed, the mixed character saves strictly between J/100 and 3J/100 over separating them. [Sector and charge comparison, §9](FLAGSHIP_GAP.md).
+
+**A201 · ALIVE.** Test whether the coupled bond is a rotated spin–orbital exchange of the usual factorized type, or a generalized XYZ dimer bond. The traceless left Schmidt space on the selected edge is closed under commutators and nonabelian. The two respective candidate spans lack closure or are abelian. [Proof, §9](FLAGSHIP_GAP.md).
+
+**A202 · ALIVE.** Try a termwise positive parent for either exact vacuum. A191 has minimum edge eigenvalue 1/144. For A193 strict positivity of the matched-cell vector and a four-versus-two diagonal difference force both signs on every unmatched translation. All pairs have full rank, ruling out this parent on the same sites. [Proof, §9](FLAGSHIP_GAP.md).
+
+**A203 · KNOWN.** Apply stability to whole commuting groups. Each group has a positive gap, and the local kernel maps to ordinary toric checks and pins with a constant collar. Michalakis–Zwolak 1109.1588 Thm 1 yields stability to small fixed-range perturbations. [Hypotheses, §9](FLAGSHIP_GAP.md).
+
+**A204 · ALIVE.** Retain the interaction of A192 and select the toric sign sector by interference. The three different translations on one face close a triangle. Inserting them into an arbitrary exterior trajectory multiplies the sign by V and each rate is at least \(1-t\). The sign comparison and its dual select the positive sectors with charge gap greater than \((1-t)^3J/514\) for \(0\le t<1\). This statement leaves the neutral spectrum open. [Proof, §10](FLAGSHIP_GAP.md).
+
+**A205 · ALIVE.** Test the neutral gap by a convergent creation-operator equation at \(t=1/16\). On one dual edge each exponential splits into two factors because creation operators sharing a site multiply to zero. The map contracts by at most \(81/125\). On the two-excitation subspace the energy correction is \(319/9720\) per bond at second order in M units. The full physical gap exceeds \(4J/25\) over the segment from zero. The toric phase follows along this path. Grouped frustration freeness remains unproved for the uniform extension. [Proof, §10](FLAGSHIP_GAP.md) and [rational tests](results/r10_uniform.log).
+
+## Round 11. Unrestricted face exchanges and the cost of escaping them
+
+The primary-text [screen](NOVELTY_GAP.md#round-11) preceded selection. Numbering of dihedral groups here continues to use group order. Each guess is restricted to the implementation in its row. See [FLAGSHIP_GAP2](FLAGSHIP_GAP2.md) for definitions and the extended proofs.
+
+| Card | Guess and smallest instance | Exact test and verdict |
+|---|---|---|
+| A206 | Get S3 parallel transport by counting the two square-lattice Gamma hops separately. Test one edge. | **DEAD.** In Yao–Zhang–Kivelson (5) both coefficients contain the same sign. The four independent sign choices collapse to two before projection. |
+| A207 | Make an order-three link by rotating a fundamental static Majorana bilinear. Test a real two-dimensional rotation \(R\) through 120 degrees against the identity coefficient. | **DEAD.** The left commutation test of [A14](BARRIER.md) needs \(R=R^t\). The off-diagonal difference is \(\sqrt3\) up to sign. A global rotation is allowed. |
+| A208 | Use the double of S3 with combinatorial gauge symmetry. Count one triangular term. | **KNOWN.** Yu–Green–Chamon [Fig. 1](refs/r11_2411.03584.pdf) uses 36 matter spins before links. The microscopic symmetry alone does not certify the target. |
+| A209 | Use a bare color star for the order-eight dihedral double. Test one star. | **KNOWN.** [Tantivasadakarn–Verresen–Vishwanath App. E](refs/r11_2209.03964.pdf) and [Iqbal et al. Fig. 2](refs/r11_2305.03766.pdf). The six flips alone have Hamming distance six and a nonzero matrix element, impossible for a sum of pairs on the bare bits. |
+| A210 | Absorb the six-CZ sign into independent phases of two even triples. Test two binary coordinates per triple. | **DEAD.** With cyclic neighbors alternating b,c, the exponent is \(\sum_i b_i(c_i+c_{i-1})\). Modulo constants it is a nonsingular binary bilinear form. Its sign matrix has four orthogonal rows. A product of independent phases has rank one. |
+| A211 | Keep the even triples and generate the star by declaring both original flips and individual CZ factors reducing symmetries. Test one incidence. | **DEAD.** A shift by nonzero u changes the bilinear sign by a nonconstant character on the second triple. Invariance would remove half its words. Invariance under all shifts of that triple then leaves zero. |
+| A212 | Allow opposite center signs in the same vacuum of a commuting Gamma modification. Test a single face. | **DEAD.** The two sign eigenvectors are perfectly distinguishable by one local projection. Exact or vanishing-error local indistinguishability excludes this resolution of A196. |
+| A213 | Make every microscopic pair commute and use a degenerate shared site. Test two overlapping edges. | **KNOWN obstruction.** [Bravyi–Vyalyi Lemmas 7–8](refs/r11_quant-ph_0308021.pdf) split a fixed local label into independent endpoint factors. In a ground sector a product over edges is possible. |
+| A214 | Infer Pauli exchange from distant-leg commutation and six active commutators alone. Test one ququart. | **DEAD.** Three coordinate lines and three columns of a hollow conference matrix realize the graph with rank-one projections. They fail the shared-edge test. See §2. |
+| A215 | Let arbitrary Schmidt rank and arbitrary fields evade a rigid face algebra. Test the three incident commuting face sums. | **ALIVE as a rigidity theorem.** Under the three noncommuting corners the leg algebras are binary and shared-edge commutation forces two complementary Pauli triples. No field survives. See §§1–3. |
+| A216 | Try odd faces and bounded interacting groups after the reduction. Test one odd cycle and one pair of even cycles. | **ALIVE as a classification.** A single odd cycle has one radical direction. The unfixed multiplicity exponent on a torus is the number of components of the bipartite double cover plus half the odd-face count. Even periodic bulk with indistinguishable vacua decodes to just the toric code. See §4. |
+| A217 | Infer a local string cost from the full gap alone. Test a closed ferromagnetic row with a weak selecting field. | **DEAD.** Flipping the entire row reverses each field but leaves all bonds invariant. The all-down cost is extensive while a local field can be arbitrarily weak. The rare-event or overlap hypothesis in §6 matters. |
+| A218 | Use the pair of charge bases of the S3 double to detect a crossing. Test a single dimension-two charge row. | **ALIVE.** Its squared amplitudes in units of 1/9 are integers of odd sum. No sign assignment gives zero. See §5 for the full test. |
+| A219 | Turn strip leakage into a size-independent obstruction by conditioning on all checks away from a crossing. Test two intersecting strips with cyclically ordered blocks. | **ALIVE.** Removing any one block erases logical information on a strip. The normalized square of the compressed string converges to identity in the low-failure regime. Only the intersection costs survive. See §§6–7. |
+| A220 | Drop noncommutation of opposite *sides of a shared edge* as an input to A215. Cut one adjacency of the six-cycle. | **ALIVE.** The two end pairs use either the tensor or the direct sum of two doublets. Both force the middle pair to commute. [Block and support check](results/r11_local.log). |
+| A221 | Seek the best possible crossing inequality in any pair of charge bases. Test two Hermitian compressions. | **ALIVE.** Rounding the sign of one at a time costs exactly its minimum modulus as a guaranteed factor. A qubit with a controlled rotation attains the bound for any basis. [Certificates](results/r11_cross.json), §5. |
+| A222 | Test the rigidity theorem on the square–octagon lattice with uniform exchange. Solve one square and one octagon. | **ALIVE at L0.** Four ququarts, six pairs and a gap of \(2J[\sqrt{4+2\sqrt2}-1-\sqrt2]\). An illustration of the classified family. [Pairs](results/r11_pairs.json), [polynomials](results/r11_cycles.json), §8. |
+| A223 | Bound the full gap without a local overlap condition by canceling a string on one block. Test the product C of the correcting involutions. | **ALIVE.** The probability of a block failure is at most \(\|[H,C]\|^2/\Delta^2\) since the corrected string misses the block. A219 then gives the size-independent [bound (12)](FLAGSHIP_GAP2.md#71-a223-remove-the-overlap-condition-by-a-local-detour). |
+| A224 | Use only original Gamma centers for that cancellation on the honeycomb. Test two face rows by two columns. | **ALIVE.** Eight centers suffice. Under §7.2, a target requires some minority sign probability above \(1/192\), and a grouped change above \(19J/1000\) from A191. [Four exact torus checks](results/r11_clean.log). |
+
+## Round 12 · The odd-level even subcategory
+
+[Screen before development](NOVELTY_FAMILY.md). Use integer spins of level k. The tensor unit is 0. Write s=(k−1)/2 for odd k and let Y=s. The family is developed in [FLAGSHIP_FAMILY.md](FLAGSHIP_FAMILY.md). C138 supplies the marked honeycomb and B58 the positive word method.
+
+| Card | Guess and smallest test | Verdict and derivation |
+|---|---|---|
+| A225 | Insert the fundamental line of the **full** SU(2) net between alternating perfect pairings. Does the doubled compression distinguish the vacuum at k=5? | **DEAD.** The fusion graph is the path on six vertices. Its ±d characters agree on every even power. In fact conjugation on unmarked heights by the parity of one cut interchanges the signs on the zero-exterior ring. |
+| A226 | Discard odd labels and use spin one as the mark with the required d at k=5. | **DEAD.** Its dimension is [3]=d²−1>d, and its square sees all three labels. This tests the specified loop value only. |
+| A227 | Keep the Fibonacci trivalent rules with a variable loop fugacity. Try a single bubble at k=5. | **DEAD.** Multiplicativity would require d²=1+d. But d>2 cos(π/5). |
+| A228 | Fold the level path at its midpoint and use the extremal integer spin. Test k=5 with labels 0,2,1 in walk order. | **KNOWN.** The graph is a length-two path with an end loop. The 1D projector and the two distinct dimensions are in [Blakeney et al. §2.4.1](refs/r12_2510.19902.pdf). The general truncated tensor rule gives a primitive graph. |
+| A229 | Replace the vacuum polynomial by a linear function of the essential strand. Test a three-label hole. | **DEAD.** Three distinct characters occur on the regular module. A nonzero linear polynomial cannot kill the two unwanted ones. |
+| A230 | Keep a two-color parity readout in the center. Test the fixed left height 1 at k=5. | **DEAD.** Through the neighbors 1 and 2 there are four orthogonal continuations to the right. Even a quantum message with perfect local recovery needs four states. |
+| A231 | Reuse one nonempty slot per cut height with a ququart limit. Test the same height. | **DEAD.** The four reverse paths (0,2,1),(1,2,1),(1,1,1),(2,1,1) leave no blank. This counting argument concerns slots only. |
+| A232 | Reduce edge support by copying the same cut into the two slot indices with four marks and no center. Test a single center change at k=5. | **DEAD** for the duplicated-slot update. More precisely fix shorts and the two first heights at spin 1 (the walk endpoint at k=5), let the shared height be 1 or 2. Both paths occur with nonzero coefficient in the cap on marks 1,3. The two words differ on four sites. See the nonzero extremal Racah rule in §2. |
+| A233 | Use a four-color code of two-step walks, common to both ends. Test the two different walks returning to 1. | **ALIVE.** Record each step by the involution used on the folded graph, including its loop. A forward or reversed word is recovered from one end and the two bits. See §1. |
+| A234 | Let an end exchange move a single occupation between slots, keeping every microscopic matrix positive. Test the three-mark interval. | **ALIVE.** There is at most one intermediate spectator channel. A rank-one complement splits into positive two-coordinate differences. One center and at most two slots suffice. §§1–2. |
+| A235 | Reuse the Fibonacci upper weight d⁻² when an essential loop closes in a nonvacuum character. | **DEAD.** At k=5 the second absolute character is 2 cos(2π/7)>1. Its weight divided by d exceeds 1/d, hence also 1/d². |
+| A236 | Select the filled hole using only alternating pairings and positive words at all odd levels. Test the compression of 27 letters. | **ALIVE.** Squaring the essential loop separates d from every other character after folding. Permuting each group of nine gives (9!)³ copies of a strict contraction off the filled reference. §4. |
+| A237 | Control all guard sectors by deleting contacts and testing one missing interval. | **ALIVE.** In a filled closure insertion costs at most a factor d². On a broken ring the remaining words reduce on a path. The loss per deleted interval is at most 1−d⁻². §5. |
+| A238 | Combine A233–234 and A236–237 on one periodic honeycomb. Test k=5,7. | **ALIVE, R0 for the vacuum and gap, with the five-level allowance.** The odd family, terms, full-sector proof and circuit are in §§1–6. The centers have ranks 9 and 16. |
+| A239 | Keep the *whole* end projector instead of splitting A234. Test the moving g in both kinds of edge exchange. | **ALIVE.** Either h or b is fixed and adjacent to g. Its neighbor set contains at most two slots. A single projector on that set and the center works even for a coherent superposition. This is the actual implementation of A238. |
+| A240 | Compress the whole six-step edge into ququarts by an entangled code. Test the total corner sum on the four g=1 paths and the two g=0 paths, including forbidden branches. | **ALIVE as a sharp obstruction.** Three-site terms would induce a one-site SU(4) action with different central signs on those two sectors. This is impossible on sites of dimension ≤4. The five-level realization attains the bound. §8, [minors](results/r12_lie.json), [independent check](results/r12_obstruction.log). |
+| A241 | Vary an entire legal end or vertex contact, with all other face energies fixed. Test a neighboring TL projection, then the two-step cut graph. | **ALIVE.** A double commutator argument recovers individual tests. Stripping unwanted marks and merging adjacent cuts leaves exactly End(Y⊗Y), of dimension two. §7, [bridge checks](results/r12_hole.log). |
+| A242 | Vary every exchange strength independently, retaining one strength per interval. Test the norm shift of a single face. | **ALIVE.** For variations ≤η below δ/36 in §7, the gap is at least (δ−36η)J. General finite-range errors have a qualitative stability theorem, with a possibly split ground band. |
+| A243 | Replace the tiny all-level word bound by testing the annular action with zero essential weight. Test the entire interval 1/2≤1/d≤522/1000. | **ALIVE.** The contribution of words with no essential closure has at most half the filled weight after 1600 letters in the true Perron norm. Thus Δ/J≥3(1−cos(2θ)/cos θ)/800 for all odd k≥9. §4 (10a), [44-bin witness](results/r12_uniform.json), [reader](results/r12_bound.log). |

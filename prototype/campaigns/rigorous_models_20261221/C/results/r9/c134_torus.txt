@@ -1,0 +1,6 @@
+order, raw states, invariant states 3 51 35 S4 and (TS)^3 ok
+exact invariant isometry, diagonal twists, symmetric S, total D 24
+matches every labelled S and twist entry 1225 35
+order, raw states, invariant states 6 132 49 S4 and (TS)^3 ok
+exact invariant isometry, diagonal twists, symmetric S, total D 48
+matches every labelled S and twist entry 2401 49

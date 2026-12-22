@@ -1,0 +1,9 @@
+# 27 records
+# 12 records
+# 5 records
+# 4 records
+# 48 records
+# 5 records
+{"script": ["scripts/r9_matching.py"], "wall_seconds": 18.504149792017415, "self_peak_rss_bytes": 38158336, "child_peak_rss_bytes": 0, "platform": "darwin"}
+       18.52 real         0.08 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,27 @@
+1 group order 2 category FPdim 4 rank 4
+2 group order 8 category FPdim 64 rank 22
+3 group order 48 category FPdim 2304 rank 84
+4 group order 384 category FPdim 147456 rank 325
+5 group order 3840 category FPdim 14745600 rank 1096
+6 group order 46080 category FPdim 2123366400 rank 3632
+7 group order 645120 category FPdim 416179814400 rank 11184
+8 group order 10321920 category FPdim 106542032486400 rank 33610
+9 group order 185794560 category FPdim 34519618525593600 rank 96532
+10 group order 3715891200 category FPdim 13807847410237440000 rank 270720
+11 group order 81749606400 category FPdim 6682998146554920960000 rank 735472
+12 group order 1961990553600 category FPdim 3849406932415634472960000 rank 1956174
+B 2 class size and k(centralizer) [(2, 4), (2, 4), (1, 5), (2, 4), (1, 5)]
+max pure flux N among trivial charges (1, (1, 2), (1, 2), (1, 2))
+B 3 class size and k(centralizer) [(6, 8), (6, 8), (8, 6), (8, 6), (6, 8), (6, 8), (1, 10), (3, 10), (3, 10), (1, 10)]
+max pure flux N among trivial charges (2, (-3, -1, 2), (-3, -1, 2), (-3, -1, 2))
+B3 orientation-preserving action on body diagonals has order 24.
+B 4 class size and k(centralizer) [(12, 14), (24, 16), (48, 8), (48, 8), (12, 14), (12, 20), (12, 20), (32, 12), (32, 12), (24, 16), (24, 16), (32, 12), (32, 12), (12, 20), (12, 20), (1, 20), (4, 20), (6, 25), (4, 20), (1, 20)]
+max pure flux N among trivial charges (4, (-4, -1, 3, 2), (-4, -3, -1, 2), (-4, -3, -1, 2))
+electric multiplicity in B 6 at least 2
+electric multiplicity in B 10 at least 3
+electric multiplicity in B 15 at least 4
+simultaneous pairs 1 possible (site dimension, + multiplicity) [(4, 3)]
+simultaneous pairs 2 possible (site dimension, + multiplicity) []
+simultaneous pairs 3 possible (site dimension, + multiplicity) []
+simultaneous pairs 4 possible (site dimension, + multiplicity) []
+simultaneous pairs 5 possible (site dimension, + multiplicity) []

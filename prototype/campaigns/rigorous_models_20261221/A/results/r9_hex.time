@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_hex.py"], "wall_seconds": 4.236142624984495, "self_peak_rss_bytes": 15106048, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        4.25 real         4.23 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,4 @@
+arXiv:1503.05957v3 | 2015 | Quantum phase transition in the $Z_3$ Kitaev-Potts model
+arXiv:1405.1780v1 | 2014 | Generalized Kitaev Models and Slave Genons
+arXiv:2610.07156v1 | 2026 | Chiral Parafermions in Floquet $\mathbb{Z}_N$ Topological Order
+arXiv:2408.04006v1 | 2024 | Generalizations of Kitaev's honeycomb model from braided fusion categories

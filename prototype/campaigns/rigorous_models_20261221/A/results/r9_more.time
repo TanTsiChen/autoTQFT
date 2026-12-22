@@ -1,0 +1,15 @@
+# 14 records
+# 14 records
+# 14 records
+# 99 records
+# 13 records
+# 5 records
+# 1 records
+# 38 records
+# 48 records
+# 3 records
+# 14 records
+# 4 records
+{"script": ["scripts/r9_more.py"], "wall_seconds": 39.365021875011735, "self_peak_rss_bytes": 38715392, "child_peak_rss_bytes": 0, "platform": "darwin"}
+       39.38 real         0.24 user         0.11 sys
+time: sysctl kern.clockrate: Operation not permitted

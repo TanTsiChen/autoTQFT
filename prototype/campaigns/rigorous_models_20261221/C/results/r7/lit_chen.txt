@@ -1,0 +1,4 @@
+arXiv:2302.05060v3 | 2023 | Chiral spin liquid in a $\mathbb{Z}_3$ Kitaev model
+arXiv:2408.02046v1 | 2024 | Chiral spin liquid in a generalized Kitaev honeycomb model with $\mathbb{Z}_4$ 1-form symmetry
+arXiv:2502.20142v1 | 2025 | Simulating Bulk Gap in Chiral Projected Entangled-Pair States
+arXiv:1805.10532v2 | 2018 | Quantization of the thermal Hall conductivity at small Hall angles

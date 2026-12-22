@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_cartesian.py"], "wall_seconds": 17.660382625006605, "self_peak_rss_bytes": 99549184, "child_peak_rss_bytes": 0, "platform": "darwin"}
+       17.72 real        17.61 user         0.09 sys
+time: sysctl kern.clockrate: Operation not permitted

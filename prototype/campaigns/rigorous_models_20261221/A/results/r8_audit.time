@@ -1,0 +1,3 @@
+{"script": ["scripts/r8_audit.py"], "wall_seconds": 0.028505457972642034, "self_peak_rss_bytes": 21004288, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.05 real         0.03 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,7 @@
+diagonal chiralities and phases OK
+strip reflection with reversed orientation, all 16 matrix choices
+sewn chiral strip, real skew gauge, strict determinant, w = 10
+sewn chiral strip, real skew gauge, strict determinant, w = 15
+cost exceeds 11655 x 10^-9
+tilted periods, L >= 3072 sheets 2 width < 1/400000, gap >= 1/200000
+tilted periods, L >= 3072 sheets 3 width < 1/400000, gap >= 1/200000

@@ -1,0 +1,2 @@
+arXiv:1905.01275v3 | 2019 | AKLT models on decorated square lattices are gapped
+arXiv:1806.01852v2 | 2018 | Bilayer Kitaev models: Phase diagrams and novel phases

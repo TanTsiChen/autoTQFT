@@ -1,0 +1,23 @@
+arXiv:1305.1792v3 | 2013 | Reflection Positivity for Majoranas
+arXiv:1706.08455v2 | 2017 | Observation of two types of anyons in the Kitaev honeycomb magnet
+arXiv:1506.04197v2 | 2015 | Characterization of Reflection Positivity: Majoranas and Spins
+arXiv:2205.06829v1 | 2022 | Spin- and Flux-gap Renormalization in the Random Kitaev Spin Ladder
+arXiv:0809.1553v2 | 2008 | Perturbative approach to an exactly solved problem: the Kitaev honeycomb model
+arXiv:1012.5601v3 | 2010 | Reflection Positivity of N=1 Wess-Zumino model on the lattice with exact U(1)_R symmetry
+arXiv:2004.06257v4 | 2020 | Anderson-Kitaev spin liquid
+arXiv:1502.03063v2 | 2015 | Physical states and finite-size effects in Kitaev's honeycomb model: Bond disorder, spin excitations, and NMR lineshape
+arXiv:2205.07914v1 | 2022 | Sound attenuation in the hyperhoneycomb Kitaev spin liquid
+arXiv:1803.01011v4 | 2018 | Response and phase transition of a Kitaev spin liquid in a local magnetic field
+arXiv:2210.17198v2 | 2022 | Disorder effects in the Kitaev-Heisenberg model
+arXiv:2211.13178v2 | 2022 | Long-range order in the XY model on the honeycomb lattice
+arXiv:1601.01994v5 | 2016 | Majorana Positivity and the Fermion sign problem of Quantum Monte Carlo Simulations
+arXiv:1305.6270v3 | 2013 | Vortex Loops and Majoranas
+arXiv:2009.04467v1 | 2020 | Flux mobility delocalization in the Kitaev spin ladder
+arXiv:2402.15389v3 | 2024 | Quantum robustness of the toric code in a parallel field on the honeycomb and triangular lattice
+arXiv:1706.05057v2 | 2017 | Finite-temperature phase transition to a Kitaev spin liquid phase on a hyperoctagon lattice: A large-scale quantum Monte Carlo study
+arXiv:1908.05280v2 | 2019 | Non-Abelian chiral spin liquid on a simple non-Archimedean lattice
+arXiv:2510.06226v3 | 2025 | Time-reversal positivity
+arXiv:hep-lat/0108024v2 | 2001 | Exact Lattice Supersymmetry: the Two-Dimensional N=2 Wess-Zumino Model
+arXiv:1412.1578v2 | 2014 | Ground State Degeneracy of Interacting Spinless Fermions
+arXiv:1706.03756v2 | 2017 | Quantum spin liquid in the semiclassical regime
+arXiv:1910.08610v2 | 2019 | Probing quantum spin liquids in equilibrium using the inverse spin Hall effect

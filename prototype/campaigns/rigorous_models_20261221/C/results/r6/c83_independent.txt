@@ -1,0 +1,4 @@
+all dimensions, all balancing reconstructions, S^2=C, fusion eigenvalues
+neutral rank 17, triplet square, dimension-4 cubed spins [24, 96] in z144, 3 distinct H3 phase alternatives
+Deligne obstruction by channel spin [(1, 1), (2, 2), (3, 3), (4, 4), (6, 6), (8, 8), (10, 6), (11, 4), (17, 3), (22, 2), (35, 1)]
+full nonunit F coordinates required 2023108 no F supplied for this modular datum

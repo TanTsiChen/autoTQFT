@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_spin.py"], "wall_seconds": 0.11680066701956093, "self_peak_rss_bytes": 32833536, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.16 real         0.15 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

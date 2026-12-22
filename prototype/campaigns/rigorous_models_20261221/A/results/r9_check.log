@@ -1,0 +1,5 @@
+checked all 1209 physical entries against the signed sums, field traces, and both directions of each exclusion
+pairs/cell 1050 degree 92 data degrees [33, 35, 39] clock max 92
+exact PSD comparisons by gate and positive pivot count [((0, 46), 4), ((0, 47), 12), ((1, 46), 16), ((2, 46), 16), ((3, 46), 16), ((4, 26), 4), ((4, 28), 4)] rates 1/256 1/64 1/16 digon endpoint 1/32
+R <= Q5. Both orders RQ and QR agree with the direct loop. Counter({'invalid': 3774, 'nonzero': 1836, 'unguarded_bad': 1161, 'valid': 322}) Counter({1: 36, 2: 15, 0: 6, 3: 6, 5: 1})
+512 strip comparisons passed with 82 entries

@@ -1,0 +1,258 @@
+id	queries	title
+1403.2402	0,27,28,41	Graph states as ground states of two-body frustration-free Hamiltonians
+1112.0762	0,16	Ground-State Spaces of Frustration-Free Hamiltonians
+0908.4219	0,2,33,35	Fast Universal Quantum Computation with Railroad-switch Local Hamiltonians
+1508.07338	1	A linear time algorithm for quantum 2-SAT
+1603.06985	1	A Quantum Version of Schöning's Algorithm Applied to Quantum 2-SAT
+2009.02600	1	Quantum algorithm of a set of quantum 2-sat problem
+quant-ph/0602108	1	Efficient algorithm for a quantum analogue of 2-SAT
+2401.02368	1,13,19,25,38	Quantum 2-SAT on low dimensional systems is $\mathsf{QMA}_1$-complete: Direct embeddings and black-box simulation
+2506.07244	1,13,19,25,37,38,41	Quantum SAT Problems with Finite Sets of Projectors are Complete for a Plethora of Classes
+1502.04700	1	Classical-Quantum Mixing in the Random 2-Satisfiability Problem
+1906.09515	3	Dynamics and correlations in Motzkin and Fredkin spin chains
+1904.05205	3	Long-distance entanglement in Motzkin and Fredkin spin chains
+2509.04838	3	Absence of local conserved charges of the Fredkin spin chain and its truncated versions
+1609.09160	3	The gap of Fredkin quantum spin chain is polynomially small
+1811.11974	3	Holographic rainbow networks for colorful Motzkin and Fredkin spin chains
+1805.00532	3	Deforming the Fredkin spin chain away from its frustration-free point
+1701.00346	3	Finite-size Gap, Magnetization, and Entanglement of Deformed Fredkin Spin Chain
+2611.41818	3	Quantum Circuits for Exact Preparation of Colored Motzkin and Fredkin States
+1611.03147	3	The gap of the area-weighted Motzkin spin chain is exponentially small
+1611.04983	3	Deformed Fredkin Spin Chain with Extensive Entanglement
+2603.23422	3	Quantum simulation of Motzkin spin chain with Rydberg atoms
+2407.11110	3	Subdiffusive transport in the Fredkin dynamical universality class
+2011.07110	3	Slow dynamics of the Fredkin spin chain
+1605.03842	3	Fredkin Spin Chain
+1804.00978	3	Quantum Phase Transitions and Localization in Semigroup Fredkin Spin Chain
+2507.14656	3,41	Exact critical exponents of the Motzkin and Fredkin Chains
+2210.03038	3,41	Coupled Fredkin and Motzkin chains from quantum six- and nineteen-vertex models
+2612.00796	3	Integrability landscape of Motzkin spin chains
+1701.05878	3	Haldane Topological Orders in Motzkin Spin Chains
+2102.06111	3	Hilbert Space Fragmentation and Exact Scars of Generalized Fredkin Spin Chains
+2403.03986	3	Non-thermal eigenstates and slow relaxation in quantum Fredkin spin chains
+1602.07761	3,18	Entanglement and correlation functions of the quantum Motzkin spin-chain
+1710.10426	3	Area Law Violations and Quantum Phase Transitions in Modified Motzkin Walk Spin Chains
+2202.06989	3	Slow dynamics and large deviations in classical stochastic Fredkin chains
+2408.16070	3	Symmetries, correlation functions, and entanglement of general quantum Motzkin spin-chains
+2507.18291	3	Symmetries of the periodic Fredkin chain
+2506.02103	3	Entanglement of Disconnected Subsystems in Motzkin Chains induced by Spiral Hamiltonian-path Embeddings
+1702.03581	3	Entropy, gap and a multi-parameter deformation of the Fredkin spin chain
+2612.18751	3	MacMahon necklaces meet Motzkin spin chains
+2207.07876	3	Anomalous universal adiabatic dynamics: The case of the Fredkin model
+2504.00835	3	Periodic Motzkin chain: Ground states and symmetries
+1809.00709	3	Non-Interacting Motzkin Chain - Periodic Boundary Conditions
+2607.22522	3	Exact Neural-Network Representations of the Motzkin States
+1806.09626	3	Exact holographic tensor networks for the Motzkin spin chain
+1706.00197	3	Integrability properties of Motzkin polynomials
+2309.04527	3	Deformed Fredkin model for the $ν{=}5/2$ Moore-Read state on thin cylinders
+2501.17368	3	Singularity and universality from von Neumann to Rényi entanglement entropy and disorder operator in Motzkin chains
+2609.09545	3	Sub-extensive non-stabilizerness in the Dyck-Fredkin spin chain
+2107.13612	3,29,32	Anomalous hydrodynamics in a class of scarred frustration-free Hamiltonians
+1606.07795	3	Quantum phase transition from bounded to extensive entanglement entropy in a frustration-free spin chain
+2510.24845	3	Frustration-Free Control and Absorbing-State Transport in Entangled State Preparation
+2603.10119	3,41	Digital dissipative state preparation for frustration-free gapless quantum systems
+1010.2480	4,16	Complete Characterization of the Ground Space Structure of Two-Body Frustration-Free Hamiltonians for Qubits
+0811.0911	5,6,12,21	Interacting Anyonic Fermions in a Two-Body Color Code Model
+2112.11394	5,6,8	Pauli stabilizer models of twisted quantum doubles
+0906.4127	6,21	Topological Color Codes and Two-Body Quantum Lattice Hamiltonians
+1311.2555	7	Hamiltonian gadgets with reduced resource requirements
+0802.1874	7	Perturbative Gadgets at Arbitrary Orders
+1709.02705	7	Efficient optimization of perturbative gadgets
+1408.5881	7	Perturbative gadgets without strong interactions
+1209.5289	7	Effective quantum memory Hamiltonian from local two-body interactions
+1011.1942	7	Toric codes and quantum doubles from two-body Hamiltonians
+1107.2697	7,21,23,36	Non-perturbative gadget for topological quantum codes
+2506.05323	7,23	Non-Perturbative Topological Gadgets for Many-Body Coupling
+2112.12757	8,22	Mapping between Morita equivalent string-net states with a constant depth quantum circuit
+0806.4583	8	Exact entanglement renormalization for string-net models
+1206.6048	8,9	Quantum Circuits for Measuring Levin-Wen Operators
+2405.17379	8	Classifying 2D topological phases: mapping ground states to string-nets
+1908.07545	8	Isometric Tensor Network representation of string-net liquids
+2110.02020	8,24	Methods for simulating string-net states and anyons on a digital quantum computer
+2407.21761	8,9,24	Minimal Quantum Circuits for Simulating Fibonacci Anyons
+2012.04610	8,9,24	Quantum error correction thresholds for the universal Fibonacci Turaev-Viro code
+2404.00091	8,9,24	Non-Abelian braiding of Fibonacci anyons with a superconducting processor
+2506.21643	9	Consistent Simulation of Fibonacci Anyon Braiding within a Qubit Quasicrystal Inflation Code
+2311.17645	9	Optimized Topological Quantum Compilation of Three-Qubit Controlled Gates in the Fibonacci Anyon Model: A Controlled-Injection Approach
+2008.03542	9	Compiling single-qubit braiding gate for Fibonacci anyons topological quantum computation
+2404.01778	9	Braiding Fibonacci anyons
+2210.12145	9	Experimental realization of a topologically protected Hadamard gate via braiding Fibonacci anyons
+2008.10790	9	Fibonacci anyons versus Majorana fermions
+2404.01779	9	Diagonal Coset Approach to Topological Quantum Computation with Fibonacci Anyons
+1802.01011	9	Realizing an exact entangling gate using Fibonacci anyons
+2501.01746	9	Genetic algorithm enhanced Solovay-Kitaev algorithm for quantum compiling of Fibonacci anyons
+2610.37552	9	Meet-in-the-Middle Compilation of the $[\mathrm{CNOT}]$ Class with Fibonacci Anyons
+2204.09684	9,41	Partons as unique ground states of quantum Hall parent Hamiltonians: The case of Fibonacci anyons
+2612.27921	9	Chiral three-state Potts topological order in a honeycomb qutrit model
+1502.05391	9	Non-Abelian phases in two-component $ν=2/3$ fractional quantum Hall states: Emergence of Fibonacci anyons
+2603.14722	9	Non-Abelian fractional Chern insulators from an exactly solvable two-body model
+2512.18642	10	A Hidden Quantum Markov model framework for Entanglement and Topological Order in the AKLT Chain
+2605.09605	10	Cocycle Actions on Hidden Quantum Markov Models: Symmetry Protection and Topological Order
+2611.40020	10	AKLT Entanglement via Quantum Filtering
+2103.08360	11,16,36	Quantum marginals, faces, and coatoms
+2306.14428	14	On Linear spaces of of matrices bounded rank
+2310.07025	14	Fano schemes of symmetric matrices of bounded rank
+2609.29177	14	Duality for matrix space questions
+2212.11193	14	Maximal Generalized Rank in Graphical Matrix Spaces
+2206.04815	14	Connections between graphs and matrix spaces
+1004.0298	14	The classification of large spaces of matrices with bounded rank
+0911.1810	14	On the dimension of some real, bounded rank, matrix spaces
+2609.27928	14	Equality cases for matrix spaces with bounded-rank commutators
+1211.5118	15	From primitive spaces of bounded rank matrices to a generalized Gerstenhaber theorem
+1405.1575	15	Primitive spaces of matrices with upper rank two over the field with two elements
+2612.01250	15	Exceptional units in cubic fields and fields of unit rank two
+1907.10444	15	Constant Delay Traversal of Grammar-Compressed Graphs with Bounded Rank
+2504.06092	16	Greedy Emulators for Nuclear Two-Body Scattering
+1807.06027	16	Device-independent witnesses of entanglement depth from two-body correlators
+1310.1110	16	Role of correlations in the two-body-marginal problem
+2204.04699	17	On the Cleaning Lemma of Quantum Coding Theory
+2612.30469	17	Accelerated quantum Zeno dragging for ground state preparation of frustration-free Hamiltonians
+quant-ph/9910122	18	Rank Two Bipartite Bound Entangled States Do Not Exist
+2612.20269	19,25,37,38	Lie Algebra Cohomology and the Quantum Satisfiability Problem
+1804.07055	19,25,37,38,40	Quantum Lovász Local Lemma: Shearer's Bound is Tight
+2511.11404	20	Hamiltonian simulation with explicit formulas for Digital-Analog Quantum Computing
+2209.09054	21	Lacing topological orders in two dimensions: exactly solvable models for Kitaev's sixteen-fold way
+2005.07234	21	Phase diagram and topological order in the modulated $XYZ$ chain with magnetic fields
+2511.04414	21	Quantum doubles in symmetric blockade structures
+2103.16625	21	Z2 topological order and first-order quantum phase transitions in systems with combinatorial gauge symmetry
+2512.20912	21	Competing magnetic and topological orders in the spin-1 Kitaev-Heisenberg chain with single-ion anisotropy
+2004.07045	22	Generalized string-nets for unitary fusion categories without tetrahedral symmetry
+1907.12532	22	String-net models for non-spherical pivotal fusion categories
+2303.04711	22	A lattice model for condensation in Levin-Wen systems
+1412.6589	22	On Enriching the Levin-Wen model with Symmetry
+2309.05755	22	Internal Levin-Wen models
+2401.13838	22	Levin-Wen is a gauge theory: entanglement from topology
+2511.21521	22	Sector Theory of Levin-Wen Models I : Classification of Anyon Sectors
+2603.01936	22	Sector Theory of Levin-Wen Models II : Fusion and Braiding
+2312.14010	22	The Lyubashenko Modular Functor for Drinfeld Centers via Non-Semisimple String-Nets
+2503.06731	22	On the Representation Categories of Weak Hopf Algebras Arising from Levin-Wen Models
+2303.07291	22	Anyon condensation in the string-net models
+2302.01468	22	String-net models for pivotal bicategories
+1502.03433	22	Full Dyon Excitation Spectrum in Generalized Levin-Wen Models
+2201.04072	22	Extend The Levin-Wen Model To Two-dimensional Topological Orders With Gapped Boundary Junctions
+2304.00106	22	A $G$-equivariant String-Net Construction
+2408.02664	22	Noninvertible Gauge Symmetry in (2+1)d Topological Orders: A String-Net Model Realization
+2309.00343	22	Topological and nontopological degeneracies in generalized string-net models
+2112.12708	22	String-net construction of RCFT correlators
+2305.14068	22	Enriched string-net models and their excitations
+2206.13262	22	Three-dimensional TQFTs via string-nets and two-dimensional surgery
+1311.1784	22	Topological quasiparticles and the holographic bulk-edge relation in 2+1D string-net models
+2508.08245	22	Symmetry-Enriched Topological Phases and Their Gauging: A String-Net Model Realization
+2605.28794	22	Non-invertible symmetry enriched string net topological orders
+2609.28120	22	Frustration-Free Models for Topological Holography: Fusion Spin Chains as Boundary Algebras
+2601.06821	22	Associator Defects in Non-Unitary String-Nets
+2506.19969	22	Holography for bulk-boundary local topological order
+1010.1517	22	A classification of 2D fermionic and bosonic topological orders
+2406.12820	24	Realizing string-net condensation: Fibonacci anyon braiding for universal gates and sampling chromatic polynomials
+1608.06932	24	Experimental Identification of Non-Abelian Topological Orders on a Quantum Simulator
+2605.15150	24	Extensive long-range magic in non-Abelian topological orders
+1501.03512	26	Two-dimensional Valence Bond Solid (AKLT) states from $t_{2g}$ electrons
+0805.3542	26,31	Entanglement of Valence-Bond-Solid on an Arbitrary Graph
+0904.0550	26	Topologically distinct classes of valence bond solid states with their parent Hamiltonians
+1603.05185	26	Negativity in the Generalized Valence Bond Solid State
+0805.3918	26	Valence bond solid states with symplectic symmetry
+cond-mat/0508086	26	Spin and orbital valence bond solids in a one-dimensional spin-orbital system: Schwinger boson mean field theory
+0901.1498	26	Supersymmetric Valence Bond Solid States
+1103.3994	26	Entanglement and SU(n) symmetry in one-dimensional valence bond solid states
+0908.2345	26,31	Entanglement in Valence-Bond-Solid States
+1105.3529	26	Hidden Order and Dynamics in Supersymmetric Valence Bond Solid States -- Super-Matrix Product State Formalism
+1004.3624	26	Optical one-way quantum computing with a simulated valence-bond solid
+2503.04676	26	Characterizing $S=3/2$ AKLT Hamiltonian with Scanning Tunneling Spectroscopy
+cond-mat/0603401	26	Bond order wave instabilities in doped frustrated antiferromagnets: "Valence bond solids" at fractional filling
+2010.12179	26	Continuous phase transition between Neel and valence bond solid phases in a J-Q-like spin ladder system
+2207.07725	26	Preparing Valence-Bond-Solid states on noisy intermediate-scale quantum computers
+1605.08417	26	Emergence of the XY-like phase in the deformed spin-3/2 AKLT systems
+2309.12262	26	Competition between Neel, Haldane nematic, plaquette valence bond solid, and $(π,π)$ valence bond solid phases in SU(N) analogs of $S=1$ square-lattice antiferromagnets
+0804.1741	26,31	Block Spin Density Matrix of the Inhomogeneous AKLT Model
+0711.3882	26	Entanglement in an SU(n) Valence-Bond-Solid State
+1708.04756	26	Topological qubits from valence bond solids
+1311.5569	26	Signatures of spin-triplet excitations in optical conductivity of valence bond solids
+2201.02545	26	Variational Quantum Simulation of Valence-Bond Solids
+2611.20682	26	Excitonic magnetism and competing valence bond solid instabilities in $d^4$ ruthenium compounds
+cond-mat/0311085	26	Quantum Criticality and Deconfinement in Phase Transitions Between Valence Bond Solids
+2609.12856	26	Chiral Valence-Bond Solid and Chiral Triplons
+1508.06668	26	Emergent $SO(5)$ Symmetry at the Néel to Valence-Bond-Solid Transition
+quant-ph/0511150	26	Valence-Bond-Solid state entanglement in a 2-D Cayley tree
+0903.3791	26	Entanglement swapping of the valence-bond solid state with local filtering operations
+0807.3189	26	Order and Disorder in AKLT Antiferromagnets in Three Dimensions
+2411.17848	26	Singularity with and without disorder at AKLT points
+1507.04747	26	$\mathbb{Z}_2$ gauge theory for valence bond solids on the kagome lattice
+cond-mat/0304382	26	On the valence-bond solid phase of the crossed-chain quantum spin model
+2205.00653	26	The Asymmetric Valence-Bond-Solid States in Quantum Spin Chains: The Difference Between Odd and Even Spins
+1904.01043	26	The AKLT model on a hexagonal chain is gapped
+2302.11742	26	The teaching from entanglement: 2D SU(2) antiferromagnet to valence bond solid deconfined quantum critical points are not conformal
+1111.5084	26	Measurement-Based Quantum Computing with Valence-Bond-Solids
+cond-mat/0501365	26	Many-body spin Berry phases emerging from the $π$-flux state: antiferromagnetic/valence-bond-solid competition
+1308.3631	26	Spectral gaps of AKLT Hamiltonians using Tensor Network methods
+2001.10045	26	Valence-bond solids, vestigial order, and emergent SO(5) symmetry in a two-dimensional quantum magnet
+1904.00612	26	Sequential quantum phase transitions in $J_1$-$J_2$ Heisenberg chains with integer spins ($S > 1$): Quantized Berry phase and valence-bond solids
+2412.19786	26	Transmon qutrit-based simulation of spin-1 AKLT systems
+1904.01822	26	Novel families of ${\rm SU}(N)$ AKLT states with arbitrary self-conjugate edge states
+quant-ph/0605133	26	Boundary effects to the entanglement entropy and two-site entanglement of the spin-1 valence-bond solid
+2308.02811	26	Boundary effects and the stability of the low energy spectrum of the AKLT model
+1603.04362	26	Properties of the random-singlet phase: from the disordered Heisenberg chain to an amorphous valence-bond solid
+cond-mat/0411658	26	U(1) spin liquids and valence bond solids in a large-N three-dimensional Heisenberg model
+0909.2211	26,31	The valence bond solid in quasicrystals
+1409.1659	26	Z_3 symmetry-protected topological phases in the SU(3) AKLT model
+2012.01219	26	AKLT-states as ZX-diagrams: diagrammatic reasoning for quantum states
+2609.27993	26	Spectral Gap of the Hexagonal AKLT Model via Boundary-State Factorization
+2212.11872	26	A Nonvanishing Spectral Gap for AKLT Models on Generalized Decorated Graphs
+cond-mat/0702443	26	Valence bond solids for SU(n) spin chains: exact models, spinon confinement, and the Haldane gap
+2511.21453	26	Long-Range Antiferromagnetic Order in the AKLT Model on Trees and Treelike Graphs
+2311.09823	26	Spin-phonon interactions on the kagome lattice: Dirac spin liquid versus valence-bond solids
+2403.09951	26,36	SO(n) AKLT Chains as Symmetry Protected Topological Quantum Ground States
+2103.11819	26	Order, Disorder, and Transitions in Decorated AKLT States on Bethe Lattices
+2608.03861	26	Geometric-Symmetry Logical Gate and Local-Probe Selectivity in the Three-Tier AKLT Ladder
+1706.05009	26	Exact diagonalization of $\mathrm{SU}(N)$ Heisenberg and AKLT chains using the full $\mathrm{SU}(N)$ symmetry
+2605.12184	26	Local Topological Quantum Order and Spectral Gap Stability for the AKLT Models on the Hexagonal and Lieb Lattices
+1806.09624	26	Entanglement of Exact Excited States of AKLT Models: Exact Results, Many-Body Scars and the Violation of Strong ETH
+cond-mat/9803364	26	Models of impurities in valence bond spin chains and ladders
+1512.05082	26	First-order superfluid to valence bond solid phase transitions in easy-plane SU($N$) magnets for small-$N$
+2401.07026	26	Magnetic effects of non-magnetic impurities in gapped short-range resonating valence bond spin liquids
+2206.15292	26	Efficient Verification of Ground States of Frustration-Free Hamiltonians
+math-ph/0212029	27	Improved bounds on the spectral gap above frustration free ground states of quantum spin chains
+2607.12925	27,28,41	Microscopic Spin-1 Parent Hamiltonians for Emergent Valence-Bond Loop Manifolds
+1503.04035	29,41	Gapped and gapless phases of frustration-free spin-1/2 chains
+1110.0962	30	Spontaneous dimerization in the spin-1 bilinear-biquadratic Heisenberg model on a honeycomb lattice
+2111.04561	30	Bilinear-biquadratic spin-1 model in the Haldane and dimerized phases
+2508.05216	30	Quantum criticality and emergent orders in the spin-1 bilinear-biquadratic-Kitaev chain
+cond-mat/0511079	30	Probable absence of a quadrupolar spin-nematic phase in the bilinear-biquadratic spin-1 chain
+1607.07376	30	Bilinear-biquadratic spin-1 rings: an SU(2)-symmetric MPS algorithm for periodic boundary conditions
+1512.00967	30	Duality at Lattice Scale around the Takhtajan-Babujain Point in the Bilinear Biquadratic Spin-1 Chain
+1901.02107	30	Finite Size Scaling at the Topological Transition: Bilinear-Biquadratic Spin-1 Chain
+2610.19995	30	Deep Learning of Phase Transitions for Bilinear-Biquadratic Spin-1 Chains from Correlation Aspects
+2201.01434	30	Absence of a critical nematic phase in the vicinity of the $\rm {SU}(3)$ ferromagnetic point for the one-dimensional spin-1 bilinear-biquadratic model
+1011.1265	30	Quantum criticality in the SO(5) bilinear-biquadratic Heisenberg chain
+cond-mat/0607173	30	Spin nematic correlations in bilinear-biquadratic S=1 spin chains
+2011.12679	30	Symmetry protected topological phases beyond groups: The q-deformed bilinear-biquadratic spin chain
+cond-mat/9803147	30	Static and dynamic structure factors in the Haldane phase of the bilinear-biquadratic spin-1
+1406.5905	30	Simplex valence-bond crystal in the spin-1 kagome Heisenberg antiferromagnet
+1003.2007	31	Entanglement in valence-bond-solid states on symmetric graphs
+0802.3221	31	Entanglement and Density Matrix of a Block of Spins in AKLT Model
+1002.0420	35	Universal 2-local Hamiltonian Quantum Computing
+1512.06775	35	Hamiltonian quantum computer in one dimension
+1911.01354	35	Robust universal Hamiltonian quantum computing using two-body interactions
+2412.06744	35	Families of $d=2$ 2D subsystem stabilizer codes for universal Hamiltonian quantum computation with two-body interactions
+0910.2058	37,39	On product, generic and random generic quantum satisfiability
+1112.1413	37	A constructive commutative quantum Lovasz Local Lemma, and beyond
+0903.1904	37	Phase transitions and random quantum satisfiability
+2301.10699	37,42	Testing quantum satisfiability
+2404.18447	37,38,39,42	The PRODSAT phase of random quantum satisfiability
+0907.1297	37,38	Bounds on the quantum satisfiability threshold
+1310.7766	37	A Constructive Quantum Lovász Local Lemma for Commuting Projectors
+2412.19623	37,42	An unholy trinity: TFNP, polynomial systems, and the quantum satisfiability problem
+1911.11171	37	Classical vs. quantum satisfiability in linear constraint systems modulo an integer
+2409.03917	37	qSAT: Design of an Efficient Quantum Satisfiability Solver for Hardware Equivalence Checking
+1004.1696	37	Computational Complexity of Quantum Satisfiability
+1611.08571	37,40	On preparing ground states of gapped Hamiltonians: An efficient Quantum Lovász Local Lemma
+2609.36464	37	Degree Balance as a Fine-Grained Complexity Boundary for Quantum SAT
+1509.07766	37,38,40	When a local Hamiltonian must be frustration-free
+1712.09617	39	On efficiently solvable cases of Quantum k-SAT
+2406.06414	41	Quadratic dispersion relations in gapless frustration-free systems
+1506.07756	41	General fixed points of quasi-local frustration-free quantum semigroups: from invariance to stabilization
+1705.09491	41	Divide and conquer method for proving gaps of frustration free Hamiltonians
+2509.12864	41	Higher Abelian Quantum Double Models
+2611.13094	41	Frustration-free control for quantum-state preparation: an exact first-passage theory
+2505.02914	41	Sequential Generation of Two-dimensional Super-area-law States with Local Parent Hamiltonian
+2610.33221	41	Ground-state spaces of generalized stabilizer codes
+2612.30571	41	Jastrow States on Graphs: Entanglement, Parent Hamiltonians, and Criticality

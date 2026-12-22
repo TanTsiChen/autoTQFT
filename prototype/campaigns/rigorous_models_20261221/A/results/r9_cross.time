@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_cross.py"], "wall_seconds": 0.22181070898659527, "self_peak_rss_bytes": 24379392, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.24 real         0.23 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted

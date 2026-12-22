@@ -1,0 +1,21 @@
+build 0.032568749971687794 25985024
+pairs 0.05179325002245605 28082176
+check 0.23691300000064075 26787840
+pairs_check 0.03915087500354275 26804224
+gap 0.006520249997265637 14630912
+sharp 1.2815596670261584 15073280
+upper 0.002243999973870814 14336000
+cross 0.553308125003241 80134144
+termwise 0.0054673749837093055 14254080
+category 0.8985557500272989 110559232
+screen 0.00867366697639227 14139392
+reproduced results/r8_cell.json
+reproduced results/r8_pairs.json
+reproduced results/r8_gap.json
+reproduced results/r8_sharp.json
+reproduced results/r8_upper.json
+reproduced results/r8_titles.tsv
+reproduced results/r8_shortlist.tsv
+links, 20 cards, handoff, equation labels and independent decoder imports checked
+thread bytes 566148187 offline jobs before audit 11 total Python seconds 3.1167547089862637 largest RSS in bytes 110559232
+A144 and A146 checked. 1/97147 <= gap/J <= 1/25325. Rank four by the string-net theorem.

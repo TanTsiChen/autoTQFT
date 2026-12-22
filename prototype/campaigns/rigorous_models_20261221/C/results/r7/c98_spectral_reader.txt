@@ -1,0 +1,5 @@
+Schur, direct 6-node Chern polynomial and inverse bound checked
+exact flat and loaded strip determinants, skew diagonal and both cross cofactors
+Bernstein tests, gain > 122297/27500000 flat per-vacuum error <= 3/131072 gap > 1/240
+all reflected seams checked at L 12
+all reflected seams checked at L 13

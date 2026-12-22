@@ -1,0 +1,4 @@
+binary tetrahedral law, normalized 3-cocycle, central fermion and order two
+local modules, right shifts and twists, all Hom traces and exhaustion at 576
+all 3972 binary inclusions balanced, right-linear, equivariant, orthogonal and complete
+all 4500 R coefficients by equality of maps

@@ -1,0 +1,13 @@
+arXiv:1501.05305v1 | 2015 | Assembling Fibonacci Anyons From a $\mathbb{Z}_3$ Parafermion Lattice Model
+arXiv:1804.02177v1 | 2018 | Coupled Wire Model of Z4 Orbifold Quantum Hall States
+arXiv:2008.04438v2 | 2020 | Coupled wire construction of a topological phase with chiral tricritical Ising edge modes
+arXiv:1307.4403v2 | 2013 | Universal topological quantum computation from a superconductor/Abelian quantum Hall heterostructure
+arXiv:1611.07968v2 | 2016 | Non-Abelian SU(N-1)-singlet fractional quantum Hall states from coupled wires
+arXiv:1508.04160v1 | 2015 | Effective models of doped quantum ladders of non-Abelian anyons
+arXiv:1111.2617v1 | 2011 | From Luttinger liquid to non-Abelian quantum Hall states
+arXiv:2507.14280v4 | 2025 | Irrational CFTs from coupled anyon chains with non-invertible symmetries?
+arXiv:1901.09043v2 | 2019 | A non-Abelian twist to integer quantum Hall states
+arXiv:1403.3383v2 | 2014 | Fibonacci Anyons From Abelian Bilayer Quantum Hall States
+arXiv:1708.06476v1 | 2017 | Studies of braided non-Abelian anyons using anyonic tensor networks
+arXiv:1507.00344v1 | 2015 | Chern-Simons-Higgs transitions out of Topological Superconducting Phases
+arXiv:2212.14559v2 | 2022 | Partial fillings of the bosonic $E_8$ quantum Hall state

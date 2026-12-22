@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 704" width="1120" height="704" role="img">
+<title>C98 primitive cell and reflection strip</title>
+<desc>Two chiral triangle triples share a direct bond and four clock registers. The first strip ends in loads at the color-zero ports.</desc>
+<rect width="1120" height="704" fill="#f7f9fb"/>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#132e47} .s{font-size:15px} .l{font-size:21px;font-weight:600} .m{font-size:17px;font-weight:500} .t{font-size:13px;fill:#425c70}</style>
+<text x="34" y="37" class="l" text-anchor="start">C98    One primitive cell</text>
+<text x="1086" y="37" class="m" text-anchor="end">18 four-level sites    +    6 three-level sites</text>
+<rect x="96" y="62" width="933" height="250" fill="#ffffff" stroke="#9cb5c4" rx="16" stroke-width="1.5" stroke-dasharray="7 5"/>
+<path d="M30 139 L207 139" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M207 139 L387 185" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M657 185 L826 139" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M826 139 L1090 139" stroke="#668298" stroke-width="2" fill="none"/>
+<text x="43" y="120" class="t" text-anchor="middle">in 1</text>
+<text x="1079" y="120" class="t" text-anchor="middle">out 1</text>
+<rect x="147" y="110" width="120" height="57" fill="#e2f2ef" stroke="#6fada5" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="207" y="133" class="m" text-anchor="middle">B1 port</text>
+<text x="207" y="154" class="s" text-anchor="middle">4    4    3</text>
+<rect x="766" y="110" width="120" height="57" fill="#e2f2ef" stroke="#6fada5" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="826" y="133" class="m" text-anchor="middle">A1 port</text>
+<text x="826" y="154" class="s" text-anchor="middle">4    4    3</text>
+<rect x="929" y="116" width="72" height="47" fill="#fff0dc" stroke="#dbac65" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="965" y="145" class="s" text-anchor="middle">g1   3</text>
+<path d="M30 235 L207 235" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M207 235 L387 185" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M657 185 L826 235" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M826 235 L1090 235" stroke="#668298" stroke-width="2" fill="none"/>
+<text x="43" y="216" class="t" text-anchor="middle">in 2</text>
+<text x="1079" y="216" class="t" text-anchor="middle">out 2</text>
+<rect x="147" y="206" width="120" height="57" fill="#e2f2ef" stroke="#6fada5" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="207" y="229" class="m" text-anchor="middle">B2 port</text>
+<text x="207" y="250" class="s" text-anchor="middle">4    4    3</text>
+<rect x="766" y="206" width="120" height="57" fill="#e2f2ef" stroke="#6fada5" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="826" y="229" class="m" text-anchor="middle">A2 port</text>
+<text x="826" y="250" class="s" text-anchor="middle">4    4    3</text>
+<rect x="929" y="212" width="72" height="47" fill="#fff0dc" stroke="#dbac65" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="965" y="241" class="s" text-anchor="middle">g2   3</text>
+<path d="M435 185 L610 185" stroke="#d28827" stroke-width="5" fill="none"/>
+<text x="522" y="160" class="m" text-anchor="middle">direct</text>
+<text x="522" y="214" class="t" text-anchor="middle">color 0</text>
+<text x="390" y="94" class="m" text-anchor="middle">B triangles</text>
+<rect x="353" y="128" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="343" y="138" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="333" y="148" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M381 163 L348 219" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="381" cy="163" r="5" fill="#375f96"/>
+<path d="M348 219 L414 219" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="348" cy="219" r="5" fill="#375f96"/>
+<path d="M414 219 L381 163" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="414" cy="219" r="5" fill="#375f96"/>
+<text x="380" y="204" class="m" text-anchor="middle">4</text>
+<text x="390" y="262" class="t" text-anchor="middle">three sheets</text>
+<text x="667" y="94" class="m" text-anchor="middle">A triangles</text>
+<rect x="630" y="128" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="620" y="138" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="610" y="148" width="96" height="91" fill="#e5ecf9" stroke="#577caa" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M658 163 L625 219" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="658" cy="163" r="5" fill="#375f96"/>
+<path d="M625 219 L691 219" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="625" cy="219" r="5" fill="#375f96"/>
+<path d="M691 219 L658 163" stroke="#375f96" stroke-width="2" fill="none"/>
+<circle cx="691" cy="219" r="5" fill="#375f96"/>
+<text x="657" y="204" class="m" text-anchor="middle">4</text>
+<text x="667" y="262" class="t" text-anchor="middle">three sheets</text>
+<text x="560" y="295" class="s" text-anchor="middle">The two outgoing trits belong to this cell. Incoming trits belong to the neighboring cells.</text>
+<text x="34" y="352" class="l" text-anchor="start">Clock motion</text>
+<text x="1086" y="352" class="s" text-anchor="end">Each group uses one register with a vacancy. The last hop returns to zero.</text>
+<rect x="34" y="373" width="250" height="81" fill="#fff" stroke="#c5d3df" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="76" cy="395" r="6" fill="#577caa"/>
+<text x="76" y="418" class="s" text-anchor="middle">0</text>
+<text x="76" y="440" class="t" text-anchor="middle">swap A12</text>
+<path d="M82 395 L152 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="158" cy="395" r="6" fill="#577caa"/>
+<text x="158" y="418" class="s" text-anchor="middle">1</text>
+<text x="158" y="440" class="t" text-anchor="middle">swap B12</text>
+<path d="M164 395 L234 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="240" cy="395" r="6" fill="#577caa"/>
+<text x="240" y="418" class="s" text-anchor="middle">2</text>
+<text x="240" y="440" class="t" text-anchor="middle">hop</text>
+<path d="M284 412 L301 412" stroke="#668298" stroke-width="2" fill="none"/>
+<rect x="301" y="373" width="250" height="81" fill="#fff" stroke="#c5d3df" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="343" cy="395" r="6" fill="#577caa"/>
+<text x="343" y="418" class="s" text-anchor="middle">3</text>
+<text x="343" y="440" class="t" text-anchor="middle">swap A01</text>
+<path d="M349 395 L419 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="425" cy="395" r="6" fill="#577caa"/>
+<text x="425" y="418" class="s" text-anchor="middle">4</text>
+<text x="425" y="440" class="t" text-anchor="middle">swap B01</text>
+<path d="M431 395 L501 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="507" cy="395" r="6" fill="#577caa"/>
+<text x="507" y="418" class="s" text-anchor="middle">5</text>
+<text x="507" y="440" class="t" text-anchor="middle">hop</text>
+<path d="M551 412 L568 412" stroke="#668298" stroke-width="2" fill="none"/>
+<rect x="568" y="373" width="250" height="81" fill="#fff" stroke="#c5d3df" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="610" cy="395" r="6" fill="#197a73"/>
+<text x="610" y="418" class="s" text-anchor="middle">6</text>
+<text x="610" y="440" class="t" text-anchor="middle">turn A1</text>
+<path d="M616 395 L686 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="692" cy="395" r="6" fill="#197a73"/>
+<text x="692" y="418" class="s" text-anchor="middle">7</text>
+<text x="692" y="440" class="t" text-anchor="middle">turn A2</text>
+<path d="M698 395 L768 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="774" cy="395" r="6" fill="#197a73"/>
+<text x="774" y="418" class="s" text-anchor="middle">8</text>
+<text x="774" y="440" class="t" text-anchor="middle">hop</text>
+<path d="M818 412 L835 412" stroke="#668298" stroke-width="2" fill="none"/>
+<rect x="835" y="373" width="250" height="81" fill="#fff" stroke="#c5d3df" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="877" cy="395" r="6" fill="#197a73"/>
+<text x="877" y="418" class="s" text-anchor="middle">9</text>
+<text x="877" y="440" class="t" text-anchor="middle">turn B1</text>
+<path d="M883 395 L953 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="959" cy="395" r="6" fill="#197a73"/>
+<text x="959" y="418" class="s" text-anchor="middle">10</text>
+<text x="959" y="440" class="t" text-anchor="middle">turn B2</text>
+<path d="M965 395 L1035 395" stroke="#668298" stroke-width="2" fill="none"/>
+<circle cx="1041" cy="395" r="6" fill="#197a73"/>
+<text x="1041" y="418" class="s" text-anchor="middle">11</text>
+<text x="1041" y="440" class="t" text-anchor="middle">hop</text>
+<text x="34" y="497" class="l" text-anchor="start">One reflection strip</text>
+<text x="1086" y="497" class="s" text-anchor="end">Auxiliary Majorana graph after path elimination</text>
+<rect x="34" y="517" width="1052" height="164" fill="#fff" stroke="#c5d3df" rx="10" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M102 548 L102 575" stroke="#cd8224" stroke-width="4" fill="none"/>
+<path d="M102 575 L162 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M162 620 L162 647" stroke="#cd8224" stroke-width="4" fill="none"/>
+<circle cx="102" cy="575" r="9" fill="#197a73"/>
+<circle cx="162" cy="620" r="9" fill="#197a73"/>
+<rect x="95" y="542" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="155" y="641" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M222 548 L222 575" stroke="#cd8224" stroke-width="4" fill="none"/>
+<path d="M222 575 L282 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M222 575 L162 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M282 620 L282 647" stroke="#cd8224" stroke-width="4" fill="none"/>
+<circle cx="222" cy="575" r="9" fill="#197a73"/>
+<circle cx="282" cy="620" r="9" fill="#197a73"/>
+<rect x="215" y="542" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="275" y="641" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M342 548 L342 575" stroke="#cd8224" stroke-width="4" fill="none"/>
+<path d="M342 575 L402 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M342 575 L282 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M402 620 L402 647" stroke="#cd8224" stroke-width="4" fill="none"/>
+<circle cx="342" cy="575" r="9" fill="#197a73"/>
+<circle cx="402" cy="620" r="9" fill="#197a73"/>
+<rect x="335" y="542" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="395" y="641" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M462 548 L462 575" stroke="#cd8224" stroke-width="4" fill="none"/>
+<path d="M462 575 L522 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M462 575 L402 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M522 620 L522 647" stroke="#cd8224" stroke-width="4" fill="none"/>
+<circle cx="462" cy="575" r="9" fill="#197a73"/>
+<circle cx="522" cy="620" r="9" fill="#197a73"/>
+<rect x="455" y="542" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="515" y="641" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M582 548 L582 575" stroke="#cd8224" stroke-width="4" fill="none"/>
+<path d="M582 575 L642 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M582 575 L522 620" stroke="#668298" stroke-width="2" fill="none"/>
+<path d="M642 620 L642 647" stroke="#cd8224" stroke-width="4" fill="none"/>
+<circle cx="582" cy="575" r="9" fill="#197a73"/>
+<circle cx="642" cy="620" r="9" fill="#197a73"/>
+<rect x="575" y="542" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="635" y="641" width="14" height="12" fill="#f8ce8a" stroke="#cd8224" rx="3" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="725" y="552" class="m" text-anchor="start">Near unit load at the cut</text>
+<text x="725" y="594" class="s" text-anchor="start">The two sloping paths give</text>
+<text x="725" y="615" class="s" text-anchor="start">neighboring boundary transport.</text>
+<text x="725" y="652" class="m" text-anchor="start">Far unit load for comparison</text>
+</svg>

@@ -1,0 +1,3 @@
+{"script": ["scripts/r8_sharp.py"], "wall_seconds": 1.2815596670261584, "self_peak_rss_bytes": 15073280, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        1.30 real         1.29 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,10 @@
+arXiv:2212.07678v2 | 2022 | The operator algebra of cyclic orbifolds
+arXiv:math/0309366v3 | 2003 | Topological Sectors and a Dichotomy in Conformal Field Theory
+arXiv:2611.09016v1 | 2026 | Twisted Verlinde Formula for Finite Cyclic Orbifolds of Vertex Operator Algebras
+arXiv:1605.05561v1 | 2016 | Some applications and constructions of intertwining operators in LCFT
+arXiv:2412.00192v3 | 2024 | Rényi entropy of single-character CFTs on the torus
+arXiv:2212.14137v2 | 2022 | On irreducibility of modules of Whittaker type: twisted modules and nonabelian orbifolds
+arXiv:2202.05496v2 | 2022 | Ribbon tensor structure on the full representation categories of the singlet vertex algebras
+arXiv:2210.04678v1 | 2022 | Rigid tensor structure on big module categories for some $W$-(super)algebras in type $A$
+arXiv:2304.05414v3 | 2023 | Line Operators in $U(1|1)$ Chern-Simons Theory
+arXiv:2112.08725v1 | 2021 | Whittaker modules for $\widehat{\mathfrak gl}$ and $\mathcal W_{1+ \infty}$-modules which are not tensor products

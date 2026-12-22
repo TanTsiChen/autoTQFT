@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_hex_check.py"], "wall_seconds": 3.095192584034521, "self_peak_rss_bytes": 223559680, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        3.12 real         3.06 user         0.05 sys
+time: sysctl kern.clockrate: Operation not permitted

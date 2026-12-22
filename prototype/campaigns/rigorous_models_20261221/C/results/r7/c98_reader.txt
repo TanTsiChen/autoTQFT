@@ -1,0 +1,9 @@
+binary tetrahedral law, normalized 3-cocycle, central fermion and order two
+local modules, right shifts and twists, all Hom traces and exhaustion at 576
+all 3972 binary inclusions balanced, right-linear, equivariant, orthogonal and complete
+all 4500 R coefficients by equality of maps
+checked first label through 0 consumed 4500 distinct field elements 9411
+checked first label through 10 consumed 184328 distinct field elements 9576
+checked first label through 20 consumed 914168 distinct field elements 13492
+checked first label through 30 consumed 1645436 distinct field elements 14293
+PROVED by independent module reader. F blocks, full F, nonunit F, alphabet 198019 2036504 2023108 2048

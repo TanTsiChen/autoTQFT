@@ -1,0 +1,6 @@
+98 flat signed pairs,admitted,raw,orbits 192 123 51 35
+all basis matrix elements verified, neutral rank 17 projective spectral H3 tests 3
+113 flat signed pairs,admitted,raw,orbits 480 285 132 49
+all basis matrix elements verified, neutral rank 22 projective spectral H3 tests 6
+all labels self-dual in any projective modular reading
+periodic,antiperiodic and framing exponents 12 -6 18

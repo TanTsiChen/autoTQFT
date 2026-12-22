@@ -1,0 +1,4 @@
+arXiv:hep-th/0010281v4 | 2000 | Consistency of Orbifold Conformal Field Theories on K3
+arXiv:2203.05500v1 | 2022 | Modular quasi-Hopf algebras and groups with one involution
+arXiv:0910.5551v1 | 2009 | Counting invariants for the ADE McKay quivers
+arXiv:2407.21313v1 | 2024 | Revisiting the Classical McKay Correspondence, Derived Equivalences and the Spectrum of Kleinian Surface Singularities: A Look Through the Mirror

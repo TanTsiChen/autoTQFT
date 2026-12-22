@@ -1,0 +1,28 @@
+{
+  "sha256": "5019e9c62269c0adaef25df18680e5a2769e1b0dfc8d226fb93c4c2ceeeaf778",
+  "split": null,
+  "outcome": "PROVED",
+  "scope": "NFR",
+  "checks": [
+    {
+      "stage": "intake",
+      "outcome": "PROVED",
+      "detail": "complete exact coordinates, bases and embeddings supplied"
+    },
+    {
+      "stage": "fusion",
+      "outcome": "PROVED",
+      "detail": "all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero"
+    },
+    {
+      "stage": "braiding",
+      "outcome": "PROVED",
+      "detail": "both hexagon equations hold in the given field"
+    }
+  ],
+  "runtime": {
+    "backend": "python",
+    "python": "3.11.14",
+    "sympy": "1.14.0"
+  }
+}

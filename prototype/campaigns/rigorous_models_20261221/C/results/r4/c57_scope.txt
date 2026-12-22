@@ -1,0 +1,8 @@
+star polynomial above t=1 and bound by 1+3 t², with s>=-3
+three-spin parity / relative factorization, traceless four-site coefficient 1
+nonsplit central extension, charge dimension 8, symmetric monodromies and odd doublet
+super signs through 1 copies
+super signs through 2 copies
+super signs through 3 copies
+super signs through 4 copies
+finite static penalty bound, generating function of (n+2)^2 checked

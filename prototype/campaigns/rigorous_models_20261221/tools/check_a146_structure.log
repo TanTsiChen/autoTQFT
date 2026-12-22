@@ -1,0 +1,5 @@
+rows 3350 single-site rows 348 clock qubits 348 data bond orientations per cell 3
+distinct pairs per translate 2705 max degree data 641 max degree clock 151
+constant per cell 3073/1024
+PASS
+        0.06 real         0.04 user         0.00 sys

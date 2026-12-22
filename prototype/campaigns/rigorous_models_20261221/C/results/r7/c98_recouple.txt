@@ -1,0 +1,14 @@
+simple roots by flux, Ising label, d², twist [((0, 0), 1, 0), ((0, 0), 1, 0), ((0, 0), 1, 0), ((0, 0), 9, 0), ((0, 1), 1, 72), ((0, 1), 1, 72), ((0, 1), 1, 72), ((0, 1), 9, 72), ((0, 2), 8, 27), ((0, 2), 8, 27), ((0, 2), 8, 27), ((1, 0), 36, 18), ((1, 0), 36, 90), ((1, 2), 18, 81), ((1, 2), 18, 81), ((1, 2), 18, 9), ((1, 2), 18, 9), ((4, 0), 16, 32), ((4, 0), 16, 80), ((4, 0), 16, 128), ((4, 1), 16, 104), ((4, 1), 16, 8), ((4, 1), 16, 56), ((4, 2), 32, 59), ((4, 2), 32, 107), ((4, 2), 32, 11), ((8, 0), 16, 32), ((8, 0), 16, 128), ((8, 0), 16, 80), ((8, 1), 16, 104), ((8, 1), 16, 56), ((8, 1), 16, 8), ((8, 2), 32, 59), ((8, 2), 32, 11), ((8, 2), 32, 107)]
+all 24 x 24 twisted actions checked
+N 3708 Counter({1: 3444, 2: 264}) ordered maps 3972 sparsity 150624
+R 4500
+results/r7/c98_modules.json 2107751
+through 0 entries 4500 alphabet 2 field cache 7674
+through 5 entries 56860 alphabet 51 field cache 8876
+through 10 entries 184328 alphabet 339 field cache 14780
+through 15 entries 624328 alphabet 906 field cache 39869
+through 20 entries 914168 alphabet 1322 field cache 59603
+through 25 entries 1361936 alphabet 1631 field cache 73179
+through 30 entries 1645436 alphabet 1916 field cache 82491
+blocks with/without units 198019 186999 entries all,nonunit,zero,alphabet 2036504 2023108 370080 2048
+results/r7/c98_f.json 66639

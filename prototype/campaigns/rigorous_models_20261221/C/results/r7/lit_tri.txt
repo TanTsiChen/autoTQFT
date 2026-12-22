@@ -1,0 +1,6 @@
+arXiv:2301.05721v3 | 2023 | Anyon condensation and confinement transition in a Kitaev spin liquid bilayer
+arXiv:2403.14284v2 | 2024 | Gauge Field Dynamics in Multilayer Kitaev Spin Liquids
+arXiv:2410.14338v1 | 2024 | Even-odd effect in multilayer Kitaev honeycomb magnets
+arXiv:1405.2950v2 | 2014 | Quantum spin models for the SU(n)_1 Wess-Zumino-Witten model
+arXiv:2509.18247v2 | 2025 | SU(4) Kondo Lattice in Semiconductor Moiré Materials
+arXiv:1602.08112v2 | 2016 | Low-temperature crystal and magnetic structure of $α$-RuCl3

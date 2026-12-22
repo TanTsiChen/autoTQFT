@@ -1,0 +1,7 @@
+arXiv:1501.05305v1 | 2015 | Assembling Fibonacci Anyons From a $\mathbb{Z}_3$ Parafermion Lattice Model
+arXiv:2404.01779v2 | 2024 | Diagonal Coset Approach to Topological Quantum Computation with Fibonacci Anyons
+arXiv:1307.8069v4 | 2013 | Superconducting analogue of the parafermion fractional quantum Hall states
+arXiv:2109.11230v2 | 2021 | Energy transport in Z3 chiral clock model
+arXiv:1904.04719v1 | 2019 | Parafermions, induced edge states and domain walls in the fractional quantum Hall effect spin transitions
+arXiv:1405.1721v2 | 2014 | $Z_3$ generalization of the Kitaev's spin-1/2 model
+arXiv:2210.16614v2 | 2022 | Topological symplectic Kondo effect

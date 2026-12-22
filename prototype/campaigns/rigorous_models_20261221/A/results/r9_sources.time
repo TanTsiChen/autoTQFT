@@ -1,0 +1,4 @@
+Syntax Warning: Invalid Font Weight
+{"script": ["scripts/r9_sources.py"], "wall_seconds": 46.17504979198566, "self_peak_rss_bytes": 42500096, "child_peak_rss_bytes": 13287424, "platform": "darwin"}
+       46.20 real         1.81 user         0.21 sys
+time: sysctl kern.clockrate: Operation not permitted

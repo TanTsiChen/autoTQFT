@@ -1,0 +1,11 @@
+arXiv:1310.5370v2 | 2013 | Topological Order and Reflection Positivity
+arXiv:2605.10693v1 | 2026 | Local topological order, Haag duality, and reflection positivity
+arXiv:2510.20662v4 | 2025 | Topological Orders from Reflection Positive Frustration-free Hamiltonians
+arXiv:1908.05280v2 | 2019 | Non-Abelian chiral spin liquid on a simple non-Archimedean lattice
+arXiv:2303.16007v3 | 2023 | Chiral-Flux-Phase-Based Topological Superconductivity in Kagome Systems with Mixed Edge Chiralities
+arXiv:2611.14658v1 | 2026 | Emergent Anyons in a Weakly Interacting Gauged Chern Insulator
+arXiv:2508.21502v3 | 2025 | Anyons in the $π$-flux phase of fermionic matter coupled to a $\mathbb{Z}_2$-gauge field
+arXiv:1110.5440v2 | 2011 | The kagome antiferromagnet: a chiral topological spin liquid ?
+arXiv:cond-mat/0012216v4 | 2000 | Large-N solutions of the Heisenberg and Hubbard-Heisenberg models on the anisotropic triangular lattice: application to Cs$_2$CuCl$_4$ and to the layered organic superconductors $κ$-(BEDT-TTF)$_2$X
+arXiv:2110.14570v1 | 2021 | Staggered Pseudo Magnetic Field in Twisted Transition Metal Dichalcogenides: Physical Origin and Experimental Consequences
+arXiv:1901.00500v3 | 2019 | A chiral twist on the high-$T_c$ phase diagram in Moiré heterostructures

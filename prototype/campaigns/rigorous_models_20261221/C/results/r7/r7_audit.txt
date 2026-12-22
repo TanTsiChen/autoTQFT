@@ -1,0 +1,7 @@
+C01 through C112, all 15 Round 7 verdicts consistent, handoff chars 2681
+all local links 372 and diagram checked
+five independent readers, no construction imports
+index-three seed bound to package verdict, labels, f stream and counts checked
+jobs 14 peak RSS bytes ('c98_recouple', 345227264, Decimal('35.54')) longest s ('c98_recouple', 345227264, Decimal('35.54'))
+lit queries, records and base IDs 34 288 240
+inventory length 44

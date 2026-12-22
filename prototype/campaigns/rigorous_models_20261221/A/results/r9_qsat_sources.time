@@ -1,0 +1,3 @@
+{"script": ["scripts/r9_qsat_sources.py"], "wall_seconds": 33.304701458022464, "self_peak_rss_bytes": 25673728, "child_peak_rss_bytes": 12288000, "platform": "darwin"}
+       33.33 real         1.01 user         0.42 sys
+time: sysctl kern.clockrate: Operation not permitted

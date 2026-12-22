@@ -1,0 +1,9 @@
+Syntax Warning: Mismatch between font type and embedded font file
+Syntax Warning: Invalid Font Weight
+Internal Error: xref num 219 not found but needed, try to reconstruct
+Syntax Warning: Mismatch between font type and embedded font file
+Syntax Warning: Mismatch between font type and embedded font file
+Syntax Warning: Mismatch between font type and embedded font file
+{"script": ["scripts/r8_sources.py"], "wall_seconds": 85.56410891696578, "self_peak_rss_bytes": 49037312, "child_peak_rss_bytes": 14041088, "platform": "darwin"}
+       85.58 real         2.73 user         1.08 sys
+time: sysctl kern.clockrate: Operation not permitted

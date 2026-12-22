@@ -1,0 +1,5 @@
+Syntax Warning: Mismatch between font type and embedded font file
+Syntax Warning: Mismatch between font type and embedded font file
+{"script": ["scripts/r8_other.py"], "wall_seconds": 50.85473916697083, "self_peak_rss_bytes": 33456128, "child_peak_rss_bytes": 12861440, "platform": "darwin"}
+       50.87 real         1.18 user         0.59 sys
+time: sysctl kern.clockrate: Operation not permitted

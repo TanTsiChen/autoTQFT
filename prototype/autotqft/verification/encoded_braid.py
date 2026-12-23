@@ -172,7 +172,7 @@ def _pair_sector(cat, local, t):
             'ambient_dimension':len(inclusion),'interaction':interaction}
 
 
-def verify(category, certificate, *, prime, root, progress=None):
+def verify(category, certificate, *, prime, root, progress=None, grouped_encodings=False):
     """Prove the implication from a unitary braided parent to encoded universality.
 
     No status of that parent is accepted in this input format. Admission of an
@@ -186,6 +186,7 @@ def verify(category, certificate, *, prime, root, progress=None):
             except Exception:
                 pass
     try:
+        require(type(grouped_encodings) is bool, 'grouped_encodings must be a Boolean')
         require(certificate['rule']=='paired_su3_triple_register_v1', 'unsupported encoded rule')
         cat,local = isolated_triple_factor(category,certificate)
         k,a,c = cat.k,local['a'],local['c']
@@ -238,6 +239,10 @@ def verify(category, certificate, *, prime, root, progress=None):
                       'splitting through the verified multiplicity-one paths','measurement of their distinct fusion outcomes'],
                   'unresolved_parent_premise':'an independently verified unitary braided fusion category with exactly these N/F/R coordinates',
                   'nonclaims':['global category validity from the finite coordinate window','efficient gate compilation','laboratory preparation']}
+        if grouped_encodings:
+            from autotqft.verification import grouped_braid
+            result['grouped_encodings'] = grouped_braid.check(cat, a, c)
+            result['grouped_encodings']['scope'] = 'conditional_on_the_same_unitary_braided_parent'
     except UnsupportedRule as error:
         result = {'status':'unsupported','reason':str(error),'category_universality':'unresolved'}
     except (KeyError,UndecidedArithmetic) as error:
@@ -256,10 +261,13 @@ def main(argv=None):
     parser.add_argument('input',type=Path)
     parser.add_argument('--prime',type=int,required=True)
     parser.add_argument('--root',type=int,required=True)
+    parser.add_argument('--grouped-encodings',action='store_true',
+                        help='derive conditional group encodings and exact-charge vacuum-pair protocols')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args(argv)
     data = loads_source_json(args.input.read_bytes(),label='encoded braid input')
     result = verify(data['category'],data['certificate'],prime=args.prime,root=args.root,
+        grouped_encodings=args.grouped_encodings,
         progress=lambda event: print(json.dumps(event),file=sys.stderr,flush=True)).document
     with args.output.open('x') as handle:
         json.dump(result,handle,indent=2); handle.write('\n')

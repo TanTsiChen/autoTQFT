@@ -12,10 +12,10 @@ from autotqft.backends.cyclotomic import Cyclotomic
 from autotqft.verification.braid_capability import require
 
 
-class FusionData:
+class FusionRules:
+    """Validated indices and multiplicities shared by full and local braid inputs."""
+
     def __init__(self, data):
-        data = deepcopy(data)
-        self.k = Cyclotomic(data['conductor'])
         self.labels = tuple(data['labels'])
         require(self.labels and all(type(x) in (str, int) for x in self.labels), 'opaque category labels required')
         require(len(set(self.labels)) == len(self.labels), 'duplicate category label')
@@ -30,6 +30,16 @@ class FusionData:
         for a in self.labels:
             for b in self.labels:
                 require(self.n(self.unit,a,b) == self.n(a,self.unit,b) == int(a==b), 'tensor-unit fusion rules fail')
+
+    def n(self, a, b, c):
+        return self.N.get((a,b,c), 0)
+
+
+class FusionData(FusionRules):
+    def __init__(self, data):
+        data = deepcopy(data)
+        self.k = Cyclotomic(data['conductor'])
+        super().__init__(data)
         self.fdata, self.rdata = {}, {}
         for block in data['F']:
             key = tuple(block['objects'])
@@ -45,9 +55,6 @@ class FusionData:
         # retaining every previously checked category and ambient path space.
         for name in ('f','r','paths','exchange_block','action_blocks'):
             setattr(self,name,lru_cache(maxsize=None)(getattr(self,name)))
-
-    def n(self, a, b, c):
-        return self.N.get((a,b,c), 0)
 
     def triple_bases(self, a, b, c, d):
         left = [(e,i,j) for e in self.labels for i in range(self.n(a,b,e)) for j in range(self.n(e,c,d))]

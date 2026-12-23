@@ -20,7 +20,7 @@ from autotqft.verification.braid_capability import CheckedCapability, require, v
 
 
 def verify(raw, request, certificate, *, environment=None, deadline=None, progress=None,
-           native_new_session=True):
+           native_new_session=True, grouped_encodings=False):
     """Verify original category and all premises, not a hash or prior proof flag.
 
 Set native_new_session=False inside an externally owned foreground job.
@@ -31,6 +31,7 @@ measurement-assisted gates, topology changes or microscopic implementation follo
     request, certificate = deepcopy(request), deepcopy(certificate)
     result = {'status':'unresolved','category_universality':'unresolved'}
     try:
+        require(type(grouped_encodings) is bool, 'grouped_encodings must be a Boolean')
         require(isinstance(raw,bytes),'original category bytes required')
         require(certificate.get('rule')=='braiding_only_from_complete_category','unsupported category capability rule')
         require(type(request.get('max_conductor')) is int and request['max_conductor']>0,
@@ -109,7 +110,15 @@ measurement-assisted gates, topology changes or microscopic implementation follo
         else:
             require(rule is None,'unsupported global capability rule')
             result.update(status='assessed',reason='local image results do not decide arbitrary-register universality')
-        JULIA.remaining_seconds(deadline)
+        if grouped_encodings and rule == 'fibonacci_subcategory':
+            from autotqft.verification import grouped_braid
+            from autotqft.verification.fusion_braid_paths import FusionRules
+            groups = grouped_braid.check_fibonacci(FusionRules(spec), a)
+            groups['scope'] = 'proved_for_checked_sources_under_declared_operations'
+            JULIA.remaining_seconds(deadline)
+            result['grouped_encodings'] = groups
+        else:
+            JULIA.remaining_seconds(deadline)
     except (ExactProductRequiresNative,JULIA.ExactBackendProcessConfigurationError) as error:
         result.update(status='unresolved',category_universality='unresolved',reason=str(error))
     except (ValueError,KeyError,TypeError,IndexError) as error:
@@ -124,9 +133,12 @@ def main(argv=None):
     from pathlib import Path
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('category',type=Path);p.add_argument('request',type=Path);p.add_argument('certificate',type=Path)
+    p.add_argument('--grouped-encodings',action='store_true',
+                   help='derive grouped qubit encodings after verifying a Fibonacci subcategory')
     args=p.parse_args(argv)
     answer=verify(args.category.read_bytes(),JSON.loads_source_json(args.request.read_bytes()),
-                  JSON.loads_source_json(args.certificate.read_bytes()),native_new_session=False).document
+                  JSON.loads_source_json(args.certificate.read_bytes()),native_new_session=False,
+                  grouped_encodings=args.grouped_encodings).document
     print(json.dumps(answer,indent=2))
     return 0 if answer['status'] in ('proved','assessed') else 2
 

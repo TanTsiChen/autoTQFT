@@ -538,6 +538,8 @@ prototype/autotqft/verification/fermion_encoding_test.py,claim-scoped
 prototype/autotqft/verification/fusion_braid_paths.py,live-core
 prototype/autotqft/verification/fusion_metric.py,live-core
 prototype/autotqft/verification/fusion_readout.py,live-core
+prototype/autotqft/verification/grouped_braid.py,live-core
+prototype/autotqft/verification/grouped_braid_test.py,claim-scoped
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/joint_control.py,live-core

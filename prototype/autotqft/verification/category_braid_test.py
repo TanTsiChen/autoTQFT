@@ -273,8 +273,12 @@ class CompleteInputNativeTest(unittest.TestCase):
             with self.subTest(new_session=new_session), patch.dict(os.environ,ambient,clear=True):
                 PRODUCTS._cached_native_products.cache_clear()
                 result=category_braid.verify(raw,request,certificate,environment=environment,
-                    deadline=time.monotonic()+180,native_new_session=new_session).document
+                    deadline=time.monotonic()+180,native_new_session=new_session,
+                    grouped_encodings=new_session).document
             self.assertEqual(result['status'],'proved',result)
+            self.assertEqual('grouped_encodings' in result,new_session)
+            if new_session:
+                self.assertEqual(result['grouped_encodings']['ambient']['vacuum_pairs']['checked'],1)
             self.assertEqual(result['transparency']['transparent_simple_objects'],['1'])
             self.assertEqual(result['category_universality'],'proved_for_declared_encoding_and_operations')
 

@@ -249,6 +249,130 @@ is at most epsilon^2. Compactness gives approximation by finite braids but no
 efficient compilation bound. This proves the stated arbitrary-register
 implication, not a conclusion extrapolated from sampled register sizes.
 
+## Grouped anyon encodings
+
+The optional `grouped_qutrit_v1` rule applies after the checks for the three-anyon
+encoding above. The `grouped_fibonacci_v1` rule applies after the complete
+Fibonacci subcategory check below. Both use the same verified fusion rules
+as the gate theorem. For a qutrit, $a$ is the computational charge and $c$
+is the triple total. The gate theorem gives connected control on the
+logical space with the same action for every external charge and multiplicity.
+This uniformity matters when some particles remain outside the computer.
+
+### Selected splitting channels
+
+For each simple source $r$, the unique vacuum channel identifies its dual.
+A simple object is invertible precisely when $r\otimes r^\vee$ contains only
+the vacuum. For each non-invertible $r$, follow the edges $x\to y$ of weight
+$N_{xr}^y>0$ starting at the vacuum. Breadth-first traversal enumerates every
+reachable charge. A path of length $k$ to $a$ specifies a left-associated
+fusion tree for $r^{\otimes k}\to a$. Every prefix of a shortest path is
+shortest, so summing products of edge weights over all shortest paths gives
+the full multiplicity at the first possible $k$. This search terminates
+after the last new label, with no cutoff on the tensor power.
+
+Prepare the original code and split each $a$ into $k$ copies of $r$ using
+the same normalized inclusion $j:a\to r^{\otimes k}$. The path in the result
+lists successive total charges starting with $r$. Choose vertex index zero
+at every step. Selecting that channel is an explicit operation assumption
+when there are multiple choices. Naturality gives
+
+$$
+\beta_{r^{\otimes k},r^{\otimes k}}(j_1\otimes j_2)
+= (j_2\otimes j_1)\beta_{a,a}.
+$$
+
+For $j_1=j_2=j$, each untwisted exchange of the two groups implements the
+original exchange. The hexagon identities expand this into crossings of
+constituents with the order within each group preserved. The original
+first-pair measurement becomes a joint measurement on the first two groups.
+The subobject argument also appears in
+[Naidu and Rowell, proof of Lemma 2.4](https://arxiv.org/pdf/0903.4157v4#page=3).
+
+### Vacuum pairs and collective charge measurements
+
+A second preparation uses nested vacuum pairs of $r,r^\vee$. The active
+particles have type $r$. Keep the partners outside subsequent braids.
+Measure the total charge of the active group. Store successful groups and
+retry failures with fresh pairs before computing. The number of mobile
+particles excludes the partners and failed trials.
+
+The exact-charge rule accepts a single label $b=a$ or $a^\vee$. With the
+verified fermion centralizer the rule accepts either label in
+$[b]=\{b,h\otimes b\}$. Choose the orientation requiring fewer particles
+per group, preferring $a$ on a tie, and keep it fixed across the register.
+In the ambient theory finer measurements can be grouped into these orbits.
+In the fermionic application only sources in the verified centralizer are
+used. Vacuum creation and measurements preserve total even parity including
+the partners.
+
+The dual encoding uses the reversed tree. Dualization transposes an
+endomorphism in dual bases, reverses products and sends a crossing to a
+crossing on the dual objects with reversed order. Thus the set of pure braid
+actions on the dual tree includes the transposes of the original controls.
+Transposition preserves the set of special unitary gates and sends the
+identity on external channels to the identity. The triple total is self-dual.
+
+For a qutrit, measure the first two groups in the original tree or the last two in the dual
+tree, then measure all three. Keep total $c$ (or $[c]$). For each possible
+triple of hidden labels the verifier enumerates every pair intermediate and
+both vertex multiplicities for every accepted total. It requires precisely
+three paths, each of multiplicity one, in the predicted total, and zero in
+the opposite parity. Attaching $h$ toggles the intermediate according to
+the parity of the measured pair and toggles the total according to the
+parity of all three. The three readout orbits must be disjoint. This prepares
+a known logical level without resolving a vertex index. The same pair
+measurement reads the output level.
+
+For the Fibonacci qubit take four groups with charge $a$ and vacuum total.
+Here $a$ is self-dual and $a\otimes a=1\oplus a$. The measured charge of
+the first pair fixes the charge of the second pair to be the same. Both
+paths have multiplicity one. Measure the first pair and the whole block,
+retaining vacuum total. The qubit rule uses exact charge readout.
+
+Two observations ensure that the gates work for unknown internal states.
+
+* The pure braid group has finite index. The closure of its image is closed
+  and has finite index in the full image closure, since finitely many cosets
+  still cover after taking closures. Its complement is a finite union of
+  closed cosets, so it is open and contains the identity component.
+  All continuous controls used by the register proof therefore remain
+  available. Pure braids return each inclusion in the naturality equation
+  to its position, acting identically on multiplicity spaces even when they
+  are entangled with the unused partners.
+* Move attached $h$ lines to the outside of the fusion tree. Each pure braid
+  is a product of conjugates of double exchanges. The attachment lines have
+  trivial double exchange with all accepted group totals and with one
+  another, so the action on the logical lines is unchanged. This argument
+  uses transparency inside the checked centralizer only. Individual
+  constituents of a bosonic group may lie outside it. The readout projectors
+  are transported by the same identification. Uniform control in every
+  external sector makes the partners spectators.
+
+### Success probabilities
+
+For the two-pair measurement see
+[Bonderson, Fig. 1 and Eq. (49)](https://arxiv.org/pdf/2102.05677v2#page=8).
+For $k$ nested pairs, closing the inactive lines evaluates the quantum
+trace of the charge projector divided by $d_r^k$. At the first accepted
+power, the accepted summands have total multiplicity $m$ and each has
+dimension $d_a$. The success probability is $p=m d_a/d_r^k$. Given three
+independently accepted groups, the projector for one specified level and
+the accepted triple total has one copy of dimension $d_c$ for every hidden
+assignment. Its conditional probability is $q=d_c/d_a^3$. A fresh trial
+with no stored groups succeeds for this level with probability $p^3q$.
+For the four-group qubit the corresponding expressions are $q=1/d_a^4$
+and $p^4q$.
+
+The verifier also returns rational lower bounds as numerator-denominator
+pairs. Set $(N_x)_{yz}=N_{xy}^z$ and $v=(\sum_x N_x)^2\mathbf 1$.
+The unit makes $v$ strictly positive. The positive vector of quantum
+dimensions satisfies $N_x d=d_x d$. Comparing $d$ with $v$ at the smallest
+and largest ratios $d_y/v_y$ bounds $d_x$ between the minimum and maximum
+of $(N_xv)_y/v_y$. Substitution of lower bounds in numerators and upper
+bounds in denominators proves positive success without numerical
+eigenvectors or a supplied dimension table.
+
 ## Calling the tools
 
 Use the project's Python 3.12 environment and pinned requirements. No new
@@ -384,6 +508,32 @@ worker invokes the fixed exact predicate; no executable or saved result is
 accepted from the input. The case-specific
 `export_centre_rank26.py` extracts only mathematical inputs from the retained
 research package; producer checks, timings and success flags are discarded.
+
+### Checking additional sources
+
+Use the current checkout with the extracted certificate inputs. The frozen
+source in earlier reproduction packages predates this option.
+
+```sh
+python -m autotqft.verification.centre_braid input --physics physics.json \
+  --prime 241 --root 2 --grouped-encodings --output fresh-groups.json
+```
+
+The same flag works on `encoded_braid` with its conditional statement and on
+`category_braid` after a successful `fibonacci_subcategory` proof. These two
+commands use exact charge readout. In Python use `grouped_encodings=True`.
+The original verdict retains its original scope. A local density check,
+a finite-image result or a failed gate proof gives no grouped gate claim.
+
+Inspect `grouped_encodings.ambient` and, with verified fermion data,
+`grouped_encodings.fermionic` for coverage under each operation model.
+Each row of `sources` records the generator, its dual and the outcomes of
+all positive powers. The `fixed_channel` path prepares a specific copy of
+$a$. For `vacuum_pairs`, use the zero-based `readout_index` to look up
+`vacuum_pairs.readouts`. Group positions are one-based. The mobile count
+is per logical block. Probability bounds are exact integer fractions.
+An unresolved row leaves that construction open for the indicated source.
+The rule makes no claim about a binary vacuum-test-only protocol.
 
 ## Ordinary complete category input
 

@@ -41,6 +41,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** dimensions below five have only the trivial, fundamental and contragredient irreducible constituents. The compact-factor isolation argument using these constituents is proved locally in `docs/design/exact-braid-capability.md`.
 - **Applicability:** the code first proves a compact connected SU(3) image and checks all other triple-sector dimensions, four-dimensional irreducibility and three-dimensional spectra. No higher-dimensional exclusion is inferred from these small cases.
 
+### `Naidu_Rowell_braid_subobjects@0903_4157v4`
+
+- **Source:** Deepak Naidu and Eric C. Rowell, [*A finiteness property for braided fusion categories*](https://arxiv.org/pdf/0903.4157v4#page=3).
+- **Pin:** arXiv:0903.4157v4.
+- **Locator:** Proof of Lemma 2.4, split subobjects and naturality of the braiding.
+- **Repository role:** The splitting intertwines an exchange of two groups with the exchange of their total charges.
+- **Applicability:** A braided fusion category and a specified inclusion into a tensor power. The original qutrit control theorem and the preparation checks supply the universality argument.
+
+### `Bonderson_pair_measurement@2102_05677v2`
+
+- **Source:** Parsa Bonderson, [*Measuring Topological Order*](https://arxiv.org/pdf/2102.05677v2#page=8).
+- **Pin:** arXiv:2102.05677v2.
+- **Locator:** Section III.A, Fig. 1 and Eq. (49).
+- **Repository role:** Vacuum-pair initialization and joint charge measurement probabilities.
+- **Applicability:** Ideal normalized pairs and projective charge measurement. The grouped encoding argument derives the generalization to several pairs, unresolved multiplicities and charge orbits using the quantum trace.
+
 ### `DAlessandro_compact_Lie_generation@quant_ph_0111133v1`
 
 - **Source:** Domenico D'Alessandro, [*Uniform Finite Generation of Compact Lie Groups and universal quantum gates*](https://arxiv.org/abs/quant-ph/0111133v1).

@@ -336,6 +336,12 @@ own coordinate arithmetic, without validity authority. The joined check
 discharges that register rule's global category premise. Its conclusion is universality for
 the declared encoding and operations, not a general category classifier.
 
+The optional `verification.grouped_braid` calculation derives sources for the
+qutrit and Fibonacci qubit gates under two preparation and charge readout models.
+The encoded entry uses exact charges. With a verified fermion centralizer the
+joined entry also checks unresolved local-fermion attachments. Each extension
+depends on the original gate theorem for that encoding.
+
 The ordinary complete-N/F/R entry is `verification.category_braid`, with bounded
 certificate proposals in `search.category_braid`. It invokes the maintained
 complete category predicate, then the existing positive-metric and transparency

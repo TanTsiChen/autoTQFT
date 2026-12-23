@@ -42,6 +42,13 @@ The instructions-only package revision fixes required Julia configuration;
 its extracted setup and full original parent admission pass, with all scientific
 inputs, frozen source and original results preserved byte for byte.
 
+The optional [grouped encoding checks](docs/reports/grouped-encodings-2026-12-22.md)
+cover selected splitting and vacuum-pair preparation with collective charge
+readout. The finite checks cover all 24 non-Abelian sources in the rank-26
+theory and all 14 in its fermion centralizer. The new rank-26 register
+replay remains conditional on the global parent. The complete A1 level 3
+check also verifies both sources for its Fibonacci qubit.
+
 The [other-UMTC receiving](docs/reports/braid-capability-generality-2026-11-09.md)
 adds ordinary complete-N/F/R admission, exact basis/field transport and structural
 global rules. It repairs odd-conductor spectra and matrix-valued transparency

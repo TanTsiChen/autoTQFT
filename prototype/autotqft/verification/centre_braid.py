@@ -8,11 +8,14 @@ from autotqft.verification import centre, encoded_braid
 
 
 def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
-           environment=None, progress=None, workers=1, physics=None, native_new_session=True):
+           environment=None, progress=None, workers=1, physics=None, native_new_session=True,
+           grouped_encodings=False):
     """No parent-proof token or verifier callback is accepted by this boundary."""
     window,certificate=deepcopy(window),deepcopy(certificate)
     physics=deepcopy(physics)
     try:
+        if type(grouped_encodings) is not bool:
+            raise ValueError('grouped_encodings must be a Boolean')
         if physics is not None:
             if not isinstance(physics,dict) or set(physics)!={'fermionic_structure','fermionic_encoding','readout'}:
                 raise ValueError('physics certificate requires structure, encoding and readout requests')
@@ -42,6 +45,13 @@ def verify(parent_raw, metric, data, pairs, window, certificate, *, prime, root,
                 result['nonclaims'].remove('fermionic parity or preparation model')
                 result['nonclaims'].extend(['coherent control between total fermion parities',
                     'microscopic implementation of assumed preparation and readout'])
+            if grouped_encodings:
+                from autotqft.verification import grouped_braid
+                from autotqft.verification.fusion_braid_paths import FusionData
+                groups = grouped_braid.check(FusionData(window), certificate['anyon'],
+                    certificate['code_charge'], structure=admitted.get('fermionic_structure'))
+                groups['scope'] = 'proved_for_checked_sources_under_declared_operations'
+                result['grouped_encodings'] = groups
     except (KeyError,RuntimeError) as error:
         result={'status':'unresolved','reason':str(error),'category_universality':'unresolved'}
     except (ValueError,TypeError,IndexError,ZeroDivisionError) as error:
@@ -61,6 +71,8 @@ def main(argv=None):
     parser.add_argument('--root',type=int,required=True)
     parser.add_argument('--workers',type=int,default=1)
     parser.add_argument('--physics',type=Path,help='optional exact fermion/encoding/readout requests')
+    parser.add_argument('--grouped-encodings',action='store_true',
+                        help='check grouped sources and vacuum pairs, modulo the fermion with --physics')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args(argv);base=args.directory
     def read(name):
@@ -76,6 +88,7 @@ def main(argv=None):
                   compact,pairs(),encoded['category'],encoded['certificate'],
                   prime=args.prime,root=args.root,
                   workers=args.workers,native_new_session=False,
+                  grouped_encodings=args.grouped_encodings,
                   physics=None if args.physics is None else loads_source_json(args.physics.read_bytes()),
                   progress=lambda event:print(json.dumps(event),file=sys.stderr,flush=True)).document
     with args.output.open('x') as handle:json.dump(result,handle,indent=2);handle.write('\n')

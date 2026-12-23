@@ -5633,6 +5633,13 @@ encoding. Use an explicit finite-field prime/root and a fresh output file as
 documented in the design. Missing data and unsupported criteria cannot yield a
 universality verdict.
 
+Add `--grouped-encodings` to either braid register command or the Fibonacci
+subcategory verifier to check each non-invertible source under selected
+splitting and vacuum-pair preparation.
+For charge readout modulo a local fermion use the joined command with
+`--physics`. The [grouped encoding rules](design/exact-braid-capability.md#grouped-anyon-encodings)
+describe the required operations, the per-source results and the probability bounds.
+
 For ordinary complete `spec@v3` N/F/R, the paired commands are
 `autotqft.search.category_braid` and `autotqft.verification.category_braid`.
 Both use the configured Julia exact environment. Supply a request listing

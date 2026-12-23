@@ -1,0 +1,10 @@
+B441-445 two flip matrices and inversion
+Matrix([[0, 0, 1, 0], [0, 0, 0, I], [1, 0, 0, 0], [0, I, 0, 0]])
+Matrix([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, -1, 0]])
+Matrix([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, -1]])
+canonical clock columns times sqrt(2) Matrix([[1, 0, 1, 0], [1, 0, -1, 0], [0, 1, 0, 1], [0, I, 0, -I]])
+449 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(55, 1, 8, 11, 17/27, 49/7344): 8})
+450 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(41, 4/5, 6, 8, 454/637, 1/91): 8})
+451 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(33, 4/5, 14, 26, 454/637, 1/91): 8})
+triplet (charge, return) Counter({(1, 6/5): 8, (-1, 2/3): 8})
+PASS bare selectors, off-graph costs and phase-resolved responses

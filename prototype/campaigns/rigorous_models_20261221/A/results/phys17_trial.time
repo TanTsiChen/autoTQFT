@@ -1,0 +1,3 @@
+{"script": ["scripts/phys17_gas.py"], "wall_seconds": 0.14202254102565348, "self_peak_rss_bytes": 29704192, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.16 real         0.14 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,54 @@
+{
+  "claim": "unitarizable_braided_fusion_category_with_bound_computational_coordinates",
+  "parent_NF": {
+    "checks": [
+      {
+        "stage": "intake",
+        "outcome": "PROVED",
+        "detail": "complete exact coordinates, bases and embeddings supplied"
+      },
+      {
+        "stage": "fusion",
+        "outcome": "PROVED",
+        "detail": "all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero"
+      }
+    ],
+    "runtime": {
+      "backend": "python",
+      "python": "3.11.14",
+      "sympy": "1.14.0"
+    }
+  },
+  "positive_parent_metric": {
+    "vertex_metrics": 64,
+    "associator_isometry_blocks": 512,
+    "isometry_coordinates": 512,
+    "positive_root_power": 1,
+    "claim": "compatible positive fusion-space metrics"
+  },
+  "centre_subcategory": {
+    "simple_objects": 22,
+    "half_braiding_blocks": 272,
+    "coherence_blocks": 2176,
+    "coherence_coordinates": 2560,
+    "ordered_tensor_decompositions": 484,
+    "inclusion_residuals": 4352,
+    "simple_hom_elimination_rows": 176,
+    "naturality_generators": [
+      "g1",
+      "g4"
+    ]
+  },
+  "computational_coordinate_binding": {
+    "F_blocks": 21400,
+    "R_blocks": 736,
+    "scalar_coordinates": 37088,
+    "basis_binding": "exact supplied order; no inferred gauge equivalence"
+  },
+  "unitarity": "transport along the equivalence with the unitary centre",
+  "nonclaims": [
+    "nondegeneracy or modularity",
+    "classification or novelty",
+    "Euclidean-unitary supplied bases"
+  ]
+}

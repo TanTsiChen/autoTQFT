@@ -1,0 +1,5 @@
+arXiv Atom queries 36 responses 36 rows 152 distinct 132
+failed indices []
+retrieved primary texts ['0709.2849', '1510.02108', '1812.05895', '1908.11284', '1912.07845v2', '2209.14333', '2412.13699', '2602.21886']
+downloaded pdf bytes 40427033
+targeted searches only, no inference from failures or empty results

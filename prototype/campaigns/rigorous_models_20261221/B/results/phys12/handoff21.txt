@@ -1,0 +1,28 @@
+Thread B · Round 21
+B348 DEAD on P. The one-atom S₃ link has six levels.
+B349 DEAD. A split qutrit and bit require more than four changes on a reflection star.
+B350 KNOWN. Stoquastic two-step returns have a fixed sign in that basis.
+B351 DEAD on P. Direct four-island D262 products exceed the conditional drive.
+B352 DEAD. The direct product of two three-atom drives misses the seven-atom support.
+B353 DEAD. Removing the horizontal diagonals while keeping only uniform toggles gives three toric codes.
+B354 ALIVE. Compress the three flat lattices to rhombi. A neighboring commutator reads just one flux.
+B355 DEAD. A single positive virtual denominator cannot switch the sign with the central atom.
+B356 ALIVE. A split doublet switches that sign, with a constant diagonal return.
+B357 DEAD. Reusing the same excited state with real flux amplitudes adds mixed open moves.
+B358 ALIVE. A fourth level fits both channels on one marker.
+B359 DEAD. Without exclusions adjacent arms fail the commuting square test.
+B360 DEAD. Just the first shell leaves a flux arm in conflict.
+B361 ALIVE. A displacement of the flux center lets two complete shells suffice.
+B362 DEAD. Two real excited directions cannot cancel all four mixed terms while reversing the star.
+B363 ALIVE. A quarter-cycle phase on the two diagonal drives fits both channels on a qutrit. Mixed terms cancel.
+B364 ALIVE. Dephasing forbids even a non-frustration-free two-body K=2 return in the stated marker class.
+B365 ALIVE. Horizontal and oblique drives may have unequal strengths.
+B366 ALIVE. A full repulsive Cs–Cs inverse-sixth-power tail preserves the gap. At t=h=U/18 (four levels) or U/22 (three) it exceeds U/405 or U/605 respectively.
+
+Best · B358/B361 and B363. R1, K=2, L1. One Rb ququart and one Cs ququart or qutrit per translation. Two virtual star paths exchange their energy denominators according to one level of the central atom. A real fourth level, or the imaginary quadrature of the same two transitions, generates the flux. After a local change of basis the ground space factors into a unique gas ground state and the type-III twisted Z₂³ code, braided equivalent to the untwisted double of the order-eight dihedral group.
+
+On the stretched lattice with both periods multiples of three and at least six, V=U and matched drives t=h, the full tensor product has 22 exact ground states. The gap exceeds 3t²/(4U) through t/U=1/15 for four levels or 1/18 for three. Endpoint guarantees U/300 and U/432. Proof uses exclusion during each virtual excitation, a two-copy interval bound and a positive local energy comparison. No full R0 spectrum or L2.
+
+Weakest step · Realizing the assumed single type of two-spectator blockade-conditioned Rabi drive in several local data bases, with exact marker exclusion. One line resolves two data atoms and ten blocking occupations. Only state-independent repulsive marker tails are covered. This is an engineered spin model. No derivation from a bare radial potential or finite-blockade error budget. Novelty candidate is the small-cell mechanism and spectral theorem. Analog all-group blockade doubles, CCZ gauging and two-step interference all have precedents.
+
+FLAGSHIP_PHYS11.md, MODEL.md, CARDS.md, NOVELTY.md Round 21. Replay sh scripts/p21.sh. Exact data in results/phys11. Frozen verifier PROVED the pointed input. The braided identification follows by Morita equivalence. Round 20 preserved in results/phys11/handoff20.txt.

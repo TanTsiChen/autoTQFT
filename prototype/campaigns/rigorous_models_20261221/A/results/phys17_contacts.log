@@ -1,0 +1,4 @@
+A463 two intermediate modes: exact Gram blocks 2 I, U^(-s), U^s, I for both axes, q=3,4
+A465 all 6 bare inputs, terminal Schur and resolvent, C3, forced B=sqrt(3) A
+A466 coincident labels: through = 4 I
+Physical orbital matrices Z, Z adjoint, X adjoint passed, collinearity and equality tests passed

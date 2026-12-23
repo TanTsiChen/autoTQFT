@@ -1,0 +1,3 @@
+{"script": ["scripts/phys17_independent.py"], "wall_seconds": 0.4554065829142928, "self_peak_rss_bytes": 88834048, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.49 real         0.46 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

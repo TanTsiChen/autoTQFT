@@ -1,0 +1,5 @@
+noncommuting individual pairs {(-2, 1): [('R', 'Q'), ('S', 'P')], (-1, -1): [('P', 'S'), ('Q', 'R')], (-1, 0): [('P', 'C'), ('Q', 'Q'), ('C', 'P')], (-1, 1): [('P', 'Q'), ('C', 'Q')], (0, -1): [('Q', 'P'), ('Q', 'C')], (0, 1): [('P', 'Q'), ('C', 'Q')], (1, -1): [('Q', 'P'), ('Q', 'C')], (1, 0): [('P', 'C'), ('Q', 'Q'), ('C', 'P')], (1, 1): [('R', 'Q'), ('S', 'P')], (2, -1): [('P', 'S'), ('Q', 'R')]}
+counts by distance squared Counter({1: 14, 3: 8})
+all A commute with all B. Only +/-x gives a star commutator, B at -b or -y
+direct packing gives seven essential sites {(0, (0, -1)), (0, (-1, 1)), (2, (0, -1)), (1, (-1, 0)), (2, (1, 0)), (1, (1, -1))} {(2, (0, 0)), (1, (0, 0)), (2, (1, -1)), (1, (0, -1))}
+64 local potentials give the same triangle derivative and six-CZ phase

@@ -1,0 +1,24 @@
+A,B independent True dimension 63 edges 133
+max row sum of shifted inverse < in millionths 2417360
+tilted moments, upper millionths [671756, 348946, 580568] [1226647, 1092343, 2174068]
+untilted r,h [663208, 335030] [1200000, 1040000]
+counts 5 4 continuation upper millionths [575179, 708529]
+counts 4 1 continuation upper millionths [256072, 279379]
+lambda cap 13/40 cross at cap 129878586008283826860870473444777732866048000000000/516879043177032820694933495720614290424197317255323201
+vacancy floor in millionths 623180
+ratio floor for variance test 622931
+trial price upper millionths 829
+gap upper millionths 1408
+zero source trial cost exactly 141697325340/190444633775773
+A,B independent False dimension 27 edges 43
+max row sum of shifted inverse < in millionths 2412455
+tilted moments, upper millionths [668528, 343707, 563545] [1226647, 1092343, 2174068]
+untilted r,h [660106, 330190] [1200000, 1040000]
+counts 5 4 continuation upper millionths [573485, 704076]
+counts 4 1 continuation upper millionths [254717, 275817]
+lambda cap 13/40 cross at cap 129878586008283826860870473444777732866048000000000/516879043177032820694933495720614290424197317255323201
+vacancy floor in millionths 623180
+ratio floor for variance test 622931
+trial price upper millionths 748
+gap upper millionths 1270
+zero source trial cost exactly 141697325340/190444633775773

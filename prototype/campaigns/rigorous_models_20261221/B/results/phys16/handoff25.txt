@@ -1,0 +1,30 @@
+Thread B · Round 25 · State-dependent interactions at all distances
+B419 DEAD. Three strong C transitions leave the nominal B378 vacuum.
+B420 DEAD. Two equal optical lines reading two signs favor agreement.
+B421 KNOWN. Two orientations through a common relay split a trit (C369).
+B422 DEAD. A relative phase cannot erase a cyclic trit field.
+B423 DEAD. Routing C coherently leaves A sensitive to distant signs.
+B424 DEAD. Equal circular polarizations give a real triangle product.
+B425 DEAD for scalar reduction. The Rb–Cs table has negative determinant.
+B426 DEAD. Opposite self shifts cancel but cross terms survive.
+B427 DEAD for an unrestricted obstruction. Cross shifts alone leave free bits.
+B428 DEAD for independent 2D moves. Diagonal copies see one another.
+B429 DEAD. Three orthogonal moments cancel only the central pole.
+B430 DEAD. A fourth-order dimer swap cannot move either checkerboard.
+B431 ALIVE as a bound. Finite B378 shifts order the product of the edge signs.
+B432 ALIVE as a bound. Resonant propagation selects four product words.
+B433 ALIVE as a bound. Box counts control direct orders even at magic angles.
+B434 ALIVE as a bound. A line test permits successive gapped selections.
+B435 ALIVE. On an odd torus a magic row carries an exact XX chain.
+B436 ALIVE. The wall remains isolated and gapless at every repulsive tilt.
+B437 ALIVE as a bound. A frustrated mobile relay fills that row at order two.
+
+No new R0/R1 non-Abelian bulk. B431 has full zero-source gap >J/700 at V=3J but loses the required vertex flip. B432 keeps two full dipole channels, including pair conversion, plus finite level shifts. Its starting gap exceeds 2g/5. Order two pins every trit and both signs with gap >t²/(3500g). These are specific replacements. Finite weak drive is open.
+
+Theorems 3–4 extend the scalar obstruction at any fixed order. Direct coefficients include all coplanar static vector dipoles, image sums, a class of nonfactorizable C6 tables and noncommuting exchanges on already excited pairs. Require uniform starting and terminal gaps, a visible far-field interaction for small charge changes, resolved lower labels for rank one, bounded rank and one-site error strictly below 1/2. Successive selections require minimum images, a line test and earlier gaps. Diagonal quartets with only bare drives also give rank one through K=4.
+
+Theorem 6 extends the resolved result to strong number-conserving propagation on a separate set of atoms. Each departure restores a unique vacuum. Fixed particle counts per coefficient give summable propagation bounds, even with frustrated exchange at exponent three. Hops that write new charges are open. B432 fails visibility or resolution on the data. B437 has three doublets and a second-order gap >t²/(200J) above L visible filled walls.
+
+Best new physical feature is an exact gapless interface, no category assigned. B435–436 use a pinned spin and hard-core mode per square cell. At 0<t≤J/4, −t≤μ≤t/2 the full tilted dipolar row has gap ≤2π²t/L above all ground states on odd tori. Other configurations cost ≥min(J/24,t). Even tori have an ordered gap ≥J/24. At magic tilt and μ=0 the low spectrum is free. The interacting row is unsolved in general. Weakest physical step is isolating contact shifts and a single horizontal hopping channel. Earlier stripe chains and superfluid walls are known.
+
+FLAGSHIP_PHYS15.md, MODEL.md, CARDS.md, NOVELTY.md Round 25. Replay sh scripts/p25.sh. Prior handoff in results/phys15/handoff24.txt.

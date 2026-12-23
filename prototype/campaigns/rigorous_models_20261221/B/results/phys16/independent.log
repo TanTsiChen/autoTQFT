@@ -1,0 +1,11 @@
+electric moments [Fraction(6, 125), Fraction(26, 625), Fraction(13848488, 85766121), Fraction(100796, 972405)]
+16 bare vertex returns verified by cofactors
+B 449 bare illegal 440 formal inverses 8 cover joint lines 2048
+B 449 upper bounds in millionths for the two continuation ratios by type [838791, 617626, 961675, 680683] three exact network eliminations
+vacancy independent count 6250000000000000000000000000000/9780382299666583060929631989781
+B 450 bare illegal 328 formal inverses 8 cover joint lines 2048
+B 450 upper bounds in millionths for the two continuation ratios by type [850525, 645903, 971062, 703304] three exact network eliminations
+B 451 bare illegal 264 formal inverses 8 cover joint lines 2048
+B 451 upper bounds in millionths for the two continuation ratios by type [857870, 648940, 976938, 705734] three exact network eliminations
+vacancy independent count 48828125000000000000000000000/78250842143329295699869244427
+PASS physical inverse identities, occupied matrices and finite-drive constants

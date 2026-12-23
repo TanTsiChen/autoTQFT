@@ -1,0 +1,4 @@
+getrusage self maximum RSS (Darwin bytes) 69844992
+python exit 0
+        0.26 real         0.23 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted

@@ -1,0 +1,11 @@
+seam shift (0, 1) commutator phase exponents Counter({0: 64, 2: 64})
+seam shift (1, 0) commutator phase exponents Counter({0: 128})
+seam shift (1, 1) commutator phase exponents Counter({0: 256})
+seam shift (1, -1) commutator phase exponents Counter({0: 256})
+two and three local losses 4 - 2*sqrt(2) 6 - 2*sqrt(5)
+two adjacent defects straddling seam (6, 6) middle (0, 5) negative faces [(0, 4), (0, 5)]
+two adjacent defects straddling seam (6, 8) middle (0, 7) negative faces [(0, 6), (0, 7)]
+two adjacent defects straddling seam (10, 6) middle (0, 5) negative faces [(0, 4), (0, 5)]
+binary change 32 words, link bijection 16 words with both left and right actions
+oriented face 65536 Counter({(0, 1): 8192, (3, 1): 8192, (2, 1): 8192, (1, 1): 8192, (0, -1): 8192, (1, -1): 8192, (2, -1): 8192, (3, -1): 8192})
+PASS local algebra, shared-flux witness, seam orientations and ordinary group map

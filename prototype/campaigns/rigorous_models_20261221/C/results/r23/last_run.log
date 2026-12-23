@@ -1,0 +1,147 @@
+connected local graph 18 states Counter({'w': 27, 'h': 3, 'p': 2})
+W ['000', '00r', '0c0', '0f0', 'a00', 'e00', '0cr', '0fr', 'a0r', 'ac0', 'af0', 'e0r', 'ec0', 'ef0', 'acr', 'afr', 'ecr', 'efr'] n1,n2 5 8
+alpha beta v y T optimum and gain per directed loop 13/6 47/36 [2/3, 1/2, 1/3, 1/2, 1/2] [7/6, 1/3, 7/6, 1, 1/3, 7/6, 1, 1/3] 5*w/112 + 3593/2016 + 5/(112*w) 827/864 5/112
+G ['0', 'x', 'y', 'z'] n1,n2 2 1
+alpha beta v y T optimum and gain per directed loop 1 1/2 [1/2, 1/2] [(t*w/2 + t/2)/t] w/8 + 1/4 + 1/(8*w) 0 1/8
+cost of wrong Q or G 15/112 1/2
+blocked pair folds WW WG GG 611/108 43/18 1
+per cell, common bulk H2 H4 -19/6 20587/864
+without GG 18859/864
+detunings 4, one-way collision 4, relay 2, trit 7, vertex 4
+inter-center blocker bonds 32 selector bonds 3
+C356 equal-charge numerator (1, 1, 1, 1) 1 16
+C356 equal-charge numerator (1, 1, -1, -1) 1 0
+C359 inverse Matrix([[2/3, 1/3], [1/3, 2/3]])
+degree 5 ((1, 0, 0, 1, 0, 1), 144)
+degree 6 ((0, 0, 0, 0, 2, 1), 48)
+common square scalar as a function of k (616*k**2 + 540*k - 6945)/(432*(k**2 - 15))
+getrusage peak RSS (bytes): 71401472
+        0.30 real         0.26 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+off-diagonal Weyl axes, cubic order and inversion passed
+(6, 6) frame locality, blockers, vacuum events passed with/without GG
+(6, 8) frame locality, blockers, vacuum events passed with/without GG
+(8, 10) frame locality, blockers, vacuum events passed with/without GG
+getrusage peak RSS (bytes): 14237696
+        0.06 real         0.05 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+W scalar edges 32 minimum row 2/5
+G scalar edges 4 minimum row 8/5
+tilted [9129, 5993, 9150, 4136, 2182, 2347]
+ordinary [8982, 5771, 8579, 4082, 2125, 2253]
+continuation W [98344, 92010]
+shift W 61232
+continuation G [98787, 89937]
+shift G 56333
+vacancy 56273
+qW ['8/21', '168/377', '64/377', '342400/1790763', '13824/112931', '74590336/363524889']
+conductance [1048, 5465]
+exact 1005158400/95892310339 12800/234213
+variance 1/2500
+gap endpoint 1/100000
+k lower endpoint 0 slope after factoring k in every link 642 3685580800/573683103693
+k lower endpoint 1/2 slope after factoring k in every link 821 81314634137600/9900110405468241
+cast to x^2 upper bounds, 1e-5 32604 26560 3579 1788
+gap upper bound, 1e-5 52341
+getrusage peak RSS (bytes): 65372160
+        0.18 real         0.14 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+finite-selector cross term 1/(3*V + 4) per direction
+edge counts Counter({'v': 54, 's': 9, 'p': 4, 'h': 3})
+occupations Counter({2: 16, 3: 12, 1: 7, 0: 1})
+min rows 1/4 5/2
+upper 1e-5, tilted and ordinary [11088, 4167, 3368, 4262, 1474, 1033] [10985, 4084, 3259, 4226, 1449, 1006]
+ratios, shift 96920 46694 71825
+ratios, shift 96475 46017 65066
+empty lower 66599
+singles and pairs ['00r', '00o', '00h', '0c0', '0f0', 'a00', 'e00'] [8/21, 1/3, 1/7, 1/3, 1/21, 1/3, 1/3] ['0cr', '0co', '0ch', '0fr', '0fo', '0fh', 'a0r', 'a0o', 'a0h', 'ac0', 'af0', 'e0r', 'e0o', 'e0h', 'ec0', 'ef0'] [5/7, 2/3, 1/7, 1/21, 1/21, 0, 5/7, 2/3, 1/7, 2/3, 1/21, 5/7, 2/3, 1/7, 2/3, 1/21]
+alpha beta T h4min wrong Q 12/7 30/49 136*w/74907 + 14681995/22022658 + 136/(74907*w) 170453/449442 136/24969
+vertex 2/3 2/9 4/27
+bulk H2 H4 -50/21 183372997/22022658
+used singles {'00r': 836/2895, '00o': 4/15, '00h': 16/193, '0c0': 4/15, '0f0': 64/2895, 'a00': 4/15, 'e00': 4/15} cluster 117782624/1437960975 28120192/1437960975 13413184/479320325 124287584/1437960975
+conductance 25271147730558976/73514971891948001095 64/3405 lower in 1e-7 3437 187958
+conservative reciprocal 3879
+endpoint gap > J/1024000
+getrusage peak RSS (bytes): 69337088
+        0.22 real         0.19 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+commuting pairs and periods 18 Counter({(1, 1): 5, (-1, -1): 1, (1, -1): 1, (-1, 1): 1})
+spoke count 20736 Counter({(0, 1): 3456, (1, 1): 3456, (2, 1): 3456, (0, -1): 3456, (1, -1): 3456, (2, -1): 3456})
+C225 input 904e23d2d9f1c49bf624e865e33bad178fa11499839818ec16b77a7f18a003d3 [116, 2623, 101]
+PROVED NFR {'backend': 'python', 'python': '3.11.14', 'sympy': '1.14.0'}
+{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}
+{'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}
+{'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}
+getrusage peak RSS (bytes): 113606656
+        2.14 real         2.08 user         0.05 sys
+time: sysctl kern.clockrate: Operation not permitted
+drive counts (3, 3, 1) fixed hard site -1 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 0 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 1 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 2 width 1 # maximum families 2
+drive counts (3, 2, 2) fixed hard site -1 width 4 # maximum families 2
+drive counts (3, 2, 2) fixed hard site 0 width 4 # maximum families 2
+drive counts (3, 2, 2) fixed hard site 1 width 3 # maximum families 1
+drive counts (3, 2, 2) fixed hard site 2 width 3 # maximum families 1
+hard sign 0 -1 number of possible words in each arrangement {0: 240, 2: 96, 1: 384}
+hard sign 0 1 number of possible words in each arrangement {0: 240, 2: 96, 1: 384}
+hard sign 1 -1 number of possible words in each arrangement {0: 240, 1: 384, 2: 96}
+hard sign 1 1 number of possible words in each arrangement {0: 240, 1: 384, 2: 96}
+hard sign 2 -1 number of possible words in each arrangement {0: 336, 1: 384}
+hard sign 2 1 number of possible words in each arrangement {0: 336, 1: 384}
+fewer than two bare selectors fail in the stated class
+one active switch with hopping, forced partial harmonics 1440
+getrusage peak RSS (bytes): 14024704
+        0.04 real         0.03 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+bare words 384 illegal 240 minimum illegal, occupied, and unfixed row sums in fifths Counter({(7, 2, 1): 8})
+Bloch columns through order four 648 Counter({False: 432, True: 216}) {(0, 0, 0, 0): Fraction(-13, 6)} {(0, 0, 0, 0): Fraction(6329, 6048), (1, 2, 2, 1): Fraction(-5, 112), (2, 1, 1, 2): Fraction(-5, 112)}
+electric returns, all 16 signs {(0, 0, 0, 0): Fraction(-1, 1)} {(0, 0, 0, 0): Fraction(1, 4), (1, 1, 1, 1): Fraction(-1, 4)}
+unblocked/blocked, WW WG GG [(Fraction(827, 432), Fraction(3271, 432)), (Fraction(827, 864), Fraction(2891, 864)), (Fraction(0, 1), Fraction(1, 1))] bulk 20587/864 18859/864
+kernel continuation < 99/100, shift < 5/8, empty > 11/20 and upper gap < 21/40 in its units
+collision lower factor 1 conductance with common prefactor removed 1005158400/95892310339
+collision lower factor 1/2 conductance with common prefactor removed 81314634137600/9900110405468241
+collision lower factor 0 conductance with common prefactor removed 3685580800/573683103693
+charge conductance 12800/234213 variance 1/2500
+neighbor sign patches 768 holonomies 20736 torus orbits 8
+C366-368 checks passed
+C370 coherent selection all eight frames {(0, 0, 0, 0): Fraction(-12, 7)} {(0, 0, 0, 0): Fraction(172085, 449442), (2, 1, 1, 2): Fraction(-136, 74907), (1, 2, 2, 1): Fraction(-136, 74907)}
+C370 independent adjacent pairs, common bulk [(Fraction(170453, 224721), Fraction(31466357, 11011329)), (Fraction(170453, 449442), Fraction(3675803, 3146094)), (Fraction(0, 1), Fraction(8, 27))] 183372997/22022658
+C370 Kirchhoff bound 25271147730558976/73514971891948001095
+two-selector bound, parity pair checks 24 and single-switch checks passed
+independent verification passed
+getrusage peak RSS (bytes): 19234816
+        0.48 real         0.47 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+geometry and resistance subgraph results/r23/collision.svg
+getrusage peak RSS (bytes): 15630336
+child peak RSS (native units): 29196288
+        0.11 real         0.07 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+search title rows 248
+pair_search title rows 133
+countsearch title rows 41
+total 422 distinct base ids 408
+getrusage peak RSS (bytes): 13500416
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+C354-374, handoff characters 2822 local link targets 89
+search 38797312 bytes 30.81 s
+pair_search 37289984 bytes 35.65 s
+countsearch 35471360 bytes 10.71 s
+sources 45629440 bytes 14.93 s
+trial 66732032 bytes 0.33 s
+collision 71401472 bytes 0.30 s
+layout 14237696 bytes 0.06 s
+bounds 65372160 bytes 0.18 s
+group 113606656 bytes 2.14 s
+independent 19234816 bytes 0.48 s
+relax 69337088 bytes 0.22 s
+selectors 14024704 bytes 0.04 s
+literature 13500416 bytes 0.02 s
+figure 15630336 bytes 0.11 s
+offline checks and documentation passed
+Python syntax and Round 23 TODO checked
+getrusage peak RSS (bytes): 29261824
+        0.04 real         0.02 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

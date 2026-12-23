@@ -1,0 +1,16 @@
+drive counts (3, 3, 1) fixed hard site -1 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 0 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 1 width 3 # maximum families 1
+drive counts (3, 3, 1) fixed hard site 2 width 1 # maximum families 2
+drive counts (3, 2, 2) fixed hard site -1 width 4 # maximum families 2
+drive counts (3, 2, 2) fixed hard site 0 width 4 # maximum families 2
+drive counts (3, 2, 2) fixed hard site 1 width 3 # maximum families 1
+drive counts (3, 2, 2) fixed hard site 2 width 3 # maximum families 1
+hard sign 0 -1 number of possible words in each arrangement {0: 240, 2: 96, 1: 384}
+hard sign 0 1 number of possible words in each arrangement {0: 240, 2: 96, 1: 384}
+hard sign 1 -1 number of possible words in each arrangement {0: 240, 1: 384, 2: 96}
+hard sign 1 1 number of possible words in each arrangement {0: 240, 1: 384, 2: 96}
+hard sign 2 -1 number of possible words in each arrangement {0: 336, 1: 384}
+hard sign 2 1 number of possible words in each arrangement {0: 336, 1: 384}
+fewer than two bare selectors fail in the stated class
+one active switch with hopping, forced partial harmonics 1440

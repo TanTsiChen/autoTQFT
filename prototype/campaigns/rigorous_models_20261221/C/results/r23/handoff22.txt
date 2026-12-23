@@ -1,0 +1,28 @@
+C332 DEAD on P. The complete B378 blocker list exceeds four sites.
+C333 DEAD. An SU(3) or SU(4) swap gives a rank-one block instead of a clock.
+C334 DEAD. A scalar reversal cannot reverse a trit shift.
+C335 DEAD. A bare ring leaves the orbital product free.
+C336 DEAD. A sole orbital-changing ring permits an antisymmetric minimum.
+C337 ALIVE locally. Two staggered channels fix the spin and orbital characters.
+C338 KNOWN. Counting pairs of minus signs selects even parity with a spin one.
+C339 DEAD. The count changes during an arm exchange. The even trit splits by t²/(√3 U).
+C340 ALIVE as a bound. Static five-sign detection with pairs needs exactly three levels.
+C341 ALIVE as a bound. Additive fields alone require five levels.
+C342 ALIVE as a bound. At most k−2 directions preserve the detector ground ray at support k from two to four.
+C343 ALIVE as a bound. Literal arms suffer an unavoidable second-order anisotropy.
+C344 ALIVE as a bound. Retuning the four-corner amplitude reverses the anisotropy and leaves it nonzero.
+C345 ALIVE as a bound. Even a collective charge detector needs five sites under the kernel hypothesis (13).
+C346 ALIVE as sharpness only. At five the fourth-order coefficient per cell is −2−24 Re W in units t⁴/Δ³.
+C347 ALIVE as a bound. An additive singlet–triplet sensor fails even a strict common energy cut.
+C348 ALIVE as a bound. Deciding the transported ternary condition requires degree five in physical data sites.
+C349 ALIVE as a bound. A direct pair correction still cannot produce the exact projector.
+C350 ALIVE as a bound. Optimal uniform error with degree-five numerator and positive denominator ratio κ is 3/(3+4κ) over tables.
+C351 ALIVE as a bound. A simple isolated branch with additive fields has the determinant obstruction at any leading order.
+C352 ALIVE as a bound. A surviving trit rotation conflicts with the exact check, with sharp squared commutator factor 4/3.
+C353 ALIVE as a bound. Binary gauge projection does not hide that commutator for more than eight trits.
+
+No new strict-P R0 or R1 model and no microscopic gap window. The six-ion magnet uses four compass bonds, two alternating spin-orbital rings, 15 charge bonds and six single-ion terms. Its static parity rule works. Odd trit states are lost at second order. Only the formal five-site comparison recovers the integral L1 untwisted D(S3) reference. It fails P.
+
+The weakest assumption is the separate charge detector, unchanged by the weak exchange. A simultaneous auxiliary change, a degenerate intermediate sector, several resonant particles or a different phase representative remain open. SU(N) locks color-transfer amplitudes but also conserves color. These bounds do not cover general magnets.
+
+FLAGSHIP_PHYS12.md and NOVELTY_PHYS.md document the proofs and literature. The serial replay and independent exact checker passed, including all 648 trit assignments with the signs, the spin count, the fourth-order returns and the rotation bound. Run sh scripts/r22_replay.sh from C. C313 now has REF15’s doubled defect cost and the K=4J, 0<J≤U/4 interval.

@@ -1,0 +1,18 @@
+W scalar edges 32 minimum row 2/5
+G scalar edges 4 minimum row 8/5
+tilted [9129, 5993, 9150, 4136, 2182, 2347]
+ordinary [8982, 5771, 8579, 4082, 2125, 2253]
+continuation W [98344, 92010]
+shift W 61232
+continuation G [98787, 89937]
+shift G 56333
+vacancy 56273
+qW ['8/21', '168/377', '64/377', '342400/1790763', '13824/112931', '74590336/363524889']
+conductance [1048, 5465]
+exact 1005158400/95892310339 12800/234213
+variance 1/2500
+gap endpoint 1/100000
+k lower endpoint 0 slope after factoring k in every link 642 3685580800/573683103693
+k lower endpoint 1/2 slope after factoring k in every link 821 81314634137600/9900110405468241
+cast to x^2 upper bounds, 1e-5 32604 26560 3579 1788
+gap upper bound, 1e-5 52341

@@ -1,0 +1,7 @@
+edge table 12 states, all 20736 oriented faces give [((0, 1, 2), 3456), ((0, 2, 1), 3456), ((1, 0, 2), 3456), ((1, 2, 0), 3456), ((2, 0, 1), 3456), ((2, 1, 0), 3456)]
+commuting pairs 18 orbits 8 period ranks [((-1, -1), 1), ((-1, 1), 1), ((1, -1), 1), ((1, 1), 5)]
+C225 904e23d2d9f1c49bf624e865e33bad178fa11499839818ec16b77a7f18a003d3 entries 116 2623 101
+PROVED NFR {'backend': 'python', 'python': '3.11.14', 'sympy': '1.14.0'}
+{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}
+{'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}
+{'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}

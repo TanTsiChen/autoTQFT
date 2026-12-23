@@ -1,0 +1,5 @@
+reference and nonreference spoke lifts 128
+torus 6 6 all overlap tests 27648 including seams
+flat seam -1 -1 trit rank 36 states before common inversion 1
+flat seam -1 1 trit rank 36 states before common inversion 1
+flat seam 1 -1 trit rank 36 states before common inversion 1

@@ -1,0 +1,56 @@
+[
+  {
+    "sign": 1,
+    "k": 0,
+    "R": 1,
+    "Rprime": 1,
+    "f": "1 + sqrt(3)*I",
+    "g": "1 - sqrt(3)*I",
+    "through": 0
+  },
+  {
+    "sign": 1,
+    "k": 1,
+    "R": 1,
+    "Rprime": -1,
+    "f": "1 + sqrt(3)*I",
+    "g": "1 + sqrt(3)*I",
+    "through": 1
+  },
+  {
+    "sign": 1,
+    "k": 2,
+    "R": -1,
+    "Rprime": 1,
+    "f": "1 - sqrt(3)*I",
+    "g": "1 - sqrt(3)*I",
+    "through": 2
+  },
+  {
+    "sign": -1,
+    "k": 0,
+    "R": 1,
+    "Rprime": 1,
+    "f": "-1 + sqrt(3)*I",
+    "g": "-1 - sqrt(3)*I",
+    "through": 0
+  },
+  {
+    "sign": -1,
+    "k": 1,
+    "R": 1,
+    "Rprime": -1,
+    "f": "-1 + sqrt(3)*I",
+    "g": "-1 + sqrt(3)*I",
+    "through": 2
+  },
+  {
+    "sign": -1,
+    "k": 2,
+    "R": -1,
+    "Rprime": 1,
+    "f": "-1 - sqrt(3)*I",
+    "g": "-1 - sqrt(3)*I",
+    "through": 1
+  }
+]

@@ -1,0 +1,17 @@
+C354-374, handoff characters 2822 local link targets 89
+search 38797312 bytes 30.81 s
+pair_search 37289984 bytes 35.65 s
+countsearch 35471360 bytes 10.71 s
+sources 45629440 bytes 14.93 s
+trial 66732032 bytes 0.33 s
+collision 71401472 bytes 0.30 s
+layout 14237696 bytes 0.06 s
+bounds 65372160 bytes 0.18 s
+group 113606656 bytes 2.14 s
+independent 19234816 bytes 0.48 s
+relax 69337088 bytes 0.22 s
+selectors 14024704 bytes 0.04 s
+literature 13500416 bytes 0.02 s
+figure 15630336 bytes 0.11 s
+offline checks and documentation passed
+Python syntax and Round 23 TODO checked

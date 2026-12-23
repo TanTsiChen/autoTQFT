@@ -1,0 +1,168 @@
+arXiv pages empty capped records distinct failed 32 2 0 313 245 []
+Crossref pages empty capped records distinct failed 12 0 12 180 179 []
+PDF bytes 0
+getrusage self maximum RSS (Darwin bytes) 30670848
+python exit 0
+        0.05 real         0.03 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+B441-445 two flip matrices and inversion
+Matrix([[0, 0, 1, 0], [0, 0, 0, I], [1, 0, 0, 0], [0, I, 0, 0]])
+Matrix([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, -1, 0]])
+Matrix([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, -1]])
+canonical clock columns times sqrt(2) Matrix([[1, 0, 1, 0], [1, 0, -1, 0], [0, 1, 0, 1], [0, I, 0, -I]])
+449 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(55, 1, 8, 11, 17/27, 49/7344): 8})
+450 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(41, 4/5, 6, 8, 454/637, 1/91): 8})
+451 (illegal, floor, occupied, legal edges including sources, r, c) Counter({(33, 4/5, 14, 26, 454/637, 1/91): 8})
+triplet (charge, return) Counter({(1, 6/5): 8, (-1, 2/3): 8})
+PASS bare selectors, off-graph costs and phase-resolved responses
+getrusage self maximum RSS (Darwin bytes) 68108288
+python exit 0
+        0.30 real         0.26 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+shift -1/10 ordered powers through three, 14 x 14
+shift 0 ordered powers through three, 14 x 14
+shift 72603229199650681/216409315866614875 ordered powers through three, 14 x 14
+PASS finite V=2J resolvent inequalities and the unperturbed inverse
+getrusage self maximum RSS (Darwin bytes) 68976640
+python exit 0
+        0.51 real         0.48 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+B 449
+m 1/40 ratio per million 681675 560906 780522 615692
+m 1/16 ratio per million 754276 587796 864253 646492
+m 1/12 ratio per million 799602 603976 916509 665034
+m 1/10 ratio per million 838790 617625 961674 680682
+rho W,G 73/6075 26/625
+5 4 p per million floor 800309
+8 6 p per million floor 711694
+11 8 p per million floor 632890
+zW 1073/3375 cW 981533676524550052642822265625/313992935844096793781828151133456 upper hop 49/2916 16803
+B 450
+m 1/40 ratio per million 696738 588161 792572 637496
+m 1/16 ratio per million 768015 615593 875244 668730
+m 1/12 ratio per million 812326 632049 926688 687493
+m 1/10 ratio per million 850524 645902 971061 703303
+rho W,G 5708/405769 26/625
+5 4 p per million floor 792250
+8 6 p per million floor 700262
+11 8 p per million floor 618954
+zW 26638/79625 cW 1954520812598691375946044921875/340362283034176783829493717048559 upper hop 11252/405769 27730
+B 451
+m 1/40 ratio per million 702382 590714 797087 639539
+m 1/16 ratio per million 774435 618372 880381 670954
+m 1/12 ratio per million 819240 634967 932219 689827
+m 1/10 ratio per million 857869 648939 976937 705733
+rho W,G 86090920311858805816085037047/5994622975213604951826251721122 26/625
+5 4 p per million floor 791102
+8 6 p per million floor 698638
+11 8 p per million floor 616982
+zW 72603229199650681/216409315866614875 cW 112566343350093927377555781805832837404256275438974954570196790722278827196709222523738101835906982421875/19635503810998154603180913862554720212795330370502800652066362029500049413872966789710675919349965303242333 upper hop 343018896589681726623911578125/11989245950427209903652503442244 28610
+getrusage self maximum RSS (Darwin bytes) 68812800
+python exit 0
+        0.27 real         0.23 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+1 {(0, 4): 1, (1, 2): 4, (2, 1): 4, (1, 0): 1, (2, 0): 2, (3, 0): 4, (4, 0): 1}
+rhoW 3/200 rhoG 26/625, p >= 625000000000000/786606965154321 per million 794551
+rhoW 1/80 rhoG 26/625, p >= 10000000000000000/12447921849359761 per million 803346
+2 {(0, 6): 1, (1, 4): 6, (2, 3): 4, (2, 2): 9, (1, 2): 2, (2, 1): 4, (2, 0): 2, (3, 0): 8, (3, 1): 8, (3, 2): 2, (4, 0): 6}
+rhoW 3/200 rhoG 26/625, p >= 122070312500000000000/173363371423878486123 per million 704129
+rhoW 1/80 rhoG 26/625, p >= 1953125000000000000000/2725936517721821199843 per million 716496
+3 {(0, 8): 1, (1, 6): 8, (2, 4): 20, (2, 5): 4, (3, 3): 16, (1, 4): 3, (2, 3): 8, (2, 2): 8, (3, 2): 28, (3, 1): 16, (4, 1): 24, (2, 0): 1, (3, 0): 5, (4, 2): 12, (4, 0): 17, (5, 0): 15, (3, 4): 2, (5, 1): 8, (6, 0): 7, (7, 0): 1}
+rhoW 3/200 rhoG 26/625, p >= 48828125000000000000000000000/78250842143329295699869244427 per million 623994
+rhoW 1/80 rhoG 26/625, p >= 6250000000000000000000000000000/9780382299666583060929631989781 per million 639034
+getrusage self maximum RSS (Darwin bytes) 13795328
+python exit 0
+        0.02 real         0.02 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+G pivots [5/2, 17/10, 45/34] G ratios Matrix([[6/125, 26/625, 13848488/85766121, 100796/972405]])
+B449 dimension 8 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)**2/((z + 3)*(z + 4)*(z**3 + 10*z**2 + 28*z + 18)*(z**3 + 11*z**2 + 36*z + 34)) unshifted 49/7344
+r, beta (at zero drive) 17/27 73/243
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 317926 226483 838791 617626 c lower millionths 3125
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 340741 256066 961675 680683 c lower millionths 83606
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 148741 89666 315803 266057 c lower millionths 107391
+constant trial vector, u_1 u_5 (zero based) 49/2916 physical gap upper factor 1/38
+p > 127/200 mass > 589/1000 margin 94627/2880000000 gap > 1/360 x^2, endpoint 1/9000
+B450 dimension 6 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)/(z**6 + 20*z**5 + 160*z**4 + 652*z**3 + 1416*z**2 + 1535*z + 637) unshifted 1/91
+r, beta (at zero drive) 454/637 142700/405769
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 334544 236736 850525 645903 c lower millionths 5742
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 354035 264269 971062 703304 c lower millionths 82252
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 162035 97869 325190 288678 c lower millionths 105444
+constant trial vector, u_1 u_5 (zero based) 11252/405769 physical gap upper factor 1/22
+p > 31/50 mass > 287/500 margin 107/12500000 gap > 1/200 x^2, endpoint 1/5000
+B451 dimension 14 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)/(z**6 + 20*z**5 + 160*z**4 + 652*z**3 + 1416*z**2 + 1535*z + 637) unshifted 1/91
+r, beta (at zero drive) 454/637 142700/405769
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 335491 238207 857870 648940 c lower millionths 5732
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 354793 265446 976938 705734 c lower millionths 82176
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 162793 99046 331066 291108 c lower millionths 105334
+constant trial vector, u_1 u_5 (zero based) 343018896589681726623911578125/11989245950427209903652503442244 physical gap upper factor 1/22
+p > 31/50 mass > 287/500 margin 107/12500000 gap > 1/200 x^2, endpoint 1/5000
+PASS scalar gas, local weighted bounds, physical interval and uniform margins
+getrusage self maximum RSS (Darwin bytes) 71352320
+python exit 0
+        0.30 real         0.27 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+electric moments [Fraction(6, 125), Fraction(26, 625), Fraction(13848488, 85766121), Fraction(100796, 972405)]
+16 bare vertex returns verified by cofactors
+B 449 bare illegal 440 formal inverses 8 cover joint lines 2048
+B 449 upper bounds in millionths for the two continuation ratios by type [838791, 617626, 961675, 680683] three exact network eliminations
+vacancy independent count 6250000000000000000000000000000/9780382299666583060929631989781
+B 450 bare illegal 328 formal inverses 8 cover joint lines 2048
+B 450 upper bounds in millionths for the two continuation ratios by type [850525, 645903, 971062, 703304] three exact network eliminations
+B 451 bare illegal 264 formal inverses 8 cover joint lines 2048
+B 451 upper bounds in millionths for the two continuation ratios by type [857870, 648940, 976938, 705734] three exact network eliminations
+vacancy independent count 48828125000000000000000000000/78250842143329295699869244427
+PASS physical inverse identities, occupied matrices and finite-drive constants
+getrusage self maximum RSS (Darwin bytes) 69844992
+python exit 0
+        0.26 real         0.23 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+seam shift (0, 1) commutator phase exponents Counter({0: 64, 2: 64})
+seam shift (1, 0) commutator phase exponents Counter({0: 128})
+seam shift (1, 1) commutator phase exponents Counter({0: 256})
+seam shift (1, -1) commutator phase exponents Counter({0: 256})
+two and three local losses 4 - 2*sqrt(2) 6 - 2*sqrt(5)
+two adjacent defects straddling seam (6, 6) middle (0, 5) negative faces [(0, 4), (0, 5)]
+two adjacent defects straddling seam (6, 8) middle (0, 7) negative faces [(0, 6), (0, 7)]
+two adjacent defects straddling seam (10, 6) middle (0, 5) negative faces [(0, 4), (0, 5)]
+binary change 32 words, link bijection 16 words with both left and right actions
+oriented face 65536 Counter({(0, 1): 8192, (3, 1): 8192, (2, 1): 8192, (1, 1): 8192, (0, -1): 8192, (1, -1): 8192, (2, -1): 8192, (3, -1): 8192})
+PASS local algebra, shared-flux witness, seam orientations and ordinary group map
+getrusage self maximum RSS (Darwin bytes) 66764800
+python exit 0
+        0.28 real         0.25 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+commuting pairs 40 orbits 22 binary periods Counter({(1, 1): 10, (-1, 1): 4, (-1, -1): 4, (1, -1): 4})
+class representatives and centralizers
+0 8 Counter({2: 5, 4: 2, 1: 1})
+2 8 Counter({2: 5, 4: 2, 1: 1})
+1 4 Counter({4: 2, 1: 1, 2: 1})
+4 4 Counter({2: 3, 1: 1})
+5 4 Counter({2: 3, 1: 1})
+../C/results/r3/d4_parent.json 13072 3a43ae85f4181a5872642e32f59d75e792336bfc87990326386ce9b1afd6714e
+../C/results/r3/d4_induction.json 175237 362aed0980bb7ccb690572d735ad6f466a2be523718147ed9c4cd5d2b5419b7d
+../C/results/r3/d4_nfr.json 3089848 871bb4fa313df1db8f31b19dfb9c801c4db6314f310accee464fa3cb46321434
+unitarizable_braided_fusion_category_with_bound_computational_coordinates {'F_blocks': 21400, 'R_blocks': 736, 'scalar_coordinates': 37088, 'basis_binding': 'exact supplied order; no inferred gauge equivalence'}
+positive dimensions Counter({2: 14, 1: 8}) fourth-root spin exponents Counter({0: 14, 2: 6, 1: 1, 3: 1})
+PASS complete centre inputs and balancing, with independent affine group match
+getrusage self maximum RSS (Darwin bytes) 281886720
+python exit 0
+        2.97 real         2.88 user         0.08 sys
+time: sysctl kern.clockrate: Operation not permitted
+PASS results/phys16/exchange.svg raster RSS 29589504
+getrusage self maximum RSS (Darwin bytes) 14925824
+python exit 0
+        0.09 real         0.06 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+B378, Round 25 flagship and both archived handoffs match prior hashes
+verdicts 15 handoff characters 2933
+local links and anchors 126 equations 1–17
+endpoints, cluster coverage, complete centre coordinates and all 44 literature pages checked
+timed logs before audit 15 largest wall ceiling seconds 81 peak individual RSS 281886720
+PASS R26 release checks
+getrusage self maximum RSS (Darwin bytes) 21233664
+python exit 0
+        0.04 real         0.03 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted

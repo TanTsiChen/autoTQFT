@@ -1,0 +1,12 @@
+Bare contact counts incl. sources Counter({'M': 96, 'a': 16, 'C': 15, 'b': 4, 'T': 4})
+matrix tree adjugate terminal block 514481177451823104 3980856487051264 170534443552866304 det 1134927410069241856
+Strong distance, path count 8 56
+Exact bare inverse residual and four transfers at every input [(0, 216), (1, 216), (2, 216)]
+All 16 electric responses, det 48, correct 2/3, incorrect 1/2
+LDL positive 27 pivots, floor of 10^4 times min 25774
+trial via Laurent polynomials, upper millionths 3517
+millionths of t^2/J, contradiction at assumed 1000 and trial upper 1021 5804
+LDL positive 63 pivots, floor of 10^4 times min 25774
+trial via Laurent polynomials, upper millionths 4261
+millionths of t^2/J, contradiction at assumed 1000 and trial upper 1016 7036
+independent checks passed

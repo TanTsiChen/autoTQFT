@@ -1,0 +1,6 @@
+phys16 9 output hashes verified
+phys17 11 output hashes verified
+offline 16 receipts, max self+child RSS 115474432 bytes, max duration 2.1
+literature 9 receipts, max self+child RSS 81920000 bytes, max duration 168.64
+PASS previous paper and saved handoff, 16 verdicts, 3117 handoff characters, 117 local file targets
+PASS eight deterministic replays, full evidence hashes, documentation and resource checks

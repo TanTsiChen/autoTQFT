@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="608" viewBox="0 0 1320 608">
+<title>A collision and an exchange encode four ternary powers</title>
+<desc>Three excited atoms A, B, C exchange with the corner trits. Two paths from the vacuum feed opposite ends of a three-state resonance. The central pair conversion carries the full plaquette phase after a change of basis.</desc>
+<rect width="1320" height="608" fill="#fff"/>
+<rect x="16.0" y="18.0" width="520" height="564" rx="22" stroke="#f6fafb" stroke-width="2.5" fill="#f6fafb"/>
+<text x="35" y="63" font-family="Helvetica,Arial,sans-serif" font-size="27" fill="#132e45" font-weight="700" text-anchor="start">A    Four trit contacts</text>
+<rect x="574.0" y="18.0" width="726" height="564" rx="22" stroke="#f6fafb" stroke-width="2.5" fill="#f6fafb"/>
+<text x="604" y="63" font-family="Helvetica,Arial,sans-serif" font-size="27" fill="#132e45" font-weight="700" text-anchor="start">B    Two excitations meet</text>
+<path d="M84,426 L461,426" fill="none" stroke-linecap="round" stroke="#bccbd3" stroke-width="3" />
+<path d="M84,426 L84,145" fill="none" stroke-linecap="round" stroke="#bccbd3" stroke-width="3" />
+<path d="M461,426 L461,145" fill="none" stroke-linecap="round" stroke="#bccbd3" stroke-width="3" />
+<path d="M461,145 L84,145" fill="none" stroke-linecap="round" stroke="#bccbd3" stroke-width="3" stroke-dasharray="8 8"/>
+<path d="M84,426 L273,350" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="4" />
+<path d="M461,426 L273,350" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="4" />
+<path d="M461,145 L357,230" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="4" />
+<path d="M84,145 L190,230" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="4" />
+<path d="M273,350 L357,230" fill="none" stroke-linecap="round" stroke="#b34613" stroke-width="6" />
+<path d="M357,230 L190,230" fill="none" stroke-linecap="round" stroke="#02665d" stroke-width="6" />
+<rect x="244.0" y="328.0" width="58" height="44" rx="10" stroke="#132e45" stroke-width="2.5" fill="#fff"/>
+<text x="273" y="357" font-family="Menlo,monospace" font-size="21" fill="#132e45" font-weight="700" text-anchor="middle">A</text>
+<rect x="328.0" y="208.0" width="58" height="44" rx="10" stroke="#132e45" stroke-width="2.5" fill="#fff"/>
+<text x="357" y="237" font-family="Menlo,monospace" font-size="21" fill="#132e45" font-weight="700" text-anchor="middle">B</text>
+<rect x="161.0" y="208.0" width="58" height="44" rx="10" stroke="#132e45" stroke-width="2.5" fill="#fff"/>
+<text x="190" y="237" font-family="Menlo,monospace" font-size="21" fill="#132e45" font-weight="700" text-anchor="middle">C</text>
+<rect x="51.0" y="404.0" width="66" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="84" y="433" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">Z₀</text>
+<rect x="428.0" y="404.0" width="66" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="461" y="433" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">X₁</text>
+<rect x="428.0" y="123.0" width="66" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="461" y="152" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">Z₂</text>
+<rect x="51.0" y="123.0" width="66" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="84" y="152" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">X₃</text>
+<text x="272" y="457" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#132e45" font-weight="700" text-anchor="middle">a</text>
+<text x="58" y="290" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#132e45" font-weight="700" text-anchor="middle">b</text>
+<text x="489" y="290" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#132e45" font-weight="700" text-anchor="middle">c</text>
+<text x="272" y="124" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#132e45" font-weight="700" text-anchor="middle">d   unused</text>
+<text x="272" y="211" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#02665d" font-weight="700" text-anchor="middle">hop</text>
+<text x="386" y="306" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#b34613" font-weight="700" text-anchor="middle">collision</text>
+<text x="276" y="511" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#132e45" font-weight="400" text-anchor="middle">At each vertex sit a trit, two signs on one</text>
+<text x="276" y="537" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#132e45" font-weight="400" text-anchor="middle">quartet and a spin-one triplet with a singlet.</text>
+<path d="M937,130 L667,226" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M667,226 L744,355" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M937,130 L820,226" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M820,226 L744,355" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M937,130 L1054,226" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M1054,226 L1130,355" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M937,130 L1207,226" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M1207,226 L1130,355" fill="none" stroke-linecap="round" stroke="#275887" stroke-width="3.5" />
+<path d="M744,355 L937,355" fill="none" stroke-linecap="round" stroke="#b34613" stroke-width="6" />
+<path d="M937,355 L1130,355" fill="none" stroke-linecap="round" stroke="#02665d" stroke-width="6" />
+<rect x="894.0" y="108.0" width="86" height="44" rx="10" stroke="#132e45" stroke-width="2.5" fill="#fff"/>
+<text x="937" y="137" font-family="Menlo,monospace" font-size="21" fill="#132e45" font-weight="700" text-anchor="middle">000</text>
+<rect x="624.0" y="204.0" width="86" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="667" y="233" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">a00</text>
+<rect x="777.0" y="204.0" width="86" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="820" y="233" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">0c0</text>
+<rect x="1011.0" y="204.0" width="86" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="1054" y="233" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">e00</text>
+<rect x="1164.0" y="204.0" width="86" height="44" rx="10" stroke="#275887" stroke-width="2.5" fill="#e2f0f7"/>
+<text x="1207" y="233" font-family="Menlo,monospace" font-size="21" fill="#275887" font-weight="700" text-anchor="middle">00r</text>
+<rect x="701.0" y="333.0" width="86" height="44" rx="10" stroke="#b34613" stroke-width="2.5" fill="#fff0df"/>
+<text x="744" y="362" font-family="Menlo,monospace" font-size="21" fill="#b34613" font-weight="700" text-anchor="middle">ac0</text>
+<rect x="894.0" y="333.0" width="86" height="44" rx="10" stroke="#b34613" stroke-width="2.5" fill="#fff0df"/>
+<text x="937" y="362" font-family="Menlo,monospace" font-size="21" fill="#b34613" font-weight="700" text-anchor="middle">ef0</text>
+<rect x="1087.0" y="333.0" width="86" height="44" rx="10" stroke="#02665d" stroke-width="2.5" fill="#ddf3ed"/>
+<text x="1130" y="362" font-family="Menlo,monospace" font-size="21" fill="#02665d" font-weight="700" text-anchor="middle">e0r</text>
+<text x="839" y="334" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#b34613" font-weight="700" text-anchor="middle">κJ</text>
+<text x="1034" y="334" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#02665d" font-weight="700" text-anchor="middle">J</text>
+<text x="937" y="214" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#275887" font-weight="700" text-anchor="middle">t</text>
+<text x="937" y="258" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#132e45" font-weight="400" text-anchor="middle">one excitation</text>
+<text x="937" y="415" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#132e45" font-weight="700" text-anchor="middle">The three slots give A, B, C.  Here r = ab.</text>
+<text x="937" y="452" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#132e45" font-weight="400" text-anchor="middle">Blue lines change one atom and one trit.</text>
+<text x="937" y="483" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#132e45" font-weight="400" text-anchor="middle">The two strong bonds act only on excited configurations.</text>
+<text x="937" y="527" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#275887" font-weight="400" text-anchor="middle">8 of 18 allowed occupations shown for C366.</text>
+<text x="937" y="553" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#275887" font-weight="400" text-anchor="middle">The full graph also includes a single excitation on f.</text>
+</svg>

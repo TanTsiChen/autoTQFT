@@ -1,0 +1,13 @@
+commuting pairs 40 orbits 22 binary periods Counter({(1, 1): 10, (-1, 1): 4, (-1, -1): 4, (1, -1): 4})
+class representatives and centralizers
+0 8 Counter({2: 5, 4: 2, 1: 1})
+2 8 Counter({2: 5, 4: 2, 1: 1})
+1 4 Counter({4: 2, 1: 1, 2: 1})
+4 4 Counter({2: 3, 1: 1})
+5 4 Counter({2: 3, 1: 1})
+../C/results/r3/d4_parent.json 13072 3a43ae85f4181a5872642e32f59d75e792336bfc87990326386ce9b1afd6714e
+../C/results/r3/d4_induction.json 175237 362aed0980bb7ccb690572d735ad6f466a2be523718147ed9c4cd5d2b5419b7d
+../C/results/r3/d4_nfr.json 3089848 871bb4fa313df1db8f31b19dfb9c801c4db6314f310accee464fa3cb46321434
+unitarizable_braided_fusion_category_with_bound_computational_coordinates {'F_blocks': 21400, 'R_blocks': 736, 'scalar_coordinates': 37088, 'basis_binding': 'exact supplied order; no inferred gauge equivalence'}
+positive dimensions Counter({2: 14, 1: 8}) fourth-root spin exponents Counter({0: 14, 2: 6, 1: 1, 3: 1})
+PASS complete centre inputs and balancing, with independent affine group match

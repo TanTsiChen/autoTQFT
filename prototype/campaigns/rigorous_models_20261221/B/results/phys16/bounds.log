@@ -1,0 +1,26 @@
+G pivots [5/2, 17/10, 45/34] G ratios Matrix([[6/125, 26/625, 13848488/85766121, 100796/972405]])
+B449 dimension 8 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)**2/((z + 3)*(z + 4)*(z**3 + 10*z**2 + 28*z + 18)*(z**3 + 11*z**2 + 36*z + 34)) unshifted 49/7344
+r, beta (at zero drive) 17/27 73/243
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 317926 226483 838791 617626 c lower millionths 3125
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 340741 256066 961675 680683 c lower millionths 83606
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 148741 89666 315803 266057 c lower millionths 107391
+constant trial vector, u_1 u_5 (zero based) 49/2916 physical gap upper factor 1/38
+p > 127/200 mass > 589/1000 margin 94627/2880000000 gap > 1/360 x^2, endpoint 1/9000
+B450 dimension 6 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)/(z**6 + 20*z**5 + 160*z**4 + 652*z**3 + 1416*z**2 + 1535*z + 637) unshifted 1/91
+r, beta (at zero drive) 454/637 142700/405769
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 334544 236736 850525 645903 c lower millionths 5742
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 354035 264269 971062 703304 c lower millionths 82252
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 162035 97869 325190 288678 c lower millionths 105444
+constant trial vector, u_1 u_5 (zero based) 11252/405769 physical gap upper factor 1/22
+p > 31/50 mass > 287/500 margin 107/12500000 gap > 1/200 x^2, endpoint 1/5000
+B451 dimension 14 min pivot after 1/2 shift 9689/6490
+symbolic conductance (2*z + 7)/(z**6 + 20*z**5 + 160*z**4 + 652*z**3 + 1416*z**2 + 1535*z + 637) unshifted 1/91
+r, beta (at zero drive) 454/637 142700/405769
+closed 5 4 ceilings in millionths: shift, sum rho, two continuation ratios 335491 238207 857870 648940 c lower millionths 5732
+closed 4 5 ceilings in millionths: shift, sum rho, two continuation ratios 354793 265446 976938 705734 c lower millionths 82176
+closed 4 1 ceilings in millionths: shift, sum rho, two continuation ratios 162793 99046 331066 291108 c lower millionths 105334
+constant trial vector, u_1 u_5 (zero based) 343018896589681726623911578125/11989245950427209903652503442244 physical gap upper factor 1/22
+p > 31/50 mass > 287/500 margin 107/12500000 gap > 1/200 x^2, endpoint 1/5000
+PASS scalar gas, local weighted bounds, physical interval and uniform margins

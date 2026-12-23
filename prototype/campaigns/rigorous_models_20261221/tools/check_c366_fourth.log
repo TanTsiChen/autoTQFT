@@ -1,0 +1,10 @@
+[1] square, kappa = 1: 648/648 lines give E2 = -13/6, E3 = 0, beta = 47/36, E4 = 827/864 + (15/112)[W != 1]; (E2, E3, beta) values seen: [(Fraction(-13, 6), Fraction(0, 1), Fraction(47, 36))]
+    kappa = 1/2: 648/648 lines match u4(kappa) + 3 tau(kappa)[W != 1]
+    kappa = 3/4: 648/648 lines match u4(kappa) + 3 tau(kappa)[W != 1]
+[2] vertex, D = 2: 16/16 lines give E2 = -1, beta = 1/2, E4 = (1 - G)/4
+[3] pair folds WW, WG, GG = 611/108, 43/18, 1; per-cell constant 20587/864 (paper 20587/864: True); second order per cell -19/6 (paper -19/6)
+[4] degree sums over 648 assignments: 144 (paper 144), 48 (paper 48)
+    kappa = 0 (conversion off): 648/648 lines match eq. (6) at kappa = 0, i.e. E4 is independent of W: only the collision carries the trit phase
+[C] controls: kappa = 0 against the kappa = 1 prediction -> 648/648 lines off; no lone B = f -> 648/648 off, E2 values [Fraction(-2, 1)]; C detuning 1 -> 648/648 off
+[F] cell: T (spin one, 3), S (sign quartet, 4), F (singlet + triplet, 4), A, B (4), C (3) = 6 atoms; strengths 2J, J, t (kappa = 1); compass/exchange pair bonds, one pair conversion, ideal level-selective blockade; no rings
+RESULT PASS  elapsed 32.1 s

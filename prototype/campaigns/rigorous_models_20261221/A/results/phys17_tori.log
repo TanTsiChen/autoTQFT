@@ -1,0 +1,20 @@
+reference and nonreference spoke lifts 128
+torus 6 6 all overlap tests 27648 including seams
+flat seam -1 -1 trit rank 36 states before common inversion 1
+flat seam -1 1 trit rank 36 states before common inversion 1
+flat seam 1 -1 trit rank 36 states before common inversion 1
+flat seam 1 1 trit rank 34 states before common inversion 9
+single negative edge constructions 18
+torus 8 6 all overlap tests 36864 including seams
+flat seam -1 -1 trit rank 48 states before common inversion 1
+flat seam -1 1 trit rank 48 states before common inversion 1
+flat seam 1 -1 trit rank 48 states before common inversion 1
+flat seam 1 1 trit rank 46 states before common inversion 9
+single negative edge constructions 24
+torus 8 10 all overlap tests 61440 including seams
+flat seam -1 -1 trit rank 80 states before common inversion 1
+flat seam -1 1 trit rank 80 states before common inversion 1
+flat seam 1 -1 trit rank 80 states before common inversion 1
+flat seam 1 1 trit rank 78 states before common inversion 9
+single negative edge constructions 40
+three-square minimum verified 9/2 - sqrt(33)/2 [('coincident', 12), ('distinct', 24)]

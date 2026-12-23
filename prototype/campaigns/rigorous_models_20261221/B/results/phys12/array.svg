@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="534" viewBox="0 0 1390 534">
+<title>Transport, resonant dipoles and curvature</title>
+<desc>The square uses three signs for transport. Its excited levels form two squares of configurations joined by a single exchange. A mismatch at the omitted top edge makes neighboring trit checks fail to commute.</desc>
+<g font-family="Helvetica Neue,Helvetica,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="1390" height="534" rx="0" fill="#edf3f3"/>
+<rect x="14" y="14" width="375" height="506" rx="12" fill="white"/>
+<text x="36" y="51" font-size="22" font-weight="700" fill="#122e43" text-anchor="start">01   Local trit frames</text>
+<polyline points="36,71 367,71" stroke="#bdcfd2" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="402" y="14" width="586" height="506" rx="12" fill="white"/>
+<text x="424" y="51" font-size="22" font-weight="700" fill="#122e43" text-anchor="start">02   Resonant occupations</text>
+<polyline points="424,71 966,71" stroke="#bdcfd2" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="1001" y="14" width="375" height="506" rx="12" fill="white"/>
+<text x="1023" y="51" font-size="22" font-weight="700" fill="#122e43" text-anchor="start">03   A wrong flux</text>
+<polyline points="1023,71 1354,71" stroke="#bdcfd2" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<polyline points="301,138 301,340 99,340 99,138" stroke="#00685e" stroke-width="5" stroke-dasharray="none" fill="none"/>
+<polyline points="99,138 301,138" stroke="#a84419" stroke-width="4" stroke-dasharray="8 8" fill="none"/>
+<circle cx="99" cy="340" r="23" fill="#00685e" stroke="none" stroke-width="2"/>
+<text x="99" y="347" font-size="20" font-weight="700" fill="white" text-anchor="middle">a</text>
+<circle cx="301" cy="340" r="23" fill="#00685e" stroke="none" stroke-width="2"/>
+<text x="301" y="347" font-size="20" font-weight="700" fill="white" text-anchor="middle">1</text>
+<circle cx="301" cy="138" r="23" fill="#00685e" stroke="none" stroke-width="2"/>
+<text x="301" y="145" font-size="20" font-weight="700" fill="white" text-anchor="middle">c</text>
+<circle cx="99" cy="138" r="23" fill="#00685e" stroke="none" stroke-width="2"/>
+<text x="99" y="145" font-size="20" font-weight="700" fill="white" text-anchor="middle">ab</text>
+<text x="201" y="330" font-size="21" font-weight="600" fill="#00685e" text-anchor="middle">a</text>
+<text x="82" y="245" font-size="21" font-weight="600" fill="#00685e" text-anchor="middle">b</text>
+<text x="318" y="245" font-size="21" font-weight="600" fill="#00685e" text-anchor="middle">c</text>
+<text x="201" y="124" font-size="21" font-weight="600" fill="#a84419" text-anchor="middle">d</text>
+<text x="99" y="106" font-size="15" font-weight="500" fill="#476176" text-anchor="middle">NW</text>
+<text x="301" y="106" font-size="15" font-weight="500" fill="#476176" text-anchor="middle">NE</text>
+<text x="301" y="385" font-size="15" font-weight="500" fill="#476176" text-anchor="middle">SE</text>
+<text x="99" y="385" font-size="15" font-weight="500" fill="#476176" text-anchor="middle">SW</text>
+<text x="201" y="213" font-size="17" font-weight="650" fill="#a84419" text-anchor="middle">Omit the top edge</text>
+<text x="201" y="243" font-size="17" font-weight="550" fill="#122e43" text-anchor="middle">Start at SE</text>
+<text x="201" y="269" font-size="17" font-weight="550" fill="#122e43" text-anchor="middle">with frame +1</text>
+<text x="201" y="439" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">Each corner has a trit,</text>
+<text x="201" y="465" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">a sign quartet and a</text>
+<text x="201" y="491" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">Zeeman atom.</text>
+<text x="695" y="105" font-size="18" font-weight="500" fill="#476176" text-anchor="middle">Square markers in the order (A, B, C)</text>
+<polyline points="487,185 603,185 603,307 487,307 487,185" stroke="#00685e" stroke-width="4" stroke-dasharray="none" fill="none"/>
+<polyline points="786,185 902,185 902,307 786,307 786,185" stroke="#00685e" stroke-width="4" stroke-dasharray="none" fill="none"/>
+<polyline points="603,307 786,307" stroke="#5d4195" stroke-width="5" stroke-dasharray="none" fill="none"/>
+<text x="695" y="292" font-size="16" font-weight="600" fill="#5d4195" text-anchor="middle">exchange</text>
+<text x="695" y="328" font-size="17" font-weight="600" fill="#5d4195" text-anchor="middle">J</text>
+<polyline points="487,185 447,185 447,395 944,395 944,185 902,185" stroke="#a84419" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+<rect x="645" y="374" width="100" height="42" rx="12" fill="#122e43"/>
+<text x="695" y="401" font-size="18" font-weight="600" fill="white" text-anchor="middle">(0, 0, 0)</text>
+<rect x="437" y="247" width="26" height="32" rx="12" fill="white"/>
+<text x="450" y="270" font-size="19" font-weight="650" fill="#a84419" text-anchor="middle">t</text>
+<rect x="929" y="247" width="26" height="32" rx="12" fill="white"/>
+<text x="942" y="270" font-size="19" font-weight="650" fill="#a84419" text-anchor="middle">t</text>
+<rect x="454" y="166" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="487" y="191" font-size="17" font-weight="650" fill="white" text-anchor="middle">a 0 f</text>
+<rect x="570" y="166" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="603" y="191" font-size="17" font-weight="650" fill="white" text-anchor="middle">e 0 f</text>
+<rect x="454" y="288" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="487" y="313" font-size="17" font-weight="650" fill="white" text-anchor="middle">a 0 0</text>
+<rect x="570" y="288" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="603" y="313" font-size="17" font-weight="650" fill="white" text-anchor="middle">e 0 0</text>
+<rect x="753" y="166" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="786" y="191" font-size="17" font-weight="650" fill="white" text-anchor="middle">0 e ab</text>
+<rect x="869" y="166" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="902" y="191" font-size="17" font-weight="650" fill="white" text-anchor="middle">0 c ab</text>
+<rect x="753" y="288" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="786" y="313" font-size="17" font-weight="650" fill="white" text-anchor="middle">0 e 0</text>
+<rect x="869" y="288" width="66" height="38" rx="7" fill="#00685e"/>
+<text x="902" y="313" font-size="17" font-weight="650" fill="white" text-anchor="middle">0 c 0</text>
+<text x="545" y="153" font-size="16" font-weight="700" fill="#00685e" text-anchor="middle">SW</text>
+<text x="844" y="153" font-size="16" font-weight="700" fill="#00685e" text-anchor="middle">NE</text>
+<text x="545" y="250" font-size="16" font-weight="700" fill="#00685e" text-anchor="middle">SE</text>
+<text x="844" y="250" font-size="16" font-weight="700" fill="#00685e" text-anchor="middle">NW</text>
+<text x="695" y="455" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">Two independent exchanges on each pair</text>
+<text x="695" y="482" font-size="17" font-weight="500" fill="#476176" text-anchor="middle">The signs pick the direction of each trit shift.</text>
+<rect x="1104" y="110" width="170" height="130" rx="1" fill="#e5f1ef"/>
+<polyline points="1104,110 1274,110 1274,240 1104,240 1104,110" stroke="#122e43" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<rect x="1104" y="240" width="170" height="130" rx="1" fill="#faece6"/>
+<polyline points="1104,240 1274,240 1274,370 1104,370 1104,240" stroke="#122e43" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<polyline points="1104,240 1274,240" stroke="#a84419" stroke-width="6" stroke-dasharray="none" fill="none"/>
+<circle cx="1104" cy="110" r="8" fill="#122e43" stroke="none" stroke-width="2"/>
+<circle cx="1274" cy="110" r="8" fill="#122e43" stroke="none" stroke-width="2"/>
+<circle cx="1104" cy="240" r="8" fill="#a84419" stroke="none" stroke-width="2"/>
+<circle cx="1274" cy="240" r="8" fill="#a84419" stroke="none" stroke-width="2"/>
+<circle cx="1104" cy="370" r="8" fill="#122e43" stroke="none" stroke-width="2"/>
+<circle cx="1274" cy="370" r="8" fill="#122e43" stroke="none" stroke-width="2"/>
+<text x="1189" y="181" font-size="18" font-weight="650" fill="#00685e" text-anchor="middle">upper check</text>
+<text x="1189" y="310" font-size="20" font-weight="650" fill="#a84419" text-anchor="middle">abcd = −1</text>
+<text x="1189" y="227" font-size="18" font-weight="650" fill="#a84419" text-anchor="middle">d</text>
+<text x="1189" y="421" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">Swapping the two trit moves</text>
+<text x="1189" y="447" font-size="18" font-weight="550" fill="#122e43" text-anchor="middle">on a fixed sign word gives a</text>
+<text x="1189" y="473" font-size="18" font-weight="650" fill="#a84419" text-anchor="middle">nontrivial cube-root phase.</text>
+</g></svg>

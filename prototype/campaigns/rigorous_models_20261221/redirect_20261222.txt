@@ -1,0 +1,35 @@
+USER REDIRECT (2026-12-22, overrides any conflicting priority below): "We need to focus on more constructing interesting physical model rather than exploring randomly on string-net related very large unit cell model."
+
+From now on the PHYSICAL bar (P) is a HARD FILTER applied before any other work on a card:
+- Unit cell of at most 6 sites. Up to 8 is allowed with an explicit reason. Kitaev's honeycomb has 2.
+- Local dimension ≤ 4, with a physical identity for each site: spin-1/2, spin-1, j = 3/2 multiplet, spin–orbital, an atom with ≤ 4 levels, a transmon qudit, or a fermion mode.
+- Only interactions of a recognizable physical form:
+  - Heisenberg/XXZ;
+  - Kitaev, Γ or compass bond-dependent exchange;
+  - SU(N) permutation/exchange;
+  - biquadratic;
+  - density–density or blockade;
+  - hopping, possibly with uniform Peierls flux;
+  - on-site Hund, anisotropy or field terms;
+  - natural three-spin chirality or ring exchange, at most one such term type.
+- At most 4 distinct couplings with O(1) ratios. A fine-tuned irrational ratio needs a symmetry that forces it.
+- A named platform and one paragraph on how each coupling arises there, e.g.:
+  - Kitaev materials (d5 or j = 3/2 compounds);
+  - SU(N) alkaline-earth atoms;
+  - Rydberg or dipolar arrays;
+  - superconducting circuits;
+  - trapped-ion qudits;
+  - moiré.
+- Not allowed in NEW cards: history-state clocks, Feynman–Kitaev registers, grouped frustration-freeness with hundreds of pair terms, string-net embeddings with tens to hundreds of sites per cell, and gadget hierarchies beyond order 4.
+A card that fails the filter is DEAD on (P). Note it in one line and move on.
+
+What counts as INTERESTING, in this order:
+1. Non-abelian or chiral topological order (L1 or higher; L2 is still the prize) in such a model, at R0 or R1. R1 needs a low order K ≤ 4 and an exact symbolic effective Hamiltonian on the smallest cluster.
+2. An exactly solvable physical model with a genuinely new exact feature, e.g.:
+   - an exact non-abelian static gauge structure;
+   - an escape from the integrality barrier by interactions;
+   - exact non-invertible symmetry in 2D;
+   - an exact chiral spin liquid with non-abelian defects;
+   - an exact gapless phase with a proved structure.
+3. R2 models whose one unproved step is a standard, well-posed conjecture.
+Earlier program results (A146/A164, B178, C98, C138, D14 ...) are background and references, not templates to enlarge. Prior art must be checked as before. The NO NUMERICS rule and all resource rules are unchanged.

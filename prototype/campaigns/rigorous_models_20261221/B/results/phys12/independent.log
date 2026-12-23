@@ -1,0 +1,5 @@
+six flat-square pair marginals, each entry 6/216
+direct complex clock resolvents by exponent {0: 216, 2: 216, 1: 216}
+direct Zeeman returns Counter({Fraction(6, 5): 8, Fraction(2, 3): 8})
+64 vertex covariance tests, adjacent vertical Weyl phases {0: 64, 1: 32, 2: 32}
+S3 face holonomies {(0, 1): 3456, (2, 1): 3456, (1, 1): 3456, (0, -1): 3456, (1, -1): 3456, (2, -1): 3456}

@@ -4,15 +4,16 @@ Claim-scoped research records from an external research campaign. It searched
 for almost-rigorous, Kitaev-grade lattice models whose emergent category goes
 beyond the usual abelian and weakly integral cases. Four research threads (A–D)
 ran with `gpt-6.3-astra` at maximal reasoning effort through the Codex CLI. A
-separate novelty checker (NOV) and the referees (REF, REF2–REF7) ran with the
-same model. Each thread was asked to make no numerical claims. The main workflow
+separate novelty checker (NOV) and the referees (REF, REF2–REF7, REF17, REF19,
+REF21, REF22) ran with the same model. Each thread was asked to make no numerical claims. The main workflow
 then re-checked selected statements independently, from the text of the
 write-ups. From 2026-12-22 the threads worked under a physical filter: at most
 six sites per cell (eight with a reason), local dimension at most four, and
-interactions of a recognizable physical form with a named platform. C138 was
-found before that filter; A237, A265 and D187 were found under it.
+interactions of a recognizable physical form with a named platform
+([redirect_20261222.txt](redirect_20261222.txt)). C138 was found before that
+filter; A237, A265, D187, B378, C366, B451 and A470 were found under it.
 
-This directory commits eight results:
+This directory commits twelve results:
 
 | Model | Category | Size per cell | Claim | Gap lower bound |
 |---|---|---|---|---|
@@ -24,12 +25,17 @@ This directory commits eight results:
 | A237, Ising-selected spin–orbital sheets ([write-up](A/FLAGSHIP_PHYS.md)) | Ising⊠Ising of one chirality, selected by an Ising order: rank 9, L1 by product | 2 sites: one spin–orbital quartet and one Ising spin; couplings J and J/4 | exact in Kitaev's sense: free-Majorana reduction in a static gauge background; 18 low states (9 per Ising vacuum) | > 39J/500 for 4 ∣ L, L ≥ 84 |
 | A265 / A266, six-ion exchange-gauged Ising bilayer ([write-up](A/FLAGSHIP_PHYS3.md)) | prime Z₂ exchange gauging of two same-handed Ising layers: rank 15, FPdim 64, c = 1 | 6 four-level ions; one- and two-ion terms with magnitudes D, t, j, 2j | R1: perturbation theory at order K = 4 (A265) or K = 2 (A266), plus a full-space stability proof at a fixed small ratio λ = t/D; 15-state band of width O(L^−∞) | > Dλ⁴/8000 (A265) on large tori with 4 ∣ L |
 | D187, four-hexon exchange gauging ([write-up](D/FLAGSHIP_PHYS4.md)) | the same prime rank-15 order as A265 | 4 hexons (four-state Majorana islands) per doubled cell; 47 four-island ring contacts, 35 pairs and 2 fields | exact (R0) in Kitaev's sense: exact local Gauss law and a free-Majorana band | > 111J/2000 for 4 ∣ L, L ≥ 52, 5/8 ≤ m ≤ 11/8, J/8 ≤ D ≤ J (> J/12 at m = 1) |
+| B378 / B379, six-atom Rydberg array ([write-up](B/FLAGSHIP_PHYS12.md)) | untwisted Z(Vec_S3): rank 8, integral, L1 | 6 atoms of at most four levels; fields, resonant dipolar pair exchange, pair creation and ideal level-selective blockade; no driven binary-flux term | R1 at K = 2: E1 = E8 exactly on the full tensor product, even tori with periods ≥ 6, 0 < t ≤ J/5 | > t²/(512J) (J/12,800 at t = J/5) |
+| C366, resonant pair collision ([write-up](C/FLAGSHIP_PHYS13.md)) | untwisted Z(Vec_S3), L1 | 6 atoms of dimensions 3, 4, 4, 4, 4, 3; strengths 2J, J, t; compass and exchange bonds, ideal level-selective blockade, no rings | R1 at K = 4: E1 = E8 exactly, 0 < t ≤ J/5; only a Förster pair collision carries the four trit phases | t⁴/(160J³) < Δ < 21t⁴/(40J³) |
+| B451 (with B449, B450, B452), dihedral double ([write-up](B/FLAGSHIP_PHYS16.md)) | untwisted Z(Vec_D4): rank 22, FPdim 64, integral L1 | 6 atoms (one three-level, five four-level); strengths J, 3J, t (plus an optional density shift V in B452); ideal level-selective blockade | R1 at K = 2: E1 = … = E22 exactly, 0 < t ≤ J/5 | t²/(200J) < Δ < t²/(22J) (B449: t²/(360J) < Δ < t²/(38J)) |
+| A470 (with A469), signed pair contact ([write-up](A/FLAGSHIP_PHYS15.md)) | untwisted Z(Vec_S3), L1 | 6 addressed multilevel trapped ions of at most four levels; strengths J, 2J, 4J, t; two additive two-ion forces per transition, one programmed inter-centre blockade graph | R1 at K = 2: E1 = … = E8 exactly, 0 < t ≤ J/4 | t²/(1000J) < Δ < t²/(140J) |
 
 These records are research findings. They are not complete-category products.
-For C138, A265 and D187 the thread ran the frozen exact category verifier on the
-*target* category's N/F/R data. It returned PROVED
+For C138, A265, D187, B378, B451 and A470 the thread ran the frozen exact category
+verifier on the *target* category's N/F/R data. It returned PROVED
 ([C138](C/results/r10/c138_nfr.txt), [A265](A/results/phys3_verify.log),
-[D187](D/results/r11/d11_nfr.log)). That proves the abstract braided data. It
+[D187](D/results/r11/d11_nfr.log), [B378](B/results/phys12/category.log),
+[B451](B/results/phys16/centre_receipt.json), [A470](A/results/phys17_category.log)). That proves the abstract braided data. It
 does not prove that the lattice phase realizes them. No identity stage was run.
 No claim here is a release, admission or novelty authority.
 
@@ -84,11 +90,37 @@ No claim here is a release, admission or novelty authority.
 - Hardware scope: 117 weak links per cell, and the device assumptions in §7 matter. Majorana-box hardware of this kind has not been demonstrated.
 - The write-up builds on D165–D169 ([FLAGSHIP_PHYS3.md](D/FLAGSHIP_PHYS3.md)), A252 and the C57 presentation ([FLAGSHIP_C57.md](C/FLAGSHIP_C57.md), checked by [check_c57_modular.py](tools/check_c57_modular.py)). These are committed as dependencies. The main workflow did not re-derive the free-Majorana gap.
 
-**Novelty.** NOV gave all eight models the verdict "novel with caveats" ([REPORT.md](NOV/REPORT.md) §§1, 5, 17, 19, 27, 29, 34, 35; [candidate cards](NOV/candidates)). The closest prior works it named for the four new models are:
+**B378 / B379 (thread B, round 22).**
+- [check_b378_returns.py](tools/check_b378_returns.py) rebuilds the vertex and square occupied blocks from the literal one-way terms and the blockade table of §1. It diagonalizes the commuting corner operators jointly and eliminates exactly over Q(i) and Q(ω). The vertex return is 6/5 or 2/3 according to G in all 16 lines. The square return is 17/27 at W = 1 and 17/27 − 49/2448 otherwise in all 648 sign-and-trit lines, a function of the plaquette word W alone, as in eq. (6). The Gauss operator G_v fixes W at three corners and inverts it at the fourth. Adverse controls fail as required ([log](tools/check_b378_returns.log)).
+- Referee REF17 found B378/B379 SOUND: E1 = E8 exactly and gap > t²/(512J) ([REFEREE_B378.md](REF17/REFEREE_B378.md), [check_b378.py](REF17/check_b378.py)). It also found the bare-level satellites B381/B382 sound (gap > U/51,200 at t = U/20).
+- Scope limit: exact state-selective kinetic blockade (up to 16 bare marker occupations), with simultaneous addressed dipolar compass bonds. Generating the blockade list from one radial interaction, and keeping the gap at finite leakage out of blockade, are open. Later rounds, not committed here (thread C C405, thread B B465), show that replacing the blockade by a finite repulsion at fixed V/J loses the gap in the classes they treat.
+
+**C366 (thread C, round 23).**
+- [check_c366_fourth.py](tools/check_c366_fourth.py) rebuilds the square (18 words) and vertex blocks from the literal one-way terms and computes the Rayleigh–Schrödinger coefficients E2, E3 and E4 exactly over Q(ω). In all 648 square lines E2 = −13/6, E3 = 0 and E4 = 827/864 + (15/112)[W ≠ 1], matching eq. (6), also at κ = 1/2 and 3/4. With the pair conversion switched off, E4 no longer depends on W, so only the collision carries the trit phase. The vertex gives E4 = (1 − G)/4 in all 16 lines, and the cell constant 20587/864 of eq. (8) is reproduced ([log](tools/check_c366_fourth.log)).
+- Referee REF19 found C366, C367, C368 and C370 SOUND under the stated ideal kinetic tests ([REFEREE_C366.md](REF19/REFEREE_C366.md), [check_c.py](REF19/check_c.py)). It recovered 15/112, 1/2, 20587/864, 18859/864 and the bound 1/160 < (E9 − E8)J³/t⁴ < 21/40.
+- Scope limit: as for B378, the model uses ideal bare-occupation blockade. A finite selector penalty splits a trit already at second order (C369 in the write-up). The C366 write-up builds on C/FLAGSHIP_PHYS12.md, which is committed as a dependency.
+
+**B451 with B449, B450, B452 (thread B, round 26).**
+- [check_b451_returns.py](tools/check_b451_returns.py) builds the four-state clock matrices from the §1 formulas. It checks X² = (−1)^w, Z² = (−1)^u and ZX = iXZ. It generates the legal square graph from the literal one-way terms and the selector table and eliminates exactly over the Gaussian rationals in all 2,048 sign and clock-eigenphase lines. The vertex response is (14 + 4G)/15 in all 16 lines. The B451 square has 14 occupied words, with −E2/x² = 454/637 − (1/91)|1 − λ|² in 2,048/2,048 lines. B452 at V = 2J, B450 and the B449 constants 17/27 and 49/7344 also pass. The central commutator W_pW_q = (abcd)W_qW_p holds, and the minimum loss on a three-square column is 6 − 2√5 ([log](tools/check_b451_returns.log)).
+- Referee REF21 found the B451 family SOUND for the spectral theorem and the gapped-path phase ([REFEREE_B451.md](REF21/REFEREE_B451.md); [check_words.py](REF21/check_words.py), [check_returns.py](REF21/check_returns.py), [check_bounds.py](REF21/check_bounds.py)). It found one harmless arithmetic error in §4 (a shifted pivot is 45/34, the middle pivot 17/10). It also found a fixable gap: the §6 spectral-flow citation needs a statement for moving seams. Neither changes Theorem 1.
+- Scope limit: the ideal kinetic blockade of B378, including an exact reference-level rule. The category is integral, so this is L1 at rank 22, not the non-weakly-integral target. The B451 write-up uses A/FLAGSHIP_PHYS13.md and the D4 double data [d4_nfr.json](C/results/r3/d4_nfr.json) from thread C as dependencies.
+
+**A470 with A469 (thread A, round 28).**
+- [check_a470_returns.py](tools/check_a470_returns.py) checks the signed contact identities f†f = g†g = 4 and gf = 4U^s on the full sign space. It also checks that the bare Hermitian form of (3) holds on all 48 states. The vertex response is 2/3 − (1 − G)/12 in all 16 lines. In the square, 24 occupied states are reached and −E2/x² = r_W − c0(2 − W − W†) holds in 648/648 lines, with r_W = 2643498741069/4329404487874 and c0 = 7592881178/2164702243937. det K_0 = 1134927410069241856 and the adjugate block of (10) are reproduced. Four adverse controls fail as required ([log](tools/check_a470_returns.log)).
+- Referee REF22 found A470 and A469 SOUND ([REFEREE_A470.md](REF22/REFEREE_A470.md), [check_a.py](REF22/check_a.py)): E1 = … = E8 exactly on the full tensor product, t²/(1000J) < E9 − E8 < t²/(140J) for 0 < t ≤ J/4, and illegal sectors at least J/40 above the bottom. It also found the weak-drive blockade-free result A472 (§8) sound in its regime, where the drive radius is astronomically small.
+- Scope limit: the signed transitions have support two, but A470 keeps one programmed inter-centre blockade graph and assumes simultaneous static ion forces with an engineered √3 quadrature ratio. The write-up depends on A/FLAGSHIP_PHYS11.md, A/FLAGSHIP_PHYS13.md, B/FLAGSHIP_PHYS17.md and the B451 referee report, which are committed as dependencies.
+
+**Novelty.** NOV gave all twelve models the verdict "novel with caveats" ([REPORT.md](NOV/REPORT.md) §§1, 5, 17, 19, 27, 29, 34, 35, 59, 65, 73, 77; [candidate cards](NOV/candidates)). The closest prior works it named for the four new models are:
 - C138: Liu–Zhao 2609.28120.
 - A237: Bachmann–Goller–Porta 2611.14658.
 - A265: Teo–Hu 2107.07242, who propose the same rank-15 orbifold with interacting wires and a mean-field gap.
 - D187: no external exact solution; its internal parent is A252 Eq. (10).
+- B378: Büchler et al. 2511.04414.
+- C366: B378 is the closest; Lienhard et al. 2001.10357 (Fig. 4c) has the fourth-order complex hopping ingredient.
+- B451: Lu–Wang–Vishwanath 2608.05294, whose dihedral models include the same real plaquette for n = 4. NOV rated the target and the signed clock energy KNOWN, and the central flux mechanism and the variants B449, B450, B452 INCREMENTAL. What survives is the weak pair source and weak exchange that also act in the occupied sector, generating both penalties at second order.
+- A470: Ohler et al. (cube-root switches on complementary occupations) and Kotibhaskar et al. (parallel ion forces). NOV rejected an INCREMENTAL verdict for A470 as a whole. The new conjunction is one intermediate level per signed turn with scalar returns, a C drive that removes the vacuum but enters either ordering, and a volume-independent gap. The electric triplet, the two source arities and the curvature diagnostic are incremental.
+
+The physical-filter reading of B378, C366, B451 and A470 counts ideal bare-occupation blockade as an admissible term. If support two is required after expanding the blockade projectors, none of the four passes.
 
 For the first four models, note the following. For C98 the verdict covers the lattice realization and its proved band gap. The orbifold order itself is known, and a claim of obtaining it by gauging alone would be INCREMENTAL relative to thread C's own C83. For A23 and D14 it found no prior exact two-body Hamiltonian with a Levin–Wen ground space and a proved gap; for A146 the closest work is Ocko–Yoshida 1107.2697 (abelian, larger local dimension). The caveats name the closest prior work: perturbative two-body constructions, commuting two-local no-go theorems, and frustration-free non-commuting Levin–Wen models. That literature search was broad, but it is not exhaustive.
 
@@ -104,11 +136,14 @@ The directory keeps the campaign's relative layout (`A/`, `B/`, `C/`, `D/`, `REF
 Some files are referenced but not committed:
 - Literature text caches (`refs/`, `references/`, `litcache/`) are not committed.
 - One failed-launch log of A252 (`A/results/phys2_guard_path_attempt.log`) is not committed. It contains local paths and has no scientific content.
-- REF4 and REF5 also refereed B178 and D156; those reports and models are not committed.
+- REF4 and REF5 also refereed B178 and D156; those reports and models are not committed. Likewise REF17 (D290), REF19 (B Theorem I), REF21 (A Round 27) and REF22 (B465) reviewed further results whose reports are not committed.
 - The thread logs (`A/MODEL.md`, `D/MODEL.md`), the novelty reports and some write-ups also link to later-round results, other flagships and their scripts. Those remain in the external campaign workspace.
-- Cached literature PDFs are not committed.
+- Cached literature PDFs are not committed. For the rounds added in this update, the arXiv full texts, search caches (`lit*.json`, `lit_*.txt`, `queries.tsv`, `titles.tsv`) and the literature fetchers and their logs (`phys17_lit`, `phys17_sources`, `phys17_cross`, `p22_lit`, `p26_lit`, `r23_search`, `r23_sources` and similar) are not committed either.
+- The round audits (`A/scripts/phys17_audit.py`, `B/scripts/p22_validate.py`, `B/scripts/p26_audit.py`, `C/scripts/r23_audit.py`) check receipts of the whole external workspace, including those literature files, so they do not pass from this directory.
 - The thread replays (`A/scripts/r8_run.zsh`, `A/scripts/r9_run.zsh`, `C/scripts/r7_replay.sh`, `C/scripts/r10_replay.sh`, `A/scripts/phys_run.zsh`, `A/scripts/phys3_run.zsh`, `D/scripts/d11_run.zsh`) source a machine-local `../theory.env` that is not committed. Literature fetchers that need network access are not committed either. The C98 F table is stored as [c98_f.json](C/results/r7/c98_f.json) (coefficient alphabet) plus the binary index stream [c98_f.u16](C/results/r7/c98_f.u16).
 - [CHECKS.md](tools/CHECKS.md) also records checks of uncommitted models (C04, C69, C113, D28, D53, B141, B161, D156, A290). Their scripts and data are not committed. C57 is now committed as a dependency of A265 and D187.
+
+Six further write-ups are committed without their own scripts as dependencies of the round 22–28 models: [A/FLAGSHIP_PHYS11.md](A/FLAGSHIP_PHYS11.md), [A/FLAGSHIP_PHYS13.md](A/FLAGSHIP_PHYS13.md), [B/FLAGSHIP_PHYS11.md](B/FLAGSHIP_PHYS11.md), [B/FLAGSHIP_PHYS17.md](B/FLAGSHIP_PHYS17.md), [C/FLAGSHIP_PHYS12.md](C/FLAGSHIP_PHYS12.md) and [D/FLAGSHIP_PHYS6.md](D/FLAGSHIP_PHYS6.md).
 
 Two write-ups are committed without their scripts and results. They are [D/FLAGSHIP_PHYS.md](D/FLAGSHIP_PHYS.md) and [C/FLAGSHIP_PHYS2.md](C/FLAGSHIP_PHYS2.md), kept only for the separation-of-fast-terms lemmas (§5) that A265 cites. Their internal links do not resolve here.
 
@@ -127,6 +162,10 @@ python tools/check_a237_fluxes.py
 python tools/check_a265_gauss.py
 python tools/check_c57_modular.py
 python tools/check_d187_gauss.py      # about 100 s
+python tools/check_b378_returns.py    # about 13 s
+python tools/check_c366_fourth.py     # about 32 s
+python tools/check_b451_returns.py    # about 50 s
+python tools/check_a470_returns.py    # about 37 s
 ```
 
-The two-face check reached 9.2 GB peak RSS with the arguments above. The other checks stay below 1 GB. The last five passed when run from this directory on 2026-12-22, each below 100 MB RSS.
+The two-face check reached 9.2 GB peak RSS with the arguments above. The other checks stay below 1 GB. The last five passed when run from this directory on 2026-12-22, each below 100 MB RSS. The four checks added on 2026-12-23 passed from this directory that day, each below 250 MB RSS.

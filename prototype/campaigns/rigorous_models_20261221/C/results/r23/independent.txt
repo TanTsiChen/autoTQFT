@@ -1,0 +1,16 @@
+bare words 384 illegal 240 minimum illegal, occupied, and unfixed row sums in fifths Counter({(7, 2, 1): 8})
+Bloch columns through order four 648 Counter({False: 432, True: 216}) {(0, 0, 0, 0): Fraction(-13, 6)} {(0, 0, 0, 0): Fraction(6329, 6048), (1, 2, 2, 1): Fraction(-5, 112), (2, 1, 1, 2): Fraction(-5, 112)}
+electric returns, all 16 signs {(0, 0, 0, 0): Fraction(-1, 1)} {(0, 0, 0, 0): Fraction(1, 4), (1, 1, 1, 1): Fraction(-1, 4)}
+unblocked/blocked, WW WG GG [(Fraction(827, 432), Fraction(3271, 432)), (Fraction(827, 864), Fraction(2891, 864)), (Fraction(0, 1), Fraction(1, 1))] bulk 20587/864 18859/864
+kernel continuation < 99/100, shift < 5/8, empty > 11/20 and upper gap < 21/40 in its units
+collision lower factor 1 conductance with common prefactor removed 1005158400/95892310339
+collision lower factor 1/2 conductance with common prefactor removed 81314634137600/9900110405468241
+collision lower factor 0 conductance with common prefactor removed 3685580800/573683103693
+charge conductance 12800/234213 variance 1/2500
+neighbor sign patches 768 holonomies 20736 torus orbits 8
+C366-368 checks passed
+C370 coherent selection all eight frames {(0, 0, 0, 0): Fraction(-12, 7)} {(0, 0, 0, 0): Fraction(172085, 449442), (2, 1, 1, 2): Fraction(-136, 74907), (1, 2, 2, 1): Fraction(-136, 74907)}
+C370 independent adjacent pairs, common bulk [(Fraction(170453, 224721), Fraction(31466357, 11011329)), (Fraction(170453, 449442), Fraction(3675803, 3146094)), (Fraction(0, 1), Fraction(8, 27))] 183372997/22022658
+C370 Kirchhoff bound 25271147730558976/73514971891948001095
+two-selector bound, parity pair checks 24 and single-switch checks passed
+independent verification passed

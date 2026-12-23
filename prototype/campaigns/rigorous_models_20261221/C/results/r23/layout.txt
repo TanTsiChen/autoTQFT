@@ -1,0 +1,4 @@
+off-diagonal Weyl axes, cubic order and inversion passed
+(6, 6) frame locality, blockers, vacuum events passed with/without GG
+(6, 8) frame locality, blockers, vacuum events passed with/without GG
+(8, 10) frame locality, blockers, vacuum events passed with/without GG

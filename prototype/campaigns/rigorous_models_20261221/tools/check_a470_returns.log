@@ -1,0 +1,16 @@
+PASS contact: f^dag f = g^dag g = 4, g f = 4 U^s for U = X, Z, X^dag, Z^dag on the full sign space
+PASS CONTROL ratio 1 instead of sqrt3: g f != 4 U^s
+PASS CONTROL R' = R (A466): g f != 4 U^s
+PASS bare form: E_ij F + h.c. = 2 sigma(0) P_+ + 2 sum_tau sigma(2 pi tau/3)(1 + tau D)/2 on all 48 states
+PASS vertex: -E2/x^2 = 2/3 - (1 - G)/12 in all 16 lines
+PASS square: -E2/x^2 = r_W - c0(2 - W - W^dag) in 648/648 lines; occupied states {24} (claim 24); phases {0: 216, 1: 216, 2: 216}
+  square lines took 29.1 s
+PASS CONTROL R' = R: 36/81 lines off the claim (must be > 0)
+PASS CONTROL C activation by a field (A467) moves the vacuum at t = 0; the density force does not
+PASS CONTROL B source without C (A468): 81/81 lines off the W-claim (X_3 lost; must be > 0)
+PASS det K_0 = 1134927410069241856
+PASS adjugate l,r block = 514481177451823104, 3980856487051264, 170534443552866304
+PASS from K_0: r_W = 2643498741069/4329404487874, c(0) = 7592881178/2164702243937
+PASS Delta^[2] J/t^2 = c0 (9 - sqrt33)/2 = 0.0057093647 < 1/6 and < 3 c0 = 0.010523
+elapsed 36.5 s
+OVERALL PASS

@@ -1,0 +1,20 @@
+PASS clock: X^2 = (-1)^w, Z^2 = (-1)^u, ZX = iXZ, L X L = X^dag, L Z L = Z^dag
+PASS clock vectors orthonormal; X shifts j, Z gives i^j, L sends j to -j
+PASS X and Z each have spectrum {1, i, -1, -i}
+PASS vertex: -E2/x^2 = (14 + 4G)/15 in all 16 lines, G = L N H K
+PASS CONTROL source N instead of iN breaks (14 + 4G)/15 (must differ)
+PASS B451 square: -E2/x^2 = 454/637 - (1/91)|1 - lambda|^2 in 2048/2048 lines; occupied words {14} (claim 14)
+PASS B452 (V = 2J): same response in 2048/2048 lines
+PASS B450 (A,B exclusive): same response in 2048/2048 lines; words {6} (claim 6)
+PASS B449 pair array: -E2/x^2 = 17/27 - (49/7344)|1 - lambda|^2 in 2048/2048 lines; words {8}
+PASS CONTROL transfer sign +J: claim holds in only 1024/2048 lines (must be < 2048)
+PASS det(S0 + z) = z**6 + 20*z**5 + 160*z**4 + 652*z**3 + 1416*z**2 + 1535*z + 637
+PASS CONTROL without 'C excited requires A' the J part moves the vacuum (B446); with it, it does not
+PASS vertical neighbours: W_p W_q = (abcd) W_q W_p on the shared clocks, all 16 sign words
+PASS horizontal neighbours commute (phases cancel across a vertical side)
+PASS curved column: min loss 1.527864045000, 6 - 2 sqrt5 = 1.527864045000
+PASS CONTROL flat column: min loss -1.25e-15 (must be 0)
+PASS G_v W_p G_v^dag = W_p^dag at corner 1 and W_p at corners 0, 2, 3, all sign words
+PASS CONTROL G_v without L: 32 (corner, sign) cases fail (must be > 0)
+elapsed 49.0 s
+OVERALL PASS

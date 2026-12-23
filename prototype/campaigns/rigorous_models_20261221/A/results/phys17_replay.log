@@ -1,0 +1,68 @@
+results/phys17_check_contact.log: OK
+results/phys17_uniform.log: OK
+results/phys17_independent.log: OK
+results/phys17_tori.log: OK
+results/phys17_category.log: OK
+results/phys17_release.log: OK
+results/phys17_coverage.log: OK
+results/phys17_figure.log: OK
+results/phys17_contact.json: OK
+results/phys17_paths.svg: OK
+results/phys17_paths.png: OK
+{"script": ["scripts/phys17_contacts.py"], "wall_seconds": 0.24086820799857378, "self_peak_rss_bytes": 70189056, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.28 real         0.25 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+A466 coincident labels: through = 4 I
+Three 48-dimensional Hermitian force checks including the parity axis and vacuum
+Physical orbital matrices Z, Z adjoint, X adjoint passed, collinearity and equality tests passed
+{"script": ["scripts/phys17_uniform.py"], "wall_seconds": 0.04109312500804663, "self_peak_rss_bytes": 25903104, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.06 real         0.05 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+trial price upper millionths 3517 gap upper millionths 5805
+zero source trial cost exactly 7592881178/2164702243937
+coarser unrestricted vacancy floor 8326446794663563136325922439823360000000000000000000000/13494561245675483800381479495670386976711339496148662251 millionths 617022
+{"script": ["scripts/phys17_independent.py"], "wall_seconds": 0.4509911249624565, "self_peak_rss_bytes": 89407488, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.49 real         0.45 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+trial via Laurent polynomials, upper millionths 4261
+millionths of t^2/J, contradiction at assumed 1000 and trial upper 1016 7036
+independent checks passed
+{"script": ["scripts/phys17_lattice.py"], "wall_seconds": 0.8142098329262808, "self_peak_rss_bytes": 67469312, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.85 real         0.82 user         0.03 sys
+time: sysctl kern.clockrate: Operation not permitted
+flat seam 1 1 trit rank 78 states before common inversion 9
+single negative edge constructions 40
+three-square minimum verified 9/2 - sqrt(33)/2 [('coincident', 12), ('distinct', 24)]
+{"script": ["scripts/phys17_category.py"], "wall_seconds": 2.00847233296372, "self_peak_rss_bytes": 115474432, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        2.09 real         2.04 user         0.05 sys
+time: sysctl kern.clockrate: Operation not permitted
+{'stage': 'intake', 'outcome': 'PROVED', 'detail': 'complete exact coordinates, bases and embeddings supplied'}
+{'stage': 'fusion', 'outcome': 'PROVED', 'detail': 'all pentagon equations hold, every associator F-matrix is invertible, and every simple duality bubble is nonzero'}
+{'stage': 'braiding', 'outcome': 'PROVED', 'detail': 'both hexagon equations hold in the given field'}
+{"script": ["scripts/phys17_release.py"], "wall_seconds": 0.13299787498544902, "self_peak_rss_bytes": 64405504, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.17 real         0.13 user         0.02 sys
+time: sysctl kern.clockrate: Operation not permitted
+neighbor width 1 zero / positive energies 67 189
+neighbor width 3 zero / positive energies 127 3969
+norm sum upper bound per cell with density and |x|<=1 116
+{"script": ["scripts/phys17_records.py"], "wall_seconds": 0.003339999937452376, "self_peak_rss_bytes": 14188544, "child_peak_rss_bytes": 0, "platform": "darwin"}
+        0.02 real         0.01 user         0.00 sys
+time: sysctl kern.clockrate: Operation not permitted
+retrieved primary texts ['0709.2849', '1510.02108', '1812.05895', '1908.11284', '1912.07845v2', '2209.14333', '2412.13699', '2602.21886']
+downloaded pdf bytes 40427033
+targeted searches only, no inference from failures or empty results
+{"script": ["scripts/phys17_figure.py"], "wall_seconds": 0.08396841608919203, "self_peak_rss_bytes": 27836416, "child_peak_rss_bytes": 29884416, "platform": "darwin"}
+        0.10 real         0.08 user         0.01 sys
+time: sysctl kern.clockrate: Operation not permitted
+results/phys17_paths.svg 56 shortest walks
+results/phys17_check_contact.log: OK
+results/phys17_uniform.log: OK
+results/phys17_independent.log: OK
+results/phys17_tori.log: OK
+results/phys17_category.log: OK
+results/phys17_release.log: OK
+results/phys17_coverage.log: OK
+results/phys17_figure.log: OK
+results/phys17_contact.json: OK
+results/phys17_paths.svg: OK
+results/phys17_paths.png: OK

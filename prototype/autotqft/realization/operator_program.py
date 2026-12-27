@@ -23,7 +23,8 @@ import jsonschema
 
 from autotqft.evidence import category as CATEGORY
 from autotqft.realization.lattice_task import (
-    REFERENCES, RESEARCH_PREFERENCES, binding, candidate_check_subjects, json_text, prepare_lattice_task, read_task)
+    REFERENCES, RESEARCH_PREFERENCES, binding, candidate_check_subjects, json_text, prepare_lattice_task,
+    read_task, target_name, validate_target)
 from autotqft.search.programs import AUTHORITY
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -214,7 +215,6 @@ def _classify(path):
             manifest, files, raw = read_task(root, role=role)
             bindings = {"task_sha256": _sha(raw)}
             if "category.json" in files or "target.json" in files:
-                from autotqft.realization.lattice_task import target_name
                 bindings["category_sha256"] = _sha(files[target_name(files)])
             if "subject.json" in files:
                 index = json.loads(files["subject.json"])
@@ -244,7 +244,14 @@ def _classify(path):
                     "identity": {k: identity.get(k) for k in ("id", "domain")} if identity else None,
                     "bindings": {"category_sha256": sha}, "thread": sha}
         if root.is_file() and root.suffix == ".json":
-            document = _load(root)
+            from autotqft.evidence.exact_json import loads_source_json
+            raw = root.read_bytes()
+            document = loads_source_json(raw, allow_float=True)
+            if isinstance(document, dict) and "target" in document and "predictions" in document:
+                validate_target(document)
+                sha = _sha(raw)
+                return {**row, "kind": "supplied_target", "readable": True, "reason": None,
+                        "target": document["target"], "bindings": {"category_sha256": sha}, "thread": sha}
             if isinstance(document, dict) and {"pool", "session_id", "input_bindings", "jobs"} <= set(document):
                 return {**row, "kind": "execution_receipt", "readable": True, "reason": None,
                         "jobs": sorted(document["jobs"]), "bindings": {"model_sha256": document["input_bindings"].get("model.json", {}).get("sha256")},
@@ -277,7 +284,7 @@ def transitions_for(row):
     """Applicable transitions and the inputs each still needs; the writers decide validity."""
     kind = row.get("kind")
     options = [{"transition": "category_search", "missing": ["program"]}]
-    if kind == "retained_category":
+    if kind in {"retained_category", "supplied_target"}:
         options.append({"transition": "lattice_task", "missing": ["brief"], "given": {"category_root": row["path"]}})
     if kind == "dsh_run":
         stage = row.get("stage", {})
@@ -621,9 +628,9 @@ def describe(params, session):
 
 
 @verb({"offset": {"type": "integer", "minimum": 0}, "count": {"type": "integer", "minimum": 1, "maximum": 100},
-       "thread": TEXT, "kind": {"type": "string", "enum": ["dsh_run", "prepared_task", "numerical_task", "retained_category", "execution_receipt", "unreadable"]}})
+       "thread": TEXT, "kind": {"type": "string", "enum": ["dsh_run", "prepared_task", "numerical_task", "retained_category", "supplied_target", "execution_receipt", "unreadable"]}})
 def inventory(params, session):
-    """Page the inventory of run roots, prepared tasks and retained categories under the scanned roots."""
+    """Page the inventory of runs, tasks, retained categories and supplied physical targets."""
     rows = session.rows()
     if "thread" in params:
         rows = [r for r in rows if r.get("thread") == params["thread"]]

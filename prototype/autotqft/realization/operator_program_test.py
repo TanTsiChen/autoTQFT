@@ -41,6 +41,35 @@ class InventoryTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
+    def test_supplied_target_reaches_the_proposer_through_operator_inventory(self):
+        roots = self.root / 'inputs'
+        target = roots / 'physical.json'
+        write(target, {'target': 'Two-sector hypothesis', 'source': 'Independent count',
+                       'physical_scope': {'type': 'bosonic_unitary_modular'},
+                       'predictions': {'closed_surface_ground_space': {
+                           'examples': [{'genus': 1, 'dimension': 2}]}}})
+        write(roots / 'note.json', {'target': 'Only a note'})
+        write(self.root / 'briefs' / 'finite.md', 'Investigate the supplied torus count.')
+        worker = Worker(self.root / 'operator-run', 'operator',
+                        operator_roots=str(roots), operator_briefs=str(self.root / 'briefs'))
+        self.addCleanup(worker.close)
+        inventory = worker.dispatch('operator.inventory', {'kind': 'supplied_target'})
+        row, = inventory['rows']
+        self.assertEqual(row['path'], str(target))
+        inspection = worker.dispatch('operator.inspect', {'path': str(target)})
+        option, = [o for o in inspection['transitions'] if o['transition'] == 'lattice_task']
+        with patch('autotqft.realization.lattice_task.read_category_input', side_effect=AssertionError):
+            record = worker.dispatch('operator.prepare', {
+                'transition': option['transition'], **option['given'], 'brief': 'finite.md'})['prepared']
+        self.assertEqual(worker.dispatch('operator.inspect', {'path': record['task']})['row']['thread'],
+                         row['thread'])
+        proposer = Worker(self.root / 'proposal-run', 'lattice-proposal', record['task'])
+        self.addCleanup(proposer.close)
+        description = proposer.dispatch('lattice-proposal.describe', {})
+        self.assertEqual(description['supplied_target']['target'], 'Two-sector hypothesis')
+        self.assertEqual(description['tqft_predictions'], {})
+        self.assertEqual(proposer.lattice_session.resources['inputs/target.json'], target.read_bytes())
+
     def test_classifies_current_formats_and_lists_everything_else_as_unreadable(self):
         roots = self.root / "roots"
         synthetic_run(roots / "category", "finite-symmetry", ledger={

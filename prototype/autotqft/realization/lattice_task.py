@@ -50,7 +50,10 @@ def target_name(inputs):
 def supplied_target(raw):
     """A physical hypothesis supplies only the quantities it actually predicts."""
     from autotqft.evidence.exact_json import loads_source_json
-    value = loads_source_json(raw, allow_float=True)
+    return validate_target(loads_source_json(raw, allow_float=True))
+
+
+def validate_target(value):
     if (not isinstance(value, dict) or value.keys() != TARGET_FIELDS
             or any(not isinstance(value[k], str) or not value[k].strip() for k in ('target', 'source'))
             or not isinstance(value['physical_scope'], dict)
@@ -490,7 +493,7 @@ def prepare_lattice_task(output, *, category_root=None, target=None, brief, inte
     if target is not None or source.is_file():
         if (qualify or spin_extension_root is not None or tqft_reports or category_properties is not None
                 or interpretation_profile is not None or interpretation_witness is not None
-                or interpretation_seconds is not None or allow_uninterpreted):
+                or interpretation_seconds is not None):
             raise ValueError('Category operations require a retained category input.')
         raw = source.read_bytes()
         supplied_target(raw)

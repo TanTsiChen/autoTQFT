@@ -14,8 +14,9 @@ evidence of validity, correspondence or a phase.
 brief catalogue, the transition table and which dispatch settings
 are configured. `autotqft_operator_inventory` pages the rows: dsh run roots
 (with their program, mode, terminal state and recorded stage), prepared tasks,
-numerical tasks, execution receipts, retained categories, and `unreadable`
-entries. Filter by `thread` (the sha256 of one category input) to follow a
+numerical tasks, execution receipts, retained categories, supplied physical
+targets and `unreadable` entries. Filter by `thread` (the SHA-256 of the
+original target input) to follow a
 single research line, or by `kind`. Follow `next_offset` when more rows are
 needed for the selected request. A complete-inventory request needs all pages
 within its stated scope; a partial page cannot establish absence or completeness.
@@ -39,8 +40,10 @@ and supported programs/profiles; use the advertised numeric limits. There is
 no field for an authored role prompt. A refused preparation tells you what was
 missing or invalid; correct it or report it.
 
-For `lattice_task`, when the study calls for topological predictions, pass
-the matching original `tqft_reports` paths from the theory run inventory.
+For `lattice_task`, a `supplied_target` inventory entry gives its original
+JSON path in `category_root`. Use the selected brief and that file directly.
+Leave category operations unset. For a retained category that needs physical
+predictions, pass the matching original `tqft_reports` paths from the theory run inventory.
 If no report is available, request `qualify=true` on the selected proof.
 The intrinsic report includes torus counts and c modulo one half for
 unitary fermionic inputs. For a periodic-periodic parity split or spin
@@ -76,10 +79,10 @@ read-only observation. You cannot stop, resume, retry or repair a run.
 | transition | from | prepares |
 | --- | --- | --- |
 | `category_search` | nothing | an accounted category run with the fixed task sentence |
-| `lattice_task` | a retained category root and a catalogued brief | a lattice proposer input |
+| `lattice_task` | a retained category directory or physical target file, and a catalogued brief | a lattice proposer input |
 | `proposal_check` | a lattice run and one revision | an independent check task |
-| `check_feedback` | a lattice run, a revision, the category root, check run(s) | a lattice proposer feedback input |
-| `comparison` | a lattice run, revision, category root and a numerical run | a target-aware comparison task |
+| `check_feedback` | a lattice run, a revision, the original target path, check run(s) | a lattice proposer feedback input |
+| `comparison` | a lattice run, revision, original target path and a numerical run | a target-aware comparison task |
 | `feedback` | a comparison run | a lattice proposer feedback input |
 
 The operator does not prepare or dispatch numerical Study research. Use the

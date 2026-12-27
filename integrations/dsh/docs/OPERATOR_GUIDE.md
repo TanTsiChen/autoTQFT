@@ -190,9 +190,9 @@ tmux new-session -d -s autotqft-dsh-operator -n compute \
 Open the printed URL. The session uses the **autoTQFT operator** preset. Ask
 for the inventory; the model calls `autotqft_operator_inventory` and reports
 rows: dsh run roots with program, mode, terminal state and recorded stage,
-prepared tasks, numerical tasks, execution receipts, retained categories, and
-`unreadable` entries (older formats, foreign directories, damaged files) with
-their reason. Rows sharing one category input share a `thread`.
+prepared tasks, numerical tasks, execution receipts, retained categories, supplied
+physical targets and `unreadable` entries (older formats, foreign directories, damaged files) with
+their reason. Rows sharing the original target input share a `thread`.
 
 Ask it to prepare a step. `autotqft_operator_prepare` takes a transition name
 and paths under the scanned roots, a revision id, or a catalogue name, with
@@ -201,8 +201,14 @@ repository example plus `--operator-briefs`. Fresh numerical preparation and
 dispatch are retired from this surface; historical numerical tasks and execution
 receipts remain readable. New numerical research uses the ordinary-file host.
 There is no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
-and appears in the inventory. For a `lattice_task` that needs topological
-predictions, match the validation's `retained_root_reference` to the
+and appears in the inventory.
+
+For a [supplied physical target](../../../docs/INSTALL_AND_OPERATE.md#selecting-a-lattice-target),
+inspect the `supplied_target` entry. Prepare `lattice_task` with the original
+JSON file in `category_root` and a matching catalogued brief. This path needs
+no retained category or TQFT calculation.
+
+For a retained category that needs topological predictions, match the validation's `retained_root_reference` to the
 `result_id` in the theory run's `tqft_reports`. Supply the listed paths as
 `tqft_reports` to preserve the original reports. To compute a new report
 instead, select `qualify=true` for the category or specify both

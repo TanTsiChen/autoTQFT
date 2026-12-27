@@ -109,6 +109,38 @@ def direct_selection(report):
     return decision, data
 
 
+def _retain_charge(data, *, fermionic):
+    """Publish a central-charge congruence only with its own exact phase."""
+    from fractions import Fraction
+    from autotqft.backends import exact_algebraic
+
+    key = "chiral_central_charge_mod_half" if fermionic else "chiral_central_charge_mod_8"
+    if key not in data:
+        return
+    try:
+        value = data[key]
+        exact_algebraic.validate_literal(value)
+        charge = Fraction(*value["rat"])
+        if fermionic:
+            check = data["reduced"]["checks"]["central_charge"]
+            phase = check["exp_minus_4pi_i_c"]
+            proved = check["outcome"] == "PROVED" and check["common_exponent"] == 24
+            period, turns = Fraction(1, 2), (-2 * charge) % 1
+        else:
+            phase = data["multiplicative_central_charge"]
+            proved = True
+            period, turns = 8, charge / 8
+        if proved and 0 <= charge < period:
+            root = exact_algebraic.root_of_unity_data(exact_algebraic.decode(phase))
+            if root is not None and root[1] == turns:
+                return
+    except (KeyError, TypeError, ValueError, ArithmeticError,
+            exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+        pass
+    del data[key]
+    data["central_charge_unavailable"] = "The exact phase did not establish the proposed residue."
+
+
 def physical_decision(report):
     """Finish the deterministic calculation using its own exact qualification results."""
     def unavailable(status, reason):
@@ -134,6 +166,7 @@ def physical_decision(report):
             return unavailable("unresolved", orbits["reason"])
     theory, basis = DIRECT_BRANCHES[name]
     data = branches[name]["data"]
+    _retain_charge(data, fermionic=name == "fermionic_anyon")
     block, diagonal, _ = modular_block(data, basis)
     rank = len(block[diagonal])
     if basis == "simple_objects":

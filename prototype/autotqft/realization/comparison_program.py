@@ -6,13 +6,16 @@ from copy import deepcopy
 from fractions import Fraction
 import json
 import math
+import re
 from pathlib import Path
 from autotqft.lattice import materials
 
 import jsonschema
 
 from autotqft.backends import exact_algebraic
-from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, binding, json_text, read_task, text_page
+from autotqft.realization.lattice_task import (
+    JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, binding, json_text, read_task, target_name, text_page)
+from autotqft.realization.research_question import TARGET_FIELDS
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -133,7 +136,7 @@ class Session:
             raise ValueError("A fresh comparison session and prepared inputs are required.")
         manifest, inputs, raw_manifest = read_task(task_root, role="target_comparison")
         index = json.loads(inputs["handoff.json"])
-        if (index["category_binding"] != binding(inputs["category.json"]) or
+        if (index["category_binding"] != binding(inputs[target_name(inputs)]) or
                 index["model_binding"] != binding(inputs["proposal-model.json"])):
             raise ValueError("Comparison target/model does not match its handoff.")
         for ref in index["numerical_resources"].values():
@@ -191,6 +194,7 @@ def describe(params, session):
         resource_description(key, raw, session.inputs, session.kinds.get(key, "comparison_record"))
         for key, raw in session.resources.items()],
         "tqft_predictions": session.predictions.index(),
+        "supplied_target": deepcopy(session.predictions.supplied),
         "assessment_frozen": session.ledger["assessment"] is not None,
         "registered_analysis_resources": analysis_resources(session),
         "attempts": deepcopy(session.index["numerical"]["attempts"]),
@@ -297,21 +301,33 @@ def _original_spectral_hypothesis(value, plan, resources):
     keys = [prefix + name for name in ('prefixes', 'sector_analysis') if prefix + name in dependencies]
     if len(keys) != 1 or not resources:
         return None
+    def read(reference):
+        observation = value.get('observation', {})
+        source = observation.get('resource') if observation.get('sha256') == reference.get('sha256') else None
+        if source not in resources:
+            handoff = json.loads(resources.get('inputs/handoff.json', b'{}'))
+            entry = handoff.get('numerical_resources', {}).get(reference.get('resource'), {})
+            source = 'inputs/' + entry.get('name', '')
+        if source not in resources or binding(resources[source]) != {
+                k: reference.get(k) for k in ('sha256', 'byte_count')}:
+            return None
+        return json.loads(resources[source])
+
     key = keys[0]
-    reference = dependencies[key]
-    observation = value.get('observation', {})
-    source = observation.get('resource') if observation.get('sha256') == reference.get('sha256') else None
-    if source not in resources:
-        handoff = json.loads(resources.get('inputs/handoff.json', b'{}'))
-        entry = handoff.get('numerical_resources', {}).get(reference.get('resource'), {})
-        source = 'inputs/' + entry.get('name', '')
-    if source not in resources or binding(resources[source]) != {
-            k: reference.get(k) for k in ('sha256', 'byte_count')}:
+    spectrum = read(dependencies[key])
+    if spectrum is None:
         return None
-    spectrum = json.loads(resources[source])
     if key.endswith('sector_analysis'):
         from autotqft.realization.conserved_sectors import spectral_screen
         spectrum = spectral_screen(spectrum['result'])
+        if prefix + 'plan' in dependencies and spectrum['sector'].get('charge_label') is not None:
+            request = read(dependencies[prefix + 'plan'])
+            if request is None:
+                return None
+            spectrum['sector']['selection'] = {'charges': request['sector']['charges'],
+                                                'label': spectrum['sector']['charge_label']}
+    elif prefix + 'summary' in dependencies:
+        spectrum = prefix_comparison_view(spectrum, read(dependencies[prefix + 'summary']))
     surface = value.get('request', {}).get('spin_surface') or value.get('spin_surface') or {}
     return spectral_hypothesis(value['predicted_dimension'], spectrum,
         geometry_supported=value.get('geometry_supported', True),
@@ -555,6 +571,10 @@ def fermion_orbit_comparison(prediction, *, s=None, twist_squares=None,
 
 def _prediction_parts(prediction, qualification_branch=None):
     """Read the producer's result, or an explicitly supplied reference hypothesis."""
+    if prediction.keys() == TARGET_FIELDS:
+        if qualification_branch is not None:
+            raise ValueError("A supplied hypothesis has no qualification branch.")
+        return prediction["predictions"] or None, prediction["physical_scope"]
     if "profile" in prediction or "scope" not in prediction:
         if qualification_branch is not None:
             raise ValueError("A direct interpretation has no qualification branch.")
@@ -612,22 +632,33 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     data, conventions = _prediction_parts(prediction, qualification_branch)
     if data is None or conventions.get('type') != 'bosonic_unitary_modular':
         return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
-    labels, vacuum = data['labels'], data['vacuum_index']
+    labels, vacuum = data.get('labels'), data.get('vacuum_index')
+    if not labels or type(vacuum) is not int or not 0 <= vacuum < len(labels):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'Supply labels and a vacuum index.'}
     q = len(labels)
-    if type(vacuum) is not int or not 0 <= vacuum < q:
-        raise ValueError('The prediction must identify its vacuum label.')
     number = _theory_numbers()
+
+    def expected(field, shape):
+        if field not in data:
+            return None
+        a = np.asarray(data[field], dtype=object)
+        if a.shape != shape:
+            raise ValueError('Prediction does not match the declared labels.')
+        converted = np.array([number(x) for x in a.flat], dtype=np.complex128).reshape(shape)
+        if not np.all(np.isfinite(converted)):
+            raise ValueError('Nonfinite prediction.')
+        return converted
+
     try:
-        expected_s = np.asarray([[number(v) for v in row] for row in data['normalized_S']], dtype=np.complex128)
-        expected_t = np.asarray([number(v) for v in data['twists']], dtype=np.complex128)
-        expected_d = np.asarray([number(v) for v in data['quantum_dimensions']], dtype=np.complex128)
-        expected_total = number(data['total_quantum_dimension'])
+        expected_s = expected('normalized_S', (q, q))
+        expected_t = expected('twists', (q,))
+        expected_d = expected('quantum_dimensions', (q,))
+        expected_total = expected('total_quantum_dimension', ())
     except (KeyError, ValueError, TypeError, OverflowError,
             exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
         return {**result, 'status': 'prediction_unavailable', 'reason': 'Modular prediction conversion is unavailable.'}
-    if (expected_s.shape != (q, q) or expected_t.shape != (q,) or expected_d.shape != (q,) or
-            not all(np.all(np.isfinite(a)) for a in (expected_s, expected_t, expected_d, expected_total))):
-        return {**result, 'status': 'prediction_unavailable', 'reason': 'Prediction needs finite binary64 modular data.'}
+    if all(v is None for v in (expected_s, expected_t, expected_d, expected_total)):
+        return {**result, 'status': 'prediction_unavailable'}
     result.update(prediction_labels=deepcopy(labels), prediction_vacuum_index=vacuum,
                   prediction_conventions=deepcopy(conventions), floating_point_certified=False)
     kind, measured = observation.get('request', {}).get('kind'), observation.get('result', {})
@@ -679,7 +710,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
         row['status'] = ('correspondence_unresolved' if order is None else
                          'vacuum_correspondence_conflict' if not matched else 'compared_conditionally')
         oriented_s = None
-        if matched and 's_direction' in correspondence:
+        if matched and expected_s is not None and 's_direction' in correspondence:
             oriented_s = expected_s if correspondence['s_direction'] == 'forward' else expected_s.conj().T
             oriented_s = oriented_s[np.ix_(order, order)]
         row['S'] = difference(s, oriented_s)
@@ -688,7 +719,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
             if t.shape != (q, q):
                 raise ValueError('Relative twists and S must use the same measured columns.')
             expected = None
-            if matched and 'twist_direction' in correspondence:
+            if matched and expected_t is not None and 'twist_direction' in correspondence:
                 expected = expected_t if correspondence['twist_direction'] == 'forward' else expected_t.conj()
                 expected = np.diag(expected[order])
             row['relative_twist'] = difference(t, expected)
@@ -703,9 +734,14 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
             continue
         row.update(vacuum_row_imaginary_max=ratios['vacuum_row_imaginary_max'],
             vacuum_row_min_real=ratios['vacuum_row_min_real'],
-            quantum_dimensions=difference(matrix_from_record(ratios['quantum_dimensions']), expected_d[order, None] if matched else None),
+            quantum_dimensions=difference(matrix_from_record(ratios['quantum_dimensions']), expected_d[order, None] if matched and expected_d is not None else None),
             total_quantum_dimension=difference(matrix_from_record(ratios['total_quantum_dimension']),
-                np.asarray([[expected_total]], dtype=np.complex128) if matched else None))
+                expected_total.reshape(1, 1) if matched and expected_total is not None else None))
+    for row in rows:
+        if row['status'] == 'compared_conditionally' and not any(
+                row.get(key, {}).get('predicted') is not None
+                for key in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension')):
+            row['status'] = 'no_common_observable'
     return {**result, 'status': 'compared' if any(row['status'] == 'compared_conditionally' for row in rows)
             else 'unresolved', 'branches': rows,
             'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}
@@ -973,15 +1009,17 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                      data.get('torus_ground_space') if subject == 'fermionic_super_modular' else None)
             if genus != 1 or not isinstance(torus, dict) or torus.get('genus') != 1:
                 return {**result, 'status': 'prediction_unavailable', 'reason': 'No torus prediction for this subject and genus.'}
-            row = torus['sectors'][spin_surface['sector']]
+            row = torus.get('sectors', {}).get(spin_surface['sector'], {})
             parity = spin_surface['parity']
-            if parity not in row['dimensions']:
+            if parity not in row.get('dimensions', {}):
                 return {**result, 'status': 'prediction_unavailable', 'spin_surface': deepcopy(spin_surface),
                         'reason': 'The selected spin structure and parity require additional data.'}
             predicted = {'examples': [{'genus': 1, 'dimension': row['dimensions'][parity]}],
-                         'assumptions': torus['surface_assumptions']}
-            result.update(spin_surface=deepcopy(spin_surface), spin_convention=torus['spin_convention'],
+                         'assumptions': torus.get('surface_assumptions')}
+            result.update(spin_surface=deepcopy(spin_surface), spin_convention=torus.get('spin_convention'),
                           prediction_sector=deepcopy(row), parity_correspondence='supplied_not_certified')
+        elif conventions and conventions.get("type") in {"fermionic_super_modular", "fermionic_spin_torus"}:
+            return {**result, "status": "prediction_unavailable", "reason": "Specify the spin structure and parity."}
         else:
             predicted = data.get("closed_surface_ground_space", {})
         examples = [row["dimension"] for row in predicted.get("examples", []) if row.get("genus") == genus]
@@ -1060,27 +1098,23 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             "limitation": "Finite measured differences only; assess state refinement, region geometry and finite-size effects from the numerical evidence. Equal gamma distinguishes only total quantum dimension."}
 
 
-def _selected_observation(document, request, resource):
-    """Read extracted data, keeping requests and unsuccessful measurements out of the selection."""
-    if resource.startswith('history/'):
-        resource = resource.split('/', 2)[-1]
-    # The numerical handoff carries both the experiment inputs and outputs.
-    # Only the output of a successful measurement, its extracted modular
-    # interpretation or a separately frozen extraction can supply values.
-    if resource.startswith('measurements/'):
+def _selected_observation(document, request, resource, *, extracted_paths=()):
+    """Select only whole observables from a measurement or explicitly bound extraction."""
+    key = re.sub(r'^history/s[0-9]{4}/', '', resource)
+    if re.fullmatch(r'measurements/m[0-9]+\.json', key):
         if not isinstance(document, dict) or document.get('status') != 'computed':
             raise ValueError('The measurement did not complete.')
         root = 'result'
-    elif resource == 'analysis.json':
+    elif key == 'analysis.json':
         root = 'modular_interpretations'
-    elif resource.startswith(('inputs/', 'plans/', 'runs/', 'jobs/', 'size-analyses/', 'sector-analyses/')) or resource == 'first-round.json':
-        # These records bind the model, procedure or spectrum. Their numeric
-        # fields are not independently extracted modular observables.
-        raise ValueError('Select an extracted observation from the study.')
-    else:
+    elif key.startswith('extractions/') and extracted_paths:
         root = None
+    else:
+        raise ValueError('Select an extracted observation from the study.')
 
     def select(path, part=None):
+        if not root and path not in extracted_paths:
+            raise ValueError('Select a complete, explicitly retained observable.')
         if root and (not path or path[0] != root):
             raise ValueError('Select the measured result within the original numerical resource.')
         if root:
@@ -1103,7 +1137,7 @@ def _selected_observation(document, request, resource):
                 if document.get('request', {}).get('kind') != 'mapping_class':
                     raise ValueError('Select a candidate from a mapping-class measurement.')
                 tail = tail[2:] if len(tail) > 1 and type(tail[1]) in (int, float) else []
-            if not tail or tail[0] not in allowed:
+            if len(tail) != 1 or tail[0] not in allowed:
                 raise ValueError('The selected field is not an extracted observation of this quantity.')
         selected = document
         for step in path:
@@ -1164,13 +1198,12 @@ def compare_quantity(params, session):
     if params['quantity'] != 'closed_surface_dimension' and 'spin_surface' in params:
         raise ValueError('A spin surface accompanies a closed-surface dimension only.')
     observation, prediction = params["observation"], params["prediction"]
-    if (session.kinds.get(prediction) not in {"physical_interpretation", "topological_qualification", "reference"}
+    if (session.kinds.get(prediction) not in {"target", "physical_interpretation", "topological_qualification", "reference"}
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
-        raise ValueError("Select a computed TQFT result or reference hypothesis, and an original frozen numerical resource.")
+        raise ValueError("Select the supplied target, a computed TQFT result or a reference hypothesis, and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
     qualification_branch = params.get('qualification_branch')
     predicted = session.predictions.read(prediction, branch=qualification_branch)
-    category = session.predictions.category
     if params['quantity'] in SELECTED_QUANTITIES:
         from autotqft.evidence.exact_json import loads_source_json
         original = loads_source_json(session.resources[observation], allow_float=True)
@@ -1178,12 +1211,14 @@ def compare_quantity(params, session):
                      for key, value in mapping.items() if 'inputs/'+value['name'] == observation]
         if len(originals) != 1:
             raise ValueError('The observation must belong to the original frozen numerical study.')
-        selected = _selected_observation(original, params, originals[0]['resource'])
+        key = originals[0]['resource']
+        selected = _selected_observation(original, params, key,
+                                         extracted_paths=mapping[key].get('extracted_paths', ()))
         result = selected_quantity_comparison(params['quantity'], predicted, selected,
             qualification_branch=qualification_branch, correspondence=params.get('correspondence'),
             tolerance=params.get('tolerance'))
         result['observation_scope'] = 'Already extracted value selected from the original numerical resource. The comparison does not certify its extraction, coordinate hypothesis or physical applicability; inspect the complete resource and original numerical analysis.'
-        return _retain_quantity(params, session, result, predicted, category,
+        return _retain_quantity(params, session, result, predicted,
             {'selected_observation': originals[0], 'numerical_analysis': session.index['numerical']['analysis']})
     def read_numerical(ref):
         item = mapping[ref["resource"]]
@@ -1335,10 +1370,10 @@ def compare_quantity(params, session):
                     result['numerical_interpretations'].append({**deepcopy(interpretation),
                         'measurement': measured, 'analysis': deepcopy(ref)})
                     dependencies['interpretation:'+ref['resource']] = ref
-    return _retain_quantity(params, session, result, predicted, category, dependencies)
+    return _retain_quantity(params, session, result, predicted, dependencies)
 
 
-def _retain_quantity(params, session, result, predicted, category, dependencies):
+def _retain_quantity(params, session, result, predicted, dependencies):
     """Use the same original-input ledger and cold reader for every quantity."""
     observation, prediction = params['observation'], params['prediction']
     qualification_branch = params.get('qualification_branch') or predicted.get('physical', {}).get('branch')
@@ -1347,10 +1382,11 @@ def _retain_quantity(params, session, result, predicted, category, dependencies)
     if qualification_branch is not None:
         from autotqft.realization.tqft_qualification import select_branch
         result['qualification_selection'] = select_branch(predicted, qualification_branch)
+    origin = session.predictions.origin(prediction)
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},
-        targets_selected_category=session.predictions.targets_selected_category(prediction),
+        prediction_origin=origin, targets_selected_category=origin == "topological_qualification",
         data_dependencies=dependencies,
         qualification="Deterministic comparison of retained quantities; physical interpretation and numerical producer qualification remain separate.")
     ref = session.store("quantities/q%04d.json" % (len(session.ledger["quantity_comparisons"])+1), json_text(result).encode())
@@ -1391,7 +1427,7 @@ SUMMARY = {"type": "object", "additionalProperties": False,
                           "Describe evidence strength with its basis; no acceptance score or calibrated probability is implied."}
 
 CITATION_KINDS = {
-    "target_resources": ("category", "physical_interpretation", "topological_qualification", "reference", "numerical_evidence", "blind_feedback"),
+    "target_resources": ("category", "target", "physical_interpretation", "topological_qualification", "reference", "numerical_evidence", "blind_feedback"),
     "evidence_resources": ("blind_feedback", "numerical_evidence", "reference", "quantity_comparison"),
 }
 
@@ -1492,7 +1528,7 @@ def assessment_facts(params, session):
 def _target_indices(rows, tested, kinds):
     alternative_indices = {i for item in tested for i in item['comparison_indices']}
     return [i for i, row in enumerate(rows) if i not in alternative_indices or
-            any(kinds.get(key) in {'category', 'physical_interpretation', 'topological_qualification'}
+            any(kinds.get(key) in {'category', 'target', 'physical_interpretation', 'topological_qualification'}
                 for key in row['target_resources'])]
 
 
@@ -1530,6 +1566,27 @@ def _spectrum_identity(value, plan):
     return model['sha256'], spectra[0]['sha256']
 
 
+def _measurement_coordinate(source, path, document, mapping, resources):
+    """Recover the producer's measurement and vacuum branch behind a copied field."""
+    from autotqft.realization.numerical_program import experiment_reference
+
+    if path[:1] == ('modular_interpretations',):
+        row = document['modular_interpretations'][int(path[1])]
+        source = experiment_reference(source['resource'], row['measurement'])
+        entry = mapping[source['resource']]
+        raw = resources['inputs/' + entry['name']]
+        if binding(raw) != {k: source[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('A modular interpretation lost its bound measurement.')
+        measurement = json.loads(raw)
+        if measurement['request']['kind'] == 'mapping_class':
+            return (source['resource'], source['sha256'], row['vacuum_column'], path[-1])
+        path = ('result', path[-1])
+    if path[:2] == ('result', 'candidates'):
+        row = document['result']['candidates'][int(path[2])]
+        return (source['resource'], source['sha256'], row['vacuum_column'], path[-1])
+    return (source['resource'], source['sha256'], *path)
+
+
 def _check_discrimination(summary, rows, tested, target_indices, quantities, resources, kinds, *, predictions=None):
     """Require a usable comparison on each side of an exclusion, including on replay."""
     from autotqft.realization.tqft_qualification import PredictionSources
@@ -1538,7 +1595,7 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
 
     def targets_original(source):
         if source not in subjects:
-            subjects[source] = predictions.targets_selected_category(source)
+            subjects[source] = predictions.origin(source) in {'target', 'topological_qualification'}
         return subjects[source]
 
     direction = summary['assessment']['direction']
@@ -1568,6 +1625,7 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
         return cited
 
     original_predictions = {}
+    mapping = json.loads(resources.get('inputs/handoff.json', b'{}')).get('numerical_resources', {})
 
     def compared_predictions(value):
         # A read view of quantities actually compared, not a new certificate.
@@ -1577,11 +1635,20 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
         request = value.get('request', {})
         path = tuple(request.get('observation_path', []))
         selected = value.get('data_dependencies', {}).get('selected_observation')
+        paths = request.get('observation_paths', {})
         if selected:
             try:
-                _selected_observation(json.loads(resources[value['observation']['resource']]),
-                                      request, selected['resource'])
-            except ValueError:
+                document = json.loads(resources[value['observation']['resource']])
+                entry = mapping[selected['resource']]
+                if 'inputs/' + entry['name'] != value['observation']['resource']:
+                    return {}
+                _selected_observation(document, request, selected['resource'],
+                                      extracted_paths=entry.get('extracted_paths', ()))
+                paths = {part: _measurement_coordinate(selected, tuple(steps), document, mapping, resources)
+                         for part, steps in paths.items()}
+                if not paths:
+                    path = _measurement_coordinate(selected, path, document, mapping, resources)
+            except (ValueError, KeyError, IndexError, TypeError):
                 return {}
         if value['quantity'] == 'modular_data':
             return {(row['vacuum_column'], name): row[name]['predicted']
@@ -1589,7 +1656,7 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
                     for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension')
                     if name in row and row[name]['predicted'] is not None}
         if value['quantity'] == 'fermion_orbit_data':
-            return {(name, tuple(request.get('observation_paths', {}).get(name, [*path, name]))): row['predicted']
+            return {(name, tuple(paths.get(name, [*path, name]))): row['predicted']
                     for name, row in value['quantities'].items() if row['status'] == 'compared_conditionally'}
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
@@ -1634,10 +1701,12 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
                         group = (value['quantity'], spectrum)
                         groups.setdefault(group, []).append({(*group, 'dimension'): q})
                 continue
-            # An alias of a frozen file supplies the same measurement at the
-            # same path. Retain distinct paths within that file as before.
+            # For selected quantities the coordinate already identifies the
+            # original measurement, even when cited through its analysis.
             observation = value['observation']
-            group = (value['quantity'], observation.get('sha256', observation['resource']))
+            source = (None if 'selected_observation' in value.get('data_dependencies', {}) else
+                      observation.get('sha256', observation['resource']))
+            group = (value['quantity'], source)
             groups.setdefault(group, []).append({(*group, field): predicted
                 for field, predicted in prediction_views[key].items()})
         views = []

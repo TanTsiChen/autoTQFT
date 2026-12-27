@@ -4,6 +4,9 @@ import re
 import json
 
 
+TARGET_FIELDS = frozenset({"target", "source", "physical_scope", "predictions"})
+
+
 def validate_research(research, *, for_research=False):
     """Validate explicit research text, without asserting its scientific claims.
 
@@ -30,7 +33,7 @@ def validate_research(research, *, for_research=False):
             raise ValueError('Use a flat .json, .md or .txt research resource name.')
         if (name.casefold() in seen or not isinstance(resource, dict) or
                 set(resource) != {'kind', 'text'} or
-                resource['kind'] not in {'category', 'physical_interpretation', 'topological_qualification', 'reference', 'target_aware_analysis'} or
+                resource['kind'] not in {'category', 'target', 'physical_interpretation', 'topological_qualification', 'reference', 'target_aware_analysis'} or
                 not isinstance(resource['text'], str) or not resource['text'].strip()):
             raise ValueError('Invalid or ambiguous research resource.')
         if for_research and resource['kind'] != 'reference':
@@ -42,7 +45,8 @@ def validate_research(research, *, for_research=False):
                 value = None
             if isinstance(value, dict):
                 schema = value.get('schema')
-                if (value.get('format') == 'lattice-research-catalogue@1' or
+                if (TARGET_FIELDS <= value.keys() or
+                        value.get('format') == 'lattice-research-catalogue@1' or
                         isinstance(schema, str) and schema in {
                             'testset-literature-asset@1', 'testset-literature-assets@1'}):
                     raise ValueError('Target-aware research catalogues cannot be relabeled as blind numerical references.')

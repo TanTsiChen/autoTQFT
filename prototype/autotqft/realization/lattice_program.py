@@ -23,7 +23,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, artifact_name, binding, json_text, read_proposal_check,
-    read_task, research_policy, research_preference, text_page, reference_name)
+    read_task, target_name, research_policy, research_preference, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -123,7 +123,7 @@ class Session(lattice_research.ResearchRecords):
             for key, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
                 if record[field] != binding(inputs[parent["files"][key]["name"]]):
                     raise ValueError("Predecessor model/source binding does not match.")
-            if parent["category_binding"] != binding(inputs["category.json"]):
+            if parent["category_binding"] != binding(inputs[target_name(inputs)]):
                 raise ValueError("A continuation must retain its predecessor's target input.")
             kinds = {e["name"]: e["kind"] for e in manifest["files"]}
             required = parent.get("required_feedback")
@@ -280,6 +280,7 @@ def describe(params, session):
     return {
         "role": "lattice_proposer", "coordinate": "lattice",
         "tqft_predictions": session.predictions.index(),
+        "supplied_target": deepcopy(session.predictions.supplied),
         "resources": [resource_description(key, raw, session.inputs,
                          "research_material" if key.startswith("research/") else "proposal_record")
                       for key, raw in resources[offset:end]],
@@ -329,6 +330,8 @@ def describe(params, session):
 def category_data(params, session):
     """Read fusion(a,b), the whole ordered F(a,b,c,d) block, or R(a,b,c) in the stored gauge."""
     from autotqft.realization.category_input import presentation_slice
+    if "inputs/category.json" not in session.inputs:
+        raise ValueError("A supplied physical target has no category presentation.")
     raw = session.resources["inputs/category.json"]
     return {"resource": "inputs/category.json", **binding(raw),
             **presentation_slice(json.loads(raw), params["kind"], params["labels"])}
@@ -745,13 +748,14 @@ def propose(params, session):
             raise ValueError("This program authors lattice-model@v2.")
         # The task owns the complete target once; revisions bind that exact input.
         del proposal["category_input"]
-        proposal["category_resource"] = construction_research.reference("inputs/category.json", session.resources)
+        subject = target_name({e['name'] for e in session.manifest['files']})
+        proposal["category_resource"] = construction_research.reference("inputs/" + subject, session.resources)
         from autotqft.realization.lattice_task import candidate_context
         context = candidate_context(session.manifest, {
             e['name']: session.resources['inputs/' + e['name']] for e in session.manifest['files']})
         proposal["research_context"] = [
             {"kind": kind, **construction_research.reference("inputs/" + name, session.resources)}
-            for name, (kind, _raw) in context.items() if kind != 'category']
+            for name, (kind, _raw) in context.items() if name != subject]
         proposal["research_input_binding"] = deepcopy(session.ledger["input_binding"])
         session._store(prefix + "proposal.json", json_text(proposal).encode("utf-8"))
         session._store(prefix + "model.md", proposal["model"]["readable_definition"].encode("utf-8"))

@@ -930,10 +930,16 @@ uses the congruence lift of the orbit matrices without selecting a spin extensio
 `realization.tqft_qualification` checks the
 original report's association and exposes an explicitly selected branch; it
 neither repeats mathematics nor creates a new proof or interpretation envelope.
-Lattice tasks retain that report as standing context. Both ordinary-file Host
-comparison and public quantity comparison receive it; blind numerical grants
-do not. The given category, its Drinfeld center and fermionic spin-extension
-questions remain different subjects.
+The given category, its Drinfeld center and a selected fermionic spin
+extension remain different subjects.
+
+The [lattice task](INSTALL_AND_OPERATE.md#selecting-a-lattice-target) binds
+one original target. A category target can supply the interpreter's computed
+predictions. An independent physical hypothesis supplies its own source,
+scope and available observables without a category or interpreter call.
+The proposer and target-aware comparison receive the selected target.
+Blind numerical research receives the physical problem separately.
+The same finite comparisons apply to either source and retain its origin.
 
 `evidence.tqft.qualify_spin` joins two original complete N/F/R proofs and a
 supplied same-basis embedding. `verification.qualification` checks that exact

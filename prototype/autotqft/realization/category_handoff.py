@@ -176,7 +176,7 @@ def inspect_category_run(run_root):
 def select_category(*, category_run=None, validation=None, category_root=None):
     """Read an explicit retained target or one recorded worker validation.
 
-    Both routes use the public complete-category reader. A retained archive
+    A supplied physical hypothesis file has no associated category certificate. A retained archive
     does not invent search accounting, global novelty or physical validity.
     A validation without a bound complete positive proof returns no target root.
     """
@@ -184,6 +184,12 @@ def select_category(*, category_run=None, validation=None, category_root=None):
         if category_run is not None or validation is not None:
             raise ValueError("Select a retained category or a worker validation, not both.")
         root = Path(category_root).resolve(strict=True)
+        if root.is_file():
+            from autotqft.realization.lattice_task import supplied_target
+            raw = root.read_bytes()
+            target = supplied_target(raw)
+            return {"source_scope": "supplied_hypothesis", "target": target["target"],
+                    "source": target["source"], "binding": binding(raw)}, root
         category = export_category_input(root)
         identity = category["retained_result"].get("body", {}).get("braided_category_identity")
         return {"source_scope": "explicit_retained_category",

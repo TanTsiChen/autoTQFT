@@ -55,8 +55,8 @@ TRANSITIONS = {
                                   "interpretation_seconds", "preference", "category_properties", "qualify",
                                   "qualification_seconds", "tqft_reports", "spin_extension_root", "spin_selection",
                                   "spin_extension_properties", "spin_seconds"],
-                     "from": ["retained_category"],
-                     "meaning": "Prepare a lattice task from a retained category. Reuse its tqft_reports or request qualify for topological predictions. Spin refinement requires an explicit extension and selection."},
+                     "from": ["retained_category", "supplied_target"],
+                     "meaning": "Select a physical hypothesis JSON file or a retained category directory in category_root. Reuse its tqft_reports or request qualify for topological predictions. Spin refinement requires an explicit extension and selection."},
     "proposal_check": {"program": "proposal-check", "requires": ["proposal_run", "revision"], "optional": [],
                        "from": ["lattice run"],
                        "meaning": "Prepare an independent check task for one frozen model/source revision."},
@@ -124,6 +124,8 @@ def _role_summary(root, program, ledger, manifest_body):
             last = responses[-1]
             summary["last_response"] = {k: last.get(k) for k in ("revision", "decision", "stop_kind") if k in last}
         category = _read_bytes(root / "lattice" / "inputs" / "category.json")
+        if category is None:
+            category = _read_bytes(root / "lattice" / "inputs" / "target.json")
         if category is not None:
             bindings["category_sha256"] = _sha(category)
         predecessor = _read_bytes(root / "lattice" / "inputs" / "predecessor.json")
@@ -211,8 +213,9 @@ def _classify(path):
             role = _load(root / "inputs.json").get("role")
             manifest, files, raw = read_task(root, role=role)
             bindings = {"task_sha256": _sha(raw)}
-            if "category.json" in files:
-                bindings["category_sha256"] = _sha(files["category.json"])
+            if "category.json" in files or "target.json" in files:
+                from autotqft.realization.lattice_task import target_name
+                bindings["category_sha256"] = _sha(files[target_name(files)])
             if "subject.json" in files:
                 index = json.loads(files["subject.json"])
                 for key in ("model_binding", "principle_binding"):

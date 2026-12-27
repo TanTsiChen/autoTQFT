@@ -1,6 +1,6 @@
 ---
 name: program-target-comparison
-description: Compare frozen finite numerical evidence with a supplied category/TQFT target, preserving assumptions, alternatives and the original numerical analysis.
+description: Compare frozen finite numerical evidence with a selected physical target, preserving assumptions, alternatives and the original numerical analysis.
 ---
 
 # Target-aware comparison
@@ -14,7 +14,12 @@ Use `keys_only=true` with a JSON path to page all object keys through the same
 of `json_path`. The ordered `selections` preserve each value's binding, text
 and `next_offset`; page limits apply per value. Continue individual values
 through ordinary `json_path` reads. Any missing path refuses the whole request.
-Follow pagination for the selected value or complete text. Establish the target's
+Follow pagination for the selected value or complete text.
+When `describe.supplied_target` is present, read the hypothesis and use its
+`resource` as the prediction without a qualification branch. Report the
+source and test only the supplied observables within their declared scope.
+A hypothesis can be tested without a category proof.
+For a category target, establish the target's
 completeness type, proof scope and conventions; read its separate physical
 interpretation when supplied and the original category coordinates needed for
 each comparison. Complete N/F supplies no braiding. Keep the full presentation
@@ -34,13 +39,13 @@ the measured states; a compact measurement does not imply qualified ground state
 You are target aware. Keep numerical facts and original interpretations unchanged;
 your output is a separate interpretation of the same data, not independent
 confirmation. A valid braided presentation alone does not qualify every
-physical TQFT assumption. Use the interpreter's recorded unitary/ribbon decision
-without redoing that calculation. State geometry, boundary, sector and scale
+physical TQFT assumption. When the interpreter supplies the prediction,
+use its recorded unitary/ribbon decision without redoing that calculation. State geometry, boundary, sector and scale
 conditions when needed, and identify unmet measurement prerequisites.
 
 `compare_quantity` computes a separate retained comparison from an original
-frozen numerical resource and the original computed TQFT result, or an explicitly
-separate reference hypothesis. Supplied interpretation notes remain readable
+frozen numerical resource and a supplied target, a computed TQFT result or
+a separate reference hypothesis. Supplied interpretation notes remain readable
 context; they cannot replace the computed target. Use
 `closed_surface_dimension` for the full finite-prefix catalogue, `tee_gamma`
 for a recorded entropy subtraction, or `modular_data` for an extracted S or
@@ -85,8 +90,9 @@ For already extracted quantities use `fermion_orbit_data`, `topological_spins`,
 `chiral_central_charge` or `spin_mapping_class`. `observation_path` selects an
 exact value in the same original frozen numerical JSON. For orbit data,
 `observation_paths.s` and/or `observation_paths.twist_squares` select the original
-arrays without repackaging them. Alternatively select an object with those
-keys. Arrays may use the retained real/imag matrix encoding. Do not square
+arrays without repackaging them. Select a complete matrix including both
+`real` and `imaginary`. A numerical receipt or a component of a complex matrix
+cannot supply a measured observable. Do not square
 twists, repair S, drop raw phases or infer spin sectors to fit a target.
 The supplied correspondence states the physical interpretation, labels,
 orientation and normalization; it is a hypothesis, not a measurement certificate.

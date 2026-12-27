@@ -3385,7 +3385,49 @@ merely to pass a candidate, derivation or report to another role. ED/MPS state
 retention remains numerical-owned.
 
 
-Use an existing supported retained category to prepare a fresh research input
+### Selecting a lattice target
+
+A task can start from a physical hypothesis even if the theory is absent from
+the category library. Use `--target` with a JSON file giving the target, its
+source, physical scope and the predictions to test. A torus count alone can
+pose a spectral question. For example, the following hypothesis uses the
+vacuum and semion sectors of the semion theory.
+
+```json
+{
+  "target": "Semion",
+  "source": "Two sectors of U(1)_2 on an unpunctured torus",
+  "physical_scope": {"type": "bosonic_unitary_modular"},
+  "predictions": {
+    "closed_surface_ground_space": {
+      "examples": [{"genus": 1, "dimension": 2}],
+      "assumptions": "Closed periodic surface in the gapped topological regime"
+    }
+  }
+}
+```
+
+```sh
+export PYTHONPATH=prototype
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.lattice_task \
+  --target "$AUTOTQFT_WORK/target.json" --brief "$AUTOTQFT_WORK/brief.md" \
+  --output "$AUTOTQFT_WORK/target-task"
+```
+
+Use the observable names and exact scalar conventions of `derived_data`.
+Supply only known quantities. An empty `predictions` object lets the proposer
+investigate a qualitative target. Quantitative comparisons then report
+`prediction_unavailable`. A normalized S comparison needs `labels`,
+`vacuum_index` and `normalized_S`. Twists and dimensions are optional.
+For a `fermionic_super_modular` target, use `torus_ground_space` with
+`genus`, `spin_convention` and `sectors`. Each supplied sector names its
+predicted `dimensions` by parity. Missing sectors and parities remain unknown.
+The task binds the original `target.json` as a hypothesis. No category search,
+verification or interpretation runs on this input. The proposer and comparison
+roles locate it in `describe.supplied_target`. Blind numerics receive the
+microscopic model and numerical question separately.
+
+For a retained category, use `--category-root` to prepare a fresh research input
 directory. This calls the public category exporter and snapshots the full data,
 brief, optional interpretation, and the existing lattice specification/schema
 and authoring worksheet. For retained construction input it also stages original category
@@ -5261,8 +5303,11 @@ or unknown scope remain explicit; no solver is rerun just to reopen evidence.
 ### Frozen target comparison and proposer feedback
 
 Prepare a fresh comparison task only after numerical `analysis.json` freezes.
-The inputs below identify the original lattice run/revision, retained category
-and complete numerical run. The preparer reopens their bindings, checks the
+For a supplied physical target, the proposal already binds the original file.
+Omit `--category-root` in the comparison command and use
+`prediction="inputs/target.json"` without a qualification branch. An optional
+`--target` checks the original file against the proposal. The example below
+uses a retained category and a complete numerical run. The preparer reopens their bindings, checks the
 physical model and all attempted instances, and preserves failures. It does
 not execute ED or rerun category algebra. Optional repeated `--review FILE`
 arguments add selected UTF-8 review records without promoting their claims.

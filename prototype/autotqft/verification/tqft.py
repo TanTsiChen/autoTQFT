@@ -45,17 +45,20 @@ SOURCES = {
 }
 
 
+def general_gram(witness, subject):
+    """Read an explicitly supplied Gram witness for the selected presentation."""
+    if (type(witness) is not dict or set(witness) != {"complete_presentation_reference", "gram"}
+            or witness["complete_presentation_reference"] != subject or type(witness["gram"]) is not dict):
+        raise ValueError("The Gram witness must name this exact complete presentation.")
+    return witness["gram"]
+
+
 def derive_general(spec, subject, witness=None, seconds=None, progress=None, *, checked=None):
     """Qualify the given braiding without a family, gauge or spin-extension choice."""
     metric = (checked or {}).get("checks", {}).get("metric")
     if metric is not None and metric["outcome"] != "PROVED":
         metric = None
-    gram = None
-    if witness is not None:
-        if (type(witness) is not dict or set(witness) != {"complete_presentation_reference", "gram"}
-                or witness["complete_presentation_reference"] != subject or type(witness["gram"]) is not dict):
-            raise ValueError("The Gram witness must name this exact complete presentation.")
-        gram = witness["gram"]
+    gram = None if witness is None else general_gram(witness, subject)
     report = qualification.qualify(spec, braided=True, metric_check=metric, gram=gram,
                                    seconds=seconds, progress=progress)
     return physical_predictions(spec, subject, report)

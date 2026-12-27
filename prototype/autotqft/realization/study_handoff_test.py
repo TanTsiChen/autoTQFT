@@ -1207,6 +1207,29 @@ class StudyHandoffTest(unittest.TestCase):
         reopened = handoff.reopen_comparison(worker.run_root)
         self.assertEqual(len(reopened['quantity_files']), 4)
 
+    def test_historical_interpretation_can_be_read_without_becoming_a_new_prediction(self):
+        from autotqft.realization.tqft_qualification import PredictionSources
+        worker = self.quantity_worker()
+        root = worker.run_root.parent
+        manifest, inputs, _ = read_task(worker.run_root/'comparison/inputs', role='target_comparison')
+        files = {e['name']: (e['kind'], inputs.selected(e['name'])) for e in manifest['files']}
+        files['interpretation.json'] = ('physical_interpretation', inputs.selected('interpretation.json'))
+        freeze_task(root/'prev-input', role='target_comparison', files=files)
+        earlier = Worker(root/'prev', 'target-comparison', comparison_task=root/'prev-input')
+        self.addCleanup(earlier.close)
+        session = earlier.comparison_session
+        request = {'quantity': 'closed_surface_dimension', 'prediction': 'inputs/interpretation.json',
+                   'observation': 'inputs/'+session.index['numerical_resources']['runs/p0001/prefixes.json']['name']}
+        with self.assertRaises(WorkerRefused):
+            earlier.dispatch('target-comparison.compare_quantity', request)
+        with patch.object(PredictionSources, 'read', return_value=json.loads(inputs['interpretation.json'])):
+            answer = earlier.dispatch('target-comparison.compare_quantity', request)
+        args = comparison_args(earlier)
+        args['comparisons'][0]['evidence_resources'].append(answer['resource'])
+        earlier.dispatch('target-comparison.assess', args)
+        earlier.checkpoint()
+        self.assertIn(answer['resource'], handoff.reopen_comparison(earlier.run_root)['quantity_files'])
+
     def test_cold_comparison_recovers_legacy_ordering_from_the_original_spectrum(self):
         from autotqft.realization import comparison_program
         def prediction(q):
@@ -1568,6 +1591,24 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(result["status"], "finite_spectral_estimates_available")
         self.assertTrue(result["finite_gap_resolved"])
         self.assertAlmostEqual(result["returned_exterior_gap"], .89)
+        from autotqft.realization.comparison_program import _dimension_evidence
+        raw, source = json_text(old).encode(), json_text(summary).encode()
+        ref = {'resource': 'runs/p0001/summary.json', **binding(source)}
+        prefix = {'resource': 'runs/p0001/prefixes.json', **binding(raw)}
+        inputs = {'inputs/summary.json': source, 'inputs/prefixes.json': raw,
+                  'inputs/handoff.json': json_text({'numerical_resources': {
+                      ref['resource']: {'name': 'summary.json'}, prefix['resource']: {'name': 'prefixes.json'}}}).encode()}
+        historical = {k: v for k, v in result.items() if k != 'ordered_prefix_supported'}
+        for plan in (None, 'p0001'):
+            stem = '' if plan is None else plan + ':'
+            saved = {'predicted_dimension': 4, 'data_dependencies': {stem+'summary': ref, stem+'prefixes': prefix}}
+            if plan:
+                saved['hypothesis_series'] = [{'plan': plan, 'hypothesis_analysis': historical}]
+            else:
+                saved['hypothesis_analysis'] = historical
+            self.assertEqual(_dimension_evidence(saved, inputs), {plan: 4})
+            self.assertEqual(_dimension_evidence(saved, {**inputs, 'inputs/summary.json': b'{}'}), {})
+            self.assertEqual(_dimension_evidence({**saved, 'spin_surface': {'parity': 'even'}}, inputs), {})
         self.assertLess(result["gap_interval_estimate"][0], .89)
         self.assertGreater(result["gap_interval_estimate"][1], .89)
         self.assertEqual(result["gap_assessment_source"], "derived_from_bound_complete_spectrum_summary")

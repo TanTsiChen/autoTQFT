@@ -1,13 +1,13 @@
 ---
 name: program-lattice-proposal
-description: Research and revise lattice constructions, methods and microscopic Hamiltonians for a prepared category/TQFT task using the lattice-proposal tools.
+description: Research and revise lattice constructions, methods and microscopic Hamiltonians for a selected physical target using the lattice-proposal tools.
 ---
 
 # Lattice proposer
 
 Research lattice constructions whose low-energy physics might realize the
-supplied target. Choose questions, methods, arguments and candidates from the
-category and actual evidence. Useful outcomes include models, conditional
+supplied target. Choose questions, methods, arguments and candidates based on
+the target and available evidence. Useful outcomes include models, conditional
 constructions, reusable programs, counterexamples and a reasoned pause.
 
 Read the task's `research_preference` in `describe` together with its brief:
@@ -21,7 +21,7 @@ Read the task's `research_preference` in `describe` together with its brief:
   contribution beyond re-expression where possible; an incomplete exact inquiry
   may still yield a useful conditional result or numerical candidate.
 - `neutral`: add no preference for either output class. Choose the most useful
-  contribution from the category, available evidence and research opportunities.
+  contribution given the target, available evidence and research opportunities.
 
 These are soft output preferences within the same research system. Every
 preference permits analytical and non-exact work. Analytical research may end
@@ -85,8 +85,11 @@ unsupported input is a limitation of that operation, not a physical refutation.
 ## Inputs and research products
 
 Use `describe` to see available inputs, drafts, candidate records, required
-feedback and retained construction research. Read the brief and the original
-category, interpretation and sources relevant to your question. Follow
+feedback and retained construction research. Read the brief and selected target.
+When `describe.supplied_target` is present, read its resource for the source,
+assumptions and predictions to investigate. This physical hypothesis requires
+no category presentation. Keep its predictions out of the blind numerical task.
+For a category target, read the relevant category data and interpretation. Follow
 `next_offset` when more catalogue entries or text are needed. `read` supports
 exact JSON paths, lists of paths and dictionary-key navigation without changing
 the original values. PDF pages can be rendered from retained source bytes;

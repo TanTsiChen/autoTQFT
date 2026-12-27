@@ -850,9 +850,9 @@ class Host:
         target = [raw.path for raw in comparison_materials(current).values()]
         comparison = self._files_role(root, 'comparison',
             [*numerical_inputs, root / 'numerical', *target],
-            'Compare the original numerical observations and assessment with the separately supplied '
-            'category and any conditional TQFT interpretation or category-level qualification. '
-            'Preserve the explicitly selected branch: state-sum center, given-braiding anyon data '
+            'Compare the original numerical observations and assessment with the selected physical target. '
+            'For a supplied hypothesis use the declared predictions and source. '
+            'For computed category data preserve the selected branch. State-sum center, given-braiding anyon data '
             'and a separately selected fermionic spin refinement have different subjects. '
             'Read the actual assumptions and '
             'geometry before matching data. This is independent target-aware comparison, not new '
@@ -951,7 +951,7 @@ def main():
     start.add_argument('--research-run', help='Committed lattice decision to follow.')
     start.add_argument('--continue-episode', help='Continue original workspaces and C jobs; do not submit a new episode.')
     start.add_argument('--continue-research', help='Previous caller output at an allocation boundary; explicitly grant additional work while preserving its latest decision, candidate and blind study history.')
-    parser.add_argument('--category-root', required=True)
+    parser.add_argument('--category-root', '--target', required=True, help='Original category directory or supplied target JSON file.')
     parser.add_argument('--runtime', required=True, help='Numerical ordinary-file runtime grants without workspace; backend and remote owner are explicit. Never commit credentials.')
     parser.add_argument('--comparison-runtime', help='Optional separate research-files grants for target-aware comparison; retain the same selection on re-entry.')
     parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')

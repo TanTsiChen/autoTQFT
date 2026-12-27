@@ -60,43 +60,36 @@ class PredictionSources:
         if key is None:
             raise ValueError("No original category is bound to this task.")
         source = loads_source_json(self.resources[key], allow_float=True)
-        subject = (source["construction_context"]["subject"] if "construction_context" in source
-                   else source["retained_result"]["body"]["artifacts"]["complete_presentation"])
-        return {"retained_result_reference": source["retained_result_reference"],
-                "construction_context": {"subject": subject},
-                "presentation_summary": source.get("presentation_summary", {}),
-                "complete_presentation": {k: v for k, v in source.get("complete_presentation", {}).items()
-                                          if k in ("labels", "unit")},
-                "mathematical_properties": {"reference": source.get("mathematical_properties", {}).get("reference")}}
+        return _subject(source)
 
-    def bound_report(self, name):
-        """Check the original report against the selected task subject."""
-        kind, raw = self.kinds.get(name), self.resources[name]
-        if kind == "topological_qualification":
-            return read_bound_result(raw, self.category)
-        raise ValueError("Select a report for the original category.")
+    @cached_property
+    def supplied(self):
+        from autotqft.realization.lattice_task import supplied_target
+        for name, kind in self.kinds.items():
+            if kind == 'target':
+                value = supplied_target(self.resources[name])
+                return {'resource': name, 'target': value['target'], 'source': value['source'],
+                        'physical_scope': value['physical_scope'], 'fields': sorted(value['predictions'])}
+        return None
 
-    def targets_selected_category(self, name):
-        """Only the selected category's original computed result can be the target."""
-        return self._computed_source(name) is not None
-
-    def _computed_source(self, name):
-        if self.kinds.get(name) == "topological_qualification":
-            return name
-        raw = self.resources[name]
-        return next((key for key, kind in self.kinds.items()
-                     if kind == "topological_qualification" and self.resources[key] == raw), None)
+    def origin(self, name):
+        """The task selects the original hypothesis. A reference may quote its exact bytes."""
+        kind = self.kinds.get(name)
+        if kind == "reference":
+            kind = next((k for key, k in self.kinds.items()
+                         if k in {"topological_qualification", "target"}
+                         and self.resources[key] == self.resources[name]), kind)
+        return kind
 
     def read(self, name, *, branch=None):
-        """Use original computed data, or an explicitly separate reference hypothesis."""
-        source = self._computed_source(name)
-        if source is not None:
-            report = self.bound_report(source)
-            direct = "profile" in report
-            if direct and branch is not None:
+        """Resolve a computed result, a supplied physical target or a separate hypothesis."""
+        kind = self.origin(name)
+        if kind == "topological_qualification":
+            report = _read_associated(self.resources[name], self.category)
+            if "profile" in report and branch is not None:
                 raise ValueError("A direct result has no qualification branch.")
             return report
-        if self.kinds.get(name) != "reference":
+        if kind not in {"target", "reference"}:
             raise ValueError("Select a computed TQFT result or an independent reference hypothesis.")
         report = loads_source_json(self.resources[name], allow_float=True)
         if not isinstance(report, dict):
@@ -105,7 +98,7 @@ class PredictionSources:
 
     @cached_property
     def _index(self):
-        return _prediction_index(self)
+        return _prediction_index(self) if "topological_qualification" in self.kinds.values() else {}
 
     def index(self):
         return deepcopy(self._index)
@@ -124,7 +117,7 @@ def _prediction_index(sources):
     for name, kind in sources.kinds.items():
         if kind != "topological_qualification":
             continue
-        original = sources.bound_report(name)
+        original = _read_associated(sources.resources[name], sources.category)
         if "profile" not in original:
             index[name] = report_index(original)
             continue
@@ -144,13 +137,31 @@ def _prediction_index(sources):
     return index
 
 
-def read_bound_result(raw, category):
-    """Read a computed result for this input. Mathematical conclusions belong to its producer."""
-    report = loads_source_json(raw, allow_float=True)
-    if (report.get("retained_result_reference") != category["retained_result_reference"] or
-            report.get("complete_presentation_reference") != category["construction_context"]["subject"]):
-        raise ValueError("The computed result belongs to a different category input.")
-    return report
+def _subject(category):
+    subject = (category["construction_context"]["subject"] if "construction_context" in category
+               else category["retained_result"]["body"]["artifacts"]["complete_presentation"])
+    return {"retained_result_reference": category["retained_result_reference"],
+            "complete_presentation_reference": subject}
+
+
+def _read_associated(raw, subject, *, note=False):
+    """Check the declared subject once. Notes without a binding remain ordinary context."""
+    try:
+        report = loads_source_json(raw, allow_float=True)
+    except ValueError:
+        if note:
+            return
+        raise
+    if note and (not isinstance(report, dict) or subject.keys().isdisjoint(report)):
+        return
+    if not isinstance(report, dict) or any(report.get(k) != v for k, v in subject.items()):
+        raise ValueError("The result belongs to a different category input.")
+    if not note:
+        return report
+
+
+def read_bound_result(raw, category, *, note=False):
+    return _read_associated(raw, _subject(category), note=note)
 
 
 def select_branch(report, branch):

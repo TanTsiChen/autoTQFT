@@ -18,7 +18,7 @@ import jsonschema
 
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
-    binding, candidate_context, inherited_context, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
+    binding, target_name, candidate_context, inherited_context, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
 from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
 from autotqft.lattice.expressions import loads as physical_json
 from autotqft.realization.resource_read import read_file
@@ -131,7 +131,7 @@ def read_lattice_decision(run, *, checkpoint=False, task=None):
         for item in parent['files'].values():
             if binding(inputs[item['name']]) != {key: item[key] for key in ('sha256', 'byte_count')}:
                 raise ValueError('Changed predecessor input.')
-        if parent['category_binding'] != binding(inputs['category.json']):
+        if parent['category_binding'] != binding(inputs[target_name(inputs)]):
             raise ValueError('The predecessor category input differs.')
         required.extend('inputs/' + name for name in parent['required_feedback'])
     raw = read(root, ref['resource'], ref)
@@ -152,7 +152,7 @@ def read_lattice_decision(run, *, checkpoint=False, task=None):
             if record['status'] == 'definition_valid_proposal':
                 product = read_selection(selected, read=selected_read)
                 if product['proposal']['category_resource'] != {
-                        'resource': 'inputs/category.json', **binding(inputs['category.json'])}:
+                        'resource': 'inputs/' + target_name(inputs), **binding(inputs[target_name(inputs)])}:
                     raise ValueError('The selected candidate changed its target input.')
                 if product['proposal']['research_input_binding'] != ledger['input_binding']:
                     raise ValueError('The selected candidate changed its research inputs.')
@@ -231,7 +231,7 @@ def read_lattice_run(run, *, checkpoint=False):
                     proposal.get('source', {}).get('binding') != record['source_binding'] or
                     proposal.get('research_input_binding') != ledger['input_binding']):
                 raise ValueError('A lattice proposal changed its recorded model, source or inputs.')
-            category_ref = {'resource': 'inputs/category.json', **binding(inputs['category.json'])}
+            category_ref = {'resource': 'inputs/' + target_name(inputs), **binding(inputs[target_name(inputs)])}
             if (proposal.get('category_resource') != category_ref if 'category_resource' in proposal else
                     proposal.get('category_input') != json.loads(inputs['category.json'])):
                 raise ValueError('A lattice proposal changed its target input.')
@@ -247,7 +247,7 @@ def read_lattice_run(run, *, checkpoint=False):
         for ref in parent["files"].values():
             if binding(inputs[ref["name"]]) != {k: ref[k] for k in ("sha256", "byte_count")}:
                 raise ValueError("Changed predecessor input.")
-        if parent["category_binding"] != binding(inputs["category.json"]):
+        if parent["category_binding"] != binding(inputs[target_name(inputs)]):
             raise ValueError("The predecessor category input differs.")
         previous = json.loads(inputs[parent["files"]["record.json"]["name"]])
         subjects["previous"] = {**previous, "origin": parent["origin"]}
@@ -425,12 +425,18 @@ def selected_proposal(reference, *, read, category_root):
         if ref['resource'] in originals:
             context.originals[name] = (item[0], originals[ref['resource']])
     selected.update(files=files, context=context)
-    category = json.loads(selected['context']['category.json'][1])
-    from autotqft.realization.category_input import selected_properties
-    properties = selected_properties(category, {name: materials.data(item[1])
-                                                for name, item in context.items()})
-    selection = {'properties': properties} if properties is not None else {}
-    uncomputed = check_category_input(category, export_category_input(category_root, **selection))
+    uncomputed = []
+    if 'category.json' in context:
+        if category_root is None:
+            raise ValueError('Reopen this proposal with its retained category root.')
+        category = json.loads(context['category.json'][1])
+        from autotqft.realization.category_input import selected_properties
+        properties = selected_properties(category, {name: materials.data(item[1])
+                                                    for name, item in context.items()})
+        selection = {'properties': properties} if properties is not None else {}
+        uncomputed = check_category_input(category, export_category_input(category_root, **selection))
+    elif category_root is not None and Path(category_root).read_bytes() != context['target.json'][1]:
+        raise ValueError('The selected physical target differs from the proposal.')
     return {**selected, 'physical': prepare_numerical_input(selected['model']),
             'origin': {'revision': selected['record']['revision'],
                        'record_binding': {k: reference[k] for k in ('sha256','byte_count')}},
@@ -1027,12 +1033,13 @@ means to answer a selected question, not default progress criteria.
 """
 
 
-TQFT_COMPARISON_GUIDANCE = """Use an explicitly selected original theory report and preserve its subject.
+TQFT_COMPARISON_GUIDANCE = """A supplied physical hypothesis needs only the predictions being tested.
+State their source and scope. When using a computed theory report, preserve its subject.
 The unitary bosonic branch supplies full S, twists/spin residues and conditional
 surface and entropy predictions. A unitary fermionic anyon branch can supply
 normalized fermion-orbit S, squared twists, spin and central-charge residues
-modulo one half, torus counts and conditional vacuum-disk TEE. Use the
-observables index and specify the spin structure and parity for a torus count.
+modulo one half, torus counts and conditional vacuum-disk TEE. Specify the
+spin structure and parity for a fermionic torus count.
 Compare a parity count with a spectrum of that parity. For one conserved
 product charge, supply even_product_eigenvalue and justify the assignment.
 Use a globally ordered spectrum for a total across parities.
@@ -1057,8 +1064,9 @@ a common measurement. An experiment plan or failure cannot supply a measurement.
 
 COMPARISON_BRIEF = ("""# Compare a frozen finite numerical study with its proposed target
 
-Read the complete category and its separately supplied physical interpretation,
-the physical definition, original question and frozen numerical analysis, all attempted-run
+Read the selected physical target. For a supplied hypothesis use its declared
+predictions and source. For a category use its separately computed results.
+Read the physical definition, original question and frozen numerical analysis, all attempted-run
 outcomes, and relevant original numerical results. Preserve each method's
 complete or partial coverage and unresolved windows; empirical stability does
 not establish omitted lowest indices or multiplicities. The handoff index maps original
@@ -1107,13 +1115,15 @@ def _legacy_numerical_model(candidate):
     return candidate['physical']
 
 
-def prepare_comparison_task(output, *, proposal_run, revision, category_root, numerical_run,
+def prepare_comparison_task(output, *, proposal_run, revision, category_root=None, numerical_run,
                             reviews=(), candidate_reference=None):
     """Join one original proposal to one complete frozen numerical study."""
     proposal = reopen_proposal(proposal_run, revision, category_root, reference=candidate_reference)
     physical = _legacy_numerical_model(proposal)
-    storage.require_external_output(output, storage.study_owners(numerical_run) |
-                                    {Path(proposal_run), Path(category_root)})
+    owners = storage.study_owners(numerical_run) | {Path(proposal_run)}
+    if category_root is not None:
+        owners.add(Path(category_root))
+    storage.require_external_output(output, owners)
     numerical = reopen_numerical(numerical_run, physical)
     files = inherited_context(proposal['context'])
     files['brief.md'] = ('brief', COMPARISON_BRIEF.encode())
@@ -1131,7 +1141,7 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
         files[name] = ("numerical_evidence" if has_research else "blind_feedback", raw)
         mapping[key] = {"name": name, **binding(raw)}
     index = {"proposal": proposal["origin"], "model_binding": proposal["record"]["model_binding"],
-             "category_binding": binding(proposal["context"]["category.json"][1]),
+             "category_binding": binding(proposal["context"][target_name(proposal["context"])][1]),
              "numerical": {k: v for k, v in numerical.items() if k != "files"},
              "numerical_resources": mapping, "research_context": context,
              "physical_correspondence": "checked_original_model_and_each_plan",
@@ -1226,7 +1236,7 @@ def candidate_inputs(*, candidate, checks=(), resources=(), context=None):
             'scope': 'Original selected check evidence, keyed by report name and original resource. '
                      'Read as research material; no checker qualification or tool adoption.'}).encode())
     parent = {"origin": proposal["origin"],
-              "category_binding": binding(proposal["context"]["category.json"][1]),
+              "category_binding": binding(proposal["context"][target_name(proposal["context"])][1]),
               "files": {name: {"name": "proposal-" + name, **binding(raw)}
                         for name, raw in proposal["files"].items()},
               "required_feedback": names}
@@ -1435,7 +1445,6 @@ def reopen_comparison(run):
     assessment, index = json.loads(raw), json.loads(inputs["handoff.json"])
     from autotqft.realization.comparison_program import (
         CITATION_KINDS, SUMMARY, check_retained_discrimination, discrimination_citations)
-    from autotqft.realization.tqft_qualification import PredictionSources
     if "summary" in assessment and not jsonschema.Draft202012Validator(SUMMARY).is_valid(assessment["summary"]):
         raise ValueError("Invalid candidate evidence summary.")
     if (assessment["role"] != "target_aware_comparison" or
@@ -1443,7 +1452,7 @@ def reopen_comparison(run):
             assessment["proposal"] != index["proposal"] or
             assessment["original_analysis"] != index["numerical"]["analysis"] or
             assessment["all_numerical_runs"] != index["numerical"]["runs"] or
-            index["category_binding"] != binding(inputs["category.json"]) or
+            index["category_binding"] != binding(inputs[target_name(inputs)]) or
             index["model_binding"] != binding(inputs["proposal-model.json"])):
         raise ValueError("The comparison changed its original subject or frozen study.")
     kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
@@ -1456,8 +1465,6 @@ def reopen_comparison(run):
         array_refs.extend(experiment_reference('history/s%04d/' % ordinal, ref)
                           for ordinal, study in enumerate(history['studies'], 1) for ref in study['raw_arrays'])
     quantity_files = {}
-    predictions = PredictionSources(kinds, resources)
-    checked_predictions = set()
     citations = discrimination_citations(assessment)
     comparisons = {}
     quantities = ledger.get("quantity_comparisons", [])
@@ -1469,16 +1476,13 @@ def reopen_comparison(run):
         material = read_file(root, ref["resource"], ref)
         quantity = json.loads(material)
         for field, allowed in (("observation", {"blind_feedback", "numerical_evidence"}),
-                               ("prediction", {"physical_interpretation", "topological_qualification", "reference"})):
+                               ("prediction", {"target", "physical_interpretation", "topological_qualification", "reference"})):
             cited = quantity[field]
             if (kinds.get(cited["resource"]) not in allowed or
                     binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
                 raise ValueError("A quantity comparison lost its original input binding.")
-        source = quantity['prediction']['resource']
-        branch = quantity.get('request', {}).get('qualification_branch')
-        if (source, branch) not in checked_predictions:
-            predictions.read(source, branch=branch)
-            checked_predictions.add((source, branch))
+        # The task reader already checked current computed results. Reopen the
+        # original bindings of earlier comparisons without authorizing new predictions.
         if citations is not None and ref['resource'] in citations:
             comparisons[ref['resource']] = quantity
         for dependency in quantity["data_dependencies"].values():
@@ -1521,7 +1525,7 @@ def reopen_check_feedback(run, *, candidate, checks):
     result, inputs = read_lattice_run(run)
     parent = json.loads(inputs["predecessor.json"])
     if (parent["origin"] != proposal["origin"] or
-            inputs["category.json"] != proposal["context"]["category.json"][1] or
+            inputs[target_name(inputs)] != proposal["context"][target_name(proposal["context"])][1] or
             set(parent["files"]) != set(proposal["files"])):
         raise ValueError("Check feedback belongs to a different candidate.")
     for name, raw in proposal["files"].items():
@@ -1550,7 +1554,7 @@ def reopen_feedback(run, comparison):
     if (set(parent["files"]) != expected_files or
             parent["origin"] != index["proposal"] or
             parent["category_binding"] != index["category_binding"] or
-            binding(inputs["category.json"]) != index["category_binding"] or
+            binding(inputs[target_name(inputs)]) != index["category_binding"] or
             inputs["comparison.json"] != comparison["assessment_raw"]):
         raise ValueError("Feedback does not refer to the reopened comparison and proposal.")
     for name, ref in parent["files"].items():
@@ -1658,7 +1662,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
     for name, raw in proposal["files"].items():
         if comparison["inputs"]["proposal-" + name] != raw:
             raise ValueError("Comparison proposal resources differ from the original.")
-    if comparison["inputs"]["category.json"] != proposal["context"]["category.json"][1]:
+    if comparison["inputs"][target_name(comparison["inputs"])] != proposal["context"][target_name(proposal["context"])][1]:
         raise ValueError("Comparison changed the proposal's verified category input.")
     for name, (kind, raw) in proposal['context'].items():
         if kind in {'physical_interpretation', 'topological_qualification'} and comparison['inputs'].get(name) != raw:
@@ -1754,15 +1758,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     compare = sub.add_parser("compare")
-    for flag in ("proposal-run", "revision", "category-root", "numerical-run", "output"):
+    for flag in ("proposal-run", "revision", "numerical-run", "output"):
         compare.add_argument("--" + flag, required=True)
+    compare.add_argument("--category-root", "--target")
     compare.add_argument("--review", action="append", default=[])
     feedback = sub.add_parser("feedback")
     feedback.add_argument("--comparison-run", required=True)
     feedback.add_argument("--output", required=True)
     checks = sub.add_parser("check-feedback")
-    for flag in ("proposal-run", "revision", "category-root", "output"):
+    for flag in ("proposal-run", "revision", "output"):
         checks.add_argument("--" + flag, required=True)
+    checks.add_argument("--category-root", "--target", required=True)
     checks.add_argument("--check", action="append", required=True)
     for command in ("inspect-episode",):
         selected = sub.add_parser(command)
@@ -1770,7 +1776,7 @@ def main():
             selected.add_argument("--" + flag, required=True)
         category = selected.add_mutually_exclusive_group(required=True)
         category.add_argument("--category-run")
-        category.add_argument("--category-root")
+        category.add_argument("--category-root", "--target")
         selected.add_argument("--validation", type=int)
         selected.add_argument("--check", action="append", required=True)
     complete = sub.add_parser("followup-complete")

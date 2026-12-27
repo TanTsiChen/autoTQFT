@@ -210,7 +210,7 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(summary["status"], "proposal_input_ready")
         manifest, files, _ = lattice_task.read_task(output)
         self.assertEqual({e["kind"] for e in manifest["files"]},
-                         {"category", "brief", "reference", "physical_interpretation"})
+                         {"category", "brief", "reference", "topological_qualification"})
         category = json.loads(files["category.json"])
         target = json.loads(files["interpretation.json"])
         self.assertEqual(target["retained_result_reference"], category["retained_result_reference"])
@@ -225,6 +225,9 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(feedback["validation"]["ordinal"], 1)
         self.assertEqual(feedback["source_scope"], "selected_category_validation")
         lattice = Worker(self.output("lattice-run"), "lattice-proposal", output)
+        catalogue = lattice.dispatch("lattice-proposal.describe", {})
+        self.assertIsNone(catalogue["supplied_target"])
+        self.assertEqual(catalogue["tqft_predictions"]["inputs/interpretation.json"]["status"], "interpreted")
         reply = lattice.dispatch("lattice-proposal.read", {"resource": "inputs/interpretation.json"})
         self.assertIn("bosonic_unitary_modular", reply["text"])
         with self.assertRaises(WorkerRefused):

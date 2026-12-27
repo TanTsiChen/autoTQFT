@@ -207,11 +207,16 @@ repeating either the native calculation or its mathematical decision.
 |---|---|---|
 | Given unitary braiding | A complete N/F/R presentation and its own unitary and ribbon decisions | Keep mathematical results, including nonunitary ones. Do not substitute a centre or extension. |
 | Selected spin extension | A proved unitary modular extension and checked embedding | Preserve the extension decision, candidate metric result and any reconstructed witness separately. |
+| Bosonic central charge modulo eight | The exact Gauss phase equals $\exp(2\pi i c/8)$ for the proposed residue | Omit the charge alone. |
 | Fermionic central charge modulo one half | A proved congruence with the recorded exact phase for this residue | Omit the charge alone. The orbit matrices have separate checks. |
 | Torus spectral test | Ordered levels through the requested prefix and exterior gap in the declared space | Preserve the prediction. A merged spectrum cannot supply a parity-resolved gap. A restricted spectrum cannot supply the total gap. |
 | Exclusion by comparing predictions | Different predictions on a common measured coordinate of the same physical instance | Track each point of a series by its original measurement. Plans, failure reports and extra citations do not supply the missing comparison. |
 
-The lattice task computes one result with `--qualify`, or reuses an original
+The lattice task can select an independent [physical hypothesis](../INSTALL_AND_OPERATE.md#selecting-a-lattice-target)
+with its own source and observable predictions. These are conditional inputs.
+They require no category presentation and carry no verification claim.
+
+For a retained category, the lattice task computes one result with `--qualify`, or reuses an original
 Worker result with `--tqft-report`. The general interpretation profile uses the
 same calculation and saves the same `qualification.json`; asking for both does
 not create two reports. The existing `topological_qualification` resource kind

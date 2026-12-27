@@ -950,12 +950,13 @@ direction. A research allocation is not a sequence of operator-written physics
 briefs. Keep the supplied goal and category fixed while the lattice proposer
 decides what to investigate from its accumulated evidence. Notes and retained
 programs are useful outcomes without a model or a formal construction principle.
-Normal entry accepts a separate supplied interpretation or a selected built-in
-profile. An unavailable profile remains a bound nonprediction record and does
-not prevent research on the verified category. Supplied predictions must bind
-that exact retained result and presentation, with their checks and physical
-scope; qualification still belongs to their producer. Complete N/F or N/F/R and
-construction coordinates remain distinct from these physical predictions.
+Select the [physical target](../INSTALL_AND_OPERATE.md#selecting-a-lattice-target)
+when preparing the task. A supplied hypothesis binds the source, physical scope
+and specific predictions being tested. A retained category supplies its
+mathematical data and can carry a computed interpretation. Either target may
+be used for a proposal and conditional comparison. An unavailable interpretation
+leaves the original mathematical data available for research. Supplied notes and
+alternative hypotheses leave the selected target unchanged.
 The public scalar/matrix data view exposes ordered fusion outputs and complete
 F/R blocks in their recorded bases, including zeros and implicit unit identities,
 without redoing exact verification or decoding algebraic roots. Missing R in an

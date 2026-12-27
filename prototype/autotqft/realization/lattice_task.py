@@ -19,16 +19,17 @@ from autotqft.realization.category_input import read_category_input, read_catego
 from autotqft.lattice.expressions import loads
 from autotqft.lattice import materials
 from autotqft.lattice.checks import read_scoped_check
+from autotqft.realization.research_question import TARGET_FIELDS
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 
 
-KINDS = {"category", "brief", "reference", "physical_interpretation", "topological_qualification",
+KINDS = {"category", "target", "brief", "reference", "physical_interpretation", "topological_qualification",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "research_preference", "check_subject",
          "research_catalogue"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
 TASK_SETTINGS = {'research_policy', 'research_preference'}
-STANDING_CONTEXT = {'category', 'physical_interpretation', 'topological_qualification', 'research_catalogue'} | TASK_SETTINGS
+STANDING_CONTEXT = {'category', 'target', 'physical_interpretation', 'topological_qualification', 'research_catalogue'} | TASK_SETTINGS
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -39,6 +40,25 @@ REFERENCES = {
     "operator-algebra.md": "docs/design/examples/operator-algebra-research-guide.md",
     "exact-algebraic.txt": "prototype/autotqft/backends/exact_algebraic.py",
 }
+
+
+def target_name(inputs):
+    """The proposal binds exactly one original subject, regardless of prediction source."""
+    return 'category.json' if 'category.json' in inputs else 'target.json'
+
+
+def supplied_target(raw):
+    """A physical hypothesis supplies only the quantities it actually predicts."""
+    from autotqft.evidence.exact_json import loads_source_json
+    value = loads_source_json(raw, allow_float=True)
+    if (not isinstance(value, dict) or value.keys() != TARGET_FIELDS
+            or any(not isinstance(value[k], str) or not value[k].strip() for k in ('target', 'source'))
+            or not isinstance(value['physical_scope'], dict)
+            or not isinstance(value['physical_scope'].get('type'), str)
+            or not value['physical_scope']['type'].strip()
+            or not isinstance(value['predictions'], dict)):
+        raise ValueError('Supply a named target, source, physical_scope with type, and predictions.')
+    return value
 
 
 def artifact_name(name, *, allow_pdf=False, allow_binary=False):
@@ -220,8 +240,15 @@ def read_task(root, *, role="lattice_proposer"):
         required = {"model.json": "physical", "spec.json": "symbolic_spec", "subject.json": "symbolic_subject", "brief.md": "brief"}
         if any(kinds.get(name) != kind for name, kind in required.items()):
             raise ValueError("A symbolic task requires its physical model, specification, subject and brief.")
-    elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
-        raise ValueError("A category input and research brief are required.")
+    else:
+        targets = {name: kind for name, kind in kinds.items() if kind in {'category', 'target'}}
+        if (targets not in ({"category.json": "category"}, {"target.json": "target"})
+                or kinds.get("brief.md") != "brief"):
+            raise ValueError("One selected target and a research brief are required.")
+        if 'target.json' in targets:
+            if 'category.json' in kinds or 'topological_qualification' in kinds.values():
+                raise ValueError("A supplied hypothesis cannot stand in for a verified category.")
+            supplied_target(files['target.json'])
     for name, kind in kinds.items():
         if kind == 'topological_qualification':
             from autotqft.realization.tqft_qualification import read_bound_result
@@ -283,16 +310,21 @@ def inherited_context(context, *, current=None):
     candidate retains its exact category; a new interpretation must bind it.
     """
     if current is not None:
-        category = json.loads(materials.data(context['category.json'][1]))
+        original = target_name(context)
+        raw_target = materials.data(context[original][1])
+        category = None
         for name, (kind, raw) in current.items():
             if kind not in STANDING_CONTEXT:
                 raise ValueError('Current context contains only standing lattice research inputs.')
-            if kind == 'category' and (name != 'category.json' or
-                    materials.data(raw) != materials.data(context['category.json'][1])):
-                raise ValueError('Current research context cannot change the candidate category.')
-            if kind == 'topological_qualification':
+            if kind in {'category', 'target'} and (name != original or materials.data(raw) != raw_target):
+                raise ValueError('Current research context cannot change the candidate category or target.')
+            if kind == 'topological_qualification' and original != 'category.json':
+                raise ValueError('A computed result requires the original category.')
+            if original == 'category.json' and kind in {'physical_interpretation', 'topological_qualification'}:
                 from autotqft.realization.tqft_qualification import read_bound_result
-                read_bound_result(materials.data(raw), category)
+                if category is None:
+                    category = json.loads(raw_target)
+                read_bound_result(materials.data(raw), category, note=kind == 'physical_interpretation')
     standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
     if 'construction-context.json' in context:
         standing.add('construction-context.json')
@@ -300,7 +332,7 @@ def inherited_context(context, *, current=None):
     files = {}
     for name in context:
         kind, raw = context.selected(name) if isinstance(context, materials.Files) else context[name]
-        if name not in standing or (current is not None and kind in STANDING_CONTEXT - {'category'}):
+        if name not in standing or (current is not None and kind in STANDING_CONTEXT - {'category', 'target'}):
             name, kind = reference_name(name, raw, prefix='history'), 'reference'
         files[name] = (kind, raw)
     for name, (kind, raw) in (current or {}).items():
@@ -321,7 +353,7 @@ def comparison_materials(context):
     this target bundle.
     """
     names = {name for name, (kind, _) in context.items()
-             if kind in {'category', 'physical_interpretation', 'topological_qualification'}}
+             if kind in {'category', 'target', 'physical_interpretation', 'topological_qualification'}}
     if 'construction-context.json' in context:
         names.add('construction-context.json')
         index = json.loads(materials.data(context['construction-context.json'][1]))
@@ -399,14 +431,14 @@ def add_tqft_arguments(parser):
     parser.add_argument("--spin-seconds", type=float, help="Optional native allowance for the selected torus refinement.")
 
 
-def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
+def prepare_lattice_task(output, *, category_root=None, target=None, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
                          allow_uninterpreted=False, interpretation_witness=None,
                          interpretation_seconds=None, preference=None, category_properties=None,
                          qualify=False, qualification_seconds=None, tqft_reports=(),
                          spin_extension_root=None, spin_selection=None, spin_extension_properties=None,
                          spin_seconds=None):
-    """Freeze verified category data and selected research resources in a fresh root.
+    """Freeze a verified category or a supplied physical hypothesis and its research context.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
     references may contain non-UTF-8 bytes. Feedback is supplied by its
@@ -425,6 +457,46 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("Select both a spin extension root and a fermion/embedding file.")
     if spin_extension_root is not None and Path(output).resolve().is_relative_to(Path(spin_extension_root).resolve()):
         raise ValueError("Task output must be outside the original extension proof.")
+    if (category_root is None) == (target is None):
+        raise ValueError('Select either a retained category or a physical target.')
+    source = Path(category_root if target is None else target).resolve(strict=True)
+    files = {"brief.md": ("brief", Path(brief).read_bytes())}
+    if not files["brief.md"][1].decode("utf-8").strip():
+        raise ValueError("A nonempty research brief is required.")
+    selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
+    if literature_access is not None:
+        selected.append(("research-policy.json", "research_policy",
+                         json_text({"literature_access": literature_access}).encode()))
+    if preference is not None:
+        if preference not in RESEARCH_PREFERENCES:
+            raise ValueError("Select microscopic, exact or neutral research preference.")
+        selected.append(("research-preference.txt", "research_preference", (preference + "\n").encode()))
+    if interpretation is not None:
+        selected.append(("interpretation.json", "physical_interpretation", interpretation))
+
+    def freeze():
+        selected.extend(resources)
+        for name, kind, path in selected:
+            artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
+            if (name.casefold() in {n.casefold() for n in files} or name.casefold() in {"inputs.json", "category.json"} or
+                    kind not in KINDS - {"category", "target", "brief"}):
+                raise ValueError("Invalid or duplicate resource: " + name)
+            raw = path if isinstance(path, (bytes, materials.Material)) else Path(path).read_bytes()
+            files[name] = (kind, raw)
+        if Path(output).resolve().is_relative_to(source):
+            raise ValueError("Task output must be outside retained category evidence.")
+        return freeze_task(Path(output).absolute(), role="lattice_proposer", files=files)
+
+    if target is not None or source.is_file():
+        if (qualify or spin_extension_root is not None or tqft_reports or category_properties is not None
+                or interpretation_profile is not None or interpretation_witness is not None
+                or interpretation_seconds is not None or allow_uninterpreted):
+            raise ValueError('Category operations require a retained category input.')
+        raw = source.read_bytes()
+        supplied_target(raw)
+        files['target.json'] = ('target', raw)
+        return freeze()
+
     from autotqft.verification.tqft import GENERAL_PROFILE, MATRIX_PROFILE
     native_profile = interpretation_profile in (GENERAL_PROFILE, MATRIX_PROFILE)
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
@@ -438,11 +510,6 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         category, retained_bytes, checked = read_category_snapshot(category_root, properties=properties)
     else:
         category, retained_bytes = read_category_input(category_root, properties=properties)
-    files = {"category.json": ("category", json_text(category).encode("utf-8")),
-             "brief.md": ("brief", Path(brief).read_bytes())}
-    if not files["brief.md"][1].decode("utf-8").strip():
-        raise ValueError("A nonempty research brief is required.")
-    selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
     # The public category reader owns original member roles and bytes. Task
     # preparation does not infer a proof layout from a receipt/result format.
@@ -461,13 +528,6 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             "resources": readable,
             "scope": "Original retained members and explicitly selected property evidence listed here are readable task resources. Typed views remain in category.json; the property supplement preserves its own original checks and witnesses. Other nested references, including implementation provenance, are not advertised as readable; this index grants no scientific authority.",
         }).encode("utf-8")))
-    if literature_access is not None:
-        selected.append(("research-policy.json", "research_policy",
-                         json_text({"literature_access": literature_access}).encode()))
-    if preference is not None:
-        if preference not in RESEARCH_PREFERENCES:
-            raise ValueError("Select microscopic, exact or neutral research preference.")
-        selected.append(("research-preference.txt", "research_preference", (preference + "\n").encode()))
     def progress(event):
         print(json_text(event), file=sys.stderr, flush=True)
 
@@ -475,15 +535,11 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if interpretation_profile == GENERAL_PROFILE:
         from autotqft.evidence.exact_json import loads_source_json
         from autotqft.realization.tqft_interpretation import InterpretationUnavailable
-        from autotqft.verification.tqft import direct_observables
+        from autotqft.verification.tqft import direct_observables, general_gram
         gram = None
         if interpretation_witness is not None:
             raw = interpretation_witness if isinstance(interpretation_witness, bytes) else Path(interpretation_witness).read_bytes()
-            witness = loads_source_json(raw)
-            if (not isinstance(witness, dict) or set(witness) != {"complete_presentation_reference", "gram"} or
-                    witness["complete_presentation_reference"] != category["construction_context"]["subject"]):
-                raise ValueError("The Gram witness must name the selected complete presentation.")
-            gram = witness["gram"]
+            gram = general_gram(loads_source_json(raw), category["construction_context"]["subject"])
         if (qualification_seconds is not None and interpretation_seconds is not None
                 and qualification_seconds != interpretation_seconds):
             raise ValueError("One interpretation calculation uses one time allowance.")
@@ -507,9 +563,6 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         if raw is not None and "supplied_witness" not in interpreted:
             selected.append(("interpretation-witness.json", "reference", raw))
         selected.append(("interpretation.json", "topological_qualification", json_text(interpreted).encode()))
-    if interpretation is not None:
-        interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
-        selected.append(("interpretation.json", "physical_interpretation", interpretation))
     if tqft_reports:
         from autotqft.realization.tqft_qualification import worker_report
         for path in tqft_reports:
@@ -535,24 +588,15 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             checked, tqft.read_qualification_input(spin_extension_root), **selection,
             extension_properties=extension_properties, seconds=spin_seconds, progress=progress)
         selected.append(("spin.json", "topological_qualification", json_text(spin).encode()))
-    selected.extend(resources)
-    for name, kind, path in selected:
-        artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
-        if (name.casefold() in {n.casefold() for n in files} or name.casefold() == "inputs.json" or
-                kind not in KINDS - {"category", "brief"}):
-            raise ValueError("Invalid or duplicate resource: " + name)
-        raw = path if isinstance(path, (bytes, materials.Material)) else Path(path).read_bytes()
-        files[name] = (kind, raw)
-    output = Path(output).absolute()
-    source = Path(category_root).resolve(strict=True)
-    if output.resolve().is_relative_to(source):
-        raise ValueError("Task output must be outside retained category evidence.")
-    return freeze_task(output, role="lattice_proposer", files=files)
+    files["category.json"] = ("category", json_text(category).encode("utf-8"))
+    return freeze()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--category-root", required=True)
+    subject = parser.add_mutually_exclusive_group(required=True)
+    subject.add_argument("--category-root")
+    subject.add_argument("--target", help="JSON physical hypothesis with its source, scope and predictions.")
     parser.add_argument("--category-properties", help="Original optional property supplement for this category and selected structures.")
     add_tqft_arguments(parser)
     parser.add_argument("--brief", required=True)
@@ -574,7 +618,7 @@ def main(argv=None):
             for item in getattr(args, key):
                 name, path = item.split("=", 1)
                 resources.append((name, key, path))
-        manifest = prepare_lattice_task(args.output, category_root=args.category_root,
+        manifest = prepare_lattice_task(args.output, category_root=args.category_root, target=args.target,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
                                        interpretation_witness=args.interpretation_witness,

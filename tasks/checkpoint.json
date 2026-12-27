@@ -1,9 +1,9 @@
 {
   "schema": "checkpoint@v0",
   "task": "TQFT-DETERMINISTIC-REDESIGN-20261227",
-  "base_commit": "fe795fcc446d1b74eaa1b8a2e3a16f4413901f20",
+  "base_commit": "7b7981ab08950ee4f536f5c67e8531590128b502",
   "done": [
-    "Implement the minimal deterministic TQFT redesign for PR #724: the producer records one physical decision and original prediction data; receiving reads the original calculation instead of accepting editable claims or re-deriving conclusions. General task preparation shares one qualification calculation. Multi-category producer, original-result receiving and finite-observation controls pass. See the categorical refinement design contract and STATUS.md; no merge or autonomous research qualification is claimed.",
+    "Separate the selected physical hypothesis from the optional category calculation in PR #724. The category producer establishes the unitary interpretation and checks optional charge phases once. A supplied physical target needs no category proof. Proposals, frozen comparison and feedback carry the original target, while blind numerical inputs exclude it. The comparator reads whole observables, preserves the measurement behind copied data and recovers bound historical evidence. See STATUS.md and the lattice task instructions.",
     "Complete the bounded #702 common-owner exploration instruction and exposure repair, with scoped deterministic/native qualification. See docs/reports/fullchain-owner-exploration-2026-11-13.txt; no solver, investment or existing experimental task changes. Broader production qualification remains open.",
     "Complete the user-selected PR #692 foreground-ownership repair under #519. Restore coefficient constructors to the owning group, expose native_new_session on ordinary/centre APIs, and select foreground ownership in CLI/qualification callers and optional sysimage resolution. Internal timeout cleanup covers cooperative resolver descendants. The stopping condition is met by 125 affected tests, twelve actual gentle/forced-stop controls, complete Fibonacci admission under both ownership modes, normal semion qualification completion under local C, and the process regression driver. Mathematical predicates and original archives are unchanged. Qualified for publication; independent review and wider shared-C containment remain separate.",
     "Repair PR #692 execution context and package setup: transparency now receives explicit environment and absolute deadlines through scalar and matrix arithmetic; expired budgets and runtime failures stay unresolved. All 118 affected tests and the process-owner regression driver pass, including two native complete Fibonacci admissions without ambient Julia settings. An instructions-only package revision preserves 836 original members byte for byte; all digests and original parent admission pass after clean extraction. See docs/reports/braid-capability-generality-2026-11-09.md and docs/reports/rank26-physical-capability-certificate-2026-11-10.md. Qualified for publication to the existing PR; no independent repaired-head review or merge is inferred.",
@@ -70,10 +70,10 @@
     "PR #691: implementation reviews are received and the current-main integration is qualified. Complete publication receiving; #689 deployment and #678 actual purposeful cross-task scientific use remain separate."
   ],
   "scientific_focus_review": {
-    "selected_unit": "Complete the user-requested minimal deterministic TQFT interpreter and downstream redesign in PR #724.",
-    "expected_value": "Compute the given category physical interpretation once and use its original results for numerical comparisons, removing repeated receiving-side mathematical decisions.",
-    "ending_condition": "Producer, Worker, parity-aware observation comparison and cold reads pass multi-category controls; local review is fixed, the branch is pushed and its actual PR head is reviewed.",
-    "disposition": "Implemented and locally checked; the native 22-test qualification selection, 236 Julia assertions, 31 original-result receiving controls and common development gate pass. Publication and actual-head review are next.",
+    "selected_unit": "Complete PR #724 with independent physical targets and a deterministic category-to-prediction calculation.",
+    "expected_value": "Investigate a target absent from the category library, use the same finite comparison for either source and preserve the origin and physical scope of each prediction.",
+    "ending_condition": "Demonstrate category-independent proposal, comparison and feedback, verify producer and numerical controls, then publish and review the updated PR head.",
+    "disposition": "Implemented and locally checked. The Julia suite passed 236 assertions and the native receiving suite passed 32 tests. The updated branch still requires publication and review before any merge decision.",
     "boundary": "Unitary 2+1D bosonic and fermionic bulk anyon theories. Preserve nonunitary mathematics and unresolved operations; selected spin extensions remain explicit. No autonomous lattice phase claim or general unitarizability research.",
     "numerical_monitoring_562": {
       "status": "merged_received_at_8238031f4",

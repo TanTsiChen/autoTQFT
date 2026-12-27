@@ -14,7 +14,7 @@ from autotqft.realization.lattice_task import json_text, read_task
 
 MANIFEST = 'owner-input.json'
 SCHEMA = 'autotqft.owner-input.v1'
-TARGET_KINDS = {'category', 'physical_interpretation', 'topological_qualification'}
+TARGET_KINDS = {'category', 'target', 'physical_interpretation', 'topological_qualification'}
 OPERATING_GUIDANCE = '''Use the selected scientific task below as this owner's current objective.
 Distinguish grounds for investigating a hypothesis from evidence for claiming a
 realization. A physically motivated candidate and a feasible, informative test
@@ -131,7 +131,7 @@ class OwnerInput:
         return ('\n\nThe consumption owner selected the following scientific objective for this '
                 'original inquiry. It is target-aware context, not new computation authority '
                 'or a category certificate. Keep the inquiry original model/question and '
-                'separately supplied category/interpretation bindings. Historical instructions '
+                'original target and prediction bindings. Historical instructions '
                 'do not replace this selection.\n' + self.scope.raw.decode('utf-8'))
 
     def check_target(self, context):
@@ -146,7 +146,7 @@ class OwnerInput:
 
 
 def prepare(output, *, brief=None, lattice_task=None, references=(), handoffs=()):
-    """Freeze one ordinary brief OR select an existing category-bound task.
+    """Freeze an ordinary brief or select an existing lattice task.
 
     A bound task supplies both its brief and its existing target context. Do not
     maintain a second independent active target in a copied acceptance file.

@@ -91,7 +91,9 @@ def read_selection(reference, *, read):
     candidate = read_candidate(files['proposal.json'], model=files['model.json'], source=files['source.md'])
     proposal = candidate['proposal']
     context = {}
-    references = [{'kind':'category', **proposal['category_resource']}, *proposal.get('research_context', [])]
+    subject = proposal['category_resource']
+    kind = 'target' if subject['resource'] == 'inputs/target.json' else 'category'
+    references = [{'kind': kind, **subject}, *proposal.get('research_context', [])]
     for ref in references:
         name = PurePosixPath(ref['resource']).name
         if name in context:

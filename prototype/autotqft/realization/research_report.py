@@ -147,7 +147,7 @@ def lattice_report(run, *, base):
     archive = study_handoff.reopen_lattice_run(run)
     manifest, inputs, _ = read_task(run/'lattice/inputs')
     result = ['### Lattice proposer research\n',
-        link(run/'lattice/inputs/category.json', 'Supplied complete-category input', base)+'; '+
+        link(run/'lattice/inputs'/study_handoff.target_name(inputs), 'Selected target', base)+'; '+
         link(run/'lattice/inputs/brief.md', 'Research goal', base)+'.\n',
         f"Model submissions in this context: {len(archive['revisions'])}. "
         f"Research records: {len(archive['research'])}. Retention counts do not establish method improvement.\n"]
@@ -191,11 +191,12 @@ def episode_report(sources, *, base):
     episode = study_handoff.inspect_episode(**sources)
     candidate = episode['candidate_summary']
     proposal = Path(sources['proposal_run'])/'lattice/revisions'/sources['revision']
+    target = 'target.json' if episode['category'].get('source_scope') == 'supplied_hypothesis' else 'category.json'
     result = ['### Selected scientific subject\n',
-        link(Path(sources['proposal_run'])/'lattice/inputs/category.json', 'Complete category and conventions', base)+'; '+
+        link(Path(sources['proposal_run'])/'lattice/inputs'/target, 'Selected target', base)+'; '+
         link(proposal/'source.md', 'Source formula and mechanism claims', base)+'; '+
         link(proposal/'model.json', 'Mechanical lattice definition', base)+'.\n',
-        'Category binding: `'+candidate['category_binding']['sha256']+'`.\n',
+        'Target binding: `'+candidate['category_binding']['sha256']+'`.\n',
         'Model binding: `'+candidate['model_binding']['sha256']+'`.\n',
         '### Independent candidate checks\n']
     for path, review in zip(sources['checks'], episode['checks']):

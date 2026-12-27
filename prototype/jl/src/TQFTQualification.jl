@@ -74,7 +74,9 @@ function metric_block_keys(labels, unit, N, F)
         size = sum(get(N,(a,b,e),0)*get(N,(e,c,d),0) for e in labels)
         (size,key)
     end
-    sort!(keys4; by=order)
+    # Compute the fusion dimension once per block. The key itself breaks
+    # ties so the order is independent of dictionary iteration.
+    last.(sort!(order.(keys4)))
 end
 
 function association_block(labels, N, F, key)
@@ -104,7 +106,7 @@ H_e A=B† H_f. Thus AB is self-adjoint for H_e=G₁⊗G₂. Tracing out either
 vertex gives an operator self-adjoint for the other Gram matrix. These
 are linear constraints in the original bases, with no supplied gauge.
 """
-function metric_shapes(labels,unit,N,F,R;progress=nothing)
+function metric_shapes(labels,unit,N,F,R;progress=nothing,keys4=metric_block_keys(labels,unit,N,F))
     shapes = Dict(k=>identity_matrix(Q,n) for (k,n) in N if n > 0)
     # R_ab† G_ab R_ab = G_ba. Solve both input orders together using
     # the lexicographically first order as the common basis.
@@ -158,7 +160,6 @@ function metric_shapes(labels,unit,N,F,R;progress=nothing)
         M = exchanges[k]
         constrain(k,M,inv(M)) || return nothing
     end
-    keys4 = metric_block_keys(labels,unit,N,F)
     tracker = Verify.start_progress(progress,"MULTIPLICITY_METRIC_SHAPES",()->length(keys4))
     function process(key)
         a,b,c,d = key
@@ -209,7 +210,8 @@ L[i]/D[j]. Tree norms multiply the norms of their two trivalent vertices.
 Eliminate the integer exponents, using positive algebraic roots throughout.
 The independent full metric check decides whether the proposal can be used.
 """
-function metric_candidate(labels, unit, N, F, R; shapes=nothing, progress=nothing)
+function metric_candidate(labels, unit, N, F, R; shapes=nothing, progress=nothing,
+                          keys4=metric_block_keys(labels,unit,N,F))
     channels = sort!([k for (k,m) in N if m > 0])
     scales(k) = shapes === nothing ? N[k] : 1
     vertices = [(a,b,c,i) for (a,b,c) in channels if unit != a && unit != b for i in 1:scales((a,b,c))]
@@ -282,7 +284,6 @@ function metric_candidate(labels, unit, N, F, R; shapes=nothing, progress=nothin
     # t_c = t_a + t_b on fusion outcomes would take values n*t_a on a^n,
     # impossible for finitely many simple labels unless every t_a vanishes.
     max_rank = length(vertices) - (length(labels)-1)
-    keys4 = metric_block_keys(labels,unit,N,F)
     tracker = Verify.start_progress(progress,"METRIC_SCALE_EQUATIONS",()->length(keys4))
     for key in keys4
         length(rows) == max_rank && break
@@ -403,12 +404,13 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
         result["checks"][identity ? "identity_metric" : "supplied_metric"] =
             Dict("outcome"=>string(metric[1]),"reason"=>metric[2])
         if identity && R !== nothing && metric[1] == :DISPROVED
+            keys4 = metric_block_keys(labels,unit,N,F)
             for mode in ("diagonal","full")
                 mode == "full" && !any(>(1),values(N)) && break
                 proposal = Verify._observed_exact_operation(progress,uppercase(mode)*"_METRIC_PROPOSAL") do
-                    shapes = mode == "full" ? metric_shapes(labels,unit,N,F,R;progress=progress) : nothing
+                    shapes = mode == "full" ? metric_shapes(labels,unit,N,F,R;progress=progress,keys4=keys4) : nothing
                     mode == "full" && shapes === nothing && return nothing
-                    metric_candidate(labels,unit,N,F,R;shapes=shapes,progress=progress)
+                    metric_candidate(labels,unit,N,F,R;shapes=shapes,progress=progress,keys4=keys4)
                 end
                 if proposal === nothing
                     result["checks"][mode*"_metric"] = Dict("outcome"=>"UNRESOLVED",

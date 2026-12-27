@@ -21,6 +21,19 @@ function checked(labels, N, F, R; unit=first(labels))
     end
 end
 
+@testset "metric order uses fusion dimensions, then the block labels" begin
+    labels = ["1", "x", "y"]
+    # Sparse dimension control, independent of the metric search.
+    N = Dict(("x","x","1")=>1, ("1","x","x")=>1, ("x","x","y")=>2,
+             ("y","x","x")=>2, ("y","x","y")=>1, ("x","y","x")=>1)
+    F = Dict((a,b,c,d,e,e)=>1 for (a,b,c,d,e) in [
+        ("x","x","x","x","1"), ("x","x","x","x","y"),
+        ("x","x","x","y","y"), ("x","y","x","y","x"), ("x","1","x","y","x")])
+    expected = [("x","x","x","y"), ("x","y","x","y"), ("x","x","x","x")]
+    @test TQFTQualification.metric_block_keys(labels,"1",N,F) == expected
+    @test isempty(TQFTQualification.metric_block_keys(labels,"1",N,Dict()))
+end
+
 @testset "selected spin projection checks every sector and preserves failed observation" begin
     labels = ["0","e","m","f"]
     label(a) = labels[a+1]

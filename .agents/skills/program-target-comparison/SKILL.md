@@ -101,8 +101,11 @@ maps or dimensions. For `closed_surface_dimension`, `spin_surface` supplies the
 spin sector and even/odd/total parity correspondence. The unitary fermionic
 report includes total counts for all four torus sectors. Sectors 00, 01 and
 10 have even ground states. Use only the total for 11 unless a selected
-extension supplies the parity split. Never compare that total with a
-single-parity spectrum. Interpret each count in the topological limit.
+extension supplies the parity split. Use a globally ordered spectrum for
+the total and a complete parity sector for each parity count. For a single
+conserved product charge, declare `spin_surface.even_product_eigenvalue`
+and explain the identification independently of the measured gap.
+Interpret each count in the topological limit.
 For a positive predicted count q inspect the ordered first q levels and
 the gap estimate to the next state in that space. To discriminate by
 different q values in a size series, check both at a common instance.
@@ -116,6 +119,9 @@ Use `congruence_mod_half` for the intrinsic fermionic charge and
 Compare claims on the same measurement at their stated precisions.
 For example, 14/5 modulo 8 already implies 3/10 modulo 1/2. Citing the
 observation or the prediction again supplies no independent evidence.
+To claim discrimination, cite a usable quantity comparison for each
+hypothesis on a common measurement. Plans and failure records can explain
+an unavailable measurement but cannot supply it.
 An unavailable absolute lift remains unavailable even when the
 congruence matches. Conditional vacuum-disk TEE retains its entropy and geometry
 assumptions; it is not an arbitrary region entropy. Preserve operational

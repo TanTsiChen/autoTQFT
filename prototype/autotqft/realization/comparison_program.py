@@ -49,6 +49,8 @@ FERMION_ORBIT_CORRESPONDENCE = {
 SPIN_SURFACE = {'type': 'object', 'properties': {
     'sector': {'type': 'string', 'enum': ['00', '01', '10', '11']},
     'parity': {'type': 'string', 'enum': ['even', 'odd', 'total']},
+    'even_product_eigenvalue': {'type': 'integer', 'enum': [-1, 1],
+        'description': 'For a single conserved product grading, declare the eigenvalue assigned to even fermion parity.'},
     'physical_interpretation': TEXT},
     'required': ['sector', 'parity', 'physical_interpretation'], 'additionalProperties': False}
 SPIN_MAP_CORRESPONDENCE = {'type': 'object', 'properties': {
@@ -237,24 +239,48 @@ def prefix_comparison_view(observation, numerical_summary):
         "gap_assessment_source": "derived_from_bound_complete_spectrum_summary"}
 
 
-def full_space_spectral_scope(observation):
-    """Separate a union's physical denominator from its per-prefix coverage."""
-    if 'sector' not in observation:
-        return True
-    sector = observation['sector']
+def _whole_space_union(observation):
+    sector = observation.get('sector', {})
     dimension = sector.get('physical_full_dimension')
     return (observation.get('prefix_basis') == 'compared_sector_union' and
             type(dimension) is int and dimension > 0 and
             sector.get('scoped_dimension') == dimension)
 
 
-def _spectral_scope_issue(observation, parity):
-    """A declared parity correspondence does not require ordering the other sector."""
-    observed = observation.get("sector", {}).get("parity")
-    if observed in ("even", "odd", "total") and observed != parity:
-        return "global_sector_ordering_unavailable" if parity == "total" else "parity_mismatch"
-    if parity == "total" and not full_space_spectral_scope(observation):
-        return "global_sector_ordering_unavailable"
+def full_space_spectral_scope(observation):
+    """Separate a union's physical denominator from its per-prefix coverage."""
+    if 'sector' not in observation:
+        return (observation.get('prefix_basis') not in ('complete_selected_sector', 'compared_sector_union')
+                and observation.get('coverage_scope') != 'explicit_selected_sector')
+    return _whole_space_union(observation) and observation['sector'].get('parity', 'total') == 'total'
+
+
+def _spectral_scope_issue(observation, parity, even_product_eigenvalue=None):
+    """Require the spectrum of the whole requested space, before testing any prefix."""
+    if parity == 'total':
+        return None if full_space_spectral_scope(observation) else 'global_sector_ordering_unavailable'
+    sector = observation.get('sector', {})
+    if not sector or _whole_space_union(observation):
+        return 'parity_unresolved'
+    observed = sector.get('parity')
+    selection = sector.get('selection')
+    if selection is not None:
+        # A charge at a fixed momentum, or at a second fixed charge, is
+        # only part of the parity space. A product symmetry alone does not
+        # establish how to identify its eigenvalues with fermion parity.
+        charges, label = selection.get('charges', []), selection.get('label', [])
+        if (set(selection) != {'charges', 'label'} or len(charges) != 1
+                or charges[0].get('kind') != 'product' or len(label) != 1 or label[0] not in (-1, 1)):
+            return 'parity_unresolved'
+        if even_product_eigenvalue is not None:
+            assigned = 'even' if label[0] == even_product_eigenvalue else 'odd'
+            if observed is not None and observed != assigned:
+                return 'parity_mismatch'
+            observed = assigned
+    if observed not in ('even', 'odd'):
+        return 'parity_unresolved'
+    if observed != parity:
+        return 'parity_mismatch'
     return None
 
 
@@ -282,9 +308,9 @@ def _dimension_evidence(value):
         analysis = point.get('hypothesis_analysis')
         if (not isinstance(analysis, dict) or analysis.get('q') != q or
                 analysis.get('status') != 'finite_spectral_estimates_available' or
-                analysis.get('ordered_prefix_supported') is False or
+                analysis.get('ordered_prefix_supported') is not True or
                 not _has_gap_estimate(analysis.get('gap_interval_estimate')) or
-                _spectral_scope_issue(analysis, parity)):
+                _spectral_scope_issue(analysis, parity, surface.get('even_product_eigenvalue'))):
             continue
         supported[plan] = q
     return supported
@@ -309,7 +335,7 @@ def _entropy_evidence(value):
             if finite(row.get("observed_gamma_nats")) and finite(row.get("difference_nats"))}
 
 
-def spectral_hypothesis(q, observation, *, geometry_supported, parity='total'):
+def spectral_hypothesis(q, observation, *, geometry_supported, parity='total', even_product_eigenvalue=None):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
     A target supplies a question, not ordered-index coverage or a ground-space
@@ -322,7 +348,11 @@ def spectral_hypothesis(q, observation, *, geometry_supported, parity='total'):
     gap = row.get("gap_assessment", {})
     interval = gap.get("gap_interval_estimate")
     ordered = gap.get("spectral_prefix_supported") is True
-    scope_issue = _spectral_scope_issue(observation, parity)
+    scope_issue = _spectral_scope_issue(observation, parity, even_product_eigenvalue)
+    if scope_issue:
+        # Retain the original catalogue but do not label its gaps as
+        # estimates for a different physical space.
+        row, gap, interval, ordered = {}, {}, None, False
     status = ("geometry_unsupported" if not geometry_supported else
               "zero_dimension_has_no_spectral_prefix" if q == 0 else
               scope_issue if scope_issue else
@@ -331,12 +361,12 @@ def spectral_hypothesis(q, observation, *, geometry_supported, parity='total'):
               "exterior_gap_unavailable" if not _has_gap_estimate(interval) else
               "finite_spectral_estimates_available")
     return {"q": q, "status": status, "ordered_prefix_supported": ordered,
-            **{key: deepcopy(observation[key]) for key in ('sector', 'prefix_basis', 'coverage')
+            **{key: deepcopy(observation[key]) for key in ('sector', 'prefix_basis', 'coverage', 'coverage_scope')
                if key in observation},
             **({"gap_assessment_source": observation["gap_assessment_source"]}
                if "gap_assessment_source" in observation else {}),
             "blind_screen_candidate": (q in observation["candidate_q"]
-                                       if observation.get("candidate_q") is not None else None),
+                                       if not scope_issue and observation.get("candidate_q") is not None else None),
             "returned_internal_splitting": row.get("splitting", gap.get("returned_splitting")),
             "returned_exterior_gap": row.get("exterior_gap", gap.get("returned_exterior_gap")),
             "splitting_interval_estimate": deepcopy(gap.get("splitting_interval_estimate")),
@@ -508,6 +538,9 @@ def _prediction_parts(prediction, qualification_branch=None):
         # including operational nonresults with the shared unresolved status.
         if prediction.get('status') == 'evaluated':
             raise ValueError('Choose a qualification branch explicitly for quantity comparison.')
+        from autotqft.verification.qualification import GENERAL_PROFILE, check_direct_predictions
+        if prediction.get('profile') == GENERAL_PROFILE and prediction.get('status') == 'interpreted':
+            return check_direct_predictions(prediction), prediction['physical_scope']
         return (prediction.get('derived_data', {}) if prediction.get('status') == 'interpreted' else None,
                 prediction.get('physical_scope', {}))
     from autotqft.realization.tqft_qualification import select_branch
@@ -947,7 +980,8 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
         analysis = spectral_hypothesis(examples[0], observation, geometry_supported=geometry,
-                                       parity=spin_surface["parity"] if spin_surface else "total")
+                                       parity=spin_surface["parity"] if spin_surface else "total",
+                                       even_product_eigenvalue=(spin_surface or {}).get("even_product_eigenvalue"))
         global_ordering = full_space_spectral_scope(observation) and analysis['ordered_prefix_supported']
         return _dimension_comparison({**result, "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
@@ -1008,6 +1042,53 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             "limitation": "Finite measured differences only; assess state refinement, region geometry and finite-size effects from the numerical evidence. Equal gamma distinguishes only total quantum dimension."}
 
 
+def _selected_observation(document, request, resource):
+    """Read extracted data, keeping requests and unsuccessful measurements out of the selection."""
+    if resource.startswith('history/'):
+        resource = resource.split('/', 2)[-1]
+    # The numerical handoff carries both the experiment inputs and outputs.
+    # Only the output of a successful measurement, its extracted modular
+    # interpretation or a separately frozen extraction can supply values.
+    if resource.startswith('measurements/'):
+        if not isinstance(document, dict) or document.get('status') != 'computed':
+            raise ValueError('The measurement did not complete.')
+        root = 'result'
+    elif resource == 'analysis.json':
+        root = 'modular_interpretations'
+    elif resource.startswith(('inputs/', 'plans/', 'runs/', 'jobs/', 'size-analyses/', 'sector-analyses/')) or resource == 'first-round.json':
+        # These records bind the model, procedure or spectrum. Their numeric
+        # fields are not independently extracted modular observables.
+        raise ValueError('Select an extracted observation from the study.')
+    else:
+        root = None
+
+    def select(path):
+        if root and (not path or path[0] != root):
+            raise ValueError('Select the measured result within the original numerical resource.')
+        selected = document
+        for step in path:
+            if isinstance(selected, dict):
+                status = selected.get('status', selected.get('source_status'))
+                if status is not None and not (isinstance(status, str) and (
+                        status == 'computed' or status.startswith('computed_'))):
+                    raise ValueError('The selected numerical result did not supply a computed observation.')
+                if 'request' in selected and (status != 'computed' or step != 'result'):
+                    raise ValueError('Select the computed measurement result.')
+                if step in selected:
+                    selected = selected[step]
+                    continue
+            elif (isinstance(selected, list) and type(step) in (int, float)
+                    and 0 <= step < len(selected) and int(step) == step):
+                selected = selected[int(step)]
+                continue
+            raise ValueError('The selected observation JSON path is absent.')
+        return selected
+
+    paths = request.get('observation_paths')
+    return ({key: select(path) for key, path in paths.items()} if paths is not None else
+            select(request.get('observation_path', [])))
+
+
 @verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data", *SELECTED_QUANTITIES]},
        "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0},
        "qualification_branch": {"type": "string", "enum": ["state_sum", "bosonic_modular", "fermionic_anyon", "spin_torus"],
@@ -1052,23 +1133,11 @@ def compare_quantity(params, session):
     if params['quantity'] in SELECTED_QUANTITIES:
         from autotqft.evidence.exact_json import loads_source_json
         original = loads_source_json(session.resources[observation], allow_float=True)
-        def select(path):
-            selected = original
-            for step in path:
-                if isinstance(selected, dict) and isinstance(step, str) and step in selected:
-                    selected = selected[step]
-                elif (isinstance(selected, list) and type(step) in (int, float)
-                      and 0 <= step < len(selected) and int(step) == step):
-                    selected = selected[int(step)]
-                else:
-                    raise ValueError('The selected observation JSON path is absent.')
-            return selected
-        selected = ({key: select(path) for key, path in params['observation_paths'].items()}
-                    if 'observation_paths' in params else select(params.get('observation_path', [])))
         originals = [{'resource': key, **{k: value[k] for k in ('sha256', 'byte_count')}}
                      for key, value in mapping.items() if 'inputs/'+value['name'] == observation]
         if len(originals) != 1:
             raise ValueError('The observation must belong to the original frozen numerical study.')
+        selected = _selected_observation(original, params, originals[0]['resource'])
         result = selected_quantity_comparison(params['quantity'], predicted, selected,
             qualification_branch=qualification_branch, correspondence=params.get('correspondence'),
             tolerance=params.get('tolerance'))
@@ -1082,6 +1151,7 @@ def compare_quantity(params, session):
     from autotqft.realization.numerical_program import experiment_reference
     history = read_numerical({'resource': 'inputs/history.json'}) if 'inputs/history.json' in mapping else None
     size_refs = list(session.index['numerical'].get('size_analyses', []))
+    sector_refs = list(session.index['numerical'].get('sector_analyses', []))
     measurement_refs = list(session.index['numerical'].get('measurements', []))
     analysis_refs = [session.index['numerical']['analysis']]
     for ordinal, old in enumerate(history['studies'] if history else [], 1):
@@ -1096,6 +1166,7 @@ def compare_quantity(params, session):
                 **{field: experiment_reference(prefix, record[field]) for field in
                    ('model', 'arrays', 'summary', 'prefixes') if record.get(field)}})
         size_refs.extend(experiment_reference(prefix, ref) for ref in old.get('size_analyses', []))
+        sector_refs.extend(experiment_reference(prefix, ref) for ref in old.get('sector_analyses', []))
         measurement_refs.extend(experiment_reference(prefix, ref) for ref in old.get('measurements', []))
         analysis_refs.append(experiment_reference(prefix, old['analysis']))
     size_matches = [ref for ref in size_refs
@@ -1111,7 +1182,33 @@ def compare_quantity(params, session):
                    if 'inputs/'+mapping[ref['resource']]['name'] == observation
                    for row in measurement_sources(read_numerical(ref), known, read_numerical, resource=ref['resource'])]
         sources = [run for run in runs if {k: run[k] for k in ('resource', 'sha256', 'byte_count')} in matches]
-    if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
+    def sector_observation(union):
+        """Use the same ordered union and the same model in a series and at one size."""
+        from autotqft.realization.conserved_sectors import spectral_screen
+        compared = read_numerical(union)
+        member = experiment_reference(union['resource'], {'resource': compared['request']['plans'][0]})['resource']
+        name = 'plans/'+member.rsplit('/', 1)[-1]+'/request.json'
+        plan = experiment_reference(member, {'resource': name})['resource']
+        plan_ref = next(experiment_reference(union['resource'], ref) for ref in compared['sources']
+                        if experiment_reference(union['resource'], ref)['resource'] == plan)
+        request = read_numerical(plan_ref)
+        spectrum = spectral_screen(compared['result'])
+        # A union restricted to one charge includes the momentum sectors
+        # of that charge. Preserve the grading proved for the source plans.
+        label = spectrum['sector']['charge_label']
+        if label is not None:
+            spectrum['sector']['selection'] = {'charges': request['sector']['charges'], 'label': label}
+        return spectrum, plan_ref, request
+
+    sector_matches = [ref for ref in sector_refs if 'inputs/'+mapping[ref['resource']]['name'] == observation]
+    if params['quantity'] == 'closed_surface_dimension' and len(sector_matches) == 1 and not sources:
+        union, = sector_matches
+        spectrum, plan_ref, request = sector_observation(union)
+        model_ref = experiment_reference(plan_ref['resource'], request['model'])
+        result = finite_quantity_comparison(params['quantity'], predicted, spectrum, read_numerical(model_ref),
+            genus=params.get('genus', 1), qualification_branch=qualification_branch, spin_surface=params.get('spin_surface'))
+        dependencies = {'sector_analysis': union, 'plan': plan_ref, 'model': model_ref}
+    elif params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
         study = read_numerical(size_matches[0])
         if 'samples' in study['request']:
             raise ValueError('An entropy comparison is not ED spectral evidence for a closed-surface dimension.')
@@ -1130,16 +1227,12 @@ def compare_quantity(params, session):
             key = experiment_reference(size_matches[0]['resource'], {'resource': original_key})['resource']
             union = experiment_reference(size_matches[0]['resource'], unions[original_key]) if original_key in unions else None
             if union:
-                compared = read_numerical(union)
-                member = experiment_reference(union['resource'], {'resource': compared['request']['plans'][0]})['resource']
-                plan_name = experiment_reference(member, {'resource': 'plans/'+member.rsplit('/', 1)[-1]+'/request.json'})['resource']
-                plan_ref = next(experiment_reference(union['resource'], ref) for ref in compared['sources']
-                                if experiment_reference(union['resource'], ref)['resource'] == plan_name)
+                spectrum, plan_ref, request = sector_observation(union)
             else:
                 plan_name = experiment_reference(key, {'resource': 'plans/'+key.rsplit('/', 1)[-1]+'/request.json'})['resource']
                 plan_ref = next(experiment_reference(size_matches[0]['resource'], ref) for ref in study['sources']
                                 if experiment_reference(size_matches[0]['resource'], ref)['resource'] == plan_name)
-            request = read_numerical(plan_ref)
+                request = read_numerical(plan_ref)
             model_ref = experiment_reference(plan_ref['resource'], request['model'])
             model = read_numerical(model_ref)
             physical = deepcopy(model)
@@ -1151,11 +1244,6 @@ def compare_quantity(params, session):
             identities.add(identity)
             family = physical
             if union:
-                from autotqft.realization.conserved_sectors import spectral_screen
-                # The numerical reader already bound this union to its original
-                # physical model. Scope historical references once and use
-                # the original union, including its unretained prefix limits.
-                spectrum = spectral_screen(compared['result'])
                 source = {'status': spectrum['status'], 'sector_analysis': union}
             else:
                 selected = [run for run in runs if run["plan"] == key]
@@ -1193,7 +1281,7 @@ def compare_quantity(params, session):
         dependencies = {(str(i)+':'+k if len(sources) > 1 else k): row[k]
                         for i, row in enumerate(sources) for k in ('model', 'arrays', 'summary', 'prefixes') if k in row}
     else:
-        raise ValueError("Select an original prefix catalogue, size analysis or bound TEE/modular measurement from this study.")
+        raise ValueError("Select an original prefix catalogue, sector or size analysis, or bound TEE/modular measurement from this study.")
     if params['quantity'] == 'modular_data':
         # Physical interpretations were made before this target-aware context.
         # Retain every recorded selection without using the target to replace
@@ -1385,33 +1473,50 @@ def check_retained_discrimination(record, quantities, kinds, resources):
                           quantities, resources, kinds)
 
 
-def _independent_observations(rows, quantities, resources, kinds):
-    """Find additional measurements, excluding every input to an already cited comparison."""
-    sources = {key for row in rows for key in row['target_resources']}
-    sources.update(value[field]['resource'] for value in quantities.values()
-                   for field in ('prediction', 'observation') if field in value)
-    extra = {key for row in rows for key in row['evidence_resources']
-             if key not in quantities and key not in sources and kinds.get(key) in ('numerical_evidence', 'blind_feedback')}
-    if not extra:
-        return set()
-    # A handoff may rename a numerical dependency or bind the same bytes twice.
-    duplicates = {binding(resources[key])['sha256'] for key in sources if key in resources}
-    duplicates.update(ref['sha256'] for value in quantities.values()
-                      for ref in value.get('data_dependencies', {}).values())
-    return {key for key in extra if binding(resources[key])['sha256'] not in duplicates}
+def _spectrum_identity(value, plan):
+    """Identify each point by the bound spectrum and model, independent of its container."""
+    prefix = '' if plan is None else plan + ':'
+    refs = value.get('data_dependencies')
+    if refs is None:
+        # An unwrapped finite spectrum has no cross-container association.
+        source = value['observation']
+        return source.get('sha256', source['resource']), plan
+    model = refs.get(prefix + 'model', {})
+    spectra = [refs[prefix + field] for field in ('prefixes', 'sector_analysis') if prefix + field in refs]
+    if len(spectra) != 1 or not model.get('sha256') or not spectra[0].get('sha256'):
+        return None
+    return model['sha256'], spectra[0]['sha256']
 
 
 def _check_discrimination(summary, rows, tested, target_indices, quantities, resources, kinds):
-    """Check only the stated hypotheses and the coordinates actually measured."""
+    """Require a usable comparison on each side of an exclusion, including on replay."""
     direction = summary['assessment']['direction']
     hypotheses = [{'summary': summary, 'comparison_indices': target_indices,
                    'result': 'disfavored' if direction == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
 
-    independent = _independent_observations(rows, quantities, resources, kinds)
-
-    def evidence_for(item):
-        cited = {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
-        return cited & (quantities.keys() | independent)
+    def evidence_for(item, relation=None):
+        # A raw citation can explain a comparison. Its filename, kind or
+        # novelty cannot establish that an observation tested this hypothesis.
+        alternative = item.get('hypothesis_resource', {}).get('resource')
+        cited = set()
+        for index in item['comparison_indices']:
+            row = rows[int(index)]
+            if relation and relation != row['relation']:
+                continue
+            for key in quantities.keys() & set(row['evidence_resources']):
+                record = quantities[key]
+                source = record.get('prediction', {}).get('resource')
+                if source is None:
+                    continue
+                if alternative is not None:
+                    if source != alternative:
+                        continue
+                elif (source not in row['target_resources'] and not (
+                        record.get('targets_selected_category') is True and
+                        any(kinds.get(k) == 'category' for k in row['target_resources']))):
+                    continue
+                cited.add(key)
+        return cited
 
     original_predictions = {}
 
@@ -1422,6 +1527,13 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
         # supply no discrimination. Paths distinguish observations in one file.
         request = value.get('request', {})
         path = tuple(request.get('observation_path', []))
+        selected = value.get('data_dependencies', {}).get('selected_observation')
+        if selected:
+            try:
+                _selected_observation(json.loads(resources[value['observation']['resource']]),
+                                      request, selected['resource'])
+            except ValueError:
+                return {}
         if value['quantity'] == 'modular_data':
             return {(row['vacuum_column'], name): row[name]['predicted']
                     for row in value.get('branches', []) if row['status'] == 'compared_conditionally'
@@ -1444,7 +1556,11 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
             if source not in original_predictions:
                 original_predictions[source] = _prediction_parts(
                     json.loads(resources[source[0]]), source[1])[0]
-            exact, period = _selected_scalar_prediction(value['quantity'], original_predictions[source],
+            data = original_predictions[source]
+            if data is None or (value['quantity'] == 'chiral_central_charge' and
+                    data.get(CHARGE_CONVENTIONS[value['correspondence']['meaning']][0]) is None):
+                return {}
+            exact, period = _selected_scalar_prediction(value['quantity'], data,
                                                         value['correspondence'])
             periods = (SPIN_PERIODS if value['quantity'] == 'topological_spins' else
                        [modulus for _, modulus in CHARGE_CONVENTIONS.values()])
@@ -1462,6 +1578,13 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
             value = quantities[key]
             if key not in prediction_views:
                 prediction_views[key] = compared_predictions(value)
+            if value['quantity'] == 'closed_surface_dimension':
+                for plan, q in prediction_views[key].items():
+                    spectrum = _spectrum_identity(value, plan)
+                    if spectrum is not None:
+                        group = (value['quantity'], spectrum)
+                        groups.setdefault(group, []).append({(*group, 'dimension'): q})
+                continue
             # An alias of a frozen file supplies the same measurement at the
             # same path. Retain distinct paths within that file as before.
             observation = value['observation']
@@ -1499,32 +1622,36 @@ def _check_discrimination(summary, rows, tested, target_indices, quantities, res
         if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
                 not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
-        cited = evidence_for(hypothesis)
-        focal = cited_predictions(cited)
-        if cited <= quantities.keys() and not any(focal):
-            raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
+        focal = cited_predictions(evidence_for(hypothesis))
+        compatible = cited_predictions(evidence_for(hypothesis, 'compatible'))
+
+        def measurement(key):
+            # Modulus is the strength of a constraint on the same measured
+            # scalar or vector. Other keys identify individual observables.
+            quantity, source, coordinate = key
+            if quantity in ('chiral_central_charge', 'topological_spins'):
+                coordinate = coordinate[0]
+            return quantity, source, coordinate
+
+        measured = {measurement(key) for view in compatible for key in view}
 
         def covered_by_target(record):
-            # Project onto the alternative's actual measured coordinates.
-            # Compatible partial calls can cover them together. An original
-            # joint view conflicting on any shared coordinate contributes none
-            # of that view, so different correspondences are not spliced.
-            # In a size series a dimension can distinguish two theories only
-            # at an instance supporting both proposed prefixes.
-            covered = {key for key in record if key[0] in ('closed_surface_dimension', 'tee_gamma')
-                       and not any(key in target for target in focal)}
+            # Only common measurements test the contrast. A joint view
+            # conflicting on a shared coordinate contributes none of that
+            # view, so incompatible correspondences cannot be spliced.
+            required = {key for key in record if measurement(key) in measured}
+            covered = set()
             for target in focal:
-                shared = record.keys() & target.keys()
+                shared = required & target.keys()
                 if all(record[key] == target[key] for key in shared):
                     covered.update(shared)
-            return len(covered) == len(record)
+            return covered == required
 
         for item in competitors:
-            evidence = evidence_for(item)
-            if evidence <= quantities.keys():
-                alternative = cited_predictions(evidence, alternative=True)
-                if all(covered_by_target(record) for record in alternative):
-                    raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
+            alternative = cited_predictions(evidence_for(item, 'tension'), alternative=True)
+            if all(covered_by_target(record) for record in alternative):
+                raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives. '
+                                 'Cite a usable quantity comparison for each hypothesis on a common measurement.')
 
 
 @verb({"summary": SUMMARY, "comparisons": {"type": "array", "items": CLAIM, "minItems": 1},

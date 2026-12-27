@@ -817,9 +817,12 @@ supplies the split. These are topological-limit predictions.
 For every positive predicted dimension q, a finite comparison needs the
 ordered lowest q levels and an estimate of the gap to the next level in
 the requested space. A total across parities requires global ordering.
-For `even` or `odd`, use the corresponding sector and state the physical
-correspondence. The comparison rejects a conflicting parity label and
-does not certify an inferred correspondence. A prediction of zero has
+For `even` or `odd`, supply a spectrum for that parity. If the solver resolves
+a single conserved product charge with eigenvalues ±1, include
+`even_product_eigenvalue` (1 or −1) in `spin_surface` and justify the assignment
+in `physical_interpretation`. The assignment is a physical hypothesis.
+Use the whole parity sector, including all momenta. A merged spectrum for
+both parities cannot measure the gap within either one. A prediction of zero has
 no spectral prefix to test. Without the required observations the result
 retains `predicted_dimension` and reports `observation_unavailable`.
 For a size series, two predictions can be distinguished by their dimensions
@@ -980,7 +983,10 @@ the blind numerical research input.
 `fermion_orbit_data`, `topological_spins`, `chiral_central_charge` and
 `spin_mapping_class` compare already extracted quantities. Use
 `observation_path` to select the exact value in the original frozen numerical
-JSON. For orbit data, `observation_paths.s` and/or
+JSON. Select from the `result` of a computed measurement, the retained
+`modular_interpretations` in its analysis or a separately frozen extraction.
+Experiment parameters and unsuccessful attempts cannot supply observations.
+For orbit data, `observation_paths.s` and/or
 `observation_paths.twist_squares` select original arrays in that one resource;
 no replacement observation is supplied in the request. A whole-resource binding,
 the selected paths and the original numerical analysis survive cold receiving.
@@ -996,9 +1002,12 @@ On the same observation, a prediction of 14/5 modulo 8 also predicts
 3/10 modulo 1/2. Agreement with the former cannot exclude the latter.
 Likewise, spin residues modulo one determine their residues modulo one half
 in the declared measurement order and orientation.
-Repeating a comparison's observation, prediction or hypothesis as an
-evidence citation adds no independent measurement. A second name for the
-same frozen bytes preserves the measurement at each selected path.
+To claim a distinction, cite usable quantity comparisons for the supported
+hypothesis and each disfavoured alternative on a common measurement.
+Raw citations, including plans and failed runs, can document limitations
+but cannot supply a missing comparison. A second name for the same frozen
+bytes preserves the measurement at each selected path. Spectral comparisons
+match individual model and spectrum bindings across single runs and size series.
 Final assessments compare only the predictions actually tested, in the selected
 observational paths and declared conventions. Equal predictions, including
 congruent residues, cannot distinguish alternatives; unavailable portions of a

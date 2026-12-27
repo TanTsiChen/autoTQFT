@@ -100,6 +100,14 @@ class PredictionSources:
         if (not isinstance(original, dict) or not original.get("complete_presentation_reference")
                 or not original.get("retained_result_reference")):
             raise ValueError("An independent prediction must retain its category association.")
+        from autotqft.verification.qualification import GENERAL_PROFILE
+        if original.get('profile') == GENERAL_PROFILE:
+            from autotqft.realization.tqft_interpretation import check_supplied_interpretation, check_braiding_subject
+            if original['retained_result_reference'] == self.category['retained_result_reference']:
+                return check_supplied_interpretation(raw, self.category)
+            if original['complete_presentation_reference'] == self.category['construction_context']['subject']:
+                # A different proof of the same presentation has the same braiding scope.
+                check_braiding_subject(self.category, original)
         return original
 
     @cached_property
@@ -184,8 +192,8 @@ def check_qualification(raw, category):
             if report.get('data') is not None or not isinstance(report.get('reason'), str):
                 raise ValueError('A spin-refinement nonresult retains its reason and no predictions.')
         elif report.get('status') == 'evaluated' and isinstance(report.get('data'), dict):
-            from autotqft.verification.qualification import check_spin_data
-            check_spin_data(report["data"], embedding.values())
+            from autotqft.verification.qualification import check_spin_report
+            check_spin_report(report, embedding.values())
             reject_floats(report['data'])
         else:
             raise ValueError('Expected the original selected genus-one spin qualification.')
@@ -223,12 +231,12 @@ def select_branch(report, branch):
     """Expose a caller-selected branch; do not choose a replacement target."""
     if branch == 'spin_torus':
         from autotqft.evidence.tqft import selected_fermion
-        from autotqft.verification.qualification import check_spin_data
+        from autotqft.verification.qualification import check_spin_report
         if report.get('scope') != 'selected_spin_torus':
             raise ValueError('spin_torus selects an original supplied spin-refinement report.')
         available = report.get('status') == 'evaluated' and isinstance(report.get('data'), dict)
         if available:
-            check_spin_data(report['data'], report['embedding'].values() if 'embedding' in report else None)
+            check_spin_report(report, report['embedding'].values() if 'embedding' in report else None)
         return {'branch': branch, 'report_status': report.get('status'),
                 'subject': 'selected_modular_extension_of_given_braiding',
                 # Preserve the producer's report disposition. Individual maps
@@ -236,6 +244,7 @@ def select_branch(report, branch):
                 # label is manufactured from an evaluated report.
                 'status': report.get('status'),
                 'unitary': True if available else None,
+                'extension_unitarizable': report.get('extension_unitarizable'),
                 'reason': report.get('reason'),
                 'mapping_class_actions_complete': report.get('data', {}).get('mapping_class_actions_complete')
                     if available else False,

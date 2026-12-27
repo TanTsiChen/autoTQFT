@@ -1033,6 +1033,9 @@ surface and entropy predictions. A unitary fermionic anyon branch can supply
 normalized fermion-orbit S, squared twists, spin and central-charge residues
 modulo one half, torus counts and conditional vacuum-disk TEE. Use the
 observables index and specify the spin structure and parity for a torus count.
+Compare a parity count with a spectrum of that parity. For one conserved
+product charge, supply even_product_eigenvalue and justify the assignment.
+Use a globally ordered spectrum for a total across parities.
 The intrinsic periodic-periodic count includes both parities. A separately
 supplied selected spin refinement reports genus-one sectors,
 even/odd dimensions, source-to-target S/T maps and their original bases. Read
@@ -1047,6 +1050,8 @@ mathematically undetermined quantities and unavailable software distinguishable.
 Read retained predictions without repeating category proofs or selecting a
 replacement theory. Optional comparison helpers only compare already extracted
 quantities; they do not estimate observables or establish a physical phase.
+To distinguish hypotheses, cite usable quantity comparisons for each on
+a common measurement. An experiment plan or failure cannot supply a measurement.
 """
 
 

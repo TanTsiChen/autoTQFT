@@ -190,6 +190,16 @@ separate throughout an investigation.
    cannot change a conclusion. A successful finite comparison alone does
    not certify a phase.
 
+Apply the following rules at production, handoff, comparison and replay.
+
+| Claim | Required evidence | If the evidence falls short |
+|---|---|---|
+| Given unitary braiding | A complete N/F/R presentation and its own unitary and ribbon decisions | Keep mathematical results, including nonunitary ones. Do not substitute a centre or extension. |
+| Selected spin extension | A proved unitary modular extension and checked embedding | Preserve the extension decision, candidate metric result and any reconstructed witness separately. |
+| Fermionic central charge modulo one half | A proved congruence with the recorded exact phase for this residue | Omit the charge alone. The orbit matrices have separate checks. |
+| Torus spectral test | Ordered levels through the requested prefix and exterior gap in the declared space | Preserve the prediction. A merged spectrum cannot supply a parity-resolved gap. A restricted spectrum cannot supply the total gap. |
+| Exclusion by comparing predictions | Different predictions on a common measured coordinate of the same physical instance | Track each point of a series by its original measurement. Plans, failure reports and extra citations do not supply the missing comparison. |
+
 Test these boundaries together. Check pointed and nonpointed models,
 non-self-dual labels, a change of fusion basis, split and nonsplit fermionic
 theories, and different extensions of the same parent. Use independent

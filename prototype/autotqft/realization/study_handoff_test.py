@@ -369,7 +369,8 @@ class ModularQuantityTest(unittest.TestCase):
                 quantities = [self.compare(prediction, measurement, correspondence=given, tolerance=1e-8)
                     for prediction, given in ((target, correspondence), (alternative, changed))]
                 self.assertTrue(all(q['status'] == 'compared' for q in quantities))
-                for q in quantities:
+                for q, source in zip(quantities, ('inputs/interpretation.json', 'inputs/alternative.json')):
+                    q['prediction'] = {'resource': source}
                     q['observation'] = {'resource': 'inputs/one-measurement.json'}
                 keys = ['quantities/q0001.json', 'quantities/q0002.json']
                 resources = {key: json_text(value).encode() for key, value in zip(keys, quantities)}
@@ -399,23 +400,24 @@ class ModularQuantityTest(unittest.TestCase):
         values = [self.compare(target, measurement,
             correspondence=self.correspondence(order, s_direction=s, twist_direction=t))
             for s, t in (('forward', 'forward'), ('inverse', 'inverse'), ('forward', 'inverse'))]
-        for value in values:
-            value['observation'] = {'resource': 'inputs/one-measurement.json'}
-        keys = ['quantities/q%04d.json' % i for i in range(1, 4)]
         session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
-            resources={**{key: json_text(value).encode() for key, value in zip(keys, values)},
-                       'inputs/alternative.json': json_text(target).encode()},
+            resources={'inputs/alternative.json': json_text(target).encode()},
             kinds={'inputs/interpretation.json': 'physical_interpretation', 'inputs/alternative.json': 'reference'},
-            ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+            ledger={'quantity_comparisons': []})
+        def retain(value, *, alternative=False, observation='inputs/one-measurement.json'):
+            key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
+            source = 'inputs/alternative.json' if alternative else 'inputs/interpretation.json'
+            session.resources[key] = json_text({**value, 'observation': {'resource': observation},
+                                                'prediction': {'resource': source}}).encode()
+            session.ledger['quantity_comparisons'].append({'resource': key})
+            return key
+        keys = [retain(value, alternative=i == 2) for i, value in enumerate(values)]
+        equal_views = [retain(v, alternative=True) for v in values[:2]]
         split_hybrid = []
         for field, direction in (('s_direction', 'forward'), ('twist_direction', 'inverse')):
             value = self.compare(target, measurement, correspondence={
                 'target_indices': order, field: direction, 'reason': 'Split joint-correspondence control.'})
-            value['observation'] = {'resource': 'inputs/one-measurement.json'}
-            key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
-            session.resources[key] = json_text(value).encode()
-            session.ledger['quantity_comparisons'].append({'resource': key})
-            split_hybrid.append(key)
+            split_hybrid.append(retain(value, alternative=True))
         for focal in (keys[:2], keys[1::-1]):
             args = comparison_args()
             args['comparisons'][0].update(relation='compatible', evidence_resources=[focal[0]])
@@ -433,7 +435,7 @@ class ModularQuantityTest(unittest.TestCase):
             self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0, 1])
             # Genuinely equal whole-record views still cannot distinguish,
             # even when the hypothesis cites conflicting correspondence branches.
-            args['comparisons'][2]['evidence_resources'] = keys[:2]
+            args['comparisons'][2]['evidence_resources'] = equal_views
             with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                 assessment_facts(args, session)
         # Ambiguity in one observation does not disable a compatible join of
@@ -442,11 +444,8 @@ class ModularQuantityTest(unittest.TestCase):
         for direction in ('s_direction', 'twist_direction'):
             correspondence = {'target_indices': order, direction: 'forward', 'reason': 'Partial algebra control.'}
             value = self.compare(target, measurement, correspondence=correspondence)
-            value['observation'] = {'resource': 'inputs/another-measurement.json'}
-            key = 'quantities/q%04d.json' % (len(session.ledger['quantity_comparisons'])+1)
-            session.resources[key] = json_text(value).encode()
-            session.ledger['quantity_comparisons'].append({'resource': key})
-            partials.append(key)
+            key = retain(value, observation='inputs/another-measurement.json')
+            partials.append(retain(value, alternative=True, observation='inputs/another-measurement.json'))
             args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'evidence_resources': [key]})
         args['comparisons'][2]['evidence_resources'] = partials
         with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
@@ -699,7 +698,7 @@ class StudyHandoffTest(unittest.TestCase):
         feedback.checkpoint()
         self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['decision']['action'], 'study')
 
-    def quantity_worker(self, numerical_run=None, prediction=None):
+    def quantity_worker(self, numerical_run=None, prediction=None, *, alternative=None):
         from autotqft.verification.tqft import derive_pointed, PROFILE
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
@@ -712,7 +711,7 @@ class StudyHandoffTest(unittest.TestCase):
         prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"), profile=PROFILE)), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
-        other = deepcopy(prediction)
+        other = deepcopy(prediction if alternative is None else alternative)
         other["retained_result_reference"] = {"sha256": "3"*64, "byte_count": 1}
         other["complete_presentation_reference"] = {"sha256": "4"*64, "byte_count": 1}
         files["alternative.json"] = ("reference", json_text(other).encode())
@@ -1132,6 +1131,59 @@ class StudyHandoffTest(unittest.TestCase):
             result = worker.dispatch("target-comparison.compare_quantity", request)
             self.assertEqual(json.loads(session.resources[result["resource"]])["targets_selected_category"], matches)
 
+    def test_no_citation_can_supply_an_unmeasured_exterior_gap(self):
+        worker = self.quantity_worker()
+        session = worker.comparison_session
+        mapping = session.index['numerical_resources']
+        spectrum = 'inputs/' + mapping['runs/p0001/prefixes.json']['name']
+        request = 'inputs/'+mapping['plans/p0001/request.json']['name']
+        with self.assertRaisesRegex(WorkerRefused, 'extracted observation'):
+            worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'chiral_central_charge', 'observation': request,
+                'prediction': 'inputs/interpretation.json', 'observation_path': ['model', 'byte_count']})
+        args = comparison_args(worker)
+        target = args['comparisons'][0]
+        target['relation'] = 'compatible'
+        args['comparisons'].append({**deepcopy(target), 'target_resources': ['inputs/alternative.json'],
+                                    'relation': 'tension'})
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        for row in args['comparisons']:
+            answer = worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'closed_surface_dimension', 'observation': spectrum,
+                'prediction': row['target_resources'][0]})
+            self.assertEqual(answer['status'], 'observation_unavailable')
+            self.assertEqual(answer['hypothesis_analysis']['q'], 4)
+            row['evidence_resources'] = [answer['resource']]
+        # Includes the experiment request, the unavailable second run, a
+        # different numerical file, the analysis and the original spectrum.
+        for source, entry in mapping.items():
+            with self.subTest(source=source):
+                extra = 'inputs/'+entry['name']
+                args['comparisons'][1]['evidence_resources'][1:] = [extra]
+                with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                    worker.dispatch('target-comparison.assess', args)
+                self.assertIsNone(session.ledger['assessment'])
+        args['summary']['assessment']['discrimination'] = 'NO_VALID_COMPARISON'
+        args['tested_alternatives'][0]['result'] = 'unresolved'
+        args['comparisons'][1]['relation'] = 'unresolved'
+        worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        reopened = handoff.reopen_comparison(worker.run_root)
+        self.assertEqual(len(reopened['quantity_files']), 2)
+        # A historical exclusion can cite a real request without ever
+        # having observed the required fifth level.
+        from autotqft.realization.comparison_program import check_retained_discrimination
+        stale = deepcopy(reopened['assessment'])
+        stale['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        stale['tested_alternatives'][0]['result'] = 'disfavored'
+        stale['comparisons'][1].update(relation='tension', evidence_resources=[
+            stale['comparisons'][1]['evidence_resources'][0], {'resource': request, **binding(session.resources[request])}])
+        with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+            check_retained_discrimination(stale, {k: json.loads(v) for k, v in reopened['quantity_files'].items()},
+                                          session.kinds, session.resources)
+
     def test_equal_coarse_predictions_do_not_distinguish_categories(self):
         worker = self.quantity_worker()
         session = worker.comparison_session
@@ -1498,6 +1550,113 @@ class StudyHandoffTest(unittest.TestCase):
             with self.assertRaisesRegex(WorkerRefused, 'not ED spectral evidence'):
                 worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
                     'prediction': 'inputs/interpretation.json', 'observation': key})
+
+    def test_resolved_parity_and_combined_spectra_measure_different_gaps(self):
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        prepare_task(fixture_file(model), self.root/'parity-input',
+                     {'max_dimension': 16, 'max_cells': 2, 'max_runs': 4, 'memory_bytes': 2**30,
+                      'quality_tolerance': 1e-9})
+        numerical = Worker(self.root/'parity', 'numerical-study', numerical_task=self.root/'parity-input')
+        self.addCleanup(numerical.close)
+        for sign in (1, -1):
+            sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*4}], 'label': [sign]}
+            plan = numerical.dispatch('numerical-study.create_experiment',
+                {'shape': [2, 1], 'reason': 'One complete product grading.', 'sector': sector})
+            numerical.dispatch('numerical-study.run', {'experiment_id': plan['experiment_id']})
+        union = numerical.dispatch('numerical-study.compare_sectors', {
+            'experiment_ids': ['p0001', 'p0002'], 'qs': [1, 2], 'reason': 'Both eigenvalues of the grading.'})
+        momenta = []
+        for k in (0, 1):
+            sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*4}], 'label': [1],
+                      'translation': {'axes': [0], 'momenta': [k]}}
+            plan = numerical.dispatch('numerical-study.create_experiment',
+                {'shape': [2, 1], 'reason': 'One momentum in the even sector.', 'sector': sector})
+            momenta.append(plan['experiment_id'])
+            numerical.dispatch('numerical-study.run', {'experiment_id': momenta[-1]})
+        even = numerical.dispatch('numerical-study.compare_sectors', {
+            'experiment_ids': momenta, 'charge_label': [1], 'qs': [1], 'reason': 'All even momenta.'})
+        numerical.dispatch('numerical-study.analyze', {'observations': 'Two complete parity spectra.',
+            'limitations': 'Conditional parity assignment.', 'next_questions': 'Check the selected gaps.'})
+        numerical.checkpoint()
+        prediction = {'profile': 'explicit-torus-control', 'status': 'interpreted',
+            'physical_scope': {'type': 'fermionic_spin_torus'}, 'checks': {'control': True},
+            'limitations': ['Conditional dimensions for a finite spectral test.'],
+            'derived_data': {'genus': 1, 'spin_convention': '11=R-R', 'surface_assumptions': 'Torus',
+                'sectors': {'11': {'dimensions': {'even': 1, 'odd': 1, 'total': 2}}}}}
+        worker = self.quantity_worker(numerical.run_root, prediction)
+        session = worker.comparison_session
+        def compare(source, parity, **mapping):
+            return worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'closed_surface_dimension', 'prediction': 'inputs/interpretation.json',
+                'observation': 'inputs/'+session.index['numerical_resources'][source]['name'],
+                'spin_surface': {'sector': '11', 'parity': parity, **mapping,
+                                 'physical_interpretation': 'Number parity of the occupied orbitals.'}})
+        # The two cells have energies 0,2,5,10. The lowest even excitation
+        # has one occupied orbital of energy 2 in each cell. The two lowest
+        # odd states are degenerate. Ordering all levels gives a third gap.
+        for index, parity, gap in ((1, 'even', 4.), (2, 'odd', 0.)):
+            prefix = 'runs/p%04d/prefixes.json' % index
+            correct = compare(prefix, parity, even_product_eigenvalue=1)
+            self.assertEqual(correct['status'], 'compared')
+            self.assertAlmostEqual(correct['hypothesis_analysis']['returned_exterior_gap'], gap)
+            for wrong in (compare(prefix, parity), compare(prefix, 'total'),
+                          compare(prefix, parity, even_product_eigenvalue=-1),
+                          compare(union['resource'], parity, even_product_eigenvalue=1)):
+                self.assertEqual(wrong['status'], 'observation_unavailable')
+                self.assertIsNone(wrong['hypothesis_analysis']['gap_interval_estimate'])
+        self.assertEqual(compare(union['resource'], 'total')['status'], 'compared')
+        restricted = compare('runs/'+momenta[0]+'/prefixes.json', 'even', even_product_eigenvalue=1)
+        self.assertEqual(restricted['status'], 'observation_unavailable')
+        combined = compare(even['resource'], 'even', even_product_eigenvalue=1)
+        self.assertEqual(combined['status'], 'compared')
+        self.assertAlmostEqual(combined['hypothesis_analysis']['returned_exterior_gap'], 4.)
+        self.assertEqual(compare(even['resource'], 'total')['status'], 'observation_unavailable')
+        worker.dispatch('target-comparison.assess', comparison_args(worker))
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 14)
+
+    def test_one_spectrum_has_the_same_identity_in_a_size_series_and_a_single_comparison(self):
+        numerical = Worker(self.root/'series', 'numerical-study', numerical_task=self.root/'numerical-input')
+        self.addCleanup(numerical.close)
+        for shape in ([1, 1], [2, 1]):
+            plan = numerical.dispatch('numerical-study.create_experiment', {'shape': shape, 'reason': 'Two sizes.'})
+            numerical.dispatch('numerical-study.run', {'experiment_id': plan['experiment_id']})
+        series = numerical.dispatch('numerical-study.compare_sizes', {
+            'experiment_ids': ['p0001', 'p0002'], 'qs': [1], 'reason': 'Retain the exact spectra.'})
+        numerical.dispatch('numerical-study.analyze', {'observations': 'Two complete spectra.',
+            'limitations': 'Finite control.', 'next_questions': 'Compare the original prefixes.'})
+        numerical.checkpoint()
+        def theory(q):
+            return {'profile': 'explicit-dimension-control', 'status': 'interpreted',
+                    'physical_scope': {'genus': 1}, 'checks': {'control': True},
+                    'limitations': ['Two competing finite multiplicity hypotheses.'],
+                    'derived_data': {'closed_surface_ground_space': {'examples': [{'genus': 1, 'dimension': q}]}}}
+        worker = self.quantity_worker(numerical.run_root, theory(2), alternative=theory(3))
+        session = worker.comparison_session
+        def compare(prediction, resource):
+            result = worker.dispatch('target-comparison.compare_quantity', {
+                'quantity': 'closed_surface_dimension', 'prediction': prediction,
+                'observation': 'inputs/'+session.index['numerical_resources'][resource]['name']})
+            self.assertEqual(result['status'], 'compared')
+            return result['resource']
+        single = 'runs/p0001/prefixes.json'
+        inputs = ['inputs/interpretation.json', 'inputs/alternative.json']
+        args = comparison_args(worker)
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': inputs[1],
+                                       'comparison_indices': [1], 'result': 'disfavored'}]
+        args['comparisons'][0].update(relation='compatible', evidence_resources=[compare(inputs[0], series['resource'])])
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+            'target_resources': [inputs[1]], 'evidence_resources': [compare(inputs[1], single)]})
+        # A citation of the right calculation for the wrong theory cannot substitute.
+        crossed = deepcopy(args)
+        for row, other in zip(crossed['comparisons'], reversed(args['comparisons'])):
+            row['evidence_resources'] = other['evidence_resources']
+        with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+            worker.dispatch('target-comparison.assess', crossed)
+        worker.dispatch('target-comparison.assess', args)
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 2)
 
     def test_legacy_single_and_size_comparison_use_bound_summaries(self):
         from autotqft.realization.dense_reference import spectral_prefixes

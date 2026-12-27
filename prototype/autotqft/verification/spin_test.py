@@ -107,7 +107,7 @@ class SpinEmbeddingTest(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                      "native runtime not configured")
 class NativeSpinTest(unittest.TestCase):
-    def receive(self,extension,fermion,labels,*,alter_parent=None,gram=None,seconds=180):
+    def receive(self,extension,fermion,labels,*,alter_parent=None,gram=None,candidate=None,seconds=180):
         parent = restrict_spec(extension,labels)
         embedding = {a:a for a in parent["labels"]}
         if alter_parent is not None:
@@ -126,12 +126,23 @@ class NativeSpinTest(unittest.TestCase):
                     "autotqft.completion.subcategory.restrict_spec",side_effect=AssertionError("receiving does not construct")), patch(
                     "autotqft.identity.presentation_pair.compare_inputs",side_effect=AssertionError("receiving does not search")):
                 result = tqft.qualify_spin(root/"parent",root/"extension",fermion=fermion,
-                    embedding=embedding,extension_properties=properties,seconds=seconds,progress=events.append)
+                    embedding=embedding,extension_properties=properties,extension_gram=candidate,
+                    seconds=seconds,progress=events.append)
                 self.assertEqual(reader.call_count,2)
             self.assertEqual(result["status"],"evaluated",result)
             self.assertEqual(result["scope"],"selected_spin_torus")
             self.assertEqual(result["requested_fermion"], fermion)
             self.assertEqual(result["data"]["fermion"], fermion)
+            decision = result["extension_unitarizable"]
+            self.assertIs(decision["value"], True)
+            self.assertEqual(result["extension_modular_status"], "PROVED")
+            self.assertEqual(tqft.report_index(result)["spin_torus"]["extension_unitarizable"], decision)
+            if candidate is not None:
+                self.assertEqual(result["extension_metric"]["outcome"], "DISPROVED")
+                self.assertEqual(result["supplied_extension_gram"], candidate)
+                self.assertIn("pointed", decision["reason"])
+            if gram is not None:
+                self.assertTrue(result["extension_checks"]["metric_reused"])
             self.assertEqual(result["embedding"],embedding)
             if result["data"]["fermion"] == "e12":
                 from contextlib import redirect_stdout
@@ -174,8 +185,11 @@ class NativeSpinTest(unittest.TestCase):
             return result["data"]
 
     def test_toric_extension_gives_four_even_lines_and_sector_changing_T(self):
+        from autotqft.verification.properties_test import identity_gram
         extension = presentation("0010")
-        data = self.receive(extension,"e12",[extension["unit"],"e12"])
+        rejected = identity_gram(extension)
+        rejected["e12|e12|" + extension["unit"]] = [[{"rat": [-1, 1]}]]
+        data = self.receive(extension,"e12",[extension["unit"],"e12"],candidate=rejected)
         self.assertTrue(data["mapping_class_actions_complete"])
         for key,row in data["sectors"].items():
             self.assertEqual(row["dimensions"],{"even":1,"odd":0,"total":1})
@@ -284,6 +298,13 @@ class NativeSpinTest(unittest.TestCase):
         gram = {"|".join((x,y,z)):[[serialize(1/(u(x,y,z)*S.conjugate(u(x,y,z))))]]
                 for x,y,z,n in extension["N"] if n}
         changed = self.receive(gauged,f,parent,gram=gram)
+        recovered = MATH.qualify_spin(gauged, fermion=f, parent_labels=parent, seconds=180)
+        self.assertEqual(recovered["status"], "evaluated", recovered.get("reason"))
+        metric = recovered["extension_checks"]["diagonal_metric"]
+        self.assertEqual(metric["outcome"], "PROVED")
+        self.assertEqual(set(metric["gram"]), set(gram))
+        self.assertIn("diagonal_metric", recovered["extension_unitarizable"]["reason"])
+        self.assertEqual(recovered["data"], changed)
         self.assertTrue(changed["mapping_class_actions_complete"])
         self.assertIn("Hom(b,f tensor b) splitting",changed["sector_basis_convention"])
         self.assertEqual(changed["fixed_vortices"],fixed)

@@ -30,16 +30,21 @@ function main()
     if haskey(options,"spin_selection")
         selection = options["spin_selection"]
         modular = result["interpretations"]["bosonic_modular"]
-        extension_metric = get(result["checks"],"supplied_metric",nothing)
+        checks = result["checks"]
+        spin = Dict{String,Any}("scope"=>"selected_spin_torus",
+            "extension_unitarizable"=>result["unitarizable"], "extension_modular_status"=>modular["status"],
+            "extension_checks"=>Dict(k=>checks[k] for k in ("pseudo_unitary","metric","metric_reused",
+                "identity_metric","diagonal_metric","full_metric") if haskey(checks,k)))
+        haskey(checks,"supplied_metric") && (spin["extension_metric"] = checks["supplied_metric"])
         if modular["status"] != "PROVED" || get(modular,"unitary",nothing) !== true
-            result = Dict("status"=>"unresolved","scope"=>"selected_spin_torus",
-                "reason"=>"The supplied extension was not qualified as unitary modular.","data"=>nothing,
-                "extension_unitarizable"=>result["unitarizable"],"extension_modular_status"=>modular["status"])
+            spin["status"] = "unresolved"
+            spin["reason"] = "The supplied extension was not qualified as unitary modular."
+            spin["data"] = nothing
         else
-            data = SpinTorus.derive(labels,unit,N,F,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
-            result = Dict("status"=>"evaluated","scope"=>"selected_spin_torus","data"=>data)
+            spin["status"] = "evaluated"
+            spin["data"] = SpinTorus.derive(labels,unit,N,F,selection["fermion"],selection["parent_labels"],modular["data"];progress=progress)
         end
-        extension_metric === nothing || (result["extension_metric"] = extension_metric)
+        result = spin
     end
     cache = Dict{QQBarFieldElem,Any}()
     encode(value::QQBarFieldElem) = get!(cache,value) do

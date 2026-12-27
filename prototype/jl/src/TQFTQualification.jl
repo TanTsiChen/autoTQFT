@@ -322,13 +322,18 @@ function qualify_metric!(result,labels,unit,N,F,R,gram;progress=nothing)
                                for (k,G) in form)
         end
         checks[key] = row
-        if outcome == :PROVED && result["unitarizable"]["value"] === nothing
-            result["unitarizable"] = decision(true,"complete positive metric and F/R isometries ($key)")
+        if outcome == :PROVED
+            result["unitarizable"]["value"] === false &&
+                error("positive metric contradicts the unitarity obstruction")
+            if result["unitarizable"]["value"] === nothing
+                result["unitarizable"] = decision(true,"complete positive metric and F/R isometries ($key)")
+            end
         end
         outcome
     end
     gram === nothing || check_form("supplied_metric",gram)
-    # A pointedness proof or a positive supplied form already settles existence.
+    # The supplied form always gets its own verdict. Search only while
+    # existence remains open, including after a rejected supplied form.
     result["unitarizable"]["value"] === nothing || return
     identity = Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0)
     if gram == identity
@@ -424,6 +429,9 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
     if metric_check !== nothing
         result["checks"]["metric"] = metric_check
         result["checks"]["metric_reused"] = true
+    elseif gram !== nothing
+        result["checks"]["supplied_metric"] = Dict("outcome"=>"UNRESOLVED",
+            "reason"=>"Metric check not reached before the spherical and FP dimension checks stopped.")
     end
     spherical[1] == :PROVED || return result
     d = spherical[3]["quantum_dimensions"]
@@ -445,7 +453,7 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
         # not an identity-metric test in a possibly nonorthonormal gauge.
         result["unitarizable"] = decision(true,"pointed complex fusion category admits a unitary structure")
     end
-    if metric_check === nothing && pseudo
+    if metric_check === nothing
         qualify_metric!(result,labels,unit,N,F,R,gram;progress=progress)
     end
     branches["state_sum"]["data"] = Dict(

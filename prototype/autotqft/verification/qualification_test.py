@@ -408,7 +408,11 @@ class NativeQualificationTest(unittest.TestCase):
             root = Path(temporary)
             RECORD.retain(check(spec),root/RECORD.FILE)
             before = (root/RECORD.FILE).read_bytes()
-            result = tqft.qualify(root,seconds=180)
+            rejected = identity_gram(spec)
+            rejected[next(iter(rejected))] = [[{"rat": [-1, 1]}]]
+            result = tqft.qualify(root,gram=rejected,seconds=180)
+            self.assertEqual(result["checks"]["supplied_metric"]["outcome"], "DISPROVED")
+            self.assertNotIn("identity_metric", result["checks"])
             self.assertEqual((root/RECORD.FILE).read_bytes(),before)
             for mode in ("--direct", "--numerical"):
                 with patch.object(MATH, "qualify", return_value=result), redirect_stdout(StringIO()) as out:

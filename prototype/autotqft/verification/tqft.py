@@ -82,7 +82,7 @@ def physical_predictions(spec, subject, report):
 
 def direct_observables(report, *, include_twist_matrix=True):
     """Select the same exact data for physical interpretation and numerical display."""
-    decision = qualification.direct_interpretation(report)
+    decision, data = qualification.direct_selection(report)
     result = {"status": decision["status"], "reason": decision.get("reason"), "derived_data": None}
     if decision["status"] == "unsupported":
         return result
@@ -94,7 +94,6 @@ def direct_observables(report, *, include_twist_matrix=True):
             "branches": {name: {k: row[k] for k in ("subject", "status", "unitary", "reason") if k in row}
                          for name, row in report.get("interpretations", {}).items()}}
         return result
-    data = dict(report["interpretations"][decision["branch"]]["data"])
     scope = {"type": decision["type"], "spacetime_dimension": "2+1",
              "subject": "given_braiding", "basis": decision["basis"],
              "S": qualification.ribbon_s_convention(decision["basis"])}

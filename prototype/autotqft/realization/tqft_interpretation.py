@@ -84,7 +84,14 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
     return _bind_interpretation(category, result)
 
 
+def check_braiding_subject(category, result):
+    if (result.get("profile") == MATH.GENERAL_PROFILE and result.get("status") == "interpreted"
+            and category.get("presentation_summary", {}).get("completeness") != "complete_N_F_R"):
+        raise ValueError("The given braiding requires a complete N/F/R presentation.")
+
+
 def _bind_interpretation(category, result):
+    check_braiding_subject(category, result)
     if 'mathematical_properties' in category:
         result['property_evidence'] = category['mathematical_properties']['reference']
     return {
@@ -134,7 +141,8 @@ def check_supplied_interpretation(raw, category):
         reject_floats(document["derived_data"])
         if document["profile"] == MATH.GENERAL_PROFILE:
             from autotqft.verification.qualification import check_direct_predictions
-            check_direct_predictions(document, category["complete_presentation"])
+            check_braiding_subject(category, document)
+            document["derived_data"] = check_direct_predictions(document, category["complete_presentation"])
     elif document.get("derived_data") is not None:
         raise ValueError("An unavailable interpretation cannot supply positive derived predictions.")
     return document

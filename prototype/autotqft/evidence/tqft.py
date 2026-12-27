@@ -17,7 +17,7 @@ def selected_fermion(report):
 
 def report_index(report):
     """Small navigation view of a derived report. Keep each subject and decision separate."""
-    from autotqft.verification.qualification import direct_interpretation, observable_index
+    from autotqft.verification.qualification import check_spin_report, direct_selection, observable_index
 
     view = {key: report[key] for key in ("scope", "status", "reason") if key in report}
     if report["scope"] == "selected_spin_torus":
@@ -31,12 +31,20 @@ def report_index(report):
                                   if isinstance(sector, dict) and "dimensions" in sector}
                                  if isinstance(sectors, dict) else {}}
         if report.get("status") == "evaluated" and data:
+            check_spin_report(report, report["embedding"].values() if "embedding" in report else None)
             view["spin_torus"]["observables"] = observable_index(data, ["data"], basis="spin_sectors")
+        for key in ("extension_unitarizable", "extension_modular_status", "extension_metric"):
+            if key in report:
+                view["spin_torus"][key] = report[key]
+        if "extension_checks" in report:
+            view["spin_torus"]["extension_checks_path"] = ["extension_checks"]
         return view
-    view["direct"] = direct_interpretation(report)
+    view["direct"], selected = direct_selection(report)
     view["branches"] = {}
     for name, branch in report["interpretations"].items():
         data = branch.get("data") if isinstance(branch.get("data"), dict) else {}
+        if name == view["direct"].get("branch"):
+            data = selected
         row = {key: branch[key] for key in ("subject", "status", "unitary", "reason") if key in branch}
         row.update(data_path=["interpretations", name, "data"], fields=sorted(data))
         if name == "bosonic_modular" and isinstance(data.get("fermion_centralizers"), list):
@@ -52,9 +60,9 @@ def report_index(report):
 def _spin_fields(report, matrix, entropy_prediction, scalar):
     """Render maps between named spin sectors. Keep even and odd proofs independent."""
     from copy import deepcopy
-    from autotqft.verification.qualification import check_spin_data, ribbon_s_convention
+    from autotqft.verification.qualification import check_spin_report, ribbon_s_convention
     data = report["data"]
-    check_spin_data(data, report["embedding"].values() if "embedding" in report else None)
+    check_spin_report(report, report["embedding"].values() if "embedding" in report else None)
     fermion = selected_fermion(report)
 
     def torus():
@@ -118,7 +126,7 @@ def numerical_predictions(report, *, field=None):
             return {**view, **{k: direct[k] for k in ("status", "reason", "mathematical_assessment") if k in direct}}
         if direct is report:
             try:
-                check_direct_predictions(direct)
+                direct = {**direct, "derived_data": check_direct_predictions(direct)}
             except ValueError as error:
                 return {**view, "status": "unavailable", "reason": str(error)}
         scope, data = direct["physical_scope"], direct["derived_data"]

@@ -44,6 +44,20 @@ def check_torus_counts(torus, rank, *, selected=False):
             raise ValueError("The parity dimensions disagree with the spin structure or the total dimension.")
 
 
+def check_spin_report(report, parent_labels=None):
+    """An evaluated torus refinement must agree with its extension qualification."""
+    # Earlier successful reports stored the selected maps alone. Never invent
+    # a witness for those reports or ignore a recorded contrary verdict.
+    if any(key in report for key in ("extension_unitarizable", "extension_modular_status", "extension_checks")):
+        decision = report.get("extension_unitarizable")
+        checks = report.get("extension_checks", {})
+        if (not isinstance(decision, dict) or decision.get("value") is not True
+                or not decision.get("reason") or report.get("extension_modular_status") != "PROVED"
+                or not isinstance(checks, dict) or checks.get("pseudo_unitary") is not True):
+            raise ValueError("A selected spin refinement requires a unitary modular extension.")
+    check_spin_data(report["data"], parent_labels)
+
+
 def check_spin_data(data, parent_labels=None):
     """Tie selected torus dimensions to the fermion centralizer and its vortices."""
     labels = data.get("centralizer_labels") if isinstance(data, dict) else None
@@ -143,6 +157,40 @@ def ribbon_s_convention(basis):
     return orientation
 
 
+def _proved_fermionic_charge(data):
+    """Check the optional residue against the exact phase of the congruence calculation."""
+    from fractions import Fraction
+    from autotqft.backends import exact_algebraic
+
+    check = data["reduced"]["checks"].get("central_charge")
+    if not isinstance(check, dict) or check.get("outcome") != "PROVED" or check.get("common_exponent") != 24:
+        return False
+    try:
+        value = data["chiral_central_charge_mod_half"]
+        exact_algebraic.validate_literal(value)
+        residue = Fraction(*value["rat"])
+        if not 0 <= residue < Fraction(1, 2):
+            return False
+        phase = exact_algebraic.root_of_unity_data(exact_algebraic.decode(check["exp_minus_4pi_i_c"]))
+        return phase is not None and phase[1] == (-2 * residue) % 1
+    except (KeyError, TypeError, ValueError, ArithmeticError, exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+        return False
+
+
+def physical_bulk_data(data, basis):
+    """Project the independently proved observables without changing the original report."""
+    result = dict(data)
+    if "absolute_chiral_central_charge" in result:
+        result["absolute_chiral_central_charge"] = None
+    if basis == "fermion_orbits":
+        result.pop("chiral_central_charge_mod_8", None)
+        if "chiral_central_charge_mod_half" in result and not _proved_fermionic_charge(result):
+            result.pop("chiral_central_charge_mod_half")
+    else:
+        result.pop("chiral_central_charge_mod_half", None)
+    return result
+
+
 def observable_index(data, base, *, basis, s_convention=None):
     """Paths to available predictions in an original, interpreted report."""
     out = {}
@@ -211,6 +259,7 @@ def check_direct_predictions(report, presentation=None):
                                      or report["unitarizable"].get("value") is not True):
         raise ValueError("A direct physical prediction contradicts the recorded unitarity decision.")
     check_bulk_data(data, scope["basis"], checks, presentation, expanded=True)
+    return physical_bulk_data(data, scope["basis"])
 
 
 def check_bulk_data(data, basis, checks, presentation=None, *, expanded=False):
@@ -270,13 +319,19 @@ def check_bulk_data(data, basis, checks, presentation=None, *, expanded=False):
 
 
 def direct_interpretation(report):
+    """Navigation metadata for the same physical selection used by the interpreter."""
+    decision, _ = direct_selection(report)
+    return decision
+
+
+def direct_selection(report):
     """Identify the physical data of the supplied braiding in a producer report.
 
     Mathematical modularity, a state sum on the centre and an independently
     selected spin extension each answer a different question.
     """
     def unavailable(status, reason):
-        return {"status": status, "reason": reason}
+        return {"status": status, "reason": reason}, None
 
     if report.get("scope") != "fixed_NF_and_given_braiding":
         return unavailable("unsupported", "Direct anyon data require a complete N/F/R presentation.")
@@ -307,13 +362,14 @@ def direct_interpretation(report):
         rank = check_bulk_data(data, basis, report.get("checks"))
     except ValueError as error:
         return unavailable("unresolved", str(error))
+    data = physical_bulk_data(data, basis)
     observables = observable_index(data, ["interpretations", name, "data"], basis=basis,
                                    s_convention=ribbon_s_convention(basis))
     return {"status": "interpreted", "branch": name,
             "type": theory,
             "basis": basis, "observables": observables,
             "matrix_dimension": rank, "S_path": observables["S"]["path"],
-            "T_squared_diagonal_path" if basis == "fermion_orbits" else "T_diagonal_path": observables["twists"]["path"]}
+            "T_squared_diagonal_path" if basis == "fermion_orbits" else "T_diagonal_path": observables["twists"]["path"]}, data
 
 
 def check_spin_embedding(parent, extension, embedding):
@@ -485,7 +541,7 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
                       result["data"].get("fermion") != proposal["requested_fermion"]))):
                 raise ValueError("unusable spin qualification result")
             if result["status"] == "evaluated":
-                check_spin_data(result["data"], spin_selection["parent_labels"])
+                check_spin_report(result, spin_selection["parent_labels"])
         elif (result.get("status") != "evaluated" or
                 set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
             raise ValueError("unusable qualification result")

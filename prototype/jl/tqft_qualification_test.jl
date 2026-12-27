@@ -181,15 +181,17 @@ end
         branch = result["interpretations"]["bosonic_modular"]
         @test branch["status"] == "PROVED"
         @test branch["unitary"] === (sign == 1)
+        gram = Dict(k=>identity_matrix(Q,m) for (k,m) in N)
+        gram[("t","t","1")][1,1] = Q(-1)
+        tested = TQFTQualification.qualify(labels,"1",N,F,R;gram=gram)
+        @test tested["checks"]["supplied_metric"]["outcome"] == "DISPROVED"
+        @test tested["unitarizable"] == result["unitarizable"]
         if sign == 1
-            gram = Dict(k=>identity_matrix(Q,m) for (k,m) in N)
-            gram[("t","t","1")][1,1] = Q(-1)
-            tested = TQFTQualification.qualify(labels,"1",N,F,R;gram=gram)
-            @test tested["checks"]["supplied_metric"]["outcome"] == "DISPROVED"
             @test tested["checks"]["identity_metric"]["outcome"] == "PROVED"
-            @test tested["unitarizable"]["value"] === true
-            @test tested["interpretations"]["bosonic_modular"]["data"] == branch["data"]
+        else
+            @test !any(haskey(tested["checks"], k) for k in ("identity_metric","diagonal_metric","full_metric"))
         end
+        @test tested["interpretations"]["bosonic_modular"]["data"] == branch["data"]
         # Independent low-degree QQbar replay of the same predicates that
         # production now evaluates in its checked common coefficient field.
         s = matrix(Q,[branch["data"]["normalized_S"][i][j] for i in 1:2,j in 1:2])

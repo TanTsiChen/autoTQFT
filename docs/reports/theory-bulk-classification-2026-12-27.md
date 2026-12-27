@@ -15,7 +15,7 @@ configured, run
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.verification.qualification_test autotqft.verification.spin_test autotqft.realization.tqft_qualification_test
 ```
 
-The Julia suite passed 179 assertions. The Python runs passed 20 qualification
+The Julia suite passed 179 assertions. The Python runs passed 22 qualification
 tests, 14 selected-spin regression tests and 37 receiving tests.
 
 | Control | Required result |
@@ -62,3 +62,43 @@ ambiguous theory name or a missing complete presentation supplies no exact
 classification input. In particular the review did not establish coverage of
 the double of the quaternion group. The automated tests use repository
 fixtures and require no search archive.
+
+## A1 execution-failure correction (#756)
+
+On the reviewed A1 baseline `b1fc0cfdb`, the execution-failure helper copied
+the operation's `unresolved` status into the physical decision. This lost an
+independent input fact: a complete N/F input has no supplied braiding for
+direct bulk interpretation. The reproduction covered both the mathematical
+entry and the retained-proof entry, including a real short deadline.
+
+The qualification producer now uses the same missing-braiding decision in
+normal and failed execution. No consumer infers or recomputes that decision.
+
+| Input and operation | Overall report | Direct physical decision |
+|---|---|---|
+| Valid N/F, qualification succeeds | `evaluated` | `unsupported`: braiding not supplied |
+| Valid N/F, qualification fails | `unresolved`, with operation reason | Same `unsupported` input limitation |
+| Valid N/F/R, qualification fails | `unresolved`, with operation reason | `unresolved` |
+
+Input validation still precedes execution. NF mathematical branches still run;
+the correction does not skip state-sum qualification or infer nonunitarity.
+Failed operations keep their CLI exit status of 2. Selected-spin failures
+retain their existing `unresolved`/`data: null` result.
+
+Regression controls cover unavailable runtimes, both timeout exception types,
+native nonzero exits, malformed responses, invalid inputs, successful NF/NFR,
+real deadlines, retained proofs and cold CLI reads. Separate actual task
+receiving controls confirmed that both NF and NFR nonresults survive frozen
+task export and cold reading without native work; quantity comparisons remain
+`prediction_unavailable`. Original proof bytes remain unchanged.
+
+The corrected delivery reran the 179 native assertions and the three Python
+modules listed above. The initial combined Python run completed all 22
+qualification and 14 spin tests, but its receiving checks lacked SciPy. The
+37 receiving tests then passed in an existing environment with the required
+dependencies. All nine boundary tests also passed with the native-runtime
+configuration unset. The historical search inventory was not rerun.
+
+This is an A1 implementation correction, not A2 observable development or
+live-agent qualification. Independent review and integration of the corrected
+head remain separate delivery steps tracked by #756 and #755.

@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from jsonschema import ValidationError
+
 from autotqft.evidence import category, category_record as RECORD, category_properties as PROPERTIES, tqft
 from autotqft.verification import qualification as MATH
 from autotqft.verification.category_test import c2, check
@@ -18,24 +20,47 @@ from autotqft.verification.properties_test import semion, gauged_c3, identity_gr
 
 class QualificationBoundaryTest(unittest.TestCase):
     def test_operation_failure_is_not_a_negative_mathematical_decision(self):
-        for error in (OSError("runtime missing"), TimeoutError("allowance exhausted"),
-                      RuntimeError("native failure")):
-            with self.subTest(error=error), patch.object(MATH.julia_process,
-                    "configured_julia_command", side_effect=error):
-                result = MATH.qualify(c2(), braided=True)
-            self.assertEqual(result["status"], "unresolved")
-            self.assertEqual(result["physical"]["status"], "unresolved")
-            self.assertEqual(result["interpretations"], {})
-            self.assertNotIn("unitarizable", result)
+        for braided in (False, True):
+            spec = c2(braided=braided)
+            with tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                RECORD.retain(check(spec, braided=braided), root / RECORD.FILE)
+                original = (root / RECORD.FILE).read_bytes()
+                for error in (OSError("runtime missing"), TimeoutError("allowance exhausted"),
+                              RuntimeError("native failure"), subprocess.TimeoutExpired("native", 1)):
+                    with self.subTest(braided=braided, error=error), patch.object(MATH.julia_process,
+                            "configured_julia_command", side_effect=error):
+                        results = (MATH.qualify(spec, braided=braided), tqft.qualify(root))
+                        for result in results:
+                            self.assertEqual(result["status"], "unresolved")
+                            self.assertEqual(result["physical"]["status"],
+                                             "unresolved" if braided else "unsupported")
+                            if not braided:
+                                self.assertIn("requires a supplied braiding", result["physical"]["reason"])
+                            self.assertTrue(result["reason"])
+                            self.assertEqual(result["interpretations"], {})
+                            self.assertNotIn("unitarizable", result)
+                self.assertEqual((root / RECORD.FILE).read_bytes(), original)
 
     def test_native_failure_keeps_the_status_and_leaves_tracebacks_local(self):
         process = subprocess.CompletedProcess(["unused"], 1, b"", b"Stacktrace: local-source.jl")
-        with patch.object(MATH.julia_process, "configured_julia_command", return_value=["unused"]), patch.object(
-                MATH.julia_process, "capture_process", return_value=process):
-            result = MATH.qualify(c2(), braided=True)
-        self.assertEqual(result["physical"]["status"], "unresolved")
-        self.assertIn("returncode=1", result["physical"]["reason"])
-        self.assertNotIn("local-source", json.dumps(result))
+        for braided in (False, True):
+            with self.subTest(braided=braided), patch.object(MATH.julia_process,
+                    "configured_julia_command", return_value=["unused"]), patch.object(
+                    MATH.julia_process, "capture_process", return_value=process):
+                result = MATH.qualify(c2(braided=braided), braided=braided)
+                self.assertEqual(result["status"], "unresolved")
+                self.assertEqual(result["physical"]["status"], "unresolved" if braided else "unsupported")
+                self.assertIn("returncode=1", result["reason"])
+                self.assertNotIn("local-source", json.dumps(result))
+
+    def test_invalid_nf_input_is_rejected_before_execution(self):
+        spec = c2(braided=False)
+        spec["N"][0][3] = -1
+        with patch.object(MATH.julia_process, "configured_julia_command") as command:
+            with self.assertRaises(ValidationError):
+                MATH.qualify(spec, braided=False)
+        command.assert_not_called()
 
     def test_allowance_and_scope_are_not_guessed(self):
         for seconds in (0, -1, True, float("nan"), float("inf")):
@@ -51,17 +76,20 @@ class QualificationBoundaryTest(unittest.TestCase):
                 MATH.qualify(c2(), braided=True, metric_check=metric)
 
     def test_native_bad_output_remains_an_operational_nonresult(self):
-        incomplete = {"scope": "fixed_NF_and_given_braiding", "status": "evaluated",
-                      "checks": {}, "interpretations": {k: {} for k in
-                          ("state_sum", "bosonic_modular", "fermionic_anyon")}}
-        for output in (b"not json", b'{"status":"evaluated"}', b'{"status":"PROVED"}',
-                       json.dumps(incomplete).encode()):
-            with self.subTest(output=output), patch.object(MATH.julia_process,
-                    "configured_julia_command", return_value=["unused"]), patch.object(
-                    MATH.julia_process, "capture_process", return_value=subprocess.CompletedProcess(
-                        ["unused"], 0, output, b"")):
-                result = MATH.qualify(c2(), braided=True)
-            self.assertEqual(result["status"], "unresolved")
+        for braided in (False, True):
+            incomplete = {"scope": "fixed_NF_and_given_braiding" if braided else "fixed_NF",
+                          "status": "evaluated", "checks": {}, "interpretations": {k: {} for k in
+                              ("state_sum", "bosonic_modular", "fermionic_anyon")}}
+            for output in (b"not json", b'{"status":"evaluated"}', b'{"status":"PROVED"}',
+                           json.dumps(incomplete).encode()):
+                with self.subTest(braided=braided, output=output), patch.object(MATH.julia_process,
+                        "configured_julia_command", return_value=["unused"]), patch.object(
+                        MATH.julia_process, "capture_process", return_value=subprocess.CompletedProcess(
+                            ["unused"], 0, output, b"")):
+                    result = MATH.qualify(c2(braided=braided), braided=braided)
+                    self.assertEqual(result["status"], "unresolved")
+                    self.assertEqual(result["interpretations"], {})
+                    self.assertEqual(result["physical"]["status"], "unresolved" if braided else "unsupported")
 
     def test_unfinished_modular_check_has_its_own_reason(self):
         result = dict(scope="fixed_NF_and_given_braiding", status="evaluated",
@@ -106,6 +134,31 @@ class QualificationBoundaryTest(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                      "native runtime not configured")
 class NativeQualificationTest(unittest.TestCase):
+    def test_nf_input_limit_survives_real_deadline_and_cold_cli(self):
+        for braided, spec in ((False, c2(braided=False)), (True, semion())):
+            with self.subTest(braided=braided), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                RECORD.retain(check(spec, braided=braided), root / RECORD.FILE)
+                original = (root / RECORD.FILE).read_bytes()
+                normal = tqft.qualify(root, seconds=180)
+                self.assertEqual(normal["status"], "evaluated", normal)
+                self.assertEqual(normal["physical"]["status"], "interpreted" if braided else "unsupported")
+                self.assertEqual(normal["interpretations"]["state_sum"]["status"], "PROVED")
+                reports = [MATH.qualify(spec, braided=braided, seconds=1e-6),
+                           tqft.qualify(root, seconds=1e-6)]
+                completed = subprocess.run([sys.executable, "-B", "-m", "autotqft.evidence.tqft",
+                    str(root), "--seconds", "0.000001"], capture_output=True, timeout=30)
+                self.assertEqual(completed.returncode, 2, completed.stderr[-4000:])
+                reports.append(json.loads(completed.stdout))
+                for report in reports:
+                    self.assertEqual(report["status"], "unresolved", report)
+                    self.assertEqual(report["interpretations"], {})
+                    self.assertEqual(report["physical"]["status"], "unresolved" if braided else "unsupported")
+                    self.assertNotIn("unitarizable", report)
+                if not braided:
+                    self.assertTrue(all(report["physical"] == normal["physical"] for report in reports))
+                self.assertEqual((root / RECORD.FILE).read_bytes(), original)
+
     def test_original_positive_metric_is_reused_without_native_metric_replay(self):
         spec = json.loads((Path(__file__).resolve().parents[2] /
                            "fixtures/mult_control_a4.spec.json").read_bytes())

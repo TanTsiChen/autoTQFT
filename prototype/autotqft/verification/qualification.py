@@ -21,6 +21,11 @@ _DIRECT = {"bosonic_modular": "bosonic_unitary_modular",
            "fermionic_anyon": "fermionic_super_modular"}
 
 
+def _missing_braiding():
+    """A validated NF input limitation, independent of qualification execution."""
+    return {"status": "unsupported", "reason": "Direct interpretation requires a supplied braiding."}
+
+
 def _ribbon_coordinates(checks, labels, unit):
     """Read the native ribbon coordinates needed for a decision about transparency."""
     center = checks["transparent_simple_objects"]
@@ -54,7 +59,7 @@ def _physical_decision(result, labels, unit):
             raise ValueError("Invalid native qualification branch")
 
     if result["scope"] == "fixed_NF":
-        return {"status": "unsupported", "reason": "Direct interpretation requires a supplied braiding."}
+        return _missing_braiding()
     # A proved obstruction still applies if another mathematical check is unfinished.
     if unitary["value"] is False and checks["pseudo_unitary"] is not False:
         raise ValueError("Missing non-pseudounitarity obstruction")
@@ -205,7 +210,7 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
     def unresolved(reason):
         decision = {"status": "unresolved", "reason": reason}
         return dict(decision, scope=scope, **({"data": None} if spin_selection is not None
-                    else {"interpretations": {}, "physical": decision}))
+                    else {"interpretations": {}, "physical": decision if braided else _missing_braiding()}))
 
     try:
         environment = scrub_source_blind()

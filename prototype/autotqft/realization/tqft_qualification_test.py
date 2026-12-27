@@ -88,6 +88,10 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
     def check_interpretation_resources(self, worker, program):
         response = worker.dispatch(program + '.describe', {})
         self.assertIn('inputs/general.json', response['tqft_predictions'])
+        for name in ('unbound', 'wrong-category', 'no-checks', 'malformed'):
+            key = 'inputs/' + name + '.json'
+            self.assertNotIn(key, response['tqft_predictions'])
+            self.assertTrue(worker.dispatch(program + '.read', {'resource': key})['text'])
         for name, text in [('scope.md', 'My proposal'), ('note.json', '["text"]')]:
             key = 'inputs/' + name
             self.assertNotIn(key, response['tqft_predictions'])
@@ -97,10 +101,18 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
         from autotqft.verification.tqft import GENERAL_PROFILE
         report = {**self.prediction, 'profile': GENERAL_PROFILE, 'status': 'unresolved',
                   'reason': 'No interpretation selected.', 'derived_data': None}
+        note = {'profile': GENERAL_PROFILE, 'status': 'interpreted',
+                'physical_scope': {'basis': 'simple_objects'},
+                'derived_data': {'closed_surface_dimensions': [1, 500]}}
+        def resource(name, data):
+            return (name + '.json', 'physical_interpretation', json.dumps(data).encode())
         self.comparison(self.prediction, resources=[
             ('scope.md', 'physical_interpretation', b'My proposal'),
             ('note.json', 'physical_interpretation', b'["text"]'),
-            ('general.json', 'physical_interpretation', json.dumps(report).encode())])
+            resource('general', report), resource('unbound', note),
+            resource('wrong-category', {**report, **note, 'retained_result_reference': {}}),
+            resource('no-checks', {**report, **note, 'checks': {}}),
+            resource('malformed', {**report, 'status': []})])
 
     def test_general_task_shares_only_identical_qualification_requests(self):
         from autotqft.verification import qualification
@@ -242,7 +254,7 @@ class ComparisonArithmeticTest(unittest.TestCase):
 class PredictionViewAssessmentTest(unittest.TestCase):
     """Bookkeeping controls, not category data or microscopic evidence."""
 
-    def assess_pair(self, values, originals, *, distinguish=True):
+    def assess_pair(self, values, originals, *, distinguish=True, extra_evidence=()):
         from types import SimpleNamespace
         from autotqft.realization.comparison_program import assessment_facts
         from autotqft.realization.study_handoff_test import comparison_args
@@ -257,6 +269,8 @@ class PredictionViewAssessmentTest(unittest.TestCase):
         args['comparisons'][0].update(relation='compatible', evidence_resources=[keys[0]])
         args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
             'target_resources': ['inputs/alternative.json'], 'evidence_resources': [keys[1]]})
+        for row, extra in zip(args['comparisons'], extra_evidence):
+            row['evidence_resources'].extend(extra)
         args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
         args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
                                        'comparison_indices': [1.0], 'result': 'disfavored'}]
@@ -292,7 +306,7 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                     self.assess_pair(values, originals, distinguish=False)
 
     def test_central_charge_containment_uses_exact_oriented_predictions(self):
-        def compare(first, second):
+        def compare(first, second, extra_evidence=()):
             values, originals = [], {}
             for source, (meaning, charge, orientation) in zip(
                     ('inputs/interpretation.json', 'inputs/alternative.json'), (first, second)):
@@ -307,11 +321,16 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                 value.update(prediction={'resource': source}, observation={'resource': 'one-measurement'})
                 originals[source] = json.dumps(prediction).encode()
                 values.append(value)
-            return self.assess_pair(values, originals)
+            originals.update({'one-measurement': b'2.8', 'other-measurement': b'1.7'})
+            return self.assess_pair(values, originals, extra_evidence=extra_evidence)
 
         strong = ('congruence_mod_8', [14, 5], 'forward')
         weak = ('congruence_mod_half', [3, 10], 'forward')
         absolute = ('absolute', [14, 5], 'forward')
+        for extra in (([], ['one-measurement']), (['one-measurement'], ['one-measurement'])):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                compare(strong, weak, extra)
+        self.assertEqual(compare(strong, weak, ([], ['other-measurement']))['target_comparison_indices'], [0])
         for target, alternative in ((strong, weak), (absolute, strong), (absolute, weak),
                                     (strong, ('congruence_mod_half', [1, 5], 'reversed'))):
             with self.subTest(target=target, alternative=alternative), self.assertRaisesRegex(
@@ -324,9 +343,9 @@ class PredictionViewAssessmentTest(unittest.TestCase):
 
     def test_single_parity_does_not_measure_total_torus_dimension(self):
         model = {'instance': {'shape': [2, 2], 'periodic': [True, True]}}
-        def compare(spectrum, parity):
+        def compare(spectrum, parity, totals=(2, 3)):
             values = []
-            for total in (2, 3):
+            for total in totals:
                 surface = {'sector': '11', 'parity': parity, 'physical_interpretation': 'Periodic torus.'}
                 prediction = {'status': 'interpreted', 'physical_scope': {'type': 'fermionic_spin_torus'},
                     'derived_data': {'genus': 1, 'spin_convention': '00=NS-NS', 'surface_assumptions': 'Torus',
@@ -358,10 +377,34 @@ class PredictionViewAssessmentTest(unittest.TestCase):
                 del row['global_sector_ordering_available']
             with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
                 self.assess_pair(values, originals)
-        union = {'sector': {'physical_full_dimension': 16, 'scoped_dimension': 16},
-                 'prefix_basis': 'compared_sector_union', 'prefixes': [{'q': 2}, {'q': 3}]}
+        from autotqft.realization.conserved_sectors import spectral_screen
+        from autotqft.realization.conserved_sectors_test import PartialSectorSpectrumTest
+        fixture = PartialSectorSpectrumTest()
+        entries = fixture.problem(counts=(5, 5))[0]
+        union = spectral_screen(fixture.combined(entries))
+        partial = spectral_screen(fixture.combined(entries[:1]))
+        self.assertEqual(partial['coverage'], 'global_coverage_unresolved')
+        for data, totals, reason in ((partial, (2, 3), 'ordered_spectrum_unresolved'),
+                                     (union, (6, 7), 'prefix_not_returned')):
+            bad = compare(data, 'total', totals)
+            for row in bad:
+                self.assertTrue(row['global_sector_ordering_available'])
+                self.assertEqual(row['hypothesis_analysis']['status'], reason)
+                self.assertEqual(row['status'], 'observation_unavailable')
+            for row in bad:
+                row['status'] = 'compared'
+            with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                self.assess_pair(bad, originals, extra_evidence=(['frozen-spectrum'], ['frozen-spectrum']))
+            with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                self.assess_pair([bad[0], compare(union, 'total')[1]], originals,
+                                 extra_evidence=(['frozen-spectrum'], []))
         values = compare(union, 'total')
+        self.assertEqual([row['status'] for row in values], ['compared'] * 2)
         self.assertEqual(self.assess_pair(values, originals)['target_comparison_indices'], [0])
+        stale = deepcopy(values)
+        stale[1]['hypothesis_analysis']['q'] = 2
+        with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+            self.assess_pair(stale, originals)
         with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
             self.assess_pair([compare(spectrum, 'total')[0], values[1]], originals)
 
@@ -1434,6 +1477,9 @@ class QualificationReceivingTest(unittest.TestCase):
                     alternative = worker.dispatch('target-comparison.compare_quantity',
                         {**request, 'prediction': 'inputs/alternative.json', 'correspondence': supplied})
                     args['comparisons'][1]['evidence_resources'] = [alternative['resource']]
+                    with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
+                        worker.dispatch('target-comparison.assess', args)
+                    args['comparisons'][1]['evidence_resources'].append(request['observation'])
                     with self.assertRaisesRegex(WorkerRefused, 'Equal measured coarse'):
                         worker.dispatch('target-comparison.assess', args)
                     self.assertIsNone(worker.comparison_session.ledger['assessment'])

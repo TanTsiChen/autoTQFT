@@ -786,9 +786,10 @@ cycles (0 antiperiodic, 1 periodic). For r local-fermion orbits the total
 is r in each structure. The 00, 01 and 10 sectors have r even and zero
 odd ground states. Use only `total` in 11 unless a selected extension
 supplies the split. These are topological-limit predictions. For a total
-across parities, a parity-restricted spectrum alone gives
-`observation_unavailable`. The comparison retains `predicted_dimension`
-but cannot use it to distinguish theories.
+across parities, the spectrum must support the ordered prefix at the predicted
+dimension and an exterior gap estimate. Otherwise the comparison returns
+`observation_unavailable` and retains `predicted_dimension` without using it
+to distinguish theories. This check also applies to retained comparisons.
 
 If the identity metric fails on a braided input, the interpreter tries a
 diagonal metric and then, for fusion multiplicities, reconstructs full
@@ -885,6 +886,9 @@ path for each selected report. The reader checks the original ledger entry,
 content digest and selected category binding. Choose either reuse or a fresh
 calculation for each scope. Both are opt-in. The lattice and comparison agents
 can locate the predictions through `tqft_predictions` in `describe`.
+An interpretation must carry the selected category and presentation references
+and meet the supplied-report requirements to appear in this index. Other
+research notes remain available for reading.
 An operational nonresult or unresolved
 branch remains available research context and does not reject the category.
 Already produced reports can be supplied through the existing typed `resources`
@@ -927,6 +931,7 @@ The comparison never fills a missing absolute
 lift from a congruence. Missing measured quantities remain missing.
 On the same observation, a prediction of 14/5 modulo 8 also predicts
 3/10 modulo 1/2. Agreement with the former cannot exclude the latter.
+Citing the raw observation alongside its comparison adds no independent evidence.
 Final assessments compare only the predictions actually tested, in the selected
 observational paths and declared conventions. Equal predictions, including
 congruent residues, cannot distinguish alternatives; unavailable portions of a

@@ -48,8 +48,11 @@ def worker_report(path, category):
 def prediction_index(kinds, resources):
     """Point target-aware agents to the exact data and limitations in the prepared reports."""
     from autotqft.evidence.tqft import report_index
+    from autotqft.realization.tqft_interpretation import check_supplied_interpretation
     from autotqft.verification.qualification import GENERAL_PROFILE, observable_index
 
+    category_key = next((key for key, kind in kinds.items() if kind == "category"), None)
+    category = None
     index = {}
     for name, kind in kinds.items():
         if kind not in ("topological_qualification", "physical_interpretation"):
@@ -57,13 +60,17 @@ def prediction_index(kinds, resources):
         if kind == "topological_qualification":
             index[name] = report_index(loads_source_json(resources[name], allow_float=True))
             continue
-        # This resource kind also accepts ordinary UTF-8 research notes.
+        # Research notes remain readable, but only bound interpretations
+        # can supply predictions for the selected category.
+        if category_key is None:
+            continue
+        if category is None:
+            category = loads_source_json(resources[category_key], allow_float=True)
         try:
-            original = loads_source_json(resources[name], allow_float=True)
+            original = check_supplied_interpretation(resources[name], category)
         except ValueError:
             continue
-        if (isinstance(original, dict) and original.get("profile") == GENERAL_PROFILE
-                and original.get("status") in ("interpreted", "unresolved", "inapplicable", "unsupported")):
+        if original["profile"] == GENERAL_PROFILE:
             view = {key: original.get(key) for key in ("profile", "status", "reason")}
             data = original.get("derived_data")
             if original["status"] == "interpreted" and isinstance(data, dict):

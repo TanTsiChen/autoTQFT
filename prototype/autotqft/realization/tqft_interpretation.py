@@ -121,7 +121,7 @@ def check_supplied_interpretation(raw, category):
             document.get("retained_result_reference") != category["retained_result_reference"] or
             document.get("complete_presentation_reference") != subject):
         raise ValueError("A supplied interpretation must bind the selected retained result and complete presentation.")
-    if (document.get("status") not in {"interpreted", "unsupported", "inapplicable", "unresolved"}
+    if (document.get("status") not in ("interpreted", "unsupported", "inapplicable", "unresolved")
             or not isinstance(document.get("profile"), str) or not document["profile"].strip()):
         raise ValueError("A supplied interpretation needs a named scope and an explicit status.")
     if document["status"] == "interpreted":

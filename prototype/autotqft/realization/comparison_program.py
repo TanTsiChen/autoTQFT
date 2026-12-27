@@ -244,10 +244,14 @@ def full_space_spectral_scope(observation):
             sector.get('scoped_dimension') == dimension)
 
 
-def _has_total_spectrum(points):
-    """A size series can test a total only at sizes with full spectral coverage."""
-    return any((p.get("hypothesis_analysis") or {}).get("status") == "finite_spectral_estimates_available"
-               for p in points)
+def _supports_total(analysis, q):
+    """Require ordered finite evidence at the predicted prefix, including its exterior gap."""
+    return (isinstance(analysis, dict) and analysis.get("q") == q
+            and analysis.get("status") == "finite_spectral_estimates_available")
+
+
+def _has_total_spectrum(points, q):
+    return any(_supports_total(p.get("hypothesis_analysis"), q) for p in points)
 
 
 def spectral_hypothesis(q, observation, *, geometry_supported):
@@ -892,15 +896,17 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
         global_ordering = full_space_spectral_scope(observation)
+        analysis = spectral_hypothesis(examples[0], observation, geometry_supported=geometry)
         status = "compared"
-        if spin_surface is not None and spin_surface["parity"] == "total" and not global_ordering:
+        if (spin_surface is not None and spin_surface["parity"] == "total"
+                and not _supports_total(analysis, examples[0])):
             status = "observation_unavailable"
-            result["reason"] = "A restricted spectrum cannot test the total dimension across fermion parities."
+            result["reason"] = "The spectrum does not establish the ordered prefix for this total across parities."
         return {**result, "status": status, "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
                 "geometry_supported": geometry, "global_sector_ordering_available": global_ordering,
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
-                "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
+                "hypothesis_analysis": analysis,
                 "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
     if quantity != "tee_gamma":
         raise ValueError("Unknown finite quantity comparison.")
@@ -1131,7 +1137,8 @@ def compare_quantity(params, session):
         # become a measurement of the total by being listed first or last.
         status = view["status"]
         if params.get("spin_surface", {}).get("parity") == "total" and status != "prediction_unavailable":
-            status = "compared" if _has_total_spectrum(points) else "observation_unavailable"
+            status = ("compared" if _has_total_spectrum(points, view["predicted_dimension"])
+                      else "observation_unavailable")
         result = {"quantity": params["quantity"], "status": status, "hypothesis_series": points,
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
             "prediction_assumptions": view.get("prediction_assumptions"),
@@ -1316,7 +1323,11 @@ def assessment_facts(params, session):
                   for ref in session.ledger['quantity_comparisons']}
 
     def evidence_for(item):
-        return {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
+        cited = {key for i in item['comparison_indices'] for key in rows[int(i)]['evidence_resources']}
+        # The frozen observation is already evidence for its comparison.
+        # Citing it again adds no independent measurement.
+        bound = {quantities[key]['observation']['resource'] for key in cited & quantities.keys()}
+        return cited - bound
 
     original_predictions = {}
 
@@ -1338,13 +1349,12 @@ def assessment_facts(params, session):
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
-            # Retained comparisons predating the scope check can still say
-            # "compared" for a total observed in a single conserved sector.
+            # Older comparisons could say "compared" even for an unobserved q.
             surface = request.get('spin_surface') or value.get('spin_surface') or {}
             if surface.get('parity') == 'total':
                 if value.get('global_sector_ordering_available') is False:
                     return {}
-                if 'hypothesis_series' in value and not _has_total_spectrum(value['hypothesis_series']):
+                if not _has_total_spectrum(value.get('hypothesis_series', [value]), value['predicted_dimension']):
                     return {}
             return {(): value['predicted_dimension']}
         if value['quantity'] == 'tee_gamma':

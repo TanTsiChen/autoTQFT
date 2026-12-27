@@ -387,13 +387,16 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
     elseif !pseudo
         # scientific-ref: ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11
         result["unitarizable"] = decision(false,"categorical global dimension differs from FP dimension")
-    elseif gram === nothing && all(fp[a] == 1 for a in labels)
+    elseif all(fp[a] == 1 for a in labels)
         # scientific-ref: GHR_pointed_unitarizability@arxiv_1105_5048v1
         # A pointed complex fusion category is Vec_G^omega. Finite-group
         # C*-valued cohomology admits U(1) representatives; this is intrinsic,
         # not an identity-metric test in a possibly nonorthonormal gauge.
         result["unitarizable"] = decision(true,"pointed complex fusion category admits a unitary structure")
-    else
+    end
+    # Test a supplied metric even when pointedness already settles existence.
+    # A rejected candidate cannot invalidate an independent proof.
+    if metric_check === nothing && pseudo && (gram !== nothing || result["unitarizable"]["value"] === nothing)
         identity = gram === nothing
         candidate = identity ? Dict(k=>identity_matrix(Q,m) for (k,m) in N if m > 0) : gram
         metric = Verify.verify_compatible_unitary_witness_v2(labels,unit,N,F,candidate; RM=R,progress=progress)
@@ -418,9 +421,11 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, gram=nothing, prog
                 metric[1] == :PROVED && break
             end
         end
-        result["unitarizable"] = decision(metric[1] == :PROVED ? true : nothing,
-            metric[1] == :PROVED ? "complete positive metric and F/R isometries" :
-            "The tested metric did not establish unitarity. Other positive metrics remain undecided.")
+        if result["unitarizable"]["value"] === nothing
+            result["unitarizable"] = decision(metric[1] == :PROVED ? true : nothing,
+                metric[1] == :PROVED ? "complete positive metric and F/R isometries" :
+                "The tested metric did not establish unitarity. Other positive metrics remain undecided.")
+        end
     end
     branches["state_sum"]["data"] = Dict(
         "input_labels"=>labels, "input_quantum_dimensions"=>[d[a] for a in labels],

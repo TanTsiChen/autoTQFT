@@ -81,14 +81,27 @@ def interpret_category_input(category, *, profile, progress=None, witness=None, 
         result = MATH.derive_pointed(spec, profile=profile, progress=progress, **reuse)
     if scalar_view:
         result['coordinate_view'] = 'Multiplicity indices are all 1 and omitted for this interpretation only; original coefficients, basis and proof binding are unchanged.'
-    if received is not None:
-        result['property_evidence'] = received['reference']
+    return _bind_interpretation(category, result)
+
+
+def _bind_interpretation(category, result):
+    if 'mathematical_properties' in category:
+        result['property_evidence'] = category['mathematical_properties']['reference']
     return {
         **result,
         "retained_result_reference": category["retained_result_reference"],
         "complete_presentation_reference": category["construction_context"]["subject"],
         "category_verification": "Reopened by the public evidence owner; this consumer does not replace verification.",
     }
+
+
+def interpret_task_qualification(category, report):
+    """Project the general interpretation from the qualification just computed for this task."""
+    subject = category["construction_context"]["subject"]
+    if (report["retained_result_reference"] != category["retained_result_reference"] or
+            report["complete_presentation_reference"] != subject):
+        raise ValueError("Qualification and interpretation require the same retained presentation.")
+    return _bind_interpretation(category, MATH.physical_predictions(category["complete_presentation"], subject, report))
 
 
 def check_supplied_interpretation(raw, category):

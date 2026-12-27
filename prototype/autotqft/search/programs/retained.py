@@ -205,7 +205,8 @@ def qualify_tqft(params, worker, program):
     if spin is not None and "gram" in params:
         raise WorkerRefused("invalid_request", "A spin calculation tests the extension. Use spin.extension_gram.")
     ids = {target} if spin is None else {target, spin["extension_id"]}
-    selected = {r["result_id"]: r["directory"] for r in retained_roots(worker, result_ids=ids)}
+    selected = {r["result_id"]: (r["proof"], r["spec"])
+                for r in retained_roots(worker, result_ids=ids, include_proof=True)}
     if set(selected) != ids:
         raise WorkerRefused("invalid_request", "Select readable positive proofs from list_retained or this run.")
 
@@ -214,12 +215,12 @@ def qualify_tqft(params, worker, program):
 
     try:
         if spin is None:
-            result = tqft.qualify(selected[target], gram=params.get("gram"), seconds=seconds, progress=progress)
+            result = tqft.qualify_checked(selected[target], gram=params.get("gram"), seconds=seconds, progress=progress)
         else:
-            result = tqft.qualify_spin(selected[target], selected[spin["extension_id"]],
-                                       fermion=spin["fermion"], embedding=spin["embedding"],
-                                       extension_gram=spin.get("extension_gram"),
-                                       seconds=seconds, progress=progress)
+            result = tqft.qualify_spin_checked(
+                selected[target], selected[spin["extension_id"]],
+                fermion=spin["fermion"], embedding=spin["embedding"],
+                extension_gram=spin.get("extension_gram"), seconds=seconds, progress=progress)
     except ValueError as error:
         raise WorkerRefused("invalid_request", str(error)) from error
     if (result["retained_result_reference"]["artifact_id"] != target or
@@ -277,8 +278,17 @@ def read_tqft(params, worker, program):
     try:
         if view == "numerical":
             from autotqft.evidence import tqft
-            predictions = tqft.numerical_predictions(json.loads(raw))
-            raw = json.dumps(predictions, sort_keys=True, allow_nan=False).encode()
+            # Only the last successful rendering is reusable. The source
+            # bytes and their binding have just been checked for this read.
+            cached = getattr(worker, "_numerical_tqft_view", None)
+            if cached is not None and cached[0] == raw:
+                raw = cached[1]
+            else:
+                predictions = tqft.numerical_predictions(json.loads(raw))
+                rendered = json.dumps(predictions, sort_keys=True, allow_nan=False).encode()
+                if predictions["status"] == "available":
+                    worker._numerical_tqft_view = (raw, rendered)
+                raw = rendered
             reference = {"view": view, "source_reference": entry["reference"]}
         page = text_page(raw, params, default_characters=8000, max_characters=8000)
     except ValueError as error:

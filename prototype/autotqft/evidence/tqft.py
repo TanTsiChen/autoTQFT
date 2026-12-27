@@ -3,6 +3,18 @@
 from autotqft.evidence import category, category_properties as PROPERTIES, exact_json as JSON
 
 
+def selected_fermion(report):
+    """Read the request even on failure. Older reports recorded only successful selections."""
+    data = report.get("data")
+    evaluated = data.get("fermion") if isinstance(data, dict) else None
+    if "requested_fermion" not in report:
+        return evaluated
+    requested = report["requested_fermion"]
+    if not isinstance(requested, str) or not requested or (data is not None and requested != evaluated):
+        raise ValueError("The selected fermion must match the spin-refinement report.")
+    return requested
+
+
 def report_index(report):
     """Small navigation view of a derived report. Keep each subject and decision separate."""
     from autotqft.verification.qualification import direct_interpretation, observable_index
@@ -13,7 +25,7 @@ def report_index(report):
         sectors = data.get("sectors")
         view["spin_torus"] = {
             "data_path": ["data"], "fields": sorted(data),
-            "fermion": data.get("fermion"),
+            "fermion": selected_fermion(report),
             "mapping_class_actions_complete": data.get("mapping_class_actions_complete"),
             "sector_dimensions": {key: sector["dimensions"] for key, sector in sectors.items()
                                   if isinstance(sector, dict) and "dimensions" in sector}
@@ -125,13 +137,20 @@ def _metric(original, spec, properties):
     return None, None
 
 
+def read_qualification_input(root):
+    """Return a checked proof and its parsed spec for use within the current request."""
+    original = category.read(root, include_construction=False)
+    return original, JSON.loads_source_json(original["complete_spec_raw"])
+
+
 def interpret(retained_root, *, properties=None, gram=None, seconds=None, progress=None):
     """Identify the bulk anyon theory of the given N/F/R and derive its testable predictions.
 
     A physical interpretation requires a proved unitary modular or
     super-modular branch. Other decisions leave derived_data empty.
     """
-    return _evaluate(retained_root, properties, gram, seconds, progress, direct=True)
+    return qualify_checked(read_qualification_input(retained_root), properties=properties, gram=gram,
+                           seconds=seconds, progress=progress, direct=True)
 
 
 def qualify(retained_root, *, properties=None, gram=None, seconds=None, progress=None):
@@ -142,15 +161,16 @@ proof of lattice realization. Interpretation selection belongs to its consumer.
 An optional original PropertyRecord can supply its already checked metric on
 this exact presentation. Its selected twists are not selected by this operation.
 """
-    return _evaluate(retained_root, properties, gram, seconds, progress, direct=False)
+    return qualify_checked(read_qualification_input(retained_root), properties=properties, gram=gram,
+                           seconds=seconds, progress=progress)
 
 
-def _evaluate(retained_root, properties, gram, seconds, progress, *, direct):
+def qualify_checked(checked, *, properties=None, gram=None, seconds=None, progress=None, direct=False):
+    """Use the proof and presentation from one owner-checked read in this request."""
     from autotqft.verification.qualification import qualify as mathematics
 
-    original = category.read(retained_root, include_construction=False)
+    original, spec = checked
     braided = original["proposition_profile"] == "braided-fusion-category-validity@v1"
-    spec = JSON.loads_source_json(original["complete_spec_raw"])
     metric_check, metric_reference = _metric(original,spec,properties)
     if direct and not braided:
         from autotqft.verification.qualification import GENERAL_PROFILE
@@ -180,22 +200,31 @@ def qualify_spin(retained_root, extension_root, *, fermion, embedding,
     Odd RR S uses the complete extension associator in its supplied fusion
     bases. A failed punctured-map replay stays unresolved; states are not dropped.
     """
+    return qualify_spin_checked(
+        read_qualification_input(retained_root), read_qualification_input(extension_root),
+        fermion=fermion, embedding=embedding, extension_properties=extension_properties,
+        extension_gram=extension_gram, seconds=seconds, progress=progress)
+
+
+def qualify_spin_checked(checked_parent, checked_extension, *, fermion, embedding,
+                         extension_properties=None, extension_gram=None, seconds=None, progress=None):
+    """Use both proof/spec pairs from the current request's checked reads."""
     from autotqft.verification import qualification as mathematics
 
-    originals = [category.read(root,include_construction=False) for root in (retained_root,extension_root)]
-    if any(record["proposition_profile"] != "braided-fusion-category-validity@v1" for record in originals):
+    original, parent = checked_parent
+    other, extension = checked_extension
+    if any(record["proposition_profile"] != "braided-fusion-category-validity@v1" for record in (original, other)):
         raise ValueError("spin refinement requires original complete N/F/R proofs for both inputs")
-    parent,extension = [JSON.loads_source_json(record["complete_spec_raw"]) for record in originals]
     # Detach the selected map before using it for mathematics and reporting.
     embedding = dict(embedding) if type(embedding) is dict else embedding
     labels = mathematics.check_spin_embedding(parent,extension,embedding)
-    metric_check,metric_reference = _metric(originals[1],extension,extension_properties)
+    metric_check,metric_reference = _metric(other,extension,extension_properties)
     result = mathematics.qualify_spin(extension,fermion=fermion,parent_labels=labels,
         metric_check=metric_check,gram=extension_gram,seconds=seconds,progress=progress)
-    result.update(retained_result_reference=originals[0]["result_reference"],
-        complete_presentation_reference=originals[0]["complete_presentation_reference"],
-        extension_result_reference=originals[1]["result_reference"],
-        extension_presentation_reference=originals[1]["complete_presentation_reference"],
+    result.update(retained_result_reference=original["result_reference"],
+        complete_presentation_reference=original["complete_presentation_reference"],
+        extension_result_reference=other["result_reference"],
+        extension_presentation_reference=other["complete_presentation_reference"],
         embedding=embedding,embedding_convention="same complete fusion bases; no inferred gauge equivalence")
     if metric_reference is not None:
         result["extension_metric_property_reference"] = metric_reference

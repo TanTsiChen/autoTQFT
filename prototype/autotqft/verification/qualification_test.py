@@ -336,8 +336,15 @@ class NativeQualificationTest(unittest.TestCase):
             before = (root/RECORD.FILE).read_bytes()
             result = tqft.qualify(root,seconds=180)
             self.assertEqual((root/RECORD.FILE).read_bytes(),before)
+            for mode in ("--direct", "--numerical"):
+                with patch.object(MATH, "qualify", return_value=result), redirect_stdout(StringIO()) as out:
+                    self.assertEqual(tqft.main([str(root), mode]), 0)
+                self.assertEqual(json.loads(out.getvalue())["status"], "inapplicable")
         self.assertEqual(result["status"],"evaluated",result)
         self.assertIs(result["unitarizable"]["value"],False)
+        direct = tqft.report_index(result)["direct"]
+        self.assertEqual(direct["status"], "inapplicable")
+        self.assertEqual(direct["reason"], result["unitarizable"]["reason"])
         self.assertNotIn("topological_entanglement_entropy", tqft.numerical_predictions(result))
         branch = result["interpretations"]["fermionic_anyon"]
         # The existing F2 solver selects a spherical witness, not every

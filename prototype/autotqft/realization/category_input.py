@@ -40,6 +40,12 @@ def read_category_input(retained_root, *, properties=None):
     this call-local snapshot is not a cache or independent proof authority.
     No method, family name or selected target determines acceptance here.
     """
+    document, artifacts, _ = read_category_snapshot(retained_root, properties=properties)
+    return document, artifacts
+
+
+def read_category_snapshot(retained_root, *, properties=None):
+    """Also return the checked proof and parsed spec for operations in the same task."""
     inspected = CATEGORY.read(retained_root)
     proof_only = "provenance" not in inspected
     braided = inspected["proposition_profile"] == "braided-fusion-category-validity@v1"
@@ -233,7 +239,7 @@ def read_category_input(retained_root, *, properties=None):
         document["construction_context"]["scope"] += (
             " The explicitly selected original property supplement supplies its own predicate scope; "
             "its derived properties/tags are not additional evidence or physical predictions.")
-    return document, artifacts
+    return document, artifacts, (inspected, spec)
 
 
 def property_view(received):

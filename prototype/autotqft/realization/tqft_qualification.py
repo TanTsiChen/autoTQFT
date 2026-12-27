@@ -54,10 +54,16 @@ def prediction_index(kinds, resources):
     for name, kind in kinds.items():
         if kind not in ("topological_qualification", "physical_interpretation"):
             continue
-        original = loads_source_json(resources[name], allow_float=True)
         if kind == "topological_qualification":
-            index[name] = report_index(original)
-        elif original.get("profile") == GENERAL_PROFILE:
+            index[name] = report_index(loads_source_json(resources[name], allow_float=True))
+            continue
+        # This resource kind also accepts ordinary UTF-8 research notes.
+        try:
+            original = loads_source_json(resources[name], allow_float=True)
+        except ValueError:
+            continue
+        if (isinstance(original, dict) and original.get("profile") == GENERAL_PROFILE
+                and original.get("status") in ("interpreted", "unresolved", "inapplicable", "unsupported")):
             view = {key: original.get(key) for key in ("profile", "status", "reason")}
             data = original.get("derived_data")
             if original["status"] == "interpreted" and isinstance(data, dict):
@@ -87,6 +93,8 @@ def check_qualification(raw, category):
         raise ValueError('Qualification must bind the selected original category and presentation.')
     if report.get('scope') == 'selected_spin_torus':
         from autotqft.evidence.reference import validate
+        from autotqft.evidence.tqft import selected_fermion
+        selected_fermion(report)
         if category['presentation_summary']['completeness'] != 'complete_N_F_R':
             raise ValueError('A selected spin refinement needs the original complete N/F/R parent.')
         # These are the producer's original associations, not new category
@@ -137,6 +145,7 @@ def check_qualification(raw, category):
 def select_branch(report, branch):
     """Expose a caller-selected branch; do not choose a replacement target."""
     if branch == 'spin_torus':
+        from autotqft.evidence.tqft import selected_fermion
         if report.get('scope') != 'selected_spin_torus':
             raise ValueError('spin_torus selects an original supplied spin-refinement report.')
         available = report.get('status') == 'evaluated' and isinstance(report.get('data'), dict)
@@ -152,7 +161,7 @@ def select_branch(report, branch):
                     if available else False,
                 'extension_result_reference': report.get('extension_result_reference'),
                 'extension_presentation_reference': report.get('extension_presentation_reference'),
-                'embedding': report.get('embedding')}
+                'requested_fermion': selected_fermion(report), 'embedding': report.get('embedding')}
     if report.get('scope') == 'selected_spin_torus':
         raise ValueError('Select spin_torus for a selected spin-refinement report.')
     if branch not in BRANCH_SUBJECTS:

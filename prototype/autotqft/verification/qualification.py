@@ -81,6 +81,10 @@ def direct_interpretation(report):
         return unavailable("unsupported", "Direct anyon data require a complete N/F/R presentation.")
     if report.get("status") != "evaluated":
         return unavailable("unresolved", report.get("reason") or "Qualification did not complete.")
+    unitarizable = report.get("unitarizable", {})
+    if unitarizable.get("value") is False:
+        return unavailable("inapplicable", unitarizable.get("reason") or
+                           "The category admits no unitary structure.")
     branches = report["interpretations"]
     names = ("bosonic_modular", "fermionic_anyon")
     positive = [name for name in names if branches[name]["status"] == "PROVED"]
@@ -93,7 +97,7 @@ def direct_interpretation(report):
     if row.get("unitary") is not True:
         metric = report.get("checks", {}).get("supplied_metric", {})
         return unavailable("inapplicable" if row.get("unitary") is False else "unresolved",
-                           metric.get("reason") or report.get("unitarizable", {}).get("reason")
+                           metric.get("reason") or unitarizable.get("reason")
                            or "A compatible positive metric was not established.")
     fermionic = name == "fermionic_anyon"
     data = row.get("data") if isinstance(row.get("data"), dict) else {}
@@ -231,6 +235,8 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
 
     proposal = {} if gram is None else {
         "supplied_gram" if spin_selection is None else "supplied_extension_gram": gram}
+    if spin_selection is not None:
+        proposal["requested_fermion"] = spin_selection["fermion"]
 
     def unresolved(reason):
         return {"status": "unresolved", "reason": reason, "scope": scope, **proposal,
@@ -254,7 +260,9 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
             raise ValueError("unusable qualification result")
         if spin_selection is not None:
             if (result.get("status") not in {"evaluated","unresolved"} or
-                    (result["status"] == "evaluated" and type(result.get("data")) is not dict)):
+                    (result["status"] == "evaluated" and
+                     (type(result.get("data")) is not dict or
+                      result["data"].get("fermion") != proposal["requested_fermion"]))):
                 raise ValueError("unusable spin qualification result")
         elif (result.get("status") != "evaluated" or
                 set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):

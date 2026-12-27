@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 import sys
 
-from autotqft.realization.category_input import read_category_input
+from autotqft.realization.category_input import read_category_input, read_category_snapshot
 from autotqft.lattice.expressions import loads
 from autotqft.lattice import materials
 from autotqft.lattice.checks import read_scoped_check
@@ -427,7 +427,11 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     from autotqft.evidence.category_properties import PropertyRecord
     properties = (PropertyRecord.load(category_properties if isinstance(category_properties, bytes)
                   else Path(category_properties).read_bytes()) if category_properties is not None else None)
-    category, retained_bytes = read_category_input(category_root, properties=properties)
+    if qualify or spin_extension_root is not None:
+        from autotqft.evidence import tqft
+        category, retained_bytes, checked = read_category_snapshot(category_root, properties=properties)
+    else:
+        category, retained_bytes = read_category_input(category_root, properties=properties)
     files = {"category.json": ("category", json_text(category).encode("utf-8")),
              "brief.md": ("brief", Path(brief).read_bytes())}
     if not files["brief.md"][1].decode("utf-8").strip():
@@ -458,9 +462,13 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         if preference not in RESEARCH_PREFERENCES:
             raise ValueError("Select microscopic, exact or neutral research preference.")
         selected.append(("research-preference.txt", "research_preference", (preference + "\n").encode()))
+    def progress(event):
+        print(json_text(event), file=sys.stderr, flush=True)
+
+    qualified = None
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
-            InterpretationUnavailable, interpret_category_input)
+            InterpretationUnavailable, interpret_category_input, interpret_task_qualification)
         options = {}
         if native_profile:
             from autotqft.evidence.exact_json import loads_source_json
@@ -469,10 +477,15 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                 raw = (interpretation_witness if isinstance(interpretation_witness, bytes) else
                        Path(interpretation_witness).read_bytes())
             options = {"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
-                       "seconds": interpretation_seconds,
-                       "progress": lambda event: print(json_text(event), file=sys.stderr, flush=True)}
-        interpreted = interpret_category_input(category, profile=interpretation_profile,
-                                              properties=properties, **options)
+                       "seconds": interpretation_seconds, "progress": progress}
+        if (qualify and interpretation_profile == GENERAL_PROFILE and interpretation_witness is None
+                and category['presentation_summary']['completeness'] == 'complete_N_F_R'
+                and interpretation_seconds == qualification_seconds and type(interpretation_seconds) is not bool):
+            qualified = tqft.qualify_checked(checked, properties=properties, seconds=qualification_seconds, progress=progress)
+            interpreted = interpret_task_qualification(category, qualified)
+        else:
+            interpreted = interpret_category_input(category, profile=interpretation_profile,
+                                                  properties=properties, **options)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
         if native_profile and raw is not None and 'supplied_witness' not in interpreted:
@@ -502,20 +515,14 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             raise ValueError("A spin selection contains exactly fermion and embedding.")
         extension_properties = (None if spin_extension_properties is None else
                                 PropertyRecord.load(Path(spin_extension_properties).read_bytes()))
-    if qualify or spin_extension_root is not None:
-        from autotqft.evidence import tqft
-
-        def progress(event):
-            print(json_text(event), file=sys.stderr, flush=True)
-
     if qualify:
-        qualified = tqft.qualify(category_root, properties=properties, seconds=qualification_seconds,
-                                 progress=progress)
+        if qualified is None:
+            qualified = tqft.qualify_checked(checked, properties=properties, seconds=qualification_seconds, progress=progress)
         selected.append(('qualification.json', 'topological_qualification', json_text(qualified).encode()))
     if spin_extension_root is not None:
-        spin = tqft.qualify_spin(category_root, spin_extension_root, **selection,
-                                 extension_properties=extension_properties, seconds=spin_seconds,
-                                 progress=progress)
+        spin = tqft.qualify_spin_checked(
+            checked, tqft.read_qualification_input(spin_extension_root), **selection,
+            extension_properties=extension_properties, seconds=spin_seconds, progress=progress)
         selected.append(("spin.json", "topological_qualification", json_text(spin).encode()))
     selected.extend(resources)
     for name, kind, path in selected:

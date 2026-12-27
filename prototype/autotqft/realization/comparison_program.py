@@ -244,6 +244,12 @@ def full_space_spectral_scope(observation):
             sector.get('scoped_dimension') == dimension)
 
 
+def _has_total_spectrum(points):
+    """A size series can test a total only at sizes with full spectral coverage."""
+    return any((p.get("hypothesis_analysis") or {}).get("status") == "finite_spectral_estimates_available"
+               for p in points)
+
+
 def spectral_hypothesis(q, observation, *, geometry_supported):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
@@ -615,6 +621,15 @@ def _periodic_residue(value, period):
     return residue-period if residue >= period/2 else residue
 
 
+def _charge_coordinates(path, value, period):
+    """Include exactly the coarser charge constraints implied on this measured path."""
+    coordinates = {(path, None): value} if period is None else {}
+    for _, modulus in CHARGE_CONVENTIONS.values():
+        if modulus is not None and (period is None or Fraction(period) % Fraction(modulus) == 0):
+            coordinates[path, modulus] = _periodic_residue(value, modulus)
+    return coordinates
+
+
 def _theory_scalar(value):
     if isinstance(value, dict) and set(value) == {'rational'}:
         value = {'rat': value['rational']}
@@ -876,9 +891,14 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          if observation.get("candidate_q") is not None else None),
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
-        return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],
+        global_ordering = full_space_spectral_scope(observation)
+        status = "compared"
+        if spin_surface is not None and spin_surface["parity"] == "total" and not global_ordering:
+            status = "observation_unavailable"
+            result["reason"] = "A restricted spectrum cannot test the total dimension across fermion parities."
+        return {**result, "status": status, "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
-                "geometry_supported": geometry, "global_sector_ordering_available": full_space_spectral_scope(observation),
+                "geometry_supported": geometry, "global_sector_ordering_available": global_ordering,
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
                 "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
                 "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
@@ -1107,7 +1127,12 @@ def compare_quantity(params, session):
             dependencies[key + ":model"] = model_ref
             dependencies.update({key + ":" + k: source[k]
                                  for k in ("arrays", "summary", "prefixes", "sector_analysis") if k in source})
-        result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
+        # Keep coverage local to each size. A restricted spectrum does not
+        # become a measurement of the total by being listed first or last.
+        status = view["status"]
+        if params.get("spin_surface", {}).get("parity") == "total" and status != "prediction_unavailable":
+            status = "compared" if _has_total_spectrum(points) else "observation_unavailable"
+        result = {"quantity": params["quantity"], "status": status, "hypothesis_series": points,
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
             "prediction_assumptions": view.get("prediction_assumptions"),
             "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
@@ -1313,19 +1338,29 @@ def assessment_facts(params, session):
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
+            # Retained comparisons predating the scope check can still say
+            # "compared" for a total observed in a single conserved sector.
+            surface = request.get('spin_surface') or value.get('spin_surface') or {}
+            if surface.get('parity') == 'total':
+                if value.get('global_sector_ordering_available') is False:
+                    return {}
+                if 'hypothesis_series' in value and not _has_total_spectrum(value['hypothesis_series']):
+                    return {}
             return {(): value['predicted_dimension']}
         if value['quantity'] == 'tee_gamma':
             return {(): value['predicted_gamma_nats']}
         period, predicted = value['comparison_period'], value['predicted']
         if value['quantity'] == 'spin_mapping_class':
             predicted = _spin_map_identity(value)
-        elif period is not None:
+        elif period is not None or value['quantity'] == 'chiral_central_charge':
             source = (value['prediction']['resource'], request.get('qualification_branch'))
             if source not in original_predictions:
                 original_predictions[source] = _prediction_parts(
                     json.loads(session.resources[source[0]]), source[1])[0]
             exact, _ = _selected_scalar_prediction(value['quantity'], original_predictions[source],
                                                    value['correspondence'])
+            if value['quantity'] == 'chiral_central_charge':
+                return _charge_coordinates(path, exact[0], period)
             predicted = [[_periodic_residue(v, period)] for v in exact]
         # Operation/sector/parity are hypotheses about these same measured
         # entries, not independent observations. Keep them in the original
@@ -1374,7 +1409,10 @@ def assessment_facts(params, session):
         if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
                 not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
-        focal = cited_predictions(evidence_for(hypothesis))
+        cited = evidence_for(hypothesis)
+        focal = cited_predictions(cited)
+        if cited and cited <= quantities.keys() and not any(focal):
+            raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
 
         def covered_by_target(record):
             # Project onto the alternative's actual measured coordinates.

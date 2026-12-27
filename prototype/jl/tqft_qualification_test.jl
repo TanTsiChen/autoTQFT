@@ -110,6 +110,15 @@ end
         @test branches["fermionic_anyon"]["status"] == (fermionic ? "PROVED" : "DISPROVED")
         if modular
             data = branches["bosonic_modular"]["data"]
+            gram = Dict(k=>identity_matrix(Q,m) for (k,m) in N)
+            for (sign, outcome) in ((1,"PROVED"), (-1,"DISPROVED"))
+                gram[("x","x","1")][1,1] = Q(sign)
+                tested = TQFTQualification.qualify(labels,"1",N,F,R;gram=gram)
+                @test tested["checks"]["supplied_metric"]["outcome"] == outcome
+                @test tested["unitarizable"]["value"] === true
+                @test tested["interpretations"]["bosonic_modular"]["unitary"] === true
+                @test tested["interpretations"]["bosonic_modular"]["data"] == data
+            end
             @test isempty(data["fermion_centralizers"])
             @test data["closed_surface_dimensions"] == [Q(1),Q(2),Q(4),Q(8)]
             @test data["twists"] == [Q(1),r]

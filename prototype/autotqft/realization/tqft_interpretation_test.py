@@ -1107,11 +1107,20 @@ class GeneralInterpretationTest(unittest.TestCase):
         brief = root.parent/'brief.md'
         brief.write_text('Use the intrinsic data of the given braiding.')
         task = root.parent/'lattice'
-        lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
-                                          interpretation_profile=MATH.GENERAL_PROFILE)
+        from autotqft.evidence import category
+        from autotqft.verification import qualification
+        with patch.object(qualification, 'qualify', wraps=qualification.qualify) as qualify, \
+                patch.object(category, 'read', wraps=category.read) as reader:
+            lattice_task.prepare_lattice_task(task, category_root=root, brief=brief, qualify=True,
+                                              interpretation_profile=MATH.GENERAL_PROFILE)
+            self.assertEqual(qualify.call_count, 1)
+            self.assertEqual(reader.call_count, 1)
         manifest, files, _ = lattice_task.read_task(task)
         kinds = {entry['name']:entry['kind'] for entry in manifest['files']}
         result = json.loads(files['interpretation.json'])
+        report = json.loads(files['qualification.json'])
+        self.assertEqual(report['checks'], result['checks'])
+        self.assertEqual(MATH.direct_observables(report)['derived_data'], result['derived_data'])
         self.assertEqual(result['physical_scope']['type'], 'fermionic_super_modular')
         self.assertIn('Antiperiodic', result['physical_scope']['modular_spin_structure'])
         view = prediction_index(kinds, files)['interpretation.json']

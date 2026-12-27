@@ -76,8 +76,13 @@ class SpinEmbeddingTest(unittest.TestCase):
             with self.subTest(fermion=fermion,labels=labels), self.assertRaises(ValueError):
                 MATH.qualify_spin(self.extension,fermion=fermion,parent_labels=labels)
         with patch.object(MATH.julia_process,"configured_julia_command",side_effect=TimeoutError("expired")):
-            result = MATH.qualify_spin(self.extension,fermion="2",parent_labels=["0","2"])
-        self.assertEqual(result,{"status":"unresolved","scope":"selected_spin_torus","reason":"expired","data":None})
+            for label in ("1", "2", "3"):
+                result = MATH.qualify_spin(self.extension,fermion=label,parent_labels=["0","2"])
+                self.assertEqual(result,{"status":"unresolved","scope":"selected_spin_torus",
+                    "reason":"expired","data":None,"requested_fermion":label})
+                index = tqft.report_index(result)["spin_torus"]
+                self.assertEqual(index["fermion"], label)
+                self.assertNotIn("observables", index)
 
     def test_public_entry_checks_original_proofs_and_association_before_dispatch(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -125,6 +130,8 @@ class NativeSpinTest(unittest.TestCase):
                 self.assertEqual(reader.call_count,2)
             self.assertEqual(result["status"],"evaluated",result)
             self.assertEqual(result["scope"],"selected_spin_torus")
+            self.assertEqual(result["requested_fermion"], fermion)
+            self.assertEqual(result["data"]["fermion"], fermion)
             self.assertEqual(result["embedding"],embedding)
             self.assertNotEqual(result["retained_result_reference"],result["extension_result_reference"])
             self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob("*") if p.is_file()})
@@ -279,6 +286,7 @@ class NativeSpinTest(unittest.TestCase):
                 self.assertIsNone(result["data"])
         result = MATH.qualify_spin(c2(),fermion="x",parent_labels=["1","x"],seconds=180)
         self.assertEqual(result["status"],"unresolved",result)
+        self.assertEqual(result["requested_fermion"], "x")
 
     def test_nonsplit_parent_retains_both_even_and_odd_RR_states(self):
         from autotqft.completion.quantum_group import generate_a1

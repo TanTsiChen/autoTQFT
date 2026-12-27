@@ -785,16 +785,21 @@ The first and second digits select the boundary conditions on the two
 cycles (0 antiperiodic, 1 periodic). For r local-fermion orbits the total
 is r in each structure. The 00, 01 and 10 sectors have r even and zero
 odd ground states. Use only `total` in 11 unless a selected extension
-supplies the split. A parity-restricted spectrum cannot test a total
-across parities by itself. These are topological-limit predictions.
+supplies the split. These are topological-limit predictions. For a total
+across parities, a parity-restricted spectrum alone gives
+`observation_unavailable`. The comparison retains `predicted_dimension`
+but cannot use it to distinguish theories.
 
 If the identity metric fails on a braided input, the interpreter tries a
 diagonal metric and then, for fusion multiplicities, reconstructs full
 Gram matrices when linear constraints determine them up to scale.
 Inspect `checks.diagonal_metric` and `checks.full_metric` for the attempts
 made. A successful reconstruction includes the exact `gram` witness.
-An inconclusive search leaves unitarizability unresolved. To test a
-known witness directly, pass `gram=blocks` or `--gram blocks.json`.
+An inconclusive search leaves unitarizability unresolved unless an
+independent argument settles it. For example, a pointed category retains
+its unitarizability proof even if `checks.supplied_metric` rejects a
+proposed Gram matrix. To test a known witness directly, pass
+`gram=blocks` or `--gram blocks.json`.
 Each key `a|b|c` names a positive-multiplicity fusion channel and its value
 is a square array of exact coordinates of size `N_ab^c`. Include all unit
 channels with the identity matrix. A scalar block of norm squared 1/4
@@ -833,8 +838,10 @@ Follow `next_offset` for additional pages of exact JSON text.
 For double-precision predictions from the same report, pass
 `view="numerical"` and `json_path=[]`, or select a field in that view
 such as `["topological_entanglement_entropy","gamma_nats"]`.
-The tool verifies the retained report before rendering it and returns
-`source_reference` for the original. Python callers can pass the result
+The Worker verifies the retained report on every read and returns
+`source_reference` for the original. Further pages and fields reuse its
+last successful numerical view when the report bytes match.
+Python callers can pass the result
 of `interpret(root)` or `qualify(root)` to
 `autotqft.evidence.tqft.numerical_predictions(report)`.
 Use the exact view for a separately selected spin extension.
@@ -842,7 +849,10 @@ Use the exact view for a separately selected spin extension.
 When a task calls for a single physical interpretation, select the
 `unitary-braided@v1` profile in `interpret_retained_category`, the lattice
 task's `--interpretation-profile` or the operator's `interpretation_profile`.
-The same qualification supplies `interpretation.json`. An optional witness
+The same qualification supplies `interpretation.json`. When requesting
+both files for complete N/F/R data, use the same time allowance and omit
+the separate interpretation witness to share one calculation.
+An optional witness
 contains `complete_presentation_reference` and `gram`. The existing
 `matrix-supplied-unitary-ribbon@v1` profile still tests selected twists.
 For the general profile compare `modular_data` on the bosonic branch or
@@ -915,6 +925,8 @@ intrinsic fermionic central charge, `congruence_mod_8` for a modular theory
 or selected extension, or `absolute` for an independently supplied value.
 The comparison never fills a missing absolute
 lift from a congruence. Missing measured quantities remain missing.
+On the same observation, a prediction of 14/5 modulo 8 also predicts
+3/10 modulo 1/2. Agreement with the former cannot exclude the latter.
 Final assessments compare only the predictions actually tested, in the selected
 observational paths and declared conventions. Equal predictions, including
 congruent residues, cannot distinguish alternatives; unavailable portions of a
@@ -945,7 +957,8 @@ in either lattice preparation entry, supply `--spin-extension-root` and
 fermion label and the full embedding, for example
 `{"fermion":"psi","embedding":{"1":"1","x":"psi"}}` for matching Ising
 and two-object parent presentations. The optional `--spin-extension-properties`
-and `--spin-seconds` apply to the extension calculation. Select the
+and `--spin-seconds` apply to the extension calculation. The report records
+`requested_fermion` even if the calculation times out. Select the
 `spin_torus` branch for comparison. Receiving checks the parent binding and retains the extension proof
 references and supplied embedding without rerunning either proof. Each map
 comparison selects operation, direction, source/target spin sector, parity and

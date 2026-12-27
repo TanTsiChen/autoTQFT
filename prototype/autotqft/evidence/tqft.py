@@ -5,37 +5,45 @@ from autotqft.evidence import category, category_properties as PROPERTIES, exact
 
 def _metric(original, spec, properties):
     if properties is None:
-        return None, None
+        return None, None, None
     received = PROPERTIES.inspect_record(properties,
         category_reference=original["result_reference"],
         presentation_reference=original["complete_presentation_reference"],
         spec=spec, braided=original["proposition_profile"] == "braided-fusion-category-validity@v1")
-    metric = received["assessment"]["checks"].get("metric")
-    if metric is not None and metric["outcome"] == "PROVED":
-        return metric, received["reference"]
-    return None, None
+    assessment = received["assessment"]
+    if "gram" not in assessment["witnesses"]:
+        return None, None, None
+    metric = assessment["checks"].get("metric", {
+        "outcome": "UNRESOLVED", "reason": "The supplied Gram check did not complete."})
+    if metric["outcome"] == "PROVED":
+        return metric, received["reference"], None
+    # Only a positive check can be used as a mathematical premise.
+    return None, None, {"reference": received["reference"], "outcome": metric["outcome"],
+                        "reason": metric["reason"]}
 
 
 def qualify(retained_root, *, properties=None, seconds=None, progress=None):
     """Read the original complete proof once, then qualify its mathematical data.
 
-This returns a derived report, not a new category, scientific DB admission or
-proof of lattice realization. Interpretation selection belongs to its consumer.
-An optional original PropertyRecord can supply its already checked metric on
-this exact presentation. Its selected twists are not selected by this operation.
-"""
+    The physical decision concerns the supplied braiding. The report also
+    retains each mathematical interpretation at its original scope.
+    An optional original PropertyRecord can supply its already checked metric
+    on this exact presentation. Its selected twists remain independent.
+    """
     from autotqft.verification.qualification import qualify as mathematics
 
     original = category.read(retained_root, include_construction=False)
     braided = original["proposition_profile"] == "braided-fusion-category-validity@v1"
     spec = JSON.loads_source_json(original["complete_spec_raw"])
-    metric_check, metric_reference = _metric(original,spec,properties)
+    metric_check, metric_reference, rejected = _metric(original,spec,properties)
     result = mathematics(spec, braided=braided, metric_check=metric_check,
                          seconds=seconds, progress=progress)
     result.update(retained_result_reference=original["result_reference"],
                   complete_presentation_reference=original["complete_presentation_reference"])
     if metric_check is not None:
         result["metric_property_reference"] = metric_reference
+    if rejected is not None:
+        result["supplied_metric"] = rejected
     return result
 
 
@@ -59,7 +67,7 @@ def qualify_spin(retained_root, extension_root, *, fermion, embedding,
     # Detach the selected map before using it for mathematics and reporting.
     embedding = dict(embedding) if type(embedding) is dict else embedding
     labels = mathematics.check_spin_embedding(parent,extension,embedding)
-    metric_check,metric_reference = _metric(originals[1],extension,extension_properties)
+    metric_check,metric_reference,_ = _metric(originals[1],extension,extension_properties)
     result = mathematics.qualify_spin(extension,fermion=fermion,parent_labels=labels,
         metric_check=metric_check,seconds=seconds,progress=progress)
     result.update(retained_result_reference=originals[0]["result_reference"],

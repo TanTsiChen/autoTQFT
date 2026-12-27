@@ -6,6 +6,7 @@ that original proof. It does not decide all braidings on an NF or a microscopic
 realization. Each conclusion names its subject and its remaining uncertainty.
 """
 
+import logging
 import math
 from pathlib import Path
 import subprocess
@@ -14,6 +15,53 @@ import time
 from autotqft.backends import julia_process
 from autotqft.evidence import category_contract as CONTRACT, exact_json as JSON
 from autotqft.verification.environment import scrub_source_blind
+
+
+_DIRECT = {"bosonic_modular": "bosonic_unitary_modular",
+           "fermionic_anyon": "fermionic_super_modular"}
+
+
+def _physical_decision(result):
+    """Classify the supplied braiding once, alongside the exact native checks."""
+    branches = result["interpretations"]
+    checks = result["checks"]
+    unitary, spherical = result["unitarizable"], result["spherical"]
+    if type(checks) is not dict or type(branches) is not dict or set(branches) != {"state_sum", *_DIRECT}:
+        raise ValueError("Incomplete native qualification")
+    for decision in (unitary, spherical):
+        if (type(decision["value"]) not in (bool, type(None)) or
+                not isinstance(decision["reason"], str)):
+            raise ValueError("Invalid native existence decision")
+    for key, branch in branches.items():
+        subject = "given_braiding" if key in _DIRECT else "Drinfeld_center_of_input"
+        if (branch["subject"] != subject or branch["status"] not in ("PROVED", "DISPROVED", "UNRESOLVED")
+                or not isinstance(branch["reason"], str)):
+            raise ValueError("Invalid native qualification branch")
+
+    if result["scope"] == "fixed_NF":
+        return {"status": "unsupported", "reason": "Direct interpretation requires a supplied braiding."}
+    # A proved obstruction still applies if another mathematical check is unfinished.
+    for decision in (unitary, spherical):
+        if decision["value"] is False:
+            return {"status": "inapplicable", "reason": decision["reason"]}
+    if all(branches[key]["status"] == "DISPROVED" for key in _DIRECT):
+        return {"status": "inapplicable",
+                "reason": "The transparent sector of the given braiding is neither trivial nor sVec."}
+    if spherical["value"] is None:
+        return {"status": "unresolved", "reason": spherical["reason"]}
+    for key in _DIRECT:
+        if branches[key]["status"] == "UNRESOLVED":
+            return {"status": "unresolved", "reason": branches[key]["reason"]}
+    if unitary["value"] is None:
+        return {"status": "unresolved", "reason": unitary["reason"]}
+
+    key, = (name for name in _DIRECT if branches[name]["status"] == "PROVED")
+    branch = branches[key]
+    if (branch["unitary"] is not True or type(branch["data"]) is not dict
+            or checks["ribbon"]["outcome"] != "PROVED" or checks["positive_dimensions"] is not True):
+        raise ValueError("Missing unitary ribbon classification data")
+    return {"status": "interpreted", "type": _DIRECT[key], "branch": key,
+            "reason": branch["reason"]}
 
 
 def check_spin_embedding(parent, extension, embedding):
@@ -119,8 +167,9 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
                 pass
 
     def unresolved(reason):
-        return {"status": "unresolved", "reason": reason, "scope": scope,
-                **({"data":None} if spin_selection is not None else {"interpretations":{}})}
+        decision = {"status": "unresolved", "reason": reason}
+        return dict(decision, scope=scope, **({"data": None} if spin_selection is not None
+                    else {"interpretations": {}, "physical": decision}))
 
     try:
         environment = scrub_source_blind()
@@ -133,8 +182,9 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             completed = julia_process.capture_process(command, repo=repo, environment=environment,
                 deadline=deadline, observe_stderr_line=observe, new_session=False)
         if completed.returncode:
-            return unresolved(julia_process.process_failure_detail(completed.returncode,
-                completed.stderr[-4096:]))
+            logging.getLogger(__name__).debug("Native qualification failed: %r", completed.stderr[-4096:])
+            return unresolved("Native qualification failed with " +
+                              julia_process.process_failure_detail(completed.returncode))
         result = JSON.loads_source_json(completed.stdout)
         if type(result) is not dict or result.get("scope") != scope:
             raise ValueError("unusable qualification result")
@@ -142,9 +192,18 @@ def _qualify(spec, *, braided, metric_check, seconds, progress, spin_selection=N
             if (result.get("status") not in {"evaluated","unresolved"} or
                     (result["status"] == "evaluated" and type(result.get("data")) is not dict)):
                 raise ValueError("unusable spin qualification result")
-        elif (result.get("status") != "evaluated" or
-                set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
+        elif result.get("status") != "evaluated":
             raise ValueError("unusable qualification result")
+        else:
+            try:
+                result["physical"] = _physical_decision(result)
+            except (KeyError, TypeError, ValueError) as error:
+                return unresolved(f"Incomplete native qualification result ({error})")
         return result
-    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired) as error:
+    except TimeoutError as error:
         return unresolved(str(error))
+    except subprocess.TimeoutExpired:
+        return unresolved("Native qualification timed out.")
+    except (OSError, ValueError, RuntimeError) as error:
+        logging.getLogger(__name__).debug("Native qualification unavailable", exc_info=True)
+        return unresolved(f"Native qualification unavailable ({type(error).__name__}).")

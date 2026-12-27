@@ -24,8 +24,18 @@ class QualificationBoundaryTest(unittest.TestCase):
                     "configured_julia_command", side_effect=error):
                 result = MATH.qualify(c2(), braided=True)
             self.assertEqual(result["status"], "unresolved")
+            self.assertEqual(result["physical"]["status"], "unresolved")
             self.assertEqual(result["interpretations"], {})
             self.assertNotIn("unitarizable", result)
+
+    def test_native_failure_keeps_the_status_and_leaves_tracebacks_local(self):
+        process = subprocess.CompletedProcess(["unused"], 1, b"", b"Stacktrace: local-source.jl")
+        with patch.object(MATH.julia_process, "configured_julia_command", return_value=["unused"]), patch.object(
+                MATH.julia_process, "capture_process", return_value=process):
+            result = MATH.qualify(c2(), braided=True)
+        self.assertEqual(result["physical"]["status"], "unresolved")
+        self.assertIn("returncode=1", result["physical"]["reason"])
+        self.assertNotIn("local-source", json.dumps(result))
 
     def test_allowance_and_scope_are_not_guessed(self):
         for seconds in (0, -1, True, float("nan"), float("inf")):
@@ -41,13 +51,31 @@ class QualificationBoundaryTest(unittest.TestCase):
                 MATH.qualify(c2(), braided=True, metric_check=metric)
 
     def test_native_bad_output_remains_an_operational_nonresult(self):
-        for output in (b"not json", b'{"status":"evaluated"}', b'{"status":"PROVED"}'):
+        incomplete = {"scope": "fixed_NF_and_given_braiding", "status": "evaluated",
+                      "checks": {}, "interpretations": {k: {} for k in
+                          ("state_sum", "bosonic_modular", "fermionic_anyon")}}
+        for output in (b"not json", b'{"status":"evaluated"}', b'{"status":"PROVED"}',
+                       json.dumps(incomplete).encode()):
             with self.subTest(output=output), patch.object(MATH.julia_process,
                     "configured_julia_command", return_value=["unused"]), patch.object(
                     MATH.julia_process, "capture_process", return_value=subprocess.CompletedProcess(
                         ["unused"], 0, output, b"")):
                 result = MATH.qualify(c2(), braided=True)
             self.assertEqual(result["status"], "unresolved")
+
+    def test_unfinished_modular_check_has_its_own_reason(self):
+        result = dict(scope="fixed_NF_and_given_braiding", status="evaluated",
+            unitarizable=dict(value=True, reason="pointed"), spherical=dict(value=True, reason="positive"),
+            checks={}, interpretations=dict(
+                state_sum=dict(status="PROVED", subject="Drinfeld_center_of_input", reason="spherical"),
+                bosonic_modular=dict(status="UNRESOLVED", subject="given_braiding",
+                                     reason="Verlinde checks unfinished"),
+                fermionic_anyon=dict(status="DISPROVED", subject="given_braiding", reason="trivial centre")))
+        with patch.object(MATH.julia_process, "configured_julia_command", return_value=["unused"]), patch.object(
+                MATH.julia_process, "capture_process", return_value=subprocess.CompletedProcess(
+                    ["unused"], 0, json.dumps(result).encode(), b"")):
+            report = MATH.qualify(semion(), braided=True)
+        self.assertEqual(report["physical"], {"status":"unresolved","reason":"Verlinde checks unfinished"})
 
     def test_original_reader_owns_proof_and_scope(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -89,7 +117,9 @@ class NativeQualificationTest(unittest.TestCase):
             root = Path(temporary)
             RECORD.retain(check(spec),root/RECORD.FILE)
             default = tqft.qualify(root,seconds=180)
-            self.assertIsNone(default["unitarizable"]["value"],default)
+            self.assertTrue(default["unitarizable"]["value"],default)
+            self.assertEqual(default["checks"]["diagonal_metric"]["outcome"], "PROVED")
+            self.assertEqual(default["physical"]["status"], "inapplicable")
             properties = PROPERTIES.assess(root,gram=gram,seconds=180)
             self.assertEqual(properties.document["checks"]["metric"]["outcome"],"PROVED")
             PROPERTIES.retain(properties,root/"properties.json")
@@ -100,6 +130,7 @@ class NativeQualificationTest(unittest.TestCase):
                 self.assertEqual(reader.call_count,1)
             self.assertEqual(result["status"],"evaluated",result)
             self.assertIs(result["unitarizable"]["value"],True)
+            self.assertEqual(result["physical"], default["physical"])
             self.assertEqual(result["metric_property_reference"],properties.reference)
             self.assertTrue(result["checks"]["metric_reused"])
             self.assertNotIn("identity_metric",result["checks"])
@@ -158,6 +189,41 @@ class NativeQualificationTest(unittest.TestCase):
                              {"1":{"rat":[1,1]},"x":{"rat":[1,1]}})
             self.assertEqual(properties.raw,original)
 
+    def test_rejected_metric_does_not_override_the_pointed_theorem(self):
+        spec = semion()
+        gram = identity_gram(spec)
+        gram["x|x|1"] = [[{"rat":[-1,1]}]]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(check(spec), root / RECORD.FILE)
+            properties = PROPERTIES.assess(root, gram=gram, seconds=180)
+            result = tqft.qualify(root, properties=properties, seconds=180)
+        self.assertEqual(result["supplied_metric"]["outcome"], "DISPROVED")
+        self.assertEqual(result["supplied_metric"]["reference"], properties.reference)
+        self.assertNotIn("metric_property_reference", result)
+        self.assertEqual(result["checks"]["pointed_unitarity"]["outcome"], "PROVED")
+        self.assertTrue(result["unitarizable"]["value"])
+        self.assertEqual(result["physical"]["type"], "bosonic_unitary_modular")
+
+    def test_fermionic_exchange_alone_does_not_make_a_local_fermion(self):
+        from autotqft.realization.tqft_interpretation_test import presentation, semion_fermion_presentation
+
+        # Both targets have four invertible simples. In three-fermion theory
+        # all three nontrivial spins are -1 but none is transparent.
+        cases = [(presentation("1011"), "bosonic_modular", 3),
+                 (semion_fermion_presentation(), "fermionic_anyon", 1)]
+        for spec, branch, minus_signs in cases:
+            with self.subTest(branch=branch), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                RECORD.retain(check(spec), root / RECORD.FILE)
+                report = tqft.qualify(root, seconds=180)
+                self.assertEqual(report["physical"]["branch"], branch)
+                twists = report["checks"]["ribbon"]["twists"]
+                self.assertEqual(list(twists.values()).count({"rat": [-1, 1]}), minus_signs)
+                centre = set(report["checks"]["transparent_simple_objects"])
+                expected = {spec["unit"]} if branch == "bosonic_modular" else {"00","01"}
+                self.assertEqual(centre, expected)
+
     def test_rank_six_nonselfdual_modular_product_has_encoding_independent_data(self):
         from autotqft.completion.deligne import product_spec
         from autotqft.realization.tqft_interpretation_test import (
@@ -196,7 +262,8 @@ class NativeQualificationTest(unittest.TestCase):
                 self.assertEqual(before,{p.name:p.read_bytes() for p in root.iterdir() if p.is_file()})
                 results.append(result)
         self.assertNotEqual(results[0]["complete_presentation_reference"],results[1]["complete_presentation_reference"])
-        for field in ("spherical","unitarizable","checks","interpretations"):
+        self.assertEqual(results[0]["physical"]["type"], "bosonic_unitary_modular")
+        for field in ("spherical","unitarizable","checks","interpretations","physical"):
             self.assertEqual(results[0][field],results[1][field],field)
 
     def test_nonpointed_fermionic_product_is_not_a_modular_or_spin_certificate(self):
@@ -218,6 +285,7 @@ class NativeQualificationTest(unittest.TestCase):
         self.assertEqual(result["interpretations"]["bosonic_modular"]["status"],"DISPROVED")
         branch = result["interpretations"]["fermionic_anyon"]
         self.assertEqual(branch["status"],"PROVED",branch)
+        self.assertEqual(result["physical"]["type"], "fermionic_super_modular")
         self.assertEqual(len(branch["data"]["labels"]),4)
         self.assertEqual(len(branch["data"]["normalized_premodular_S"]),4)
         self.assertEqual(branch["data"]["spin_TQFT"],"not_selected")
@@ -279,6 +347,8 @@ class NativeQualificationTest(unittest.TestCase):
             result = tqft.qualify(root,seconds=180)
             self.assertEqual((root/RECORD.FILE).read_bytes(),before)
         self.assertEqual(result["status"],"evaluated",result)
+        self.assertEqual(result["physical"], dict(status="inapplicable",
+                         reason=result["unitarizable"]["reason"]))
         self.assertIs(result["unitarizable"]["value"],False)
         branch = result["interpretations"]["fermionic_anyon"]
         # The existing F2 solver selects a spherical witness, not every
@@ -317,6 +387,7 @@ class NativeQualificationTest(unittest.TestCase):
                 self.assertEqual(result["status"],"evaluated",result)
                 branch = result["interpretations"]["fermionic_anyon"]
                 self.assertEqual(branch["status"],"PROVED",branch)
+                self.assertEqual(result["physical"]["type"], "fermionic_super_modular")
                 self.assertTrue(branch["unitary"])
                 data = branch["data"]
                 self.assertEqual(data["labels"],spec["labels"])
@@ -357,6 +428,12 @@ class NativeQualificationTest(unittest.TestCase):
                     self.assertTrue(result["unitarizable"]["value"])
                     branches = result["interpretations"]
                     self.assertEqual(branches["bosonic_modular"]["status"],bosonic)
+                    if not braided:
+                        self.assertEqual(result["physical"]["status"], "unsupported")
+                    else:
+                        self.assertEqual(result["physical"]["status"], "interpreted")
+                        self.assertEqual(result["physical"]["branch"],
+                                         "bosonic_modular" if name == "semion" else "fermionic_anyon")
                     self.assertEqual(branches["fermionic_anyon"]["status"],fermionic)
                     self.assertEqual(branches["state_sum"]["subject"],"Drinfeld_center_of_input")
                     self.assertEqual(branches["state_sum"]["data"]["topological_entanglement_entropy"]["gamma_nats"],

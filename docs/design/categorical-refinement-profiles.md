@@ -157,21 +157,40 @@ record's twists or mistake a negative ribbon child for a nonunitary parent.
 The result names the original property reference, and no metric algebra is
 repeated. Direct mathematical callers owe that same positive premise, just as
 they owe the original coherence proof; their argument is not new proof admission.
-Without such evidence, an unsuccessful nonpointed identity-metric trial remains
-unresolved. A general positive-metric search is outside this operation.
-The existing profile-based interpreter retains its supplied-witness contract. Receiving this new
-report into category input, lattice tasks and comparison belongs to the separate
-[#638](https://github.com/TanTsiChen/autoTQFT/issues/638) issue/PR, jointly reviewed
-for mathematical meaning; no downstream automatic invocation is introduced here.
+For a nonpointed category without such evidence, try the identity metric.
+If it fails on a complete N/F/R, try positive diagonal Gram matrices first.
+For a change of basis M with metrics L and D on the two bases, the equation
+`M† L M = D` gives `L M = (M⁻¹)† D`. In diagonal bases each nonzero coordinate
+fixes a ratio of squared norms. Tree norms multiply at vertices, so eliminating
+the exponents determines positive scales up to free choices.
 
-### Acceptance criteria for the given braiding
+When channels mix, solve linear constraints on the Gram matrices of the
+multiplicity spaces. For opposite subblocks A of F and B of its inverse,
+AB is self-adjoint in the tree metric. Partial traces give linear constraints
+on individual vertex metrics. Combine these with the exchange constraints.
+If they fix each block up to scale, solve for its positive scale as above.
+The exact verifier checks each proposed witness against every F and R block.
+Underdetermined forms can remain unresolved. A supplied property record
+can still provide a positive witness in this case.
+
+The existing profile-based interpreter retains its supplied-witness contract.
+The separate [#638](https://github.com/TanTsiChen/autoTQFT/issues/638) interface
+allows explicit qualification in lattice tasks. These tasks can also use
+independently specified targets.
+
+### Direct interpretation of the given braiding
 
 The [direct classification](https://github.com/TanTsiChen/autoTQFT/issues/749)
-should answer one question about a verified N/F/R. Does it describe the bulk
-anyons of a unitary bosonic or fermionic order in 2+1 dimensions? Use the
-original braiding, the compatible unitary structure, the positive ribbon
-structure and the transparent sector. Record the reason for an obstruction
-or an unfinished calculation alongside the separate mathematical results.
+answers one question about a verified N/F/R. Does it describe the bulk
+anyons of a unitary bosonic or fermionic order in 2+1 dimensions? The producer
+records its decision in `physical` and retains the independent mathematical
+branches. An affirmative decision requires compatible unitarity, the positive
+ribbon structure and a proved branch for the original braiding. A trivial
+transparent sector gives a UMTC. A transparent sector equivalent to sVec
+gives a unitary super-modular category. A proved obstruction to unitarity
+rules out both physical interpretations even if another check is unfinished.
+The direct decision uses the existing mathematical branches. It does not
+require a selected spin extension or a successful fermion-orbit reduction.
 
 Check the decision across changes of basis, including rescaled vertices and
 nonorthogonal bases in a multiplicity space. Any proposed metric must pass

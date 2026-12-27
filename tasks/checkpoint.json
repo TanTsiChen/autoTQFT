@@ -389,6 +389,14 @@
       "next_decision": "Publish and receive independent review of the repaired #722 head. All three external attachments now use the tested correction; observe future genuine receiving without synthetic scientific nudges. Keep #721 open; no zero-extra-turn claim.",
       "pull_request": "https://github.com/TanTsiChen/autoTQFT/pull/722",
       "adoption": "Three external receiving attachments now run frozen correction 4529cb1be. Old receivers exited; new receivers are available. Original owner identities, account configuration, returns, decisions and work statuses remain unchanged; all three queues remain empty. Scientific work and source snapshots were not restarted."
+    },
+    "fullchain_c1": {
+      "selected_unit": "C1: preserve applicability of finite spectral and modular comparisons under #648, #725 and #745.",
+      "expected_value": "Give the target-aware researcher accurate usable evidence and diagnostics without stricter physical thresholds or automatic phase decisions.",
+      "ending_condition": "The reproduced status losses are repaired through direct comparison, public receiving, assessment and cold feedback; valid finite estimates are preserved and affected checks pass.",
+      "baseline": "86193a3a421e22ea33d8e792b3f38f557b606df0",
+      "evidence": "docs/reports/fullchain-c1-finite-comparison-2026-12-27.md",
+      "disposition": "Implemented in PR #757. Baseline failures corrected; finite estimates preserved; affected public receiving/assessment/cold-feedback controls and common/full-chain gate pass. Independent implementation review, theory semantic co-review and actual-agent qualification remain separate."
     }
   }
 }

@@ -112,7 +112,7 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                          'twist_direction': 'forward', 'reason': 'Declared independent semion algebra control.'},
                         'tolerance': 1e-10} if quantity == 'modular_data' else {})
             expected = finite_quantity_comparison(quantity, self.prediction, observation, model, **options)
-            self.assertEqual(expected['status'], 'compared')
+            self.assertEqual(expected['status'], 'observation_unavailable' if quantity == 'closed_surface_dimension' else 'compared')
             for scope in self.scopes:
                 with self.subTest(quantity=quantity, scope=scope):
                     prediction = {**deepcopy(self.prediction), 'scope': scope}

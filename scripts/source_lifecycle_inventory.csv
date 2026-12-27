@@ -382,6 +382,7 @@ prototype/autotqft/realization/ed_size_controls.py,claim-scoped
 prototype/autotqft/realization/ed_size_controls_test.py,claim-scoped
 prototype/autotqft/realization/ed_size_qualification.py,claim-scoped
 prototype/autotqft/realization/fermion_comparison_test.py,claim-scoped
+prototype/autotqft/realization/finite_comparison_test.py,claim-scoped
 prototype/autotqft/realization/finite_size.py,live-core
 prototype/autotqft/realization/finite_size_test.py,claim-scoped
 prototype/autotqft/realization/honeycomb_proposal_check.py,claim-scoped

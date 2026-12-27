@@ -12,6 +12,25 @@ using ..Verify, Nemo
 const Q = Verify.QQBAR
 decision(value, reason) = Dict{String,Any}("value"=>value, "reason"=>reason)
 
+"""All order-two fermions in this unitary modular theory and the simple labels
+with trivial monodromy. The ambient theory remains bosonic. Restricting its
+coordinates and verifying a new parent is a separate operation."""
+function fermion_centralizers(labels, unit, N, R, modular)
+    # scientific-ref: Bruillard_et_al_super_modular@arxiv_1603_09294v3
+    d, theta, S = modular["quantum_dimensions"], modular["twists"], modular["normalized_S"]
+    vacuum = findfirst(==(unit), labels)
+    choices = Dict{String,Any}[]
+    for (i,f) in enumerate(labels)
+        f != unit && d[i] == 1 && theta[i] == -1 && get(N,(f,f,unit),0) == 1 || continue
+        R[(f,f,unit)][(1,1)] == -1 || continue
+        # An invertible f has one fusion channel with each simple a.
+        # Its monodromy is trivial exactly when S[f,a] equals S[unit,a].
+        selected = [a for (j,a) in enumerate(labels) if S[i][j] == S[vacuum][j]]
+        push!(choices, Dict("fermion"=>f, "simple_labels"=>selected))
+    end
+    choices
+end
+
 function spherical_structure(labels, unit, N, F; progress=nothing)
     system = Verify.pivotal_character_system_v2(labels, unit, N, F; progress=progress)
     system[1] == :PROVED || return system
@@ -138,6 +157,9 @@ function qualify(labels, unit, N, F, R; metric_check=nothing, progress=nothing)
         child = Dict("quantum_dimensions"=>d)
         modular = Verify.derive_modular_data_v2(labels,unit,N,theta,child;transparent=center,progress=progress,
             require_unitary=result["unitarizable"]["value"] === true)
+        if modular[1] == :PROVED && result["unitarizable"]["value"] === true
+            modular[3]["fermion_centralizers"] = fermion_centralizers(labels,unit,N,R,modular[3])
+        end
         branches["bosonic_modular"] = Dict("status"=>string(modular[1]), "subject"=>"given_braiding",
             "reason"=>modular[2], "unitary"=>result["unitarizable"]["value"], "data"=>length(modular)>2 ? modular[3] : nothing)
     else

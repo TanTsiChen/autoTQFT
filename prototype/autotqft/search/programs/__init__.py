@@ -116,5 +116,6 @@ def describe_free_exploration(params, worker, program):
         "constructor_backed_programs_in_this_session": [
             p.manifest["name"] for p in worker._served()
             if p.manifest["name"] != manifest["name"]],
+        "physical_predictions": "For a physical question, pass the positive retained_root_reference as result_id to method-development.qualify_tqft. Inspect the relevant status, then use method-development.read_tqft on its data_path. Select spin only with an explicit extension.",
         "how": "Use the served constructor tools or method-development to propose, execute, validate and revise a generated exact N/F or N/F/R method. Each method declares its complete output profile. Validate retains complete proofs without identity. For scalar braided identity, call the producer's identify with validation_ordinal and optional seconds, without reconstruction or reverification. The shared exact owners decide validity and scoped identity; no generated program changes the tool roster or trusted source.",
     }

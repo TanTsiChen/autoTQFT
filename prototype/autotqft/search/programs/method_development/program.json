@@ -11,6 +11,8 @@
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.retained", "function": "list_retained", "output_schema": {"type": "object"}},
+  {"name": "qualify_tqft", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.retained", "function": "qualify_tqft", "output_schema": {"type": "object"}},
+  {"name": "read_tqft", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.retained", "function": "read_tqft", "output_schema": {"type": "object"}},
   {"name": "propose_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "propose_method", "output_schema": {"type": "object"}},
   {"name": "revise_method", "role": "propose_program", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "revise_method", "output_schema": {"type": "object"}},
   {"name": "run_method", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "run_method", "output_schema": {"type": "object"}},

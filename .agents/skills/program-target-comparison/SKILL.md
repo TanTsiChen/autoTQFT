@@ -61,7 +61,10 @@ integer, rational or algebraic encodings before binary64 comparison. Unresolved
 two-cut overlaps and uninterpreted physical actions are not silently promoted
 to S. Dimensions derived from S share that measurement's limitations.
 
-An original `topological_qualification` can also supply the prediction. Select
+Inspect `tqft_predictions` in `describe` for the available report paths,
+branch statuses and selected spin sectors. Read the relevant data before
+comparing a measured quantity. An original `topological_qualification` can
+supply the prediction. Select
 its `qualification_branch` explicitly. The proved **unitary bosonic** branch
 supplies full modular data, spin residues, central-charge congruence and
 conditional surface/TEE predictions. The unitary `fermionic_anyon` branch can

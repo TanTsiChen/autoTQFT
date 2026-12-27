@@ -39,7 +39,15 @@ and supported programs/profiles; use the advertised numeric limits. There is
 no field for an authored role prompt. A refused preparation tells you what was
 missing or invalid; correct it or report it.
 
-For `lattice_task`, choose either an existing `interpretation` file or
+For `lattice_task`, when the study calls for topological predictions, pass
+the matching original `tqft_reports` paths from the theory run inventory.
+If no report is available, request `qualify=true` on the selected proof.
+For genus-one spin predictions select `spin_extension_root` and a
+`spin_selection` JSON file containing the supplied `fermion` label and
+`embedding` from parent to extension labels. Use only a requested extension.
+Keep these target-aware resources out of blind numerical tasks.
+
+For a profile-specific interpretation, choose either an existing `interpretation` file or
 `interpretation_profile`. The matrix profile
 `matrix-supplied-unitary-ribbon@v1` uses an existing
 `interpretation_witness` file and a positive finite `interpretation_seconds`

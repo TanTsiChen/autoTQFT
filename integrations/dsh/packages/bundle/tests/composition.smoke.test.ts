@@ -1845,6 +1845,26 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
+  it.skipIf(!process.env.JULIA_BIN || !process.env.JULIA_VERIFY_PROJECT)('interprets a new proof and reads exact TQFT data in the same agent turn', () => {
+    const run = launch('agent-tqft', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'free-exploration', AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_TQFT: '1',
+    })
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.manifest?.body.terminal.state).toBe('completed')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.validations).toHaveLength(1)
+      expect(worker.tqft_reports).toHaveLength(1)
+      const [report] = worker.tqft_reports
+      expect(report.result_id).toBe(worker.validations[0].retained_root_reference)
+      const calls = JSON.parse(readFileSync(join(run.runRoot, 'session/tool-ledger.json'), 'utf8')).tool_calls
+      expect(calls).toContainEqual(expect.objectContaining({ tool: 'autotqft_method_development_read_tqft', is_error: false }))
+      const prediction = JSON.parse(readFileSync(join(run.runRoot, report.path), 'utf8'))
+      expect(prediction.interpretations.bosonic_modular.status).toBe('PROVED')
+      expect(prediction.interpretations.bosonic_modular.data.normalized_S[0]).toHaveLength(4)
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('identifies an explicitly selected complete proof without another validation', () => {
     const run = launch('explicit-identity', 'mock-llm.patch.yml', [], undefined, false, {
       AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_IDENTIFY: '1',

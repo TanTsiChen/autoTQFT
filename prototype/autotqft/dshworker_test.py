@@ -2140,8 +2140,14 @@ class DshWorkerTest(unittest.TestCase):
                     '{"id":5,"method":"shutdown","params":{}}\n')
                 env = {**os.environ, "AUTOTQFT_PROGRAM": "method-development",
                        "AUTOTQFT_RUN_ROOT": root, "PYTHONINTMAXSTRDIGITS": str(limit)}
-                result = subprocess.run([sys.executable, "-B", "-m", "autotqft.dshworker"],
-                                        input=frames, text=True, capture_output=True, env=env, timeout=15)
+                # Both the request stream and the program inventory can exceed
+                # a pipe buffer on macOS. Stage stdin so neither writer blocks
+                # the other before the oversized integer reaches the reader.
+                with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as requests:
+                    requests.write(frames)
+                    requests.seek(0)
+                    result = subprocess.run([sys.executable, "-B", "-m", "autotqft.dshworker"],
+                                            stdin=requests, text=True, capture_output=True, env=env, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 replies = [json.loads(line) for line in result.stdout.splitlines()]
                 self.assertEqual([reply["id"] for reply in replies], [1, 2, 3, 4, 5])

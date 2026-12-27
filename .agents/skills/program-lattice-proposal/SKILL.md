@@ -95,7 +95,11 @@ these are optional ways of examining source material.
 Category completeness and physical interpretation are distinct. Complete N/F
 supplies no braiding; complete N/F/R still needs the stated physical premises.
 An unavailable optional interpretation leaves category research possible.
-When supplied, `topological_qualification` is the original category-level
+Use `describe.tqft_predictions` to locate the selected report. Follow its
+`data_path` with `read` and use the relevant predictions to motivate the
+model and the observables to measure. A `spin_torus` entry requires checking
+the selected spin structure, parity and individual map statuses.
+When supplied, the category-level `topological_qualification` is the original
 report, with separately scoped proved, disproved or unresolved branches. Read
 the branch relevant to the construction: TV(C) concerns the Drinfeld center
 Z(C), while given-braiding anyon data concern the input category. Nonunitary

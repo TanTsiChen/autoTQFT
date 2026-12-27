@@ -201,7 +201,17 @@ repository example plus `--operator-briefs`. Fresh numerical preparation and
 dispatch are retired from this surface; historical numerical tasks and execution
 receipts remain readable. New numerical research uses the ordinary-file host.
 There is no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
-and appears in the inventory. For `lattice_task`, select either an existing
+and appears in the inventory. For a `lattice_task` that needs topological
+predictions, match the validation's `retained_root_reference` to the
+`result_id` in the theory run's `tqft_reports`. Supply the listed paths as
+`tqft_reports` to preserve the original reports. To compute a new report
+instead, select `qualify=true` for the category or specify both
+`spin_extension_root` and `spin_selection` for a selected spin refinement.
+The optional `qualification_seconds` and `spin_seconds` apply separately.
+Paths must be inside the operator inventory. See the
+[selection and evidence requirements](../../../docs/INSTALL_AND_OPERATE.md#category-level-topological-qualification).
+
+For a profile-specific interpretation, select either an existing
 `interpretation` file or an `interpretation_profile`; the matrix profile also
 takes `interpretation_witness` and `interpretation_seconds`. File paths are
 confined to the scanned roots. Follow the existing

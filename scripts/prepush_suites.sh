@@ -156,7 +156,8 @@ if [ "$theory" -eq 1 ]; then
     if [ "$theory_regressions" -eq 1 ]; then
         echo "suite: complete Worker and method-development regressions"
         "$PY" -B -m unittest -v autotqft.dshworker_test \
-            autotqft.search.programs.method_development_test
+            autotqft.search.programs.method_development_test \
+            autotqft.realization.tqft_qualification_test.AgentQualificationTest
     else
         echo "suite: theory Worker and method-development boundaries"
         worker_suite=autotqft.dshworker_test.DshWorkerTest

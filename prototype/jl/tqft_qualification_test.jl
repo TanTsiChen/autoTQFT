@@ -31,6 +31,13 @@ end
         for a in 1:3 for b in 1:3),2)
     qualification = checked(labels,N,F,R;unit="0")
     modular = qualification["interpretations"]["bosonic_modular"]["data"]
+    @test modular["fermion_centralizers"] == [Dict("fermion"=>"f","simple_labels"=>["0","f"])]
+    @test qualification["interpretations"]["fermionic_anyon"]["status"] == "DISPROVED"
+    # All three nontrivial objects are fermions for this second braiding.
+    R3 = scalar_blocks(Dict((label(a),label(b),label(xor(a,b)))=>
+        Q((-1)^((a>>1)*(b&1) + (a&1)*(b&1) + (a>>1)*(b>>1))) for a in 1:3 for b in 1:3),2)
+    other = checked(labels,N,F,R3;unit="0")["interpretations"]["bosonic_modular"]["data"]
+    @test other["fermion_centralizers"] == [Dict("fermion"=>x,"simple_labels"=>["0",x]) for x in labels[2:end]]
     derive(data=modular; f="f", parent=["0","f"], progress=nothing) =
         SpinTorus.derive(labels,"0",N,F,f,parent,data;progress=progress)
     result = derive()
@@ -103,6 +110,7 @@ end
         @test branches["fermionic_anyon"]["status"] == (fermionic ? "PROVED" : "DISPROVED")
         if modular
             data = branches["bosonic_modular"]["data"]
+            @test isempty(data["fermion_centralizers"])
             @test data["closed_surface_dimensions"] == [Q(1),Q(2),Q(4),Q(8)]
             @test data["twists"] == [Q(1),r]
             @test data["checks"]["S_unitarity"] === true

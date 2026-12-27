@@ -16,7 +16,7 @@ from autotqft.evidence.exact_json import canonical_bytes
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.realization.category_input import export_category_input
-from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
+from autotqft.realization.lattice_task import add_tqft_arguments, binding, json_text, prepare_lattice_task
 from autotqft.realization.tqft_interpretation import InterpretationUnavailable
 
 
@@ -215,7 +215,9 @@ def select_category(*, category_run=None, validation=None, category_root=None):
 def prepare_category_run_task(output, *, run_root, validation, brief, profile=None,
                               resources=(), interpretation=None, allow_uninterpreted=False,
                               interpretation_witness=None, interpretation_seconds=None,
-                              qualify=False, qualification_seconds=None):
+                              qualify=False, qualification_seconds=None, tqft_reports=(),
+                              spin_extension_root=None, spin_selection=None, spin_extension_properties=None,
+                              spin_seconds=None):
     """Prepare one category with explicitly requested interpretation/qualification.
 
     Omission preserves complete category input without assigning a physical
@@ -236,6 +238,8 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=No
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
             interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
             qualify=qualify, qualification_seconds=qualification_seconds,
+            tqft_reports=tqft_reports, spin_extension_root=spin_extension_root, spin_selection=spin_selection,
+            spin_extension_properties=spin_extension_properties, spin_seconds=spin_seconds,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),
                        *resources])
     except InterpretationUnavailable as exc:
@@ -255,8 +259,7 @@ def main(argv=None):
     prepare.add_argument("--brief", required=True)
     prepare.add_argument("--output", required=True)
     prepare.add_argument("--profile", help="Explicit mathematical interpretation scope; omitted means no interpretation.")
-    prepare.add_argument('--qualify', action='store_true', help='Explicit category-level qualification, separate from a chosen interpretation profile.')
-    prepare.add_argument('--qualification-seconds', type=float)
+    add_tqft_arguments(prepare)
     prepare.add_argument("--interpretation", help="Supplied, independently scoped physical interpretation of this exact category.")
     prepare.add_argument("--interpretation-witness", help="Exact JSON metric/twists for the supplied matrix profile.")
     prepare.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")
@@ -272,7 +275,10 @@ def main(argv=None):
                                                interpretation_witness=args.interpretation_witness,
                                                interpretation_seconds=args.interpretation_seconds,
                                                allow_uninterpreted=args.allow_uninterpreted,
-                                               qualify=args.qualify, qualification_seconds=args.qualification_seconds)
+                                               qualify=args.qualify, qualification_seconds=args.qualification_seconds,
+                                               tqft_reports=args.tqft_reports, spin_extension_root=args.spin_extension_root,
+                                               spin_selection=args.spin_selection, spin_seconds=args.spin_seconds,
+                                               spin_extension_properties=args.spin_extension_properties)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(result), end="")

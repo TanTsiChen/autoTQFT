@@ -721,6 +721,27 @@ The report distinguishes original anyon data from a state-sum theory with bulk
 Z(C), and separates nonunitary mathematical TQFT from physical realization.
 Fermionic data do not select a spin extension. See the
 [exact decisions and remaining limits](design/categorical-refinement-profiles.md#category-level-topological-qualification).
+
+In `method-development` and `free-exploration`, the agent can pass the
+`retained_root_reference` from a positive validation or a `result_id` from
+`list_retained` to `autotqft_method_development_qualify_tqft` as `result_id`.
+The tool records the full report in `tqft/NNNN.json` and returns the report
+ordinal, reference and branch index. Check the subject, branch status and
+unitarity. Use `autotqft_method_development_read_tqft` with the ordinal
+and a JSON path such as
+`["interpretations","fermionic_anyon","data","reduced","normalized_S"]`.
+Follow `next_offset` for additional pages of exact JSON text.
+
+For a proved unitary modular theory, the bosonic branch lists
+`fermion_centralizers`. For each order-two fermion it gives the simple
+labels with trivial monodromy. In `free-exploration`, pass a chosen list to
+`stacking.propose` under `subcategories` with the original result as
+`parent_id`. Verify the restriction with `stacking.validate` and qualify
+the resulting proof separately. For spin data of that restriction, use
+its new `result_id` with `spin={extension_id,fermion,embedding}` in a
+second qualification. The extension ID selects the original modular
+proof. The embedding maps the restricted labels to the original labels.
+
 Lattice preparation can explicitly run this operation and retain its original
 report as `qualification.json` with kind `topological_qualification`:
 
@@ -731,9 +752,13 @@ report as `qualification.json` with kind `topological_qualification`:
   --qualify --qualification-seconds 120
 ```
 
-The allowance above is an example, not a scientific stopping rule. The
-`category_handoff prepare` entry accepts the same two options. Omitting
-`--qualify` performs no qualification. An operational nonresult or unresolved
+The allowance above is optional. The `category_handoff prepare` entry accepts
+the same options. To reuse a theory run, pass `--tqft-report` with the original
+path for each selected report. The reader checks the original ledger entry,
+content digest and selected category binding. Choose either reuse or a fresh
+calculation for each scope. Both are opt-in. The lattice and comparison agents
+can locate the predictions through `tqft_predictions` in `describe`.
+An operational nonresult or unresolved
 branch remains available research context and does not reject the category.
 Already produced reports can be supplied through the existing typed `resources`
 argument; their original category/presentation association is checked without
@@ -794,10 +819,14 @@ explicit source/target S/T maps. Fixed vortices use the complete F data for
 their odd RR S, in the reported `Hom(b,f tensor b)` splitting coordinates. Read each
 block's status; a failed exact replay stays unresolved and a supplied
 nonorthonormal basis is not silently normalized. It does not choose an extension,
-supply an absolute central charge or write a new DB. The existing qualification
-CLI and lattice preparation do not automatically invoke it. Supply its original
-report as a `topological_qualification` resource and select the `spin_torus`
-branch. Receiving checks the parent binding and retains the extension proof
+supply an absolute central charge or write a new DB. For a fresh `spin.json`
+in either lattice preparation entry, supply `--spin-extension-root` and
+`--spin-selection`. The selection file contains exactly the extension
+fermion label and the full embedding, for example
+`{"fermion":"psi","embedding":{"1":"1","x":"psi"}}` for matching Ising
+and two-object parent presentations. The optional `--spin-extension-properties`
+and `--spin-seconds` apply to the extension calculation. Select the
+`spin_torus` branch for comparison. Receiving checks the parent binding and retains the extension proof
 references and supplied embedding without rerunning either proof. Each map
 comparison selects operation, direction, source/target spin sector, parity and
 both original index orders. Justify the original producer coordinates; raw odd

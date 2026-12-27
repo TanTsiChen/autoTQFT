@@ -112,6 +112,27 @@ class AutotqftMockAdapter extends LlmAdapter {
       return
     }
     const validation = /"validation_ordinal"\s*:\s*(\d+)/.exec(text)
+    if (process.env.AUTOTQFT_MOCK_TQFT === '1' && validation) {
+      const last = JSON.parse(results.at(-1).content.find(block => block.type === 'text').text)
+      if (last.kind === 'worker_operation') {
+        yield* callBlocks([toolCall('mock-wait-' + results.length, 'autotqft_operation', {
+          action: 'wait', operation: last.operation,
+        })], 0)
+      } else if (last.verification_proved) {
+        yield* callBlocks([toolCall('mock-qualify', 'autotqft_method_development_qualify_tqft', {
+          result_id: last.retained_root_reference,
+        })], 0)
+      } else if (last.index?.branches?.bosonic_modular?.unitary) {
+        yield* callBlocks([toolCall('mock-read', 'autotqft_method_development_read_tqft', {
+          ordinal: last.ordinal, json_path: [...last.index.branches.bosonic_modular.data_path, 'normalized_S', 0],
+        })], 0)
+      } else {
+        const row = JSON.parse(last.text)
+        if (row.length !== 4 || !row.every(x => x.rat[0] === 1 && x.rat[1] === 2)) throw new Error('Expected the exact vacuum row')
+        yield* textBlocks('Read the exact modular S vacuum row from the retained prediction.')
+      }
+      return
+    }
     if (process.env.AUTOTQFT_MOCK_IDENTIFY === '1' && validation
       && !/"identification"\s*:/.test(text) && !/budget_exhausted.*validation/.test(text)) {
       yield* callBlocks([toolCall('mock-identify', PREFIX + '_identify', { validation_ordinal: Number(validation[1]) })], 0)

@@ -622,6 +622,12 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
+The [agent TQFT handoff](INSTALL_AND_OPERATE.md#category-level-topological-qualification)
+checkpoint covers finding fermion centralizers in a verified unitary modular
+theory, verifying a selected restriction and carrying its original predictions
+into lattice proposal and comparison. Torus spin predictions require a selected
+extension and embedding. Blind numerical work receives no target predictions.
+
 The current shared baseline and later receiving are recorded in
 [status](../STATUS.md); PRs #41 and #42 remain earlier published milestones.
 Start new work from the accepted receiving baseline under

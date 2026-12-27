@@ -176,9 +176,11 @@ def analysis_resources(session):
 @verb()
 def describe(params, session):
     """List target, proposal and frozen numerical resources; expose no numerical execution tools."""
+    from autotqft.realization.tqft_qualification import prediction_index
     return {"role": "target_aware_comparison", "resources": [
         {"resource": key, "kind": session.kinds.get(key, "comparison_record"), **binding(raw)}
         for key, raw in session.resources.items()],
+        "tqft_predictions": prediction_index(session.kinds, session.resources),
         "assessment_frozen": session.ledger["assessment"] is not None,
         "registered_analysis_resources": analysis_resources(session),
         "attempts": deepcopy(session.index["numerical"]["attempts"]),

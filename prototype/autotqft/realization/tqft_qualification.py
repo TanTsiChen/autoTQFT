@@ -5,6 +5,8 @@ and expose its original report; serialization and a matching binding are not a
 new proof, a property record, or evidence of microscopic realization.
 """
 
+from pathlib import Path
+
 from autotqft.evidence.exact_json import loads_source_json, reject_floats
 
 
@@ -13,6 +15,42 @@ BRANCH_SUBJECTS = {
     'bosonic_modular': 'given_braiding',
     'fermionic_anyon': 'given_braiding',
 }
+
+
+def worker_report(path, category):
+    """Reopen the exact report selected from a theory run, never a pasted summary."""
+    from autotqft.evidence.files import read_regular
+    from autotqft.search.candidate import resolve_file
+    from autotqft.search.programs.retained import read_qualification
+
+    path = Path(path).absolute()
+    if path.parent.name != "tqft" or not path.stem.isascii() or not path.stem.isdecimal():
+        raise ValueError("Select a theory run's tqft/NNNN.json report.")
+    ordinal = int(path.stem)
+    if ordinal < 1 or path.name != f"{ordinal:04d}.json":
+        raise ValueError("Select the original TQFT report name.")
+    root = path.parent.parent
+    ledger = loads_source_json(read_regular(Path(resolve_file(root, "worker/ledger.json"))), allow_float=True)
+    reports = ledger.get("tqft_reports")
+    if not isinstance(reports, list) or len(reports) < ordinal or not isinstance(reports[ordinal-1], dict):
+        raise ValueError("No such TQFT report in the selected run.")
+    entry = reports[ordinal-1]
+    raw = read_qualification(root, entry, ordinal)
+    report = check_qualification(raw, category)
+    if (entry.get("result_id") != report["retained_result_reference"]["artifact_id"] or
+            entry.get("extension_id") != report.get("extension_result_reference", {}).get("artifact_id") or
+            any(entry.get(key) != report[key] for key in ("scope", "status"))):
+        raise ValueError("TQFT report association differs from the selected occurrence.")
+    name = "spin.json" if report["scope"] == "selected_spin_torus" else "qualification.json"
+    return name, "topological_qualification", raw
+
+
+def prediction_index(kinds, resources):
+    """Point target-aware agents to the exact data and limitations in the prepared reports."""
+    from autotqft.evidence.tqft import report_index
+
+    return {name: report_index(loads_source_json(resources[name], allow_float=True))
+            for name, kind in kinds.items() if kind == "topological_qualification"}
 
 
 def check_qualification(raw, category):

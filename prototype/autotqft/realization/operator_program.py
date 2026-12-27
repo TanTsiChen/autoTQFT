@@ -51,9 +51,12 @@ TRANSITIONS = {
                         "optional": ["slots"], "from": ["nothing"],
                         "meaning": "An accounted category proposal/validation run with the fixed task sentence."},
     "lattice_task": {"program": "lattice-proposal", "requires": ["category_root", "brief"],
-                     "optional": ["interpretation", "interpretation_profile", "interpretation_witness", "interpretation_seconds", "preference"],
+                     "optional": ["interpretation", "interpretation_profile", "interpretation_witness",
+                                  "interpretation_seconds", "preference", "category_properties", "qualify",
+                                  "qualification_seconds", "tqft_reports", "spin_extension_root", "spin_selection",
+                                  "spin_extension_properties", "spin_seconds"],
                      "from": ["retained_category"],
-                     "meaning": "Prepare a lattice-proposer input from one retained complete category and a catalogued brief."},
+                     "meaning": "Prepare a lattice task from a retained category. Reuse its tqft_reports or request qualify for topological predictions. Spin refinement requires an explicit extension and selection."},
     "proposal_check": {"program": "proposal-check", "requires": ["proposal_run", "revision"], "optional": [],
                        "from": ["lattice run"],
                        "meaning": "Prepare an independent check task for one frozen model/source revision."},
@@ -165,8 +168,14 @@ def _role_summary(root, program, ledger, manifest_body):
             bindings["model_sha256"] = index.get("model_binding", {}).get("sha256")
     if not any(key in ledger for key in ("lattice_proposal", "proposal_check", "numerical_study", "target_comparison")):
         summary["candidates"] = len(ledger.get("candidates", []))
-        summary["validations"] = [{k: row.get(k) for k in ("ordinal", "outcome", "retained_root", "identity") if k in row}
+        summary["validations"] = [{k: row.get(k) for k in ("ordinal", "outcome", "retained_root",
+                                   "retained_root_reference", "complete_verification_root", "identity") if k in row}
                                   for row in ledger.get("validations", [])]
+        if ledger.get("tqft_reports"):
+            summary["tqft_reports"] = [
+                {**{k: row[k] for k in ("ordinal", "result_id", "extension_id", "scope", "status") if k in row},
+                 "path": os.fspath(root / "tqft" / f"{index:04d}.json")}
+                for index, row in enumerate(ledger["tqft_reports"], 1)]
     if manifest_body is not None:
         summary["policy_denials"] = manifest_body.get("session", {}).get("policy_denials")
     return summary, bindings
@@ -406,9 +415,15 @@ class Session:
                 raise ValueError("Select a catalogued brief: " + ", ".join(sorted(self.briefs)) + ".")
             inputs.update(category_root=os.fspath(category_root), brief=brief)
             options = {key: params[key] for key in TRANSITIONS[name]['optional'] if key in params}
-            for key in ('interpretation', 'interpretation_witness'):
+            for key in ('interpretation', 'interpretation_witness', 'category_properties',
+                        'spin_extension_root', 'spin_selection', 'spin_extension_properties'):
                 if key in options:
                     options[key] = os.fspath(self.confine(options[key], label=key))
+            if 'tqft_reports' in options:
+                paths = [self.confine(value, label='tqft_report') for value in options['tqft_reports']]
+                for path in paths:
+                    self.confine(os.fspath(path.parent.parent / 'worker/ledger.json'), label='theory ledger')
+                options['tqft_reports'] = [os.fspath(path) for path in paths]
             prepare_lattice_task(task, category_root=category_root, brief=self.briefs[brief],
                                  allow_uninterpreted=True, **options)
             inputs.update(options)
@@ -663,6 +678,14 @@ def inspect(params, session):
        "category_root": TEXT, "brief": NAME, "proposal_run": TEXT, "revision": REVISION,
        "interpretation": TEXT, "interpretation_profile": TEXT, "interpretation_witness": TEXT,
        "interpretation_seconds": {"type": "number", "exclusiveMinimum": 0},
+       "category_properties": TEXT,
+       "qualify": {"type": "boolean", "description": "Derive category-level TQFT predictions from this proof, including non-Abelian fermion orbits where applicable."},
+       "qualification_seconds": {"type": "number", "exclusiveMinimum": 0},
+       "tqft_reports": {"type": "array", "items": TEXT, "minItems": 1, "maxItems": 2, "uniqueItems": True,
+                        "description": "Original theory run tqft/NNNN.json paths. Reuse one category and/or one selected spin report without another calculation."},
+       "spin_extension_root": {**TEXT, "description": "Retained braided extension proof for a requested spin torus calculation."},
+       "spin_selection": {**TEXT, "description": "Path to the selected fermion and embedding JSON, together with spin_extension_root."},
+       "spin_extension_properties": TEXT, "spin_seconds": {"type": "number", "exclusiveMinimum": 0},
        "preference": {"type": "string", "enum": list(RESEARCH_PREFERENCES)},
        "checks": {"type": "array", "items": TEXT, "minItems": 1, "maxItems": 8},
        "numerical_run": TEXT, "comparison_run": TEXT, "feedback_run": TEXT, "policy": NAME}, ("transition",))

@@ -384,11 +384,25 @@ def candidate_context(manifest, inputs):
     return {e['name']: (e['kind'], inputs[e['name']]) for e in manifest['files'] if e['name'] in names}
 
 
+def add_tqft_arguments(parser):
+    """Use the same explicit selections for retained categories and category-run handoffs."""
+    parser.add_argument("--qualify", action="store_true", help="Derive category-level TQFT data from the original proof.")
+    parser.add_argument("--qualification-seconds", type=float, help="Optional native allowance for --qualify.")
+    parser.add_argument("--tqft-report", action="append", dest="tqft_reports", default=[],
+                        help="Reuse a theory Worker's original tqft/NNNN.json. Repeat for a selected spin report.")
+    parser.add_argument("--spin-extension-root", help="Complete retained braided proof of a selected modular extension.")
+    parser.add_argument("--spin-selection", help="JSON file with fermion (extension label) and embedding (parent to extension).")
+    parser.add_argument("--spin-extension-properties", help="Optional original property record of the extension.")
+    parser.add_argument("--spin-seconds", type=float, help="Optional native allowance for the selected torus refinement.")
+
+
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
                          allow_uninterpreted=False, interpretation_witness=None,
                          interpretation_seconds=None, preference=None, category_properties=None,
-                         qualify=False, qualification_seconds=None):
+                         qualify=False, qualification_seconds=None, tqft_reports=(),
+                         spin_extension_root=None, spin_selection=None, spin_extension_properties=None,
+                         spin_seconds=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
@@ -400,6 +414,11 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
     if type(qualify) is not bool or qualification_seconds is not None and not qualify:
         raise ValueError('Qualification is an explicit operation; its allowance needs qualify=True.')
+    if (spin_extension_root is None) != (spin_selection is None) or (
+            spin_extension_root is None and (spin_extension_properties is not None or spin_seconds is not None)):
+        raise ValueError("Select both a spin extension root and a fermion/embedding file.")
+    if spin_extension_root is not None and Path(output).resolve().is_relative_to(Path(spin_extension_root).resolve()):
+        raise ValueError("Task output must be outside the original extension proof.")
     from autotqft.verification.tqft import MATRIX_PROFILE
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
             interpretation_profile != MATRIX_PROFILE):
@@ -466,11 +485,37 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
         check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
-    if qualify:
+    if tqft_reports:
+        from autotqft.realization.tqft_qualification import worker_report
+        for path in tqft_reports:
+            resource = worker_report(path, category)
+            if ((qualify and resource[0] == "qualification.json") or
+                    (spin_extension_root is not None and resource[0] == "spin.json") or
+                    any(item[0] == resource[0] for item in selected)):
+                raise ValueError("Select one original or freshly derived report per TQFT scope.")
+            selected.append(resource)
+    if spin_extension_root is not None:
+        from autotqft.evidence import exact_json
+        selection = exact_json.loads_source_json(Path(spin_selection).read_bytes())
+        if not isinstance(selection, dict) or set(selection) != {"fermion", "embedding"}:
+            raise ValueError("A spin selection contains exactly fermion and embedding.")
+        extension_properties = (None if spin_extension_properties is None else
+                                PropertyRecord.load(Path(spin_extension_properties).read_bytes()))
+    if qualify or spin_extension_root is not None:
         from autotqft.evidence import tqft
+
+        def progress(event):
+            print(json_text(event), file=sys.stderr, flush=True)
+
+    if qualify:
         qualified = tqft.qualify(category_root, properties=properties, seconds=qualification_seconds,
-            progress=lambda event: print(json_text(event), file=sys.stderr, flush=True))
+                                 progress=progress)
         selected.append(('qualification.json', 'topological_qualification', json_text(qualified).encode()))
+    if spin_extension_root is not None:
+        spin = tqft.qualify_spin(category_root, spin_extension_root, **selection,
+                                 extension_properties=extension_properties, seconds=spin_seconds,
+                                 progress=progress)
+        selected.append(("spin.json", "topological_qualification", json_text(spin).encode()))
     selected.extend(resources)
     for name, kind, path in selected:
         artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
@@ -490,8 +535,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--category-root", required=True)
     parser.add_argument("--category-properties", help="Original optional property supplement for this category and selected structures.")
-    parser.add_argument('--qualify', action='store_true', help='Explicitly derive category-level qualification; unresolved outcomes do not reject the task.')
-    parser.add_argument('--qualification-seconds', type=float, help='Optional allowance for the explicit qualification operation.')
+    add_tqft_arguments(parser)
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
@@ -520,7 +564,10 @@ def main(argv=None):
                                        resources=resources, literature_access=args.literature_access,
                                        preference=args.preference,
                                        category_properties=args.category_properties,
-                                       qualify=args.qualify, qualification_seconds=args.qualification_seconds)
+                                       qualify=args.qualify, qualification_seconds=args.qualification_seconds,
+                                       tqft_reports=args.tqft_reports, spin_extension_root=args.spin_extension_root,
+                                       spin_selection=args.spin_selection, spin_seconds=args.spin_seconds,
+                                       spin_extension_properties=args.spin_extension_properties)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

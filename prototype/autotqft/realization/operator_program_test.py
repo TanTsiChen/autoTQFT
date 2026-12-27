@@ -177,6 +177,24 @@ class SessionTest(unittest.TestCase):
                 self.session.prepare({**params, 'interpretation_witness': str(outside)})
             self.assertEqual(prepare.call_count, 1)
 
+    def test_qualification_and_spin_selections_remain_inside_the_inventory(self):
+        selection = self.fixture/'selection.json'
+        selection.write_text('{"fermion":"f","embedding":{"f":"f"}}')
+        params = {'transition': 'lattice_task', 'category_root': str(self.fixture/'proposal'),
+                  'brief': 'first-open-lattice-proposal-task.md', 'qualify': True,
+                  'spin_extension_root': str(self.fixture/'proposal-input'), 'spin_selection': str(selection)}
+        with patch.object(OP, 'prepare_lattice_task') as prepare:
+            result = self.session.prepare(params)
+            self.assertEqual(result['ignored_inputs'], [])
+            self.assertTrue(prepare.call_args.kwargs['qualify'])
+            self.assertEqual(prepare.call_args.kwargs['spin_selection'], str(selection.resolve()))
+            for key in ('spin_selection', 'spin_extension_root', 'spin_extension_properties', 'category_properties'):
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    self.session.prepare({**params, key: str(self.root)})
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                self.session.prepare({**params, 'tqft_reports': [str(self.root/'tqft/0001.json')]})
+            self.assertEqual(prepare.call_count, 1)
+
     def test_prepares_through_existing_writers_and_dispatches_a_code_assembled_command(self):
         proposal = os.fspath(self.fixture / "proposal")
         prepared = self.session.prepare({"transition": "proposal_check", "proposal_run": proposal, "revision": "r0001"})

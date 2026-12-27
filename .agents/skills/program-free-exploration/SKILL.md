@@ -32,6 +32,15 @@ construction/reproduction tasks.
 confined worker backend and sends every emitted presentation through the same
 exact owners.
 
+When the task asks for physical consequences, use
+`autotqft_method_development_qualify_tqft` with the positive validation's
+`retained_root_reference` as `result_id`. Check the relevant branch, subject
+and unitarity. Read the predicted quantity with
+`autotqft_method_development_read_tqft` before drawing conclusions. Cite the
+report path and field. For a fermion in a bosonic theory, read
+`fermion_centralizers` to select a full subcategory for `stacking`.
+See `program-method-development` for the validation and spin selections.
+
 For a construction beyond a fixed menu, use `program-method-development`:
 declare the exact N/F or N/F/R profile and domain, propose a method, execute
 selected inputs, validate every candidate, and use the feedback to revise or

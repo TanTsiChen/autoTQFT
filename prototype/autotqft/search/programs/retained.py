@@ -12,14 +12,17 @@ inputs. The launch owner selects roots under the study's information boundary.
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import category as CATEGORY
 from autotqft.evidence import files as FILES, construction as CONSTRUCTION, category_record as RECORD
+from autotqft.evidence import reference as REFERENCE
 from autotqft.evidence.exact_json import loads_source_json
 from autotqft.identity import spine as FUSION
+from autotqft.realization.resource_read import JSON_SELECTION, text_page
 from autotqft.search.programs import AUTHORITY, parameters
 
 def _roots(worker):
@@ -152,6 +155,115 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
 
 def order_key(row):
     return row.get("identity_id") or "", row.get("result_id") or ""
+
+
+def read_qualification(run_root, entry, ordinal):
+    """Read the original derived bytes for a selected Worker occurrence."""
+    from autotqft.search.candidate import resolve_file
+
+    name = f"tqft/{ordinal:04d}.json"
+    if entry.get("ordinal") != ordinal or entry.get("path") != name:
+        raise ValueError("TQFT report ordinal or location changed")
+    raw = FILES.read_regular(Path(resolve_file(run_root, name)))
+    if entry.get("reference") != REFERENCE.build(name, "tqft-qualification@v1", raw):
+        raise ValueError("TQFT report bytes changed")
+    return raw
+
+
+_ID = {"type": "string", "minLength": 1}
+
+
+@parameters({"type": "object", "additionalProperties": False, "required": ["result_id"],
+             "properties": {
+                 "result_id": {**_ID, "description": "The retained_root_reference from a positive validation, or a result_id from list_retained."},
+                 "seconds": {"type": "number", "exclusiveMinimum": 0},
+                 "spin": {"type": "object", "additionalProperties": False,
+                          "description": "Only for a selected torus spin refinement with a second complete proof. Map every parent label to its extension label in the same fusion bases.",
+                          "required": ["extension_id", "fermion", "embedding"],
+                          "properties": {"extension_id": _ID, "fermion": _ID,
+                                         "embedding": {"type": "object", "additionalProperties": _ID}}}}})
+def qualify_tqft(params, worker, program):
+    """Derive exact bosonic, fermion-orbit or state-sum data from a retained proof; optional spin selects a modular extension."""
+    from autotqft.dshworker import WorkerRefused
+    from autotqft.evidence import tqft
+    from autotqft.search.execution import forward_progress
+    import jsonschema
+
+    if not jsonschema.Draft202012Validator(qualify_tqft.parameters).is_valid(params):
+        raise WorkerRefused("invalid_request", "Select a retained result_id and optionally a complete spin selection.")
+    seconds = params.get("seconds")
+    if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds)):
+        raise WorkerRefused("invalid_request", "Use a positive finite allowance or omit seconds.")
+    if worker.run_root is None:
+        raise WorkerRefused("invalid_request", "A run root is required to retain the qualification report.")
+    target, spin = params["result_id"], params.get("spin")
+    ids = {target} if spin is None else {target, spin["extension_id"]}
+    selected = {r["result_id"]: r["directory"] for r in retained_roots(worker, result_ids=ids)}
+    if set(selected) != ids:
+        raise WorkerRefused("invalid_request", "Select readable positive proofs from list_retained or this run.")
+
+    def progress(event):
+        forward_progress((json.dumps(event) + "\n").encode())
+
+    try:
+        if spin is None:
+            result = tqft.qualify(selected[target], seconds=seconds, progress=progress)
+        else:
+            result = tqft.qualify_spin(selected[target], selected[spin["extension_id"]],
+                                       fermion=spin["fermion"], embedding=spin["embedding"],
+                                       seconds=seconds, progress=progress)
+    except ValueError as error:
+        raise WorkerRefused("invalid_request", str(error)) from error
+    if (result["retained_result_reference"]["artifact_id"] != target or
+            spin is not None and result["extension_result_reference"]["artifact_id"] != spin["extension_id"]):
+        raise WorkerRefused("invalid_request", "The selected proof changed during qualification.")
+    records = worker.ledger.setdefault("tqft_reports", [])
+    ordinal = len(records) + 1
+    name = f"tqft/{ordinal:04d}.json"
+    raw = json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True).encode()
+    folder = worker.run_root / "tqft"
+    folder.mkdir(exist_ok=True)
+    if folder.is_symlink():
+        raise WorkerRefused("invalid_request", "The report directory must be local to this run.")
+    entry = {"ordinal": ordinal, "path": name, "result_id": target,
+             "reference": REFERENCE.build(name, "tqft-qualification@v1", raw),
+             "scope": result["scope"], "status": result["status"]}
+    if spin is not None:
+        entry["extension_id"] = spin["extension_id"]
+    FILES.write_bytes_new(worker.run_root / name, raw)
+    records.append(entry)
+    return {"authority": AUTHORITY, **entry, "index": tqft.report_index(result),
+            "usage": "Use read_tqft with this ordinal and a JSON path. Evaluated is not a positive branch. Check status and unitarity. Fermion orbits do not determine a spin-sector degeneracy."}
+
+
+@parameters({"type": "object", "additionalProperties": False, "required": ["ordinal", "json_path"],
+             "properties": {"ordinal": {"type": "integer", "minimum": 1},
+                            "offset": {"type": "integer", "minimum": 0},
+                            "characters": {"type": "integer", "minimum": 1},
+                            "json_path": {**JSON_SELECTION,
+                                          "description": "Object keys and zero-based array indices in the original report. Use the data_path from qualify_tqft."}}})
+def read_tqft(params, worker, program):
+    """Read an exact field, row or matrix as JSON text. Follow next_offset for additional pages."""
+    from autotqft.dshworker import WorkerRefused
+
+    ordinal, path = params.get("ordinal"), params.get("json_path")
+    reports = worker.ledger.get("tqft_reports", [])
+    if (set(params) - {"ordinal", "json_path", "offset", "characters"} or
+            any(type(params.get(key, minimum)) is not int or params.get(key, minimum) < minimum
+                for key, minimum in (("offset", 0), ("characters", 1))) or type(ordinal) is not int or
+            not 1 <= ordinal <= len(reports) or type(path) is not list):
+        raise WorkerRefused("invalid_request", "Select a report ordinal and a JSON path.")
+    entry = reports[ordinal - 1]
+    try:
+        raw = read_qualification(worker.run_root, entry, ordinal)
+    except (ValueError, OSError) as error:
+        raise WorkerRefused("invalid_request", "Original TQFT report is unavailable or changed.") from error
+    try:
+        page = text_page(raw, params, default_characters=8000, max_characters=8000)
+    except ValueError as error:
+        raise WorkerRefused("invalid_request", str(error)) from error
+    return {"authority": AUTHORITY, "ordinal": ordinal, "reference": entry["reference"],
+            **page}
 
 
 def public_view(row):

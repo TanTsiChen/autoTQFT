@@ -309,6 +309,103 @@ print(json.dumps({'successful': result.wasSuccessful(), 'run': result.testsRun,
                         'test_explicit_operation_and_original_proofs_stay_read_only']}, completed.stderr)
 
 
+class AgentQualificationTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix='autotqft-agent-qualification-')
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        roots = patch.dict(os.environ, AUTOTQFT_RETAINED_ROOTS='')
+        roots.start()
+        self.addCleanup(roots.stop)
+        self.theory = self.worker('theory', 'free-exploration')
+
+    def worker(self, name, program, **options):
+        worker = Worker(self.root/name, program, **options)
+        self.addCleanup(worker.close)
+        return worker
+
+    def retain(self, name, spec):
+        root = self.root/'theory'/'validations'/name
+        root.mkdir(parents=True)
+        outcome = check(spec)
+        self.assertEqual(outcome.outcome, 'PROVED')
+        RECORD.retain(outcome, root/RECORD.FILE)
+        return str(root)
+
+    def test_requires_an_authorized_positive_proof_and_explicit_spin_choice(self):
+        self.assertIn('qualify_tqft', str(self.theory.dispatch('hello', {})))
+        for request in ({'result_id': '../category'}, {'result_id': 'unknown', 'spin': {}},
+                        {'result_id': 'unselected', 'seconds': 0}):
+            with self.assertRaises(WorkerRefused):
+                self.theory.dispatch('method-development.qualify_tqft', request)
+        with self.assertRaises(WorkerRefused):
+            self.theory.dispatch('method-development.read_tqft', {'ordinal': 1, 'json_path': []})
+        self.assertFalse(self.theory.ledger.get('tqft_reports'))
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
+                         'native runtime not configured')
+    def test_nonpointed_and_selected_spin_from_theory_via_operator_to_lattice(self):
+        from autotqft.completion.quantum_group import generate_a1
+        extension = generate_a1(6)
+        other = self.retain('extension', extension)
+        call = self.theory.dispatch
+        parent, = call('method-development.list_retained', {})['retained']
+        source = parent['result_id']
+        modular = call('method-development.qualify_tqft', {'result_id': source})
+        boson = modular['index']['branches']['bosonic_modular']
+        self.assertEqual(boson['fermion_candidates'], ['6'])
+        choices = call('method-development.read_tqft', {'ordinal': modular['ordinal'],
+            'json_path': boson['data_path'] + ['fermion_centralizers']})
+        choice, = json.loads(choices['text'])
+        labels = choice['simple_labels']
+        self.assertEqual(labels, ['0', '2', '4', '6'])
+        child, = call('stacking.propose', {'slots': 1,
+            'subcategories': [{'parent_id': source, 'simple_labels': labels}]})['candidates']
+        proof = call('stacking.validate', {'candidate_record_id': child['candidate_record_id']})
+        self.assertTrue(proof['verification_proved'])
+        category = str(self.root/'theory'/proof['complete_verification_root'])
+        request = {'result_id': proof['retained_root_reference']}
+        general = call('method-development.qualify_tqft', request)
+        branch = general['index']['branches']['fermionic_anyon']
+        self.assertTrue(branch['unitary'])
+        self.assertEqual(branch['status'], 'PROVED')
+        self.assertEqual(branch['local_fermion'], '6')
+        path = branch['data_path'] + ['reduced', 'twist_squares']
+        read = {'ordinal': general['ordinal'], 'json_path': path}
+        twists = [{'rat': [1, 1]}, {'rat': [-1, 1]}]
+        self.assertEqual(json.loads(call('method-development.read_tqft', read)['text']), twists)
+        spin = {'extension_id': source, 'fermion': choice['fermion'], 'embedding': {x: x for x in labels}}
+        with self.assertRaises(WorkerRefused):
+            call('method-development.qualify_tqft', {**request, 'spin': {**spin, 'embedding': {'0': '0'}}})
+        selected = call('method-development.qualify_tqft', {**request, 'spin': spin})
+        dimensions = selected['index']['spin_torus']['sector_dimensions']
+        self.assertEqual(set(dimensions), {'00', '01', '10', '11'})
+        self.assertEqual(dimensions['11'], {'even': 1, 'odd': 1, 'total': 2})
+        self.theory.checkpoint()
+        paths = [str(self.root/'theory'/entry['path']) for entry in (general, selected)]
+        operator = self.worker('operator', 'operator', operator_roots=str(self.root))
+        prepare = {'transition': 'lattice_task', 'category_root': category,
+                   'brief': 'first-open-lattice-proposal-task.md', 'tqft_reports': paths}
+        with patch.object(tqft, 'qualify', side_effect=AssertionError('unexpected recomputation')), \
+                patch.object(tqft, 'qualify_spin', side_effect=AssertionError('unexpected recomputation')):
+            task = operator.dispatch('operator.prepare', prepare)['prepared']['task']
+            with self.assertRaises(WorkerRefused):
+                operator.dispatch('operator.prepare', {**prepare, 'category_root': other})
+        lattice = self.worker('proposal', 'lattice-proposal', lattice_task=task)
+        predictions = lattice.dispatch('lattice-proposal.describe', {})['tqft_predictions']
+        for name, report, original in zip(('qualification', 'spin'), (general, selected), paths):
+            key = 'inputs/'+name+'.json'
+            self.assertEqual(predictions[key], report['index'])
+            self.assertEqual(lattice.lattice_session.resources[key], Path(original).read_bytes())
+        page = lattice.dispatch('lattice-proposal.read', {'resource': 'inputs/qualification.json', 'json_path': path})
+        self.assertEqual(json.loads(page['text']), twists)
+        Path(paths[0]).write_bytes(Path(paths[0]).read_bytes()+b' ')
+        with self.assertRaises(WorkerRefused):
+            call('method-development.read_tqft', read)
+        with self.assertRaises(WorkerRefused):
+            operator.dispatch('operator.prepare', prepare)
+
+
 @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'),
                      'native runtime not configured')
 class QualificationReceivingTest(unittest.TestCase):
@@ -515,6 +612,8 @@ class QualificationReceivingTest(unittest.TestCase):
         comparison = Worker(root/'comparison', 'target-comparison', comparison_task=root/'cmp-input')
         self.addCleanup(comparison.close)
         session = comparison.comparison_session
+        predictions = comparison.dispatch('target-comparison.describe', {})['tqft_predictions']
+        self.assertEqual(predictions['inputs/qualification.json'], tqft.report_index(self.reports['bosonic']))
         run_ref = session.index['numerical']['runs'][0]
         run = json.loads(session.resources['inputs/'+session.index['numerical_resources'][run_ref['resource']]['name']])
         observation = 'inputs/'+session.index['numerical_resources'][run['prefixes']['resource']]['name']

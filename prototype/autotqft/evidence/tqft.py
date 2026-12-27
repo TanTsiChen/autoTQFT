@@ -3,6 +3,35 @@
 from autotqft.evidence import category, category_properties as PROPERTIES, exact_json as JSON
 
 
+def report_index(report):
+    """Small navigation view of a derived report. Keep each subject and decision separate."""
+    view = {key: report[key] for key in ("scope", "status", "reason") if key in report}
+    if report["scope"] == "selected_spin_torus":
+        data = report.get("data") or {}
+        sectors = data.get("sectors")
+        view["spin_torus"] = {
+            "data_path": ["data"], "fields": sorted(data),
+            "fermion": data.get("fermion"),
+            "mapping_class_actions_complete": data.get("mapping_class_actions_complete"),
+            "sector_dimensions": {key: sector["dimensions"] for key, sector in sectors.items()
+                                  if isinstance(sector, dict) and "dimensions" in sector}
+                                 if isinstance(sectors, dict) else {}}
+        return view
+    view["branches"] = {}
+    for name, branch in report["interpretations"].items():
+        data = branch.get("data") if isinstance(branch.get("data"), dict) else {}
+        row = {key: branch[key] for key in ("subject", "status", "unitary", "reason") if key in branch}
+        row.update(data_path=["interpretations", name, "data"], fields=sorted(data))
+        if name == "bosonic_modular" and isinstance(data.get("fermion_centralizers"), list):
+            row["fermion_candidates"] = [item["fermion"] for item in data["fermion_centralizers"]
+                                          if isinstance(item, dict) and "fermion" in item]
+        if name == "fermionic_anyon" and data:
+            row.update(local_fermion=data.get("local_fermion"), spin_TQFT=data.get("spin_TQFT"),
+                       reduced_fields=sorted(data["reduced"]) if isinstance(data.get("reduced"), dict) else [])
+        view["branches"][name] = row
+    return view
+
+
 def _metric(original, spec, properties):
     if properties is None:
         return None, None

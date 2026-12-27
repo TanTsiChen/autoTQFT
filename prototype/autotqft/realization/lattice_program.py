@@ -264,6 +264,7 @@ def describe(params, session):
     historical material on each resource page.
     """
     from autotqft.realization.lattice_task import read_research_feedback
+    from autotqft.realization.tqft_qualification import prediction_index
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     resources = list(session.resources.items())
     feedback = read_research_feedback(session.resources)
@@ -277,6 +278,7 @@ def describe(params, session):
     end = min(len(resources), offset + params.get("count", 25))
     return {
         "role": "lattice_proposer", "coordinate": "lattice",
+        "tqft_predictions": prediction_index(kinds, session.resources),
         "resources": [{"resource": key, "kind": kinds.get(key, "research_material" if key.startswith("research/") else "proposal_record"),
                        **binding(raw)} for key, raw in resources[offset:end]],
         "total_resources": len(resources), "offset": offset,

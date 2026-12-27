@@ -216,10 +216,12 @@ export default class AutotqftWorker extends Service {
       ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
       ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },
       ...process.env.AUTOTQFT_METHOD_ROOTS === undefined ? {} : { AUTOTQFT_METHOD_ROOTS: process.env.AUTOTQFT_METHOD_ROOTS },
-      // This launch-owned grant applies only to category method research. The
-      // generated process receives neither it nor these host configuration paths.
-      ...!['method-development', 'free-exploration'].includes(this.config.program) ? {} : Object.fromEntries(
-        ['AUTOTQFT_METHOD_EXECUTION', 'JULIA_BIN', 'JULIA_VERIFY_PROJECT', 'JULIA_DEPOT_PATH', 'JULIAUP_DEPOT_PATH']
+      // The operator can qualify a selected category while preparing a lattice task.
+      // It does not receive the grant to execute generated category methods.
+      ...!['method-development', 'free-exploration'].includes(this.config.program) || process.env.AUTOTQFT_METHOD_EXECUTION === undefined
+        ? {} : { AUTOTQFT_METHOD_EXECUTION: process.env.AUTOTQFT_METHOD_EXECUTION },
+      ...!['method-development', 'free-exploration', 'operator'].includes(this.config.program) ? {} : Object.fromEntries(
+        ['JULIA_BIN', 'JULIA_VERIFY_PROJECT', 'JULIA_DEPOT_PATH', 'JULIAUP_DEPOT_PATH']
           .filter(key => process.env[key] !== undefined).map(key => [key, process.env[key] as string])),
       // The selected route, model and effort are not secrets; the worker records them as a proposal's origin.
       ...Object.fromEntries(['AUTOTQFT_DSH_ROUTE', 'AUTOTQFT_DSH_MODEL', 'AUTOTQFT_DSH_EFFORT'].filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]])),

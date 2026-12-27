@@ -1560,9 +1560,12 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "list_retained", "propose_method", "revise_method", "run_method", "validate", "identify", "compare_matrix", "feedback",
+                             ["describe", "list_retained", "qualify_tqft", "read_tqft",
+                              "propose_method", "revise_method", "run_method", "validate", "identify", "compare_matrix", "feedback",
                               "conclude_method", "list_methods", "read_method", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
+            self.assertEqual(roles["qualify_tqft"], "validate")
+            self.assertEqual(roles["read_tqft"], "knowledge")
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")

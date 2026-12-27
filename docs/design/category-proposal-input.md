@@ -914,19 +914,20 @@ projection of genuinely higher-multiplicity data onto scalar coordinates.
 
 A duplicate category can still supply a valid known target. No first-positive
 or favorable-category selection is implicit. Outputs must be outside the
-source run; handoff and input preparation launch no verifier process, LLM or
-eigensolver. The same `lattice_task` API also accepts an explicit
+source run. Preparation does not replay category coherence or launch an LLM or
+eigensolver; requested qualification runs the deterministic mathematical backend.
+The same `lattice_task` API also accepts an explicit
 `interpretation_profile` for direct retained-root use; a supplied interpretation
 file and automatic profile cannot be selected together. See the
 [operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
 
-The existing automatic profiles require scalar N/F/R (including the lossless
-all-indices-one matrix view). The separate matrix producer above additionally
-requires a supplied bound witness; this is not automatic witness discovery.
-Fusion-only input cannot acquire braided/modular predictions through it.
-Explicit `allow_uninterpreted=True` permits construction research with that
-nonprediction retained; separately supplied interpretations must bind the same
-complete subject and state their own scientific scope. Matrix `category_data`
+The general `unitary-braided@v1` profile accepts complete scalar or matrix N/F/R
+and records its physical decision in the qualification result. The older matrix
+profile requires a supplied bound witness. Fusion-only input cannot acquire
+predictions for a given braiding through either entry.
+Explicit `allow_uninterpreted=True` permits construction research with a
+nonprediction retained. A supplied interpretation file remains a research note;
+it does not replace a computed prediction. Matrix `category_data`
 navigation preserves ordered fusion bases, all exact entries including zeros,
 and strict-unit Kronecker blocks; asking for R of N/F reports that no braiding
 was supplied. Operator inventory and target comparisons preserve this same

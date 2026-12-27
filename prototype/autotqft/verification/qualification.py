@@ -128,6 +128,10 @@ def physical_decision(report):
     if len(positive) != 1 or unitary["value"] is not True:
         return unavailable("unresolved", unitary["reason"])
     name, = positive
+    if name == "fermionic_anyon":
+        orbits = report["checks"]["fermion_orbits"]
+        if orbits["outcome"] != "PROVED":
+            return unavailable("unresolved", orbits["reason"])
     theory, basis = DIRECT_BRANCHES[name]
     data = branches[name]["data"]
     block, diagonal, _ = modular_block(data, basis)

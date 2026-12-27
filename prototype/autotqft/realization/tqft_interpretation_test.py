@@ -1072,9 +1072,19 @@ class GeneralInterpretationTest(unittest.TestCase):
                 data = {'labels': ['1','f'], 'unit': '1', 'reduced': {**block, 'twist_squares': [1]}}
             report = {'status': 'evaluated', 'scope': 'fixed_NF_and_given_braiding',
                       'unitarizable': {'value': True, 'reason': 'Positive metric policy control.'},
+                      'checks': {'fermion_orbits': {'outcome': 'PROVED'}},
                       'interpretations': {name: {'status': 'PROVED', 'data': data},
                                           other: {'status': 'DISPROVED'}}}
             self.assertEqual(qualification.physical_decision(report)['type'], subject)
+            if name == 'fermionic_anyon':
+                candidate = deepcopy(report)
+                candidate['checks']['fermion_orbits'] = {
+                    'outcome': 'UNRESOLVED', 'reason': 'Orbit calculation did not complete.'}
+                candidate['interpretations'][name]['data'].pop('reduced')
+                decision = qualification.physical_decision(candidate)
+                self.assertEqual(decision['status'], 'unresolved')
+                self.assertEqual(decision['reason'], candidate['checks']['fermion_orbits']['reason'])
+                self.assertEqual(candidate['interpretations'][name]['status'], 'PROVED')
             for metric, expected in ((None, 'unresolved'), (False, 'inapplicable')):
                 candidate = deepcopy(report)
                 candidate['unitarizable']['value'] = metric

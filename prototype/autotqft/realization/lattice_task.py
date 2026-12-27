@@ -556,7 +556,7 @@ def main(argv=None):
     parser.add_argument("--category-properties", help="Original optional property supplement for this category and selected structures.")
     add_tqft_arguments(parser)
     parser.add_argument("--brief", required=True)
-    parser.add_argument("--interpretation")
+    parser.add_argument("--interpretation", help="Research note; use --qualify or --tqft-report for computed predictions.")
     parser.add_argument("--interpretation-profile", help="Use unitary-braided@v1 for general bosonic or fermionic N/F/R.")
     parser.add_argument("--interpretation-witness", help="Presentation-bound exact Gram blocks. The supplied matrix profile also requires twists.")
     parser.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time; not a scientific rejection threshold.")

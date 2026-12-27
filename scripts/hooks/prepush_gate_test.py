@@ -245,6 +245,7 @@ def _check_explicit_suite_scope():
             return result, calls
 
         modules = ("autotqft.dshworker_test", "autotqft.search.programs.method_development_test")
+        agent_qualification = "autotqft.realization.tqft_qualification_test.AgentQualificationTest"
         def program_call(call):
             return any(arg == module or arg.startswith(module + ".") for arg in call for module in modules)
 
@@ -276,7 +277,7 @@ def _check_explicit_suite_scope():
         complete, = [call for call in expanded_calls if program_call(call)]
         assert all(module not in selected for module in modules)
         assert all(any(arg.startswith(module + ".") for arg in selected) for module in modules)
-        assert complete == ["-B", "-m", "unittest", "-v", *modules]
+        assert complete == ["-B", "-m", "unittest", "-v", *modules, agent_qualification]
         assert [c for c in domain_calls["--theory"] if not program_call(c)] == [
             c for c in expanded_calls if not program_call(c)]
         assert "COMPLETE WORKER/METHOD REGRESSIONS PASS" in expanded.stdout
@@ -312,6 +313,7 @@ def _check_explicit_suite_scope():
                               (("--fullchain",), "autotqft/realization/operator_program_test.py"),
                               (("--numerical",), "autotqft.realization.numerical_jobs_test.JobsTest.test_ed_source_files_reopened_before_first_and_repeated_collection"),
                               (("--theory-regressions",), modules[1]),
+                              (("--theory-regressions",), agent_qualification),
                               (("--common", "--theory-regressions"), modules[1])):
             result, calls = run(*args, fail=failing)
             assert result.returncode == 19 and failing in calls[-1]

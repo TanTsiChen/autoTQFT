@@ -14,7 +14,7 @@ import jsonschema
 
 from autotqft.backends import exact_algebraic
 from autotqft.realization.lattice_task import (
-    JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, binding, json_text, read_task, target_name, text_page)
+    JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, TARGET_KINDS, binding, json_text, read_task, target_name, text_page)
 from autotqft.realization.research_question import TARGET_FIELDS
 
 
@@ -1528,8 +1528,7 @@ def assessment_facts(params, session):
 def _target_indices(rows, tested, kinds):
     alternative_indices = {i for item in tested for i in item['comparison_indices']}
     return [i for i, row in enumerate(rows) if i not in alternative_indices or
-            any(kinds.get(key) in {'category', 'target', 'physical_interpretation', 'topological_qualification'}
-                for key in row['target_resources'])]
+            any(kinds.get(key) in TARGET_KINDS for key in row['target_resources'])]
 
 
 def discrimination_citations(record):

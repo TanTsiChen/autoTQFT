@@ -72,6 +72,28 @@ class OwnerInputTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'one scientific'):
             self.prepare('two-active-inputs', brief=self.brief, lattice_task=target)
 
+    def test_supplied_target_survives_program_reentry_without_a_category(self):
+        target = self.root / 'physical.json'
+        task = self.root / 'lattice'
+        raw = json.dumps({'target': 'Supplied spin theory', 'source': 'Independent prediction',
+            'physical_scope': {'type': 'fermionic_super_modular'},
+            'predictions': {'torus_ground_space': {'genus': 1, 'spin_convention': '00 is NS-NS',
+                'sectors': {'00': {'dimensions': {'even': 2}}}}}}).encode()
+        target.write_bytes(raw)
+        lattice_task.prepare_lattice_task(task, target=target, brief=self.brief)
+        owner = self.prepare(lattice_task=task)
+        target.unlink()
+        program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')
+        request = program.request('lattice-proposal', task, purpose='Original spin count.', owner_task=owner.root)
+        restored = program.owner_input(request['request'])
+        self.assertEqual(restored.target['target.json'][1].raw, raw)
+        self.assertEqual(set(restored.target), {'target.json'})
+        with self.assertRaisesRegex(ValueError, 'original target'):
+            restored.check_target({'target.json': ('target', raw.replace(b'"even"', b'"odd"'))})
+        for extra in ({'category.json': 'category'}, {'result.json': 'topological_qualification'}):
+            with self.assertRaises(ValueError):
+                lattice_task.selected_target({'target.json': 'target', **extra})
+
     def test_prompt_cannot_silently_adopt_a_program_as_continuing_search(self):
         selected = self.prepare()
         program = research_investment.Program.create(self.root/'control', owner='owner', purpose='Research.')

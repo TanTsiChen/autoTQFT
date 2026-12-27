@@ -29,7 +29,8 @@ KINDS = {"category", "target", "brief", "reference", "physical_interpretation", 
          "research_catalogue"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
 TASK_SETTINGS = {'research_policy', 'research_preference'}
-STANDING_CONTEXT = {'category', 'target', 'physical_interpretation', 'topological_qualification', 'research_catalogue'} | TASK_SETTINGS
+TARGET_KINDS = {'category', 'target', 'physical_interpretation', 'topological_qualification'}
+STANDING_CONTEXT = TARGET_KINDS | {'research_catalogue'} | TASK_SETTINGS
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -45,6 +46,18 @@ REFERENCES = {
 def target_name(inputs):
     """The proposal binds exactly one original subject, regardless of prediction source."""
     return 'category.json' if 'category.json' in inputs else 'target.json'
+
+
+def selected_target(kinds):
+    """Use the same subject rule for a prepared task and its retained owner input."""
+    originals = {name: kind for name, kind in kinds.items() if kind in {'category', 'target'}}
+    if originals == {'category.json': 'category'}:
+        return 'category.json'
+    if originals != {'target.json': 'target'}:
+        raise ValueError('Select exactly one original category or physical target.')
+    if 'category.json' in kinds or 'topological_qualification' in kinds.values():
+        raise ValueError('A supplied hypothesis cannot stand in for a verified category.')
+    return 'target.json'
 
 
 def supplied_target(raw):
@@ -244,13 +257,9 @@ def read_task(root, *, role="lattice_proposer"):
         if any(kinds.get(name) != kind for name, kind in required.items()):
             raise ValueError("A symbolic task requires its physical model, specification, subject and brief.")
     else:
-        targets = {name: kind for name, kind in kinds.items() if kind in {'category', 'target'}}
-        if (targets not in ({"category.json": "category"}, {"target.json": "target"})
-                or kinds.get("brief.md") != "brief"):
-            raise ValueError("One selected target and a research brief are required.")
-        if 'target.json' in targets:
-            if 'category.json' in kinds or 'topological_qualification' in kinds.values():
-                raise ValueError("A supplied hypothesis cannot stand in for a verified category.")
+        if kinds.get("brief.md") != "brief":
+            raise ValueError("A research brief is required.")
+        if selected_target(kinds) == 'target.json':
             supplied_target(files['target.json'])
     for name, kind in kinds.items():
         if kind == 'topological_qualification':
@@ -356,7 +365,7 @@ def comparison_materials(context):
     this target bundle.
     """
     names = {name for name, (kind, _) in context.items()
-             if kind in {'category', 'target', 'physical_interpretation', 'topological_qualification'}}
+             if kind in TARGET_KINDS}
     if 'construction-context.json' in context:
         names.add('construction-context.json')
         index = json.loads(materials.data(context['construction-context.json'][1]))

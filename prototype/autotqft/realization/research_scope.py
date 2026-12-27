@@ -9,12 +9,11 @@ import json
 from pathlib import Path
 
 from autotqft.lattice import catalogue, materials
-from autotqft.realization.lattice_task import json_text, read_task
+from autotqft.realization.lattice_task import TARGET_KINDS, json_text, read_task, selected_target
 
 
 MANIFEST = 'owner-input.json'
 SCHEMA = 'autotqft.owner-input.v1'
-TARGET_KINDS = {'category', 'target', 'physical_interpretation', 'topological_qualification'}
 OPERATING_GUIDANCE = '''Use the selected scientific task below as this owner's current objective.
 Distinguish grounds for investigating a hypothesis from evidence for claiming a
 realization. A physically motivated candidate and a feasible, informative test
@@ -217,8 +216,8 @@ def read(root, expected=None):
                 or not isinstance(ref['original_name'], str) or ref['original_name'] in target):
             raise ValueError('Invalid original target selection.')
         target[ref['original_name']] = (ref['kind'], _read(root, {k: ref[k] for k in ('name', 'sha256', 'byte_count')}))
-    if target and not any(kind == 'category' for kind, _ in target.values()):
-        raise ValueError('A prepared target retains its original category input.')
+    if target:
+        selected_target({name: kind for name, (kind, _) in target.items()})
     references = tuple(_read(root, ref) for ref in record['references'])
     handoffs = []
     for selection in record.get('handoffs', []):

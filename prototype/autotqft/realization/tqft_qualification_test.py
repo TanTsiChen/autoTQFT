@@ -693,11 +693,25 @@ class AgentQualificationTest(unittest.TestCase):
         self.assertEqual(torus['11']['dimensions'], {'total': 2})
         self.assertNotIn('spin_mapping_class', observables)
         preview = {'ordinal': general['ordinal'], 'view': 'numerical', 'json_path': []}
+        entropy = ['topological_entanglement_entropy', 'gamma_nats']
+        from autotqft.backends import exact_algebraic
+        with patch.object(exact_algebraic, 'decode', wraps=exact_algebraic.decode) as decode:
+            cold = call('method-development.read_tqft', {**preview, 'json_path': entropy})
+            self.assertEqual(decode.call_count, 1)
+            self.assertEqual(call('method-development.read_tqft', {**preview, 'json_path': entropy}), cold)
+            self.assertEqual(decode.call_count, 1)
         with patch.object(tqft, 'qualify', side_effect=AssertionError('unexpected requalification')):
             page = call('method-development.read_tqft', preview)
         self.assertEqual(page['source_reference'], general['reference'])
         self.assertNotIn('reference', page)
         values = json.loads(page['text'])
+        self.assertEqual(json.loads(cold['text']), values[entropy[0]][entropy[1]])
+        self.assertEqual(cold['source_reference'], general['reference'])
+        with patch.object(tqft, 'numerical_predictions', side_effect=AssertionError('full view already available')):
+            self.assertEqual(call('method-development.read_tqft', {**preview, 'json_path': entropy}), cold)
+            for field, expected in values.items():
+                reply = call('method-development.read_tqft', {**preview, 'json_path': [field]})
+                self.assertEqual(json.loads(reply['text']), expected)
         self.assertEqual(values['representatives'], ['0', '2'])
         self.assertEqual(values['fermion_pairs'], [['0','6'], ['2','4']])
         self.assertEqual(values['torus_ground_space']['sectors'], torus)

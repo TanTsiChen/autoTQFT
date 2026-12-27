@@ -49,11 +49,12 @@ def report_index(report):
     return view
 
 
-def numerical_predictions(report):
+def numerical_predictions(report, *, field=None):
     """Render the direct predictions of interpret() or qualify() for numerical use.
 
     The caller owns the original report. Rendering neither authenticates arbitrary
     input nor replaces the exact report in a lattice task.
+    Selecting one top-level field limits conversion and availability to that field.
     """
     import math
     from copy import deepcopy
@@ -65,7 +66,8 @@ def numerical_predictions(report):
     view = {"view": "numerical", "floating_point_certified": False}
     if report.get("scope") == "selected_spin_torus":
         return {**view, "status": "unsupported", "reason": "Use the exact view for a selected spin extension."}
-    direct = report if report.get("profile") == GENERAL_PROFILE else direct_observables(report)
+    direct = report if report.get("profile") == GENERAL_PROFILE else direct_observables(
+        report, include_twist_matrix=field in (None, "topological_T", "topological_T_squared"))
     if direct["status"] != "interpreted":
         return {**view, "status": direct["status"], "reason": direct["reason"]}
     scope, data = direct["physical_scope"], direct["derived_data"]
@@ -90,34 +92,44 @@ def numerical_predictions(report):
         return {"real": [[z.real for z in row] for row in rows],
                 "imaginary": [[z.imag for z in row] for row in rows]}
 
-    try:
-        twist_matrix = "topological_T_squared" if fermionic else "topological_T"
+    def entropy_prediction():
         entropy = data["topological_entanglement_entropy"]
         gamma = entropy["gamma_nats"]
         argument = decode(gamma["argument"])
         if gamma["log_base"] != "e" or argument.is_positive is not True:
             raise ValueError("Missing positive argument for the vacuum-disk entropy.")
+        return {**entropy, "gamma_nats": real(log(argument))}
+
+    try:
+        twist_matrix = "topological_T_squared" if fermionic else "topological_T"
         spins = "topological_spins_mod_half" if fermionic else "topological_spins_mod_1"
         charge = "chiral_central_charge_mod_half" if fermionic else "chiral_central_charge_mod_8"
-        result = {**view, "status": "available", "type": scope["type"], "basis": scope["basis"],
-                  "matrix_dimension": len(block["normalized_S"]), "vacuum_index": block["vacuum_index"],
-                  "normalized_S": matrix(block["normalized_S"]),
-                  twist_matrix: matrix(block[twist_matrix]),
-                  "quantum_dimensions": [real(decode(v)) for v in block["quantum_dimensions"]],
-                  "total_quantum_dimension": real(decode(block["total_quantum_dimension"])),
-                  "topological_entanglement_entropy": {**entropy, "gamma_nats": real(log(argument))}}
+        fields = {
+            "type": lambda: scope["type"],
+            "basis": lambda: scope["basis"],
+            "matrix_dimension": lambda: len(block["normalized_S"]),
+            "vacuum_index": lambda: block["vacuum_index"],
+            "normalized_S": lambda: matrix(block["normalized_S"]),
+            twist_matrix: lambda: matrix(block[twist_matrix]),
+            "quantum_dimensions": lambda: [real(decode(v)) for v in block["quantum_dimensions"]],
+            "total_quantum_dimension": lambda: real(decode(block["total_quantum_dimension"])),
+            "topological_entanglement_entropy": entropy_prediction,
+        }
         if block.get(spins) is not None:
-            result[spins] = [real(decode(v)) if v is not None else None for v in block[spins]]
+            fields[spins] = lambda: [real(decode(v)) if v is not None else None for v in block[spins]]
         if data.get(charge) is not None:
-            result[charge] = real(decode(data[charge]))
+            fields[charge] = lambda: real(decode(data[charge]))
         if fermionic:
-            result.update(representatives=list(block["representatives"]), fermion_pairs=deepcopy(data["fermion_pairs"]),
-                          local_fermion=data["local_fermion"], torus_ground_space=deepcopy(data["torus_ground_space"]),
-                          modular_spin_structure="00", spin_TQFT=data["spin_TQFT"])
+            fields.update(representatives=lambda: list(block["representatives"]),
+                          fermion_pairs=lambda: deepcopy(data["fermion_pairs"]),
+                          local_fermion=lambda: data["local_fermion"],
+                          torus_ground_space=lambda: deepcopy(data["torus_ground_space"]),
+                          modular_spin_structure=lambda: "00", spin_TQFT=lambda: data["spin_TQFT"])
         else:
-            result.update(labels=list(data["labels"]), T_convention=data["T_convention"],
-                          closed_surface_ground_space=deepcopy(data["closed_surface_ground_space"]))
-        return result
+            fields.update(labels=lambda: list(data["labels"]), T_convention=lambda: data["T_convention"],
+                          closed_surface_ground_space=lambda: deepcopy(data["closed_surface_ground_space"]))
+        return {**view, "status": "available",
+                **{name: render() for name, render in fields.items() if field is None or field == name}}
     except (ArithmeticError, KeyError, TypeError, ValueError,
             exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
         return {**view, "status": "unavailable",

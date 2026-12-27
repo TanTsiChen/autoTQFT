@@ -78,7 +78,7 @@ def physical_predictions(spec, subject, report):
     return result
 
 
-def direct_observables(report):
+def direct_observables(report, *, include_twist_matrix=True):
     """Select the same exact data for physical interpretation and numerical display."""
     decision = qualification.direct_interpretation(report)
     result = {"status": decision["status"], "reason": decision.get("reason"), "derived_data": None}
@@ -98,8 +98,9 @@ def direct_observables(report):
         scope["S"] = "Unitary S in the fermion-orbit basis. Full premodular S separately retained."
         scope["T_squared"] = "Squared twists on fermion orbits. No spin extension selected."
         scope["modular_spin_structure"] = "Antiperiodic along both cycles of the torus."
-    block[matrix] = [[value if i == j else {"rat": [0, 1]} for j in range(len(block[diagonal]))]
-                     for i, value in enumerate(block[diagonal])]
+    if include_twist_matrix:
+        block[matrix] = [[value if i == j else {"rat": [0, 1]} for j in range(len(block[diagonal]))]
+                         for i, value in enumerate(block[diagonal])]
     reject_floats(data)
     result.update(physical_scope=scope, derived_data=data)
     return result

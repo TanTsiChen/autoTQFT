@@ -249,6 +249,28 @@ def qualify_tqft(params, worker, program):
     return {"authority": AUTHORITY, **entry, "index": index, "usage": usage}
 
 
+def _numerical_view(worker, source, field):
+    """Render at most one requested observable after the caller verifies the original bytes."""
+    from autotqft.evidence import tqft
+
+    cached = getattr(worker, "_numerical_tqft_view", None)
+    views = cached[1] if cached is not None and cached[0] == source else {}
+    if field in views:
+        return views[field]
+    if None in views:
+        predictions = json.loads(views[None])
+    else:
+        predictions = tqft.numerical_predictions(json.loads(source), field=field)
+    if field is not None and field not in predictions:
+        raise ValueError("The requested numerical field is unavailable.")
+    value = predictions if field is None else predictions[field]
+    rendered = json.dumps(value, sort_keys=True, allow_nan=False).encode()
+    if predictions["status"] == "available":
+        views[field] = rendered
+        worker._numerical_tqft_view = (source, views)
+    return rendered
+
+
 @parameters({"type": "object", "additionalProperties": False, "required": ["ordinal", "json_path"],
              "properties": {"ordinal": {"type": "integer", "minimum": 1},
                             "view": {"type": "string", "enum": ["exact", "numerical"],
@@ -275,22 +297,20 @@ def read_tqft(params, worker, program):
     except (ValueError, OSError) as error:
         raise WorkerRefused("invalid_request", "Original TQFT report is unavailable or changed.") from error
     reference = {"reference": entry["reference"]}
+    selection = params
     try:
         if view == "numerical":
-            from autotqft.evidence import tqft
-            # Only the last successful rendering is reusable. The source
-            # bytes and their binding have just been checked for this read.
-            cached = getattr(worker, "_numerical_tqft_view", None)
-            if cached is not None and cached[0] == raw:
-                raw = cached[1]
-            else:
-                predictions = tqft.numerical_predictions(json.loads(raw))
-                rendered = json.dumps(predictions, sort_keys=True, allow_nan=False).encode()
-                if predictions["status"] == "available":
-                    worker._numerical_tqft_view = (raw, rendered)
-                raw = rendered
-            reference = {"view": view, "source_reference": entry["reference"]}
-        page = text_page(raw, params, default_characters=8000, max_characters=8000)
+            if path and not isinstance(path[0], str):
+                raise ValueError("A numerical prediction path starts with a field name.")
+            # Status and failure reason describe conversion of the full view.
+            field = path[0] if path and path[0] not in ("status", "reason") else None
+            raw = _numerical_view(worker, raw, field)
+            depth = 0 if field is None else 1
+            selection = {**params, "json_path": path[depth:]}
+            reference = {"view": view, "source_reference": entry["reference"], "binding_path": path[:depth]}
+        page = text_page(raw, selection, default_characters=8000, max_characters=8000)
+        if view == "numerical":
+            page["json_path"] = path
     except ValueError as error:
         raise WorkerRefused("invalid_request", str(error)) from error
     return {"authority": AUTHORITY, "ordinal": ordinal, **reference, **page}

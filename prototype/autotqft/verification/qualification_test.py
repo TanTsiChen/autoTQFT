@@ -151,6 +151,16 @@ class QualificationBoundaryTest(unittest.TestCase):
         self.assertEqual(MATH.direct_interpretation(report)["status"], "interpreted")
         preview = tqft.numerical_predictions(report)
         self.assertEqual(preview["status"], "available")
+        for field, expected in preview.items():
+            self.assertEqual(tqft.numerical_predictions(report, field=field)[field], expected)
+        data["normalized_S"][0][0] = {"rat": [7, 19]}
+        from autotqft.backends import exact_algebraic
+        with patch.object(exact_algebraic, "decode", wraps=exact_algebraic.decode) as decode:
+            entropy = tqft.numerical_predictions(report, field="topological_entanglement_entropy")
+            decode.assert_called_once_with(value)
+        self.assertEqual(entropy["topological_entanglement_entropy"]["gamma_nats"], 0.)
+        self.assertNotIn("normalized_S", entropy)
+        self.assertNotIn("topological_T", entropy)
         preview["labels"].clear()
         self.assertEqual(data["labels"], ["1"])
 

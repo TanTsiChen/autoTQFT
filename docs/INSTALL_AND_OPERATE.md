@@ -843,9 +843,12 @@ Follow `next_offset` for additional pages of exact JSON text.
 For double-precision predictions from the same report, pass
 `view="numerical"` and `json_path=[]`, or select a field in that view
 such as `["topological_entanglement_entropy","gamma_nats"]`.
+Selecting a numerical observable converts only that top-level field. A
+request for the root, status or failure reason renders the full view.
 The Worker verifies the retained report on every read and returns
-`source_reference` for the original. Further pages and fields reuse its
-last successful numerical view when the report bytes match.
+`source_reference` for the original. The numerical page digest and byte
+count refer to the rendered JSON at `binding_path`. Further pages reuse
+successful conversions while the original report bytes match.
 Python callers can pass the result
 of `interpret(root)` or `qualify(root)` to
 `autotqft.evidence.tqft.numerical_predictions(report)`.

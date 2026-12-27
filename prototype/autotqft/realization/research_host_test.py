@@ -751,13 +751,7 @@ class ResearchHostTest(unittest.TestCase):
             lattice_task.prepare_lattice_task(self.root/'task', category_root=self.category, brief=brief,
                 interpretation=lattice_task.json_text(self.old_interpretation).encode())
         self.author = Worker(self.root/'author', 'lattice-proposal', self.root/'task')
-        for name, text in [('model.json', (REPO/'harness/contracts/examples/lattice-v2/square-fermion.json').read_text()),
-                           ('source.md', 'The explicitly ordered interacting fermion Hamiltonian.\n'),
-                           ('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2}]}')]:
-            self.author.dispatch('lattice-proposal.write', {'name': name, 'text': text})
-        self.author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
-            'physical_conditions': 'conditions.json', 'assembly_notes': ['Physical filling is explicit.']})
-        self.author.checkpoint()
+        self.propose_fermion_model(self.author)
         self.candidate = study_handoff.reopen_proposal(self.author.run_root, 'r0001', self.category)
         self.check = self.root / 'check.json'
         self.check.write_text(lattice_task.json_text({
@@ -774,6 +768,16 @@ class ResearchHostTest(unittest.TestCase):
         self.runtime = {'read_paths': [], 'python': '/operator/python', 'runtime_paths': [],
                         'pool': str(self.root/'pool'), 'environment': {}}
         self.host = research_host.Host(self.runtime, launch=self.launch)
+
+    @staticmethod
+    def propose_fermion_model(author):
+        for name, text in [('model.json', (REPO/'harness/contracts/examples/lattice-v2/square-fermion.json').read_text()),
+                           ('source.md', 'The explicitly ordered interacting fermion Hamiltonian.\n'),
+                           ('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2}]}')]:
+            author.dispatch('lattice-proposal.write', {'name': name, 'text': text})
+        author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+            'physical_conditions': 'conditions.json', 'assembly_notes': ['Physical filling is explicit.']})
+        author.checkpoint()
 
     def launch(self, program, task, run, **options):
         role = 'lattice' if program == 'lattice-proposal' else run.name.split('-')[0]
@@ -2473,6 +2477,43 @@ os._exit(19)
         self.assertEqual(cold.owner_input.manifest.raw, owner.manifest.raw)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
         self.assertEqual((episode/'numerical-report.json').read_bytes(), original)
+
+    def test_supplied_target_reaches_comparison_and_feedback_after_host_restart(self):
+        from autotqft.realization import research_scope
+        target = self.root/'physical.json'
+        raw = json.dumps({'target': 'TARGET_CONTEXT spin theory', 'source': 'Independent hypothesis',
+            'physical_scope': {'type': 'fermionic_super_modular'},
+            'predictions': {'torus_ground_space': {'genus': 1, 'spin_convention': '00 is NS-NS',
+                'sectors': {'00': {'dimensions': {'even': 2}}}}}}).encode()
+        target.write_bytes(raw)
+        task = self.root/'physical-task'
+        lattice_task.prepare_lattice_task(task, target=target, brief=self.root/'brief.md')
+        owner = research_scope.prepare(self.root/'owner', lattice_task=task)
+        author = Worker(self.root/'physical-author', 'lattice-proposal', task)
+        self.addCleanup(author.close)
+        self.propose_fermion_model(author)
+        proposal = study_handoff.reopen_proposal(author.run_root, 'r0001', target)
+        self.host.owner_input = owner
+        episode = self.host.prepare(self.root/'episode', proposal, None, target)
+
+        def launch(program, task, run, **options):
+            if program == 'research-files':
+                paths = [Path(p) for p in json.loads(task.read_bytes())['read_paths']]
+                has_target = any(p.is_file() and p.read_bytes() == raw for p in paths)
+                self.assertEqual(has_target, run.name.startswith('comparison-'))
+                if run.name.startswith('numerical-'):
+                    for private in (target, owner.root, author.run_root):
+                        self.assertFalse(any(private.is_relative_to(p) for p in paths))
+            else:
+                _, files, _ = lattice_task.read_task(task)
+                self.assertEqual(files['target.json'], raw)
+                self.assertNotIn('category.json', files)
+            return self.launch(program, task, run, **options)
+
+        cold = research_host.Host(self.runtime, launch=launch)
+        cold.owner_input = research_scope.read(owner.root, expected=owner.reference)
+        self.assertEqual(cold.episode(episode)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
     def test_conflicting_bound_owner_target_is_rejected_before_numerical_launch(self):
         from autotqft.realization import research_investment, research_scope

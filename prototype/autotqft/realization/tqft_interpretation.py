@@ -100,12 +100,3 @@ def _bind_interpretation(category, result):
         "complete_presentation_reference": category["construction_context"]["subject"],
         "category_verification": "Reopened by the public evidence owner; this consumer does not replace verification.",
     }
-
-
-def interpret_task_qualification(category, report):
-    """Project the general interpretation from the qualification just computed for this task."""
-    subject = category["construction_context"]["subject"]
-    if (report["retained_result_reference"] != category["retained_result_reference"] or
-            report["complete_presentation_reference"] != subject):
-        raise ValueError("Qualification and interpretation require the same retained presentation.")
-    return _bind_interpretation(category, MATH.physical_predictions(category["complete_presentation"], subject, report))

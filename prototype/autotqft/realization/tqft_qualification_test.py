@@ -133,7 +133,7 @@ class SuppliedInterpretationCompatibilityTest(unittest.TestCase):
                 for name in ('qualification.json', 'interpretation.json'):
                     report = json.loads(files[name])
                     self.assertEqual(report['status'], 'unresolved')
-                    self.assertEqual(report['reason'], 'expired')
+                    self.assertIn('timed out', report['reason'])
                 self.assertNotIn('supplied_gram', json.loads(files['qualification.json']))
 
     def test_public_supplied_scope_metadata_remains_an_ordinary_interpretation(self):
@@ -505,16 +505,48 @@ class AgentQualificationTest(unittest.TestCase):
         roots = {r['rank']: r['result_id'] for r in call('method-development.list_retained', {})['retained']}
         request = {'result_id': roots[2]}
         spin = {'extension_id': roots[4], 'embedding': {'0':'0', 'e12':'e12'}, 'fermion':'e12'}
+        decode = json.loads
+        decoded = []
+        def observe(raw, *args, **kwargs):
+            value = decode(raw, *args, **kwargs)
+            if isinstance(value, dict) and value.get("schema") == "spec@v3":
+                decoded.append(len(value["labels"]))
+            return value
         with patch.object(qualification.julia_process, 'configured_julia_command', side_effect=TimeoutError('expired')):
             for params, count in ((request, 1), ({**request, 'spin': spin}, 2)):
-                with self.subTest(count=count), patch.object(category, 'read', wraps=category.read) as reader:
+                decoded.clear()
+                with self.subTest(count=count), patch.object(category, 'read', wraps=category.read) as reader, \
+                        patch.object(json, 'loads', side_effect=observe):
                     reply = call('method-development.qualify_tqft', params)
                     self.assertEqual(reply['status'], 'unresolved')
                     self.assertEqual(reader.call_count, count)
+                    self.assertEqual(sorted(decoded), [2] if count == 1 else [2, 4])
                     if count == 2:
                         self.assertEqual(reply['index']['spin_torus']['fermion'], 'e12')
             with self.assertRaises(WorkerRefused):
                 call('method-development.qualify_tqft', {'result_id': 'wrong-proof-id'})
+
+    def test_native_diagnostics_are_local_to_the_worker(self):
+        from autotqft.verification import qualification
+        from autotqft.verification.properties_test import identity_gram
+        self.retain('semion', semion())
+        call = self.theory.dispatch
+        source, = call('method-development.list_retained', {})['retained']
+        gram = identity_gram(semion())
+        gram['x|x|1'][0][0] = {'rat': [1, 0]}
+        diagnostic = b'ERROR: LoadError: exact rational denominator must be positive\nStacktrace:\n [1] @ /private/example/run.jl:77'
+        with patch.object(qualification.julia_process, 'configured_julia_command', return_value=['unused']), \
+                patch.object(qualification.julia_process, 'capture_process',
+                             return_value=subprocess.CompletedProcess(['unused'], 1, b'', diagnostic)):
+            response = call('method-development.qualify_tqft', {'result_id': source['result_id'], 'gram': gram})
+        saved = json.loads((self.theory.run_root/response['path']).read_bytes())
+        self.assertEqual(saved['status'], 'unresolved')
+        self.assertEqual(saved['supplied_gram'], gram)
+        for report in (saved, response['index']):
+            self.assertIn('returncode=1', report['reason'])
+            self.assertIn('denominator', report['reason'])
+            self.assertNotIn('Stacktrace', json.dumps(report))
+            self.assertNotIn('/private/', json.dumps(report))
 
     def test_spin_task_retains_distinct_requests_even_when_the_extension_times_out(self):
         from autotqft.completion.subcategory import restrict_spec
@@ -1798,7 +1830,7 @@ class QualificationReceivingTest(unittest.TestCase):
         report = json.loads(files['qualification.json'])
         self.assertEqual(report['status'], 'unresolved')
         self.assertEqual(report['interpretations'], {})
-        self.assertIn('injected unavailable runtime', report['reason'])
+        self.assertIn('OSError', report['reason'])
         for branch in [None, 'bosonic_modular']:
             result = finite_quantity_comparison('closed_surface_dimension', report, {}, {},
                                                  qualification_branch=branch)

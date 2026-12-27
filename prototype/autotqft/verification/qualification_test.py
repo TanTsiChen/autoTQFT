@@ -36,6 +36,33 @@ class QualificationBoundaryTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             MATH.qualify(c2(), braided="NFR")
 
+    def test_mathematical_entry_checks_the_original_spec_before_staging(self):
+        import jsonschema
+        with patch.object(MATH.julia_process, "staged_julia_inputs",
+                          side_effect=AssertionError("invalid presentation reached Julia")):
+            with self.assertRaises(jsonschema.ValidationError):
+                MATH.qualify({**c2(), "F": {}}, braided=True)
+            spec = c2()
+            next(iter(spec["R"].values()))["rat"][0] = 1.0
+            with self.assertRaises((ValueError, jsonschema.ValidationError)):
+                MATH.qualify(spec, braided=True)
+
+    def test_launch_and_output_failures_do_not_publish_machine_details(self):
+        for failure in (OSError("local host /private/example"), RuntimeError("stack /private/example"),
+                        subprocess.TimeoutExpired(["/private/example/julia"], 3)):
+            with self.subTest(failure=failure), patch.object(MATH.julia_process,
+                    "configured_julia_command", side_effect=failure):
+                report = MATH.qualify(c2(), braided=True)
+                self.assertEqual(report['status'], 'unresolved')
+                self.assertNotIn('/private/', json.dumps(report))
+        for line in (b'ERROR: LoadError: /private/example', b'Stacktrace:\n [1] @ /private/example'):
+            with patch.object(MATH.julia_process, 'configured_julia_command', return_value=['unused']), \
+                    patch.object(MATH.julia_process, 'capture_process',
+                        return_value=subprocess.CompletedProcess(['unused'], -9, b'', line)):
+                report = MATH.qualify(c2(), braided=True)
+                self.assertIn('returncode=-9', report['reason'])
+                self.assertNotIn('/private/', json.dumps(report))
+
     def test_metric_reuse_requires_a_positive_predicate_not_a_summary(self):
         for metric in (True, {}, {"unitarizable": True}, {"outcome": "PROVED"},
                        {"outcome": "DISPROVED", "data": {"compatible_unitarity": True}}):

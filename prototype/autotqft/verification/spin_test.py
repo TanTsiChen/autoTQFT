@@ -79,7 +79,7 @@ class SpinEmbeddingTest(unittest.TestCase):
             for label in ("1", "2", "3"):
                 result = MATH.qualify_spin(self.extension,fermion=label,parent_labels=["0","2"])
                 self.assertEqual(result,{"status":"unresolved","scope":"selected_spin_torus",
-                    "reason":"expired","data":None,"requested_fermion":label})
+                    "reason":"Julia qualification timed out.","data":None,"requested_fermion":label})
                 index = tqft.report_index(result)["spin_torus"]
                 self.assertEqual(index["fermion"], label)
                 self.assertNotIn("observables", index)

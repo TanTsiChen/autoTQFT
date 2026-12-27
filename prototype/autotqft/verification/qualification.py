@@ -6,6 +6,7 @@ that original proof. It does not decide all braidings on an NF or a microscopic
 realization. Each conclusion names its subject and its remaining uncertainty.
 """
 
+import logging
 import math
 from pathlib import Path
 import subprocess
@@ -191,14 +192,39 @@ def qualify_spin(extension, *, fermion, parent_labels, metric_check=None, gram=N
                     spin_selection={"fermion":fermion,"parent_labels":parent_labels})
 
 
+def _native_failure(completed):
+    """Keep machine diagnostics local. Only known mathematical messages can travel."""
+    logging.getLogger(__name__).debug("Julia qualification stderr: %r", completed.stderr)
+    status = julia_process.process_failure_detail(completed.returncode)
+    # Keep complete, static input diagnostics. Arbitrary Julia exception text
+    # may contain the staged input path, the command or a backtrace.
+    diagnostics = (
+        "exact rational denominator must be positive",
+        "exact rational value must be reduced",
+        "rational numerator and denominator must be integers (not booleans)",
+        "algebraic root index must be an integer (not a boolean)",
+        "selected object does not have fermionic twist and dimension",
+        "supplied parent is not the full fermion centralizer",
+        "extension is not minimal",
+    )
+    for line in (completed.stderr or b"").splitlines():
+        if line.startswith(b"ERROR: "):
+            message = line.removeprefix(b"ERROR: ").removeprefix(b"LoadError: ").decode("utf-8", "replace")
+            if message in diagnostics:
+                return f"Julia qualification failed ({status}). {message[0].upper() + message[1:]}."
+            break
+    return f"Julia qualification failed ({status})."
+
+
 def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selection=None):
     if type(braided) is not bool:
         raise TypeError("qualification requires an explicit complete NF/NFR scope")
     if seconds is not None and (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("qualification seconds must be positive and finite or omitted")
-    raw = JSON.source_bytes(spec)
-    CONTRACT.validate_complete_spec_v3(JSON.loads_source_json(raw), braided=braided)
-    inputs = {"spec.json": raw}
+    # Validate the presentation in memory. The exact encoder rejects float
+    # literals and non-string keys without building a second decoded F/R table.
+    CONTRACT.validate_complete_spec_v3(spec, braided=braided)
+    inputs = {"spec.json": JSON.canonical_bytes(spec)}
     options = {}
     if gram is not None:
         if metric_check is not None or type(gram) is not dict:
@@ -253,8 +279,7 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
             completed = julia_process.capture_process(command, repo=repo, environment=environment,
                 deadline=deadline, observe_stderr_line=observe, new_session=False)
         if completed.returncode:
-            return unresolved(julia_process.process_failure_detail(completed.returncode,
-                completed.stderr[-4096:]))
+            return unresolved(_native_failure(completed))
         result = JSON.loads_source_json(completed.stdout)
         if type(result) is not dict or result.get("scope") != scope:
             raise ValueError("unusable qualification result")
@@ -268,5 +293,9 @@ def _qualify(spec, *, braided, metric_check, gram, seconds, progress, spin_selec
                 set(result.get("interpretations", {})) != {"state_sum", "bosonic_modular", "fermionic_anyon"}):
             raise ValueError("unusable qualification result")
         return {**result, **proposal}
-    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired) as error:
-        return unresolved(str(error))
+    except (TimeoutError, subprocess.TimeoutExpired):
+        logging.getLogger(__name__).debug("Julia qualification timeout", exc_info=True)
+        return unresolved("Julia qualification timed out.")
+    except (OSError, ValueError, RuntimeError) as error:
+        logging.getLogger(__name__).debug("Julia qualification failure", exc_info=True)
+        return unresolved(f"Julia qualification did not complete ({type(error).__name__}).")

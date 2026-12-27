@@ -810,6 +810,10 @@ repeated. Exact extra-structure progress goes to stderr; stdout is escaped JSON.
 Exit 0 means the operation was evaluated, not that every interpretation is proved;
 inspect the separately scoped `PROVED`/`DISPROVED`/`UNRESOLVED` branches. Exit 2 is
 an operational nonresult. No new retained proof or category DB is written.
+On a Julia process failure, the transferable report retains the observed exit
+status and any recognized mathematical diagnostic. The Python qualification
+logger emits the full process diagnostics only at debug level. Keep debug
+logs local.
 
 If the same category already has a checked Gram supplement, pass its original
 `PropertyRecord` as `properties`, or use `--properties <original-property-file>`.

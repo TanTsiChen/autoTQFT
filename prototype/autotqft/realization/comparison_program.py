@@ -49,6 +49,8 @@ FERMION_ORBIT_CORRESPONDENCE = {
 SPIN_SURFACE = {'type': 'object', 'properties': {
     'sector': {'type': 'string', 'enum': ['00', '01', '10', '11']},
     'parity': {'type': 'string', 'enum': ['even', 'odd', 'total']},
+    'even_product_eigenvalue': {'type': 'integer', 'enum': [-1, 1],
+        'description': 'For a single conserved product grading, declare which eigenvalue represents even fermion parity.'},
     'physical_interpretation': TEXT},
     'required': ['sector', 'parity', 'physical_interpretation'], 'additionalProperties': False}
 SPIN_MAP_CORRESPONDENCE = {'type': 'object', 'properties': {
@@ -230,15 +232,43 @@ def prefix_comparison_view(observation, numerical_summary):
 def full_space_spectral_scope(observation):
     """Separate a union's physical denominator from its per-prefix coverage."""
     if 'sector' not in observation:
-        return True
+        return (observation.get('prefix_basis') not in {'complete_selected_sector', 'compared_sector_union'}
+                and observation.get('coverage_scope') != 'explicit_selected_sector')
     sector = observation['sector']
     dimension = sector.get('physical_full_dimension')
     return (observation.get('prefix_basis') == 'compared_sector_union' and
             type(dimension) is int and dimension > 0 and
-            sector.get('scoped_dimension') == dimension)
+            sector.get('scoped_dimension') == dimension and
+            sector.get('parity', 'total') == 'total')
 
 
-def spectral_hypothesis(q, observation, *, geometry_supported):
+def _spectral_scope_issue(observation, parity, even_product_eigenvalue):
+    """Match the whole measured space to the declared physical question."""
+    if parity == 'total':
+        return None if full_space_spectral_scope(observation) else 'global_sector_ordering_unavailable'
+    sector = observation.get('sector', {})
+    if not sector or full_space_spectral_scope(observation):
+        return 'parity_unresolved'
+    observed = sector.get('parity')
+    selection = sector.get('selection')
+    if selection is not None:
+        # A product symmetry is not automatically fermion parity. Additional
+        # fixed charges or momenta restrict even a correctly identified parity.
+        charges, label = selection.get('charges', []), selection.get('label', [])
+        if (selection.get('translation') is not None or len(charges) != 1 or
+                charges[0].get('kind') != 'product' or len(label) != 1 or label[0] not in (-1, 1)):
+            return 'parity_unresolved'
+        if even_product_eigenvalue is not None:
+            assigned = 'even' if label[0] == even_product_eigenvalue else 'odd'
+            if observed is not None and observed != assigned:
+                return 'parity_mismatch'
+            observed = assigned
+    if observed not in ('even', 'odd'):
+        return 'parity_unresolved'
+    return None if observed == parity else 'parity_mismatch'
+
+
+def spectral_hypothesis(q, observation, *, geometry_supported, parity='total', even_product_eigenvalue=None):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
     A target supplies a question, not ordered-index coverage or a ground-space
@@ -251,9 +281,9 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
     gap = row.get("gap_assessment", {})
     interval = gap.get("gap_interval_estimate")
     ordered = gap.get("spectral_prefix_supported") is True
-    global_space = full_space_spectral_scope(observation)
+    scope_issue = _spectral_scope_issue(observation, parity, even_product_eigenvalue)
     status = ("geometry_unsupported" if not geometry_supported else
-              "global_sector_ordering_unavailable" if not global_space else
+              scope_issue if scope_issue else
               "prefix_not_returned" if not rows or row.get('evidence') == 'insufficient_returned_levels' else
               "ordered_spectrum_unresolved" if not ordered else
               "exterior_gap_unavailable" if interval is None else
@@ -573,8 +603,12 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
         if v is not None and (type(v) is not int or not 0 <= v < q):
             raise ValueError('A retained vacuum candidate is outside its measured frame.')
         matched = order is not None and v == target_vacuum_column
-        row['status'] = ('correspondence_unresolved' if order is None else
+        row['status'] = ('observation_unavailable' if branch.get('status') not in
+                         {'computed_conditional', 'finite_overlap_estimate'} else
+                         'correspondence_unresolved' if order is None else
                          'vacuum_correspondence_conflict' if not matched else 'compared_conditionally')
+        if row['status'] == 'observation_unavailable':
+            row['reason'] = 'The numerical producer retained this decomposition as diagnostic-only.'
         oriented_s = None
         if matched and 's_direction' in correspondence:
             oriented_s = expected_s if correspondence['s_direction'] == 'forward' else expected_s.conj().T
@@ -604,7 +638,8 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
             total_quantum_dimension=difference(matrix_from_record(ratios['total_quantum_dimension']),
                 np.asarray([[expected_total]], dtype=np.complex128) if matched else None))
     return {**result, 'status': 'compared' if any(row['status'] == 'compared_conditionally' for row in rows)
-            else 'unresolved', 'branches': rows,
+            else 'unresolved' if any(row['source_status'] in {'computed_conditional', 'finite_overlap_estimate'}
+                                     for row in rows) else 'observation_unavailable', 'branches': rows,
             'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}
 
 
@@ -871,12 +906,16 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          if observation.get("candidate_q") is not None else None),
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
-        return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],
+        hypothesis = spectral_hypothesis(examples[0], observation, geometry_supported=geometry,
+            parity=spin_surface['parity'] if spin_surface else 'total',
+            even_product_eigenvalue=spin_surface.get('even_product_eigenvalue') if spin_surface else None)
+        return {**result, "status": ("compared" if hypothesis['status'] == 'finite_spectral_estimates_available'
+                                     else 'observation_unavailable'), "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
                 "geometry_supported": geometry, "global_sector_ordering_available": full_space_spectral_scope(observation),
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
-                "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
-                "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
+                "hypothesis_analysis": hypothesis,
+                "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison is unsupported; a selected sector does not establish global ordering or a physical parity assignment."}
     if quantity != "tee_gamma":
         raise ValueError("Unknown finite quantity comparison.")
     if spin_surface is not None:
@@ -1102,9 +1141,12 @@ def compare_quantity(params, session):
             dependencies[key + ":model"] = model_ref
             dependencies.update({key + ":" + k: source[k]
                                  for k in ("arrays", "summary", "prefixes", "sector_analysis") if k in source})
-        result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
+        result = {"quantity": params["quantity"],
+            "status": ('compared' if any(point['prediction_status'] == 'compared' for point in points)
+                       else view['status']), "hypothesis_series": points,
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
             "prediction_assumptions": view.get("prediction_assumptions"),
+            **{k: view[k] for k in ('spin_surface', 'spin_convention', 'parity_correspondence') if k in view},
             "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
             "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."}
     elif sources and (len(sources) == 1 or params['quantity'] != 'closed_surface_dimension'):
@@ -1300,6 +1342,7 @@ def assessment_facts(params, session):
         if value['quantity'] == 'modular_data':
             return {(row['vacuum_column'], name): row[name]['predicted']
                     for row in value.get('branches', []) if row['status'] == 'compared_conditionally'
+                    and row.get('source_status') in {'computed_conditional', 'finite_overlap_estimate'}
                     for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension')
                     if name in row and row[name]['predicted'] is not None}
         if value['quantity'] == 'fermion_orbit_data':
@@ -1308,7 +1351,11 @@ def assessment_facts(params, session):
         if value['status'] not in {'compared', 'compared_conditionally'}:
             return {}
         if value['quantity'] == 'closed_surface_dimension':
-            return {(): value['predicted_dimension']}
+            if 'hypothesis_series' in value:
+                return {(point['plan'],): value['predicted_dimension'] for point in value['hypothesis_series']
+                        if (point.get('hypothesis_analysis') or {}).get('status') == 'finite_spectral_estimates_available'}
+            return ({(): value['predicted_dimension']} if
+                    value.get('hypothesis_analysis', {}).get('status') == 'finite_spectral_estimates_available' else {})
         if value['quantity'] == 'tee_gamma':
             return {(): value['predicted_gamma_nats']}
         period, predicted = value['comparison_period'], value['predicted']
@@ -1369,7 +1416,10 @@ def assessment_facts(params, session):
         if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
                 not any(rows[int(i)]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
             raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
-        focal = cited_predictions(evidence_for(hypothesis))
+        focal_evidence = evidence_for(hypothesis)
+        focal = cited_predictions(focal_evidence)
+        if focal_evidence and focal_evidence <= quantities.keys() and not any(focal):
+            raise ValueError('Equal measured coarse predictions or unavailable comparisons do not distinguish the supplied alternatives.')
 
         def covered_by_target(record):
             # Project onto the alternative's actual measured coordinates.

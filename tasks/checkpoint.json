@@ -396,7 +396,7 @@
       "ending_condition": "The reproduced status losses are repaired through direct comparison, public receiving, assessment and cold feedback; valid finite estimates are preserved and affected checks pass.",
       "baseline": "86193a3a421e22ea33d8e792b3f38f557b606df0",
       "evidence": "docs/reports/fullchain-c1-finite-comparison-2026-12-27.md",
-      "disposition": "Baseline reproduced; bounded design prepared before implementation. Independent final-head review and actual-agent behavioral qualification remain separate."
+      "disposition": "Implemented in PR #757. Baseline failures corrected; finite estimates preserved; affected public receiving/assessment/cold-feedback controls and common/full-chain gate pass. Independent implementation review, theory semantic co-review and actual-agent qualification remain separate."
     }
   }
 }

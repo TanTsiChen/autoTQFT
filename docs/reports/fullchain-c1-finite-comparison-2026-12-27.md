@@ -34,7 +34,7 @@ availability from the supplied label correspondence. Size-series publication
 also copies the last point's status. Assessment then consumes those statuses
 as if they identified available observations.
 
-## Planned repair and boundary
+## Implemented repair and boundary
 
 1. Use the existing requested-prefix analysis to report whether the selected
    finite comparison is available. Preserve predicted counts, all returned
@@ -67,7 +67,7 @@ Independent target intake (B), broader assessment design (C2), new numerical
 extractions (D) and historical investment filtering are outside this repair.
 Other #724 findings require separate reproduction before joining this scope.
 
-## Validation plan
+## Validation coverage
 
 - Reproduce the failing baseline and retain valid finite controls.
 - Test missing prefixes, unestablished ordering, incomplete parity coverage,
@@ -80,11 +80,40 @@ Other #724 findings require separate reproduction before joining this scope.
   order. Test that failed quantity-only comparisons cannot distinguish two
   hypotheses, while useful finite observations remain accessible.
 - Run affected comparison/handoff tests and the common/full-chain gate.
-  Obtain independent review of the final implementation. Scripted interface
+  Independent review of the final implementation is still required. Scripted interface
   controls do not establish improved autonomous research judgment; that
   remains the separate actual-agent qualification in #754.
 
 ## Delivery status
 
-Baseline diagnosis and the bounded design are complete. Implementation and
-the affected-path validation above are pending at this design checkpoint.
+The bounded implementation is in [PR #757](https://github.com/TanTsiChen/autoTQFT/pull/757).
+The initial design was committed separately before implementation. Repeating
+the baseline controls changes the empty-prefix, restricted-total and leaking
+projection comparisons to `observation_unavailable`. The complete spectrum and
+invariant nonorthogonal frame remain `compared`. Original leakage values and
+matrices are unchanged.
+
+The affected checks cover actual small ED, public Worker comparison and
+assessment, original receiving and cold proposer feedback. In the product
+grading control, the two separate sectors have exterior gaps 10 and 3; the
+merged spectrum has gap 3 above its two lowest levels. A single-parity request
+does not receive that merged gap. The physical parity identification is an
+explicit test correspondence; it does not certify a microscopic spin TQFT.
+The failed-projection control selects a two-column frame from a four-state
+ED solve and applies a unitary that maps part of the frame outside its span.
+Its diagnostic modular decomposition survives receiving without supporting a
+twist-based exclusion.
+Valid ED modular receiving and nonorthogonal algebra controls also pass.
+
+The common/full-chain gate passes, including 232 unittest executions and its
+structural, documentation, lifecycle and privacy checks. The final affected
+suite has 92 tests: 90 pass and two optional TeNPy controls are skipped because
+that dependency is absent. Gate and focused counts
+overlap and are not independent scientific evidence. Tests use finite algebra
+and transport controls, not a new lattice phase or autonomous researcher.
+
+Independent implementation review and theory semantic co-review remain open.
+This first C1 delivery does not close #648 or the actual-agent qualification in
+#754. Other former #724 findings (#726, #738 and #740) still require separate
+current-main triage. The numerical producers, their thresholds and theory
+algorithms are unchanged; active research has not been restarted or modified.

@@ -60,6 +60,10 @@ No raw-state estimator runs here. Supported predictions retain their exact
 integer, rational or algebraic encodings before binary64 comparison. Unresolved
 two-cut overlaps and uninterpreted physical actions are not silently promoted
 to S. Dimensions derived from S share that measurement's limitations.
+Failed subspace projections retain their matrices and discrepancies as
+diagnostics; they are not available modular observations. Conditional
+candidates and finite-overlap estimates remain usable with their original
+limitations, without an added orthogonality or discrepancy cutoff.
 
 An original `topological_qualification` can also supply the prediction. Select
 its `qualification_branch` explicitly. The proved **unitary bosonic** branch
@@ -94,6 +98,17 @@ maps or dimensions. For `closed_surface_dimension`, `spin_surface` supplies the
 spin sector and even/odd/total parity correspondence. Orbit rank supplies none
 of these dimensions. Surface dimensions are conditional topological state-space
 dimensions, not exact finite-lattice degeneracy.
+Compare a total count only to a globally ordered spectrum, and a parity count
+to that whole parity space. For one conserved product grading, the optional
+`spin_surface.even_product_eigenvalue` (`1` or `-1`) declares which eigenvalue
+represents even parity; justify it in `physical_interpretation`. A product
+symmetry alone does not establish fermion parity. Additional fixed charges or
+momentum sectors, or a merged spectrum without parity resolution, do not supply
+the requested parity observation. Missing ordered prefixes or exterior levels
+return `observation_unavailable`, retaining the prediction and unavailable
+reason. Small gaps or intervals containing zero remain finite estimates.
+Size series retain applicability at each point; aggregate `compared` means at
+least one point is available, not that every size was tested.
 
 Spin residues specify period one or one half; they are not twist phases.
 Central-charge comparisons explicitly select congruence modulo eight or an

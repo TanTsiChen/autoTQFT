@@ -241,6 +241,10 @@ if [ "$fullchain" -eq 1 ]; then
         "$handoff_suite.StudyHandoffTest.test_actual_tee_measurement_reopens_its_source_run_for_comparison" \
         "$handoff_suite.StudyHandoffTest.test_alternative_support_cannot_replace_original_target_assessment" \
         "$handoff_suite.StudyHandoffTest.test_target_size_comparison_uses_bound_unions_and_history_without_ed" \
+        autotqft.realization.finite_comparison_test \
+        "$handoff_suite.StudyHandoffTest.test_failed_ed_projection_reaches_assessment_and_cold_feedback_as_diagnostics" \
+        "$handoff_suite.StudyHandoffTest.test_product_grading_requires_explicit_parity_and_matching_spectral_scope" \
+        "$handoff_suite.StudyHandoffTest.test_size_availability_is_independent_of_point_order_and_survives_feedback" \
         "$handoff_suite.EpisodeHandoffTest.test_actual_followup_uses_complete_blind_history_without_target_feedback" \
         "$handoff_suite.EpisodeHandoffTest.test_target_packets_are_refused_without_a_research_override" \
         "$handoff_suite.EpisodeHandoffTest.test_general_research_survives_restricted_continuation_without_target_import" \

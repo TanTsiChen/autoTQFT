@@ -277,6 +277,8 @@ class ModularQuantityTest(unittest.TestCase):
         original = deepcopy(record)
         answer = self.compare(target, record, tolerance=.1, correspondence=self.correspondence([0, 1]))
         self.assertEqual(answer['source_status'], 'unresolved_modular_interpretation')
+        self.assertEqual(answer['status'], 'observation_unavailable')
+        self.assertTrue(all(row['status'] == 'observation_unavailable' for row in answer['branches']))
         self.assertGreater(answer['source_diagnostics']['projection']['leakage_frobenius'], .03)
         self.assertGreater(answer['source_diagnostics']['projection']['source_orthogonality_error'], .03)
         self.assertEqual(answer['physical_regime'], 'not_established_by_this_comparison')
@@ -293,6 +295,14 @@ class ModularQuantityTest(unittest.TestCase):
         self.assertEqual(interpreted['S'], record['result']['candidates'][0]['S'])
         self.assertEqual(interpreted['measurement'], ref)
         self.assertEqual(record, original)
+
+        # The same nonorthogonal frame remains a finite estimate when the
+        # action preserves its span. No new orthogonality threshold is imposed.
+        record['result'] = topo.modular_generator_candidates(topo.mapping_class_matrix(v, u@v), word='U*S^-1')
+        valid = self.compare(target, record, correspondence=self.correspondence([0, 1]))
+        self.assertEqual(valid['status'], 'compared')
+        self.assertEqual(valid['branches'][0]['source_status'], 'finite_overlap_estimate')
+        self.assertEqual(valid['branches'][0]['status'], 'compared_conditionally')
 
     def test_three_cut_dimensions_keep_complex_finite_errors_and_zero_anchor(self):
         from autotqft.realization import observables as obs
@@ -311,6 +321,41 @@ class ModularQuantityTest(unittest.TestCase):
             answer = self.compare(target, record, correspondence=self.correspondence([0, 1]))
             self.assertNotIn('quantum_dimensions', answer['branches'][0])
             json.dumps(answer, allow_nan=False)
+
+    def test_mixed_modular_branches_do_not_promote_failed_diagnostics(self):
+        target = self.targets[1]
+        record = self.measurement(target)
+        record['result']['candidates'][0]['status'] = 'finite_decomposition_only'
+        unresolved = self.compare(target, record, correspondence=self.correspondence([0, 1]))
+        self.assertEqual(unresolved['status'], 'unresolved')
+        valid = self.compare(target, record, correspondence=self.correspondence([1, 0]))
+        self.assertEqual(valid['status'], 'compared')
+        self.assertEqual(valid['branches'][0]['status'], 'observation_unavailable')
+        self.assertEqual(valid['branches'][1]['status'], 'compared_conditionally')
+
+    def test_old_positive_modular_status_cannot_hide_a_failed_source(self):
+        from sympy import conjugate
+        from autotqft.backends import exact_algebraic as exact
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.finite_comparison_test import discrimination
+        target = self.targets[1]
+        alternative = deepcopy(target)
+        alternative['derived_data']['twists'] = [exact.serialize(conjugate(exact.decode(v))) if isinstance(v, dict) else v
+                                                for v in alternative['derived_data']['twists']]
+        s, t = self.arrays(target)
+        frame = np.eye(3, dtype=np.complex128)[:, :2]
+        changed = np.vstack([np.diag(t)@s.conj().T, [.04, 0.]])
+        measured = self.measurement(target)
+        measured['result'] = topo.modular_generator_candidates(topo.mapping_class_matrix(frame, changed), word='U*S^-1')
+        records = [self.compare(p, measured, correspondence=self.correspondence([0, 1])) for p in (target, alternative)]
+        self.assertNotEqual(records[0]['branches'][0]['relative_twist']['predicted'],
+                            records[1]['branches'][0]['relative_twist']['predicted'])
+        for record in records:
+            record['status'] = 'compared'
+            record['branches'][0]['status'] = 'compared_conditionally'
+            self.assertEqual(record['branches'][0]['source_status'], 'finite_decomposition_only')
+        with self.assertRaisesRegex(ValueError, 'unavailable'):
+            discrimination(records)
 
     def test_uninterpreted_actions_two_cut_overlaps_and_wrong_rank_stay_unavailable(self):
         target = self.targets[0]
@@ -359,7 +404,7 @@ class ModularQuantityTest(unittest.TestCase):
                 measurement = self.measurement(target)
                 if case in {'S_only', 'distinct_S'}:
                     measurement = {'status': 'computed', 'request': {'kind': 'modular_s'},
-                        'result': {'status': 'computed_three_cut_S',
+                        'result': {'status': 'computed_conditional',
                                    'S': measurement['result']['candidates'][0]['S']}}
                 order = list(range(len(data['labels'])))
                 correspondence = self.correspondence(order)
@@ -699,7 +744,7 @@ class StudyHandoffTest(unittest.TestCase):
         feedback.checkpoint()
         self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['decision']['action'], 'study')
 
-    def quantity_worker(self, numerical_run=None, prediction=None):
+    def quantity_worker(self, numerical_run=None, prediction=None, alternative=None):
         from autotqft.verification.tqft import derive_pointed, PROFILE
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
@@ -712,7 +757,7 @@ class StudyHandoffTest(unittest.TestCase):
         prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"), profile=PROFILE)), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
-        other = deepcopy(prediction)
+        other = deepcopy(prediction if alternative is None else alternative)
         other["retained_result_reference"] = {"sha256": "3"*64, "byte_count": 1}
         other["complete_presentation_reference"] = {"sha256": "4"*64, "byte_count": 1}
         files["alternative.json"] = ("reference", json_text(other).encode())
@@ -814,6 +859,179 @@ class StudyHandoffTest(unittest.TestCase):
 
     def test_actual_ed_modular_measurements_reach_history_comparison_and_feedback(self):
         self.modular_handoff('dense')
+
+    def test_failed_ed_projection_reaches_assessment_and_cold_feedback_as_diagnostics(self):
+        from sympy import conjugate
+        from autotqft.backends import exact_algebraic as exact
+        from autotqft.realization.observables import matrix_record
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        from autotqft.verification.tqft import derive_self_dual, SELF_DUAL_PROFILE
+        numerical = Worker(self.root/'failed-projection', 'numerical-study', numerical_task=self.root/'numerical-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        plan = call('create_experiment', shape=[1, 1], reason='Small ED projection consumer control.')['experiment_id']
+        call('run', experiment_id=plan)
+        mes = call('measure', kind='mes', experiment_id=plan, qs=[4], regions=[[0]], boundary_cycle=[1, 0],
+                   state_coefficients=matrix_record(np.eye(4)[:, [0, 3]]),
+                   mes_options={'starts': 4, 'seed': 81}, memory_bytes=2**28, reason='Retain a two-column frame.')
+        self.assertEqual(mes['status'], 'computed', json.loads(numerical.numerical_session.resources[mes['resource']]))
+        h = np.array([[1., 1.], [1., -1.]])/math.sqrt(2)
+        measured = call('measure', kind='mapping_class', mes_bases=[{
+            'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0, 1]}],
+            action=[{'factor_indices': [0, 1], 'matrix': matrix_record(np.kron(h, h))}],
+            generator_product='U*S^-1', mapping_class='U*S^-1', cycle_action=[[1, -1], [1, 0]],
+            framing='Finite control action that leaks out of the selected span; no geometric mapping-class claim.',
+            memory_bytes=2**28, reason='Exercise failed projection receiving through the public numerical path.')
+        source = json.loads(numerical.numerical_session.resources[measured['resource']])
+        self.assertEqual(source['result']['projection']['status'], 'failed_subspace_checks')
+        self.assertTrue(any(row['status'] == 'finite_decomposition_only' for row in source['result']['candidates']))
+        call('analyze', observations='The projected action fails its subspace check.',
+            limitations='A finite decomposition is diagnostic-only; no modular observation.',
+            next_questions='Read the failure without target fitting.', modular_interpretations=[{
+                'measurement': measured['resource'], 'vacuum_column': 0, 'reason': 'Diagnostic branch, not a physical vacuum finding.'}])
+        numerical.checkpoint()
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(numerical.run_root)}
+        prediction = derive_self_dual(fibonacci_presentation(), profile=SELF_DUAL_PROFILE)
+        alternative = deepcopy(prediction)
+        alternative['derived_data']['twists'] = [exact.serialize(conjugate(exact.decode(v))) if isinstance(v, dict) else v
+                                                for v in alternative['derived_data']['twists']]
+        worker = self.quantity_worker(numerical_run=numerical.run_root, prediction=prediction, alternative=alternative)
+        session = worker.comparison_session
+        results = []
+        for target in ('inputs/interpretation.json', 'inputs/alternative.json'):
+            result = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'modular_data',
+                'observation': 'inputs/'+session.index['numerical_resources'][measured['resource']]['name'],
+                'prediction': target, 'correspondence': {'target_indices': [0, 1], 'twist_direction': 'forward',
+                'reason': 'A differing twist prediction cannot repair a failed projection.'}})
+            self.assertEqual(result['status'], 'observation_unavailable')
+            record = json.loads(session.resources[result['resource']])
+            self.assertEqual(record['branches'][0]['S']['observed'], source['result']['candidates'][0]['S'])
+            self.assertEqual(record['numerical_interpretations'][0]['source_status'], 'finite_decomposition_only')
+            results.append(result)
+        args = comparison_args(worker)
+        args['comparisons'][0].update(relation='compatible', evidence_resources=[results[0]['resource']])
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+            'target_resources': ['inputs/alternative.json'], 'evidence_resources': [results[1]['resource']]})
+        args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                      'comparison_indices': [1], 'result': 'disfavored'}]
+        with self.assertRaisesRegex(WorkerRefused, 'Unavailable|unavailable'):
+            worker.dispatch('target-comparison.assess', args)
+        args['summary']['assessment']['discrimination'] = 'NO_VALID_COMPARISON'
+        args['tested_alternatives'][0]['result'] = 'unresolved'
+        for row in args['comparisons']:
+            row['relation'] = 'unresolved'
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        reopened = handoff.reopen_comparison(worker.run_root)
+        self.assertEqual(len(reopened['quantity_files']), 2)
+        handoff.prepare_feedback_task(self.root/'failed-feedback', comparison_run=worker.run_root)
+        _, inputs, _ = read_task(self.root/'failed-feedback')
+        for result in results:
+            self.assertIn(session.resources[result['resource']], inputs.values())
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
+
+    def test_size_availability_is_independent_of_point_order_and_survives_feedback(self):
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        from autotqft.verification.tqft import derive_self_dual, SELF_DUAL_PROFILE
+        numerical = Worker(self.root/'mixed-sizes', 'numerical-study', numerical_task=self.root/'numerical-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        small = call('create_experiment', shape=[1, 1], reason='Available finite count.')['experiment_id']
+        call('run', experiment_id=small)
+        absent = call('create_experiment', shape=[2, 1], reason='Intentionally uncomputed size control.')['experiment_id']
+        sizes = [call('compare_sizes', experiment_ids=order, qs=[2], reason='Keep missingness at its original size.')
+                 for order in ([small, absent], [absent, small])]
+        call('analyze', observations='One full spectrum and one uncomputed instance.',
+            limitations='Only one size has finite evidence.', next_questions='Preserve availability through comparison.')
+        numerical.checkpoint()
+        prediction = derive_self_dual(fibonacci_presentation(), profile=SELF_DUAL_PROFILE)
+        worker = self.quantity_worker(numerical_run=numerical.run_root, prediction=prediction)
+        session = worker.comparison_session
+        records, results = [], []
+        for size in sizes:
+            result = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
+                'prediction': 'inputs/interpretation.json',
+                'observation': 'inputs/'+session.index['numerical_resources'][size['resource']]['name']})
+            record = json.loads(session.resources[result['resource']])
+            self.assertEqual(result['status'], 'compared')
+            points = {point['plan']: point for point in record['hypothesis_series']}
+            self.assertEqual(points[small]['prediction_status'], 'compared')
+            self.assertEqual(points[absent]['prediction_status'], 'observation_unavailable')
+            self.assertEqual(points[absent]['hypothesis_analysis']['status'], 'prefix_not_returned')
+            records.append(points); results.append(result)
+        self.assertEqual(records[0], records[1])
+        worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 2)
+        handoff.prepare_feedback_task(self.root/'sizes-feedback', comparison_run=worker.run_root)
+        _, inputs, _ = read_task(self.root/'sizes-feedback')
+        for result in results:
+            self.assertIn(session.resources[result['resource']], inputs.values())
+
+    def test_product_grading_requires_explicit_parity_and_matching_spectral_scope(self):
+        numerical = Worker(self.root/'parity-run', 'numerical-study', numerical_task=self.root/'numerical-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        plans = []
+        for value in (1, -1):
+            plan = call('create_experiment', shape=[1, 1], sector={
+                'charges': [{'kind': 'product', 'local_values': [[1, -1], [1, -1]]}], 'label': [value]},
+                reason='Compute both halves of a complete product grading.')['experiment_id']
+            call('run', experiment_id=plan); plans.append(plan)
+        union = call('compare_sectors', experiment_ids=plans, qs=[1, 2], memory_bytes=2**28,
+            reason='Keep globally ordered evidence separate from each individual parity spectrum.')
+        union = call('compare_sizes', sector_analyses=[union['resource']], qs=[1, 2],
+            reason='Receive the full union through its existing retained size-view interface.')
+        call('analyze', observations='Two complete sectors with different gaps and their full-space union.',
+            limitations='The product grading has no automatic fermion-parity interpretation.',
+            next_questions='Compare only under an explicit physical correspondence.')
+        numerical.checkpoint()
+        # Transport-only supplied spin counts. This tests the consumer's space
+        # correspondence, not theory qualification or a microscopic spin TQFT.
+        prediction = {'status': 'interpreted', 'physical_scope': {'type': 'fermionic_spin_torus'},
+            'derived_data': {'sectors': {'11': {'dimensions': {'even': 1, 'odd': 1, 'total': 2}}},
+                             'spin_convention': 'test coordinates', 'surface_assumptions': 'conditional count'}}
+        alternative = deepcopy(prediction)
+        alternative['derived_data']['sectors']['11']['dimensions']['total'] = 3
+        worker = self.quantity_worker(numerical_run=numerical.run_root, prediction=prediction, alternative=alternative)
+        session = worker.comparison_session
+        results = []
+        cases = [('runs/'+plans[0]+'/prefixes.json', 'even', 10.),
+                 ('runs/'+plans[1]+'/prefixes.json', 'odd', 3.),
+                 (union['resource'], 'total', 3.),
+                 (union['resource'], 'even', None), (union['resource'], 'odd', None),
+                 ('runs/'+plans[0]+'/prefixes.json', 'total', None),
+                 ('runs/'+plans[1]+'/prefixes.json', 'total', None),
+                 ('runs/'+plans[0]+'/prefixes.json', 'odd', None)]
+        for resource, parity, gap in cases:
+            result = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'closed_surface_dimension',
+                'prediction': 'inputs/interpretation.json',
+                'observation': 'inputs/'+session.index['numerical_resources'][resource]['name'],
+                'spin_surface': {'sector': '11', 'parity': parity, 'even_product_eigenvalue': 1,
+                    'physical_interpretation': 'Declared +1 as even for this consumer control, not a scientific finding.'}})
+            record = json.loads(session.resources[result['resource']])
+            self.assertEqual(result['status'], 'compared' if gap is not None else 'observation_unavailable')
+            self.assertEqual(record['spin_surface']['even_product_eigenvalue'], 1)
+            if gap is not None:
+                hypothesis = (record['hypothesis_analysis'] if 'hypothesis_analysis' in record else
+                              record['hypothesis_series'][0]['hypothesis_analysis'])
+                self.assertAlmostEqual(hypothesis['returned_exterior_gap'], gap)
+            results.append(result)
+        for index in (5, 6):
+            request = json.loads(session.resources[results[index]['resource']])['request']
+            other = worker.dispatch('target-comparison.compare_quantity', {**request, 'prediction': 'inputs/alternative.json'})
+            args = comparison_args(worker)
+            args['comparisons'][0].update(relation='compatible', evidence_resources=[results[index]['resource']])
+            args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                'target_resources': ['inputs/alternative.json'], 'evidence_resources': [other['resource']]})
+            args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+            args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                          'comparison_indices': [1], 'result': 'disfavored'}]
+            with self.assertRaisesRegex(WorkerRefused, 'Unavailable|unavailable'):
+                worker.dispatch('target-comparison.assess', args)
+            results.append(other)
+        worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), len(results))
+        handoff.prepare_feedback_task(self.root/'parity-feedback', comparison_run=worker.run_root)
+        _, inputs, _ = read_task(self.root/'parity-feedback')
+        for result in results:
+            self.assertIn(session.resources[result['resource']], inputs.values())
 
     @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
     def test_actual_mps_modular_measurements_reach_history_comparison_and_feedback(self):

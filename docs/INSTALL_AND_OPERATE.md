@@ -817,7 +817,20 @@ splitting bases are not assumed orthonormal and inverse maps use an inverse,
 not an adjoint. Per-block nonresults remain separate from available maps and
 state counts. `spin_surface` selects the spin sector and even/odd/total parity
 for a genus-one closed-surface dimension comparison. Finite spectral coverage
-and physical parity correspondence remain independent obligations. The
+and physical parity correspondence remain independent obligations. With one
+conserved product grading, optional `spin_surface.even_product_eigenvalue`
+(`1` or `-1`) supplies the declared even-parity correspondence; explain it in
+`physical_interpretation`. A further fixed charge or momentum restriction does
+not supply the whole parity spectrum. A total requires global ordering, while
+a single-parity request cannot use an unresolved mixture of both parities.
+The helper retains unavailable predictions and their original scope but reports
+`observation_unavailable` when the requested prefix or exterior level is absent.
+A small gap or an interval containing zero remains an available finite estimate.
+For a size series, `compared` means at least one point is available; read each
+point's status. Failed modular projections remain diagnostic matrices and
+discrepancies, without supplying modular exclusion evidence; qualified finite
+overlap estimates remain usable with their existing caveats. No new numerical
+tolerance or phase criterion is introduced by these consumer checks. The
 implementation and downstream acceptance record remain under #648, separately
 from the already accepted theory producer.
 
